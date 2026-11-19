@@ -3,12 +3,15 @@ package com.kuronami.ricetomeetyou;
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
 import com.kuronami.ricetomeetyou.network.WorkNetwork;
 import com.kuronami.ricetomeetyou.platform.registry.NeoForgeRegistrationProvider;
+import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModRegistries;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 @Mod(RiceToMeetYou.MODID)
 public class RiceToMeetYouNeoForge {
@@ -18,5 +21,13 @@ public class RiceToMeetYouNeoForge {
         NeoForgeRegistrationProvider.registerAll(modEventBus);
         modContainer.registerConfig(ModConfig.Type.CLIENT, SkillCheckConfig.SPEC);
         modEventBus.addListener(WorkNetwork::register);
+        modEventBus.addListener(this::registerCapabilities);
+    }
+
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FOOD_STORAGE.get(),
+                (blockEntity, side) -> blockEntity.itemHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.TOOL_RACK.get(),
+                (blockEntity, side) -> blockEntity.itemHandler());
     }
 }
