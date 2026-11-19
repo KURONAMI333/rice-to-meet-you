@@ -26,6 +26,14 @@ java {
 
 repositories {
     mavenCentral()
+    maven("https://maven.blamejared.com") {
+        name = "BlameJared"
+        content { includeGroup("mezz.jei") }
+    }
+}
+
+dependencies {
+    compileOnly("mezz.jei:jei-1.21.1-neoforge:19.70.0.469")
 }
 
 sourceSets {
