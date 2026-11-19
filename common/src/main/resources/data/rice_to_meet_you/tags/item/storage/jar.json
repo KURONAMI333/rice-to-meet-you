@@ -1,8 +1,6 @@
 {
   "values": [
-    "minecraft:honey_bottle",
-    "minecraft:potion",
-    "minecraft:water_bucket",
-    "minecraft:milk_bucket"
+    "rice_to_meet_you:sake",
+    "rice_to_meet_you:vinegar"
   ]
 }

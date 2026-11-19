@@ -22,7 +22,7 @@ public final class FoodContainerBlockEntity extends BlockEntity {
         super(ModBlockEntities.FOOD_STORAGE.get(), pos, state);
         this.kind = kind;
         this.port = new ItemPort(1, kind.capacity(),
-                stack -> StorageRules.acceptsFood(kind, StackView.id(stack), StackView.tags(stack)));
+                stack -> StorageRules.acceptsFood(kind, StackView.tags(stack)));
         this.port.setOnChange(() -> {
             this.setChanged();
             this.syncToClients();

@@ -1,7 +1,6 @@
 package com.kuronami.ricetomeetyou.storage;
 
 import java.util.Collection;
-import java.util.List;
 
 public final class StorageRules {
 
@@ -10,25 +9,12 @@ public final class StorageRules {
     private StorageRules() {
     }
 
-    public static boolean accepts(String itemId, Collection<String> itemTags, List<String> entries) {
-        for (String entry : entries) {
-            if (entry.startsWith("#")) {
-                if (itemTags.contains(entry.substring(1))) {
-                    return true;
-                }
-            } else if (entry.equals(itemId)) {
-                return true;
-            }
-        }
-        return false;
+    public static boolean acceptsFood(StorageKind kind, Collection<String> itemTags) {
+        return itemTags.contains(StorageTags.storageTag(kind));
     }
 
-    public static boolean acceptsFood(StorageKind kind, String itemId, Collection<String> itemTags) {
-        return accepts(itemId, itemTags, StorageTags.acceptedEntries(kind));
-    }
-
-    public static boolean acceptsTool(String itemId, Collection<String> itemTags) {
-        return accepts(itemId, itemTags, StorageTags.toolEntries());
+    public static boolean acceptsTool(Collection<String> itemTags) {
+        return itemTags.contains(StorageTags.HANGABLE_TOOLS);
     }
 
     public static boolean canInsert(String storedId, String incomingId, int storedCount, int capacity) {

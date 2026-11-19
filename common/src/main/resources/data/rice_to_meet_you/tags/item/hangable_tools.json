@@ -1,7 +1,6 @@
 {
   "values": [
     { "id": "#c:knives", "required": false },
-    { "id": "#c:tools/knives", "required": false },
-    "minecraft:iron_sword"
+    { "id": "#c:tools/knives", "required": false }
   ]
 }

@@ -19,7 +19,7 @@ public final class ToolRackBlockEntity extends BlockEntity {
     public ToolRackBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TOOL_RACK.get(), pos, state);
         this.port = new ItemPort(StorageRules.TOOL_RACK_CAPACITY, 1,
-                stack -> StorageRules.acceptsTool(StackView.id(stack), StackView.tags(stack)));
+                stack -> StorageRules.acceptsTool(StackView.tags(stack)));
         this.port.setOnChange(() -> {
             this.setChanged();
             this.syncToClients();

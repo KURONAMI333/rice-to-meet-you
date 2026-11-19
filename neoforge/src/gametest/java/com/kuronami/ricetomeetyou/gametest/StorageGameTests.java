@@ -44,7 +44,7 @@ public class StorageGameTests {
     @GameTest(template = "empty3x3x3")
     public static void jarStoresAndRejects(GameTestHelper helper) {
         exerciseContainer(helper, StorageKind.JAR, ModBlocks.JAR.get(), ModItems.JAR.get(),
-                Items.HONEY_BOTTLE, Items.WATER_BUCKET);
+                ModItems.SAKE.get(), ModItems.VINEGAR.get());
     }
 
     @PrefixGameTestTemplate(false)
