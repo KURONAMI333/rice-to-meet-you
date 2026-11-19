@@ -16,7 +16,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -49,7 +48,7 @@ public final class EffectBehaviors {
             return;
         }
         List<LivingEntity> targets = new ArrayList<>();
-        if (attacker instanceof Mob mob && isEnemy(attacker) && mob.getTarget() == victim) {
+        if (isEnemy(attacker)) {
             targets.add(attacker);
         }
         double r = EffectRules.INK_RADIUS;
