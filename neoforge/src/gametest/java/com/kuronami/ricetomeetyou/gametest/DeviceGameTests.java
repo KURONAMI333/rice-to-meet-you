@@ -259,7 +259,7 @@ public class DeviceGameTests {
                     "update tag has no contents for " + blocks[i]);
             check(helper, tag.contains("fluid"), "update tag has no fluid id for " + blocks[i]);
             DeviceBlockEntity received = new DeviceBlockEntity(helper.absolutePos(pos), blocks[i].defaultBlockState());
-            received.handleUpdateTag(tag, helper.getLevel().registryAccess());
+            received.readUpdateTag(tag, helper.getLevel().registryAccess());
             check(helper, received.stackInSlot(DeviceBlockEntity.INPUT_A).getItem() == Items.WHEAT,
                     "update tag did not carry the contents for " + blocks[i]);
             helper.getLevel().destroyBlock(helper.absolutePos(pos), true);

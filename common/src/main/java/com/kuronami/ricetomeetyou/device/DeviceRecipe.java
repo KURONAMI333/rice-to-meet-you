@@ -17,7 +17,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-public final class DeviceRecipe {
+public final class DeviceRecipe implements Recipe<CraftingInput> {
 
     public static final ResourceLocation DEFAULT_FLUID =
             ResourceLocation.fromNamespaceAndPath("minecraft", "water");
@@ -93,6 +93,10 @@ public final class DeviceRecipe {
         return (this.requiresHandWork ? 1 : 0) | (this.resultCarriesQuality ? 2 : 0);
     }
 
+    private Serializer.FluidSpec fluidSpec() {
+        return new Serializer.FluidSpec(this.water, this.fluid);
+    }
+
     @Override
     public boolean matches(CraftingInput input, Level level) {
         if (input.size() < 1 || !this.ingredient.test(input.getItem(0))) {
@@ -144,6 +148,15 @@ public final class DeviceRecipe {
                     }
                 };
 
+        private record FluidSpec(int amount, ResourceLocation id) {
+        }
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, FluidSpec> FLUID_SPEC_STREAM =
+                StreamCodec.composite(
+                        ByteBufCodecs.VAR_INT, FluidSpec::amount,
+                        FLUID_STREAM, FluidSpec::id,
+                        FluidSpec::new);
+
         private final RecipeType<DeviceRecipe> type;
         private final MapCodec<DeviceRecipe> codec;
         private final StreamCodec<RegistryFriendlyByteBuf, DeviceRecipe> streamCodec;
@@ -169,13 +182,13 @@ public final class DeviceRecipe {
             this.streamCodec = StreamCodec.composite(
                     Ingredient.CONTENTS_STREAM_CODEC, DeviceRecipe::ingredient,
                     Ingredient.CONTENTS_STREAM_CODEC, DeviceRecipe::secondary,
-                    ByteBufCodecs.VAR_INT, DeviceRecipe::water,
-                    FLUID_STREAM, DeviceRecipe::fluid,
+                    FLUID_SPEC_STREAM, DeviceRecipe::fluidSpec,
                     ItemStack.STREAM_CODEC, DeviceRecipe::result,
                     ByteBufCodecs.VAR_INT, DeviceRecipe::durationTicks,
                     ByteBufCodecs.VAR_INT, DeviceRecipe::flags,
-                    (ingredient, secondary, water, fluid, result, duration, flags) ->
-                            new DeviceRecipe(type, this, ingredient, secondary, water, fluid, result,
+                    (ingredient, secondary, fluidSpec, result, duration, flags) ->
+                            new DeviceRecipe(type, this, ingredient, secondary,
+                                    fluidSpec.amount(), fluidSpec.id(), result,
                                     duration, (flags & 1) != 0, (flags & 2) != 0));
         }
 
