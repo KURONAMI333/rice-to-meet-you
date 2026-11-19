@@ -45,7 +45,7 @@ public final class EffectBehaviors {
 
     public static void blindAttackers(Player victim, LivingEntity attacker) {
         Level level = victim.level();
-        if (level.isClientSide()) {
+        if (level.isClientSide() || !victim.hasEffect(ModMobEffects.ink())) {
             return;
         }
         List<LivingEntity> targets = new ArrayList<>();
@@ -70,9 +70,12 @@ public final class EffectBehaviors {
     }
 
     public static void tickHanami(ServerLevel level, Player player) {
-        if (player.tickCount % EffectRules.HANAMI_SCAN_INTERVAL != 0) {
-            return;
+        if (player.tickCount % EffectRules.HANAMI_SCAN_INTERVAL == 0) {
+            scanForFlowers(level, player);
         }
+    }
+
+    public static boolean scanForFlowers(ServerLevel level, Player player) {
         int r = EffectRules.HANAMI_RADIUS;
         BlockPos center = player.blockPosition();
         for (int dx = -r; dx <= r; dx++) {
@@ -82,11 +85,12 @@ public final class EffectBehaviors {
                     if (level.getBlockState(pos).is(BlockTags.FLOWERS)) {
                         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION,
                                 EffectRules.HANAMI_REGENERATION_TICKS, 0));
-                        return;
+                        return true;
                     }
                 }
             }
         }
+        return false;
     }
 
     public static void tickMigration(ServerLevel level, Player player) {

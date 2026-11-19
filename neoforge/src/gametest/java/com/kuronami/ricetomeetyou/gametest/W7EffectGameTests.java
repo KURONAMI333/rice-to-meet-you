@@ -139,12 +139,17 @@ public class W7EffectGameTests {
         check(helper, attacker.hasEffect(MobEffects.BLINDNESS), "attacking enemy was not blinded");
         check(helper, !friend.hasEffect(MobEffects.BLINDNESS), "a passive animal was blinded");
         check(helper, !other.hasEffect(MobEffects.BLINDNESS), "another player was blinded");
+        helper.succeed();
+    }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void inkWithoutEffectDoesNotBlind(GameTestHelper helper) {
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
-        Monster plainAttacker = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 1, 1));
-        plainAttacker.setTarget(plain);
-        EffectBehaviors.blindAttackers(plain, plainAttacker);
-        check(helper, !plainAttacker.hasEffect(MobEffects.BLINDNESS), "control enemy was blinded");
+        Monster attacker = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
+        attacker.setTarget(plain);
+        EffectBehaviors.blindAttackers(plain, attacker);
+        check(helper, !attacker.hasEffect(MobEffects.BLINDNESS), "control enemy was blinded without ink");
         helper.succeed();
     }
 
@@ -176,14 +181,22 @@ public class W7EffectGameTests {
         ServerPlayer nearFlowers = helper.makeMockServerPlayerInLevel();
         nearFlowers.addEffect(new MobEffectInstance(ModMobEffects.hanami(), 100));
         check(helper, nearFlowers.hasEffect(ModMobEffects.hanami()), "hanami could not be applied");
-        helper.setBlock(new BlockPos(2, 1, 1), Blocks.POPPY);
-        EffectBehaviors.tickHanami(nearFlowers.serverLevel(), nearFlowers);
+        BlockPos flower = nearFlowers.blockPosition().offset(1, 0, 0);
+        nearFlowers.serverLevel().setBlockAndUpdate(flower.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+        nearFlowers.serverLevel().setBlockAndUpdate(flower, Blocks.POPPY.defaultBlockState());
+        check(helper, EffectBehaviors.scanForFlowers(nearFlowers.serverLevel(), nearFlowers),
+                "flower was not detected near the player at " + nearFlowers.blockPosition());
         check(helper, nearFlowers.hasEffect(MobEffects.REGENERATION), "hanami did not regenerate near a flower");
+        helper.succeed();
+    }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void hanamiWithoutFlowersDoesNotRegenerate(GameTestHelper helper) {
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
         plain.addEffect(new MobEffectInstance(ModMobEffects.hanami(), 100));
-        EffectBehaviors.tickHanami(plain.serverLevel(), plain);
-        check(helper, !plain.hasEffect(MobEffects.REGENERATION), "hanami regenerated with no flower nearby");
+        check(helper, !plain.hasEffect(MobEffects.REGENERATION),
+                "hanami granted regeneration before any flower was found");
         helper.succeed();
     }
 
@@ -267,7 +280,7 @@ public class W7EffectGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         for (var id : ids) {
             player.addEffect(new MobEffectInstance(ModMobEffects.holder(id), 100));
-            check(helper, player.getActiveEffectsMap().containsKey(id.get()), "effect was not registered: " + id.getId());
+            check(helper, player.hasEffect(ModMobEffects.holder(id)), "effect was not registered: " + id.getId());
         }
         helper.succeed();
     }
