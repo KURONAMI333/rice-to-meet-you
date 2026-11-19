@@ -1,0 +1,8 @@
+{
+  "tsunozutsumi": {
+    "sounds": [
+      { "name": "minecraft:entity/player/levelup", "type": "file" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.tsunozutsumi"
+  }
+}

@@ -56,5 +56,12 @@
   "block.rice_to_meet_you.prep_table": "Prep Table",
   "item.rice_to_meet_you.knife": "Knife",
   "item.rice_to_meet_you.salmon_fillet": "Salmon Fillet",
-  "item.rice_to_meet_you.pufferfish_fillet": "Pufferfish Fillet"
+  "item.rice_to_meet_you.pufferfish_fillet": "Pufferfish Fillet",
+  "effect.rice_to_meet_you.upstream": "Upstream",
+  "effect.rice_to_meet_you.upstream.description": "Water currents do not move you and falling water can be swum up.",
+  "effect.rice_to_meet_you.poison_binder": "Poison Binder",
+  "effect.rice_to_meet_you.poison_binder.description": "Poison and Weakness cannot take hold.",
+  "effect.rice_to_meet_you.tsunozutsumi": "Tsunozutsumi",
+  "effect.rice_to_meet_you.tsunozutsumi.description": "Full health and a shield of absorption.",
+  "subtitles.rice_to_meet_you.tsunozutsumi": "Tsunozutsumi"
 }
