@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou;
 
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
+import com.kuronami.ricetomeetyou.platform.ItemPortHandler;
 import com.kuronami.ricetomeetyou.network.WorkNetwork;
 import com.kuronami.ricetomeetyou.platform.registry.NeoForgeRegistrationProvider;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
@@ -26,8 +27,8 @@ public class RiceToMeetYouNeoForge {
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FOOD_STORAGE.get(),
-                (blockEntity, side) -> blockEntity.itemHandler());
+                (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.TOOL_RACK.get(),
-                (blockEntity, side) -> blockEntity.itemHandler());
+                (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
     }
 }

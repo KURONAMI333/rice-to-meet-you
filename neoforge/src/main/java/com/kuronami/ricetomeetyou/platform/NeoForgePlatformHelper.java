@@ -13,8 +13,8 @@ import net.neoforged.fml.loading.FMLLoader;
 public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
-    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(ModBlockEntitySupplier<T> supplier, Block block) {
-        return BlockEntityType.Builder.<T>of(supplier::create, block).build(null);
+    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(ModBlockEntitySupplier<T> supplier, Block... blocks) {
+        return BlockEntityType.Builder.<T>of(supplier::create, blocks).build(null);
     }
 
     @Override

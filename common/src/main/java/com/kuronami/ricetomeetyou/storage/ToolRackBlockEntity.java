@@ -11,19 +11,23 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
 
 public final class ToolRackBlockEntity extends BlockEntity {
 
-    private final ToolRackItemHandler handler;
+    private final ItemPort port;
 
     public ToolRackBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TOOL_RACK.get(), pos, state);
-        this.handler = new ToolRackItemHandler(this);
+        this.port = new ItemPort(StorageRules.TOOL_RACK_CAPACITY, 1,
+                stack -> StorageRules.acceptsTool(StackView.id(stack), StackView.tags(stack)));
+        this.port.setOnChange(() -> {
+            this.setChanged();
+            this.syncToClients();
+        });
     }
 
-    public IItemHandler itemHandler() {
-        return this.handler;
+    public ItemPort itemPort() {
+        return this.port;
     }
 
     public ItemStack hang(ItemStack stack) {
@@ -31,14 +35,14 @@ public final class ToolRackBlockEntity extends BlockEntity {
     }
 
     public ItemStack hang(ItemStack stack, int preferredSlot) {
-        if (this.handler.getStackInSlot(preferredSlot).isEmpty()) {
-            ItemStack remainder = this.handler.insertItem(preferredSlot, stack, false);
+        if (this.port.getStackInSlot(preferredSlot).isEmpty()) {
+            ItemStack remainder = this.port.insertItem(preferredSlot, stack, false);
             if (remainder.getCount() != stack.getCount()) {
                 return remainder;
             }
         }
-        for (int slot = 0; slot < this.handler.getSlots(); slot++) {
-            ItemStack remainder = this.handler.insertItem(slot, stack, false);
+        for (int slot = 0; slot < this.port.getSlots(); slot++) {
+            ItemStack remainder = this.port.insertItem(slot, stack, false);
             if (remainder.getCount() != stack.getCount()) {
                 return remainder;
             }
@@ -51,12 +55,12 @@ public final class ToolRackBlockEntity extends BlockEntity {
     }
 
     public ItemStack take(int preferredSlot) {
-        ItemStack taken = this.handler.extractItem(preferredSlot, 1, false);
+        ItemStack taken = this.port.extractItem(preferredSlot, 1, false);
         if (!taken.isEmpty()) {
             return taken;
         }
-        for (int slot = 0; slot < this.handler.getSlots(); slot++) {
-            taken = this.handler.extractItem(slot, 1, false);
+        for (int slot = 0; slot < this.port.getSlots(); slot++) {
+            taken = this.port.extractItem(slot, 1, false);
             if (!taken.isEmpty()) {
                 return taken;
             }
@@ -66,8 +70,8 @@ public final class ToolRackBlockEntity extends BlockEntity {
 
     public int hangingCount() {
         int count = 0;
-        for (int slot = 0; slot < this.handler.getSlots(); slot++) {
-            count += this.handler.getStackInSlot(slot).getCount();
+        for (int slot = 0; slot < this.port.getSlots(); slot++) {
+            count += this.port.getStackInSlot(slot).getCount();
         }
         return count;
     }
@@ -81,13 +85,13 @@ public final class ToolRackBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("contents", this.handler.serializeNBT(registries));
+        tag.put("contents", this.port.serialize(registries));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.handler.deserializeNBT(registries, tag.getCompound("contents"));
+        this.port.deserialize(registries, tag.getCompound("contents"));
     }
 
     @Override

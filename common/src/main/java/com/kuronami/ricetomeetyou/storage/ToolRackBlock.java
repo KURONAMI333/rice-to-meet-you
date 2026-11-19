@@ -77,8 +77,8 @@ public final class ToolRackBlock extends Block implements EntityBlock {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             if (level.getBlockEntity(pos) instanceof ToolRackBlockEntity rack) {
-                for (int slot = 0; slot < rack.itemHandler().getSlots(); slot++) {
-                    ItemStack stack = rack.itemHandler().getStackInSlot(slot);
+                for (int slot = 0; slot < rack.itemPort().getSlots(); slot++) {
+                    ItemStack stack = rack.itemPort().getStackInSlot(slot);
                     if (!stack.isEmpty()) {
                         Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D,
                                 pos.getZ() + 0.5D, stack.copy());

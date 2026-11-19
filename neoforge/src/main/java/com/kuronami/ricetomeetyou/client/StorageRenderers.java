@@ -16,7 +16,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.items.IItemHandler;
 
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class StorageRenderers {
@@ -64,10 +63,10 @@ public final class StorageRenderers {
         @Override
         public void render(ToolRackBlockEntity rack, float partialTick, PoseStack poseStack,
                 MultiBufferSource buffer, int packedLight, int packedOverlay) {
-            IItemHandler handler = rack.itemHandler();
+            var port = rack.itemPort();
             int seed = (int) rack.getBlockPos().asLong();
-            for (int slot = 0; slot < handler.getSlots(); slot++) {
-                ItemStack stack = handler.getStackInSlot(slot);
+            for (int slot = 0; slot < port.getSlots(); slot++) {
+                ItemStack stack = port.getStackInSlot(slot);
                 if (stack.isEmpty()) {
                     continue;
                 }

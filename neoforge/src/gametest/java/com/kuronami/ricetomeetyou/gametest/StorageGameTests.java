@@ -10,6 +10,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -82,12 +85,53 @@ public class StorageGameTests {
         check(helper, taken.getItem() == Items.IRON_SWORD, "taking a tool from the rack failed");
         check(helper, rack.hangingCount() == 1, "taking did not remove one tool");
 
-        IItemHandler capability = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, pos, Direction.NORTH);
+        IItemHandler capability = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,
+                helper.absolutePos(pos), Direction.NORTH);
         check(helper, capability != null, "tool rack has no item capability");
         check(helper, capability.insertItem(0, new ItemStack(Items.IRON_SWORD), false).isEmpty(),
                 "capability could not insert a tool");
         check(helper, capability.extractItem(0, 1, false).getItem() == Items.IRON_SWORD,
                 "capability could not extract a tool");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void basketRightClickInsertsAndTakes(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModBlocks.BASKET.get());
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CARROT, 3));
+        helper.useBlock(pos, player);
+        FoodContainerBlockEntity container = helper.getBlockEntity(pos);
+        check(helper, container.storedCount() == 3, "right click did not insert items into the basket");
+        check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
+                "right click did not consume the inserted stack");
+
+        helper.useBlock(pos, player);
+        check(helper, container.storedCount() == 2, "empty-handed right click did not take an item");
+        check(helper, player.getInventory().contains(new ItemStack(Items.CARROT)),
+                "taken item was not added to the inventory");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void toolRackRightClickHangsAndTakes(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModBlocks.TOOL_RACK.get());
+        ToolRackBlockEntity rack = helper.getBlockEntity(pos);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        helper.useBlock(pos, player);
+        check(helper, rack.hangingCount() == 1, "right click did not hang the tool");
+        check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
+                "right click did not consume the hung tool");
+
+        helper.useBlock(pos, player);
+        check(helper, rack.hangingCount() == 0, "empty-handed right click did not take the tool");
         helper.succeed();
     }
 
@@ -117,7 +161,8 @@ public class StorageGameTests {
                 kind.path() + " extraction returned the wrong stack");
         check(helper, container.storedCount() == 2, kind.path() + " extraction left the wrong amount");
 
-        IItemHandler capability = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, pos, Direction.NORTH);
+        IItemHandler capability = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,
+                helper.absolutePos(pos), Direction.NORTH);
         check(helper, capability != null, kind.path() + " has no item capability");
         check(helper, capability.insertItem(0, new ItemStack(primary, 3), false).isEmpty(),
                 kind.path() + " capability insert failed");

@@ -3,8 +3,8 @@ package com.kuronami.ricetomeetyou.storage;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -12,17 +12,21 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
 
 public final class FoodContainerBlockEntity extends BlockEntity {
 
     private final StorageKind kind;
-    private final FoodContainerItemHandler handler;
+    private final ItemPort port;
 
     public FoodContainerBlockEntity(BlockPos pos, BlockState state, StorageKind kind) {
         super(ModBlockEntities.FOOD_STORAGE.get(), pos, state);
         this.kind = kind;
-        this.handler = new FoodContainerItemHandler(kind, this);
+        this.port = new ItemPort(1, kind.capacity(),
+                stack -> StorageRules.acceptsFood(kind, StackView.id(stack), StackView.tags(stack)));
+        this.port.setOnChange(() -> {
+            this.setChanged();
+            this.syncToClients();
+        });
     }
 
     public static FoodContainerBlockEntity create(BlockPos pos, BlockState state) {
@@ -36,12 +40,12 @@ public final class FoodContainerBlockEntity extends BlockEntity {
         return this.kind;
     }
 
-    public IItemHandler itemHandler() {
-        return this.handler;
+    public ItemPort itemPort() {
+        return this.port;
     }
 
     public ItemStack storedStack() {
-        return this.handler.getStackInSlot(0);
+        return this.port.getStackInSlot(0);
     }
 
     public int storedCount() {
@@ -53,11 +57,11 @@ public final class FoodContainerBlockEntity extends BlockEntity {
     }
 
     public ItemStack insert(ItemStack stack) {
-        return this.handler.insertItem(0, stack, false);
+        return this.port.insertItem(0, stack, false);
     }
 
     public ItemStack extract(int amount) {
-        return this.handler.extractItem(0, amount, false);
+        return this.port.extractItem(0, amount, false);
     }
 
     public void syncToClients() {
@@ -69,13 +73,13 @@ public final class FoodContainerBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("contents", this.handler.serializeNBT(registries));
+        tag.put("contents", this.port.serialize(registries));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.handler.deserializeNBT(registries, tag.getCompound("contents"));
+        this.port.deserialize(registries, tag.getCompound("contents"));
     }
 
     @Override
