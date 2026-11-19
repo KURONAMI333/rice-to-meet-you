@@ -155,8 +155,16 @@ public final class DeviceRecipeGen extends RecipeProvider {
 
         output.accept(id("grill/yakitori_momo"), makeOutcome(DeviceKind.GRILL,
                 ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
-                List.of(Ingredient.of(ModItems.YAKITORI_SKEWER_RAW.get())), 0,
+                List.of(Ingredient.of(ModItems.YAKITORI_SKEWER_RAW.get()),
+                        Ingredient.of(ModItems.SALT.get())), 0,
                 stack(ModItems.YAKITORI_MOMO.get(), 1), stack(ModItems.YAKITORI_MOMO_BURNT.get(), 1),
+                ItemStack.EMPTY, 200, true, true), null);
+        output.accept(id("grill/yakitori_momo_tare"), makeOutcome(DeviceKind.GRILL,
+                ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(ModItems.YAKITORI_SKEWER_RAW.get()),
+                        Ingredient.of(ModItems.SAUCE.get())), 0,
+                stack(ModItems.YAKITORI_MOMO_TARE.get(), 1),
+                stack(ModItems.YAKITORI_MOMO_TARE_BURNT.get(), 1),
                 ItemStack.EMPTY, 200, true, true), null);
         output.accept(id("grill/salt_grilled_salmon"), makeOutcome(DeviceKind.GRILL,
                 ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,

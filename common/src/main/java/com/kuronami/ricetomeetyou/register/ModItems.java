@@ -198,6 +198,10 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> YAKITORI_MOMO_BURNT = ITEMS.register("yakitori_momo_burnt",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YAKITORI_MOMO_TARE = ITEMS.register("yakitori_momo_tare",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YAKITORI_MOMO_TARE_BURNT =
+            ITEMS.register("yakitori_momo_tare_burnt", () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SALT_GRILLED_SALMON = ITEMS.register("salt_grilled_salmon",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SALT_GRILLED_SALMON_BURNT =

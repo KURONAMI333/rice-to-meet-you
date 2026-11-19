@@ -53,7 +53,7 @@ public class W5bDishGameTests {
     public static void everyW5bRecipeLoadsWithQualityAndHandWork(GameTestHelper helper) {
         for (String path : List.of("pot/boiled_noodles_thin", "pot/boiled_noodles_thick",
                 "fryer/shrimp_tempura", "fryer/squid_tempura", "fryer/pumpkin_tempura",
-                "grill/yakitori_momo", "grill/salt_grilled_salmon")) {
+                "grill/yakitori_momo", "grill/yakitori_momo_tare", "grill/salt_grilled_salmon")) {
             DeviceRecipe recipe = deviceRecipe(helper, path);
             check(helper, recipe.requiresHandWork(), path + " has no hand work");
             check(helper, recipe.resultCarriesQuality(), path + " does not carry quality");
@@ -119,6 +119,9 @@ public class W5bDishGameTests {
             helper.setBlock(POS, blocks[i].defaultBlockState());
             DeviceBlockEntity device = helper.getBlockEntity(POS);
             port(helper).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(inputs[i]), false);
+            if (device.deviceKind() == com.kuronami.ricetomeetyou.device.DeviceKind.GRILL) {
+                port(helper).insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.SALT.get()), false);
+            }
             if (device.deviceKind() == com.kuronami.ricetomeetyou.device.DeviceKind.FRYER) {
                 device.fillFluid(OIL, 1000, false);
             } else if (device.acceptedFluid() != null) {
@@ -182,6 +185,7 @@ public class W5bDishGameTests {
         DeviceBlockEntity device = heatDevice(helper, ModBlocks.GRILL.get());
         port(helper).insertItem(DeviceBlockEntity.INPUT_A,
                 new ItemStack(ModItems.YAKITORI_SKEWER_RAW.get()), false);
+        port(helper).insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.SALT.get()), false);
         Player player = player(helper);
         helper.getBlockState(POS).useWithoutItem(helper.getLevel(), player, hit(helper));
         finish(device, player, CheckOutcome.GREAT);
@@ -189,6 +193,17 @@ public class W5bDishGameTests {
                 == ModItems.YAKITORI_MOMO.get(), "the grill did not make yakitori");
         check(helper, ModDataComponents.getQuality(device.stackInSlot(DeviceBlockEntity.OUTPUT))
                 == Quality.SUPERB, "yakitori quality is wrong");
+
+        helper.getLevel().destroyBlock(helper.absolutePos(POS), true);
+        DeviceBlockEntity tare = heatDevice(helper, ModBlocks.GRILL.get());
+        port(helper).insertItem(DeviceBlockEntity.INPUT_A,
+                new ItemStack(ModItems.YAKITORI_SKEWER_RAW.get()), false);
+        port(helper).insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.SAUCE.get()), false);
+        Player tarePlayer = player(helper);
+        helper.getBlockState(POS).useWithoutItem(helper.getLevel(), tarePlayer, hit(helper));
+        finish(tare, tarePlayer, CheckOutcome.GREAT, CheckOutcome.MISS);
+        check(helper, tare.stackInSlot(DeviceBlockEntity.OUTPUT).getItem()
+                == ModItems.YAKITORI_MOMO_TARE.get(), "tare sauce did not make tare yakitori");
 
         helper.getLevel().destroyBlock(helper.absolutePos(POS), true);
         DeviceBlockEntity second = heatDevice(helper, ModBlocks.GRILL.get());
@@ -208,6 +223,7 @@ public class W5bDishGameTests {
         DeviceBlockEntity device = heatDevice(helper, ModBlocks.GRILL.get());
         port(helper).insertItem(DeviceBlockEntity.INPUT_A,
                 new ItemStack(ModItems.YAKITORI_SKEWER_RAW.get()), false);
+        port(helper).insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.SALT.get()), false);
         check(helper, device.autoWork(), "automatic work did not complete");
         for (int i = 0; i < 60; i++) {
             device.serverTick();

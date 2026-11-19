@@ -38,13 +38,13 @@ class DishCatalogTest {
 
     @Test
     void catalogIsValid() {
-        assertTrue(DishCatalog.FIXED.size() >= 8);
+        assertTrue(DishCatalog.FIXED.size() >= 9);
         assertTrue(DishCatalog.FIXED.contains(DishCatalog.SALMON_NIGIRI));
         assertTrue(DishCatalog.FIXED.contains(DishCatalog.MATCHA));
         assertEquals("rice_to_meet_you:upstream", DishCatalog.SALMON_NIGIRI.effects().get(0));
         for (FixedDish dish : List.of(DishCatalog.TONKOTSU_RAMEN, DishCatalog.MISO_RAMEN,
                 DishCatalog.SHRIMP_TEMPURA, DishCatalog.TEMPURA_DON, DishCatalog.YAKITORI_MOMO,
-                DishCatalog.SALT_GRILLED_SALMON)) {
+                DishCatalog.YAKITORI_MOMO_TARE, DishCatalog.SALT_GRILLED_SALMON)) {
             assertTrue(DishCatalog.FIXED.contains(dish));
             assertTrue(dish.effects().isEmpty(), dish.id() + " must not bind an effect yet");
         }

@@ -48,8 +48,12 @@ public final class DishCatalog {
             "plate", HandWorkType.TURN,
             List.of("rice_to_meet_you:salt_grilled_salmon", "rice_to_meet_you:grated_daikon"), List.of());
 
+    public static final FixedDish YAKITORI_MOMO_TARE = new FixedDish("rice_to_meet_you:yakitori_momo_tare",
+            "plate", HandWorkType.TURN, List.of("rice_to_meet_you:yakitori_momo_tare"), List.of());
+
     private static final List<FixedDish> BASE_FIXED = List.of(SALMON_NIGIRI, MATCHA, TONKOTSU_RAMEN,
-            MISO_RAMEN, SHRIMP_TEMPURA, TEMPURA_DON, YAKITORI_MOMO, SALT_GRILLED_SALMON);
+            MISO_RAMEN, SHRIMP_TEMPURA, TEMPURA_DON, YAKITORI_MOMO, YAKITORI_MOMO_TARE,
+            SALT_GRILLED_SALMON);
     private static final List<FixedDish> EXTRA_FIXED = new ArrayList<>();
 
     public static final List<FixedDish> FIXED = new AbstractList<>() {
