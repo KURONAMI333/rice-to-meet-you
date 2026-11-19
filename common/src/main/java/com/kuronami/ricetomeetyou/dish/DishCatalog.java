@@ -17,7 +17,32 @@ public final class DishCatalog {
             HandWorkType.MIX, List.of("rice_to_meet_you:matcha_powder", "rice_to_meet_you:hot_water"),
             List.of());
 
-    private static final List<FixedDish> BASE_FIXED = List.of(SALMON_NIGIRI, MATCHA);
+    public static final FixedDish TUNA_AKAMI_NIGIRI = new FixedDish("rice_to_meet_you:tuna_akami_nigiri", "sushi_geta",
+            HandWorkType.GRIP, List.of("rice_to_meet_you:sushi_rice", "rice_to_meet_you:tuna_akami_fillet"),
+            List.of());
+
+    public static final FixedDish TUNA_TORO_NIGIRI = new FixedDish("rice_to_meet_you:tuna_toro_nigiri", "sushi_geta",
+            HandWorkType.GRIP, List.of("rice_to_meet_you:sushi_rice", "rice_to_meet_you:tuna_toro_fillet"),
+            List.of());
+
+    public static final FixedDish SALT_ONIGIRI = new FixedDish("rice_to_meet_you:salt_onigiri", "plate",
+            HandWorkType.GRIP, List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:salt"), List.of());
+
+    public static final FixedDish SALMON_ONIGIRI = new FixedDish("rice_to_meet_you:salmon_onigiri", "plate",
+            HandWorkType.GRIP, List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:grilled_salmon"),
+            List.of());
+
+    public static final FixedDish SANSHOKU_DANGO = new FixedDish("rice_to_meet_you:sanshoku_dango", "plate",
+            HandWorkType.GRIP, List.of("rice_to_meet_you:dango", "minecraft:stick"), List.of());
+
+    public static final FixedDish DAIFUKU = new FixedDish("rice_to_meet_you:daifuku", "plate",
+            HandWorkType.GRIP, List.of("rice_to_meet_you:mochi", "rice_to_meet_you:adzuki_paste"), List.of());
+
+    public static final FixedDish SAKE = new FixedDish("rice_to_meet_you:sake", "isshobin",
+            HandWorkType.MIX, List.of("rice_to_meet_you:rice"), List.of());
+
+    private static final List<FixedDish> BASE_FIXED = List.of(SALMON_NIGIRI, MATCHA, TUNA_AKAMI_NIGIRI,
+            TUNA_TORO_NIGIRI, SALT_ONIGIRI, SALMON_ONIGIRI, SANSHOKU_DANGO, DAIFUKU, SAKE);
     private static final List<FixedDish> EXTRA_FIXED = new ArrayList<>();
 
     public static final List<FixedDish> FIXED = new AbstractList<>() {
@@ -34,7 +59,18 @@ public final class DishCatalog {
         }
     };
 
-    public static final List<VariableDish> VARIABLE = List.of();
+    public static final VariableDish SASHIMI = new VariableDish("rice_to_meet_you:sashimi", "plate", List.of());
+
+    public static final VariableDish KAISENDON = new VariableDish("rice_to_meet_you:kaisendon", "donburi",
+            List.of(
+                    new NamingRule(List.of("rice_to_meet_you:tuna_akami"),
+                            "rice_to_meet_you:dish.kaisendon.tekka"),
+                    new NamingRule(List.of("rice_to_meet_you:tuna_toro"),
+                            "rice_to_meet_you:dish.kaisendon.tekka"),
+                    new NamingRule(List.of("minecraft:salmon"),
+                            "rice_to_meet_you:dish.kaisendon.salmon")));
+
+    public static final List<VariableDish> VARIABLE = List.of(SASHIMI, KAISENDON);
 
     public static void registerFixed(FixedDish dish) {
         EXTRA_FIXED.add(dish);

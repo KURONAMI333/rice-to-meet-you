@@ -34,6 +34,8 @@ public final class PrepTags {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "dango"));
     public static final TagKey<Item> MOCHI = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "mochi"));
+    public static final TagKey<Item> ONIGIRI = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "onigiri"));
 
     private PrepTags() {
     }

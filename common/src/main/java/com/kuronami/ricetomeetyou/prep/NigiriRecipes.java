@@ -55,6 +55,7 @@ public final class NigiriRecipes {
         }
         ItemStack result = new ItemStack(item);
         result.set(ModDataComponents.QUALITY, new QualityData(quality));
+        com.kuronami.ricetomeetyou.dish.DishFood.apply(result);
         return result;
     }
 }

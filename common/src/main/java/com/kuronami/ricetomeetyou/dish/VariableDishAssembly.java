@@ -68,6 +68,7 @@ public final class VariableDishAssembly {
         result.set(ModDataComponents.INGREDIENTS,
                 new IngredientListData(ingredientIds.stream().map(Ingredient::new).toList()));
         result.set(ModDataComponents.QUALITY, new QualityData(dishQuality));
+        DishFood.apply(result);
         if (donburi) {
             result.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                     Component.translatable(KaisendonNaming.translationKey(
