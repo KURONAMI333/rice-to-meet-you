@@ -25,6 +25,7 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
     @Override
     public void render(ServingVesselBlockEntity vessel, float partialTick, PoseStack pose,
                        MultiBufferSource buffer, int light, int overlay) {
+        light = TopLight.of(vessel, light);
         Map<Integer, ItemStack> cells = vessel.contents().cellsForPersistence();
         var grid = vessel.definition().grid();
         ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();

@@ -28,6 +28,7 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         if (material.isEmpty() && second.isEmpty() && tool.isEmpty()) {
             return;
         }
+        light = TopLight.of(table, light);
         Direction facing = table.getBlockState().getValue(PrepTableBlock.HORIZONTAL_FACING);
         float angle = switch (facing) {
             case SOUTH -> 0.0F;

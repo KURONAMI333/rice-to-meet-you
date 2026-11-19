@@ -41,6 +41,7 @@ public final class StorageRenderers {
             if (stack.isEmpty()) {
                 return;
             }
+            packedLight = TopLight.of(container, packedLight);
             int stage = Math.max(1, container.visualStage());
             int seed = (int) container.getBlockPos().asLong();
             for (int i = 0; i < stage; i++) {

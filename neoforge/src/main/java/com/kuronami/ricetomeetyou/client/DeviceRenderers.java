@@ -35,6 +35,7 @@ public final class DeviceRenderers {
         @Override
         public void render(DeviceBlockEntity device, float partialTick, PoseStack poseStack,
                            MultiBufferSource buffer, int packedLight, int packedOverlay) {
+            packedLight = TopLight.of(device, packedLight);
             int seed = (int) device.getBlockPos().asLong();
             for (int slot = 0; slot < device.slotCount(); slot++) {
                 ItemStack stack = device.stackInSlot(slot);
