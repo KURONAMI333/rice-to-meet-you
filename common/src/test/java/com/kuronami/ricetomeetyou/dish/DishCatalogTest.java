@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.dish;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
@@ -26,7 +27,24 @@ class DishCatalogTest {
             Map.entry("rice_to_meet_you:sanshoku_dango", "花見"),
             Map.entry("rice_to_meet_you:daifuku", "大福"),
             Map.entry("rice_to_meet_you:sake", "ほろ酔い"),
-            Map.entry("rice_to_meet_you:matcha", "茶室"));
+            Map.entry("rice_to_meet_you:matcha", "茶室"),
+            Map.entry("rice_to_meet_you:tonkotsu_ramen", "骨太"),
+            Map.entry("rice_to_meet_you:miso_ramen", "雪国"),
+            Map.entry("rice_to_meet_you:shrimp_tempura", "海老で鯛を釣る"),
+            Map.entry("rice_to_meet_you:tempura_don", "海老で鯛を釣る・墨吐き・冬至"),
+            Map.entry("rice_to_meet_you:yakitori_momo", "鶏"),
+            Map.entry("rice_to_meet_you:yakitori_momo_tare", "鶏"),
+            Map.entry("rice_to_meet_you:salt_grilled_salmon", "遡上"));
+
+    /** EFFECTS_2026-11-19 の効果名 → 効果 ID。 */
+    private static final Map<String, String> EFFECT_NAMES = Map.ofEntries(
+            Map.entry("遡上", EffectIds.UPSTREAM), Map.entry("回遊", EffectIds.MIGRATION),
+            Map.entry("脂がのる", EffectIds.MARBLED), Map.entry("骨太", EffectIds.STOUT),
+            Map.entry("海老で鯛を釣る", EffectIds.BOUNTIFUL), Map.entry("鶏", EffectIds.AVIAN),
+            Map.entry("大福", EffectIds.DAIFUKU), Map.entry("ほろ酔い", EffectIds.TIPSY),
+            Map.entry("墨吐き", EffectIds.INK), Map.entry("清め塩", EffectIds.CLEANSING),
+            Map.entry("花見", EffectIds.HANAMI), Map.entry("雪国", EffectIds.SNOWLAND),
+            Map.entry("冬至", EffectIds.SOLSTICE), Map.entry("茶室", EffectIds.TEAHOUSE));
 
     @Test
     void knownEffectsValidate() {
@@ -57,12 +75,18 @@ class DishCatalogTest {
         assertTrue(DishCatalog.FIXED.contains(DishCatalog.MATCHA));
         assertTrue(DishCatalog.FIXED.contains(DishCatalog.SAKE));
         assertEquals("rice_to_meet_you:upstream", DishCatalog.SALMON_NIGIRI.effects().get(0));
-        for (FixedDish dish : List.of(DishCatalog.TONKOTSU_RAMEN, DishCatalog.MISO_RAMEN,
-                DishCatalog.SHRIMP_TEMPURA, DishCatalog.TEMPURA_DON, DishCatalog.YAKITORI_MOMO,
-                DishCatalog.YAKITORI_MOMO_TARE, DishCatalog.SALT_GRILLED_SALMON)) {
-            assertTrue(DishCatalog.FIXED.contains(dish));
-            assertTrue(dish.effects().isEmpty(), dish.id() + " must not bind an effect yet");
+        Set<String> registered = Set.of("rice_to_meet_you:upstream", "rice_to_meet_you:migration",
+                "rice_to_meet_you:marbled", "rice_to_meet_you:stout", "rice_to_meet_you:bountiful",
+                "rice_to_meet_you:avian", "rice_to_meet_you:daifuku", "rice_to_meet_you:tipsy",
+                "rice_to_meet_you:ink", "rice_to_meet_you:cleansing", "rice_to_meet_you:hanami",
+                "rice_to_meet_you:snowland", "rice_to_meet_you:solstice", "rice_to_meet_you:teahouse");
+        for (FixedDish dish : DishCatalog.FIXED) {
+            assertFalse(dish.effects().isEmpty(), dish.id() + " has no effect");
         }
+        assertTrue(DishCatalog.validate(DishCatalog.FIXED, registered).isEmpty(),
+                DishCatalog.validate(DishCatalog.FIXED, registered).toString());
+        assertEquals(List.of("rice_to_meet_you:bountiful", "rice_to_meet_you:ink", "rice_to_meet_you:solstice"),
+                DishCatalog.TEMPURA_DON.effects());
         assertEquals(2, DishCatalog.VARIABLE.size());
         assertTrue(DishCatalog.VARIABLE.contains(DishCatalog.SASHIMI));
         assertTrue(DishCatalog.VARIABLE.contains(DishCatalog.KAISENDON));
@@ -84,12 +108,16 @@ class DishCatalogTest {
     }
 
     @Test
-    void shippingCatalogHasOnlyShippingEffectIds() {
-        Set<String> effectIds = new HashSet<>();
+    void everyFixedDishHasTheEffectsFromTheEffectsFile() {
         for (FixedDish dish : DishCatalog.FIXED) {
-            effectIds.addAll(dish.effects());
+            String names = EFFECTS_FILE.get(dish.id());
+            assertTrue(names != null, dish.id() + " が EFFECTS_2026-11-19 の表に無い");
+            List<String> expected = new java.util.ArrayList<>();
+            for (String name : names.split("・")) {
+                expected.add(EFFECT_NAMES.get(name));
+            }
+            assertEquals(expected, dish.effects(), dish.id());
         }
-        assertEquals(Set.of(EffectIds.UPSTREAM), effectIds);
     }
 
     @Test
@@ -103,15 +131,6 @@ class DishCatalogTest {
         }
         for (String id : EFFECTS_FILE.keySet()) {
             assertTrue(ids.contains(id), "EFFECTS_2026-11-19 の料理が定義表に無い: " + id);
-        }
-    }
-
-    @Test
-    void newDishesHaveEmptyEffectLists() {
-        for (FixedDish dish : DishCatalog.FIXED) {
-            if (dish != DishCatalog.SALMON_NIGIRI) {
-                assertTrue(dish.effects().isEmpty(), dish.id() + " の効果は親が結び付ける");
-            }
         }
     }
 

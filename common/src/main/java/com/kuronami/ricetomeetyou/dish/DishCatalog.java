@@ -15,65 +15,65 @@ public final class DishCatalog {
 
     public static final FixedDish MATCHA = new FixedDish("rice_to_meet_you:matcha", "chawan",
             HandWorkType.MIX, List.of("rice_to_meet_you:matcha_powder", "rice_to_meet_you:hot_water"),
-            List.of());
+            List.of("rice_to_meet_you:teahouse"));
 
     public static final FixedDish TONKOTSU_RAMEN = new FixedDish("rice_to_meet_you:tonkotsu_ramen", "donburi",
             HandWorkType.LIFT,
             List.of("rice_to_meet_you:tonkotsu_broth", "rice_to_meet_you:soy_sauce",
                     "rice_to_meet_you:boiled_noodles_thin", "rice_to_meet_you:chashu",
                     "rice_to_meet_you:scallion", "rice_to_meet_you:red_ginger"),
-            List.of());
+            List.of("rice_to_meet_you:stout"));
 
     public static final FixedDish MISO_RAMEN = new FixedDish("rice_to_meet_you:miso_ramen", "donburi",
             HandWorkType.LIFT,
             List.of("rice_to_meet_you:tonkotsu_broth", "rice_to_meet_you:miso",
                     "rice_to_meet_you:boiled_noodles_thick", "rice_to_meet_you:bean_sprouts",
                     "rice_to_meet_you:cabbage", "rice_to_meet_you:chashu"),
-            List.of());
+            List.of("rice_to_meet_you:snowland"));
 
     public static final FixedDish SHRIMP_TEMPURA = new FixedDish("rice_to_meet_you:shrimp_tempura", "plate",
-            HandWorkType.LIFT, List.of("rice_to_meet_you:shrimp_tempura"), List.of());
+            HandWorkType.LIFT, List.of("rice_to_meet_you:shrimp_tempura"), List.of("rice_to_meet_you:bountiful"));
 
     public static final FixedDish TEMPURA_DON = new FixedDish("rice_to_meet_you:tempura_don", "donburi",
             HandWorkType.LIFT,
             List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:shrimp_tempura",
                     "rice_to_meet_you:squid_tempura", "rice_to_meet_you:pumpkin_tempura",
                     "rice_to_meet_you:tsuyu"),
-            List.of());
+            List.of("rice_to_meet_you:bountiful", "rice_to_meet_you:ink", "rice_to_meet_you:solstice"));
 
     public static final FixedDish YAKITORI_MOMO = new FixedDish("rice_to_meet_you:yakitori_momo", "plate",
-            HandWorkType.TURN, List.of("rice_to_meet_you:yakitori_momo"), List.of());
+            HandWorkType.TURN, List.of("rice_to_meet_you:yakitori_momo"), List.of("rice_to_meet_you:avian"));
 
     public static final FixedDish SALT_GRILLED_SALMON = new FixedDish("rice_to_meet_you:salt_grilled_salmon",
             "plate", HandWorkType.TURN,
-            List.of("rice_to_meet_you:salt_grilled_salmon", "rice_to_meet_you:grated_daikon"), List.of());
+            List.of("rice_to_meet_you:salt_grilled_salmon", "rice_to_meet_you:grated_daikon"), List.of("rice_to_meet_you:upstream"));
 
     public static final FixedDish YAKITORI_MOMO_TARE = new FixedDish("rice_to_meet_you:yakitori_momo_tare",
-            "plate", HandWorkType.TURN, List.of("rice_to_meet_you:yakitori_momo_tare"), List.of());
+            "plate", HandWorkType.TURN, List.of("rice_to_meet_you:yakitori_momo_tare"), List.of("rice_to_meet_you:avian"));
 
     public static final FixedDish TUNA_AKAMI_NIGIRI = new FixedDish("rice_to_meet_you:tuna_akami_nigiri", "sushi_geta",
             HandWorkType.GRIP, List.of("rice_to_meet_you:sushi_rice", "rice_to_meet_you:tuna_akami_fillet"),
-            List.of());
+            List.of("rice_to_meet_you:migration"));
 
     public static final FixedDish TUNA_TORO_NIGIRI = new FixedDish("rice_to_meet_you:tuna_toro_nigiri", "sushi_geta",
             HandWorkType.GRIP, List.of("rice_to_meet_you:sushi_rice", "rice_to_meet_you:tuna_toro_fillet"),
-            List.of());
+            List.of("rice_to_meet_you:marbled"));
 
     public static final FixedDish SALT_ONIGIRI = new FixedDish("rice_to_meet_you:salt_onigiri", "plate",
-            HandWorkType.GRIP, List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:salt"), List.of());
+            HandWorkType.GRIP, List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:salt"), List.of("rice_to_meet_you:cleansing"));
 
     public static final FixedDish SALMON_ONIGIRI = new FixedDish("rice_to_meet_you:salmon_onigiri", "plate",
             HandWorkType.GRIP, List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:grilled_salmon"),
-            List.of());
+            List.of("rice_to_meet_you:upstream"));
 
     public static final FixedDish SANSHOKU_DANGO = new FixedDish("rice_to_meet_you:sanshoku_dango", "plate",
-            HandWorkType.GRIP, List.of("rice_to_meet_you:dango", "minecraft:stick"), List.of());
+            HandWorkType.GRIP, List.of("rice_to_meet_you:dango", "minecraft:stick"), List.of("rice_to_meet_you:hanami"));
 
     public static final FixedDish DAIFUKU = new FixedDish("rice_to_meet_you:daifuku", "plate",
-            HandWorkType.GRIP, List.of("rice_to_meet_you:mochi", "rice_to_meet_you:adzuki_paste"), List.of());
+            HandWorkType.GRIP, List.of("rice_to_meet_you:mochi", "rice_to_meet_you:adzuki_paste"), List.of("rice_to_meet_you:daifuku"));
 
     public static final FixedDish SAKE = new FixedDish("rice_to_meet_you:sake", "isshobin",
-            HandWorkType.MIX, List.of("rice_to_meet_you:rice"), List.of());
+            HandWorkType.MIX, List.of("rice_to_meet_you:rice"), List.of("rice_to_meet_you:tipsy"));
 
     private static final List<FixedDish> BASE_FIXED = List.of(SALMON_NIGIRI, MATCHA, TONKOTSU_RAMEN,
             MISO_RAMEN, SHRIMP_TEMPURA, TEMPURA_DON, YAKITORI_MOMO, YAKITORI_MOMO_TARE,

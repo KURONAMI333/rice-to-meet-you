@@ -1,39 +1,78 @@
 package com.kuronami.ricetomeetyou.dish;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.kuronami.ricetomeetyou.effect.EffectDurations;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
+import com.kuronami.ricetomeetyou.register.ModItems;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-/** 料理の定義表に書かれた効果 ID を、登録されている効果だけに適用する。 */
+/**
+ * 料理アイテムから付く効果を決める。食べた時（器の上・手に持って）とツールチップの両方がここを通る。
+ * 固定の料理は定義表の効果、刺身・海鮮丼は載せた具の効果（PieceEffects）。不出来は効果なし。
+ */
 public final class DishEffects {
 
     private DishEffects() {
     }
 
-    public static void apply(ItemStack dish, Player player) {
+    /** 料理として扱う物か（固定の料理、または具で決まる料理）。不出来でも料理ではある。 */
+    public static boolean isCatalogDish(ItemStack dish) {
+        return fixedFor(dish) != null || isVariable(dish);
+    }
+
+    public static List<EffectApplication> effectsFor(ItemStack dish) {
+        List<EffectApplication> effects = new ArrayList<>();
         if (dish.isEmpty() || ModDataComponents.getQuality(dish) == Quality.POOR) {
+            return effects;
+        }
+        int duration = EffectDurations.forQuality(ModDataComponents.getQuality(dish));
+        FixedDish fixed = fixedFor(dish);
+        if (fixed != null) {
+            for (String effectId : fixed.effects()) {
+                effects.add(new EffectApplication(effectId, duration));
+            }
+            return effects;
+        }
+        if (isVariable(dish)) {
+            List<String> sources = new ArrayList<>();
+            for (var ingredient : ModDataComponents.getIngredients(dish)) {
+                sources.add(ingredient.id());
+            }
+            return PieceEffects.split(sources, duration);
+        }
+        return effects;
+    }
+
+    public static void apply(ItemStack dish, Player player) {
+        if (dish.isEmpty() || !isCatalogDish(dish)) {
             return;
+        }
+        // 未登録の効果を飛ばす・不出来は無し・特上の舌鼓・サーバーだけ、は本体の処理に任せる
+        com.kuronami.ricetomeetyou.effect.DishEffects.onEaten(player, ModDataComponents.getQuality(dish),
+                effectsFor(dish));
+    }
+
+    private static FixedDish fixedFor(ItemStack dish) {
+        if (dish.isEmpty()) {
+            return null;
         }
         String itemId = BuiltInRegistries.ITEM.getKey(dish.getItem()).toString();
         for (FixedDish fixed : DishCatalog.FIXED) {
             if (fixed.id().equals(itemId)) {
-                apply(fixed, ModDataComponents.getQuality(dish), player);
-                return;
+                return fixed;
             }
         }
+        return null;
     }
 
-    private static void apply(FixedDish dish, Quality quality, Player player) {
-        int duration = EffectDurations.forQuality(quality);
-        java.util.List<EffectApplication> effects = new java.util.ArrayList<>();
-        for (String effectId : dish.effects()) {
-            effects.add(new EffectApplication(effectId, duration));
-        }
-        // 未登録の効果を飛ばす・特上の舌鼓・サーバーだけ、は本体の処理に任せる
-        com.kuronami.ricetomeetyou.effect.DishEffects.onEaten(player, quality, effects);
+    private static boolean isVariable(ItemStack dish) {
+        return dish.is(ModItems.SASHIMI.get()) || dish.is(ModItems.KAISENDON.get())
+                || dish.is(ModItems.BROKEN_SASHIMI.get()) || dish.is(ModItems.BROKEN_KAISENDON.get());
     }
 }
