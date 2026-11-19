@@ -542,8 +542,8 @@ public class RiceToMeetYouGameTests {
 
         ItemStack stack = new ItemStack(ModItems.COOKED_RICE.get(), 3);
         ItemStack remainder = handler.insertItem(DeviceBlockEntity.INPUT_A, stack, true);
-        check(helper, remainder.getCount() == 3 && stack.getCount() == 3,
-                "simulated insertion changed the stack");
+        check(helper, remainder.isEmpty() && stack.getCount() == 3,
+                "simulated insertion must report the same remainder as the real one without changing the stack");
         check(helper, handler.getStackInSlot(DeviceBlockEntity.INPUT_A).isEmpty(),
                 "simulated insertion changed the device");
 

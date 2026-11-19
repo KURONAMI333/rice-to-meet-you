@@ -273,7 +273,9 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             return stack;
         }
         ItemStack current = this.items.get(slot);
-        int limit = 64;
+        // IItemHandler contract: a simulated insert returns the same remainder as the real one,
+        // otherwise pipes and hoppers read "nothing fits" and never fill the device.
+        int limit = Math.min(64, stack.getMaxStackSize());
         if (current.isEmpty()) {
             int move = Math.min(stack.getCount(), limit);
             if (!simulate) {
@@ -281,7 +283,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
                 this.onInputChanged(slot);
                 this.setChanged();
             }
-            return simulate ? stack : stack.copyWithCount(stack.getCount() - move);
+            return move <= 0 ? stack : stack.copyWithCount(stack.getCount() - move);
         }
         if (!ItemStack.isSameItemSameComponents(current, stack)) {
             return stack;
@@ -292,7 +294,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             this.onInputChanged(slot);
             this.setChanged();
         }
-        return simulate ? stack : stack.copyWithCount(stack.getCount() - move);
+        return move <= 0 ? stack : stack.copyWithCount(stack.getCount() - move);
     }
 
     public ItemStack extractItem(int slot, int amount, boolean simulate) {

@@ -98,8 +98,10 @@ public class MillDryingSteamPoundGameTests {
         DeviceBlockEntity device = place(helper, POS, ModBlocks.STONE_MILL.get());
         IItemHandler items = itemHandler(helper, abs);
         ItemStack stack = new ItemStack(Items.WHEAT, 3);
-        check(helper, items.insertItem(DeviceBlockEntity.INPUT_A, stack, true).getCount() == 3,
-                "simulated insertion changed the stack");
+        check(helper, items.insertItem(DeviceBlockEntity.INPUT_A, stack, true).isEmpty(),
+                "simulated insertion did not report that the stack fits");
+        check(helper, stack.getCount() == 3 && items.getStackInSlot(DeviceBlockEntity.INPUT_A).isEmpty(),
+                "simulated insertion changed the stack or the device");
         check(helper, items.insertItem(DeviceBlockEntity.INPUT_A, stack, false).isEmpty(),
                 "item capability did not insert");
         check(helper, items.extractItem(DeviceBlockEntity.INPUT_A, 2, false).isEmpty(),
