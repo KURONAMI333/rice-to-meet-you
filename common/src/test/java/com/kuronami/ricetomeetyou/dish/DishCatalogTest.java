@@ -38,8 +38,9 @@ class DishCatalogTest {
 
     @Test
     void catalogIsValid() {
-        assertEquals(1, DishCatalog.FIXED.size());
+        assertEquals(2, DishCatalog.FIXED.size());
         assertTrue(DishCatalog.FIXED.contains(DishCatalog.SALMON_NIGIRI));
+        assertTrue(DishCatalog.FIXED.contains(DishCatalog.MATCHA));
         assertEquals("rice_to_meet_you:upstream", DishCatalog.SALMON_NIGIRI.effects().get(0));
         assertTrue(DishCatalog.VARIABLE.isEmpty());
         assertTrue(DishCatalog.validate(List.of(), Set.of()).isEmpty());

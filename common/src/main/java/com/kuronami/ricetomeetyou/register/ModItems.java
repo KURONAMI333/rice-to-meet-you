@@ -71,6 +71,8 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> MATCHA_POWDER = ITEMS.register("matcha_powder",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> HOT_WATER = ITEMS.register("hot_water",
+            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SOYBEAN_OIL = ITEMS.register("soybean_oil",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SOY_SAUCE = ITEMS.register("soy_sauce",
@@ -113,6 +115,12 @@ public final class ModItems {
             () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryHolder<Item> NOODLE_STRAINER = ITEMS.register("noodle_strainer",
             () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryHolder<Item> CHASEN = ITEMS.register("chasen",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryHolder<Item> MATCHA = ITEMS.register("matcha",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MATCHA_BROKEN = ITEMS.register("matcha_broken",
+            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SALMON_FILLET = ITEMS.register("salmon_fillet",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> PUFFERFISH_FILLET = ITEMS.register("pufferfish_fillet",

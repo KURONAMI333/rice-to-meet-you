@@ -4,5 +4,11 @@
       { "name": "minecraft:entity/player/levelup", "type": "file" }
     ],
     "subtitle": "subtitles.rice_to_meet_you.shitatsuzumi"
+  },
+  "chasen_mix": {
+    "sounds": [
+      { "name": "minecraft:block/water/ambient", "type": "file" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.chasen_mix"
   }
 }

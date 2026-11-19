@@ -121,7 +121,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
                 return ItemInteractionResult.SUCCESS;
             }
             case PLACE_TOOL -> {
-                if (!table.tool().isEmpty() || !PrepTags.isKnife(stack)) {
+                if (!table.tool().isEmpty() || !PrepTags.isPlaceableTool(stack)) {
                     return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
                 }
                 table.setTool(oneOf(stack));
@@ -261,7 +261,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
         if (stack.isEmpty()) {
             return PrepTableActions.Held.EMPTY;
         }
-        if (PrepTags.isKnife(stack)) {
+        if (PrepTags.isPlaceableTool(stack)) {
             return PrepTableActions.Held.TOOL;
         }
         if (PrepTags.isDish(stack)) {
