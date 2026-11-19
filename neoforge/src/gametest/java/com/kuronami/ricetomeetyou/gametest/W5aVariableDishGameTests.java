@@ -141,8 +141,13 @@ public class W5aVariableDishGameTests {
         BlockState state = helper.getBlockState(VESSEL);
         BlockPos abs = helper.absolutePos(VESSEL);
         Player player = mockPlayer(helper, stack, false);
-        verify(helper, state.useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND,
-                hit(abs, u, v)) == ItemInteractionResult.SUCCESS, "an ingredient was not placed on the vessel");
+        var be = helper.getLevel().getBlockEntity(abs);
+        String before = be instanceof VesselBlockEntity v0 ? v0.contents().cellsForPersistence().toString() : String.valueOf(be);
+        ItemInteractionResult result = state.useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                hit(abs, u, v));
+        verify(helper, result == ItemInteractionResult.SUCCESS, "an ingredient was not placed on the vessel: result="
+                + result + " item=" + stack + " uv=" + u + "," + v + " state=" + state + " before=" + before
+                + " gametime=" + helper.getLevel().getGameTime());
     }
 
     private static void faceTable(GameTestHelper helper) {
