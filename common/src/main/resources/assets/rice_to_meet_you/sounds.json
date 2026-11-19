@@ -10,5 +10,131 @@
       { "name": "minecraft:block/water/ambient", "type": "file" }
     ],
     "subtitle": "subtitles.rice_to_meet_you.chasen_mix"
+  },
+  "handwork_grip_start": {
+    "sounds": [
+      { "name": "block.slime_block.place", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.grip.start"
+  },
+  "handwork_grip_needle": {
+    "sounds": [
+      { "name": "block.slime_block.step", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.grip.needle"
+  },
+  "handwork_grip_complete": {
+    "sounds": [
+      { "name": "block.cloth.place", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.grip.complete"
+  },
+  "handwork_cut_start": {
+    "sounds": [
+      { "name": "entity.player.attack.sweep", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.cut.start"
+  },
+  "handwork_cut_needle": {
+    "sounds": [
+      { "name": "block.stone_button.click_on", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.cut.needle"
+  },
+  "handwork_cut_complete": {
+    "sounds": [
+      { "name": "block.stone.place", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.cut.complete"
+  },
+  "handwork_turn_start": {
+    "sounds": [
+      { "name": "block.grindstone.use", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.turn.start"
+  },
+  "handwork_turn_needle": {
+    "sounds": [
+      { "name": "block.anvil.use", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.turn.needle"
+  },
+  "handwork_turn_complete": {
+    "sounds": [
+      { "name": "block.bell.resonate", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.turn.complete"
+  },
+  "handwork_lift_start": {
+    "sounds": [
+      { "name": "block.water.ambient", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.lift.start"
+  },
+  "handwork_lift_needle": {
+    "sounds": [
+      { "name": "block.wood.step", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.lift.needle"
+  },
+  "handwork_lift_complete": {
+    "sounds": [
+      { "name": "block.chest.open", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.lift.complete"
+  },
+  "handwork_mix_start": {
+    "sounds": [
+      { "name": "block.water.ambient", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.mix.start"
+  },
+  "handwork_mix_needle": {
+    "sounds": [
+      { "name": "block.grindstone.use", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.mix.needle"
+  },
+  "handwork_mix_complete": {
+    "sounds": [
+      { "name": "block.composter.fill_success", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.mix.complete"
+  },
+  "handwork_spin_start": {
+    "sounds": [
+      { "name": "block.stone.step", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.spin.start"
+  },
+  "handwork_spin_needle": {
+    "sounds": [
+      { "name": "block.grindstone.use", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.spin.needle"
+  },
+  "handwork_spin_complete": {
+    "sounds": [
+      { "name": "block.anvil.land", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.spin.complete"
+  },
+  "handwork_pound_start": {
+    "sounds": [
+      { "name": "block.stone.place", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.pound.start"
+  },
+  "handwork_pound_needle": {
+    "sounds": [
+      { "name": "block.anvil.hit", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.pound.needle"
+  },
+  "handwork_pound_complete": {
+    "sounds": [
+      { "name": "block.bell.resonate", "type": "event" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.handwork.pound.complete"
   }
 }

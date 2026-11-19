@@ -3,7 +3,11 @@ package com.kuronami.ricetomeetyou.register;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
+import com.kuronami.ricetomeetyou.work.HandWorkSoundPhase;
+import com.kuronami.ricetomeetyou.work.HandWorkStyle;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -21,7 +25,40 @@ public final class ModSounds {
             () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "chasen_mix")));
 
+    private static RegistryHolder<SoundEvent> handWork(String id) {
+        return SOUNDS.register(id,
+                () -> SoundEvent.createVariableRangeEvent(
+                        ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, id)));
+    }
+
+    public static final RegistryHolder<SoundEvent> HANDWORK_GRIP_START = handWork("handwork_grip_start");
+    public static final RegistryHolder<SoundEvent> HANDWORK_GRIP_NEEDLE = handWork("handwork_grip_needle");
+    public static final RegistryHolder<SoundEvent> HANDWORK_GRIP_COMPLETE = handWork("handwork_grip_complete");
+    public static final RegistryHolder<SoundEvent> HANDWORK_CUT_START = handWork("handwork_cut_start");
+    public static final RegistryHolder<SoundEvent> HANDWORK_CUT_NEEDLE = handWork("handwork_cut_needle");
+    public static final RegistryHolder<SoundEvent> HANDWORK_CUT_COMPLETE = handWork("handwork_cut_complete");
+    public static final RegistryHolder<SoundEvent> HANDWORK_TURN_START = handWork("handwork_turn_start");
+    public static final RegistryHolder<SoundEvent> HANDWORK_TURN_NEEDLE = handWork("handwork_turn_needle");
+    public static final RegistryHolder<SoundEvent> HANDWORK_TURN_COMPLETE = handWork("handwork_turn_complete");
+    public static final RegistryHolder<SoundEvent> HANDWORK_LIFT_START = handWork("handwork_lift_start");
+    public static final RegistryHolder<SoundEvent> HANDWORK_LIFT_NEEDLE = handWork("handwork_lift_needle");
+    public static final RegistryHolder<SoundEvent> HANDWORK_LIFT_COMPLETE = handWork("handwork_lift_complete");
+    public static final RegistryHolder<SoundEvent> HANDWORK_MIX_START = handWork("handwork_mix_start");
+    public static final RegistryHolder<SoundEvent> HANDWORK_MIX_NEEDLE = handWork("handwork_mix_needle");
+    public static final RegistryHolder<SoundEvent> HANDWORK_MIX_COMPLETE = handWork("handwork_mix_complete");
+    public static final RegistryHolder<SoundEvent> HANDWORK_SPIN_START = handWork("handwork_spin_start");
+    public static final RegistryHolder<SoundEvent> HANDWORK_SPIN_NEEDLE = handWork("handwork_spin_needle");
+    public static final RegistryHolder<SoundEvent> HANDWORK_SPIN_COMPLETE = handWork("handwork_spin_complete");
+    public static final RegistryHolder<SoundEvent> HANDWORK_POUND_START = handWork("handwork_pound_start");
+    public static final RegistryHolder<SoundEvent> HANDWORK_POUND_NEEDLE = handWork("handwork_pound_needle");
+    public static final RegistryHolder<SoundEvent> HANDWORK_POUND_COMPLETE = handWork("handwork_pound_complete");
+
     private ModSounds() {
+    }
+
+    public static SoundEvent handWorkSound(HandWorkType type, HandWorkSoundPhase phase) {
+        return BuiltInRegistries.SOUND_EVENT.get(
+                ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, HandWorkStyle.of(type).soundId(phase)));
     }
 
     public static void init() {
