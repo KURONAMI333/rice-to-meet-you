@@ -84,7 +84,13 @@ public class PrepTableBlock extends Block implements EntityBlock {
                     if (!table.material().isEmpty()) {
                         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
                     }
-                    table.setMaterial(oneOf(stack));
+                    ItemStack placed = oneOf(stack);
+                    if (PrepTags.isDango(stack) && stack.getCount() >= 3) {
+                        placed.setCount(3);
+                    }
+                    table.setMaterial(placed);
+                    stack.consume(placed.getCount(), player);
+                    return ItemInteractionResult.SUCCESS;
                 }
                 stack.consume(1, player);
                 return ItemInteractionResult.SUCCESS;
@@ -227,10 +233,15 @@ public class PrepTableBlock extends Block implements EntityBlock {
     }
 
     private static boolean startGrip(Player player, PrepTableBlockEntity table, BlockPos pos) {
+        ResourceLocation recipe = GRIP_RECIPE;
         if (!table.hasRiceAndFillet()) {
-            return false;
+            GripRecipes.Plan plan = GripRecipes.planFor(table.material(), table.second());
+            if (plan == null) {
+                return false;
+            }
+            recipe = ResourceLocation.parse(plan.recipeId());
         }
-        WorkRecordManager.start(player.getUUID(), pos, GRIP_RECIPE,
+        WorkRecordManager.start(player.getUUID(), pos, recipe,
                 table.currentMaterials(), HandWorkType.GRIP);
         return true;
     }

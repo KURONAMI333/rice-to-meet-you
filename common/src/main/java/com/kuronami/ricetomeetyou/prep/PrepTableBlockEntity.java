@@ -182,6 +182,24 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             }
             return;
         }
+        GripRecipes.Plan gripPlan = GripRecipes.planFor(this.material, this.second);
+        if (gripPlan != null) {
+            ItemStack partStack = PrepTags.isMochi(this.material) ? this.material : this.second;
+            com.kuronami.ricetomeetyou.quality.Quality part =
+                    gripPlan.takesPartQuality()
+                            ? com.kuronami.ricetomeetyou.register.ModDataComponents.peekQuality(partStack)
+                            : null;
+            com.kuronami.ricetomeetyou.quality.Quality resultQuality =
+                    com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(quality, false, part);
+            ItemStack dish = GripRecipes.create(gripPlan, resultQuality);
+            this.material = ItemStack.EMPTY;
+            this.second = ItemStack.EMPTY;
+            changed();
+            if (!dish.isEmpty() && this.level != null && !this.level.isClientSide) {
+                Block.popResource(this.level, this.worldPosition, dish);
+            }
+            return;
+        }
         if (this.material.isEmpty()) {
             return;
         }
