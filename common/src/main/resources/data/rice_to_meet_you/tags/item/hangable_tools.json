@@ -1,6 +1,5 @@
 {
   "values": [
-    { "id": "#c:knives", "required": false },
-    { "id": "#c:tools/knives", "required": false }
+    "#rice_to_meet_you:knives"
   ]
 }
