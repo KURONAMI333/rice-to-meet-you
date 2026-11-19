@@ -67,6 +67,14 @@ public class DeviceGameTests {
         check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).getItem() == Items.BUCKET,
                 "bucket was not returned after filling");
 
+        IFluidHandler fluids = helper.getLevel().getCapability(
+                Capabilities.FluidHandler.BLOCK, abs, Direction.NORTH);
+        check(helper, fluids != null, "no fluid capability on pot");
+        int added = fluids.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500),
+                IFluidHandler.FluidAction.EXECUTE);
+        check(helper, added == 500 && device.fluidAmount() == 1500,
+                "fluid capability did not add water to the pot");
+
         check(helper, Blocks.CAMPFIRE.defaultBlockState().is(DeviceTags.HEAT_SOURCES),
                 "campfire is not a heat source");
         WaitTime.setSpeedMultiplierOverride(20.0D);
@@ -138,7 +146,6 @@ public class DeviceGameTests {
         BlockPos pos = new BlockPos(1, 2, 1);
         BlockPos abs = helper.absolutePos(pos);
         helper.setBlock(pos, ModBlocks.FRYER.get().defaultBlockState());
-        helper.setBlock(pos.below(), Blocks.CAMPFIRE.defaultBlockState());
         DeviceBlockEntity device = helper.getBlockEntity(pos);
         check(helper, device.deviceKind().handWorkType() == HandWorkType.LIFT,
                 "fryer does not use the lift hand work");
@@ -162,6 +169,13 @@ public class DeviceGameTests {
 
         WaitTime.setSpeedMultiplierOverride(20.0D);
         try {
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "fryer produced without a heat source");
+
+            helper.setBlock(pos.below(), Blocks.CAMPFIRE.defaultBlockState());
             for (int i = 0; i < 60; i++) {
                 device.serverTick();
             }
@@ -252,7 +266,12 @@ public class DeviceGameTests {
                     "missing BlockItem for " + blocks[i]);
             helper.setBlock(pos, blocks[i].defaultBlockState());
             DeviceBlockEntity device = helper.getBlockEntity(pos);
-            device.setStackInSlot(DeviceBlockEntity.INPUT_A, new ItemStack(Items.WHEAT, 3));
+            IItemHandler port = helper.getLevel().getCapability(
+                    Capabilities.ItemHandler.BLOCK, helper.absolutePos(pos), Direction.NORTH);
+            check(helper, port != null, "no item capability on " + blocks[i]);
+            port.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.WHEAT, 3), false);
+            check(helper, port.extractItem(DeviceBlockEntity.INPUT_A, 1, false).getItem() == Items.WHEAT,
+                    "item capability did not extract from " + blocks[i]);
 
             CompoundTag tag = device.getUpdateTag(helper.getLevel().registryAccess());
             check(helper, tag.contains("Items") && tag.getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND).size() > 0,
