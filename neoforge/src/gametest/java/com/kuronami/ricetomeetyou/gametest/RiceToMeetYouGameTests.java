@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.gametest;
 import java.util.List;
 import java.util.UUID;
 
+import com.kuronami.ricetomeetyou.config.DevFastForwardConfig;
 import com.kuronami.ricetomeetyou.fish.FishBucket;
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.fish.FishSizeRules;
@@ -236,6 +237,15 @@ public class RiceToMeetYouGameTests {
             }
         }
         check(helper, found, "vanilla salmon drop has no fish tier");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void devFastForwardIsOffByDefault(GameTestHelper helper) {
+        check(helper, !DevFastForwardConfig.enabled(), "dev fast-forward is on by default");
+        check(helper, DevFastForwardConfig.cropMultiplier() == 1, "crop multiplier is not neutral by default");
+        check(helper, DevFastForwardConfig.fermentMultiplier() == 1, "ferment multiplier is not neutral by default");
         helper.succeed();
     }
 

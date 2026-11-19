@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou;
 
+import com.kuronami.ricetomeetyou.config.DevFastForwardConfig;
 import com.kuronami.ricetomeetyou.config.FishConfig;
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
 import com.kuronami.ricetomeetyou.loot.FishSizeLootModifier;
@@ -19,7 +20,8 @@ public class RiceToMeetYouNeoForge {
         ModRegistries.init();
         NeoForgeRegistrationProvider.registerAll(modEventBus);
         modContainer.registerConfig(ModConfig.Type.CLIENT, SkillCheckConfig.SPEC);
-        modContainer.registerConfig(ModConfig.Type.SERVER, FishConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.SERVER, FishConfig.SPEC, "rice_to_meet_you-fish-server.toml");
+        modContainer.registerConfig(ModConfig.Type.SERVER, DevFastForwardConfig.SPEC, "rice_to_meet_you-dev-server.toml");
         modEventBus.addListener(WorkNetwork::register);
         modEventBus.addListener(FishSizeLootModifier::register);
     }
