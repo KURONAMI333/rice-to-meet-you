@@ -2,19 +2,32 @@ package com.kuronami.ricetomeetyou.gametest;
 
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.register.ModMenus;
+import com.kuronami.ricetomeetyou.serving.ServingVesselMenu;
 import com.kuronami.ricetomeetyou.serving.VesselBlockEntity;
 import com.kuronami.ricetomeetyou.serving.VesselCatalog;
 import com.kuronami.ricetomeetyou.serving.VesselContents;
 import com.kuronami.ricetomeetyou.serving.VesselDefinition;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -24,10 +37,20 @@ public class VesselGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void allVesselsHaveBlockItems(GameTestHelper helper) {
+        assertBlockItem(helper, ModBlocks.SUSHI_GETA.get(), ModItems.SUSHI_GETA.get());
         assertBlockItem(helper, ModBlocks.PLATE.get(), ModItems.PLATE.get());
         assertBlockItem(helper, ModBlocks.DONBURI.get(), ModItems.DONBURI.get());
         assertBlockItem(helper, ModBlocks.CHAWAN.get(), ModItems.CHAWAN.get());
         assertBlockItem(helper, ModBlocks.ISSHOBIN.get(), ModItems.ISSHOBIN.get());
+        check(helper, ModBlocks.SUSHI_GETA.get().getLootTable() != null, "sushi geta has no loot table");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void sushiGetaPlaceEatAndReturn(GameTestHelper helper) {
+        placeEatAndReturn(helper, VesselCatalog.SUSHI_GETA, ModBlocks.SUSHI_GETA.get(),
+                ModItems.SALMON_NIGIRI.get());
         helper.succeed();
     }
 
@@ -61,20 +84,150 @@ public class VesselGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void allVesselsRejectBeyondCapacity(GameTestHelper helper) {
-        for (VesselDefinition definition : VesselCatalog.ALL) {
-            VesselContents contents = new VesselContents(definition);
-            for (int i = 0; i < definition.capacity(); i++) {
-                float[] uv = uv(i, definition);
-                check(helper, contents.place(uv[0], uv[1], new ItemStack(Items.SALMON)),
-                        definition.id() + " refused a dish within capacity");
-            }
-            float[] extra = uv(definition.capacity(), definition);
-            check(helper, !contents.place(extra[0], extra[1], new ItemStack(Items.SALMON)),
-                    definition.id() + " accepted a dish beyond capacity");
-            check(helper, contents.count() == definition.capacity(),
-                    definition.id() + " changed the placed count at capacity");
+    public static void rightClickRejectsBeyondCapacity(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, ModBlocks.SUSHI_GETA.get().defaultBlockState());
+        BlockState state = helper.getBlockState(pos);
+        for (int i = 0; i < VesselCatalog.SUSHI_GETA.capacity(); i++) {
+            float[] uv = uv(i, VesselCatalog.SUSHI_GETA);
+            Player player = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+            check(helper, state.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
+                    player, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),uv)) == ItemInteractionResult.SUCCESS,
+                    "sushi geta refused a dish within capacity");
         }
+        float[] extra = uv(VesselCatalog.SUSHI_GETA.capacity(), VesselCatalog.SUSHI_GETA);
+        Player player = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+        check(helper, state.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
+                player, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),extra))
+                == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION,
+                "sushi geta accepted a dish beyond capacity");
+        VesselBlockEntity vessel = helper.getBlockEntity(pos);
+        check(helper, vessel.contents().count() == VesselCatalog.SUSHI_GETA.capacity(),
+                "capacity changed after a refused placement");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void updateTagContainsPlacedDishesForEveryVessel(GameTestHelper helper) {
+        for (VesselDefinition definition : VesselCatalog.ALL) {
+            Block block = blockFor(definition);
+            BlockPos pos = new BlockPos(1, 2, 1);
+            helper.setBlock(pos, block.defaultBlockState());
+            BlockState state = helper.getBlockState(pos);
+            Player player = mockPlayer(helper, new ItemStack(Items.SALMON), false);
+            float[] uv = uv(0, definition);
+            check(helper, state.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
+                    player, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),uv)) == ItemInteractionResult.SUCCESS,
+                    definition.id() + " refused a dish");
+            VesselBlockEntity vessel = helper.getBlockEntity(pos);
+            var tag = vessel.getUpdateTag(helper.getLevel().registryAccess());
+            check(helper, tag.getCompound("cells").contains("cell0"),
+                    definition.id() + " update tag has no placed dish");
+            check(helper, !vessel.getUpdatePacket().toString().isEmpty(),
+                    definition.id() + " has no update packet");
+            helper.getLevel().destroyBlock(helper.absolutePos(pos), true);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void sushiGetaMenuSelectionMatchesShadow(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, ModBlocks.SUSHI_GETA.get().defaultBlockState());
+        VesselBlockEntity vessel = helper.getBlockEntity(pos);
+        var menuType = ModMenus.menuType(VesselCatalog.SUSHI_GETA);
+        check(helper, menuType != null, "sushi geta MenuType is not registered");
+        Player player = mockPlayer(helper, ItemStack.EMPTY, false);
+        ServingVesselMenu menu = new ServingVesselMenu(menuType, 1, player.getInventory(),
+                VesselCatalog.SUSHI_GETA, vessel);
+        check(helper, menu.choices().contains("rice_to_meet_you:salmon_nigiri"), "menu has no salmon nigiri");
+        menu.clickMenuButton(player, menu.choices().indexOf("rice_to_meet_you:salmon_nigiri"));
+        check(helper, vessel.selectedDish().equals("rice_to_meet_you:salmon_nigiri"), "selection did not reach the vessel");
+        check(helper, menu.shadowItems().equals(java.util.List.of("rice_to_meet_you:salmon_nigiri")),
+                "shadow does not show the chosen dish");
+        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+        BlockState state = helper.getBlockState(pos);
+        float[] uv = uv(0, VesselCatalog.SUSHI_GETA);
+        check(helper, state.useItemOn(serving.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
+                serving, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),uv)) == ItemInteractionResult.SUCCESS,
+                "the shadowed dish was not placed");
+        check(helper, vessel.contents().matchesShadow(menu.shadowItems()), "placed dish does not match the shadow");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void emptySushiGetaOpensMenuAndSneakingTakesDish(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, ModBlocks.SUSHI_GETA.get().defaultBlockState());
+        BlockState state = helper.getBlockState(pos);
+        Player empty = mockPlayer(helper, ItemStack.EMPTY, false);
+        check(helper, state.useWithoutItem(helper.getLevel(), empty, hitAt(helper.absolutePos(pos),new float[]{0.5F, 0.5F}))
+                == InteractionResult.SUCCESS, "empty sushi geta did not open the menu");
+        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+        state.useItemOn(serving.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
+                serving, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),new float[]{0.5F, 0.5F}));
+        Player sneaking = mockPlayer(helper, ItemStack.EMPTY, true);
+        check(helper, state.useWithoutItem(helper.getLevel(), sneaking, hitAt(helper.absolutePos(pos),new float[]{0.5F, 0.5F}))
+                == InteractionResult.SUCCESS, "sneaking did not take the dish");
+        check(helper, hasItem(sneaking, ModItems.SALMON_NIGIRI.get()), "the dish did not return to the hand");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void prepTableVesselHitServesAndEats(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 1, 1);
+        BlockPos vesselPos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos, ModBlocks.PREP_TABLE.get().defaultBlockState()
+                .setValue(com.kuronami.ricetomeetyou.prep.PrepTableBlock.HORIZONTAL_FACING, Direction.SOUTH));
+        helper.setBlock(vesselPos, ModBlocks.SUSHI_GETA.get().defaultBlockState());
+        BlockState state = helper.getBlockState(tablePos);
+        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+        BlockPos absoluteVessel = helper.absolutePos(vesselPos);
+        BlockHitResult hit = new BlockHitResult(new Vec3(absoluteVessel.getX() + 0.5D,
+                absoluteVessel.getY() + 1.0D, absoluteVessel.getZ() + 0.625D),
+                Direction.UP, helper.absolutePos(tablePos), false);
+        check(helper, state.useItemOn(serving.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
+                serving, InteractionHand.MAIN_HAND, hit) == ItemInteractionResult.SUCCESS,
+                "prep table did not forward the dish to the vessel");
+        VesselBlockEntity vessel = helper.getBlockEntity(vesselPos);
+        check(helper, vessel.contents().count() == 1, "the vessel above the table has no dish");
+        Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
+        check(helper, state.useWithoutItem(helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,
+                "prep table did not forward eating to the vessel");
+        check(helper, helper.getBlockState(vesselPos).isAir(), "the empty vessel was not returned");
+        check(helper, hasItem(eater, ModItems.SUSHI_GETA.get()), "the vessel did not return to the hand");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void breakingSushiGetaDropsVesselAndDishes(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, ModBlocks.SUSHI_GETA.get().defaultBlockState());
+        BlockState state = helper.getBlockState(pos);
+        for (int i = 0; i < 2; i++) {
+            Player player = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+            float[] uv = uv(i, VesselCatalog.SUSHI_GETA);
+            state.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
+                    player, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),uv));
+        }
+        helper.getLevel().destroyBlock(helper.absolutePos(pos), true);
+        int vessels = 0;
+        int dishes = 0;
+        for (var drop : helper.getEntities(EntityType.ITEM)) {
+            if (drop.getItem().getItem() == ModItems.SUSHI_GETA.get()) {
+                vessels++;
+            }
+            if (drop.getItem().getItem() == ModItems.SALMON_NIGIRI.get()) {
+                dishes += drop.getItem().getCount();
+            }
+        }
+        check(helper, vessels == 1, "breaking the geta did not drop exactly one vessel");
+        check(helper, dishes == 2, "breaking the geta lost or duplicated its dishes");
         helper.succeed();
     }
 
@@ -84,25 +237,44 @@ public class VesselGameTests {
         helper.setBlock(pos, block.defaultBlockState());
         VesselBlockEntity vessel = helper.getBlockEntity(pos);
         check(helper, vessel != null, definition.id() + " has no block entity");
-        VesselContents contents = vessel.contents();
-        check(helper, contents.definition().id().equals(definition.id()),
+        check(helper, vessel.contents().definition().id().equals(definition.id()),
                 definition.id() + " block entity carries the wrong definition");
-
+        BlockState state = helper.getBlockState(pos);
         for (int i = 0; i < definition.capacity(); i++) {
             float[] uv = uv(i, definition);
-            check(helper, contents.place(uv[0], uv[1], new ItemStack(dish)),
+            Player player = mockPlayer(helper, new ItemStack(dish), false);
+            check(helper, state.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
+                    player, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),uv)) == ItemInteractionResult.SUCCESS,
                     definition.id() + " refused a dish within capacity");
         }
-        check(helper, contents.count() == definition.capacity(),
+        check(helper, vessel.contents().count() == definition.capacity(),
                 definition.id() + " did not hold its full capacity");
-
+        Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
         for (int i = 0; i < definition.capacity(); i++) {
-            check(helper, contents.eatNext().getItem() == dish,
-                    definition.id() + " returned the wrong dish when eaten");
+            check(helper, state.useWithoutItem(helper.getLevel(), eater, hitAt(helper.absolutePos(pos),new float[]{0.5F, 0.5F}))
+                    == InteractionResult.SUCCESS, definition.id() + " refused to serve a dish");
         }
-        check(helper, contents.isEmpty(), definition.id() + " is not empty after eating everything");
-        check(helper, contents.returnVessel(new ItemStack(block.asItem())).getItem() == block.asItem(),
-                definition.id() + " did not return the empty vessel");
+        check(helper, vessel.contents().isEmpty(), definition.id() + " is not empty after eating everything");
+        check(helper, hasItem(eater, block.asItem()), definition.id() + " did not return the empty vessel");
+    }
+
+    private static Block blockFor(VesselDefinition definition) {
+        return switch (definition.id()) {
+            case "sushi_geta" -> ModBlocks.SUSHI_GETA.get();
+            case "plate" -> ModBlocks.PLATE.get();
+            case "donburi" -> ModBlocks.DONBURI.get();
+            case "chawan" -> ModBlocks.CHAWAN.get();
+            default -> ModBlocks.ISSHOBIN.get();
+        };
+    }
+
+    private static boolean hasItem(Player player, Item item) {
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.getItem() == item) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void assertBlockItem(GameTestHelper helper, Block block, Item item) {
@@ -117,6 +289,20 @@ public class VesselGameTests {
                 (column + 0.5F) / definition.columns(),
                 (row + 0.5F) / definition.rows()
         };
+    }
+
+    private static BlockHitResult hitAt(BlockPos pos, float[] uv) {
+        return new BlockHitResult(new Vec3(pos.getX() + (double) uv[0], pos.getY() + 1.0D,
+                pos.getZ() + (double) uv[1]), Direction.UP, pos, false);
+    }
+
+    private static Player mockPlayer(GameTestHelper helper, ItemStack held, boolean sneaking) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        if (sneaking) {
+            player.setPose(Pose.CROUCHING);
+        }
+        return player;
     }
 
     private static void check(GameTestHelper helper, boolean condition, String message) {

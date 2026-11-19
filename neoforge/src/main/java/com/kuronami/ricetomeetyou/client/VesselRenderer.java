@@ -1,36 +1,129 @@
 package com.kuronami.ricetomeetyou.client;
 
+import java.util.List;
+import java.util.Map;
+
 import com.kuronami.ricetomeetyou.serving.ServingVesselBlockEntity;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEntity> {
 
     @Override
     public void render(ServingVesselBlockEntity vessel, float partialTick, PoseStack pose,
                        MultiBufferSource buffer, int light, int overlay) {
-        var cells = vessel.contents().cellsForPersistence();
-        if (cells.isEmpty()) {
-            return;
-        }
+        Map<Integer, ItemStack> cells = vessel.contents().cellsForPersistence();
         var grid = vessel.definition().grid();
         ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
-        for (var entry : cells.entrySet()) {
-            int column = entry.getKey() % grid.columns();
-            int row = entry.getKey() / grid.columns();
-            float x = grid.columns() == 1 ? 0.5F : 0.2F + 0.6F * column / (grid.columns() - 1);
-            float z = grid.rows() == 1 ? 0.5F : 0.2F + 0.6F * row / (grid.rows() - 1);
+        for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
+            float[] position = position(entry.getKey(), grid.columns(), grid.rows());
             pose.pushPose();
-            pose.translate(x, 1.05D, z);
+            pose.translate(position[0], 1.05D, position[1]);
             pose.scale(0.45F, 0.45F, 0.45F);
             itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
                     light, overlay, pose, buffer, vessel.getLevel(), 0);
             pose.popPose();
+        }
+        renderShadow(vessel, grid.columns(), grid.rows(), cells, itemRenderer, pose, buffer, light, overlay);
+    }
+
+    private static void renderShadow(ServingVesselBlockEntity vessel, int columns, int rows,
+                                     Map<Integer, ItemStack> cells, ItemRenderer itemRenderer,
+                                     PoseStack pose, MultiBufferSource buffer, int light, int overlay) {
+        List<String> shadow = vessel.shadowItems();
+        if (shadow.isEmpty()) {
+            return;
+        }
+        MultiBufferSource.BufferSource ghostBuffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
+        MultiBufferSource translucent = renderType -> new GhostVertexConsumer(
+                ghostBuffer.getBuffer(RenderType.translucent()));
+        for (int index = 0; index < shadow.size(); index++) {
+            if (cells.containsKey(index)) {
+                continue;
+            }
+            ResourceLocation id = ResourceLocation.tryParse(shadow.get(index));
+            if (id == null) {
+                continue;
+            }
+            Item item = BuiltInRegistries.ITEM.get(id);
+            if (item == Items.AIR) {
+                continue;
+            }
+            float[] position = position(index, columns, rows);
+            pose.pushPose();
+            pose.translate(position[0], 1.05D, position[1]);
+            pose.scale(0.38F, 0.38F, 0.38F);
+            itemRenderer.renderStatic(new ItemStack(item), ItemDisplayContext.FIXED,
+                    light, overlay, pose, translucent, vessel.getLevel(), 0);
+            pose.popPose();
+        }
+        ghostBuffer.endBatch();
+    }
+
+    private static float[] position(int cell, int columns, int rows) {
+        int column = cell % columns;
+        int row = cell / columns;
+        return new float[]{
+                columns == 1 ? 0.5F : 0.2F + 0.6F * column / (columns - 1),
+                rows == 1 ? 0.5F : 0.2F + 0.6F * row / (rows - 1)
+        };
+    }
+
+    private static final class GhostVertexConsumer implements VertexConsumer {
+
+        private final VertexConsumer delegate;
+
+        private GhostVertexConsumer(VertexConsumer delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            this.delegate.addVertex(x, y, z);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+            this.delegate.setColor(red, green, blue, (int) (alpha * 0.35F));
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            this.delegate.setUv(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            this.delegate.setUv1(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            this.delegate.setUv2(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            this.delegate.setNormal(x, y, z);
+            return this;
         }
     }
 }

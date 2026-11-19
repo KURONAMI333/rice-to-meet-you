@@ -55,11 +55,11 @@ public class VesselBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
             return InteractionResult.PASS;
         }
-        if (vessel.contents().isEmpty() && !player.isShiftKeyDown()) {
+        if (vessel.contents().isEmpty() && !player.isCrouching()) {
             openMenu(level, pos, vessel, player);
             return InteractionResult.SUCCESS;
         }
-        if (player.isShiftKeyDown()) {
+        if (player.isCrouching()) {
             return takeFrom(level, pos, vessel, player, hit) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         return eatFrom(level, pos, vessel, player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
