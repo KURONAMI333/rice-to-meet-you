@@ -28,28 +28,30 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("kamado/cooked_rice"), cookedRice(), null);
         output.accept(id("fermentation/sake"), fermentation(
                 Ingredient.of(DeviceTags.RICE), 1000, 400,
-                new ItemStack(ModItems.SAKE.get(), 1)), null);
+                new ItemStack(ModItems.SAKE.get(), 1), true, true), null);
         output.accept(id("fermentation/vinegar"), fermentation(
                 Ingredient.of(ModItems.SAKE.get()), 0, 300,
-                new ItemStack(ModItems.VINEGAR.get(), 1)), null);
+                new ItemStack(ModItems.VINEGAR.get(), 1), false, false), null);
         output.accept(id("sushi_mixing/sushi_rice"), sushiRice(), null);
     }
 
     private static DeviceRecipe cookedRice() {
         return new DeviceRecipe(type(DeviceKind.KAMA), ModRecipes.KAMADO_SERIALIZER.get(),
                 Ingredient.of(DeviceTags.RICE), Ingredient.EMPTY,
-                1000, new ItemStack(ModItems.COOKED_RICE.get(), 2), 200);
+                1000, new ItemStack(ModItems.COOKED_RICE.get(), 2), 200, false, false);
     }
 
-    private static DeviceRecipe fermentation(Ingredient ingredient, int water, int duration, ItemStack result) {
+    private static DeviceRecipe fermentation(Ingredient ingredient, int water, int duration, ItemStack result,
+                                             boolean requiresHandWork, boolean resultCarriesQuality) {
         return new DeviceRecipe(type(DeviceKind.SHIKOMI_DARU), ModRecipes.FERMENTATION_SERIALIZER.get(),
-                ingredient, Ingredient.EMPTY, water, result, duration);
+                ingredient, Ingredient.EMPTY, water, result, duration,
+                requiresHandWork, resultCarriesQuality);
     }
 
     private static DeviceRecipe sushiRice() {
         return new DeviceRecipe(type(DeviceKind.SUSHI_OKE), ModRecipes.SUSHI_MIXING_SERIALIZER.get(),
                 Ingredient.of(ModItems.COOKED_RICE.get()), Ingredient.of(ModItems.VINEGAR.get()),
-                0, new ItemStack(ModItems.SUSHI_RICE.get(), 1), 1);
+                0, new ItemStack(ModItems.SUSHI_RICE.get(), 1), 1, true, false);
     }
 
     @SuppressWarnings("unchecked")

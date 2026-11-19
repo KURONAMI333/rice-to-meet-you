@@ -1,13 +1,17 @@
 package com.kuronami.ricetomeetyou.device;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
+import com.kuronami.ricetomeetyou.work.WorkResult;
 import com.kuronami.ricetomeetyou.work.WorkSite;
 
 import net.minecraft.core.BlockPos;
@@ -39,6 +43,8 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     private int water;
     private int progress;
     private ResourceLocation activeRecipe;
+    private boolean handWorkDone;
+    private Quality pendingQuality;
 
     public DeviceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DEVICE_TYPE.get(), pos, state);
@@ -57,38 +63,52 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             return;
         }
         DeviceKind kind = this.deviceKind();
-        if (kind == null || kind.usesHandWork()) {
-            return;
-        }
-        if (kind == DeviceKind.KAMA && !this.hasHeatSource()) {
-            this.progress = 0;
-            this.activeRecipe = null;
+        if (kind == null) {
             return;
         }
         DeviceRecipe recipe = this.currentRecipe();
         if (recipe == null || !this.items.get(OUTPUT).isEmpty()) {
-            this.progress = 0;
-            this.activeRecipe = null;
+            this.resetProgress();
+            return;
+        }
+        if (recipe.requiresHandWork() && !this.handWorkDone) {
+            this.resetProgress();
+            return;
+        }
+        if (kind == DeviceKind.KAMA && !this.hasHeatSource()) {
+            this.resetProgress();
             return;
         }
         if (this.water < recipe.water()) {
-            this.progress = 0;
-            this.activeRecipe = null;
+            this.resetProgress();
             return;
         }
         this.activeRecipe = kind.recipeTypeId();
         this.progress++;
         if (this.progress >= WaitTime.requiredTicks(recipe.durationTicks())) {
-            this.finishWaiting(recipe);
+            this.produce(recipe);
         }
     }
 
-    private void finishWaiting(DeviceRecipe recipe) {
-        this.items.get(INPUT_A).shrink(1);
-        this.water = Math.max(0, this.water - recipe.water());
-        this.items.set(OUTPUT, recipe.result().copy());
+    private void resetProgress() {
         this.progress = 0;
         this.activeRecipe = null;
+    }
+
+    private void produce(DeviceRecipe recipe) {
+        this.items.get(INPUT_A).shrink(1);
+        if (!this.items.get(INPUT_B).isEmpty()) {
+            this.items.get(INPUT_B).shrink(1);
+        }
+        this.water = Math.max(0, this.water - recipe.water());
+        ItemStack result = recipe.result().copy();
+        if (recipe.resultCarriesQuality() && this.pendingQuality != null) {
+            result.set(ModDataComponents.QUALITY, new QualityData(this.pendingQuality));
+        }
+        this.items.set(OUTPUT, result);
+        this.pendingQuality = null;
+        this.handWorkDone = false;
+        this.resetProgress();
         this.setChanged();
     }
 
@@ -120,7 +140,9 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
 
     public boolean startHandWork(UUID worker) {
         DeviceKind kind = this.deviceKind();
-        if (kind == null || !kind.usesHandWork() || this.currentRecipe() == null) {
+        DeviceRecipe recipe = this.currentRecipe();
+        if (kind == null || recipe == null || !recipe.requiresHandWork()
+                || this.water < recipe.water() || !this.items.get(OUTPUT).isEmpty()) {
             return false;
         }
         WorkRecordManager.start(worker, this.worldPosition, kind.recipeTypeId(),
@@ -128,9 +150,31 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return true;
     }
 
+    public boolean autoWork() {
+        if (this.level == null || this.level.isClientSide) {
+            return false;
+        }
+        DeviceKind kind = this.deviceKind();
+        DeviceRecipe recipe = this.currentRecipe();
+        if (kind == null || recipe == null || !recipe.requiresHandWork()
+                || this.water < recipe.water() || !this.items.get(OUTPUT).isEmpty()) {
+            return false;
+        }
+        WorkRecordManager.Outcome outcome = WorkRecordManager.auto(this.worldPosition,
+                kind.recipeTypeId(), this.currentMaterials(), HandWorkType.MIX, this);
+        return outcome.result() == WorkResult.COMPLETED;
+    }
+
     @Override
     public List<ItemStack> currentMaterials() {
-        return List.of(this.items.get(INPUT_A), this.items.get(INPUT_B));
+        List<ItemStack> materials = new ArrayList<>();
+        for (int slot = INPUT_A; slot < OUTPUT; slot++) {
+            ItemStack stack = this.items.get(slot);
+            if (!stack.isEmpty()) {
+                materials.add(stack);
+            }
+        }
+        return materials;
     }
 
     @Override
@@ -140,20 +184,16 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
 
     @Override
     public void finish(Quality quality) {
-        DeviceKind kind = this.deviceKind();
-        if (kind == null || !kind.usesHandWork()) {
-            return;
-        }
-        if (this.items.get(INPUT_A).isEmpty() || this.items.get(INPUT_B).isEmpty()) {
-            return;
-        }
         DeviceRecipe recipe = this.currentRecipe();
-        if (recipe == null) {
+        if (recipe == null || !recipe.requiresHandWork() || !this.items.get(OUTPUT).isEmpty()) {
             return;
         }
-        this.items.get(INPUT_A).shrink(1);
-        this.items.get(INPUT_B).shrink(1);
-        this.items.set(OUTPUT, recipe.result().copy());
+        this.pendingQuality = quality;
+        this.handWorkDone = true;
+        this.resetProgress();
+        if (WaitTime.requiredTicks(recipe.durationTicks()) <= 1L) {
+            this.produce(recipe);
+        }
         this.setChanged();
     }
 
@@ -175,6 +215,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             int move = Math.min(stack.getCount(), limit);
             if (!simulate) {
                 this.items.set(slot, stack.copyWithCount(move));
+                this.onInputChanged(slot);
                 this.setChanged();
             }
             return simulate ? stack : stack.copyWithCount(stack.getCount() - move);
@@ -185,6 +226,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         int move = Math.min(limit - current.getCount(), stack.getCount());
         if (!simulate && move > 0) {
             current.grow(move);
+            this.onInputChanged(slot);
             this.setChanged();
         }
         return simulate ? stack : stack.copyWithCount(stack.getCount() - move);
@@ -203,14 +245,27 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         result.setCount(take);
         if (!simulate) {
             current.shrink(take);
+            this.onInputChanged(slot);
             this.setChanged();
         }
         return result;
     }
 
+    private void onInputChanged(int slot) {
+        if (slot < OUTPUT) {
+            this.pendingQuality = null;
+            this.handWorkDone = false;
+            this.resetProgress();
+        } else {
+            this.pendingQuality = null;
+            this.handWorkDone = false;
+        }
+    }
+
     public void setStackInSlot(int slot, ItemStack stack) {
         if (slot >= 0 && slot < SLOTS) {
             this.items.set(slot, stack);
+            this.onInputChanged(slot);
             this.setChanged();
         }
     }
@@ -275,6 +330,10 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         super.saveAdditional(tag, registries);
         tag.putInt("water", this.water);
         tag.putInt("progress", this.progress);
+        tag.putBoolean("handWorkDone", this.handWorkDone);
+        if (this.pendingQuality != null) {
+            tag.putString("pendingQuality", this.pendingQuality.getSerializedName());
+        }
         ListTag list = new ListTag();
         for (int i = 0; i < SLOTS; i++) {
             ItemStack stack = this.items.get(i);
@@ -289,6 +348,15 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         super.loadAdditional(tag, registries);
         this.water = tag.getInt("water");
         this.progress = tag.getInt("progress");
+        this.handWorkDone = tag.getBoolean("handWorkDone");
+        this.pendingQuality = null;
+        String savedQuality = tag.getString("pendingQuality");
+        for (Quality quality : Quality.values()) {
+            if (quality.getSerializedName().equals(savedQuality)) {
+                this.pendingQuality = quality;
+                break;
+            }
+        }
         ListTag list = tag.getList("Items", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(SLOTS, list.size()); i++) {
             CompoundTag entry = list.getCompound(i);
