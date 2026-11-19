@@ -1,18 +1,27 @@
 package com.kuronami.ricetomeetyou.client;
 
-import java.util.function.Consumer;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.lwjgl.glfw.GLFW;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
+import com.kuronami.ricetomeetyou.network.WorkCancelPayload;
+import com.kuronami.ricetomeetyou.network.WorkCompletePayload;
+import com.kuronami.ricetomeetyou.network.WorkStartPayload;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.skillcheck.SkillCheckJudge;
 import com.kuronami.ricetomeetyou.skillcheck.SkillCheckSpec;
+import com.kuronami.ricetomeetyou.work.WorkMissRules;
+import com.kuronami.ricetomeetyou.work.WorkProgress;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -20,33 +29,54 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
 public final class SkillCheckClient {
 
+    private static final List<CheckOutcome> OUTCOMES = new ArrayList<>();
+
+    private static WorkStartPayload activeWork;
+    private static long heldMillis;
+    private static long lastTickMillis;
+    private static int nextNeedle;
+    private static long frozenUntilMillis;
+    private static int selectedSlotAtStart;
+
     private static Double bandCenter;
-    private static long startMillis;
-    private static CheckOutcome lastOutcome;
+    private static long needleStartMillis;
     private static boolean warningPlayed;
-    private static Consumer<CheckOutcome> outcomeSink;
-    private static Runnable stopSink;
+    private static CheckOutcome lastOutcome;
 
     private SkillCheckClient() {
     }
 
-    public static void begin(double centerDegrees) {
-        bandCenter = centerDegrees;
-        startMillis = nowMillis() + SkillCheckConfig.WARNING_LEAD_MILLIS.get();
-        lastOutcome = null;
-        warningPlayed = false;
+    public static void receiveStart(WorkStartPayload payload) {
+        if (activeWork != null) {
+            cancelActive();
+        }
+        activeWork = payload;
+        heldMillis = 0L;
+        lastTickMillis = 0L;
+        nextNeedle = 0;
+        frozenUntilMillis = 0L;
+        OUTCOMES.clear();
+        Minecraft minecraft = Minecraft.getInstance();
+        selectedSlotAtStart = minecraft.player != null ? minecraft.player.getInventory().selected : 0;
+        stopNeedle();
     }
 
-    public static void stop() {
+    public static void begin(double centerDegrees) {
+        bandCenter = centerDegrees;
+        needleStartMillis = nowMillis() + SkillCheckConfig.WARNING_LEAD_MILLIS.get();
+        lastOutcome = null;
+        warningPlayed = false;
+        playSound(SoundEvents.UI_BUTTON_CLICK.value());
+    }
+
+    public static void stopNeedle() {
         bandCenter = null;
         warningPlayed = false;
-        if (stopSink != null) {
-            stopSink.run();
-        }
     }
 
     public static boolean isActive() {
@@ -57,12 +87,55 @@ public final class SkillCheckClient {
         return lastOutcome;
     }
 
-    public static void setOutcomeSink(Consumer<CheckOutcome> sink) {
-        outcomeSink = sink;
+    private static long totalMillis() {
+        return activeWork == null ? WorkProgress.DEFAULT_TOTAL_MILLIS : activeWork.totalMillis();
     }
 
-    public static void setStopSink(Runnable sink) {
-        stopSink = sink;
+    private static void recordNeedleOutcome(CheckOutcome outcome) {
+        OUTCOMES.add(outcome);
+        if (outcome == CheckOutcome.MISS) {
+            WorkMissRules.Penalty penalty = WorkMissRules.apply(
+                    heldMillis, totalMillis(), SkillCheckConfig.MISS_ROLLBACK_FRACTION.get().floatValue(),
+                    nowMillis(), SkillCheckConfig.MISS_FREEZE_MILLIS.get());
+            heldMillis = penalty.elapsedAfterRollback();
+            frozenUntilMillis = penalty.frozenUntilMillis();
+            playSound(SoundEvents.NOTE_BLOCK_BASS.value());
+        } else if (outcome == CheckOutcome.GREAT) {
+            long advance = Math.round((double) totalMillis()
+                    * SkillCheckConfig.HIT_ADVANCE_FRACTION.get().floatValue());
+            heldMillis = Math.min(totalMillis(), heldMillis + advance);
+        }
+    }
+
+    private static void cancelActive() {
+        if (activeWork == null) {
+            return;
+        }
+        BlockPos pos = activeWork.pos();
+        stopNeedle();
+        activeWork = null;
+        OUTCOMES.clear();
+        heldMillis = 0L;
+        nextNeedle = 0;
+        frozenUntilMillis = 0L;
+        lastTickMillis = 0L;
+        PacketDistributor.sendToServer(new WorkCancelPayload(pos));
+    }
+
+    private static void completeActive() {
+        if (activeWork == null) {
+            return;
+        }
+        BlockPos pos = activeWork.pos();
+        List<CheckOutcome> results = List.copyOf(OUTCOMES);
+        activeWork = null;
+        OUTCOMES.clear();
+        stopNeedle();
+        heldMillis = 0L;
+        nextNeedle = 0;
+        frozenUntilMillis = 0L;
+        lastTickMillis = 0L;
+        PacketDistributor.sendToServer(new WorkCompletePayload(pos, results));
     }
 
     @SubscribeEvent
@@ -77,62 +150,131 @@ public final class SkillCheckClient {
         if (!isActive() || !canOperate()) {
             return;
         }
-        long elapsed = nowMillis() - SkillCheckConfig.INPUT_DELAY_COMPENSATION_MILLIS.get() - startMillis;
+        long elapsed = nowMillis() - SkillCheckConfig.INPUT_DELAY_COMPENSATION_MILLIS.get() - needleStartMillis;
         if (elapsed < 0) {
             return;
         }
         lastOutcome = SkillCheckJudge.judge(elapsed, bandCenter, SkillCheckSpec.DEFAULT);
-        if (outcomeSink != null) {
-            outcomeSink.accept(lastOutcome);
-        }
-        stop();
+        recordNeedleOutcome(lastOutcome);
+        stopNeedle();
     }
 
     @SubscribeEvent
     static void onMovement(MovementInputUpdateEvent event) {
-        if (isActive()) {
+        if (isActive() || activeWork != null) {
             event.getInput().jumping = false;
         }
     }
 
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Pre event) {
-        if (!canOperate()) {
-            if (isActive()) {
-                stop();
+        if (activeWork == null) {
+            if (!canOperate() && isActive()) {
+                stopNeedle();
             }
             return;
         }
-        if (!isActive() || warningPlayed) {
+
+        long now = nowMillis();
+        long delta = lastTickMillis == 0L ? 0L : now - lastTickMillis;
+        lastTickMillis = now;
+
+        Minecraft minecraft = Minecraft.getInstance();
+        Player player = minecraft.player;
+        boolean lookingAtTarget = minecraft.hitResult instanceof BlockHitResult hit
+                && hit.getBlockPos().equals(activeWork.pos());
+        boolean sameSlot = player != null && player.getInventory().selected == selectedSlotAtStart;
+        if (!canOperate() || player == null || !sameSlot || !lookingAtTarget
+                || !minecraft.options.keyUse.isDown()) {
+            cancelActive();
             return;
         }
-        warningPlayed = true;
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player != null) {
-            minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
+
+        if (isActive() || WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L) {
+            return;
+        }
+
+        heldMillis = Math.min(totalMillis(), heldMillis + delta);
+        if (nextNeedle < activeWork.needleFractions().size()
+                && heldMillis >= activeWork.needleFractions().get(nextNeedle) * totalMillis()) {
+            double center = nextNeedle < activeWork.bandCenters().size()
+                    ? activeWork.bandCenters().get(nextNeedle) : 180.0D;
+            begin(center);
+            nextNeedle++;
+            return;
+        }
+        if (heldMillis >= totalMillis()) {
+            completeActive();
         }
     }
 
     @SubscribeEvent
     static void onRender(RenderGuiEvent.Post event) {
-        if (!isActive()) {
+        if (activeWork == null && !isActive()) {
             return;
         }
         GuiGraphics graphics = event.getGuiGraphics();
-        int left = 20;
-        int top = 20;
-        int width = 100;
-        graphics.fill(left, top, left + width, top + 6, 0x88000000);
-        long elapsed = nowMillis() - startMillis;
-        if (elapsed < 0L) {
-            graphics.fill(left, top + 8, left + width, top + 12, 0xFFFF0000);
-            return;
+        Minecraft minecraft = Minecraft.getInstance();
+        int centerX = minecraft.getWindow().getGuiScaledWidth() / 2;
+        int centerY = minecraft.getWindow().getGuiScaledHeight() / 2 + 40;
+        int radius = 36;
+
+        drawRing(graphics, centerX, centerY, radius, SkillCheckConfig.HUD_BACKGROUND_COLOR.get());
+
+        if (isActive()) {
+            double goodHalf = SkillCheckSpec.DEFAULT.goodHalfWidthDegrees();
+            double greatHalf = SkillCheckSpec.DEFAULT.greatHalfWidthDegrees();
+            drawArc(graphics, centerX, centerY, radius, bandCenter - goodHalf, bandCenter + goodHalf,
+                    SkillCheckConfig.HUD_BAND_COLOR.get());
+            drawArc(graphics, centerX, centerY, radius, bandCenter - greatHalf, bandCenter + greatHalf,
+                    SkillCheckConfig.HUD_GREAT_COLOR.get());
+            long elapsed = nowMillis() - needleStartMillis;
+            if (elapsed < 0L) {
+                drawRing(graphics, centerX, centerY, radius + 3, SkillCheckConfig.HUD_NEEDLE_COLOR.get());
+            } else {
+                double angle = SkillCheckJudge.angleAt(elapsed, SkillCheckSpec.DEFAULT);
+                drawNeedle(graphics, centerX, centerY, radius, angle,
+                        SkillCheckConfig.HUD_NEEDLE_COLOR.get());
+            }
         }
-        double angle = SkillCheckJudge.angleAt(elapsed, SkillCheckSpec.DEFAULT);
-        int needleX = left + (int) (angle / 360.0 * width);
-        graphics.fill(needleX, top - 2, needleX + 2, top + 8, 0xFFFFFFFF);
-        int bandCenterX = left + (int) (bandCenter / 360.0 * width);
-        graphics.fill(bandCenterX - 2, top, bandCenterX + 2, top + 6, 0xFFE0E000);
+
+        int gaugeWidth = 120;
+        int gaugeX = centerX - gaugeWidth / 2;
+        int gaugeY = centerY + radius + 16;
+        graphics.fill(gaugeX - 1, gaugeY - 1, gaugeX + gaugeWidth + 1, gaugeY + 7,
+                SkillCheckConfig.HUD_BACKGROUND_COLOR.get());
+        int filled = activeWork == null ? 0 : (int) (gaugeWidth * heldMillis / totalMillis());
+        graphics.fill(gaugeX, gaugeY, gaugeX + filled, gaugeY + 5,
+                SkillCheckConfig.HUD_GAUGE_COLOR.get());
+    }
+
+    private static void drawRing(GuiGraphics graphics, int cx, int cy, int radius, int color) {
+        for (double degrees = 0.0; degrees < 360.0; degrees += 6.0) {
+            double radians = Math.toRadians(degrees - 90.0);
+            int x = cx + (int) Math.round(Math.cos(radians) * radius);
+            int y = cy + (int) Math.round(Math.sin(radians) * radius);
+            graphics.fill(x - 1, y - 1, x + 2, y + 2, color);
+        }
+    }
+
+    private static void drawArc(GuiGraphics graphics, int cx, int cy, int radius,
+                                double fromDegrees, double toDegrees, int color) {
+        for (double degrees = fromDegrees; degrees <= toDegrees; degrees += 2.0) {
+            double radians = Math.toRadians(degrees - 90.0);
+            int x = cx + (int) Math.round(Math.cos(radians) * radius);
+            int y = cy + (int) Math.round(Math.sin(radians) * radius);
+            graphics.fill(x - 1, y - 1, x + 2, y + 2, color);
+        }
+    }
+
+    private static void drawNeedle(GuiGraphics graphics, int cx, int cy, int radius,
+                                   double angleDegrees, int color) {
+        double radians = Math.toRadians(angleDegrees - 90.0);
+        for (int step = 0; step <= radius; step += 2) {
+            int x = cx + (int) Math.round(Math.cos(radians) * step);
+            int y = cy + (int) Math.round(Math.sin(radians) * step);
+            graphics.fill(x, y, x + 2, y + 2, color);
+        }
     }
 
     private static boolean canOperate() {
@@ -141,6 +283,13 @@ public final class SkillCheckClient {
                 && !minecraft.isPaused()
                 && minecraft.screen == null
                 && minecraft.isWindowActive();
+    }
+
+    private static void playSound(net.minecraft.sounds.SoundEvent sound) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null) {
+            minecraft.player.playSound(sound, 1.0F, 1.0F);
+        }
     }
 
     private static long nowMillis() {

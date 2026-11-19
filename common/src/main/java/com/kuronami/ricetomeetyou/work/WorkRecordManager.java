@@ -41,6 +41,10 @@ public final class WorkRecordManager {
         } : listener;
     }
 
+    public static synchronized StartListener getStartListener() {
+        return startListener;
+    }
+
     private static void notifyStarted(UUID worker, BlockPos pos, HandWorkType type) {
         startListener.onWorkStarted(WorkStartPlanner.plan(worker, pos, type,
                 WorkProgress.DEFAULT_TOTAL_MILLIS,
