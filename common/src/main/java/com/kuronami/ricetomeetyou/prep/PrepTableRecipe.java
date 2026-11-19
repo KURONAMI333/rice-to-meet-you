@@ -1,0 +1,204 @@
+package com.kuronami.ricetomeetyou.prep;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+
+/**
+ * 調理台で「材料を置いて道具（または素手）で右クリックする」工程をデータで表すレシピ型。
+ * 入力・道具タグ・回数・結果を持つ。回数は台の上の材料のデータ成分に記録する。
+ */
+public final class PrepTableRecipe implements Recipe<CraftingInput> {
+
+    public static final ResourceLocation TYPE_ID =
+            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "prep_table");
+
+    private final Ingredient input;
+    private final ResourceLocation tool;
+    private final Ingredient second;
+    private final int strokes;
+    private final ItemStack result;
+    private final RecipeType<PrepTableRecipe> type;
+    private final RecipeSerializer<?> serializer;
+
+    public PrepTableRecipe(RecipeType<PrepTableRecipe> type, RecipeSerializer<?> serializer,
+                           Ingredient input, ResourceLocation tool, Ingredient second,
+                           int strokes, ItemStack result) {
+        this.type = type;
+        this.serializer = serializer;
+        this.input = input == null ? Ingredient.EMPTY : input;
+        this.tool = tool;
+        this.second = second == null ? Ingredient.EMPTY : second;
+        this.strokes = Math.max(1, strokes);
+        this.result = result;
+    }
+
+    public Ingredient input() {
+        return this.input;
+    }
+
+    public ResourceLocation tool() {
+        return this.tool;
+    }
+
+    public TagKey<Item> toolTag() {
+        return this.tool == null ? null : TagKey.create(Registries.ITEM, this.tool);
+    }
+
+    public boolean needsTool() {
+        return this.tool != null;
+    }
+
+    public Ingredient second() {
+        return this.second;
+    }
+
+    public boolean needsSecond() {
+        return !this.second.isEmpty();
+    }
+
+    public int strokes() {
+        return this.strokes;
+    }
+
+    public ItemStack result() {
+        return this.result;
+    }
+
+    public boolean matchesInput(ItemStack stack) {
+        return !stack.isEmpty() && this.input.test(stack);
+    }
+
+    public boolean matchesSecond(ItemStack stack) {
+        return this.second.isEmpty() ? stack.isEmpty() : this.second.test(stack);
+    }
+
+    @Override
+    public boolean matches(CraftingInput input, Level level) {
+        if (input.size() < 1) {
+            return false;
+        }
+        return this.input.test(input.getItem(0))
+                && (this.second.isEmpty() || (input.size() >= 2 && this.second.test(input.getItem(1))));
+    }
+
+    @Override
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+        return this.result.copy();
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return width >= 1 && height >= 1;
+    }
+
+    @Override
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
+        return this.result;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return this.serializer;
+    }
+
+    @Override
+    public RecipeType<?> getType() {
+        return this.type;
+    }
+
+    public static final class Serializer implements RecipeSerializer<PrepTableRecipe> {
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<Ingredient>> EMPTY_SECOND_STREAM =
+                new StreamCodec<>() {
+                    @Override
+                    public List<Ingredient> decode(RegistryFriendlyByteBuf buf) {
+                        int count = buf.readVarInt();
+                        List<Ingredient> ingredients = new ArrayList<>();
+                        for (int i = 0; i < count; i++) {
+                            ingredients.add(Ingredient.CONTENTS_STREAM_CODEC.decode(buf));
+                        }
+                        return ingredients;
+                    }
+
+                    @Override
+                    public void encode(RegistryFriendlyByteBuf buf, List<Ingredient> ingredients) {
+                        buf.writeVarInt(ingredients.size());
+                        for (Ingredient ingredient : ingredients) {
+                            Ingredient.CONTENTS_STREAM_CODEC.encode(buf, ingredient);
+                        }
+                    }
+                };
+
+        private static final ResourceLocation NO_TOOL =
+                ResourceLocation.fromNamespaceAndPath("minecraft", "empty");
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, ResourceLocation> TOOL_STREAM =
+                new StreamCodec<>() {
+                    @Override
+                    public ResourceLocation decode(RegistryFriendlyByteBuf buf) {
+                        return buf.readResourceLocation();
+                    }
+
+                    @Override
+                    public void encode(RegistryFriendlyByteBuf buf, ResourceLocation value) {
+                        buf.writeResourceLocation(value);
+                    }
+                };
+
+        private final RecipeType<PrepTableRecipe> type;
+        private final MapCodec<PrepTableRecipe> codec;
+        private final StreamCodec<RegistryFriendlyByteBuf, PrepTableRecipe> streamCodec;
+
+        public Serializer(RecipeType<PrepTableRecipe> type) {
+            this.type = type;
+            this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                    Ingredient.CODEC.fieldOf("input").forGetter(PrepTableRecipe::input),
+                    ResourceLocation.CODEC.optionalFieldOf("tool").forGetter(recipe ->
+                            recipe.tool() == null ? java.util.Optional.empty() : java.util.Optional.of(recipe.tool())),
+                    Ingredient.CODEC.optionalFieldOf("second", Ingredient.EMPTY).forGetter(PrepTableRecipe::second),
+                    Codec.INT.optionalFieldOf("strokes", 1).forGetter(PrepTableRecipe::strokes),
+                    ItemStack.CODEC.fieldOf("result").forGetter(PrepTableRecipe::result)
+            ).apply(instance, (input, tool, second, strokes, result) ->
+                    new PrepTableRecipe(type, this, input, tool.orElse(null), second, strokes, result)));
+            this.streamCodec = StreamCodec.composite(
+                    Ingredient.CONTENTS_STREAM_CODEC, PrepTableRecipe::input,
+                    TOOL_STREAM, recipe -> recipe.tool() == null ? NO_TOOL : recipe.tool(),
+                    EMPTY_SECOND_STREAM, recipe -> List.of(recipe.second()),
+                    ByteBufCodecs.VAR_INT, PrepTableRecipe::strokes,
+                    ItemStack.STREAM_CODEC, PrepTableRecipe::result,
+                    (input, tool, second, strokes, result) -> new PrepTableRecipe(type, this, input,
+                            tool.equals(NO_TOOL) ? null : tool,
+                            second.isEmpty() ? Ingredient.EMPTY : second.get(0), strokes, result));
+        }
+
+        @Override
+        public MapCodec<PrepTableRecipe> codec() {
+            return this.codec;
+        }
+
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, PrepTableRecipe> streamCodec() {
+            return this.streamCodec;
+        }
+    }
+}

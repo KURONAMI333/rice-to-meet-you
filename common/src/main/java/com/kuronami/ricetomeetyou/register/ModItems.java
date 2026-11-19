@@ -97,6 +97,20 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> GRILLED_SALMON = ITEMS.register("grilled_salmon",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KATSUOBUSHI = ITEMS.register("katsuobushi",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHUKA_MEN_THICK = ITEMS.register("chuka_men_thick",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHUKA_MEN_MEDIUM = ITEMS.register("chuka_men_medium",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHUKA_MEN_THIN = ITEMS.register("chuka_men_thin",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_DANGO = ITEMS.register("raw_dango",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> DANGO = ITEMS.register("dango",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TEMPURA_BATTER = ITEMS.register("tempura_batter",
+            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> TOOL_RACK =
             ITEMS.register("tool_rack", () -> new BlockItem(ModBlocks.TOOL_RACK.get(), new Item.Properties()));
     public static final RegistryHolder<Item> BASKET =

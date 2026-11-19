@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.client;
 
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -41,7 +42,9 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         pose.translate(-0.5D, 0.0D, -0.5D);
         int seed = (int) table.getBlockPos().asLong();
         if (!material.isEmpty()) {
-            draw(material, 0.5D, 0.625D, 1.05D, 0.45F, pose, buffer, light, overlay, table, seed);
+            Integer strokes = material.get(ModDataComponents.PREP_STROKES);
+            float scale = 0.45F - 0.05F * Math.min(3, strokes == null ? 0 : strokes);
+            draw(material, 0.5D, 0.625D, 1.05D, scale, pose, buffer, light, overlay, table, seed);
         }
         if (!second.isEmpty()) {
             draw(second, 0.5D, 0.875D, 1.05D, 0.45F, pose, buffer, light, overlay, table, seed + 2);

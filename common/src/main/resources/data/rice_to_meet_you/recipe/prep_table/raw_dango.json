@@ -1,0 +1,6 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "tag": "rice_to_meet_you:rice_flour" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:raw_dango", "count": 2 }
+}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "rice_to_meet_you:wheat_flour",
+    { "id": "#c:wheat_flour", "required": false }
+  ]
+}
