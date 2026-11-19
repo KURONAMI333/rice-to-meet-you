@@ -235,8 +235,10 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         private static final StreamCodec<RegistryFriendlyByteBuf, OutcomeSpec> OUTCOME_STREAM =
                 StreamCodec.composite(
                         ItemStack.STREAM_CODEC, OutcomeSpec::result,
-                        ItemStack.STREAM_CODEC, OutcomeSpec::poorResult,
-                        ItemStack.STREAM_CODEC, OutcomeSpec::byproduct,
+                        // poor_result と byproduct は空でよい欄。空を送れる OPTIONAL で送る
+                        // （STREAM_CODEC は空で例外になり、ログイン時のレシピ同期で切断される）。
+                        ItemStack.OPTIONAL_STREAM_CODEC, OutcomeSpec::poorResult,
+                        ItemStack.OPTIONAL_STREAM_CODEC, OutcomeSpec::byproduct,
                         OutcomeSpec::new);
 
         private static final StreamCodec<RegistryFriendlyByteBuf, FluidSpec> FLUID_SPEC_STREAM =
