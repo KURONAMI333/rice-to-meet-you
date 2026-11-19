@@ -10,6 +10,9 @@ import com.kuronami.ricetomeetyou.serving.VesselCatalog;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
+import com.kuronami.ricetomeetyou.platform.Services;
+import com.kuronami.ricetomeetyou.storage.FoodContainerBlockEntity;
+import com.kuronami.ricetomeetyou.storage.ToolRackBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class ModBlockEntities {
@@ -34,6 +37,20 @@ public final class ModBlockEntities {
                     ModBlocks.PLATE.get(), ModBlocks.DONBURI.get(),
                     ModBlocks.CHAWAN.get(), ModBlocks.ISSHOBIN.get()
             ).build(null));
+
+    public static final RegistryHolder<BlockEntityType<FoodContainerBlockEntity>> FOOD_STORAGE =
+            BLOCK_ENTITY_TYPES.register("food_storage", () -> Services.PLATFORM.createBlockEntityType(
+                    FoodContainerBlockEntity::create,
+                    ModBlocks.BASKET.get(),
+                    ModBlocks.RICE_BIN.get(),
+                    ModBlocks.JAR.get(),
+                    ModBlocks.FISH_BOX.get(),
+                    ModBlocks.HANGING.get()));
+
+    public static final RegistryHolder<BlockEntityType<ToolRackBlockEntity>> TOOL_RACK =
+            BLOCK_ENTITY_TYPES.register("tool_rack", () -> Services.PLATFORM.createBlockEntityType(
+                    ToolRackBlockEntity::new,
+                    ModBlocks.TOOL_RACK.get()));
 
     private ModBlockEntities() {
     }

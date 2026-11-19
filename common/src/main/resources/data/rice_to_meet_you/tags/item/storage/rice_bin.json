@@ -1,0 +1,9 @@
+{
+  "values": [
+    { "id": "#rice_to_meet_you:rice", "required": false },
+    "#c:crops/wheat",
+    "#c:seeds/wheat",
+    "minecraft:wheat",
+    "minecraft:wheat_seeds"
+  ]
+}

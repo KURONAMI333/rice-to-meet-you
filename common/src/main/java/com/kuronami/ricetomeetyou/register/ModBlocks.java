@@ -12,6 +12,9 @@ import com.kuronami.ricetomeetyou.world.AmanoriBlock;
 import com.kuronami.ricetomeetyou.world.CropData;
 import com.kuronami.ricetomeetyou.world.ModCropBlock;
 import com.kuronami.ricetomeetyou.world.ModCrops;
+import com.kuronami.ricetomeetyou.storage.FoodContainerBlock;
+import com.kuronami.ricetomeetyou.storage.StorageKind;
+import com.kuronami.ricetomeetyou.storage.ToolRackBlock;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -38,6 +41,18 @@ public final class ModBlocks {
             BLOCKS.register("chawan", () -> new VesselBlock(VesselCatalog.CHAWAN));
     public static final RegistryHolder<Block> ISSHOBIN =
             BLOCKS.register("isshobin", () -> new VesselBlock(VesselCatalog.ISSHOBIN));
+    public static final RegistryHolder<Block> TOOL_RACK =
+            BLOCKS.register("tool_rack", ToolRackBlock::new);
+    public static final RegistryHolder<Block> BASKET =
+            BLOCKS.register("basket", () -> new FoodContainerBlock(StorageKind.BASKET));
+    public static final RegistryHolder<Block> RICE_BIN =
+            BLOCKS.register("rice_bin", () -> new FoodContainerBlock(StorageKind.RICE_BIN));
+    public static final RegistryHolder<Block> JAR =
+            BLOCKS.register("jar", () -> new FoodContainerBlock(StorageKind.JAR));
+    public static final RegistryHolder<Block> FISH_BOX =
+            BLOCKS.register("fish_box", () -> new FoodContainerBlock(StorageKind.FISH_BOX));
+    public static final RegistryHolder<Block> HANGING =
+            BLOCKS.register("hanging", () -> new FoodContainerBlock(StorageKind.HANGING));
 
     private ModBlocks() {
     }

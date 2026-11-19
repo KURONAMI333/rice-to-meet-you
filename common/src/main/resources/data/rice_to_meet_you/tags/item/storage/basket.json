@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#c:foods/vegetable",
+    "#c:foods/fruit",
+    "#c:crops",
+    "#c:crops/cocoa_bean",
+    "minecraft:beetroot",
+    "minecraft:carrot",
+    "minecraft:potato",
+    "minecraft:pumpkin",
+    "minecraft:melon_slice",
+    "minecraft:apple"
+  ]
+}

@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.Block;
 
 public interface IPlatformHelper {
 
-    <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(ModBlockEntitySupplier<T> supplier, Block block);
+    <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(ModBlockEntitySupplier<T> supplier, Block... blocks);
 
     String getPlatformName();
 

@@ -46,5 +46,11 @@
   "block.rice_to_meet_you.plate": "Plate",
   "block.rice_to_meet_you.donburi": "Donburi Bowl",
   "block.rice_to_meet_you.chawan": "Tea Bowl",
-  "block.rice_to_meet_you.isshobin": "Sake Bottle"
+  "block.rice_to_meet_you.isshobin": "Sake Bottle",
+  "block.rice_to_meet_you.tool_rack": "Tool Rack",
+  "block.rice_to_meet_you.basket": "Basket",
+  "block.rice_to_meet_you.rice_bin": "Rice Bin",
+  "block.rice_to_meet_you.jar": "Jar",
+  "block.rice_to_meet_you.fish_box": "Fish Box",
+  "block.rice_to_meet_you.hanging": "Hanging Rack"
 }

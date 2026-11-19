@@ -42,6 +42,18 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SUSHI_RICE = ITEMS.register("sushi_rice",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TOOL_RACK =
+            ITEMS.register("tool_rack", () -> new BlockItem(ModBlocks.TOOL_RACK.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> BASKET =
+            ITEMS.register("basket", () -> new BlockItem(ModBlocks.BASKET.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> RICE_BIN =
+            ITEMS.register("rice_bin", () -> new BlockItem(ModBlocks.RICE_BIN.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> JAR =
+            ITEMS.register("jar", () -> new BlockItem(ModBlocks.JAR.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> FISH_BOX =
+            ITEMS.register("fish_box", () -> new BlockItem(ModBlocks.FISH_BOX.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> HANGING =
+            ITEMS.register("hanging", () -> new BlockItem(ModBlocks.HANGING.get(), new Item.Properties()));
 
     private ModItems() {
     }

@@ -1,0 +1,133 @@
+package com.kuronami.ricetomeetyou.storage;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.ItemStack;
+
+public final class ItemPort {
+
+    private final int slotLimit;
+    private final Predicate<ItemStack> filter;
+    private final List<ItemStack> stacks;
+    private Runnable onChange = () -> {
+    };
+
+    public ItemPort(int slots, int slotLimit, Predicate<ItemStack> filter) {
+        this.slotLimit = slotLimit;
+        this.filter = filter;
+        this.stacks = new ArrayList<>(slots);
+        for (int slot = 0; slot < slots; slot++) {
+            this.stacks.add(ItemStack.EMPTY);
+        }
+    }
+
+    public void setOnChange(Runnable onChange) {
+        this.onChange = onChange;
+    }
+
+    public int getSlots() {
+        return this.stacks.size();
+    }
+
+    public ItemStack getStackInSlot(int slot) {
+        return this.stacks.get(slot);
+    }
+
+    public int getSlotLimit(int slot) {
+        return this.slotLimit;
+    }
+
+    private int getStackLimit(int slot, ItemStack stack) {
+        return Math.min(this.slotLimit, stack.getMaxStackSize());
+    }
+
+    public boolean isItemValid(int slot, ItemStack stack) {
+        if (stack.isEmpty() || !this.filter.test(stack)) {
+            return false;
+        }
+        ItemStack current = this.stacks.get(slot);
+        @Nullable
+        String currentId = current.isEmpty() ? null : StackView.id(current);
+        return StorageRules.canInsert(currentId, StackView.id(stack), current.getCount(), this.slotLimit);
+    }
+
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+        if (stack.isEmpty() || !this.isItemValid(slot, stack)) {
+            return stack;
+        }
+        ItemStack current = this.stacks.get(slot);
+        int limit = this.getStackLimit(slot, stack) - current.getCount();
+        if (limit <= 0) {
+            return stack;
+        }
+        boolean reachedLimit = stack.getCount() > limit;
+        if (!simulate) {
+            if (current.isEmpty()) {
+                this.stacks.set(slot, reachedLimit ? stack.copyWithCount(limit) : stack.copy());
+            } else {
+                current.grow(reachedLimit ? limit : stack.getCount());
+            }
+            this.onChange.run();
+        }
+        return reachedLimit ? stack.copyWithCount(stack.getCount() - limit) : ItemStack.EMPTY;
+    }
+
+    public ItemStack extractItem(int slot, int amount, boolean simulate) {
+        if (amount <= 0) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack current = this.stacks.get(slot);
+        if (current.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        int toExtract = Math.min(amount, current.getMaxStackSize());
+        if (current.getCount() <= toExtract) {
+            if (!simulate) {
+                this.stacks.set(slot, ItemStack.EMPTY);
+                this.onChange.run();
+                return current;
+            }
+            return current.copy();
+        }
+        if (!simulate) {
+            this.stacks.set(slot, current.copyWithCount(current.getCount() - toExtract));
+            this.onChange.run();
+        }
+        return current.copyWithCount(toExtract);
+    }
+
+    public CompoundTag serialize(HolderLookup.Provider registries) {
+        ListTag items = new ListTag();
+        for (int slot = 0; slot < this.stacks.size(); slot++) {
+            ItemStack stack = this.stacks.get(slot);
+            if (!stack.isEmpty()) {
+                CompoundTag tag = new CompoundTag();
+                tag.putInt("Slot", slot);
+                items.add(stack.save(registries, tag));
+            }
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.put("Items", items);
+        tag.putInt("Size", this.stacks.size());
+        return tag;
+    }
+
+    public void deserialize(HolderLookup.Provider registries, CompoundTag tag) {
+        ListTag items = tag.getList("Items", Tag.TAG_COMPOUND);
+        for (int i = 0; i < items.size(); i++) {
+            CompoundTag itemTag = items.getCompound(i);
+            int slot = itemTag.getInt("Slot");
+            if (slot >= 0 && slot < this.stacks.size()) {
+                ItemStack.parse(registries, itemTag).ifPresent(stack -> this.stacks.set(slot, stack));
+            }
+        }
+    }
+}
