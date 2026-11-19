@@ -12,7 +12,7 @@ import net.minecraft.client.player.LocalPlayer;
 public abstract class LocalPlayerNoSlowMixin {
 
     @Redirect(method = "aiStep", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
+            target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z", ordinal = 0))
     private boolean riceToMeetYou$onigiriDoesNotSlow(LocalPlayer player) {
         if (player.isUsingItem() && player.getUseItem().is(PrepTags.ONIGIRI)) {
             return false;
