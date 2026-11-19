@@ -17,6 +17,10 @@ public final class ModSounds {
             () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "shitatsuzumi")));
 
+    public static final RegistryHolder<SoundEvent> CHASEN_MIX = SOUNDS.register("chasen_mix",
+            () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "chasen_mix")));
+
     private ModSounds() {
     }
 

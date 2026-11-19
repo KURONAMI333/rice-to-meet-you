@@ -1,6 +1,7 @@
 {
   "values": [
     "rice_to_meet_you:knife",
+    "rice_to_meet_you:chasen",
     { "id": "#c:tools/knives", "required": false },
     { "id": "#c:knives", "required": false }
   ]

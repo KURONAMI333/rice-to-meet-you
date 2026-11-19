@@ -16,7 +16,11 @@ public final class DishCatalog {
             HandWorkType.GRIP, List.of("rice_to_meet_you:sushi_rice", "rice_to_meet_you:pufferfish_fillet"),
             List.of("rice_to_meet_you:poison_binder"));
 
-    public static final List<FixedDish> FIXED = List.of(SALMON_NIGIRI, PUFFERFISH_NIGIRI);
+    public static final FixedDish MATCHA = new FixedDish("rice_to_meet_you:matcha", "chawan",
+            HandWorkType.MIX, List.of("rice_to_meet_you:matcha_powder", "rice_to_meet_you:hot_water"),
+            List.of());
+
+    public static final List<FixedDish> FIXED = List.of(SALMON_NIGIRI, PUFFERFISH_NIGIRI, MATCHA);
     public static final List<VariableDish> VARIABLE = List.of();
 
     private DishCatalog() {

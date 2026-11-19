@@ -1,0 +1,14 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "water": 250,
+  "result": {
+    "id": "rice_to_meet_you:hot_water",
+    "count": 1
+  },
+  "duration": 100
+}
