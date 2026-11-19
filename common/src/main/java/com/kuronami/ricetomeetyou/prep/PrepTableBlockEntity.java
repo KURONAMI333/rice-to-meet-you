@@ -185,16 +185,17 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             }
             return;
         }
-        GripRecipes.Plan gripPlan = GripRecipes.planFor(this.material, this.second);
-        if (gripPlan != null) {
+        var gripHolder = GripRecipes.find(this.level, this.material, this.second);
+        if (gripHolder != null) {
+            GripRecipe grip = gripHolder.value();
             ItemStack partStack = PrepTags.isMochi(this.material) ? this.material : this.second;
             com.kuronami.ricetomeetyou.quality.Quality part =
-                    gripPlan.takesPartQuality()
+                    grip.partQuality()
                             ? com.kuronami.ricetomeetyou.register.ModDataComponents.peekQuality(partStack)
                             : null;
             com.kuronami.ricetomeetyou.quality.Quality resultQuality =
                     com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(quality, false, part);
-            ItemStack dish = GripRecipes.create(gripPlan, resultQuality);
+            ItemStack dish = GripRecipes.create(grip, resultQuality);
             this.material = ItemStack.EMPTY;
             this.second = ItemStack.EMPTY;
             changed();

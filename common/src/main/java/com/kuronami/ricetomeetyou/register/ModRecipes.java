@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.register;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
+import com.kuronami.ricetomeetyou.prep.GripRecipe;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 
@@ -30,6 +31,9 @@ public final class ModRecipes {
     public static final RegistryHolder<RecipeType<PrepTableRecipe>> PREP_TABLE_TYPE =
             RECIPE_TYPES.register("prep_table", () -> new RecipeType<PrepTableRecipe>() {
             });
+    public static final RegistryHolder<RecipeType<GripRecipe>> GRIP_TYPE =
+            RECIPE_TYPES.register("grip", () -> new RecipeType<GripRecipe>() {
+            });
 
     public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> KAMADO_SERIALIZER =
             serializer("kamado", KAMADO_TYPE);
@@ -53,6 +57,8 @@ public final class ModRecipes {
             serializer("pounding", POUNDING_TYPE);
     public static final RegistryHolder<RecipeSerializer<PrepTableRecipe>> PREP_TABLE_SERIALIZER =
             RECIPE_SERIALIZERS.register("prep_table", () -> new PrepTableRecipe.Serializer(PREP_TABLE_TYPE.get()));
+    public static final RegistryHolder<RecipeSerializer<GripRecipe>> GRIP_SERIALIZER =
+            RECIPE_SERIALIZERS.register("grip", () -> new GripRecipe.Serializer(GRIP_TYPE.get()));
 
     private static RegistryHolder<RecipeType<DeviceRecipe>> recipeType(String name) {
         return RECIPE_TYPES.register(name, () -> new RecipeType<DeviceRecipe>() {

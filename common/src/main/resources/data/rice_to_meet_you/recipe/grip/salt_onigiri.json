@@ -1,0 +1,6 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "tag": "rice_to_meet_you:cooked_rice" },
+  "second": { "item": "rice_to_meet_you:salt" },
+  "result": { "id": "rice_to_meet_you:salt_onigiri", "count": 1 }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "tag": "rice_to_meet_you:mochi" },
+  "second": { "tag": "rice_to_meet_you:adzuki_paste" },
+  "part_quality": true,
+  "result": { "id": "rice_to_meet_you:daifuku", "count": 1 }
+}

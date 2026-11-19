@@ -150,7 +150,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             case START_GRIP -> {
-                if (startGrip(player, table, pos)
+                if (startGrip(player, level, table, pos)
                         || tryPrepStroke(level, table, pos, stack)) {
                     return ItemInteractionResult.SUCCESS;
                 }
@@ -208,7 +208,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (action == PrepTableActions.Action.START_GRIP
-                && (startGrip(player, table, pos)
+                && (startGrip(player, level, table, pos)
                 || tryPrepStroke(level, table, pos, ItemStack.EMPTY))) {
             return InteractionResult.SUCCESS;
         }
@@ -232,14 +232,14 @@ public class PrepTableBlock extends Block implements EntityBlock {
         return InteractionResult.PASS;
     }
 
-    private static boolean startGrip(Player player, PrepTableBlockEntity table, BlockPos pos) {
+    private static boolean startGrip(Player player, Level level, PrepTableBlockEntity table, BlockPos pos) {
         ResourceLocation recipe = GRIP_RECIPE;
         if (!table.hasRiceAndFillet()) {
-            GripRecipes.Plan plan = GripRecipes.planFor(table.material(), table.second());
-            if (plan == null) {
+            RecipeHolder<GripRecipe> grip = GripRecipes.find(level, table.material(), table.second());
+            if (grip == null) {
                 return false;
             }
-            recipe = ResourceLocation.parse(plan.recipeId());
+            recipe = grip.id();
         }
         WorkRecordManager.start(player.getUUID(), pos, recipe,
                 table.currentMaterials(), HandWorkType.GRIP);

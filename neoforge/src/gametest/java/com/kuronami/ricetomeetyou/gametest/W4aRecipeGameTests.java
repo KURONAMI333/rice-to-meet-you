@@ -88,7 +88,7 @@ public class W4aRecipeGameTests {
             if (!MOD.equals(typeId.getNamespace())) {
                 continue;
             }
-            if ("prep_table".equals(typeId.getPath())) {
+            if ("prep_table".equals(typeId.getPath()) || "grip".equals(typeId.getPath())) {
                 continue;
             }
             @SuppressWarnings("unchecked")
