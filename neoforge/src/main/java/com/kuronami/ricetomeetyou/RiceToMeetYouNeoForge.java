@@ -1,10 +1,14 @@
 package com.kuronami.ricetomeetyou;
 
+import com.kuronami.ricetomeetyou.client.FishRenderers;
 import com.kuronami.ricetomeetyou.config.DevFastForwardConfig;
 import com.kuronami.ricetomeetyou.config.FishConfig;
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
 import com.kuronami.ricetomeetyou.fish.FishParams;
+import com.kuronami.ricetomeetyou.fish.RiceFish;
+import com.kuronami.ricetomeetyou.loot.FishingCatchLootModifier;
 import com.kuronami.ricetomeetyou.loot.FishSizeLootModifier;
+import com.kuronami.ricetomeetyou.loot.SquidMeatLootModifier;
 import com.kuronami.ricetomeetyou.event.CreativeTabFiller;
 import com.kuronami.ricetomeetyou.event.WandererTrades;
 import com.kuronami.ricetomeetyou.device.DeviceCapabilities;
@@ -12,6 +16,7 @@ import com.kuronami.ricetomeetyou.platform.ItemPortHandler;
 import com.kuronami.ricetomeetyou.network.WorkNetwork;
 import com.kuronami.ricetomeetyou.platform.registry.NeoForgeRegistrationProvider;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.register.ModEntities;
 import com.kuronami.ricetomeetyou.register.ModRegistries;
 
 import net.neoforged.bus.api.IEventBus;
@@ -21,6 +26,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 
 @Mod(RiceToMeetYou.MODID)
 public class RiceToMeetYouNeoForge {
@@ -33,13 +40,41 @@ public class RiceToMeetYouNeoForge {
         modContainer.registerConfig(ModConfig.Type.SERVER, DevFastForwardConfig.SPEC, "rice_to_meet_you-dev-server.toml");
         modEventBus.addListener(WorkNetwork::register);
         modEventBus.addListener(FishSizeLootModifier::register);
+        modEventBus.addListener(FishingCatchLootModifier::register);
+        modEventBus.addListener(SquidMeatLootModifier::register);
+        modEventBus.addListener(this::registerFishSpawnPlacements);
+        modEventBus.addListener(this::registerFishAttributes);
         modEventBus.addListener(CreativeTabFiller::buildContents);
         NeoForge.EVENT_BUS.addListener(WandererTrades::onWandererTrades);
         modEventBus.addListener(DeviceCapabilities::register);
+        if (net.neoforged.fml.loading.FMLLoader.getDist().isClient()) {
+            modEventBus.addListener(FishRenderers::registerLayers);
+            modEventBus.addListener(FishRenderers::register);
+        }
         com.kuronami.ricetomeetyou.device.WaitTime.setConfiguredMultiplier(
                 () -> DevFastForwardConfig.SPEC.isLoaded() ? DevFastForwardConfig.fermentMultiplier() : 1.0D);
         FishParams.set(FishConfig::params);
         modEventBus.addListener(this::registerCapabilities);
+    }
+
+    private void registerFishAttributes(EntityAttributeCreationEvent event) {
+        var attributes = RiceFish.createAttributes().build();
+        event.put(ModEntities.TUNA.get(), attributes);
+        event.put(ModEntities.SHRIMP.get(), attributes);
+        event.put(ModEntities.BONITO.get(), attributes);
+    }
+
+    private void registerFishSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        RegisterSpawnPlacementsEvent.Operation operation = RegisterSpawnPlacementsEvent.Operation.REPLACE;
+        event.register(ModEntities.TUNA.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RiceFish::canSpawnInWater, operation);
+        event.register(ModEntities.SHRIMP.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RiceFish::canSpawnInWater, operation);
+        event.register(ModEntities.BONITO.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RiceFish::canSpawnInWater, operation);
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {

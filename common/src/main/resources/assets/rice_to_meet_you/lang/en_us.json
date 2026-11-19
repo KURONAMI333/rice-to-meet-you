@@ -59,5 +59,18 @@
   "block.rice_to_meet_you.prep_table": "Prep Table",
   "item.rice_to_meet_you.knife": "Knife",
   "item.rice_to_meet_you.salmon_fillet": "Salmon Fillet",
-  "item.rice_to_meet_you.pufferfish_fillet": "Pufferfish Fillet"
+  "item.rice_to_meet_you.pufferfish_fillet": "Pufferfish Fillet",
+  "item.rice_to_meet_you.raw_tuna": "Raw Tuna",
+  "item.rice_to_meet_you.raw_shrimp": "Raw Shrimp",
+  "item.rice_to_meet_you.raw_bonito": "Raw Bonito",
+  "item.rice_to_meet_you.raw_squid": "Squid Meat",
+  "item.rice_to_meet_you.tuna_bucket": "Bucket of Tuna",
+  "item.rice_to_meet_you.shrimp_bucket": "Bucket of Shrimp",
+  "item.rice_to_meet_you.bonito_bucket": "Bucket of Bonito",
+  "item.rice_to_meet_you.tuna_spawn_egg": "Tuna Spawn Egg",
+  "item.rice_to_meet_you.shrimp_spawn_egg": "Shrimp Spawn Egg",
+  "item.rice_to_meet_you.bonito_spawn_egg": "Bonito Spawn Egg",
+  "entity.rice_to_meet_you.tuna": "Tuna",
+  "entity.rice_to_meet_you.shrimp": "Shrimp",
+  "entity.rice_to_meet_you.bonito": "Bonito"
 }
