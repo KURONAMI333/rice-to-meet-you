@@ -17,11 +17,12 @@ class VesselCatalogTest {
 
     @Test
     void allVesselsCarryTheirGridAndCapacity() {
+        assertDefinition(VesselCatalog.SUSHI_GETA, "sushi_geta", 3, 3, 1);
         assertDefinition(VesselCatalog.PLATE, "plate", 8, 4, 2);
         assertDefinition(VesselCatalog.DONBURI, "donburi", 6, 3, 3);
         assertDefinition(VesselCatalog.CHAWAN, "chawan", 3, 2, 2);
         assertDefinition(VesselCatalog.ISSHOBIN, "isshobin", 1, 1, 1);
-        assertEquals(4, VesselCatalog.ALL.size());
+        assertEquals(5, VesselCatalog.ALL.size());
     }
 
     @Test

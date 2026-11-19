@@ -29,9 +29,15 @@ repositories {
 }
 
 sourceSets {
-    create("gametest") {
+    create("slice") {
         compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
         runtimeClasspath += sourceSets.main.get().output
+    }
+    create("gametest") {
+        compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+        compileClasspath += sourceSets.named("slice").get().output
+        runtimeClasspath += sourceSets.main.get().output
+        runtimeClasspath += sourceSets.named("slice").get().output
     }
 }
 
@@ -40,6 +46,7 @@ neoForge {
     val at = project(":common:${stonecutter.current.project}").file("src/main/resources/META-INF/accesstransformer.cfg")
     if (at.exists()) accessTransformers.from(at.absolutePath)
     addModdingDependenciesTo(sourceSets.named("gametest").get())
+    addModdingDependenciesTo(sourceSets.named("slice").get())
     mods {
         create(modId) {
             sourceSet(sourceSets.main.get())
@@ -47,16 +54,21 @@ neoForge {
         create("${modId}_gametest") {
             sourceSet(sourceSets.named("gametest").get())
         }
+        create("${modId}_slice") {
+            sourceSet(sourceSets.named("slice").get())
+        }
     }
     runs {
         val mainMod = mods.named(modId)
         val gametestMod = mods.named("${modId}_gametest")
+        val sliceMod = mods.named("${modId}_slice")
         configureEach {
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
             loadedMods.set(setOf(mainMod.get()))
         }
         create("client") {
             client()
+            loadedMods.set(setOf(mainMod.get(), sliceMod.get()))
         }
         create("data") {
             data()
@@ -71,7 +83,7 @@ neoForge {
             type.set("gameTestServer")
             gameDirectory = file("run-gametest")
             sourceSet = sourceSets.named("gametest")
-            loadedMods.set(setOf(mainMod.get(), gametestMod.get()))
+            loadedMods.set(setOf(mainMod.get(), gametestMod.get(), sliceMod.get()))
         }
     }
 }
@@ -159,6 +171,7 @@ val verifyNoTestScaffoldingInJar = tasks.register("verifyNoTestScaffoldingInJar"
         val testClassPattern = Regex(".*/[A-Za-z0-9_\$]*Tests?([\\\$][^/]*)?[.]class")
         val testDirPattern = Regex("(?i)(.*/)?tests?/.*")
         val structurePattern = Regex("data/[^/]+/structure/.*")
+        val slicePattern = Regex("com/kuronami/ricetomeetyou/slice/.*")
 
         fun scan(archive: File): List<String> {
             val offences = mutableListOf<String>()
@@ -173,6 +186,13 @@ val verifyNoTestScaffoldingInJar = tasks.register("verifyNoTestScaffoldingInJar"
                         testDirPattern.matches(name) -> offences.add("$name  (test directory)")
                         testClassPattern.matches(name) -> offences.add("$name  (test class name)")
                         structurePattern.matches(name) -> offences.add("$name  (gametest structure template)")
+                        slicePattern.matches(name) -> offences.add("$name  (slice-only source set)")
+                        name.endsWith("neoforge.mods.toml") -> {
+                            val text = zip.getInputStream(entry).use { String(it.readAllBytes(), charset("UTF-8")) }
+                            if (text.contains("${modId}_slice")) {
+                                offences.add("$name  (slice-only mod declaration)")
+                            }
+                        }
                         name.endsWith(".class") -> {
                             val bytes = zip.getInputStream(entry).use { it.readAllBytes() }
                             val text = String(bytes, charset("ISO-8859-1"))

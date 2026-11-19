@@ -35,8 +35,11 @@ class DishCatalogTest {
     }
 
     @Test
-    void emptyCatalogIsValid() {
-        assertTrue(DishCatalog.FIXED.isEmpty());
+    void catalogIsValid() {
+        assertTrue(DishCatalog.FIXED.contains(DishCatalog.SALMON_NIGIRI));
+        assertTrue(DishCatalog.FIXED.contains(DishCatalog.PUFFERFISH_NIGIRI));
+        assertEquals("rice_to_meet_you:upstream", DishCatalog.SALMON_NIGIRI.effects().get(0));
+        assertEquals("rice_to_meet_you:poison_binder", DishCatalog.PUFFERFISH_NIGIRI.effects().get(0));
         assertTrue(DishCatalog.VARIABLE.isEmpty());
         assertTrue(DishCatalog.validate(List.of(), Set.of()).isEmpty());
     }

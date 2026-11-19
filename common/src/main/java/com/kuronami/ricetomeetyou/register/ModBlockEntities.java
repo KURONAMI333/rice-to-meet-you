@@ -38,7 +38,7 @@ public final class ModBlockEntities {
                                 ? vessel.definition() : VesselCatalog.PLATE;
                         return new VesselBlockEntity(pos, state, definition);
                     },
-                    ModBlocks.PLATE.get(), ModBlocks.DONBURI.get(),
+                    ModBlocks.SUSHI_GETA.get(), ModBlocks.PLATE.get(), ModBlocks.DONBURI.get(),
                     ModBlocks.CHAWAN.get(), ModBlocks.ISSHOBIN.get()
             ).build(null));
 

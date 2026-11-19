@@ -22,8 +22,9 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
     public void render(PrepTableBlockEntity table, float partialTick, PoseStack pose,
                        MultiBufferSource buffer, int light, int overlay) {
         ItemStack material = table.material();
+        ItemStack second = table.second();
         ItemStack tool = table.tool();
-        if (material.isEmpty() && tool.isEmpty()) {
+        if (material.isEmpty() && second.isEmpty() && tool.isEmpty()) {
             return;
         }
         Direction facing = table.getBlockState().getValue(PrepTableBlock.HORIZONTAL_FACING);
@@ -41,6 +42,9 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         int seed = (int) table.getBlockPos().asLong();
         if (!material.isEmpty()) {
             draw(material, 0.5D, 0.625D, 1.05D, 0.45F, pose, buffer, light, overlay, table, seed);
+        }
+        if (!second.isEmpty()) {
+            draw(second, 0.5D, 0.875D, 1.05D, 0.45F, pose, buffer, light, overlay, table, seed + 2);
         }
         if (!tool.isEmpty()) {
             draw(tool, 0.5D, 0.125D, 1.05D, 0.45F, pose, buffer, light, overlay, table, seed + 1);

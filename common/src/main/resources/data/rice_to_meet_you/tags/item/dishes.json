@@ -1,4 +1,9 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "rice_to_meet_you:salmon_nigiri",
+    "rice_to_meet_you:salmon_nigiri_broken",
+    { "id": "rice_to_meet_you:pufferfish_nigiri", "required": false },
+    { "id": "rice_to_meet_you:pufferfish_nigiri_broken", "required": false }
+  ]
 }

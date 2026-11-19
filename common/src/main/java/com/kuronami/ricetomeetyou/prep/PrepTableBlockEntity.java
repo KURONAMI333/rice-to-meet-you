@@ -25,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
     private ItemStack material = ItemStack.EMPTY;
+    private ItemStack second = ItemStack.EMPTY;
     private ItemStack tool = ItemStack.EMPTY;
 
     public PrepTableBlockEntity(BlockPos pos, BlockState state) {
@@ -33,6 +34,10 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
     public ItemStack material() {
         return this.material;
+    }
+
+    public ItemStack second() {
+        return this.second;
     }
 
     public ItemStack tool() {
@@ -44,9 +49,21 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         changed();
     }
 
+    public void setSecond(ItemStack stack) {
+        this.second = stack.copy();
+        changed();
+    }
+
     public void setTool(ItemStack stack) {
         this.tool = stack.copy();
         changed();
+    }
+
+    public ItemStack takeSecond() {
+        ItemStack taken = this.second;
+        this.second = ItemStack.EMPTY;
+        changed();
+        return taken;
     }
 
     public ItemStack takeTool() {
@@ -68,6 +85,21 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         changed();
     }
 
+    public boolean hasRiceAndFillet() {
+        return (PrepTags.isSushiRice(this.material) && PrepTags.isFillet(this.second))
+                || (PrepTags.isFillet(this.material) && PrepTags.isSushiRice(this.second));
+    }
+
+    public ItemStack filletStack() {
+        if (PrepTags.isFillet(this.material)) {
+            return this.material;
+        }
+        if (PrepTags.isFillet(this.second)) {
+            return this.second;
+        }
+        return ItemStack.EMPTY;
+    }
+
     private void changed() {
         setChanged();
         if (this.level != null && !this.level.isClientSide) {
@@ -80,11 +112,15 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             if (!this.material.isEmpty()) {
                 Block.popResource(this.level, this.worldPosition, this.material.copy());
             }
+            if (!this.second.isEmpty()) {
+                Block.popResource(this.level, this.worldPosition, this.second.copy());
+            }
             if (!this.tool.isEmpty()) {
                 Block.popResource(this.level, this.worldPosition, this.tool.copy());
             }
         }
         this.material = ItemStack.EMPTY;
+        this.second = ItemStack.EMPTY;
         this.tool = ItemStack.EMPTY;
         changed();
     }
@@ -106,7 +142,14 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
     @Override
     public List<ItemStack> currentMaterials() {
-        return this.material.isEmpty() ? List.of() : List.of(this.material);
+        List<ItemStack> result = new java.util.ArrayList<>(2);
+        if (!this.material.isEmpty()) {
+            result.add(this.material);
+        }
+        if (!this.second.isEmpty()) {
+            result.add(this.second);
+        }
+        return List.copyOf(result);
     }
 
     @Override
@@ -116,6 +159,16 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
     @Override
     public void finish(Quality quality) {
+        if (hasRiceAndFillet()) {
+            ItemStack nigiri = NigiriRecipes.create(filletStack(), quality);
+            this.material = ItemStack.EMPTY;
+            this.second = ItemStack.EMPTY;
+            changed();
+            if (!nigiri.isEmpty() && this.level != null && !this.level.isClientSide) {
+                Block.popResource(this.level, this.worldPosition, nigiri);
+            }
+            return;
+        }
         if (this.material.isEmpty()) {
             return;
         }
@@ -136,6 +189,9 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         if (!this.material.isEmpty()) {
             tag.put("material", this.material.save(registries));
         }
+        if (!this.second.isEmpty()) {
+            tag.put("second", this.second.save(registries));
+        }
         if (!this.tool.isEmpty()) {
             tag.put("tool", this.tool.save(registries));
         }
@@ -146,6 +202,9 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         super.loadAdditional(tag, registries);
         if (tag.contains("material")) {
             this.material = ItemStack.parse(registries, tag.get("material")).orElse(ItemStack.EMPTY);
+        }
+        if (tag.contains("second")) {
+            this.second = ItemStack.parse(registries, tag.get("second")).orElse(ItemStack.EMPTY);
         }
         if (tag.contains("tool")) {
             this.tool = ItemStack.parse(registries, tag.get("tool")).orElse(ItemStack.EMPTY);

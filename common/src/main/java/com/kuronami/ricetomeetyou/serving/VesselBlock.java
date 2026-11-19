@@ -1,10 +1,16 @@
 package com.kuronami.ricetomeetyou.serving;
 
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.dish.DishEffects;
+import com.kuronami.ricetomeetyou.register.ModMenus;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -35,15 +41,12 @@ public class VesselBlock extends Block implements EntityBlock {
     @Override
     public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                            Player player, InteractionHand hand, BlockHitResult hit) {
-        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
+        if (!(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        float[] uv = uv(hit, pos);
-        if (vessel.contents().place(uv[0], uv[1], stack)) {
-            stack.shrink(1);
-            return ItemInteractionResult.SUCCESS;
-        }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return placeOn(level, pos, vessel, stack, player, hit)
+                ? ItemInteractionResult.SUCCESS
+                : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
@@ -52,29 +55,69 @@ public class VesselBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
             return InteractionResult.PASS;
         }
-        VesselContents contents = vessel.contents();
-        if (contents.isEmpty()) {
-            return InteractionResult.PASS;
-        }
-        if (player.isShiftKeyDown()) {
-            float[] uv = uv(hit, pos);
-            ItemStack taken = contents.take(this.definition.grid().cellFor(uv[0], uv[1]));
-            if (taken.isEmpty()) {
-                return InteractionResult.PASS;
-            }
-            give(player, level, taken);
+        if (vessel.contents().isEmpty() && !player.isCrouching()) {
+            openMenu(level, pos, vessel, player);
             return InteractionResult.SUCCESS;
         }
-        ItemStack eaten = contents.eatNext();
+        if (player.isCrouching()) {
+            return takeFrom(level, pos, vessel, player, hit) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        }
+        return eatFrom(level, pos, vessel, player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+    }
+
+    public static boolean placeOn(Level level, BlockPos pos, VesselBlockEntity vessel, ItemStack stack,
+                                  Player player, BlockHitResult hit) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        float[] uv = uv(hit, pos);
+        if (!vessel.contents().place(uv[0], uv[1], stack)) {
+            return false;
+        }
+        vessel.markChanged();
+        return true;
+    }
+
+    public static boolean eatFrom(Level level, BlockPos pos, VesselBlockEntity vessel, Player player) {
+        ItemStack eaten = vessel.contents().eatNext();
         if (eaten.isEmpty()) {
-            return InteractionResult.PASS;
+            return false;
         }
-        if (contents.isEmpty()) {
-            ItemStack returned = contents.returnVessel(new ItemStack(this.asItem()));
+        DishEffects.apply(eaten, player);
+        vessel.markChanged();
+        if (vessel.contents().isEmpty()) {
+            ItemStack returned = vessel.contents().returnVessel(new ItemStack(vessel.getBlockState().getBlock().asItem()));
             level.destroyBlock(pos, false);
-            give(player, level, returned);
+            give(player, returned);
         }
-        return InteractionResult.SUCCESS;
+        return true;
+    }
+
+    public static boolean takeFrom(Level level, BlockPos pos, VesselBlockEntity vessel, Player player,
+                                   BlockHitResult hit) {
+        float[] uv = uv(hit, pos);
+        ItemStack taken = vessel.contents().take(vessel.definition().grid().cellFor(uv[0], uv[1]));
+        if (taken.isEmpty()) {
+            return false;
+        }
+        vessel.markChanged();
+        give(player, taken);
+        return true;
+    }
+
+    public static void openMenu(Level level, BlockPos pos, VesselBlockEntity vessel, Player player) {
+        VesselDefinition definition = vessel.definition();
+        var menuType = ModMenus.menuType(definition);
+        if (menuType == null) {
+            return;
+        }
+        player.openMenu(new SimpleMenuProvider(
+                (containerId, inventory, menuPlayer) -> {
+                    ServingVesselMenu menu = menuType.create(containerId, inventory);
+                    menu.attachVessel(vessel);
+                    return menu;
+                },
+                Component.translatable("block." + RiceToMeetYou.MODID + "." + definition.id())));
     }
 
     private static float[] uv(BlockHitResult hit, BlockPos pos) {
@@ -84,7 +127,7 @@ public class VesselBlock extends Block implements EntityBlock {
         };
     }
 
-    private static void give(Player player, Level level, ItemStack stack) {
+    private static void give(Player player, ItemStack stack) {
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }

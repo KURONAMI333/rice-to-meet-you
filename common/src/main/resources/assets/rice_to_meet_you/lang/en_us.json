@@ -110,5 +110,9 @@
   "effect.rice_to_meet_you.poison_binder.description": "Poison and Weakness cannot take hold.",
   "effect.rice_to_meet_you.shitatsuzumi": "Shitatsuzumi",
   "effect.rice_to_meet_you.shitatsuzumi.description": "Full health and a shield of absorption.",
-  "subtitles.rice_to_meet_you.shitatsuzumi": "Shitatsuzumi"
+  "subtitles.rice_to_meet_you.shitatsuzumi": "Shitatsuzumi",
+  "item.rice_to_meet_you.salmon_nigiri": "Salmon Nigiri",
+  "item.rice_to_meet_you.salmon_nigiri_broken": "Crumbled Salmon Nigiri",
+  "block.rice_to_meet_you.sushi_geta": "Sushi Geta",
+  "item.rice_to_meet_you.sushi_geta": "Sushi Geta"
 }

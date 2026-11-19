@@ -9,12 +9,14 @@ import com.kuronami.ricetomeetyou.dish.VariableDish;
 
 public final class VesselCatalog {
 
+    public static final VesselDefinition SUSHI_GETA = define("sushi_geta", 3, 3, 1);
     public static final VesselDefinition PLATE = define("plate", 8, 4, 2);
     public static final VesselDefinition DONBURI = define("donburi", 6, 3, 3);
     public static final VesselDefinition CHAWAN = define("chawan", 3, 2, 2);
     public static final VesselDefinition ISSHOBIN = define("isshobin", 1, 1, 1);
 
-    public static final List<VesselDefinition> ALL = List.of(PLATE, DONBURI, CHAWAN, ISSHOBIN);
+    public static final List<VesselDefinition> ALL =
+            List.of(SUSHI_GETA, PLATE, DONBURI, CHAWAN, ISSHOBIN);
 
     private VesselCatalog() {
     }
