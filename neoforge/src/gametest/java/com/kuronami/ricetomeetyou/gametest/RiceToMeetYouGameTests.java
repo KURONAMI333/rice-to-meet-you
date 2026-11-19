@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.kuronami.ricetomeetyou.config.DevFastForwardConfig;
+import com.kuronami.ricetomeetyou.effect.EffectDurations;
 import com.kuronami.ricetomeetyou.fish.FishBucket;
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.fish.FishSizeRules;
@@ -197,7 +198,7 @@ public class RiceToMeetYouGameTests {
         DummyDishes.eat(DummyDishes.sashimi("tuna", "salmon"), eater);
         check(helper, eater.hasEffect(MobEffects.MOVEMENT_SPEED), "speed effect is missing");
         check(helper, eater.hasEffect(MobEffects.LUCK), "luck effect is missing");
-        check(helper, eater.getEffect(MobEffects.MOVEMENT_SPEED).getDuration() == 300,
+        check(helper, eater.getEffect(MobEffects.MOVEMENT_SPEED).getDuration() == EffectDurations.REGULAR_TICKS / 2,
                 "two ingredients did not share the base duration");
         helper.succeed();
     }

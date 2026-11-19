@@ -1,0 +1,155 @@
+package com.kuronami.ricetomeetyou.gametest;
+
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.dish.DishTooltip;
+import com.kuronami.ricetomeetyou.dish.EffectApplication;
+import com.kuronami.ricetomeetyou.effect.EffectDurations;
+import com.kuronami.ricetomeetyou.effect.Tsunozutsumi;
+import com.kuronami.ricetomeetyou.effect.TsunozutsumiCooldown;
+import com.kuronami.ricetomeetyou.effect.UpstreamBehavior;
+import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.register.ModMobEffects;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder("rice_to_meet_you")
+public class EffectGameTests {
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void superbDishHealsAndAddsAbsorption(GameTestHelper helper) {
+        TsunozutsumiCooldown.clear();
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.setHealth(5.0F);
+
+        ItemStack dish = DummyDishes.dish(Quality.SUPERB, "salmon");
+        dish.finishUsingItem(eater.level(), eater);
+
+        check(helper, eater.getHealth() == eater.getMaxHealth(), "superb dish did not fully heal");
+        check(helper, eater.hasEffect(MobEffects.ABSORPTION), "superb dish did not add absorption");
+        check(helper, eater.hasEffect(MobEffects.LUCK), "dish effect was lost when tsunozutsumi fired");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void cooldownSuppressesSecondTsunozutsumiButKeepsDishEffect(GameTestHelper helper) {
+        TsunozutsumiCooldown.clear();
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+
+        DummyDishes.dish(Quality.SUPERB, "salmon").finishUsingItem(eater.level(), eater);
+        check(helper, eater.hasEffect(MobEffects.ABSORPTION), "first superb dish did not trigger tsunozutsumi");
+        eater.removeEffect(MobEffects.ABSORPTION);
+
+        DummyDishes.dish(Quality.SUPERB, "salmon").finishUsingItem(eater.level(), eater);
+        check(helper, !eater.hasEffect(MobEffects.ABSORPTION), "tsunozutsumi fired again during the cooldown");
+        check(helper, eater.hasEffect(MobEffects.LUCK), "dish effect was lost during the cooldown");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fineAndRegularDishesDoNotTriggerTsunozutsumi(GameTestHelper helper) {
+        TsunozutsumiCooldown.clear();
+        ServerPlayer fine = helper.makeMockServerPlayerInLevel();
+        DummyDishes.dish(Quality.FINE, "salmon").finishUsingItem(fine.level(), fine);
+        check(helper, !fine.hasEffect(MobEffects.ABSORPTION), "fine dish triggered tsunozutsumi");
+        check(helper, fine.hasEffect(MobEffects.LUCK), "fine dish lost its own effect");
+
+        ServerPlayer regular = helper.makeMockServerPlayerInLevel();
+        DummyDishes.dish(Quality.REGULAR, "salmon").finishUsingItem(regular.level(), regular);
+        check(helper, !regular.hasEffect(MobEffects.ABSORPTION), "regular dish triggered tsunozutsumi");
+        check(helper, regular.hasEffect(MobEffects.LUCK), "regular dish lost its own effect");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void poorDishRestoresHungerOnly(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.getFoodData().setFoodLevel(2);
+        int before = eater.getFoodData().getFoodLevel();
+
+        DummyDishes.dish(Quality.POOR, "salmon").finishUsingItem(eater.level(), eater);
+
+        check(helper, eater.getFoodData().getFoodLevel() > before, "poor dish did not restore hunger");
+        check(helper, !eater.hasEffect(MobEffects.LUCK), "poor dish applied a dish effect");
+        check(helper, !eater.hasEffect(MobEffects.ABSORPTION), "poor dish triggered tsunozutsumi");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void upstreamIgnoresCurrentAndClimbsWaterfalls(GameTestHelper helper) {
+        Mob warded = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 1, 1));
+        warded.addEffect(new MobEffectInstance(ModMobEffects.upstream(), 200));
+        check(helper, UpstreamBehavior.ignoresWaterCurrent(warded), "upstream did not ignore the water current");
+        check(helper, UpstreamBehavior.waterPushSpeed(warded) == 0.0D, "upstream still received a current push");
+        check(helper, UpstreamBehavior.climbsFallingWater(warded), "upstream could not climb falling water");
+
+        Mob plain = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(2, 1, 1));
+        check(helper, !UpstreamBehavior.ignoresWaterCurrent(plain), "entity without upstream ignored the current");
+        check(helper, UpstreamBehavior.waterPushSpeed(plain) == UpstreamBehavior.WATER_PUSH_SPEED,
+                "entity without upstream lost its normal current push");
+        check(helper, !UpstreamBehavior.climbsFallingWater(plain), "entity without upstream climbed falling water");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void poisonBinderBlocksPoisonAndWeakness(GameTestHelper helper) {
+        Mob warded = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 1, 1));
+        warded.addEffect(new MobEffectInstance(ModMobEffects.poisonBinder(), 200));
+        warded.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
+        warded.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100));
+        check(helper, !warded.hasEffect(MobEffects.POISON), "poison was applied through poison binder");
+        check(helper, !warded.hasEffect(MobEffects.WEAKNESS), "weakness was applied through poison binder");
+
+        Mob plain = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(2, 1, 1));
+        plain.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
+        plain.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100));
+        check(helper, plain.hasEffect(MobEffects.POISON), "control entity did not receive poison");
+        check(helper, plain.hasEffect(MobEffects.WEAKNESS), "control entity did not receive weakness");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void tooltipShowsDurationAndOmitsItForTsunozutsumi(GameTestHelper helper) {
+        List<Component> lines = DishTooltip.lines(
+                List.of(new EffectApplication("minecraft:luck", EffectDurations.REGULAR_TICKS)), true);
+        check(helper, lines.size() == 4, "each effect needs a name line and a description line");
+        check(helper, lines.get(0).getString().contains(EffectDurations.format(EffectDurations.REGULAR_TICKS)),
+                "tooltip did not show the effect time");
+        check(helper, !lines.get(2).getString().contains("("), "tsunozutsumi must not show a time");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void tsunozutsumiIsAnInstantEffect(GameTestHelper helper) {
+        check(helper, Tsunozutsumi.ABSORPTION_TICKS > 0, "absorption needs a duration");
+        check(helper, TsunozutsumiCooldown.COOLDOWN_TICKS > 0, "tsunozutsumi needs a cooldown");
+        check(helper, EffectDurations.FINE_TICKS > EffectDurations.REGULAR_TICKS
+                && EffectDurations.SUPERB_TICKS > EffectDurations.FINE_TICKS, "quality must extend duration");
+        helper.succeed();
+    }
+
+    private static void check(GameTestHelper helper, boolean condition, String message) {
+        if (!condition) {
+            helper.fail(message);
+        }
+    }
+}

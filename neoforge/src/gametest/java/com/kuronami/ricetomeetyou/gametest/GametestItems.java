@@ -13,6 +13,9 @@ public final class GametestItems {
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> RICE =
             ITEMS.register("rice", () -> new Item(new Item.Properties()));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> DISH =
+            ITEMS.register("dish", DummyDishItem::new);
+
     private GametestItems() {
     }
 
