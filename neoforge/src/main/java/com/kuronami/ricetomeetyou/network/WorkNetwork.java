@@ -56,7 +56,7 @@ public final class WorkNetwork {
                 WorkCancelPayload.TYPE, WorkCancelPayload.CODEC, WorkNetwork::handleCancel);
         registrar.playToClient(
                 WorkStartPayload.TYPE, WorkStartPayload.CODEC,
-                (payload, context) -> clientStartHandler.accept(payload));
+                (payload, context) -> context.enqueueWork(() -> clientStartHandler.accept(payload)));
 
         WorkRecordManager.setStartListener(info -> {
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
