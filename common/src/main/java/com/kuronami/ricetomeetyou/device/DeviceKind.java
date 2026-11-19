@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 public enum DeviceKind {
 
     KAMA("kamado", true, false),
-    SHIKOMI_DARU("fermentation", true, false),
+    SHIKOMI_DARU("fermentation", true, true),
     SUSHI_OKE("sushi_mixing", false, true);
 
     private final String recipePath;
