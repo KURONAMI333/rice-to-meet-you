@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "minecraft:block/terracotta",
+    "down": "minecraft:block/terracotta",
+    "up": "minecraft:block/bamboo_block",
+    "north": "minecraft:block/terracotta",
+    "south": "minecraft:block/terracotta",
+    "east": "minecraft:block/terracotta",
+    "west": "minecraft:block/terracotta"
+  }
+}

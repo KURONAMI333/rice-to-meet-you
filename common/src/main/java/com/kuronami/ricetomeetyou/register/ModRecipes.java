@@ -22,6 +22,10 @@ public final class ModRecipes {
     public static final RegistryHolder<RecipeType<DeviceRecipe>> POT_TYPE = recipeType("pot");
     public static final RegistryHolder<RecipeType<DeviceRecipe>> FRYER_TYPE = recipeType("fryer");
     public static final RegistryHolder<RecipeType<DeviceRecipe>> GRILL_TYPE = recipeType("grill");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> GRINDING_TYPE = recipeType("grinding");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> DRYING_TYPE = recipeType("drying");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> STEAMING_TYPE = recipeType("steaming");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> POUNDING_TYPE = recipeType("pounding");
 
     public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> KAMADO_SERIALIZER =
             serializer("kamado", KAMADO_TYPE);
@@ -35,6 +39,14 @@ public final class ModRecipes {
             serializer("fryer", FRYER_TYPE);
     public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> GRILL_SERIALIZER =
             serializer("grill", GRILL_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> GRINDING_SERIALIZER =
+            serializer("grinding", GRINDING_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> DRYING_SERIALIZER =
+            serializer("drying", DRYING_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> STEAMING_SERIALIZER =
+            serializer("steaming", STEAMING_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> POUNDING_SERIALIZER =
+            serializer("pounding", POUNDING_TYPE);
 
     private static RegistryHolder<RecipeType<DeviceRecipe>> recipeType(String name) {
         return RECIPE_TYPES.register(name, () -> new RecipeType<DeviceRecipe>() {

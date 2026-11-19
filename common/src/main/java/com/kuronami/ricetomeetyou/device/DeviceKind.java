@@ -1,5 +1,8 @@
 package com.kuronami.ricetomeetyou.device;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 
@@ -10,11 +13,17 @@ public enum DeviceKind {
     KAMA("kamado", true, true, null, ResourceLocation.fromNamespaceAndPath("minecraft", "water")),
     SHIKOMI_DARU("fermentation", true, false, HandWorkType.MIX,
             ResourceLocation.fromNamespaceAndPath("minecraft", "water")),
-    SUSHI_OKE("sushi_mixing", true, false, HandWorkType.MIX,
-            ResourceLocation.fromNamespaceAndPath("minecraft", "water")),
+    SUSHI_OKE("sushi_mixing", false, false, HandWorkType.MIX, null),
     POT("pot", true, true, HandWorkType.LIFT, ResourceLocation.fromNamespaceAndPath("minecraft", "water")),
     FRYER("fryer", true, true, HandWorkType.LIFT, null),
-    GRILL("grill", false, true, HandWorkType.TURN, null);
+    GRILL("grill", false, true, HandWorkType.TURN, null),
+    STONE_MILL("grinding", false, false, HandWorkType.SPIN, null),
+    DRYING_BASKET("drying", false, false, null, null),
+    STEAMER("steaming", true, true, null, ResourceLocation.fromNamespaceAndPath("minecraft", "water")),
+    MORTAR("pounding", false, false, HandWorkType.POUND, null);
+
+    private static final Set<DeviceKind> SKY_REQUIRED = EnumSet.of(DRYING_BASKET);
+    private static final Set<DeviceKind> SHARED_WORK = EnumSet.of(MORTAR);
 
     private final String recipePath;
     private final boolean holdsFluid;
@@ -57,5 +66,17 @@ public enum DeviceKind {
 
     public ResourceLocation defaultFluid() {
         return this.defaultFluid;
+    }
+
+    public boolean requiresHeatSource() {
+        return this.needsHeat;
+    }
+
+    public boolean requiresSky() {
+        return SKY_REQUIRED.contains(this);
+    }
+
+    public boolean usesSharedWork() {
+        return SHARED_WORK.contains(this);
     }
 }

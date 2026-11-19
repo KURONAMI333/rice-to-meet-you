@@ -40,6 +40,14 @@ public final class ModBlocks {
             BLOCKS.register("fryer", () -> new DeviceBlock(DeviceKind.FRYER));
     public static final RegistryHolder<Block> GRILL =
             BLOCKS.register("grill", () -> new DeviceBlock(DeviceKind.GRILL));
+    public static final RegistryHolder<Block> STONE_MILL =
+            BLOCKS.register("stone_mill", () -> new DeviceBlock(DeviceKind.STONE_MILL));
+    public static final RegistryHolder<Block> DRYING_BASKET =
+            BLOCKS.register("drying_basket", () -> new DeviceBlock(DeviceKind.DRYING_BASKET));
+    public static final RegistryHolder<Block> STEAMER =
+            BLOCKS.register("steamer", () -> new DeviceBlock(DeviceKind.STEAMER));
+    public static final RegistryHolder<Block> MORTAR =
+            BLOCKS.register("mortar", () -> new DeviceBlock(DeviceKind.MORTAR));
     public static final RegistryHolder<Block> PLATE =
             BLOCKS.register("plate", () -> new VesselBlock(VesselCatalog.PLATE));
     public static final RegistryHolder<Block> DONBURI =

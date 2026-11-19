@@ -2,6 +2,8 @@ package com.kuronami.ricetomeetyou.network;
 
 import java.util.Optional;
 
+import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
+import com.kuronami.ricetomeetyou.device.DeviceKind;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkSite;
 
@@ -40,9 +42,22 @@ public final class WorkNetwork {
         }
         context.enqueueWork(() -> {
             ServerLevel level = serverPlayer.serverLevel();
-            siteLookup.find(level, payload.pos()).ifPresent(site ->
-                    WorkRecordManager.complete(serverPlayer.getUUID(), serverPlayer.position(),
-                            payload.pos(), payload.outcomes(), site));
+            siteLookup.find(level, payload.pos()).ifPresent(site -> {
+                if (site instanceof DeviceBlockEntity device) {
+                    DeviceKind kind = device.deviceKind();
+                    if (kind == DeviceKind.STONE_MILL) {
+                        device.completeHoldWork(serverPlayer.getUUID());
+                        return;
+                    }
+                    if (kind == DeviceKind.MORTAR) {
+                        device.completeSharedWork(serverPlayer.getUUID(), serverPlayer.position(),
+                                payload.outcomes());
+                        return;
+                    }
+                }
+                WorkRecordManager.complete(serverPlayer.getUUID(), serverPlayer.position(),
+                        payload.pos(), payload.outcomes(), site);
+            });
         });
     }
 }

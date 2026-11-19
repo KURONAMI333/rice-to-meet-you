@@ -35,6 +35,14 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.FRYER.get(), new Item.Properties()));
     public static final RegistryHolder<Item> GRILL = ITEMS.register("grill",
             () -> new BlockItem(ModBlocks.GRILL.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> STONE_MILL = ITEMS.register("stone_mill",
+            () -> new BlockItem(ModBlocks.STONE_MILL.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> DRYING_BASKET = ITEMS.register("drying_basket",
+            () -> new BlockItem(ModBlocks.DRYING_BASKET.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> STEAMER = ITEMS.register("steamer",
+            () -> new BlockItem(ModBlocks.STEAMER.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> MORTAR = ITEMS.register("mortar",
+            () -> new BlockItem(ModBlocks.MORTAR.get(), new Item.Properties()));
     public static final RegistryHolder<Item> PLATE = ITEMS.register("plate",
             () -> new BlockItem(ModBlocks.PLATE.get(), new Item.Properties()));
     public static final RegistryHolder<Item> DONBURI = ITEMS.register("donburi",

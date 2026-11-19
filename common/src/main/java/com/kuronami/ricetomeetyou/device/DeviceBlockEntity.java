@@ -8,8 +8,8 @@ import java.util.UUID;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
-import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkResult;
 import com.kuronami.ricetomeetyou.work.WorkSite;
@@ -31,6 +31,7 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 public class DeviceBlockEntity extends BlockEntity implements WorkSite {
@@ -63,6 +64,13 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return this.level != null && this.level.getBlockState(this.worldPosition.below()).is(DeviceTags.HEAT_SOURCES);
     }
 
+    public boolean hasSkyAccess() {
+        // 真上に光を遮る物が無い（高さマップの最上の遮る物より上にある）。光の計算を待たずに決まる
+        return this.level != null
+                && this.level.getHeight(Heightmap.Types.MOTION_BLOCKING, this.worldPosition.getX(),
+                        this.worldPosition.getZ()) <= this.worldPosition.getY() + 1;
+    }
+
     public void serverTick() {
         if (this.level == null || this.level.isClientSide) {
             return;
@@ -81,6 +89,10 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             return;
         }
         if (kind.needsHeat() && !this.hasHeatSource()) {
+            this.resetProgress();
+            return;
+        }
+        if (kind.requiresSky() && !this.hasSkyAccess()) {
             this.resetProgress();
             return;
         }
@@ -151,9 +163,38 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
                 || !this.items.get(OUTPUT).isEmpty()) {
             return false;
         }
-        WorkRecordManager.start(worker, this.worldPosition, kind.recipeTypeId(),
-                this.currentMaterials(), kind.handWorkType());
+        if (kind.usesSharedWork()) {
+            WorkRecordManager.startShared(worker, this.worldPosition, kind.recipeTypeId(),
+                    this.currentMaterials(), kind.handWorkType());
+        } else {
+            WorkRecordManager.start(worker, this.worldPosition, kind.recipeTypeId(),
+                    this.currentMaterials(), kind.handWorkType());
+        }
         return true;
+    }
+
+    public boolean completeHoldWork(UUID worker) {
+        DeviceKind kind = this.deviceKind();
+        DeviceRecipe recipe = this.currentRecipe();
+        if (kind == null || recipe == null || !recipe.requiresHandWork()
+                || this.water < recipe.water() || !this.items.get(OUTPUT).isEmpty()) {
+            return false;
+        }
+        WorkRecordManager.Outcome outcome = WorkRecordManager.completeHold(worker, this.worldPosition,
+                this.currentMaterials(), kind.handWorkType(), this);
+        return outcome.result() == WorkResult.COMPLETED;
+    }
+
+    public boolean completeSharedWork(UUID worker, Vec3 workerPosition, List<CheckOutcome> outcomes) {
+        DeviceKind kind = this.deviceKind();
+        DeviceRecipe recipe = this.currentRecipe();
+        if (kind == null || recipe == null || !recipe.requiresHandWork()
+                || this.water < recipe.water() || !this.items.get(OUTPUT).isEmpty()) {
+            return false;
+        }
+        WorkRecordManager.Outcome outcome = WorkRecordManager.completeShared(worker, workerPosition,
+                this.worldPosition, outcomes, this);
+        return outcome.result() == WorkResult.COMPLETED;
     }
 
     public boolean autoWork() {
