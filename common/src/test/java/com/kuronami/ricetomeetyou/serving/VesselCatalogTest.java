@@ -1,0 +1,67 @@
+package com.kuronami.ricetomeetyou.serving;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.kuronami.ricetomeetyou.dish.FixedDish;
+import com.kuronami.ricetomeetyou.dish.VariableDish;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
+
+class VesselCatalogTest {
+
+    @Test
+    void allVesselsCarryTheirGridAndCapacity() {
+        assertDefinition(VesselCatalog.PLATE, "plate", 8, 4, 2);
+        assertDefinition(VesselCatalog.DONBURI, "donburi", 6, 3, 3);
+        assertDefinition(VesselCatalog.CHAWAN, "chawan", 3, 2, 2);
+        assertDefinition(VesselCatalog.ISSHOBIN, "isshobin", 1, 1, 1);
+        assertEquals(4, VesselCatalog.ALL.size());
+    }
+
+    @Test
+    void gridAcceptsUpToCapacityAndRejectsBeyond() {
+        for (VesselDefinition definition : VesselCatalog.ALL) {
+            PlacementGrid grid = definition.grid();
+            assertTrue(grid.accepts(definition.capacity() - 1), definition.id());
+            assertFalse(grid.accepts(definition.capacity()), definition.id());
+            assertTrue(definition.capacity() <= grid.totalCells(), definition.id());
+        }
+    }
+
+    @Test
+    void menuContainsOnlyDishesRegisteredForThatVessel() {
+        FixedDish plateDish = new FixedDish("plate_sashimi", "plate", HandWorkType.CUT,
+                List.of("salmon"), List.of());
+        FixedDish bowlDish = new FixedDish("donburi_don", "donburi", HandWorkType.GRIP,
+                List.of("tuna"), List.of());
+        VariableDish variable = new VariableDish("plate_chirashi", "plate", List.of());
+
+        assertEquals(List.of("plate_sashimi", "plate_chirashi"),
+                VesselCatalog.menuFor("plate", List.of(plateDish, bowlDish), List.of(variable)));
+        assertEquals(List.of("donburi_don"),
+                VesselCatalog.menuFor("donburi", List.of(plateDish, bowlDish), List.of(variable)));
+        assertTrue(VesselCatalog.menuFor("chawan", List.of(plateDish, bowlDish), List.of(variable)).isEmpty());
+    }
+
+    @Test
+    void everyVesselCanBeFoundById() {
+        for (VesselDefinition definition : VesselCatalog.ALL) {
+            assertEquals(definition, VesselCatalog.byId(definition.id()));
+        }
+        assertNotNull(VesselCatalog.byId("plate"));
+    }
+
+    private static void assertDefinition(VesselDefinition definition, String id,
+                                         int capacity, int columns, int rows) {
+        assertEquals(id, definition.id());
+        assertEquals(capacity, definition.capacity());
+        assertEquals(columns, definition.columns());
+        assertEquals(rows, definition.rows());
+    }
+}

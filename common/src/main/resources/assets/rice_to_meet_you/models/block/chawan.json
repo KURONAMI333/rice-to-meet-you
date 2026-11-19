@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "rice_to_meet_you:block/chawan",
+    "down": "rice_to_meet_you:block/chawan",
+    "up": "rice_to_meet_you:block/chawan",
+    "north": "rice_to_meet_you:block/chawan",
+    "south": "rice_to_meet_you:block/chawan",
+    "east": "rice_to_meet_you:block/chawan",
+    "west": "rice_to_meet_you:block/chawan"
+  }
+}

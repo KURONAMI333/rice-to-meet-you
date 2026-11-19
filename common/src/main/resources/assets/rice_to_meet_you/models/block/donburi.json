@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "rice_to_meet_you:block/donburi",
+    "down": "rice_to_meet_you:block/donburi",
+    "up": "rice_to_meet_you:block/donburi",
+    "north": "rice_to_meet_you:block/donburi",
+    "south": "rice_to_meet_you:block/donburi",
+    "east": "rice_to_meet_you:block/donburi",
+    "west": "rice_to_meet_you:block/donburi"
+  }
+}

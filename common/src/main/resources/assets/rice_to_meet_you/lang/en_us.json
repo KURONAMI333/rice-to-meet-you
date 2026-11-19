@@ -42,5 +42,9 @@
   "item.rice_to_meet_you.cooked_rice": "Cooked Rice",
   "item.rice_to_meet_you.sake": "Sake",
   "item.rice_to_meet_you.vinegar": "Vinegar",
-  "item.rice_to_meet_you.sushi_rice": "Sushi Rice"
+  "item.rice_to_meet_you.sushi_rice": "Sushi Rice",
+  "block.rice_to_meet_you.plate": "Plate",
+  "block.rice_to_meet_you.donburi": "Donburi Bowl",
+  "block.rice_to_meet_you.chawan": "Tea Bowl",
+  "block.rice_to_meet_you.isshobin": "Sake Bottle"
 }

@@ -26,6 +26,14 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.SHIKOMI_DARU.get(), new Item.Properties()));
     public static final RegistryHolder<Item> SUSHI_OKE = ITEMS.register("sushi_oke",
             () -> new BlockItem(ModBlocks.SUSHI_OKE.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> PLATE = ITEMS.register("plate",
+            () -> new BlockItem(ModBlocks.PLATE.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> DONBURI = ITEMS.register("donburi",
+            () -> new BlockItem(ModBlocks.DONBURI.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> CHAWAN = ITEMS.register("chawan",
+            () -> new BlockItem(ModBlocks.CHAWAN.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> ISSHOBIN = ITEMS.register("isshobin",
+            () -> new BlockItem(ModBlocks.ISSHOBIN.get(), new Item.Properties()));
     public static final RegistryHolder<Item> COOKED_RICE = ITEMS.register("cooked_rice",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SAKE = ITEMS.register("sake",
