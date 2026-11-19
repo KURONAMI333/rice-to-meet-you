@@ -365,7 +365,7 @@ public class RiceToMeetYouGameTests {
             for (int i = 0; i < 100; i++) {
                 device.serverTick();
             }
-            ItemStack sake = device.stackInSlot(DeviceBlockEntity.OUTPUT);
+            ItemStack sake = device.extractItem(DeviceBlockEntity.OUTPUT, 1, false);
             check(helper, sake.getItem() == ModItems.SAKE.get(),
                     "first fermentation did not produce sake");
             check(helper, sake.getItem() != ModItems.VINEGAR.get(),
@@ -373,7 +373,6 @@ public class RiceToMeetYouGameTests {
             check(helper, ModDataComponents.getQuality(sake) == Quality.REGULAR,
                     "auto sake is not regular");
 
-            device.extractItem(DeviceBlockEntity.OUTPUT, 1, false);
             device.setStackInSlot(DeviceBlockEntity.INPUT_A, ItemStack.EMPTY);
             handler.insertItem(DeviceBlockEntity.INPUT_A, sake, false);
             for (int i = 0; i < 100; i++) {
@@ -416,8 +415,8 @@ public class RiceToMeetYouGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void paddleMakesSakeWithSuperbQuality(GameTestHelper helper) {
-        assertPaddledSake(helper, List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), Quality.SUPERB);
+    public static void paddleMakesSakeWithFineQuality(GameTestHelper helper) {
+        assertPaddledSake(helper, List.of(CheckOutcome.GOOD, CheckOutcome.GOOD), Quality.FINE);
         helper.succeed();
     }
 
