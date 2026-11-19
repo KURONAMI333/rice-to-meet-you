@@ -18,11 +18,7 @@ public final class ModMobEffects {
     public static final RegistryHolder<MobEffect> UPSTREAM =
             MOB_EFFECTS.register("upstream", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x4A90D9));
 
-    public static final RegistryHolder<MobEffect> POISON_BINDER =
-            MOB_EFFECTS.register("poison_binder", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x7BC86C));
-
     private static Holder<MobEffect> upstreamHolder;
-    private static Holder<MobEffect> poisonBinderHolder;
 
     private ModMobEffects() {
     }
@@ -35,12 +31,5 @@ public final class ModMobEffects {
             upstreamHolder = BuiltInRegistries.MOB_EFFECT.getHolder(UPSTREAM.getId()).orElseThrow();
         }
         return upstreamHolder;
-    }
-
-    public static Holder<MobEffect> poisonBinder() {
-        if (poisonBinderHolder == null) {
-            poisonBinderHolder = BuiltInRegistries.MOB_EFFECT.getHolder(POISON_BINDER.getId()).orElseThrow();
-        }
-        return poisonBinderHolder;
     }
 }

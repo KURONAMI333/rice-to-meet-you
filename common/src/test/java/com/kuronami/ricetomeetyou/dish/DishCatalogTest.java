@@ -3,11 +3,13 @@ package com.kuronami.ricetomeetyou.dish;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import com.kuronami.ricetomeetyou.effect.EffectIds;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 
 class DishCatalogTest {
@@ -36,11 +38,19 @@ class DishCatalogTest {
 
     @Test
     void catalogIsValid() {
+        assertEquals(1, DishCatalog.FIXED.size());
         assertTrue(DishCatalog.FIXED.contains(DishCatalog.SALMON_NIGIRI));
-        assertTrue(DishCatalog.FIXED.contains(DishCatalog.PUFFERFISH_NIGIRI));
         assertEquals("rice_to_meet_you:upstream", DishCatalog.SALMON_NIGIRI.effects().get(0));
-        assertEquals("rice_to_meet_you:poison_binder", DishCatalog.PUFFERFISH_NIGIRI.effects().get(0));
         assertTrue(DishCatalog.VARIABLE.isEmpty());
         assertTrue(DishCatalog.validate(List.of(), Set.of()).isEmpty());
+    }
+
+    @Test
+    void shippingCatalogHasOnlyShippingEffectIds() {
+        Set<String> effectIds = new HashSet<>();
+        for (FixedDish dish : DishCatalog.FIXED) {
+            effectIds.addAll(dish.effects());
+        }
+        assertEquals(Set.of(EffectIds.UPSTREAM), effectIds);
     }
 }

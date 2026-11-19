@@ -12,7 +12,7 @@ public record VesselDefinition(String id, int capacity, int columns, int rows,
 
     public VesselDefinition {
         shadow = List.copyOf(shadow);
-        menu = List.copyOf(menu);
+        menu = java.util.Objects.requireNonNull(menu);
     }
 
     public PlacementGrid grid() {

@@ -1,5 +1,8 @@
 package com.kuronami.ricetomeetyou.prep;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
@@ -15,17 +18,23 @@ import net.minecraft.world.item.Items;
 public final class NigiriRecipes {
 
     private static final String NAMESPACE = "rice_to_meet_you";
+    private static final Map<String, String> EXTRA_OUTPUTS = new HashMap<>();
 
     private NigiriRecipes() {
+    }
+
+    public static void registerOutput(String filletId, String outputId) {
+        EXTRA_OUTPUTS.put(filletId, outputId);
     }
 
     public static String outputId(Item fillet, Quality quality) {
         String name;
         if (fillet == ModItems.SALMON_FILLET.get()) {
             name = "salmon_nigiri";
-        } else if (fillet == ModItems.PUFFERFISH_FILLET.get()) {
-            name = "pufferfish_nigiri";
         } else {
+            name = EXTRA_OUTPUTS.get(BuiltInRegistries.ITEM.getKey(fillet).toString());
+        }
+        if (name == null) {
             return "";
         }
         return NAMESPACE + ":" + name + (quality == Quality.POOR ? "_broken" : "");
