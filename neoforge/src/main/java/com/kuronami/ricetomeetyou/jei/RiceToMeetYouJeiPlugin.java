@@ -1,0 +1,128 @@
+package com.kuronami.ricetomeetyou.jei;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.device.DeviceRecipe;
+import com.kuronami.ricetomeetyou.dish.DishCatalog;
+import com.kuronami.ricetomeetyou.dish.FixedDish;
+import com.kuronami.ricetomeetyou.prep.GripRecipe;
+import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
+import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog;
+import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DeviceView;
+import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.register.ModRecipes;
+import com.kuronami.ricetomeetyou.serving.VesselCatalog;
+
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+
+@JeiPlugin
+public final class RiceToMeetYouJeiPlugin implements IModPlugin {
+
+    private static final ResourceLocation UID =
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "jei");
+    private static final RecipeType<ServingDisplay> SERVING_TYPE =
+            RecipeType.create(RiceToMeetYou.MODID, "serving", ServingDisplay.class);
+
+    @Override
+    public ResourceLocation getPluginUid() {
+        return UID;
+    }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration registration) {
+        IGuiHelper guiHelper = registration.getJeiHelpers().getGuiHelper();
+        for (DeviceView view : RecipeViewCatalog.deviceViews()) {
+            Item catalyst = JeiItems.item(view.catalystItemId().toString());
+            registration.addRecipeCategories(new DeviceRecipeCategory(
+                    RecipeType.createRecipeHolderType(view.typeId()), view,
+                    guiHelper.createDrawableItemLike(catalyst), guiHelper));
+        }
+        RecipeType<RecipeHolder<PrepTableRecipe>> prepType =
+                RecipeType.createRecipeHolderType(PrepTableRecipe.TYPE_ID);
+        registration.addRecipeCategories(new PrepTableCategory(prepType,
+                guiHelper.createDrawableItemLike(ModItems.PREP_TABLE_ITEM.get()), guiHelper));
+        RecipeType<RecipeHolder<GripRecipe>> gripType =
+                RecipeType.createRecipeHolderType(RecipeViewCatalog.GRIP_TYPE_ID);
+        registration.addRecipeCategories(new GripCategory(gripType,
+                guiHelper.createDrawableItemLike(ModItems.SALMON_NIGIRI.get()), guiHelper));
+        registration.addRecipeCategories(new ServingCategory(SERVING_TYPE,
+                guiHelper.createDrawableItemLike(ModItems.PLATE.get()), guiHelper));
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration registration) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        RecipeManager recipeManager = level.getRecipeManager();
+        for (DeviceView view : RecipeViewCatalog.deviceViews()) {
+            registration.addRecipes(RecipeType.createRecipeHolderType(view.typeId()),
+                    recipeManager.getAllRecipesFor(deviceType(view.typeId())));
+        }
+        registration.addRecipes(RecipeType.createRecipeHolderType(PrepTableRecipe.TYPE_ID),
+                recipeManager.getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get()));
+        registration.addRecipes(RecipeType.createRecipeHolderType(RecipeViewCatalog.GRIP_TYPE_ID),
+                recipeManager.getAllRecipesFor(ModRecipes.GRIP_TYPE.get()));
+        registration.addRecipes(SERVING_TYPE, servingDisplays());
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        for (DeviceView view : RecipeViewCatalog.deviceViews()) {
+            registration.addRecipeCatalyst(new ItemStack(JeiItems.item(view.catalystItemId().toString())),
+                    RecipeType.createRecipeHolderType(view.typeId()));
+        }
+        registration.addRecipeCatalyst(new ItemStack(ModItems.PREP_TABLE_ITEM.get()),
+                RecipeType.createRecipeHolderType(PrepTableRecipe.TYPE_ID));
+        for (com.kuronami.ricetomeetyou.serving.VesselDefinition vessel
+                : VesselCatalog.ALL) {
+            registration.addRecipeCatalyst(new ItemStack(JeiItems.item(vessel.id())), SERVING_TYPE);
+        }
+    }
+
+    private static List<ServingDisplay> servingDisplays() {
+        List<ServingDisplay> displays = new ArrayList<>();
+        for (FixedDish dish : DishCatalog.FIXED) {
+            String work = dish.workType() == null ? "" : dish.workType().id();
+            displays.add(new ServingDisplay(dish.id(), dish.vessel(), dish.ingredients(), dish.id(), work));
+        }
+        displays.add(new ServingDisplay("sample/sashimi", "plate",
+                List.of("rice_to_meet_you:sashimi_piece"), "rice_to_meet_you:sashimi", "cut"));
+        displays.add(new ServingDisplay("sample/kaisendon", "donburi",
+                List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:sashimi_piece"),
+                "rice_to_meet_you:kaisendon", "cut"));
+        return displays;
+    }
+
+    private static net.minecraft.world.item.crafting.RecipeType<DeviceRecipe> deviceType(ResourceLocation id) {
+        return switch (id.getPath()) {
+            case "kamado" -> ModRecipes.KAMADO_TYPE.get();
+            case "fermentation" -> ModRecipes.FERMENTATION_TYPE.get();
+            case "sushi_mixing" -> ModRecipes.SUSHI_MIXING_TYPE.get();
+            case "pot" -> ModRecipes.POT_TYPE.get();
+            case "fryer" -> ModRecipes.FRYER_TYPE.get();
+            case "grill" -> ModRecipes.GRILL_TYPE.get();
+            case "grinding" -> ModRecipes.GRINDING_TYPE.get();
+            case "drying" -> ModRecipes.DRYING_TYPE.get();
+            case "steaming" -> ModRecipes.STEAMING_TYPE.get();
+            case "pounding" -> ModRecipes.POUNDING_TYPE.get();
+            default -> throw new IllegalArgumentException("unknown device recipe type: " + id);
+        };
+    }
+}
