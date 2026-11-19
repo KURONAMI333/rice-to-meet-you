@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "minecraft:block/blackstone",
+    "down": "minecraft:block/blackstone",
+    "up": "minecraft:block/blackstone",
+    "north": "minecraft:block/blackstone",
+    "south": "minecraft:block/blackstone",
+    "east": "minecraft:block/blackstone",
+    "west": "minecraft:block/blackstone"
+  }
+}

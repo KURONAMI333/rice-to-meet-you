@@ -8,6 +8,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -16,13 +17,17 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-public final class DeviceRecipe implements Recipe<CraftingInput> {
+public final class DeviceRecipe {
+
+    public static final ResourceLocation DEFAULT_FLUID =
+            ResourceLocation.fromNamespaceAndPath("minecraft", "water");
 
     private final RecipeType<DeviceRecipe> type;
     private final RecipeSerializer<?> serializer;
     private final Ingredient ingredient;
     private final Ingredient secondary;
     private final int water;
+    private final ResourceLocation fluid;
     private final ItemStack result;
     private final int durationTicks;
     private final boolean requiresHandWork;
@@ -32,11 +37,20 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                         Ingredient ingredient, Ingredient secondary, int water,
                         ItemStack result, int durationTicks,
                         boolean requiresHandWork, boolean resultCarriesQuality) {
+        this(type, serializer, ingredient, secondary, water, DEFAULT_FLUID, result,
+                durationTicks, requiresHandWork, resultCarriesQuality);
+    }
+
+    public DeviceRecipe(RecipeType<DeviceRecipe> type, RecipeSerializer<?> serializer,
+                        Ingredient ingredient, Ingredient secondary, int water, ResourceLocation fluid,
+                        ItemStack result, int durationTicks,
+                        boolean requiresHandWork, boolean resultCarriesQuality) {
         this.type = type;
         this.serializer = serializer;
         this.ingredient = ingredient;
         this.secondary = secondary;
         this.water = Math.max(0, water);
+        this.fluid = fluid == null ? DEFAULT_FLUID : fluid;
         this.result = result;
         this.durationTicks = Math.max(1, durationTicks);
         this.requiresHandWork = requiresHandWork;
@@ -53,6 +67,10 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
 
     public int water() {
         return this.water;
+    }
+
+    public ResourceLocation fluid() {
+        return this.fluid;
     }
 
     public ItemStack result() {
@@ -113,6 +131,19 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
 
     public static final class Serializer implements RecipeSerializer<DeviceRecipe> {
 
+        private static final StreamCodec<RegistryFriendlyByteBuf, ResourceLocation> FLUID_STREAM =
+                new StreamCodec<>() {
+                    @Override
+                    public ResourceLocation decode(RegistryFriendlyByteBuf buf) {
+                        return buf.readResourceLocation();
+                    }
+
+                    @Override
+                    public void encode(RegistryFriendlyByteBuf buf, ResourceLocation value) {
+                        buf.writeResourceLocation(value);
+                    }
+                };
+
         private final RecipeType<DeviceRecipe> type;
         private final MapCodec<DeviceRecipe> codec;
         private final StreamCodec<RegistryFriendlyByteBuf, DeviceRecipe> streamCodec;
@@ -124,24 +155,27 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                     Ingredient.CODEC.optionalFieldOf("secondary", Ingredient.EMPTY)
                             .forGetter(DeviceRecipe::secondary),
                     Codec.INT.fieldOf("water").forGetter(DeviceRecipe::water),
+                    ResourceLocation.CODEC.optionalFieldOf("fluid", DeviceRecipe.DEFAULT_FLUID)
+                            .forGetter(DeviceRecipe::fluid),
                     ItemStack.CODEC.fieldOf("result").forGetter(DeviceRecipe::result),
                     Codec.INT.fieldOf("duration").forGetter(DeviceRecipe::durationTicks),
                     Codec.BOOL.optionalFieldOf("requires_hand_work", false)
                             .forGetter(DeviceRecipe::requiresHandWork),
                     Codec.BOOL.optionalFieldOf("result_carries_quality", false)
                             .forGetter(DeviceRecipe::resultCarriesQuality)
-            ).apply(instance, (ingredient, secondary, water, result, duration, handWork, quality) ->
-                    new DeviceRecipe(type, this, ingredient, secondary, water, result, duration,
+            ).apply(instance, (ingredient, secondary, water, fluid, result, duration, handWork, quality) ->
+                    new DeviceRecipe(type, this, ingredient, secondary, water, fluid, result, duration,
                             handWork, quality)));
             this.streamCodec = StreamCodec.composite(
                     Ingredient.CONTENTS_STREAM_CODEC, DeviceRecipe::ingredient,
                     Ingredient.CONTENTS_STREAM_CODEC, DeviceRecipe::secondary,
                     ByteBufCodecs.VAR_INT, DeviceRecipe::water,
+                    FLUID_STREAM, DeviceRecipe::fluid,
                     ItemStack.STREAM_CODEC, DeviceRecipe::result,
                     ByteBufCodecs.VAR_INT, DeviceRecipe::durationTicks,
                     ByteBufCodecs.VAR_INT, DeviceRecipe::flags,
-                    (ingredient, secondary, water, result, duration, flags) ->
-                            new DeviceRecipe(type, this, ingredient, secondary, water, result,
+                    (ingredient, secondary, water, fluid, result, duration, flags) ->
+                            new DeviceRecipe(type, this, ingredient, secondary, water, fluid, result,
                                     duration, (flags & 1) != 0, (flags & 2) != 0));
         }
 

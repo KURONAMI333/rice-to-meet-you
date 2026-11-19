@@ -1,0 +1,8 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredient": { "item": "rice_to_meet_you_gametest:pot_input" },
+  "water": 1000,
+  "result": { "id": "minecraft:cooked_salmon", "count": 1 },
+  "duration": 1,
+  "requires_hand_work": true
+}
