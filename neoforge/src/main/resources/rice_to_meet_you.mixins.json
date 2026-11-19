@@ -11,6 +11,7 @@
     "TeahouseStepSoundMixin"
   ],
   "client": [
+    "LocalPlayerNoSlowMixin",
     "TipsyCameraMixin"
   ],
   "injectors": {

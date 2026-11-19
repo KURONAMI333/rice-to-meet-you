@@ -84,7 +84,13 @@ public class PrepTableBlock extends Block implements EntityBlock {
                     if (!table.material().isEmpty()) {
                         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
                     }
-                    table.setMaterial(oneOf(stack));
+                    ItemStack placed = oneOf(stack);
+                    if (PrepTags.isDango(stack) && stack.getCount() >= 3) {
+                        placed.setCount(3);
+                    }
+                    table.setMaterial(placed);
+                    stack.consume(placed.getCount(), player);
+                    return ItemInteractionResult.SUCCESS;
                 }
                 stack.consume(1, player);
                 return ItemInteractionResult.SUCCESS;
@@ -144,7 +150,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             case START_GRIP -> {
-                if (startGrip(player, table, pos)
+                if (startGrip(player, level, table, pos)
                         || tryPrepStroke(level, table, pos, stack)) {
                     return ItemInteractionResult.SUCCESS;
                 }
@@ -202,7 +208,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (action == PrepTableActions.Action.START_GRIP
-                && (startGrip(player, table, pos)
+                && (startGrip(player, level, table, pos)
                 || tryPrepStroke(level, table, pos, ItemStack.EMPTY))) {
             return InteractionResult.SUCCESS;
         }
@@ -226,11 +232,16 @@ public class PrepTableBlock extends Block implements EntityBlock {
         return InteractionResult.PASS;
     }
 
-    private static boolean startGrip(Player player, PrepTableBlockEntity table, BlockPos pos) {
+    private static boolean startGrip(Player player, Level level, PrepTableBlockEntity table, BlockPos pos) {
+        ResourceLocation recipe = GRIP_RECIPE;
         if (!table.hasRiceAndFillet()) {
-            return false;
+            RecipeHolder<GripRecipe> grip = GripRecipes.find(level, table.material(), table.second());
+            if (grip == null) {
+                return false;
+            }
+            recipe = grip.id();
         }
-        WorkRecordManager.start(player.getUUID(), pos, GRIP_RECIPE,
+        WorkRecordManager.start(player.getUUID(), pos, recipe,
                 table.currentMaterials(), HandWorkType.GRIP);
         return true;
     }

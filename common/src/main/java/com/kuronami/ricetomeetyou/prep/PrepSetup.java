@@ -1,5 +1,9 @@
 package com.kuronami.ricetomeetyou.prep;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.fish.FishTags;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
@@ -21,5 +25,14 @@ public final class PrepSetup {
             }
             return stack;
         });
+        FilletRegistry.registerTag(FishTags.RAW_TUNA, result -> {
+            TunaCutRules.Split split = TunaCutRules.split(result.tier());
+            List<ItemStack> fillets = new ArrayList<>();
+            fillets.add(new ItemStack(ModItems.TUNA_AKAMI_FILLET.get(), split.akami()));
+            fillets.add(new ItemStack(ModItems.TUNA_TORO_FILLET.get(), split.toro()));
+            return fillets;
+        });
+        NigiriRecipes.registerOutput("rice_to_meet_you:tuna_akami_fillet", "tuna_akami_nigiri");
+        NigiriRecipes.registerOutput("rice_to_meet_you:tuna_toro_fillet", "tuna_toro_nigiri");
     }
 }

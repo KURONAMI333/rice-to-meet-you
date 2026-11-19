@@ -17,9 +17,9 @@ class CuttingRulesTest {
     @Test
     void filletsFollowTheTier() {
         FishSizeRules.Params p = FishSizeRules.DEFAULT;
-        assertEquals(new Result(1, false), CuttingRules.cut(FishTier.SMALL, Quality.FINE, false, p));
-        assertEquals(new Result(2, false), CuttingRules.cut(FishTier.MEDIUM, Quality.FINE, false, p));
-        assertEquals(new Result(3, false), CuttingRules.cut(FishTier.LARGE, Quality.FINE, false, p));
+        assertEquals(new Result(1, false, FishTier.SMALL), CuttingRules.cut(FishTier.SMALL, Quality.FINE, false, p));
+        assertEquals(new Result(2, false, FishTier.MEDIUM), CuttingRules.cut(FishTier.MEDIUM, Quality.FINE, false, p));
+        assertEquals(new Result(3, false, FishTier.LARGE), CuttingRules.cut(FishTier.LARGE, Quality.FINE, false, p));
     }
 
     @Test

@@ -75,6 +75,7 @@ public final class MatchaMixing {
         Item item = quality == Quality.POOR ? ModItems.MATCHA_BROKEN.get() : ModItems.MATCHA.get();
         ItemStack stack = new ItemStack(item);
         stack.set(ModDataComponents.QUALITY, new QualityData(quality));
+        com.kuronami.ricetomeetyou.dish.DishFood.apply(stack);
         return stack;
     }
 

@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.prep;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.fish.FishTags;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -23,6 +24,18 @@ public final class PrepTags {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "sushi_rice"));
     public static final TagKey<Item> FILLETS = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "fillets"));
+    public static final TagKey<Item> COOKED_RICE = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "cooked_rice"));
+    public static final TagKey<Item> GRILLED_SALMON = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "grilled_salmon"));
+    public static final TagKey<Item> ADZUKI_PASTE = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "adzuki_paste"));
+    public static final TagKey<Item> DANGO = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "dango"));
+    public static final TagKey<Item> MOCHI = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "mochi"));
+    public static final TagKey<Item> ONIGIRI = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "onigiri"));
 
     private PrepTags() {
     }
@@ -36,7 +49,9 @@ public final class PrepTags {
     }
 
     public static boolean isFish(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(FISHES);
+        return !stack.isEmpty() && (stack.is(FISHES) || stack.is(FishTags.RAW_TUNA)
+                || stack.is(FishTags.RAW_SHRIMP) || stack.is(FishTags.RAW_BONITO)
+                || stack.is(FishTags.RAW_SQUID));
     }
 
     public static boolean isDish(ItemStack stack) {
@@ -53,5 +68,25 @@ public final class PrepTags {
 
     public static boolean isSushiRiceOrFillet(ItemStack stack) {
         return isSushiRice(stack) || isFillet(stack);
+    }
+
+    public static boolean isCookedRice(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(COOKED_RICE);
+    }
+
+    public static boolean isGrilledSalmon(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(GRILLED_SALMON);
+    }
+
+    public static boolean isAdzukiPaste(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(ADZUKI_PASTE);
+    }
+
+    public static boolean isDango(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(DANGO);
+    }
+
+    public static boolean isMochi(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(MOCHI);
     }
 }

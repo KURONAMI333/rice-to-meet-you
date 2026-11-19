@@ -1,33 +1,77 @@
 package com.kuronami.ricetomeetyou.prep;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * 魚の種類ごとの切り身の作り方。鮭は本体、フグは縦切り専用の source set がここへ登録する。
  * 本体はフグのアイテムを直接知らずに、登録された作り方だけを呼ぶ。
+ * 他MODの魚はアイテムタグで受ける（アイテム直接の登録を優先する）。
  */
 public final class FilletRegistry {
 
-    private static final Map<Item, Function<CuttingRules.Result, ItemStack>> PRODUCERS = new HashMap<>();
+    private static final Map<Item, Function<CuttingRules.Result, List<ItemStack>>> ITEM_PRODUCERS =
+            new LinkedHashMap<>();
+    private static final Map<TagKey<Item>, Function<CuttingRules.Result, List<ItemStack>>> TAG_PRODUCERS =
+            new LinkedHashMap<>();
 
     private FilletRegistry() {
     }
 
     public static void register(Item fish, Function<CuttingRules.Result, ItemStack> producer) {
-        PRODUCERS.put(fish, producer);
+        ITEM_PRODUCERS.put(fish, result -> List.of(producer.apply(result)));
+    }
+
+    public static void registerItems(Item fish, Function<CuttingRules.Result, List<ItemStack>> producer) {
+        ITEM_PRODUCERS.put(fish, producer);
+    }
+
+    public static void registerTag(TagKey<Item> tag, Function<CuttingRules.Result, List<ItemStack>> producer) {
+        TAG_PRODUCERS.put(tag, producer);
+    }
+
+    private static Function<CuttingRules.Result, List<ItemStack>> producerFor(Item fish) {
+        Function<CuttingRules.Result, List<ItemStack>> producer = ITEM_PRODUCERS.get(fish);
+        if (producer != null) {
+            return producer;
+        }
+        ItemStack stack = new ItemStack(fish);
+        for (Map.Entry<TagKey<Item>, Function<CuttingRules.Result, List<ItemStack>>> entry
+                : TAG_PRODUCERS.entrySet()) {
+            if (stack.is(entry.getKey())) {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
+
+    public static List<ItemStack> produceAll(Item fish, CuttingRules.Result result) {
+        Function<CuttingRules.Result, List<ItemStack>> producer = producerFor(fish);
+        if (producer == null) {
+            return List.of();
+        }
+        List<ItemStack> produced = new ArrayList<>();
+        for (ItemStack stack : producer.apply(result)) {
+            if (!stack.isEmpty()) {
+                produced.add(stack.copy());
+            }
+        }
+        return List.copyOf(produced);
     }
 
     public static ItemStack produce(Item fish, CuttingRules.Result result) {
-        Function<CuttingRules.Result, ItemStack> producer = PRODUCERS.get(fish);
-        return producer == null ? ItemStack.EMPTY : producer.apply(result).copy();
+        List<ItemStack> produced = produceAll(fish, result);
+        return produced.isEmpty() ? ItemStack.EMPTY : produced.get(0);
     }
 
     public static boolean canProduce(Item fish) {
-        return PRODUCERS.containsKey(fish);
+        return producerFor(fish) != null;
     }
 }

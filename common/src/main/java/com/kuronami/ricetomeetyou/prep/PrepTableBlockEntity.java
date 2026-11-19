@@ -136,8 +136,11 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
     public boolean canCutHere(ItemStack held) {
         if (this.level == null || !(PrepTags.isKnife(this.tool) || PrepTags.isKnife(held))
-                || !PrepTags.isFish(this.material)) {
+                || !(PrepTags.isFish(this.material) || PrepTags.isFillet(this.material))) {
             return false;
+        }
+        if (PrepTags.isFillet(this.material)) {
+            return true;
         }
         if (LiveFish.isLiveFish(this.material) && !FilletRegistry.canProduce(this.material.getItem())) {
             return false;
@@ -182,20 +185,61 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             }
             return;
         }
+        var gripHolder = GripRecipes.find(this.level, this.material, this.second);
+        if (gripHolder != null) {
+            GripRecipe grip = gripHolder.value();
+            ItemStack partStack = PrepTags.isMochi(this.material) ? this.material : this.second;
+            com.kuronami.ricetomeetyou.quality.Quality part =
+                    grip.partQuality()
+                            ? com.kuronami.ricetomeetyou.register.ModDataComponents.peekQuality(partStack)
+                            : null;
+            com.kuronami.ricetomeetyou.quality.Quality resultQuality =
+                    com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(quality, false, part);
+            ItemStack dish = GripRecipes.create(grip, resultQuality);
+            this.material = ItemStack.EMPTY;
+            this.second = ItemStack.EMPTY;
+            changed();
+            if (!dish.isEmpty() && this.level != null && !this.level.isClientSide) {
+                Block.popResource(this.level, this.worldPosition, dish);
+            }
+            return;
+        }
         if (this.material.isEmpty()) {
+            return;
+        }
+        if (PrepTags.isFillet(this.material)) {
+            ItemStack sashimi = SashimiRules.create(this.material, quality);
+            if (LiveFish.hasIkejime(this.material)) {
+                LiveFish.markFillet(sashimi);
+            }
+            this.material = ItemStack.EMPTY;
+            changed();
+            if (!sashimi.isEmpty() && this.level != null && !this.level.isClientSide) {
+                Block.popResource(this.level, this.worldPosition, sashimi);
+            }
             return;
         }
         FishTier tier = FishSizes.effectiveTier(this.material);
         boolean toxic = this.material.getItem() == Items.PUFFERFISH;
         CuttingRules.Result result = CuttingRules.cut(tier, quality, toxic, FishParams.get());
-        ItemStack fillets = FilletRegistry.produce(this.material.getItem(), result);
-        if (LiveFish.hasIkejime(this.material)) {
-            LiveFish.markFillet(fillets);
+        List<ItemStack> fillets = FilletRegistry.produceAll(this.material.getItem(), result);
+        String source = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this.material.getItem()).toString();
+        for (ItemStack fillet : fillets) {
+            if (!fillet.has(com.kuronami.ricetomeetyou.register.ModDataComponents.INGREDIENTS)) {
+                fillet.set(com.kuronami.ricetomeetyou.register.ModDataComponents.INGREDIENTS,
+                        new com.kuronami.ricetomeetyou.dish.IngredientListData(
+                                List.of(new com.kuronami.ricetomeetyou.dish.Ingredient(source))));
+            }
+            if (LiveFish.hasIkejime(this.material)) {
+                LiveFish.markFillet(fillet);
+            }
         }
         this.material = ItemStack.EMPTY;
         changed();
-        if (!fillets.isEmpty() && this.level != null && !this.level.isClientSide) {
-            Block.popResource(this.level, this.worldPosition, fillets);
+        if (this.level != null && !this.level.isClientSide) {
+            for (ItemStack fillet : fillets) {
+                Block.popResource(this.level, this.worldPosition, fillet);
+            }
         }
     }
 

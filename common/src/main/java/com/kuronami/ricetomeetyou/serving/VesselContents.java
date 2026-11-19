@@ -63,6 +63,13 @@ public final class VesselContents {
         return result;
     }
 
+    public void replaceAll(ItemStack stack) {
+        this.placed.clear();
+        if (!stack.isEmpty()) {
+            this.placed.put(0, stack.copy());
+        }
+    }
+
     public boolean matchesShadow(List<String> shadow) {
         if (shadow == null || shadow.isEmpty() || this.placed.size() != shadow.size()) {
             return false;
