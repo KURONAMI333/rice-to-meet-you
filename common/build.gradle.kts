@@ -33,6 +33,15 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+configurations {
+    testCompileClasspath {
+        extendsFrom(configurations.compileClasspath.get())
+    }
+    testRuntimeClasspath {
+        extendsFrom(configurations.runtimeClasspath.get())
+    }
+}
+
 tasks.named<Test>("test") {
     useJUnitPlatform()
     testLogging {

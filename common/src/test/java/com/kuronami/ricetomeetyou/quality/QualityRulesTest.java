@@ -1,0 +1,69 @@
+package com.kuronami.ricetomeetyou.quality;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+class QualityRulesTest {
+
+    static Stream<Arguments> boundaryTable() {
+        return Stream.of(
+                Arguments.of(0, 0, 1, Quality.REGULAR),
+                Arguments.of(1, 0, 1, Quality.REGULAR),
+                Arguments.of(1, 0, 2, Quality.POOR),
+                Arguments.of(2, 0, 2, Quality.REGULAR),
+                Arguments.of(3, 0, 0, Quality.SUPERB),
+                Arguments.of(1, 1, 0, Quality.FINE));
+    }
+
+    @ParameterizedTest
+    @MethodSource("boundaryTable")
+    void boundaryTable(int great, int good, int miss, Quality expected) {
+        assertEquals(expected, QualityRules.fromResults(great, good, miss));
+    }
+
+    @Test
+    void noChecksIsRegular() {
+        assertEquals(Quality.REGULAR, QualityRules.fromResults(0, 0, 0));
+    }
+
+    @Test
+    void twoMissesWithMoreMissesThanHitsIsPoor() {
+        assertEquals(Quality.POOR, QualityRules.fromResults(0, 1, 2));
+    }
+
+    @Test
+    void weakestTakesTheLowestPart() {
+        assertEquals(Quality.POOR, QualityRules.weakest(Quality.FINE, Quality.POOR, Quality.SUPERB));
+        assertEquals(Quality.REGULAR, QualityRules.weakest(Quality.SUPERB, Quality.REGULAR));
+        assertEquals(Quality.FINE, QualityRules.weakest(Quality.FINE, Quality.SUPERB));
+    }
+
+    @Test
+    void weakestIgnoresAbsentParts() {
+        assertEquals(Quality.FINE, QualityRules.weakest(null, Quality.FINE, null));
+    }
+
+    @Test
+    void weakestOfNothingIsRegular() {
+        assertEquals(Quality.REGULAR, QualityRules.weakest());
+    }
+
+    @Test
+    void ikejimeRaisesRegularOnly() {
+        assertEquals(Quality.FINE, QualityRules.applyIkejime(Quality.REGULAR));
+        assertEquals(Quality.FINE, QualityRules.applyIkejime(Quality.FINE));
+        assertEquals(Quality.POOR, QualityRules.applyIkejime(Quality.POOR));
+        assertEquals(Quality.SUPERB, QualityRules.applyIkejime(Quality.SUPERB));
+    }
+
+    @Test
+    void ikejimeNeverGrantsSuperbWithoutAllGreat() {
+        assertEquals(Quality.FINE, QualityRules.applyIkejime(QualityRules.fromResults(1, 1, 0)));
+    }
+}
