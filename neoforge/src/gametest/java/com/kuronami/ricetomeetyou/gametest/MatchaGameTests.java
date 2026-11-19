@@ -30,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -47,6 +48,20 @@ import net.neoforged.neoforge.items.IItemHandler;
 public class MatchaGameTests {
 
     private static final BlockPos CHAWAN = new BlockPos(1, 2, 1);
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void chasenHasACraftingRecipeFromBamboo(GameTestHelper helper) {
+        var recipes = helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING);
+        var found = recipes.stream()
+                .filter(holder -> holder.id().equals(
+                        net.minecraft.resources.ResourceLocation.parse("rice_to_meet_you:chasen")))
+                .findFirst();
+        check(helper, found.isPresent(), "there is no crafting recipe for the chasen");
+        ItemStack result = found.get().value().getResultItem(helper.getLevel().registryAccess());
+        check(helper, result.getItem() == ModItems.CHASEN.get(), "the chasen recipe yields the wrong item");
+        helper.succeed();
+    }
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
