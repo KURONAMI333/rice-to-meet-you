@@ -3,7 +3,6 @@ package com.kuronami.ricetomeetyou.gametest;
 import java.util.List;
 
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
-import com.kuronami.ricetomeetyou.device.DeviceKind;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
 import com.kuronami.ricetomeetyou.device.WaitTime;
 import com.kuronami.ricetomeetyou.quality.Quality;
@@ -116,6 +115,9 @@ public class W4aRecipeGameTests {
         fillByBucket(helper, abs);
         check(helper, device.waterAmount() == DeviceBlockEntity.BUCKET_AMOUNT,
                 "the water bucket did not fill the kama");
+        check(helper, salt.matches(net.minecraft.world.item.crafting.CraftingInput.of(3, 1,
+                        List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)), helper.getLevel()),
+                "the salt recipe does not match an empty kama");
         check(helper, device.stackInSlot(DeviceBlockEntity.INPUT_A).isEmpty()
                         && device.stackInSlot(DeviceBlockEntity.INPUT_B).isEmpty()
                         && device.stackInSlot(DeviceBlockEntity.INPUT_C).isEmpty(),
@@ -129,7 +131,12 @@ public class W4aRecipeGameTests {
             helper.setBlock(POS.below(), Blocks.CAMPFIRE.defaultBlockState());
             tick(device, 20);
             check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.SALT.get(),
-                    "kama did not boil water down to salt");
+                    "kama did not boil water down to salt (water=" + device.waterAmount()
+                            + ", fluid=" + device.fluidId()
+                            + ", heat=" + device.hasHeatSource()
+                            + ", recipe=" + (device.currentRecipe() == null ? "none"
+                                    : device.currentRecipe().result().getItem())
+                            + ", progress=" + device.progress() + ")");
         } finally {
             WaitTime.setSpeedMultiplierOverride(null);
         }
@@ -416,7 +423,7 @@ public class W4aRecipeGameTests {
                 new ItemStack(Items.COBBLESTONE), false).getCount() == 1,
                 "the output slot accepted an inserted item");
 
-        DeviceBlockEntity device = helper.getBlockEntity(abs);
+        DeviceBlockEntity device = helper.getBlockEntity(POS);
         CompoundTag tag = device.getUpdateTag(helper.getLevel().registryAccess());
         ListTag saved = tag.getList("Items", Tag.TAG_COMPOUND);
         check(helper, saved.size() == DeviceBlockEntity.SLOTS, "update tag does not carry every slot");

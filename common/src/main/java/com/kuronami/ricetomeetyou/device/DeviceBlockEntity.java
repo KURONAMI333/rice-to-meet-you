@@ -144,8 +144,14 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         CraftingInput input = CraftingInput.of(3, 1,
                 List.of(this.items.get(INPUT_A), this.items.get(INPUT_B), this.items.get(INPUT_C)));
         RecipeManager manager = this.level.getRecipeManager();
-        Optional<net.minecraft.world.item.crafting.RecipeHolder<DeviceRecipe>> found =
-                manager.getRecipeFor(type, input, this.level);
+        Optional<net.minecraft.world.item.crafting.RecipeHolder<DeviceRecipe>> found;
+        if (input.isEmpty()) {
+            found = manager.getAllRecipesFor(type).stream()
+                    .filter(holder -> holder.value().matches(input, this.level))
+                    .findFirst();
+        } else {
+            found = manager.getRecipeFor(type, input, this.level);
+        }
         return found.map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
     }
 
