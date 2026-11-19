@@ -1,5 +1,14 @@
 {
   "mod.rice_to_meet_you": "Rice to Meet You",
   "key.rice_to_meet_you.skill_check": "Stop Needle",
-  "key.categories.rice_to_meet_you": "Rice to Meet You"
+  "key.categories.rice_to_meet_you": "Rice to Meet You",
+  "itemGroup.rice_to_meet_you": "Rice to Meet You",
+  "block.rice_to_meet_you.kamado": "Kamado",
+  "block.rice_to_meet_you.kama": "Kama",
+  "block.rice_to_meet_you.shikomi_daru": "Shikomi Barrel",
+  "block.rice_to_meet_you.sushi_oke": "Sushi Tub",
+  "item.rice_to_meet_you.cooked_rice": "Cooked Rice",
+  "item.rice_to_meet_you.sake": "Sake",
+  "item.rice_to_meet_you.vinegar": "Vinegar",
+  "item.rice_to_meet_you.sushi_rice": "Sushi Rice"
 }

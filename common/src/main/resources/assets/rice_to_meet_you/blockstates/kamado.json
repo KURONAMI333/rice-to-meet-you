@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "rice_to_meet_you:block/kamado" },
+    "lit=true": { "model": "rice_to_meet_you:block/kamado_lit" }
+  }
+}

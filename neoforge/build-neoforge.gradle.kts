@@ -58,6 +58,10 @@ neoForge {
         create("client") {
             client()
         }
+        create("data") {
+            data()
+            programArguments.addAll("--mod", modId, "--all")
+        }
         create("server") {
             server()
             gameDirectory = file("run-server")
