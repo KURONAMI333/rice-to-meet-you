@@ -15,6 +15,7 @@ import com.kuronami.ricetomeetyou.world.ModCrops;
 import com.kuronami.ricetomeetyou.storage.FoodContainerBlock;
 import com.kuronami.ricetomeetyou.storage.StorageKind;
 import com.kuronami.ricetomeetyou.storage.ToolRackBlock;
+import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -53,6 +54,7 @@ public final class ModBlocks {
             BLOCKS.register("fish_box", () -> new FoodContainerBlock(StorageKind.FISH_BOX));
     public static final RegistryHolder<Block> HANGING =
             BLOCKS.register("hanging", () -> new FoodContainerBlock(StorageKind.HANGING));
+    public static final RegistryHolder<Block> PREP_TABLE = BLOCKS.register("prep_table", PrepTableBlock::new);
 
     private ModBlocks() {
     }

@@ -52,5 +52,9 @@
   "block.rice_to_meet_you.rice_bin": "Rice Bin",
   "block.rice_to_meet_you.jar": "Jar",
   "block.rice_to_meet_you.fish_box": "Fish Box",
-  "block.rice_to_meet_you.hanging": "Hanging Rack"
+  "block.rice_to_meet_you.hanging": "Hanging Rack",
+  "block.rice_to_meet_you.prep_table": "Prep Table",
+  "item.rice_to_meet_you.knife": "Knife",
+  "item.rice_to_meet_you.salmon_fillet": "Salmon Fillet",
+  "item.rice_to_meet_you.pufferfish_fillet": "Pufferfish Fillet"
 }

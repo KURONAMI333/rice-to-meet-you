@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.storage.FoodContainerBlockEntity;
 import com.kuronami.ricetomeetyou.storage.ToolRackBlockEntity;
+import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class ModBlockEntities {
@@ -51,6 +52,10 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("tool_rack", () -> Services.PLATFORM.createBlockEntityType(
                     ToolRackBlockEntity::new,
                     ModBlocks.TOOL_RACK.get()));
+
+    public static final RegistryHolder<BlockEntityType<PrepTableBlockEntity>> PREP_TABLE =
+            BLOCK_ENTITY_TYPES.register("prep_table", () -> Services.PLATFORM
+                    .createBlockEntityType(PrepTableBlockEntity::new, ModBlocks.PREP_TABLE.get()));
 
     private ModBlockEntities() {
     }

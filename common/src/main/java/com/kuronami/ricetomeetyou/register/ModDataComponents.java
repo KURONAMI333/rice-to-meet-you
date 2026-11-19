@@ -5,6 +5,7 @@ import com.kuronami.ricetomeetyou.dish.Ingredient;
 import com.kuronami.ricetomeetyou.dish.IngredientListData;
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
+import com.kuronami.ricetomeetyou.prep.PoisonMark;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
 
@@ -33,6 +34,11 @@ public final class ModDataComponents {
             .networkSynchronized(FishSizeData.STREAM_CODEC)
             .build();
 
+    public static final DataComponentType<PoisonMark> POISON = DataComponentType.<PoisonMark>builder()
+            .persistent(PoisonMark.CODEC)
+            .networkSynchronized(PoisonMark.STREAM_CODEC)
+            .build();
+
     private ModDataComponents() {
     }
 
@@ -40,6 +46,7 @@ public final class ModDataComponents {
         DATA_COMPONENTS.register("quality", () -> QUALITY);
         DATA_COMPONENTS.register("ingredients", () -> INGREDIENTS);
         DATA_COMPONENTS.register("fish_size", () -> FISH_SIZE);
+        DATA_COMPONENTS.register("poison", () -> POISON);
     }
 
     public static Quality getQuality(ItemStack stack) {

@@ -1,0 +1,131 @@
+package com.kuronami.ricetomeetyou.prep;
+
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.fish.FishParams;
+import com.kuronami.ricetomeetyou.fish.FishSizes;
+import com.kuronami.ricetomeetyou.fish.FishTier;
+import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.work.WorkSite;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
+
+    private ItemStack material = ItemStack.EMPTY;
+    private ItemStack tool = ItemStack.EMPTY;
+
+    public PrepTableBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.PREP_TABLE.get(), pos, state);
+    }
+
+    public ItemStack material() {
+        return this.material;
+    }
+
+    public ItemStack tool() {
+        return this.tool;
+    }
+
+    public void setMaterial(ItemStack stack) {
+        this.material = stack.copy();
+        setChanged();
+    }
+
+    public void setTool(ItemStack stack) {
+        this.tool = stack.copy();
+        setChanged();
+    }
+
+    public ItemStack takeTool() {
+        ItemStack taken = this.tool;
+        this.tool = ItemStack.EMPTY;
+        setChanged();
+        return taken;
+    }
+
+    public void clearMaterial() {
+        this.material = ItemStack.EMPTY;
+        setChanged();
+    }
+
+    public void dropContents() {
+        if (this.level != null && !this.level.isClientSide) {
+            if (!this.material.isEmpty()) {
+                Block.popResource(this.level, this.worldPosition, this.material.copy());
+            }
+            if (!this.tool.isEmpty()) {
+                Block.popResource(this.level, this.worldPosition, this.tool.copy());
+            }
+        }
+        this.material = ItemStack.EMPTY;
+        this.tool = ItemStack.EMPTY;
+    }
+
+    public boolean canCutHere() {
+        if (this.level == null || !PrepTags.isKnife(this.tool) || !PrepTags.isFish(this.material)) {
+            return false;
+        }
+        FishTier tier = FishSizes.effectiveTier(this.material);
+        int length = PrepTableRun.connectedLength(this.level, this.worldPosition,
+                this.getBlockState().getBlock());
+        return PrepTableRun.canCut(length, tier, FishParams.get());
+    }
+
+    @Override
+    public List<ItemStack> currentMaterials() {
+        return this.material.isEmpty() ? List.of() : List.of(this.material);
+    }
+
+    @Override
+    public boolean isWithinReach(Vec3 workerPosition, BlockPos pos) {
+        return workerPosition.distanceTo(Vec3.atCenterOf(this.worldPosition)) <= 4.0;
+    }
+
+    @Override
+    public void finish(Quality quality) {
+        if (this.material.isEmpty()) {
+            return;
+        }
+        FishTier tier = FishSizes.effectiveTier(this.material);
+        boolean toxic = this.material.getItem() == Items.PUFFERFISH;
+        CuttingRules.Result result = CuttingRules.cut(tier, quality, toxic, FishParams.get());
+        ItemStack fillets = FilletRegistry.produce(this.material.getItem(), result);
+        this.material = ItemStack.EMPTY;
+        setChanged();
+        if (!fillets.isEmpty() && this.level != null && !this.level.isClientSide) {
+            Block.popResource(this.level, this.worldPosition, fillets);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!this.material.isEmpty()) {
+            tag.put("material", this.material.save(registries));
+        }
+        if (!this.tool.isEmpty()) {
+            tag.put("tool", this.tool.save(registries));
+        }
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        if (tag.contains("material")) {
+            this.material = ItemStack.parse(registries, tag.get("material")).orElse(ItemStack.EMPTY);
+        }
+        if (tag.contains("tool")) {
+            this.tool = ItemStack.parse(registries, tag.get("tool")).orElse(ItemStack.EMPTY);
+        }
+    }
+}

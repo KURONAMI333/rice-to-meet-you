@@ -54,6 +54,14 @@ public final class ModItems {
             ITEMS.register("fish_box", () -> new BlockItem(ModBlocks.FISH_BOX.get(), new Item.Properties()));
     public static final RegistryHolder<Item> HANGING =
             ITEMS.register("hanging", () -> new BlockItem(ModBlocks.HANGING.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> PREP_TABLE_ITEM = ITEMS.register("prep_table",
+            () -> new BlockItem(ModBlocks.PREP_TABLE.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> KNIFE = ITEMS.register("knife",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryHolder<Item> SALMON_FILLET = ITEMS.register("salmon_fillet",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> PUFFERFISH_FILLET = ITEMS.register("pufferfish_fillet",
+            () -> new Item(new Item.Properties()));
 
     private ModItems() {
     }
