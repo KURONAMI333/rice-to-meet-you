@@ -184,13 +184,13 @@ public final class SkillCheckClient {
         boolean lookingAtTarget = minecraft.hitResult instanceof BlockHitResult hit
                 && hit.getBlockPos().equals(activeWork.pos());
         boolean sameSlot = player != null && player.getInventory().selected == selectedSlotAtStart;
-        if (!canOperate() || player == null || !sameSlot || !lookingAtTarget
-                || !minecraft.options.keyUse.isDown()) {
+        if (!canOperate() || player == null || !sameSlot || !lookingAtTarget) {
             cancelActive();
             return;
         }
 
-        if (isActive() || WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L) {
+        if (!minecraft.options.keyUse.isDown() || isActive()
+                || WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L) {
             return;
         }
 
