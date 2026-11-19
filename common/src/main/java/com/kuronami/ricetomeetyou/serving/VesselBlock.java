@@ -105,12 +105,13 @@ public class VesselBlock extends Block implements EntityBlock {
     }
 
     public static boolean placeOn(Level level, BlockPos pos, VesselBlockEntity vessel, ItemStack stack,
-                                   Player player, BlockHitResult hit) {
+                                  Player player, BlockHitResult hit) {
         if (stack.isEmpty()) {
             return false;
         }
         float[] uv = uv(hit, pos);
-        if (!vessel.contents().place(uv[0], uv[1], stack)) {
+        ItemStack portion = stack.copyWithCount(1);
+        if (!vessel.contents().place(uv[0], uv[1], portion)) {
             return false;
         }
         stack.consume(1, player);

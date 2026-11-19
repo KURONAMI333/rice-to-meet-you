@@ -322,6 +322,20 @@ public class W5bDishGameTests {
         done(helper);
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void placingFromAStackPutsOnlyOneOnTheVessel(GameTestHelper helper) {
+        helper.setBlock(VESSEL, ModBlocks.PLATE.get().defaultBlockState());
+        ItemStack hand = quality(ModItems.YAKITORI_MOMO.get(), Quality.FINE);
+        hand.setCount(5);
+        place(helper, hand, 0);
+        VesselBlockEntity vessel = vessel(helper);
+        check(helper, hand.getCount() == 4, "placing did not take exactly one from the hand: " + hand.getCount());
+        check(helper, vessel.contents().count() == 1 && vessel.contents().placedItems().get(0).getCount() == 1,
+                "the plate holds more than one item after placing from a stack");
+        done(helper);
+    }
+
     private static boolean brothOnly(VesselBlockEntity vessel) {
         return vessel.contents().count() == 1
                 && vessel.contents().placedItems().get(0).getItem() == ModItems.RAMEN_BROTH.get();
