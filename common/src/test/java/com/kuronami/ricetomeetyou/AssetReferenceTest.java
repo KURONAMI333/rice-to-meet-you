@@ -68,6 +68,55 @@ class AssetReferenceTest {
     }
 
     @Test
+    void everyRegisteredObjectHasAnEnglishName() throws IOException {
+        Path root = commonRoot();
+        JsonObject lang = parse(root.resolve("src/main/resources/assets/" + MODID + "/lang/en_us.json"));
+        List<String> missing = new ArrayList<>();
+
+        for (String id : registeredItemIds(root)) {
+            // BlockItem は item.<id> を持たず、block.<id> を名前として使う
+            if (!hasText(lang, "item." + MODID + "." + id) && !hasText(lang, "block." + MODID + "." + id)) {
+                missing.add("item " + id);
+            }
+        }
+        for (String id : registeredBlockIds(root)) {
+            if (!hasText(lang, "block." + MODID + "." + id)) {
+                missing.add("block " + id);
+            }
+        }
+        for (String id : registeredIds(root, "ModMobEffects.java", "MOB_EFFECTS")) {
+            if (!hasText(lang, "effect." + MODID + "." + id)
+                    || !hasText(lang, "effect." + MODID + "." + id + ".description")) {
+                missing.add("effect " + id + " (name and 1-line description)");
+            }
+        }
+        for (String id : registeredIds(root, "ModEntities.java", "ENTITY_TYPES")) {
+            if (!hasText(lang, "entity." + MODID + "." + id)) {
+                missing.add("entity " + id);
+            }
+        }
+        assertTrue(missing.isEmpty(), () -> "registered objects without en_us names: " + missing);
+    }
+
+    @Test
+    void creativeTabIsSingleNamedAfterTheModAndHoldsEveryItem() throws IOException {
+        Path root = commonRoot();
+        String tab = new String(Files.readAllBytes(root.resolve(
+                "src/main/java/com/kuronami/ricetomeetyou/register/ModCreativeTab.java")), StandardCharsets.UTF_8);
+        long tabCount = Pattern.compile("TABS\\.register\\(").matcher(tab).results().count();
+        assertTrue(tabCount == 1, () -> "expected exactly one creative tab, found " + tabCount);
+        assertTrue(tab.contains("Component.translatable(\"itemGroup." + MODID + "\")"),
+                () -> "the tab title must be itemGroup." + MODID);
+        assertTrue(tab.contains("ModItems.ITEMS.getEntries().forEach(") && tab.contains("output.accept("),
+                () -> "the tab must accept every registered item from ModItems.ITEMS");
+
+        JsonObject lang = parse(root.resolve("src/main/resources/assets/" + MODID + "/lang/en_us.json"));
+        assertTrue(hasText(lang, "itemGroup." + MODID) && hasText(lang, "mod." + MODID)
+                        && lang.get("itemGroup." + MODID).getAsString().equals(lang.get("mod." + MODID).getAsString()),
+                () -> "the tab name must be the MOD name from mod." + MODID);
+    }
+
+    @Test
     void everyModTextureAndParentReferenceResolves() throws IOException {
         Path root = commonRoot();
         Path assets = root.resolve("src/main/resources/assets/" + MODID);
@@ -155,6 +204,34 @@ class AssetReferenceTest {
         }
 
         assertTrue(missing.isEmpty(), () -> "sounds.json references missing vanilla sound files: " + missing);
+    }
+
+    private static boolean hasText(JsonObject lang, String key) {
+        JsonElement value = lang.get(key);
+        return value != null && value.isJsonPrimitive() && !value.getAsString().isBlank();
+    }
+
+    private static Set<String> registeredIds(Path root, String file, String provider) throws IOException {
+        String source = new String(Files.readAllBytes(root.resolve(
+                "src/main/java/com/kuronami/ricetomeetyou/register/" + file)), StandardCharsets.UTF_8);
+        Set<String> ids = new LinkedHashSet<>();
+        Matcher matcher = Pattern.compile(provider + "\\.register\\(\"([a-z0-9_]+)\"").matcher(source);
+        while (matcher.find()) {
+            ids.add(matcher.group(1));
+        }
+        return ids;
+    }
+
+    private static Set<String> registeredBlockIds(Path root) throws IOException {
+        Set<String> ids = registeredIds(root, "ModBlocks.java", "BLOCKS");
+        String crops = new String(Files.readAllBytes(
+                root.resolve("src/main/java/com/kuronami/ricetomeetyou/world/ModCrops.java")),
+                StandardCharsets.UTF_8);
+        Matcher crop = CROP_DATA.matcher(crops);
+        while (crop.find()) {
+            ids.add(crop.group(1) + "_crop");
+        }
+        return ids;
     }
 
     private static Set<String> registeredItemIds(Path root) throws IOException {
