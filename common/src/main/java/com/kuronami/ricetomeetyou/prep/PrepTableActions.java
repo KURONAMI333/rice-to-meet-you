@@ -22,6 +22,7 @@ public final class PrepTableActions {
         START_WORK,
         PLACE_TOOL,
         TAKE_TOOL,
+        TAKE_MATERIAL,
         PLACE_ON_VESSEL,
         EAT_HELD,
         VESSEL_INTERACT,
@@ -38,7 +39,7 @@ public final class PrepTableActions {
             new Row(Held.EMPTY, false, Hit.TOOL, Action.TAKE_TOOL),
             new Row(Held.EMPTY, false, Hit.VESSEL, Action.VESSEL_INTERACT),
             new Row(Held.EMPTY, true, Hit.EMPTY, Action.NONE),
-            new Row(Held.EMPTY, true, Hit.MATERIAL, Action.NONE),
+            new Row(Held.EMPTY, true, Hit.MATERIAL, Action.TAKE_MATERIAL),
             new Row(Held.EMPTY, true, Hit.TOOL, Action.TAKE_TOOL),
             new Row(Held.EMPTY, true, Hit.VESSEL, Action.TAKE_FROM_VESSEL),
             // 材料を持つ
