@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "rice_to_meet_you:knife",
+      "required": false
+    }
+  ]
+}

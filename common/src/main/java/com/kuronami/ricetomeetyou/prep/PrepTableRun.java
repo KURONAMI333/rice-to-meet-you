@@ -39,6 +39,27 @@ public final class PrepTableRun {
         return visited.size();
     }
 
+    public static int connectedLength(net.minecraft.world.level.Level level, BlockPos origin,
+                                      net.minecraft.world.level.block.Block block) {
+        BlockPos start = origin.immutable();
+        if (!level.getBlockState(start).is(block)) {
+            return 0;
+        }
+        Set<BlockPos> positions = new HashSet<>();
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        positions.add(start);
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            BlockPos current = queue.pollFirst();
+            for (BlockPos next : horizontalNeighbors(current)) {
+                if (level.getBlockState(next).is(block) && positions.add(next)) {
+                    queue.addLast(next);
+                }
+            }
+        }
+        return connectedLength(positions, start);
+    }
+
     /** 魚の段に必要な台の長さが、つながりの長さで足りるか。 */
     public static boolean canCut(int runLength, FishTier tier, FishSizeRules.Params params) {
         if (runLength <= 0) {

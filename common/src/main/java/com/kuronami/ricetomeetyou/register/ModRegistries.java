@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.register;
 
+import com.kuronami.ricetomeetyou.prep.PrepSetup;
+
 public final class ModRegistries {
 
     private ModRegistries() {
@@ -17,5 +19,6 @@ public final class ModRegistries {
         ModSounds.init();
         ModParticles.init();
         ModCreativeTab.init();
+        PrepSetup.init();
     }
 }
