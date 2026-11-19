@@ -41,4 +41,34 @@ public class RecipeSyncGameTests {
         }
         helper.succeed();
     }
+
+    /**
+     * データパックがタグを空にすると、材料が空のまま送られる。水の無いレシピでも復号で例外にならず
+     * （ログイン時の切断にならず）、材料の数を保ったまま届くこと。
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void recipeWithAnEmptiedTagSurvivesTheLoginSyncPacket(GameTestHelper helper) {
+        com.kuronami.ricetomeetyou.device.DeviceRecipe recipe = new com.kuronami.ricetomeetyou.device.DeviceRecipe(
+                com.kuronami.ricetomeetyou.register.ModRecipes.KAMADO_TYPE.get(),
+                com.kuronami.ricetomeetyou.register.ModRecipes.KAMADO_SERIALIZER.get(),
+                List.of(net.minecraft.world.item.crafting.Ingredient.EMPTY), 0,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT), 100, false, false);
+        RecipeHolder<?> holder = new RecipeHolder<>(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "test/emptied_tag"),
+                recipe);
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(),
+                helper.getLevel().registryAccess());
+        try {
+            ClientboundUpdateRecipesPacket.STREAM_CODEC.encode(buf, new ClientboundUpdateRecipesPacket(List.of(holder)));
+            ClientboundUpdateRecipesPacket decoded = ClientboundUpdateRecipesPacket.STREAM_CODEC.decode(buf);
+            var back = (com.kuronami.ricetomeetyou.device.DeviceRecipe) decoded.getRecipes().get(0).value();
+            if (back.ingredients().size() != 1) {
+                throw new IllegalStateException("emptied ingredient was dropped: " + back.ingredients().size());
+            }
+        } finally {
+            buf.release();
+        }
+        helper.succeed();
+    }
 }

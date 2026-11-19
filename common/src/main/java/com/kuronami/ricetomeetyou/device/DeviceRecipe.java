@@ -61,8 +61,12 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
             throw new IllegalArgumentException("device recipe has no ingredient list");
         }
         List<Ingredient> cleaned = new ArrayList<>();
+        // Keep empty ingredients. A tag that resolves to nothing (a datapack emptied it) arrives on
+        // the client as an empty ingredient; dropping it would make the recipe need fewer items and,
+        // for a liquid-free recipe, throw while decoding the recipe sync and disconnect the player.
+        // An empty ingredient matches no stack, so the recipe simply never completes.
         for (Ingredient ingredient : ingredients) {
-            if (ingredient != null && !ingredient.isEmpty()) {
+            if (ingredient != null) {
                 cleaned.add(ingredient);
             }
         }
