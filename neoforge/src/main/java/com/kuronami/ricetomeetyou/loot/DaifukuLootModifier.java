@@ -1,5 +1,8 @@
 package com.kuronami.ricetomeetyou.loot;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.effect.EffectRules;
 import com.kuronami.ricetomeetyou.register.ModMobEffects;
@@ -42,9 +45,6 @@ public class DaifukuLootModifier extends LootModifier {
     public static final MapCodec<DaifukuLootModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             codecStart(instance).apply(instance, DaifukuLootModifier::new));
 
-    /** 引き直しの中でこの修飾子がもう一度走らないようにする。 */
-    private static final ThreadLocal<Boolean> REROLLING = ThreadLocal.withInitial(() -> false);
-
     public DaifukuLootModifier(LootItemCondition[] conditions) {
         super(conditions);
     }
@@ -56,7 +56,7 @@ public class DaifukuLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        if (REROLLING.get() || context.getParamOrNull(LootContextParams.BLOCK_STATE) == null) {
+        if (context.getParamOrNull(LootContextParams.BLOCK_STATE) == null) {
             return generatedLoot;
         }
         Entity breaker = context.getParamOrNull(LootContextParams.THIS_ENTITY);
@@ -85,20 +85,59 @@ public class DaifukuLootModifier extends LootModifier {
         EnchantmentHelper.updateEnchantments(blessedTool, mutable -> mutable.set(fortune,
                 level0 + EffectRules.daifukuBonusLevel(effect.getAmplifier())));
 
-        LootParams.Builder params = new LootParams.Builder(level)
+        // getRandomItems は末尾で CommonHooks.modifyLoot を呼ぶ。ここから呼ぶと他MODの修飾子が
+        // 内側でもう一度走り、外側で足されたドロップが捨てられる。素のテーブルだけを同じシードで
+        // 2回引き、増えた分だけを generatedLoot に足す。
+        long seed = level.random.nextLong();
+        ObjectArrayList<ItemStack> baseline = rollRaw(table, lootParams(context, tool), seed);
+        ObjectArrayList<ItemStack> boosted = rollRaw(table, lootParams(context, blessedTool), seed);
+        addBonus(generatedLoot, baseline, boosted);
+        return generatedLoot;
+    }
+
+    private static LootParams lootParams(LootContext context, ItemStack tool) {
+        return new LootParams.Builder(context.getLevel())
                 .withParameter(LootContextParams.ORIGIN, context.getParam(LootContextParams.ORIGIN))
                 .withParameter(LootContextParams.BLOCK_STATE, context.getParam(LootContextParams.BLOCK_STATE))
-                .withParameter(LootContextParams.TOOL, blessedTool)
-                .withOptionalParameter(LootContextParams.THIS_ENTITY, breaker)
+                .withParameter(LootContextParams.TOOL, tool)
+                .withOptionalParameter(LootContextParams.THIS_ENTITY,
+                        context.getParamOrNull(LootContextParams.THIS_ENTITY))
                 .withOptionalParameter(LootContextParams.BLOCK_ENTITY,
                         context.getParamOrNull(LootContextParams.BLOCK_ENTITY))
                 .withOptionalParameter(LootContextParams.EXPLOSION_RADIUS,
-                        context.getParamOrNull(LootContextParams.EXPLOSION_RADIUS));
-        REROLLING.set(true);
-        try {
-            return table.getRandomItems(params.create(LootContextParamSets.BLOCK));
-        } finally {
-            REROLLING.set(false);
+                        context.getParamOrNull(LootContextParams.EXPLOSION_RADIUS))
+                .create(LootContextParamSets.BLOCK);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static ObjectArrayList<ItemStack> rollRaw(LootTable table, LootParams params, long seed) {
+        LootContext context = new LootContext.Builder(params)
+                .withOptionalRandomSeed(seed).create(java.util.Optional.empty());
+        ObjectArrayList<ItemStack> loot = new ObjectArrayList<>();
+        table.getRandomItemsRaw(context, loot::add);
+        return loot;
+    }
+
+    private static void addBonus(ObjectArrayList<ItemStack> generatedLoot,
+                                 ObjectArrayList<ItemStack> baseline,
+                                 ObjectArrayList<ItemStack> boosted) {
+        List<ItemStack> base = new ArrayList<>(baseline);
+        for (ItemStack extra : boosted) {
+            int remaining = extra.getCount();
+            for (int i = 0; i < base.size() && remaining > 0; i++) {
+                ItemStack matched = base.get(i);
+                if (matched.isEmpty() || !ItemStack.isSameItemSameComponents(matched, extra)) {
+                    continue;
+                }
+                int take = Math.min(matched.getCount(), remaining);
+                matched.shrink(take);
+                remaining -= take;
+            }
+            while (remaining > 0) {
+                int move = Math.min(remaining, extra.getMaxStackSize());
+                generatedLoot.add(extra.copyWithCount(move));
+                remaining -= move;
+            }
         }
     }
 
