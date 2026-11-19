@@ -1,0 +1,34 @@
+package com.kuronami.ricetomeetyou.prep;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+import com.kuronami.ricetomeetyou.fish.FishSizeRules;
+import com.kuronami.ricetomeetyou.fish.FishTier;
+import com.kuronami.ricetomeetyou.quality.Quality;
+
+import com.kuronami.ricetomeetyou.prep.CuttingRules.Result;
+
+class CuttingRulesTest {
+
+    @Test
+    void filletsFollowTheTier() {
+        FishSizeRules.Params p = FishSizeRules.DEFAULT;
+        assertEquals(new Result(1, false), CuttingRules.cut(FishTier.SMALL, Quality.FINE, false, p));
+        assertEquals(new Result(2, false), CuttingRules.cut(FishTier.MEDIUM, Quality.FINE, false, p));
+        assertEquals(new Result(3, false), CuttingRules.cut(FishTier.LARGE, Quality.FINE, false, p));
+    }
+
+    @Test
+    void poisonOnlyWhenPoorAndToxic() {
+        FishSizeRules.Params p = FishSizeRules.DEFAULT;
+        assertTrue(CuttingRules.cut(FishTier.MEDIUM, Quality.POOR, true, p).poison());
+        assertFalse(CuttingRules.cut(FishTier.MEDIUM, Quality.REGULAR, true, p).poison());
+        assertFalse(CuttingRules.cut(FishTier.MEDIUM, Quality.FINE, true, p).poison());
+        assertFalse(CuttingRules.cut(FishTier.MEDIUM, Quality.SUPERB, true, p).poison());
+        assertFalse(CuttingRules.cut(FishTier.MEDIUM, Quality.POOR, false, p).poison());
+    }
+}
