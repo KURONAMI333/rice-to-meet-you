@@ -13,6 +13,7 @@ import com.kuronami.ricetomeetyou.work.WorkResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -111,6 +112,54 @@ public class RiceToMeetYouGameTests {
         check(helper, site.produced() != null
                 && ModDataComponents.getQuality(site.produced()) == Quality.REGULAR,
                 "auto path did not produce a regular item");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vesselPlaceEatAndReturn(GameTestHelper helper) {
+        var contents = DummyVessel.contents();
+        check(helper, contents.place(0.1f, 0.1f, DummyVessel.dish(net.minecraft.world.item.Items.SALMON)),
+                "first dish was not placed");
+        check(helper, contents.place(0.4f, 0.1f, DummyVessel.dish(net.minecraft.world.item.Items.COD)),
+                "second dish was not placed");
+        check(helper, contents.count() == 2, "vessel does not hold two dishes");
+        check(helper, contents.eatNext().getItem() == net.minecraft.world.item.Items.SALMON,
+                "first eaten dish is wrong");
+        check(helper, !contents.isEmpty(), "vessel emptied after one dish");
+        check(helper, contents.eatNext().getItem() == net.minecraft.world.item.Items.COD,
+                "second eaten dish is wrong");
+        check(helper, contents.isEmpty(), "vessel is not empty after all dishes");
+        check(helper, contents.returnVessel(new ItemStack(net.minecraft.world.item.Items.PAPER))
+                .getItem() == net.minecraft.world.item.Items.PAPER, "vessel was not returned when empty");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vesselCapacityRejects(GameTestHelper helper) {
+        var contents = DummyVessel.contents();
+        check(helper, contents.place(0.1f, 0.1f, DummyVessel.dish(net.minecraft.world.item.Items.SALMON)),
+                "first dish was not placed");
+        check(helper, contents.place(0.4f, 0.1f, DummyVessel.dish(net.minecraft.world.item.Items.COD)),
+                "second dish was not placed");
+        check(helper, !contents.place(0.7f, 0.1f, DummyVessel.dish(net.minecraft.world.item.Items.COD)),
+                "vessel accepted a dish beyond capacity");
+        check(helper, contents.count() == 2, "capacity changed the placed count");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vesselShadowMatchesPlacedIngredients(GameTestHelper helper) {
+        var contents = DummyVessel.contents();
+        contents.place(0.1f, 0.1f, DummyVessel.dish(net.minecraft.world.item.Items.COD));
+        contents.place(0.4f, 0.1f, DummyVessel.dish(net.minecraft.world.item.Items.SALMON));
+        check(helper, DummyVessel.matchesShadow(contents), "placed ingredients do not match the shadow");
+        var wrong = DummyVessel.contents();
+        wrong.place(0.1f, 0.1f, DummyVessel.dish(net.minecraft.world.item.Items.SALMON));
+        wrong.place(0.4f, 0.1f, DummyVessel.dish(net.minecraft.world.item.Items.SALMON));
+        check(helper, !DummyVessel.matchesShadow(wrong), "wrong ingredients matched the shadow");
         helper.succeed();
     }
 

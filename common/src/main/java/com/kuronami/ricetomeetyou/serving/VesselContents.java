@@ -1,0 +1,73 @@
+package com.kuronami.ricetomeetyou.serving;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import net.minecraft.world.item.ItemStack;
+
+public final class VesselContents {
+
+    private final VesselDefinition definition;
+    private final Map<Integer, ItemStack> placed = new HashMap<>();
+
+    public VesselContents(VesselDefinition definition) {
+        this.definition = definition;
+    }
+
+    public boolean place(float u, float v, ItemStack stack) {
+        PlacementGrid grid = this.definition.grid();
+        if (!grid.accepts(this.placed.size())) {
+            return false;
+        }
+        int cell = grid.cellFor(u, v);
+        if (this.placed.containsKey(cell)) {
+            return false;
+        }
+        this.placed.put(cell, stack.copy());
+        return true;
+    }
+
+    public ItemStack take(int cell) {
+        ItemStack stack = this.placed.remove(cell);
+        return stack == null ? ItemStack.EMPTY : stack;
+    }
+
+    public ItemStack eatNext() {
+        if (this.placed.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        int lowest = Integer.MAX_VALUE;
+        for (int cell : this.placed.keySet()) {
+            lowest = Math.min(lowest, cell);
+        }
+        return this.placed.remove(lowest);
+    }
+
+    public boolean isEmpty() {
+        return this.placed.isEmpty();
+    }
+
+    public int count() {
+        return this.placed.size();
+    }
+
+    public VesselDefinition definition() {
+        return this.definition;
+    }
+
+    public List<ItemStack> placedItems() {
+        List<ItemStack> result = new ArrayList<>();
+        this.placed.values().forEach(stack -> result.add(stack.copy()));
+        return result;
+    }
+
+    public ItemStack returnVessel(ItemStack vessel) {
+        return this.placed.isEmpty() ? vessel.copy() : ItemStack.EMPTY;
+    }
+
+    public Map<Integer, ItemStack> cellsForPersistence() {
+        return this.placed;
+    }
+}
