@@ -71,6 +71,10 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         return this.resultCarriesQuality;
     }
 
+    private int flags() {
+        return (this.requiresHandWork ? 1 : 0) | (this.resultCarriesQuality ? 2 : 0);
+    }
+
     @Override
     public boolean matches(CraftingInput input, Level level) {
         if (input.size() < 1 || !this.ingredient.test(input.getItem(0))) {
@@ -135,11 +139,10 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                     ByteBufCodecs.VAR_INT, DeviceRecipe::water,
                     ItemStack.STREAM_CODEC, DeviceRecipe::result,
                     ByteBufCodecs.VAR_INT, DeviceRecipe::durationTicks,
-                    ByteBufCodecs.BOOL, DeviceRecipe::requiresHandWork,
-                    ByteBufCodecs.BOOL, DeviceRecipe::resultCarriesQuality,
-                    (ingredient, secondary, water, result, duration, handWork, quality) ->
+                    ByteBufCodecs.VAR_INT, DeviceRecipe::flags,
+                    (ingredient, secondary, water, result, duration, flags) ->
                             new DeviceRecipe(type, this, ingredient, secondary, water, result,
-                                    duration, handWork, quality));
+                                    duration, (flags & 1) != 0, (flags & 2) != 0));
         }
 
         @Override

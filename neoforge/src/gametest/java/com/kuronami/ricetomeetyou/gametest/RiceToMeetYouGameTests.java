@@ -10,6 +10,7 @@ import com.kuronami.ricetomeetyou.fish.FishSizeRules;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
 import com.kuronami.ricetomeetyou.fish.FishTier;
 import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
@@ -357,12 +358,22 @@ public class RiceToMeetYouGameTests {
             for (int i = 0; i < 100; i++) {
                 device.serverTick();
             }
-            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.SAKE.get(),
-                    "first fermentation did not produce sake");
-            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() != ModItems.VINEGAR.get(),
-                    "vinegar appeared before sake");
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "sake fermented without the paddle work");
 
-            ItemStack sake = device.extractItem(DeviceBlockEntity.OUTPUT, 1, false);
+            check(helper, device.autoWork(), "auto work did not start the sake fermentation");
+            for (int i = 0; i < 100; i++) {
+                device.serverTick();
+            }
+            ItemStack sake = device.stackInSlot(DeviceBlockEntity.OUTPUT);
+            check(helper, sake.getItem() == ModItems.SAKE.get(),
+                    "first fermentation did not produce sake");
+            check(helper, sake.getItem() != ModItems.VINEGAR.get(),
+                    "vinegar appeared before sake");
+            check(helper, ModDataComponents.getQuality(sake) == Quality.REGULAR,
+                    "auto sake is not regular");
+
+            device.extractItem(DeviceBlockEntity.OUTPUT, 1, false);
             device.setStackInSlot(DeviceBlockEntity.INPUT_A, ItemStack.EMPTY);
             handler.insertItem(DeviceBlockEntity.INPUT_A, sake, false);
             for (int i = 0; i < 100; i++) {
@@ -372,6 +383,113 @@ public class RiceToMeetYouGameTests {
                     "second fermentation did not produce vinegar");
         } finally {
             WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void riceAndWaterAloneDoNotFerment(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos, ModBlocks.SHIKOMI_DARU.get().defaultBlockState());
+        DeviceBlockEntity device = helper.getBlockEntity(pos);
+        IItemHandler handler = helper.getLevel().getCapability(
+                Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        check(helper, handler != null, "no item capability on shikomi barrel");
+        handler.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.RICE.get(), 2), false);
+        check(helper, device.fillFromBucket(), "water did not enter shikomi barrel");
+
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            for (int i = 0; i < 200; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "rice and water fermented without the paddle");
+            check(helper, device.progress() == 0, "fermentation started without the paddle");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void paddleMakesSakeWithSuperbQuality(GameTestHelper helper) {
+        assertPaddledSake(helper, List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), Quality.SUPERB);
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void paddleMakesSakeWithPoorQuality(GameTestHelper helper) {
+        assertPaddledSake(helper,
+                List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS), Quality.POOR);
+        helper.succeed();
+    }
+
+    private static void assertPaddledSake(GameTestHelper helper, List<CheckOutcome> outcomes,
+                                          Quality expected) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos, ModBlocks.SHIKOMI_DARU.get().defaultBlockState());
+        DeviceBlockEntity device = helper.getBlockEntity(pos);
+        IItemHandler handler = helper.getLevel().getCapability(
+                Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        check(helper, handler != null, "no item capability on shikomi barrel");
+        handler.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.RICE.get(), 2), false);
+        check(helper, device.fillFromBucket(), "water did not enter shikomi barrel");
+
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            UUID worker = UUID.randomUUID();
+            check(helper, device.startHandWork(worker), "paddle work did not start");
+            WorkRecordManager.Outcome completed = WorkRecordManager.complete(worker,
+                    Vec3.atCenterOf(abs), abs, outcomes, device);
+            check(helper, completed.result() == WorkResult.COMPLETED, "paddle work was discarded");
+            check(helper, completed.quality() == expected, "paddle quality is wrong");
+
+            for (int i = 0; i < 100; i++) {
+                device.serverTick();
+            }
+            ItemStack sake = device.stackInSlot(DeviceBlockEntity.OUTPUT);
+            check(helper, sake.getItem() == ModItems.SAKE.get(), "paddle did not produce sake");
+            check(helper, sake.has(ModDataComponents.QUALITY), "sake has no quality component");
+            check(helper, ModDataComponents.getQuality(sake) == expected,
+                    "sake does not carry the paddle quality " + expected);
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vinegarAcceptsAnySakeQualityAndCarriesNoQuality(GameTestHelper helper) {
+        for (Quality quality : new Quality[] {Quality.SUPERB, Quality.POOR}) {
+            BlockPos pos = new BlockPos(1, 2, 1);
+            BlockPos abs = helper.absolutePos(pos);
+            helper.setBlock(pos, ModBlocks.SHIKOMI_DARU.get().defaultBlockState());
+            DeviceBlockEntity device = helper.getBlockEntity(pos);
+            IItemHandler handler = helper.getLevel().getCapability(
+                    Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+            check(helper, handler != null, "no item capability on shikomi barrel");
+            ItemStack sake = new ItemStack(ModItems.SAKE.get());
+            sake.set(ModDataComponents.QUALITY, new QualityData(quality));
+            handler.insertItem(DeviceBlockEntity.INPUT_A, sake, false);
+
+            WaitTime.setSpeedMultiplierOverride(20.0D);
+            try {
+                for (int i = 0; i < 100; i++) {
+                    device.serverTick();
+                }
+                ItemStack vinegar = device.stackInSlot(DeviceBlockEntity.OUTPUT);
+                check(helper, vinegar.getItem() == ModItems.VINEGAR.get(),
+                        "sake of quality " + quality + " did not become vinegar");
+                check(helper, !vinegar.has(ModDataComponents.QUALITY), "vinegar carries quality");
+            } finally {
+                WaitTime.setSpeedMultiplierOverride(null);
+            }
         }
         helper.succeed();
     }
