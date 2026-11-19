@@ -1,8 +1,10 @@
 {
   "type": "rice_to_meet_you:drying",
-  "ingredient": {
-    "item": "rice_to_meet_you:amanori"
-  },
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:amanori"
+    }
+  ],
   "water": 0,
   "result": {
     "id": "rice_to_meet_you:nori",

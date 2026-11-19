@@ -18,10 +18,8 @@ public final class DeviceTags {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "rice"));
     public static final TagKey<Item> EDAMAME = itemTag("edamame");
     public static final TagKey<Item> DRIED_SOYBEAN = itemTag("dried_soybean");
-    public static final TagKey<Item> SALTED_SOYBEANS = itemTag("salted_soybeans");
     public static final TagKey<Item> DRIED_TEA_LEAVES = itemTag("dried_tea_leaves");
     public static final TagKey<Item> STEAMED_GLUTINOUS_RICE = itemTag("steamed_glutinous_rice");
-    public static final TagKey<Item> TSUYU_BASE = itemTag("tsuyu_base");
     public static final TagKey<Item> WHEAT = itemTag("wheat");
     public static final TagKey<Item> SUGAR = itemTag("sugar");
     public static final TagKey<Item> PORK = itemTag("pork");

@@ -1,7 +1,14 @@
 {
   "type": "rice_to_meet_you:drying",
-  "ingredient": { "item": "minecraft:wheat" },
+  "ingredients": [
+    {
+      "item": "minecraft:wheat"
+    }
+  ],
   "water": 0,
-  "result": { "id": "minecraft:hay_block", "count": 1 },
+  "result": {
+    "id": "minecraft:hay_block",
+    "count": 1
+  },
   "duration": 3
 }

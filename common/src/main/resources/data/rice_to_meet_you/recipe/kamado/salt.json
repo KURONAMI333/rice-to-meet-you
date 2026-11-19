@@ -1,9 +1,7 @@
 {
   "type": "rice_to_meet_you:kamado",
-  "ingredient": {
-    "item": "minecraft:water_bucket"
-  },
-  "water": 0,
+  "ingredients": [],
+  "water": 1000,
   "result": {
     "id": "rice_to_meet_you:salt",
     "count": 1

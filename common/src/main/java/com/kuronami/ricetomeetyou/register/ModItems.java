@@ -73,14 +73,10 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SOYBEAN_OIL = ITEMS.register("soybean_oil",
             () -> new Item(new Item.Properties()));
-    public static final RegistryHolder<Item> SALTED_SOYBEANS = ITEMS.register("salted_soybeans",
-            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SOY_SAUCE = ITEMS.register("soy_sauce",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> MISO = ITEMS.register("miso", () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> DASHI = ITEMS.register("dashi", () -> new Item(new Item.Properties()));
-    public static final RegistryHolder<Item> TSUYU_BASE = ITEMS.register("tsuyu_base",
-            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> TSUYU = ITEMS.register("tsuyu", () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SAUCE = ITEMS.register("sauce", () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> TONKOTSU_BROTH = ITEMS.register("tonkotsu_broth",
