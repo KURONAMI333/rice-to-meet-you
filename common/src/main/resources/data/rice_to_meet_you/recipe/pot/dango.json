@@ -1,7 +1,7 @@
 {
   "type": "rice_to_meet_you:pot",
   "ingredients": [
-    { "id": "rice_to_meet_you:raw_dango" }
+    { "item": "rice_to_meet_you:raw_dango" }
   ],
   "water": 1000,
   "result": { "id": "rice_to_meet_you:dango", "count": 1 },

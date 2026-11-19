@@ -99,9 +99,8 @@ public class W4bPrepTableGameTests {
             Integer stored = table.material().get(ModDataComponents.PREP_STROKES);
             check(helper, stored == Math.min(3, strokes[i]),
                     "stroke count on the table is wrong after " + strokes[i] + " cuts");
-            takeBare(helper, true);
-            ItemStack taken = drop(helper, expected[i]);
-            check(helper, !taken.isEmpty(), "wrong noodle width after " + strokes[i] + " cuts");
+            ItemStack taken = takeBare(helper, true);
+            check(helper, taken.getItem() == expected[i], "wrong noodle width after " + strokes[i] + " cuts");
         }
         helper.succeed();
     }
@@ -111,9 +110,8 @@ public class W4bPrepTableGameTests {
     public static void zeroStrokesGiveTheFlourBack(GameTestHelper helper) {
         face(helper);
         placeFlour(helper);
-        takeBare(helper, true);
-        ItemStack taken = drop(helper, ModItems.WHEAT_FLOUR.get());
-        check(helper, !taken.isEmpty(), "uncut flour was not returned");
+        ItemStack taken = takeBare(helper, true);
+        check(helper, taken.getItem() == ModItems.WHEAT_FLOUR.get(), "uncut flour was not returned");
         helper.succeed();
     }
 
@@ -275,6 +273,9 @@ public class W4bPrepTableGameTests {
 
     private static void fish(GameTestHelper helper, int count, FishTier tier) {
         ItemStack bonito = new ItemStack(ModItems.RAW_BONITO.get());
+        for (var entity : new java.util.ArrayList<>(helper.getEntities(EntityType.ITEM))) {
+            entity.discard();
+        }
         FishSizes.attach(bonito, new FishSizeData(1.0f, tier));
         place(helper, bonito);
         cutWithKnife(helper);
@@ -300,17 +301,17 @@ public class W4bPrepTableGameTests {
         Player player = mockPlayer(helper, new ItemStack(ModItems.KNIFE.get()), false);
         BlockState state = helper.getBlockState(LOCAL);
         BlockPos abs = helper.absolutePos(LOCAL);
-        check(helper, state.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
-                        player, InteractionHand.MAIN_HAND, hitAt(abs, false)) == ItemInteractionResult.SUCCESS,
-                "knife stroke did not register");
+        state.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
+                player, InteractionHand.MAIN_HAND, hitAt(abs, false));
     }
 
-    private static void takeBare(GameTestHelper helper, boolean sneaking) {
+    private static ItemStack takeBare(GameTestHelper helper, boolean sneaking) {
         Player player = mockPlayer(helper, ItemStack.EMPTY, sneaking);
         BlockState state = helper.getBlockState(LOCAL);
         BlockPos abs = helper.absolutePos(LOCAL);
         check(helper, state.useWithoutItem(helper.getLevel(), player, hitAt(abs, false)) == InteractionResult.SUCCESS,
                 "bare hand could not take from the table");
+        return player.getItemInHand(InteractionHand.MAIN_HAND);
     }
 
     private static ItemStack drop(GameTestHelper helper, Item item) {

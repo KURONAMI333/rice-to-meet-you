@@ -187,7 +187,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
             if (onTable.isEmpty() || LiveFish.isLiveFish(onTable)) {
                 return InteractionResult.PASS;
             }
-            ItemStack prepResult = prepTake(level, onTable);
+            ItemStack prepResult = prepTake(level, onTable, second ? ItemStack.EMPTY : table.second());
             if (second) {
                 table.takeSecond();
             } else {
@@ -303,7 +303,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
         return true;
     }
 
-    private static ItemStack prepTake(Level level, ItemStack onTable) {
+    private static ItemStack prepTake(Level level, ItemStack onTable, ItemStack second) {
         int count = strokesOf(onTable);
         if (count < 1) {
             return ItemStack.EMPTY;
@@ -311,7 +311,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
         for (RecipeHolder<PrepTableRecipe> holder
                 : level.getRecipeManager().getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get())) {
             PrepTableRecipe recipe = holder.value();
-            if (recipe.strokes() == count && recipe.matchesInput(onTable)) {
+            if (recipe.strokes() == count && recipe.matchesInput(onTable) && recipe.matchesSecond(second)) {
                 return resultOf(recipe, onTable);
             }
         }
