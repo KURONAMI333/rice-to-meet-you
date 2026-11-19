@@ -8,11 +8,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.AbstractSchoolingFish;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.Level;
@@ -110,6 +115,20 @@ public class RiceFish extends AbstractSchoolingFish {
     @Override
     public ItemStack getBucketItemStack() {
         return this.species.bucketStack();
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.is(Items.WATER_BUCKET) || !isAlive()) {
+            return super.mobInteract(player, hand);
+        }
+        ItemStack bucket = getBucketItemStack();
+        saveToBucketTag(bucket);
+        playSound(getPickupSound(), 1.0f, 1.0f);
+        player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, bucket, false));
+        discard();
+        return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     @Override

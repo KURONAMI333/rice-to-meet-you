@@ -26,6 +26,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 
 @Mod(RiceToMeetYou.MODID)
@@ -42,6 +43,7 @@ public class RiceToMeetYouNeoForge {
         modEventBus.addListener(FishingCatchLootModifier::register);
         modEventBus.addListener(SquidMeatLootModifier::register);
         modEventBus.addListener(this::registerFishSpawnPlacements);
+        modEventBus.addListener(this::registerFishAttributes);
         modEventBus.addListener(CreativeTabFiller::buildContents);
         NeoForge.EVENT_BUS.addListener(WandererTrades::onWandererTrades);
         modEventBus.addListener(DeviceCapabilities::register);
@@ -55,10 +57,24 @@ public class RiceToMeetYouNeoForge {
         modEventBus.addListener(this::registerCapabilities);
     }
 
+    private void registerFishAttributes(EntityAttributeCreationEvent event) {
+        var attributes = RiceFish.createAttributes().build();
+        event.put(ModEntities.TUNA.get(), attributes);
+        event.put(ModEntities.SHRIMP.get(), attributes);
+        event.put(ModEntities.BONITO.get(), attributes);
+    }
+
     private void registerFishSpawnPlacements(RegisterSpawnPlacementsEvent event) {
-        event.register(ModEntities.TUNA.get(), RiceFish::canSpawnInWater);
-        event.register(ModEntities.SHRIMP.get(), RiceFish::canSpawnInWater);
-        event.register(ModEntities.BONITO.get(), RiceFish::canSpawnInWater);
+        RegisterSpawnPlacementsEvent.Operation operation = RegisterSpawnPlacementsEvent.Operation.REPLACE;
+        event.register(ModEntities.TUNA.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RiceFish::canSpawnInWater, operation);
+        event.register(ModEntities.SHRIMP.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RiceFish::canSpawnInWater, operation);
+        event.register(ModEntities.BONITO.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RiceFish::canSpawnInWater, operation);
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
