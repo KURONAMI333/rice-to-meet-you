@@ -1,0 +1,326 @@
+package com.kuronami.ricetomeetyou.gametest;
+
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
+import com.kuronami.ricetomeetyou.device.DeviceCapabilities;
+import com.kuronami.ricetomeetyou.device.DeviceKind;
+import com.kuronami.ricetomeetyou.device.DeviceTags;
+import com.kuronami.ricetomeetyou.device.WaitTime;
+import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.register.ModBlocks;
+import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
+import com.kuronami.ricetomeetyou.work.WorkRecordManager;
+import com.kuronami.ricetomeetyou.work.WorkResult;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
+
+/** 熱を使う3器具（鍋・揚げ鍋・焼き台）。材料搬入は capability、バケツと手仕事はブロックの右クリック入口から。 */
+@GameTestHolder("rice_to_meet_you")
+public class DeviceGameTests {
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void potBoilsOnlyOnTaggedHeatSource(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos, ModBlocks.POT.get().defaultBlockState());
+        DeviceBlockEntity device = helper.getBlockEntity(pos);
+        IItemHandler items = helper.getLevel().getCapability(
+                Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        check(helper, items != null, "no item capability on pot");
+        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.RICE.get(), 2), false);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack bucket = new ItemStack(Items.WATER_BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, bucket);
+        BlockState state = helper.getLevel().getBlockState(abs);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        ItemInteractionResult used = state.useItemOn(bucket, helper.getLevel(), player,
+                InteractionHand.MAIN_HAND, hit);
+        check(helper, used == ItemInteractionResult.SUCCESS, "water bucket was not accepted by the pot");
+        check(helper, device.fluidAmount() == DeviceBlockEntity.BUCKET_AMOUNT,
+                "bucket did not fill the pot with water");
+        check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).getItem() == Items.BUCKET,
+                "bucket was not returned after filling");
+
+        IFluidHandler fluids = helper.getLevel().getCapability(
+                Capabilities.FluidHandler.BLOCK, abs, Direction.NORTH);
+        check(helper, fluids != null, "no fluid capability on pot");
+        int added = fluids.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500),
+                IFluidHandler.FluidAction.EXECUTE);
+        check(helper, added == 500 && device.fluidAmount() == 1500,
+                "fluid capability did not add water to the pot");
+
+        check(helper, Blocks.CAMPFIRE.defaultBlockState().is(DeviceTags.HEAT_SOURCES),
+                "campfire is not a heat source");
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "pot boiled without a heat source");
+
+            helper.setBlock(pos.below(), Blocks.CAMPFIRE.defaultBlockState());
+            check(helper, device.hasHeatSource(), "heat source below was not detected");
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == Items.BREAD,
+                    "pot did not boil on a tagged heat source");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void potLiftWorkBlocksProgressUntilFinished(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos, ModBlocks.POT.get().defaultBlockState());
+        helper.setBlock(pos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        DeviceBlockEntity device = helper.getBlockEntity(pos);
+        check(helper, device.deviceKind().handWorkType() == HandWorkType.LIFT,
+                "pot does not use the lift hand work");
+        IItemHandler items = helper.getLevel().getCapability(
+                Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.POT_INPUT.get(), 1), false);
+        fillByBucket(helper, abs, device);
+
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "lift recipe produced without the hand work");
+
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            BlockState state = helper.getLevel().getBlockState(abs);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+            state.useWithoutItem(helper.getLevel(), player, hit);
+            WorkRecordManager.Outcome done = WorkRecordManager.complete(player.getUUID(),
+                    Vec3.atCenterOf(abs), abs, List.of(com.kuronami.ricetomeetyou.skillcheck.CheckOutcome.GREAT),
+                    device);
+            check(helper, done.result() == WorkResult.COMPLETED, "lift work was discarded");
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == Items.COOKED_SALMON,
+                    "lift work did not finish the recipe");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fryerTakesDataDrivenFluidAndLifts(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos, ModBlocks.FRYER.get().defaultBlockState());
+        DeviceBlockEntity device = helper.getBlockEntity(pos);
+        check(helper, device.deviceKind().handWorkType() == HandWorkType.LIFT,
+                "fryer does not use the lift hand work");
+        IItemHandler items = helper.getLevel().getCapability(
+                Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.FRYER_INPUT.get(), 1), false);
+
+        check(helper, DeviceKind.FRYER.defaultFluid() == null,
+                "fryer has a hard-coded default fluid; oil must come from the recipe");
+        check(helper, device.acceptedFluid().toString().equals("minecraft:lava"),
+                "fryer accepted fluid is not the recipe fluid");
+        IFluidHandler fluids = helper.getLevel().getCapability(
+                Capabilities.FluidHandler.BLOCK, abs, Direction.NORTH);
+        check(helper, fluids != null, "no fluid capability on fryer");
+        int added = fluids.fill(new FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 1000),
+                IFluidHandler.FluidAction.EXECUTE);
+        check(helper, added == 1000 && device.fluidAmount() == 1000,
+                "fluid capability did not add the recipe fluid");
+        check(helper, device.fluidId().toString().equals("minecraft:lava"),
+                "held fluid id did not follow the recipe data");
+
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "fryer produced without a heat source");
+
+            helper.setBlock(pos.below(), Blocks.CAMPFIRE.defaultBlockState());
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "fryer produced without the hand work");
+
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            BlockState state = helper.getLevel().getBlockState(abs);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+            state.useWithoutItem(helper.getLevel(), player, hit);
+            WorkRecordManager.Outcome done = WorkRecordManager.complete(player.getUUID(),
+                    Vec3.atCenterOf(abs), abs, List.of(com.kuronami.ricetomeetyou.skillcheck.CheckOutcome.GREAT),
+                    device);
+            check(helper, done.result() == WorkResult.COMPLETED, "fryer lift work was discarded");
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == Items.COOKED_CHICKEN,
+                    "fryer did not finish the recipe");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void grillTurnsOnlyOnHeatWithTurnWork(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos, ModBlocks.GRILL.get().defaultBlockState());
+        DeviceBlockEntity device = helper.getBlockEntity(pos);
+        check(helper, !device.holdsFluid(), "grill unexpectedly holds a fluid");
+        check(helper, helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, abs, Direction.NORTH) == null,
+                "grill unexpectedly exposes a fluid capability");
+        check(helper, device.deviceKind().handWorkType() == HandWorkType.TURN,
+                "grill does not use the turn hand work");
+        IItemHandler items = helper.getLevel().getCapability(
+                Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.GRILL_INPUT.get(), 1), false);
+
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "grill cooked without a heat source");
+
+            helper.setBlock(pos.below(), Blocks.CAMPFIRE.defaultBlockState());
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "grill cooked without the turn work");
+
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            BlockState state = helper.getLevel().getBlockState(abs);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+            state.useWithoutItem(helper.getLevel(), player, hit);
+            WorkRecordManager.Outcome done = WorkRecordManager.complete(player.getUUID(),
+                    Vec3.atCenterOf(abs), abs, List.of(com.kuronami.ricetomeetyou.skillcheck.CheckOutcome.GREAT),
+                    device);
+            check(helper, done.result() == WorkResult.COMPLETED, "turn work was discarded");
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == Items.BAKED_POTATO,
+                    "grill did not finish the recipe");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void heatDevicesHaveBlockItemsAndSyncContents(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        net.minecraft.world.level.block.Block[] blocks = {
+                ModBlocks.POT.get(), ModBlocks.FRYER.get(), ModBlocks.GRILL.get()
+        };
+        net.minecraft.world.item.Item[] items = {
+                ModItems.POT.get(), ModItems.FRYER.get(), ModItems.GRILL.get()
+        };
+        for (int i = 0; i < blocks.length; i++) {
+            check(helper, items[i] instanceof BlockItem blockItem && blockItem.getBlock() == blocks[i],
+                    "missing BlockItem for " + blocks[i]);
+            helper.setBlock(pos, blocks[i].defaultBlockState());
+            DeviceBlockEntity device = helper.getBlockEntity(pos);
+            IItemHandler port = helper.getLevel().getCapability(
+                    Capabilities.ItemHandler.BLOCK, helper.absolutePos(pos), Direction.NORTH);
+            check(helper, port != null, "no item capability on " + blocks[i]);
+            port.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.WHEAT, 3), false);
+            check(helper, port.extractItem(DeviceBlockEntity.INPUT_A, 1, false).getItem() == Items.WHEAT,
+                    "item capability did not extract from " + blocks[i]);
+
+            CompoundTag tag = device.getUpdateTag(helper.getLevel().registryAccess());
+            check(helper, tag.contains("Items") && tag.getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND).size() > 0,
+                    "update tag has no contents for " + blocks[i]);
+            check(helper, tag.contains("fluid"), "update tag has no fluid id for " + blocks[i]);
+            DeviceBlockEntity received = new DeviceBlockEntity(helper.absolutePos(pos), blocks[i].defaultBlockState());
+            received.readUpdateTag(tag, helper.getLevel().registryAccess());
+            check(helper, received.stackInSlot(DeviceBlockEntity.INPUT_A).getItem() == Items.WHEAT,
+                    "update tag did not carry the contents for " + blocks[i]);
+            helper.getLevel().destroyBlock(helper.absolutePos(pos), true);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void breakingHeatDevicesDropsSelfAndContents(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        net.minecraft.world.level.block.Block[] blocks = {
+                ModBlocks.POT.get(), ModBlocks.FRYER.get(), ModBlocks.GRILL.get()
+        };
+        net.minecraft.world.item.Item[] items = {
+                ModItems.POT.get(), ModItems.FRYER.get(), ModItems.GRILL.get()
+        };
+        for (int i = 0; i < blocks.length; i++) {
+            helper.setBlock(pos, blocks[i].defaultBlockState());
+            DeviceBlockEntity device = helper.getBlockEntity(pos);
+            device.setStackInSlot(DeviceBlockEntity.INPUT_A, new ItemStack(Items.WHEAT, 3));
+            helper.getLevel().destroyBlock(helper.absolutePos(pos), true);
+            helper.assertItemEntityPresent(items[i], pos, 2.0);
+            helper.assertItemEntityPresent(Items.WHEAT, pos, 2.0);
+        }
+        helper.succeed();
+    }
+
+    private static void fillByBucket(GameTestHelper helper, BlockPos abs, DeviceBlockEntity device) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack bucket = new ItemStack(Items.WATER_BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, bucket);
+        BlockState state = helper.getLevel().getBlockState(abs);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        check(helper, state.useItemOn(bucket, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit)
+                        == ItemInteractionResult.SUCCESS,
+                "water bucket was not accepted by " + device.deviceKind());
+    }
+
+    private static void check(GameTestHelper helper, boolean condition, String message) {
+        if (!condition) {
+            helper.fail(message);
+        }
+    }
+}

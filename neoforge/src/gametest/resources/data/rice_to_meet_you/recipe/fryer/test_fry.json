@@ -1,0 +1,9 @@
+{
+  "type": "rice_to_meet_you:fryer",
+  "ingredient": { "item": "rice_to_meet_you_gametest:fryer_input" },
+  "water": 1000,
+  "fluid": "minecraft:lava",
+  "result": { "id": "minecraft:cooked_chicken", "count": 1 },
+  "duration": 1,
+  "requires_hand_work": true
+}

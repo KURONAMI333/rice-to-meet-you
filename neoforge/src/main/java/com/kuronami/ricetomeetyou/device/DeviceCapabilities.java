@@ -2,7 +2,11 @@ package com.kuronami.ricetomeetyou.device;
 
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -18,7 +22,7 @@ public final class DeviceCapabilities {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.DEVICE_TYPE.get(),
                 (be, side) -> item(be));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.DEVICE_TYPE.get(),
-                (be, side) -> be.holdsWater() ? fluid(be) : null);
+                (be, side) -> be.holdsFluid() ? fluid(be) : null);
     }
 
     public static IItemHandler item(DeviceBlockEntity be) {
@@ -29,9 +33,19 @@ public final class DeviceCapabilities {
         return new FluidAdapter(be);
     }
 
-    private static FluidStack water(int amount) {
-        return amount <= 0 ? FluidStack.EMPTY
-                : new FluidStack(net.minecraft.world.level.material.Fluids.WATER, amount);
+    private static ResourceLocation fluidId(FluidStack stack) {
+        return stack.isEmpty() ? null : BuiltInRegistries.FLUID.getKey(stack.getFluid());
+    }
+
+    private static FluidStack fluidStack(ResourceLocation id, int amount) {
+        if (id == null || amount <= 0) {
+            return FluidStack.EMPTY;
+        }
+        Fluid fluid = BuiltInRegistries.FLUID.get(id);
+        if (fluid == null || fluid == Fluids.EMPTY) {
+            return FluidStack.EMPTY;
+        }
+        return new FluidStack(fluid, amount);
     }
 
     private record ItemAdapter(DeviceBlockEntity be) implements IItemHandler {
@@ -76,7 +90,7 @@ public final class DeviceCapabilities {
 
         @Override
         public FluidStack getFluidInTank(int tank) {
-            return water(this.be.waterAmount());
+            return fluidStack(this.be.fluidId(), this.be.fluidAmount());
         }
 
         @Override
@@ -86,27 +100,28 @@ public final class DeviceCapabilities {
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
-            return this.be.holdsWater() && stack.is(net.minecraft.world.level.material.Fluids.WATER);
+            ResourceLocation id = fluidId(stack);
+            if (id == null || !id.equals(this.be.acceptedFluid())) {
+                return false;
+            }
+            return this.be.fluidAmount() <= 0 || id.equals(this.be.fluidId());
         }
 
         @Override
         public int fill(FluidStack stack, FluidAction action) {
-            if (!stack.is(net.minecraft.world.level.material.Fluids.WATER)) {
-                return 0;
-            }
-            return this.be.fillWater(stack.getAmount(), action.simulate());
+            return this.be.fillFluid(fluidId(stack), stack.getAmount(), action.simulate());
         }
 
         @Override
         public FluidStack drain(FluidStack stack, FluidAction action) {
-            int amount = this.be.drainWater(stack.getAmount(), action.simulate());
-            return water(amount);
+            int amount = this.be.drainFluid(stack.getAmount(), action.simulate());
+            return fluidStack(this.be.fluidId(), amount);
         }
 
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
-            int amount = this.be.drainWater(maxDrain, action.simulate());
-            return water(amount);
+            int amount = this.be.drainFluid(maxDrain, action.simulate());
+            return fluidStack(this.be.fluidId(), amount);
         }
     }
 }

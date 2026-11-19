@@ -21,6 +21,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -38,8 +41,10 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     public static final int OUTPUT = 2;
     public static final int WATER_CAPACITY = 2000;
     public static final int BUCKET_AMOUNT = 1000;
+    public static final ResourceLocation WATER_ID = DeviceRecipe.DEFAULT_FLUID;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+    private ResourceLocation fluidId = WATER_ID;
     private int water;
     private int progress;
     private ResourceLocation activeRecipe;
@@ -75,11 +80,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             this.resetProgress();
             return;
         }
-        if (kind == DeviceKind.KAMA && !this.hasHeatSource()) {
+        if (kind.needsHeat() && !this.hasHeatSource()) {
             this.resetProgress();
             return;
         }
-        if (this.water < recipe.water()) {
+        if (this.water < recipe.water() || !recipe.fluid().equals(this.fluidId)) {
             this.resetProgress();
             return;
         }
@@ -141,12 +146,13 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     public boolean startHandWork(UUID worker) {
         DeviceKind kind = this.deviceKind();
         DeviceRecipe recipe = this.currentRecipe();
-        if (kind == null || recipe == null || !recipe.requiresHandWork()
-                || this.water < recipe.water() || !this.items.get(OUTPUT).isEmpty()) {
+        if (kind == null || kind.handWorkType() == null || recipe == null || !recipe.requiresHandWork()
+                || this.water < recipe.water() || !recipe.fluid().equals(this.fluidId)
+                || !this.items.get(OUTPUT).isEmpty()) {
             return false;
         }
         WorkRecordManager.start(worker, this.worldPosition, kind.recipeTypeId(),
-                this.currentMaterials(), HandWorkType.MIX);
+                this.currentMaterials(), kind.handWorkType());
         return true;
     }
 
@@ -156,12 +162,13 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
         DeviceKind kind = this.deviceKind();
         DeviceRecipe recipe = this.currentRecipe();
-        if (kind == null || recipe == null || !recipe.requiresHandWork()
-                || this.water < recipe.water() || !this.items.get(OUTPUT).isEmpty()) {
+        if (kind == null || kind.handWorkType() == null || recipe == null || !recipe.requiresHandWork()
+                || this.water < recipe.water() || !recipe.fluid().equals(this.fluidId)
+                || !this.items.get(OUTPUT).isEmpty()) {
             return false;
         }
         WorkRecordManager.Outcome outcome = WorkRecordManager.auto(this.worldPosition,
-                kind.recipeTypeId(), this.currentMaterials(), HandWorkType.MIX, this);
+                kind.recipeTypeId(), this.currentMaterials(), kind.handWorkType(), this);
         return outcome.result() == WorkResult.COMPLETED;
     }
 
@@ -274,9 +281,33 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return slot >= 0 && slot < OUTPUT;
     }
 
-    public boolean holdsWater() {
+    public boolean holdsFluid() {
         DeviceKind kind = this.deviceKind();
-        return kind != null && kind.holdsWater();
+        return kind != null && kind.holdsFluid();
+    }
+
+    public boolean holdsWater() {
+        return this.holdsFluid();
+    }
+
+    public ResourceLocation fluidId() {
+        return this.fluidId;
+    }
+
+    public ResourceLocation acceptedFluid() {
+        DeviceKind kind = this.deviceKind();
+        if (kind == null || !kind.holdsFluid()) {
+            return null;
+        }
+        DeviceRecipe recipe = this.currentRecipe();
+        if (recipe != null) {
+            return recipe.fluid();
+        }
+        return kind.defaultFluid();
+    }
+
+    public int fluidAmount() {
+        return this.water;
     }
 
     public int waterAmount() {
@@ -288,33 +319,49 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public boolean fillFromBucket() {
-        if (!this.holdsWater() || this.water + BUCKET_AMOUNT > WATER_CAPACITY) {
+        if (!this.holdsFluid() || !WATER_ID.equals(this.acceptedFluid())
+                || (this.water > 0 && !WATER_ID.equals(this.fluidId))
+                || this.water + BUCKET_AMOUNT > WATER_CAPACITY) {
             return false;
         }
+        this.fluidId = WATER_ID;
         this.water += BUCKET_AMOUNT;
         this.setChanged();
         return true;
     }
 
-    public int fillWater(int amount, boolean simulate) {
-        if (!this.holdsWater() || amount <= 0) {
+    public int fillFluid(ResourceLocation id, int amount, boolean simulate) {
+        ResourceLocation accepted = this.acceptedFluid();
+        if (id == null || !this.holdsFluid() || accepted == null || !accepted.equals(id) || amount <= 0) {
+            return 0;
+        }
+        if (this.water > 0 && !id.equals(this.fluidId)) {
             return 0;
         }
         int added = Math.min(amount, WATER_CAPACITY - this.water);
         if (!simulate && added > 0) {
+            this.fluidId = id;
             this.water += added;
             this.setChanged();
         }
         return added;
     }
 
-    public int drainWater(int amount, boolean simulate) {
+    public int fillWater(int amount, boolean simulate) {
+        return this.fillFluid(WATER_ID, amount, simulate);
+    }
+
+    public int drainFluid(int amount, boolean simulate) {
         int drained = Math.min(Math.max(0, amount), this.water);
         if (!simulate && drained > 0) {
             this.water -= drained;
             this.setChanged();
         }
         return drained;
+    }
+
+    public int drainWater(int amount, boolean simulate) {
+        return this.drainFluid(amount, simulate);
     }
 
     public int progress() {
@@ -326,8 +373,33 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     @Override
+    public void setChanged() {
+        super.setChanged();
+        if (this.level != null && !this.level.isClientSide) {
+            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+        }
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        this.saveAdditional(tag, registries);
+        return tag;
+    }
+
+    public void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+        this.loadAdditional(tag, registries);
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putString("fluid", this.fluidId.toString());
         tag.putInt("water", this.water);
         tag.putInt("progress", this.progress);
         tag.putBoolean("handWorkDone", this.handWorkDone);
@@ -346,6 +418,8 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        String savedFluid = tag.getString("fluid");
+        this.fluidId = savedFluid.isEmpty() ? WATER_ID : ResourceLocation.parse(savedFluid);
         this.water = tag.getInt("water");
         this.progress = tag.getInt("progress");
         this.handWorkDone = tag.getBoolean("handWorkDone");

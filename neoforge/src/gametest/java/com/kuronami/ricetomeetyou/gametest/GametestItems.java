@@ -12,6 +12,12 @@ public final class GametestItems {
 
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> RICE =
             ITEMS.register("rice", () -> new Item(new Item.Properties()));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> POT_INPUT =
+            ITEMS.register("pot_input", () -> new Item(new Item.Properties()));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> FRYER_INPUT =
+            ITEMS.register("fryer_input", () -> new Item(new Item.Properties()));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> GRILL_INPUT =
+            ITEMS.register("grill_input", () -> new Item(new Item.Properties()));
 
     private GametestItems() {
     }
