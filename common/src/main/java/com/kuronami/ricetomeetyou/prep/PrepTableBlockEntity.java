@@ -260,6 +260,10 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        // 空の欄は保存されないので、読む前に空へ戻す（更新パケットで取り除いた物がクライアントに残らないように）。
+        this.material = ItemStack.EMPTY;
+        this.second = ItemStack.EMPTY;
+        this.tool = ItemStack.EMPTY;
         if (tag.contains("material")) {
             this.material = ItemStack.parse(registries, tag.get("material")).orElse(ItemStack.EMPTY);
         }

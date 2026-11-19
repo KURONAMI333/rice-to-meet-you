@@ -122,6 +122,10 @@ public final class ItemPort {
 
     public void deserialize(HolderLookup.Provider registries, CompoundTag tag) {
         ListTag items = tag.getList("Items", Tag.TAG_COMPOUND);
+        // 空の枠は保存されないので、読む前に全部空へ戻す（読み直しで消えた物が残らないように）。
+        for (int i = 0; i < this.stacks.size(); i++) {
+            this.stacks.set(i, ItemStack.EMPTY);
+        }
         for (int i = 0; i < items.size(); i++) {
             CompoundTag itemTag = items.getCompound(i);
             int slot = itemTag.getInt("Slot");
