@@ -89,6 +89,19 @@ public enum FishSpecies {
                 || stack.is(ModItems.BONITO_BUCKET.get());
     }
 
+    public static java.util.Optional<FishSpecies> forBucketItem(Item item) {
+        if (item == ModItems.TUNA_BUCKET.get()) {
+            return java.util.Optional.of(TUNA);
+        }
+        if (item == ModItems.SHRIMP_BUCKET.get()) {
+            return java.util.Optional.of(SHRIMP);
+        }
+        if (item == ModItems.BONITO_BUCKET.get()) {
+            return java.util.Optional.of(BONITO);
+        }
+        return java.util.Optional.empty();
+    }
+
     public static java.util.Optional<FishSpecies> forFishItem(Item item) {
         if (item == ModItems.RAW_TUNA.get()) {
             return java.util.Optional.of(TUNA);

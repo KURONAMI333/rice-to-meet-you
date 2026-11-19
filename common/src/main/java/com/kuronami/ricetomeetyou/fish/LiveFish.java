@@ -1,0 +1,141 @@
+package com.kuronami.ricetomeetyou.fish;
+
+import java.util.Optional;
+
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** 生きた魚のバケツと、締めた魚・切り身の受け渡しをまとめる。 */
+public final class LiveFish {
+
+    private LiveFish() {
+    }
+
+    public static boolean isAnyBucket(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        Item item = stack.getItem();
+        return item == Items.BUCKET || item instanceof BucketItem || item instanceof FishBucketItem;
+    }
+
+    public static boolean isLiveFishBucket(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(FishTags.LIVE_FISH_BUCKETS) && fishItemFor(stack.getItem()) != null;
+    }
+
+    public static boolean isLiveFish(ItemStack stack) {
+        return !stack.isEmpty() && Boolean.TRUE.equals(stack.get(ModDataComponents.LIVE_FISH));
+    }
+
+    public static boolean hasIkejime(ItemStack stack) {
+        return !stack.isEmpty() && Boolean.TRUE.equals(stack.get(ModDataComponents.IKEJIME));
+    }
+
+    public static ItemStack fishFromBucket(ItemStack bucket) {
+        if (!isLiveFishBucket(bucket)) {
+            return ItemStack.EMPTY;
+        }
+        Item item = bucket.getItem();
+        Optional<FishSpecies> species = FishSpecies.forBucketItem(item);
+        Item fishItem = fishItemFor(item);
+        if (fishItem == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack fish = new ItemStack(fishItem);
+        FishSizeData size = species.isPresent() ? FishBucket.stored(bucket) : FishSizeData.DEFAULT;
+        FishSizes.attach(fish, size);
+        fish.set(ModDataComponents.LIVE_FISH, true);
+        return fish;
+    }
+
+    public static ItemStack bucketFromFish(ItemStack fish) {
+        if (!isLiveFish(fish)) {
+            return ItemStack.EMPTY;
+        }
+        Optional<FishSpecies> species = FishSpecies.forFishItem(fish.getItem());
+        Item bucketItem = species.isPresent()
+                ? species.get().bucketItem()
+                : vanillaBucketFor(fish.getItem());
+        if (bucketItem == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack bucket = new ItemStack(bucketItem);
+        if (species.isPresent()) {
+            FishBucket.capture(bucket, FishSizes.data(fish));
+        }
+        return bucket;
+    }
+
+    public static ItemStack ikejime(ItemStack liveFish, boolean success) {
+        if (!isLiveFish(liveFish)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack result = liveFish.copy();
+        result.setCount(1);
+        result.remove(ModDataComponents.LIVE_FISH);
+        result.remove(DataComponents.CUSTOM_NAME);
+        if (success) {
+            name(result);
+        } else {
+            result.remove(ModDataComponents.IKEJIME);
+        }
+        return result;
+    }
+
+    public static void markFillet(ItemStack fillet) {
+        if (fillet.isEmpty()) {
+            return;
+        }
+        fillet.set(ModDataComponents.IKEJIME, true);
+        name(fillet);
+    }
+
+    private static void name(ItemStack stack) {
+        stack.set(ModDataComponents.IKEJIME, true);
+        Component base = stack.getItem().getName(stack);
+        stack.set(DataComponents.CUSTOM_NAME,
+                Component.translatable("item.rice_to_meet_you.ikejime_prefix", base));
+    }
+
+    private static Item fishItemFor(Item bucketItem) {
+        Optional<FishSpecies> species = FishSpecies.forBucketItem(bucketItem);
+        if (species.isPresent()) {
+            return species.get().rawItem();
+        }
+        if (bucketItem == Items.SALMON_BUCKET) {
+            return Items.SALMON;
+        }
+        if (bucketItem == Items.COD_BUCKET) {
+            return Items.COD;
+        }
+        if (bucketItem == Items.PUFFERFISH_BUCKET) {
+            return Items.PUFFERFISH;
+        }
+        if (bucketItem == Items.TROPICAL_FISH_BUCKET) {
+            return Items.TROPICAL_FISH;
+        }
+        return null;
+    }
+
+    private static Item vanillaBucketFor(Item fishItem) {
+        if (fishItem == Items.SALMON) {
+            return Items.SALMON_BUCKET;
+        }
+        if (fishItem == Items.COD) {
+            return Items.COD_BUCKET;
+        }
+        if (fishItem == Items.PUFFERFISH) {
+            return Items.PUFFERFISH_BUCKET;
+        }
+        if (fishItem == Items.TROPICAL_FISH) {
+            return Items.TROPICAL_FISH_BUCKET;
+        }
+        return null;
+    }
+}

@@ -35,4 +35,13 @@ public final class QualityRules {
     public static Quality applyIkejime(Quality quality) {
         return quality == Quality.REGULAR ? Quality.FINE : quality;
     }
+
+    /** 料理の出来を決める1か所。手の作業の結果と、出来を持つ部品、活け締めの補正をここで合わせる。 */
+    public static Quality dishQuality(Quality workQuality, boolean ikejime, Quality... partQualities) {
+        Quality[] parts = new Quality[partQualities.length + 1];
+        parts[0] = workQuality;
+        System.arraycopy(partQualities, 0, parts, 1, partQualities.length);
+        Quality base = weakest(parts);
+        return ikejime ? applyIkejime(base) : base;
+    }
 }
