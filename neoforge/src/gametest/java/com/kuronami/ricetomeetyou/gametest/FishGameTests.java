@@ -132,6 +132,42 @@ public class FishGameTests {
         helper.succeed();
     }
 
+    /**
+     * Rolls the real fishing table through LootTable.getRandomItems, the path that runs global
+     * loot modifiers. A registration check alone missed that the modifier never matched.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fishingTableCatchesModFishAndKeepsVanillaFish(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var table = level.getServer().reloadableRegistries()
+                .getLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.FISHING);
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
+                        Vec3.atCenterOf(helper.absolutePos(BlockPos.ZERO)))
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL,
+                        new ItemStack(Items.FISHING_ROD))
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.FISHING);
+        int mod = 0;
+        int vanilla = 0;
+        boolean modFishHasSize = true;
+        for (int i = 0; i < 600; i++) {
+            for (ItemStack stack : table.getRandomItems(params, 1000L + i)) {
+                if (stack.is(ModItems.RAW_TUNA.get()) || stack.is(ModItems.RAW_SHRIMP.get())
+                        || stack.is(ModItems.RAW_BONITO.get())) {
+                    mod++;
+                    modFishHasSize &= stack.get(com.kuronami.ricetomeetyou.register.ModDataComponents.FISH_SIZE) != null;
+                } else if (stack.is(Items.COD) || stack.is(Items.SALMON)) {
+                    vanilla++;
+                }
+            }
+        }
+        verify(helper, mod > 0, "fishing never caught a mod fish in 600 casts");
+        verify(helper, vanilla > mod, "mod fish pushed out vanilla cod and salmon: mod=" + mod + " vanilla=" + vanilla);
+        verify(helper, modFishHasSize, "a fished mod fish had no size");
+        helper.succeed();
+    }
+
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void fishHaveWaterSpawnPlacements(GameTestHelper helper) {
