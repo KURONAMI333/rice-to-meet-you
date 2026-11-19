@@ -75,6 +75,8 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.PREP_TABLE.get(), new Item.Properties()));
     public static final RegistryHolder<Item> KNIFE = ITEMS.register("knife",
             () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryHolder<Item> NOODLE_STRAINER = ITEMS.register("noodle_strainer",
+            () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryHolder<Item> SALMON_FILLET = ITEMS.register("salmon_fillet",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> PUFFERFISH_FILLET = ITEMS.register("pufferfish_fillet",

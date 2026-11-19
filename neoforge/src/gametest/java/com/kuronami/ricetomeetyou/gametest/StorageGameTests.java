@@ -97,6 +97,20 @@ public class StorageGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void toolRackHangsNoodleStrainer(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModBlocks.TOOL_RACK.get());
+        ToolRackBlockEntity rack = helper.getBlockEntity(pos);
+        check(helper, rack.hang(new ItemStack(ModItems.NOODLE_STRAINER.get()), 0).isEmpty(),
+                "rack rejected the noodle strainer");
+        check(helper, rack.hangingCount() == 1, "rack did not hold the noodle strainer");
+        check(helper, rack.take(0).getItem() == ModItems.NOODLE_STRAINER.get(),
+                "rack did not return the noodle strainer");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void basketRightClickInsertsAndTakes(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, ModBlocks.BASKET.get());

@@ -55,6 +55,10 @@ public class DeviceBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof DeviceBlockEntity device)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        if (this.kind == DeviceKind.POT && DeviceTags.isNoodleStrainer(stack) && !level.isClientSide
+                && device.startHandWork(player.getUUID())) {
+            return ItemInteractionResult.SUCCESS;
+        }
         if (this.kind.holdsWater() && stack.is(Items.WATER_BUCKET) && device.fillFromBucket()) {
             player.setItemInHand(hand, new ItemStack(Items.BUCKET));
             return ItemInteractionResult.SUCCESS;
@@ -75,6 +79,9 @@ public class DeviceBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (!this.kind.usesHandWork() || level.isClientSide) {
+            return InteractionResult.PASS;
+        }
+        if (this.kind == DeviceKind.POT) {
             return InteractionResult.PASS;
         }
         if (level.getBlockEntity(pos) instanceof DeviceBlockEntity device
