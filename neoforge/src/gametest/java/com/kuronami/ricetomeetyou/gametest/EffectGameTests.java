@@ -108,6 +108,31 @@ public class EffectGameTests {
     }
 
     @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3", timeoutTicks = 80)
+    public static void upstreamStopsRealWaterCurrent(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(0, 1, 1), net.minecraft.world.level.block.Blocks.WATER);
+        Mob warded = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(2, 1, 1));
+        warded.addEffect(new MobEffectInstance(ModMobEffects.upstream(), 200));
+        helper.runAfterDelay(15, () -> {
+            double push = warded.getDeltaMovement().x;
+            check(helper, Math.abs(push) < 0.005D, "upstream entity was pushed by the current: " + push);
+            helper.succeed();
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3", timeoutTicks = 80)
+    public static void waterCurrentPushesWithoutUpstream(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(0, 1, 1), net.minecraft.world.level.block.Blocks.WATER);
+        Mob plain = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(2, 1, 1));
+        helper.runAfterDelay(15, () -> {
+            double push = plain.getDeltaMovement().x;
+            check(helper, push > 0.005D, "control entity was not pushed by the current: " + push);
+            helper.succeed();
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void poisonBinderBlocksPoisonAndWeakness(GameTestHelper helper) {
         Mob warded = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 1, 1));
