@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rice_to_meet_you:wild_cabbage",
+  "features": "rice_to_meet_you:wild_cabbage",
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "#minecraft:is_beach",
+  "features": [
+    "minecraft:kelp_cold",
+    "minecraft:kelp_warm"
+  ],
+  "step": "vegetal_decoration"
+}

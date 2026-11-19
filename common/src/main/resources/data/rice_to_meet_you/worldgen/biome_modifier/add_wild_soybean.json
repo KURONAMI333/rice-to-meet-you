@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rice_to_meet_you:wild_soybean",
+  "features": "rice_to_meet_you:wild_soybean",
+  "step": "vegetal_decoration"
+}
