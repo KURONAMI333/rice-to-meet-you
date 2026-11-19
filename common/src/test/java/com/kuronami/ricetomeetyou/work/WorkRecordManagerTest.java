@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.work;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -104,6 +105,34 @@ class WorkRecordManagerTest {
         var outcome = WorkRecordManager.complete(worker, NEAR, POS,
                 List.of(CheckOutcome.GREAT), site);
         assertEquals(WorkResult.DISCARDED, outcome.result());
+    }
+
+    @Test
+    void sharedWorkWaitsForBothWorkersAndCombinesTheirResults() {
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.startShared(first, POS, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+        WorkRecordManager.startShared(second, POS, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+        assertTrue(WorkRecordManager.sharedRecordCount() >= 1);
+        var pending = WorkRecordManager.completeShared(first, NEAR, POS,
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), site);
+        assertEquals(WorkResult.PENDING, pending.result());
+        var combined = WorkRecordManager.completeShared(second, NEAR, POS,
+                List.of(CheckOutcome.MISS, CheckOutcome.MISS), site);
+        assertEquals(WorkResult.COMPLETED, combined.result());
+        assertEquals(Quality.REGULAR, combined.quality());
+    }
+
+    @Test
+    void sharedWorkWorksWithOneWorker() {
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.startShared(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+        var outcome = WorkRecordManager.completeShared(worker, NEAR, POS,
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), site);
+        assertEquals(WorkResult.COMPLETED, outcome.result());
+        assertEquals(Quality.SUPERB, outcome.quality());
     }
 
     @Test

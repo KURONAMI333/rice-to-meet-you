@@ -156,7 +156,6 @@ public final class WorkRecordManager {
             SHARED.put(key, shared);
         }
         shared.workers.add(worker);
-        shared.outcomes.putIfAbsent(worker, new ArrayList<>());
     }
 
     /** Adds one worker's outcomes to the shared record; the last worker to submit finishes the work once. */

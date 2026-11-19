@@ -59,7 +59,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public boolean hasSkyAccess() {
-        return this.level != null && this.level.canSeeSky(this.worldPosition.above());
+        return this.level != null && this.level.getBlockState(this.worldPosition.above()).isAir();
     }
 
     public void serverTick() {
@@ -184,7 +184,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
         WorkRecordManager.Outcome outcome = WorkRecordManager.completeShared(worker, workerPosition,
                 this.worldPosition, outcomes, this);
-        return outcome.result() != WorkResult.DISCARDED;
+        return outcome.result() == WorkResult.COMPLETED;
     }
 
     public boolean autoWork() {

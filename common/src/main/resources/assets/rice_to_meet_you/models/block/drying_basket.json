@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "minecraft:block/bamboo_block",
+    "down": "minecraft:block/bamboo_block",
+    "up": "minecraft:block/oak_planks",
+    "north": "minecraft:block/bamboo_block",
+    "south": "minecraft:block/bamboo_block",
+    "east": "minecraft:block/bamboo_block",
+    "west": "minecraft:block/bamboo_block"
+  }
+}
