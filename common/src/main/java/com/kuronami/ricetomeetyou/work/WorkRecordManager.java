@@ -5,12 +5,14 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityRules;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
+import com.kuronami.ricetomeetyou.skillcheck.SkillCheckSpec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -24,7 +26,30 @@ public final class WorkRecordManager {
     private static final Map<Key, WorkRecord> RECORDS = new HashMap<>();
     private static final Map<BlockPos, SharedWork> SHARED = new HashMap<>();
 
+    public interface StartListener {
+        void onWorkStarted(WorkStartInfo info);
+    }
+
+    private static StartListener startListener = info -> {
+    };
+
     private WorkRecordManager() {
+    }
+
+    public static synchronized void setStartListener(StartListener listener) {
+        startListener = listener == null ? info -> {
+        } : listener;
+    }
+
+    public static synchronized StartListener getStartListener() {
+        return startListener;
+    }
+
+    private static void notifyStarted(UUID worker, BlockPos pos, HandWorkType type) {
+        startListener.onWorkStarted(WorkStartPlanner.plan(worker, pos, type,
+                WorkProgress.DEFAULT_TOTAL_MILLIS,
+                new Random(System.nanoTime() ^ worker.getLeastSignificantBits()),
+                SkillCheckSpec.DEFAULT));
     }
 
     public record Outcome(WorkResult result, Quality quality) {
@@ -68,8 +93,16 @@ public final class WorkRecordManager {
         for (ItemStack stack : materials) {
             snapshot.add(stack.copy());
         }
-        RECORDS.put(new Key(worker, pos.immutable()),
+        Key key = new Key(worker, pos.immutable());
+        WorkRecord existing = RECORDS.get(key);
+        if (existing != null && existing.type() == type && existing.recipe().equals(recipe)
+                && sameMaterials(existing.materials(), snapshot)) {
+            // 同じ作業の開き直し（右クリックの送り直し）。記録とクライアントの進行をそのまま保つ。
+            return;
+        }
+        RECORDS.put(key,
                 new WorkRecord(worker, pos.immutable(), recipe, snapshot, type, System.currentTimeMillis()));
+        notifyStarted(worker, pos, type);
     }
 
     public static synchronized Outcome complete(UUID worker, Vec3 workerPosition, BlockPos pos,
@@ -156,6 +189,7 @@ public final class WorkRecordManager {
             SHARED.put(key, shared);
         }
         shared.workers.add(worker);
+        notifyStarted(worker, key, type);
     }
 
     /** Adds one worker's outcomes to the shared record; the last worker to submit finishes the work once. */

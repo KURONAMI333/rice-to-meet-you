@@ -1,6 +1,8 @@
 package com.kuronami.ricetomeetyou.network;
 
+import java.util.ArrayList;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
@@ -8,11 +10,14 @@ import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkSite;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 public final class WorkNetwork {
 
@@ -23,6 +28,9 @@ public final class WorkNetwork {
     private static SiteLookup siteLookup = (level, pos) ->
             level.getBlockEntity(pos) instanceof WorkSite site ? Optional.of(site) : Optional.empty();
 
+    private static Consumer<WorkStartPayload> clientStartHandler = payload -> {
+    };
+
     private WorkNetwork() {
     }
 
@@ -30,9 +38,34 @@ public final class WorkNetwork {
         siteLookup = lookup;
     }
 
+    public static void setClientStartHandler(Consumer<WorkStartPayload> handler) {
+        clientStartHandler = handler == null ? payload -> {
+        } : handler;
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(
+        var registrar = event.registrar("1");
+        registrar.playToServer(
                 WorkCompletePayload.TYPE, WorkCompletePayload.CODEC, WorkNetwork::handle);
+        registrar.playToServer(
+                WorkCancelPayload.TYPE, WorkCancelPayload.CODEC, WorkNetwork::handleCancel);
+        registrar.playToClient(
+                WorkStartPayload.TYPE, WorkStartPayload.CODEC,
+                (payload, context) -> clientStartHandler.accept(payload));
+
+        WorkRecordManager.setStartListener(info -> {
+            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            if (server == null) {
+                return;
+            }
+            ServerPlayer player = server.getPlayerList().getPlayer(info.worker());
+            if (player == null) {
+                return;
+            }
+            PacketDistributor.sendToPlayer(player, new WorkStartPayload(
+                    info.pos(), info.type().ordinal(), info.totalMillis(),
+                    new ArrayList<>(info.needleFractions()), new ArrayList<>(info.bandCenters())));
+        });
     }
 
     private static void handle(WorkCompletePayload payload, IPayloadContext context) {
@@ -59,5 +92,17 @@ public final class WorkNetwork {
                         payload.pos(), payload.outcomes(), site);
             });
         });
+    }
+
+    private static void handleCancel(WorkCancelPayload payload, IPayloadContext context) {
+        Player player = context.player();
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        context.enqueueWork(() -> handleCancelFor(serverPlayer.getUUID(), payload.pos()));
+    }
+
+    public static void handleCancelFor(java.util.UUID worker, BlockPos pos) {
+        WorkRecordManager.cancel(worker, pos);
     }
 }

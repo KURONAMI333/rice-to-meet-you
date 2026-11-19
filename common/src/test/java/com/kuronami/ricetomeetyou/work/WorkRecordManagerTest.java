@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,35 @@ class WorkRecordManagerTest {
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+    }
+
+    @Test
+    void startNotifiesListenerExactlyOnce() {
+        AtomicInteger calls = new AtomicInteger();
+        WorkRecordManager.setStartListener(info -> calls.incrementAndGet());
+        try {
+            WorkRecordManager.start(UUID.randomUUID(), POS, RECIPE, List.of(), HandWorkType.GRIP);
+            assertEquals(1, calls.get());
+        } finally {
+            WorkRecordManager.setStartListener(null);
+        }
+    }
+
+    @Test
+    void repeatedStartOfSameWorkDoesNotRestart() {
+        AtomicInteger calls = new AtomicInteger();
+        WorkRecordManager.setStartListener(info -> calls.incrementAndGet());
+        try {
+            UUID worker = UUID.randomUUID();
+            StubSite site = new StubSite();
+            WorkRecordManager.start(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+            WorkRecordManager.start(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+            assertEquals(1, calls.get());
+            var outcome = WorkRecordManager.complete(worker, NEAR, POS, List.of(CheckOutcome.GOOD), site);
+            assertEquals(WorkResult.COMPLETED, outcome.result());
+        } finally {
+            WorkRecordManager.setStartListener(null);
+        }
     }
 
     @Test

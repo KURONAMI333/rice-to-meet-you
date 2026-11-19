@@ -45,4 +45,17 @@ class WorkProgressTest {
         assertEquals(500L, progress.afterMiss(1000L, 500L));
         assertEquals(0L, progress.afterMiss(100L, 500L));
     }
+
+    @Test
+    void needleFractionsMatchNeedleTimes() {
+        WorkProgress progress = WorkProgress.of(5000L);
+        assertEquals(List.of(0.4F, 0.8F, 1.0F), progress.needleFractions());
+    }
+
+    @Test
+    void missRollbackPercentScalesWithTotal() {
+        WorkProgress progress = WorkProgress.of(5000L);
+        assertEquals(4500L, progress.afterMissPercent(5000L, 0.1F));
+        assertEquals(0L, progress.afterMissPercent(100L, 0.1F));
+    }
 }
