@@ -21,9 +21,7 @@ public abstract class SnowlandFrictionMixin {
         if (self instanceof Player player && player.hasEffect(ModMobEffects.snowland()) && self.onGround()
                 && friction > EffectRules.SNOWLAND_GROUND_FRICTION
                 && EffectBehaviors.isIcy(self.level().getBlockState(self.blockPosition().below()))) {
-            float f = EffectRules.SNOWLAND_GROUND_FRICTION;
-            float base = self.getSpeed() * (0.216F / (f * f * f));
-            cir.setReturnValue(base * EffectRules.SNOWLAND_SPEED_MULTIPLIER);
+            cir.setReturnValue(EffectRules.snowlandSpeed(self.getSpeed()));
         }
     }
 }

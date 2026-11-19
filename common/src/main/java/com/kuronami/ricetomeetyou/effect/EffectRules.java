@@ -42,6 +42,11 @@ public final class EffectRules {
         return Math.min(MIGRATION_MAX_STAGE, Math.max(0, stage)) * MIGRATION_BONUS_PER_STAGE;
     }
 
+    public static float snowlandSpeed(float baseSpeed) {
+        float f = SNOWLAND_GROUND_FRICTION;
+        return (float) (baseSpeed * (0.216D / (f * f * f))) * SNOWLAND_SPEED_MULTIPLIER;
+    }
+
     public static int daifukuBonusLevel(int amplifier) {
         return DAIFUKU_BONUS_PER_LEVEL + Math.max(0, amplifier);
     }
