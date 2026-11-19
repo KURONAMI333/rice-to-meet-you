@@ -22,6 +22,6 @@ public final class CreativeTabFiller {
             event.accept(ModCrops.seed(crop.id()).asItem().getDefaultInstance());
             event.accept(ModCrops.produce(crop.id()).asItem().getDefaultInstance());
         }
-        event.accept(ModItems.ARAMANO.get().getDefaultInstance());
+        event.accept(ModItems.AMANORI.get().getDefaultInstance());
     }
 }

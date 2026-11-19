@@ -14,8 +14,8 @@ public final class ModItems {
     public static final RegistrationProvider<Item> ITEMS =
             RegistrationProvider.get(Registries.ITEM, RiceToMeetYou.MODID);
 
-    public static final RegistryHolder<Item> ARAMANO =
-            ITEMS.register("aramano", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> AMANORI =
+            ITEMS.register("amanori", () -> new Item(new Item.Properties()));
 
     private ModItems() {
     }

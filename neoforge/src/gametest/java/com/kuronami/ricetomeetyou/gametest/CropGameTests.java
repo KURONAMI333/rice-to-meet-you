@@ -3,6 +3,8 @@ package com.kuronami.ricetomeetyou.gametest;
 import java.util.List;
 
 import com.kuronami.ricetomeetyou.event.WandererTrades;
+import com.kuronami.ricetomeetyou.register.ModBlocks;
+import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.world.CropData;
 import com.kuronami.ricetomeetyou.world.ModCropBlock;
 import com.kuronami.ricetomeetyou.world.ModCrops;
@@ -167,5 +169,28 @@ public class CropGameTests {
         if (!condition) {
             helper.fail(message);
         }
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void amanoriClingsToStoneOnly(GameTestHelper helper) {
+        BlockPos stone = new BlockPos(1, 1, 1);
+        BlockPos above = stone.above();
+        helper.setBlock(stone, Blocks.STONE);
+        helper.setBlock(above, Blocks.WATER);
+        var state = ModBlocks.AMANORI.get().defaultBlockState()
+                .setValue(BlockStateProperties.WATERLOGGED, true);
+        helper.assertTrue(state.canSurvive(helper.getLevel(), helper.absolutePos(above)),
+                "amanori should survive on stone in water");
+        helper.setBlock(stone, Blocks.SAND);
+        helper.assertFalse(state.canSurvive(helper.getLevel(), helper.absolutePos(above)),
+                "amanori should not survive on sand");
+        helper.setBlock(stone, Blocks.STONE);
+        helper.setBlock(above, state);
+        var drops = Block.getDrops(helper.getBlockState(above), helper.getLevel(),
+                helper.absolutePos(above), null);
+        helper.assertTrue(drops.stream().anyMatch(s -> s.is(ModItems.AMANORI.get())),
+                "breaking amanori should drop amanori");
+        helper.succeed();
     }
 }

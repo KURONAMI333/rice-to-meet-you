@@ -3,7 +3,7 @@ package com.kuronami.ricetomeetyou.register;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
-import com.kuronami.ricetomeetyou.world.AramanoBlock;
+import com.kuronami.ricetomeetyou.world.AmanoriBlock;
 import com.kuronami.ricetomeetyou.world.CropData;
 import com.kuronami.ricetomeetyou.world.ModCropBlock;
 import com.kuronami.ricetomeetyou.world.ModCrops;
@@ -16,8 +16,8 @@ public final class ModBlocks {
     public static final RegistrationProvider<Block> BLOCKS =
             RegistrationProvider.get(Registries.BLOCK, RiceToMeetYou.MODID);
 
-    public static final RegistryHolder<Block> ARAMANO =
-            BLOCKS.register("aramano", () -> new AramanoBlock(AramanoBlock.aramanoProperties()));
+    public static final RegistryHolder<Block> AMANORI =
+            BLOCKS.register("amanori", () -> new AmanoriBlock(AmanoriBlock.amanoriProperties()));
 
     private ModBlocks() {
     }

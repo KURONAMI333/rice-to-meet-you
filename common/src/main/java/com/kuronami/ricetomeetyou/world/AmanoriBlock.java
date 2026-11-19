@@ -18,11 +18,11 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
 
-public final class AramanoBlock extends BushBlock {
+public final class AmanoriBlock extends BushBlock {
 
-    public static final MapCodec<AramanoBlock> CODEC = simpleCodec(AramanoBlock::new);
+    public static final MapCodec<AmanoriBlock> CODEC = simpleCodec(AmanoriBlock::new);
 
-    public AramanoBlock(BlockBehaviour.Properties properties) {
+    public AmanoriBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(BlockStateProperties.WATERLOGGED, Boolean.FALSE));
@@ -53,12 +53,12 @@ public final class AramanoBlock extends BushBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+        // Amanori clings to rock at the tide line, never sand or gravel.
         return state.is(Blocks.STONE) || state.is(Blocks.COBBLESTONE) || state.is(Blocks.ANDESITE)
-                || state.is(Blocks.GRAVEL) || state.is(Blocks.SAND) || state.is(Blocks.DIORITE)
-                || state.is(Blocks.GRANITE);
+                || state.is(Blocks.DIORITE) || state.is(Blocks.GRANITE);
     }
 
-    public static BlockBehaviour.Properties aramanoProperties() {
+    public static BlockBehaviour.Properties amanoriProperties() {
         return BlockBehaviour.Properties.of()
                 .noCollission()
                 .randomTicks()
