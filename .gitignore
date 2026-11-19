@@ -3,6 +3,7 @@ build
 .gradle
 **/versions/*/build
 **/versions/*/run*
+**/versions/*/logs
 run
 .kotlin
 
