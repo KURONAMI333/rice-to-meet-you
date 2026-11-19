@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.prep;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.fish.FishTags;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -46,7 +47,9 @@ public final class PrepTags {
     }
 
     public static boolean isFish(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(FISHES);
+        return !stack.isEmpty() && (stack.is(FISHES) || stack.is(FishTags.RAW_TUNA)
+                || stack.is(FishTags.RAW_SHRIMP) || stack.is(FishTags.RAW_BONITO)
+                || stack.is(FishTags.RAW_SQUID));
     }
 
     public static boolean isDish(ItemStack stack) {

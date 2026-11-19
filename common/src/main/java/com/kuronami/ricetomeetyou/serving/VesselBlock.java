@@ -99,6 +99,11 @@ public class VesselBlock extends Block implements EntityBlock {
         if (!vessel.contents().place(uv[0], uv[1], stack)) {
             return false;
         }
+        ItemStack assembled = com.kuronami.ricetomeetyou.dish.VariableDishAssembly.assemble(
+                vessel.definition().id(), vessel.contents().placedItems());
+        if (!assembled.isEmpty()) {
+            vessel.contents().replaceAll(assembled);
+        }
         vessel.markChanged();
         return true;
     }

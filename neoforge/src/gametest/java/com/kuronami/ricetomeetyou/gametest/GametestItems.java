@@ -12,6 +12,8 @@ public final class GametestItems {
 
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> RICE =
             ITEMS.register("rice", () -> new Item(new Item.Properties()));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> UNKNOWN_FISH =
+            ITEMS.register("unknown_fish", () -> new Item(new Item.Properties()));
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> POT_INPUT =
             ITEMS.register("pot_input", () -> new Item(new Item.Properties()));
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> FRYER_INPUT =
