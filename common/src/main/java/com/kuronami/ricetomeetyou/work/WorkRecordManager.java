@@ -77,6 +77,8 @@ public final class WorkRecordManager {
         private final Set<UUID> workers = new HashSet<>();
         private final Map<UUID, List<CheckOutcome>> outcomes = new HashMap<>();
         private final long startedMillis;
+        /** The site seen at the last submission, so a record can finish when a remaining worker leaves. */
+        private WorkSite lastSite;
 
         private SharedWork(ResourceLocation recipe, List<ItemStack> materials, HandWorkType type) {
             this.recipe = recipe;
@@ -140,10 +142,40 @@ public final class WorkRecordManager {
 
     public static synchronized void cancel(UUID worker, BlockPos pos) {
         RECORDS.remove(new Key(worker, pos.immutable()));
+        SharedWork shared = SHARED.get(pos.immutable());
+        if (shared != null) {
+            leaveShared(pos.immutable(), shared, worker);
+        }
     }
 
     public static synchronized void onDisconnect(UUID worker) {
         RECORDS.keySet().removeIf(key -> key.worker().equals(worker));
+        for (BlockPos key : new ArrayList<>(SHARED.keySet())) {
+            leaveShared(key, SHARED.get(key), worker);
+        }
+    }
+
+    /**
+     * Takes a worker out of a shared record (cancel or disconnect). Their outcomes are dropped. If nobody is
+     * left the record goes away (materials stay on the site); if everyone left has already submitted, the work
+     * finishes now with their outcomes instead of waiting for a submission that will never come.
+     */
+    private static void leaveShared(BlockPos key, SharedWork shared, UUID worker) {
+        if (!shared.workers.remove(worker)) {
+            return;
+        }
+        shared.outcomes.remove(worker);
+        if (shared.workers.isEmpty()) {
+            SHARED.remove(key);
+            return;
+        }
+        if (shared.outcomes.keySet().containsAll(shared.workers) && shared.lastSite != null) {
+            if (sameMaterials(shared.materials, shared.lastSite.currentMaterials())) {
+                finishShared(key, shared, shared.lastSite);
+            } else {
+                SHARED.remove(key);
+            }
+        }
     }
 
     public static synchronized void purgeExpired(long nowMillis) {
@@ -204,10 +236,19 @@ public final class WorkRecordManager {
                 || outcomes == null || outcomes.isEmpty()) {
             return Outcome.discarded();
         }
-        shared.outcomes.computeIfAbsent(worker, ignored -> new ArrayList<>()).addAll(outcomes);
+        if (shared.outcomes.containsKey(worker)) {
+            // One completion per worker: a resent packet must not count the same needles twice.
+            return Outcome.discarded();
+        }
+        shared.outcomes.put(worker, new ArrayList<>(outcomes));
+        shared.lastSite = site;
         if (!shared.outcomes.keySet().containsAll(shared.workers)) {
             return Outcome.pending();
         }
+        return Outcome.completed(finishShared(key, shared, site));
+    }
+
+    private static Quality finishShared(BlockPos key, SharedWork shared, WorkSite site) {
         int great = 0;
         int good = 0;
         int miss = 0;
@@ -223,7 +264,7 @@ public final class WorkRecordManager {
         Quality quality = QualityRules.fromResults(great, good, miss);
         SHARED.remove(key);
         site.finish(quality);
-        return Outcome.completed(quality);
+        return quality;
     }
 
     public static synchronized int sharedRecordCount() {

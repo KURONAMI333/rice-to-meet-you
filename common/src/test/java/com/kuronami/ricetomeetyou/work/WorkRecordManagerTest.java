@@ -155,6 +155,59 @@ class WorkRecordManagerTest {
     }
 
     @Test
+    void resentSharedCompletionIsNotCountedTwice() {
+        BlockPos pos = new BlockPos(40, 2, 2);
+        Vec3 near = new Vec3(40.5, 2.0, 2.5);
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.startShared(first, pos, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+        WorkRecordManager.startShared(second, pos, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+        assertEquals(WorkResult.PENDING, WorkRecordManager.completeShared(first, near, pos,
+                List.of(CheckOutcome.MISS, CheckOutcome.MISS), site).result());
+        assertEquals(WorkResult.DISCARDED, WorkRecordManager.completeShared(first, near, pos,
+                List.of(CheckOutcome.MISS, CheckOutcome.MISS), site).result());
+        var done = WorkRecordManager.completeShared(second, near, pos,
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), site);
+        // 外2・当2 は並。再送が数えられていれば外4・当2 で不出来になる。
+        assertEquals(Quality.REGULAR, done.quality());
+    }
+
+    @Test
+    void sharedWorkFinishesWhenTheOnlyPendingWorkerDisconnects() {
+        BlockPos pos = new BlockPos(44, 2, 2);
+        Vec3 near = new Vec3(44.5, 2.0, 2.5);
+        UUID stays = UUID.randomUUID();
+        UUID leaves = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.startShared(stays, pos, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+        WorkRecordManager.startShared(leaves, pos, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+        assertEquals(WorkResult.PENDING, WorkRecordManager.completeShared(stays, near, pos,
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), site).result());
+        WorkRecordManager.onDisconnect(leaves);
+        assertEquals(Quality.SUPERB, site.quality());
+    }
+
+    @Test
+    void sharedWorkLetsTheRemainingWorkerFinishAfterAPartnerDisconnects() {
+        BlockPos pos = new BlockPos(48, 2, 2);
+        Vec3 near = new Vec3(48.5, 2.0, 2.5);
+        UUID stays = UUID.randomUUID();
+        UUID leaves = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.startShared(stays, pos, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+        WorkRecordManager.startShared(leaves, pos, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+        assertEquals(WorkResult.PENDING, WorkRecordManager.completeShared(leaves, near, pos,
+                List.of(CheckOutcome.MISS, CheckOutcome.MISS), site).result());
+        WorkRecordManager.onDisconnect(leaves);
+        var done = WorkRecordManager.completeShared(stays, near, pos,
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), site);
+        assertEquals(WorkResult.COMPLETED, done.result());
+        // 切断した人の外しは数えない。
+        assertEquals(Quality.SUPERB, done.quality());
+    }
+
+    @Test
     void sharedWorkWorksWithOneWorker() {
         UUID worker = UUID.randomUUID();
         StubSite site = new StubSite();
