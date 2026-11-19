@@ -17,7 +17,39 @@ public final class DishCatalog {
             HandWorkType.MIX, List.of("rice_to_meet_you:matcha_powder", "rice_to_meet_you:hot_water"),
             List.of());
 
-    private static final List<FixedDish> BASE_FIXED = List.of(SALMON_NIGIRI, MATCHA);
+    public static final FixedDish TONKOTSU_RAMEN = new FixedDish("rice_to_meet_you:tonkotsu_ramen", "donburi",
+            HandWorkType.LIFT,
+            List.of("rice_to_meet_you:tonkotsu_broth", "rice_to_meet_you:soy_sauce",
+                    "rice_to_meet_you:boiled_noodles_thin", "rice_to_meet_you:chashu",
+                    "rice_to_meet_you:scallion", "rice_to_meet_you:red_ginger"),
+            List.of());
+
+    public static final FixedDish MISO_RAMEN = new FixedDish("rice_to_meet_you:miso_ramen", "donburi",
+            HandWorkType.LIFT,
+            List.of("rice_to_meet_you:tonkotsu_broth", "rice_to_meet_you:miso",
+                    "rice_to_meet_you:boiled_noodles_thick", "rice_to_meet_you:bean_sprouts",
+                    "rice_to_meet_you:cabbage", "rice_to_meet_you:chashu"),
+            List.of());
+
+    public static final FixedDish SHRIMP_TEMPURA = new FixedDish("rice_to_meet_you:shrimp_tempura", "plate",
+            HandWorkType.LIFT, List.of("rice_to_meet_you:shrimp_tempura"), List.of());
+
+    public static final FixedDish TEMPURA_DON = new FixedDish("rice_to_meet_you:tempura_don", "donburi",
+            HandWorkType.LIFT,
+            List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:shrimp_tempura",
+                    "rice_to_meet_you:squid_tempura", "rice_to_meet_you:pumpkin_tempura",
+                    "rice_to_meet_you:tsuyu"),
+            List.of());
+
+    public static final FixedDish YAKITORI_MOMO = new FixedDish("rice_to_meet_you:yakitori_momo", "plate",
+            HandWorkType.TURN, List.of("rice_to_meet_you:yakitori_momo"), List.of());
+
+    public static final FixedDish SALT_GRILLED_SALMON = new FixedDish("rice_to_meet_you:salt_grilled_salmon",
+            "plate", HandWorkType.TURN,
+            List.of("rice_to_meet_you:salt_grilled_salmon", "rice_to_meet_you:grated_daikon"), List.of());
+
+    private static final List<FixedDish> BASE_FIXED = List.of(SALMON_NIGIRI, MATCHA, TONKOTSU_RAMEN,
+            MISO_RAMEN, SHRIMP_TEMPURA, TEMPURA_DON, YAKITORI_MOMO, SALT_GRILLED_SALMON);
     private static final List<FixedDish> EXTRA_FIXED = new ArrayList<>();
 
     public static final List<FixedDish> FIXED = new AbstractList<>() {

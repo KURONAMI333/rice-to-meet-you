@@ -123,6 +123,47 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("fryer/oil"), makeFluid(DeviceKind.FRYER, ModRecipes.FRYER_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SOYBEAN_OIL.get())), 1000, oilId(),
                 stack(ModItems.SOYBEAN_OIL.get(), 1), 1, false, false), null);
+
+        output.accept(id("pot/boiled_noodles_thin"), makeOutcome(DeviceKind.POT,
+                ModRecipes.POT_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(ModItems.CHUKA_MEN_THIN.get())), 1000,
+                stack(ModItems.BOILED_NOODLES_THIN.get(), 1),
+                stack(ModItems.BOILED_NOODLES_THIN_STRETCHED.get(), 1), ItemStack.EMPTY,
+                200, true, true), null);
+        output.accept(id("pot/boiled_noodles_thick"), makeOutcome(DeviceKind.POT,
+                ModRecipes.POT_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(ModItems.CHUKA_MEN_THICK.get())), 1000,
+                stack(ModItems.BOILED_NOODLES_THICK.get(), 1),
+                stack(ModItems.BOILED_NOODLES_THICK_STRETCHED.get(), 1), ItemStack.EMPTY,
+                200, true, true), null);
+
+        output.accept(id("fryer/shrimp_tempura"), makeOutcome(DeviceKind.FRYER,
+                ModRecipes.FRYER_SERIALIZER.get(), oilId(),
+                List.of(Ingredient.of(ModItems.BATTERED_SHRIMP.get())), 1000,
+                stack(ModItems.SHRIMP_TEMPURA.get(), 1), stack(ModItems.SHRIMP_TEMPURA_BURNT.get(), 1),
+                stack(ModItems.TEMPURA_CRUMBS.get(), 1), 200, true, true), null);
+        output.accept(id("fryer/squid_tempura"), makeOutcome(DeviceKind.FRYER,
+                ModRecipes.FRYER_SERIALIZER.get(), oilId(),
+                List.of(Ingredient.of(ModItems.BATTERED_SQUID.get())), 1000,
+                stack(ModItems.SQUID_TEMPURA.get(), 1), stack(ModItems.SQUID_TEMPURA_BURNT.get(), 1),
+                stack(ModItems.TEMPURA_CRUMBS.get(), 1), 200, true, true), null);
+        output.accept(id("fryer/pumpkin_tempura"), makeOutcome(DeviceKind.FRYER,
+                ModRecipes.FRYER_SERIALIZER.get(), oilId(),
+                List.of(Ingredient.of(ModItems.BATTERED_PUMPKIN.get())), 1000,
+                stack(ModItems.PUMPKIN_TEMPURA.get(), 1), stack(ModItems.PUMPKIN_TEMPURA_BURNT.get(), 1),
+                stack(ModItems.TEMPURA_CRUMBS.get(), 1), 200, true, true), null);
+
+        output.accept(id("grill/yakitori_momo"), makeOutcome(DeviceKind.GRILL,
+                ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(ModItems.YAKITORI_SKEWER_RAW.get())), 0,
+                stack(ModItems.YAKITORI_MOMO.get(), 1), stack(ModItems.YAKITORI_MOMO_BURNT.get(), 1),
+                ItemStack.EMPTY, 200, true, true), null);
+        output.accept(id("grill/salt_grilled_salmon"), makeOutcome(DeviceKind.GRILL,
+                ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(DeviceTags.SALMON), Ingredient.of(ModItems.SALT.get())), 0,
+                stack(ModItems.SALT_GRILLED_SALMON.get(), 1),
+                stack(ModItems.SALT_GRILLED_SALMON_BURNT.get(), 1),
+                ItemStack.EMPTY, 200, true, true), null);
     }
 
     private static ItemStack stack(net.minecraft.world.level.ItemLike item, int count) {
@@ -142,6 +183,15 @@ public final class DeviceRecipeGen extends RecipeProvider {
                                           boolean requiresHandWork, boolean resultCarriesQuality) {
         return new DeviceRecipe(type(kind), serializer, ingredients, water, fluid, result, duration,
                 requiresHandWork, resultCarriesQuality);
+    }
+
+    private static DeviceRecipe makeOutcome(DeviceKind kind, RecipeSerializer<?> serializer,
+                                            ResourceLocation fluid, List<Ingredient> ingredients, int water,
+                                            ItemStack result, ItemStack poorResult, ItemStack byproduct,
+                                            int duration, boolean requiresHandWork,
+                                            boolean resultCarriesQuality) {
+        return new DeviceRecipe(type(kind), serializer, ingredients, water, fluid, result,
+                poorResult, byproduct, duration, requiresHandWork, resultCarriesQuality);
     }
 
     static ResourceLocation oilId() {

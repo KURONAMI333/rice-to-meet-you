@@ -1,7 +1,9 @@
 package com.kuronami.ricetomeetyou.serving;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.dish.BowlAssembly;
 import com.kuronami.ricetomeetyou.dish.DishEffects;
+import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModMenus;
 
 import net.minecraft.core.BlockPos;
@@ -55,6 +57,18 @@ public class VesselBlock extends Block implements EntityBlock {
                     ? ItemInteractionResult.SUCCESS
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        if (BowlAssembly.isBrothOnly(vessel.contents().placedItems())
+                && BowlAssembly.isBoiledNoodles(stack)) {
+            ItemStack refilled = BowlAssembly.refill(vessel.contents().placedItems().get(0), stack);
+            if (!refilled.isEmpty()) {
+                var cells = vessel.contents().cellsForPersistence();
+                cells.clear();
+                cells.put(0, refilled);
+                stack.consume(1, player);
+                vessel.markChanged();
+                return ItemInteractionResult.SUCCESS;
+            }
+        }
         return placeOn(level, pos, vessel, stack, player, hit)
                 ? ItemInteractionResult.SUCCESS
                 : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -91,13 +105,21 @@ public class VesselBlock extends Block implements EntityBlock {
     }
 
     public static boolean placeOn(Level level, BlockPos pos, VesselBlockEntity vessel, ItemStack stack,
-                                  Player player, BlockHitResult hit) {
+                                   Player player, BlockHitResult hit) {
         if (stack.isEmpty()) {
             return false;
         }
         float[] uv = uv(hit, pos);
         if (!vessel.contents().place(uv[0], uv[1], stack)) {
             return false;
+        }
+        stack.consume(1, player);
+        var fixed = BowlAssembly.match(vessel.definition().id(), vessel.contents().placedItems());
+        if (fixed != null) {
+            ItemStack assembled = BowlAssembly.assemble(fixed, vessel.contents().placedItems());
+            var cells = vessel.contents().cellsForPersistence();
+            cells.clear();
+            cells.put(0, assembled);
         }
         vessel.markChanged();
         return true;
@@ -110,6 +132,13 @@ public class VesselBlock extends Block implements EntityBlock {
         }
         DishEffects.apply(eaten, player);
         vessel.markChanged();
+        if (BowlAssembly.isRamen(eaten)) {
+            var cells = vessel.contents().cellsForPersistence();
+            cells.clear();
+            cells.put(0, BowlAssembly.brothRemnant());
+            vessel.markChanged();
+            return true;
+        }
         if (vessel.contents().isEmpty()) {
             ItemStack returned = vessel.contents().returnVessel(new ItemStack(vessel.getBlockState().getBlock().asItem()));
             level.destroyBlock(pos, false);

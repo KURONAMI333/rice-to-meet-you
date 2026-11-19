@@ -381,11 +381,11 @@ public class W4aRecipeGameTests {
         BlockPos abs = helper.absolutePos(POS);
         DeviceBlockEntity device = place(helper, POS, ModBlocks.GRILL.get());
         handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.SALMON), false);
+        helper.setBlock(POS.below(), Blocks.CAMPFIRE.defaultBlockState());
         Player player = nearPlayer(helper, abs);
         check(helper, rightClick(helper, abs, player) == InteractionResult.SUCCESS,
                 "grill did not start the turn work");
         check(helper, device.completeHoldWork(player.getUUID()), "turn work did not finish");
-        helper.setBlock(POS.below(), Blocks.CAMPFIRE.defaultBlockState());
         WaitTime.setSpeedMultiplierOverride(20.0D);
         try {
             tick(device, 20);

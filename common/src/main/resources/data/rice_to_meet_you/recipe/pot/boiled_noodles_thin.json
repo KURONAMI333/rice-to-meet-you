@@ -1,0 +1,12 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "item": "rice_to_meet_you:chuka_men_thin" }
+  ],
+  "water": 1000,
+  "result": { "id": "rice_to_meet_you:boiled_noodles_thin", "count": 1 },
+  "poor_result": { "id": "rice_to_meet_you:boiled_noodles_thin_stretched", "count": 1 },
+  "duration": 200,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

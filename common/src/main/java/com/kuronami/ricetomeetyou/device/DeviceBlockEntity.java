@@ -25,6 +25,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -118,11 +119,17 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             this.items.get(slot).shrink(1);
         }
         this.water = Math.max(0, this.water - recipe.water());
-        ItemStack result = recipe.result().copy();
-        if (recipe.resultCarriesQuality() && this.pendingQuality != null) {
-            result.set(ModDataComponents.QUALITY, new QualityData(this.pendingQuality));
+        Quality quality = this.pendingQuality;
+        ItemStack result = (quality == Quality.POOR && recipe.hasPoorResult()
+                ? recipe.poorResult() : recipe.result()).copy();
+        if (recipe.resultCarriesQuality() && quality != null) {
+            result.set(ModDataComponents.QUALITY, new QualityData(quality));
         }
         this.items.set(OUTPUT, result);
+        if (!recipe.byproduct().isEmpty() && this.level != null) {
+            Containers.dropItemStack(this.level, this.worldPosition.getX(), this.worldPosition.getY(),
+                    this.worldPosition.getZ(), recipe.byproduct().copy());
+        }
         this.pendingQuality = null;
         this.handWorkDone = false;
         this.resetProgress();
@@ -166,7 +173,8 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         DeviceRecipe recipe = this.currentRecipe();
         if (kind == null || kind.handWorkType() == null || recipe == null || !recipe.requiresHandWork()
                 || this.water < recipe.water() || !recipe.fluid().equals(this.fluidId)
-                || !this.items.get(OUTPUT).isEmpty()) {
+                || !this.items.get(OUTPUT).isEmpty()
+                || (kind.requiresHeatSource() && !this.hasHeatSource())) {
             return false;
         }
         if (kind.usesSharedWork()) {
@@ -211,7 +219,8 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         DeviceRecipe recipe = this.currentRecipe();
         if (kind == null || kind.handWorkType() == null || recipe == null || !recipe.requiresHandWork()
                 || this.water < recipe.water() || !recipe.fluid().equals(this.fluidId)
-                || !this.items.get(OUTPUT).isEmpty()) {
+                || !this.items.get(OUTPUT).isEmpty()
+                || (kind.requiresHeatSource() && !this.hasHeatSource())) {
             return false;
         }
         WorkRecordManager.Outcome outcome = WorkRecordManager.auto(this.worldPosition,

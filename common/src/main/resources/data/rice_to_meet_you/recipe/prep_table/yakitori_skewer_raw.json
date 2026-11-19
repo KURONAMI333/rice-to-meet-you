@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "tag": "rice_to_meet_you:chicken" },
+  "second": { "item": "minecraft:stick" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:yakitori_skewer_raw", "count": 1 }
+}
