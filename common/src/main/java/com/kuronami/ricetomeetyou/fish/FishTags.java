@@ -20,6 +20,7 @@ public final class FishTags {
     public static final TagKey<Item> RAW_SHRIMP = item("fish/shrimp");
     public static final TagKey<Item> RAW_BONITO = item("fish/bonito");
     public static final TagKey<Item> RAW_SQUID = item("fish/squid");
+    public static final TagKey<Item> LIVE_FISH_BUCKETS = item("live_fish_buckets");
 
     public static final TagKey<Item> COMMON_RAW_FISH =
             TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "foods/raw_fish"));

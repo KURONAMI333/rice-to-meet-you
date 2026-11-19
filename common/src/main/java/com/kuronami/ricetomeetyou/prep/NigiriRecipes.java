@@ -3,7 +3,9 @@ package com.kuronami.ricetomeetyou.prep;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.quality.QualityRules;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.quality.QualityData;
@@ -40,7 +42,9 @@ public final class NigiriRecipes {
         return NAMESPACE + ":" + name + (quality == Quality.POOR ? "_broken" : "");
     }
 
-    public static ItemStack create(ItemStack fillet, Quality quality) {
+    public static ItemStack create(ItemStack fillet, Quality workQuality) {
+        Quality quality = QualityRules.dishQuality(workQuality, LiveFish.hasIkejime(fillet),
+                ModDataComponents.peekQuality(fillet));
         String id = outputId(fillet.getItem(), quality);
         if (id.isEmpty()) {
             return ItemStack.EMPTY;

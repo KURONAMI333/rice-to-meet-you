@@ -66,4 +66,30 @@ class QualityRulesTest {
     void ikejimeNeverGrantsSuperbWithoutAllGreat() {
         assertEquals(Quality.FINE, QualityRules.applyIkejime(QualityRules.fromResults(1, 1, 0)));
     }
+
+    static Stream<Arguments> dishQualityTable() {
+        return Stream.of(
+                Arguments.of(Quality.REGULAR, true, Quality.FINE),
+                Arguments.of(Quality.FINE, true, Quality.FINE),
+                Arguments.of(Quality.SUPERB, true, Quality.SUPERB),
+                Arguments.of(Quality.POOR, true, Quality.POOR),
+                Arguments.of(Quality.REGULAR, false, Quality.REGULAR),
+                Arguments.of(Quality.FINE, false, Quality.FINE),
+                Arguments.of(Quality.SUPERB, false, Quality.SUPERB),
+                Arguments.of(Quality.POOR, false, Quality.POOR));
+    }
+
+    @ParameterizedTest
+    @MethodSource("dishQualityTable")
+    void dishQualityTable(Quality workQuality, boolean ikejime, Quality expected) {
+        assertEquals(expected, QualityRules.dishQuality(workQuality, ikejime));
+    }
+
+    @Test
+    void dishQualityUsesTheWeakestPart() {
+        assertEquals(Quality.FINE,
+                QualityRules.dishQuality(Quality.SUPERB, true, Quality.REGULAR, Quality.FINE));
+        assertEquals(Quality.FINE,
+                QualityRules.dishQuality(Quality.FINE, true, Quality.SUPERB, null));
+    }
 }

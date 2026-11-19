@@ -9,8 +9,11 @@ import com.kuronami.ricetomeetyou.prep.PoisonMark;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
 
+import com.mojang.serialization.Codec;
+
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
 
 public final class ModDataComponents {
@@ -39,6 +42,16 @@ public final class ModDataComponents {
             .networkSynchronized(PoisonMark.STREAM_CODEC)
             .build();
 
+    public static final DataComponentType<Boolean> IKEJIME = DataComponentType.<Boolean>builder()
+            .persistent(Codec.BOOL)
+            .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(Codec.BOOL))
+            .build();
+
+    public static final DataComponentType<Boolean> LIVE_FISH = DataComponentType.<Boolean>builder()
+            .persistent(Codec.BOOL)
+            .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(Codec.BOOL))
+            .build();
+
     private ModDataComponents() {
     }
 
@@ -47,11 +60,18 @@ public final class ModDataComponents {
         DATA_COMPONENTS.register("ingredients", () -> INGREDIENTS);
         DATA_COMPONENTS.register("fish_size", () -> FISH_SIZE);
         DATA_COMPONENTS.register("poison", () -> POISON);
+        DATA_COMPONENTS.register("ikejime", () -> IKEJIME);
+        DATA_COMPONENTS.register("live_fish", () -> LIVE_FISH);
     }
 
     public static Quality getQuality(ItemStack stack) {
         QualityData data = stack.get(QUALITY);
         return data == null ? Quality.REGULAR : data.quality();
+    }
+
+    public static Quality peekQuality(ItemStack stack) {
+        QualityData data = stack.get(QUALITY);
+        return data == null ? null : data.quality();
     }
 
     public static java.util.List<Ingredient> getIngredients(ItemStack stack) {

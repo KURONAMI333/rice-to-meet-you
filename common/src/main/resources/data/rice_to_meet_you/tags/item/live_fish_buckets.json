@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "rice_to_meet_you:tuna_bucket",
+    "rice_to_meet_you:shrimp_bucket",
+    "rice_to_meet_you:bonito_bucket",
+    "minecraft:salmon_bucket",
+    "minecraft:cod_bucket",
+    "minecraft:pufferfish_bucket",
+    "minecraft:tropical_fish_bucket"
+  ]
+}

@@ -110,5 +110,6 @@
   "item.rice_to_meet_you.salmon_nigiri": "Salmon Nigiri",
   "item.rice_to_meet_you.salmon_nigiri_broken": "Crumbled Salmon Nigiri",
   "block.rice_to_meet_you.sushi_geta": "Sushi Geta",
-  "item.rice_to_meet_you.sushi_geta": "Sushi Geta"
+  "item.rice_to_meet_you.sushi_geta": "Sushi Geta",
+  "item.rice_to_meet_you.ikejime_prefix": "Ikejime %s"
 }
