@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "tag": "rice_to_meet_you:fish/shrimp" },
+  "second": { "item": "rice_to_meet_you:tempura_batter" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:battered_shrimp", "count": 1 }
+}

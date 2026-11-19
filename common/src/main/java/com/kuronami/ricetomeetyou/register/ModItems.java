@@ -148,6 +148,67 @@ public final class ModItems {
     public static final RegistryHolder<Item> RAW_SQUID = ITEMS.register("raw_squid",
             () -> new Item(new Item.Properties()));
 
+    public static final RegistryHolder<Item> BOILED_NOODLES_THIN = ITEMS.register("boiled_noodles_thin",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BOILED_NOODLES_THICK = ITEMS.register("boiled_noodles_thick",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BOILED_NOODLES_THIN_STRETCHED =
+            ITEMS.register("boiled_noodles_thin_stretched", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BOILED_NOODLES_THICK_STRETCHED =
+            ITEMS.register("boiled_noodles_thick_stretched", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAMEN_BROTH = ITEMS.register("ramen_broth",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TONKOTSU_RAMEN = ITEMS.register("tonkotsu_ramen",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MISO_RAMEN = ITEMS.register("miso_ramen",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TONKOTSU_RAMEN_POOR = ITEMS.register("tonkotsu_ramen_poor",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MISO_RAMEN_POOR = ITEMS.register("miso_ramen_poor",
+            () -> new Item(new Item.Properties()));
+
+    public static final RegistryHolder<Item> BATTERED_SHRIMP = ITEMS.register("battered_shrimp",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BATTERED_SQUID = ITEMS.register("battered_squid",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BATTERED_PUMPKIN = ITEMS.register("battered_pumpkin",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SHRIMP_TEMPURA = ITEMS.register("shrimp_tempura",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SQUID_TEMPURA = ITEMS.register("squid_tempura",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> PUMPKIN_TEMPURA = ITEMS.register("pumpkin_tempura",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SHRIMP_TEMPURA_BURNT = ITEMS.register("shrimp_tempura_burnt",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SQUID_TEMPURA_BURNT = ITEMS.register("squid_tempura_burnt",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> PUMPKIN_TEMPURA_BURNT = ITEMS.register("pumpkin_tempura_burnt",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TEMPURA_CRUMBS = ITEMS.register("tempura_crumbs",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TEMPURA_DON = ITEMS.register("tempura_don",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TEMPURA_DON_BURNT = ITEMS.register("tempura_don_burnt",
+            () -> new Item(new Item.Properties()));
+
+    public static final RegistryHolder<Item> YAKITORI_SKEWER_RAW = ITEMS.register("yakitori_skewer_raw",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YAKITORI_MOMO = ITEMS.register("yakitori_momo",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YAKITORI_MOMO_BURNT = ITEMS.register("yakitori_momo_burnt",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YAKITORI_MOMO_TARE = ITEMS.register("yakitori_momo_tare",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YAKITORI_MOMO_TARE_BURNT =
+            ITEMS.register("yakitori_momo_tare_burnt", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SALT_GRILLED_SALMON = ITEMS.register("salt_grilled_salmon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SALT_GRILLED_SALMON_BURNT =
+            ITEMS.register("salt_grilled_salmon_burnt", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> GRATED_DAIKON = ITEMS.register("grated_daikon",
+            () -> new Item(new Item.Properties()));
+
     public static final RegistryHolder<Item> TUNA_BUCKET = ITEMS.register("tuna_bucket",
             () -> new FishBucketItem(ModEntities.TUNA, FishSpecies.TUNA));
     public static final RegistryHolder<Item> SHRIMP_BUCKET = ITEMS.register("shrimp_bucket",

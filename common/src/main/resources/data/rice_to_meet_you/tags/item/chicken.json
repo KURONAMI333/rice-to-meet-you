@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:chicken",
+    { "id": "#c:foods/raw_chicken", "required": false }
+  ]
+}

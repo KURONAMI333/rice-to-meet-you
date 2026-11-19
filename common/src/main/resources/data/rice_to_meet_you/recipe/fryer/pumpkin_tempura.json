@@ -1,0 +1,14 @@
+{
+  "type": "rice_to_meet_you:fryer",
+  "ingredients": [
+    { "item": "rice_to_meet_you:battered_pumpkin" }
+  ],
+  "water": 1000,
+  "fluid": "rice_to_meet_you:soybean_oil",
+  "result": { "id": "rice_to_meet_you:pumpkin_tempura", "count": 1 },
+  "poor_result": { "id": "rice_to_meet_you:pumpkin_tempura_burnt", "count": 1 },
+  "byproduct": { "id": "rice_to_meet_you:tempura_crumbs", "count": 1 },
+  "duration": 200,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

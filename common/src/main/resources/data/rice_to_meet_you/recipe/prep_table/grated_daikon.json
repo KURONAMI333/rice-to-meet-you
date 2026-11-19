@@ -1,0 +1,6 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "item": "rice_to_meet_you:daikon" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:grated_daikon", "count": 1 }
+}

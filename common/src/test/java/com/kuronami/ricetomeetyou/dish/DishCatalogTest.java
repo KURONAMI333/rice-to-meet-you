@@ -38,12 +38,32 @@ class DishCatalogTest {
 
     @Test
     void catalogIsValid() {
-        assertEquals(2, DishCatalog.FIXED.size());
+        assertTrue(DishCatalog.FIXED.size() >= 9);
         assertTrue(DishCatalog.FIXED.contains(DishCatalog.SALMON_NIGIRI));
         assertTrue(DishCatalog.FIXED.contains(DishCatalog.MATCHA));
         assertEquals("rice_to_meet_you:upstream", DishCatalog.SALMON_NIGIRI.effects().get(0));
+        for (FixedDish dish : List.of(DishCatalog.TONKOTSU_RAMEN, DishCatalog.MISO_RAMEN,
+                DishCatalog.SHRIMP_TEMPURA, DishCatalog.TEMPURA_DON, DishCatalog.YAKITORI_MOMO,
+                DishCatalog.YAKITORI_MOMO_TARE, DishCatalog.SALT_GRILLED_SALMON)) {
+            assertTrue(DishCatalog.FIXED.contains(dish));
+            assertTrue(dish.effects().isEmpty(), dish.id() + " must not bind an effect yet");
+        }
         assertTrue(DishCatalog.VARIABLE.isEmpty());
         assertTrue(DishCatalog.validate(List.of(), Set.of()).isEmpty());
+    }
+
+    @Test
+    void handWorkTypesMatchTheDeviceKinds() {
+        assertEquals(com.kuronami.ricetomeetyou.work.HandWorkType.LIFT,
+                DishCatalog.TONKOTSU_RAMEN.workType());
+        assertEquals(com.kuronami.ricetomeetyou.work.HandWorkType.LIFT,
+                DishCatalog.MISO_RAMEN.workType());
+        assertEquals(com.kuronami.ricetomeetyou.work.HandWorkType.LIFT,
+                DishCatalog.SHRIMP_TEMPURA.workType());
+        assertEquals(com.kuronami.ricetomeetyou.work.HandWorkType.TURN,
+                DishCatalog.YAKITORI_MOMO.workType());
+        assertEquals(com.kuronami.ricetomeetyou.work.HandWorkType.TURN,
+                DishCatalog.SALT_GRILLED_SALMON.workType());
     }
 
     @Test

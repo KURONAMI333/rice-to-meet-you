@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "tag": "rice_to_meet_you:pumpkin" },
+  "second": { "item": "rice_to_meet_you:tempura_batter" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:battered_pumpkin", "count": 1 }
+}
