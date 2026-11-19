@@ -1,0 +1,80 @@
+package com.kuronami.ricetomeetyou.client;
+
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.work.HandWorkMotion;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderArmEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+
+/** First-person arm and held-tool motion while a hand-work record is in progress. */
+@EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
+public final class HandWorkClientRenderer {
+
+    private HandWorkClientRenderer() {
+    }
+
+    @SubscribeEvent
+    static void renderArm(RenderArmEvent event) {
+        if (!SkillCheckClient.isWorking() || event.getArm() != event.getPlayer().getMainArm()) {
+            return;
+        }
+        apply(event.getPoseStack());
+    }
+
+    static void applyFor(PoseStack pose, BlockPos pos) {
+        if (!SkillCheckClient.isWorking() || !pos.equals(SkillCheckClient.workingPos())) {
+            return;
+        }
+        apply(pose);
+    }
+
+    static void apply(PoseStack pose) {
+        HandWorkType type = SkillCheckClient.workingType();
+        if (type == null) {
+            return;
+        }
+        HandWorkMotion.Pose motion = HandWorkMotion.pose(type, SkillCheckClient.workProgress());
+        pose.translate(0.0D, motion.lift(), motion.slide());
+        pose.mulPose(Axis.XP.rotationDegrees(motion.pitchDeg()));
+        pose.mulPose(Axis.YP.rotationDegrees(motion.yawDeg()));
+        pose.mulPose(Axis.ZP.rotationDegrees(motion.rollDeg()));
+        pose.mulPose(Axis.YP.rotationDegrees(motion.spinDeg()));
+    }
+
+    @EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    static final class ToolExtensions {
+
+        private ToolExtensions() {
+        }
+
+        @SubscribeEvent
+        static void register(RegisterClientExtensionsEvent event) {
+            IClientItemExtensions extension = new IClientItemExtensions() {
+                @Override
+                public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm,
+                                                       ItemStack itemInHand, float partialTick,
+                                                       float equipProcess, float swingProcess) {
+                    if (!SkillCheckClient.isWorking()) {
+                        return false;
+                    }
+                    apply(poseStack);
+                    return false;
+                }
+            };
+            event.registerItem(extension,
+                    ModItems.KNIFE.get(), ModItems.NOODLE_STRAINER.get(), ModItems.CHASEN.get());
+        }
+    }
+}

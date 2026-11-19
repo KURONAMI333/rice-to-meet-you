@@ -61,6 +61,7 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         pose.pushPose();
         pose.translate(x, y, z);
         pose.scale(scale, scale, scale);
+        HandWorkClientRenderer.applyFor(pose, table.getBlockPos());
         Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
                 light, overlay, pose, buffer, table.getLevel(), seed);
         pose.popPose();
