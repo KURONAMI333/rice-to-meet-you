@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.serving;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,8 +23,21 @@ public final class VesselCatalog {
     }
 
     private static VesselDefinition define(String id, int capacity, int columns, int rows) {
-        return new VesselDefinition(id, capacity, columns, rows, List.of(), "",
-                menuFor(id, DishCatalog.FIXED, DishCatalog.VARIABLE));
+        return new VesselDefinition(id, capacity, columns, rows, List.of(), "", liveMenu(id));
+    }
+
+    private static List<String> liveMenu(String vesselId) {
+        return new AbstractList<>() {
+            @Override
+            public String get(int index) {
+                return menuFor(vesselId, DishCatalog.FIXED, DishCatalog.VARIABLE).get(index);
+            }
+
+            @Override
+            public int size() {
+                return menuFor(vesselId, DishCatalog.FIXED, DishCatalog.VARIABLE).size();
+            }
+        };
     }
 
     public static List<String> menuFor(String vesselId, List<FixedDish> fixed, List<VariableDish> variable) {

@@ -3,7 +3,6 @@ package com.kuronami.ricetomeetyou.effect;
 public final class EffectIds {
 
     public static final String UPSTREAM = "rice_to_meet_you:upstream";
-    public static final String POISON_BINDER = "rice_to_meet_you:poison_binder";
     public static final String SHITATSUZUMI = "rice_to_meet_you:shitatsuzumi";
 
     public static String translationKey(String effectId) {
