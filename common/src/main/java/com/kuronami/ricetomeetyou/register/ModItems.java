@@ -7,7 +7,9 @@ import com.kuronami.ricetomeetyou.world.CropData;
 import com.kuronami.ricetomeetyou.world.ModCrops;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemNameBlockItem;
 
 public final class ModItems {
 
@@ -15,7 +17,23 @@ public final class ModItems {
             RegistrationProvider.get(Registries.ITEM, RiceToMeetYou.MODID);
 
     public static final RegistryHolder<Item> AMANORI =
-            ITEMS.register("amanori", () -> new Item(new Item.Properties()));
+            ITEMS.register("amanori", () -> new BlockItem(ModBlocks.AMANORI.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> KAMADO = ITEMS.register("kamado",
+            () -> new BlockItem(ModBlocks.KAMADO.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> KAMA = ITEMS.register("kama",
+            () -> new BlockItem(ModBlocks.KAMA.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> SHIKOMI_DARU = ITEMS.register("shikomi_daru",
+            () -> new BlockItem(ModBlocks.SHIKOMI_DARU.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> SUSHI_OKE = ITEMS.register("sushi_oke",
+            () -> new BlockItem(ModBlocks.SUSHI_OKE.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> COOKED_RICE = ITEMS.register("cooked_rice",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SAKE = ITEMS.register("sake",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> VINEGAR = ITEMS.register("vinegar",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SUSHI_RICE = ITEMS.register("sushi_rice",
+            () -> new Item(new Item.Properties()));
 
     private ModItems() {
     }
@@ -23,7 +41,8 @@ public final class ModItems {
     public static void init() {
         for (CropData crop : ModCrops.ALL) {
             RegistryHolder<Item> seed =
-                    ITEMS.register(crop.seedId(), () -> new Item(new Item.Properties()));
+                    ITEMS.register(crop.seedId(), () -> new ItemNameBlockItem(
+                            ModCrops.BLOCKS.get(crop.id()).get(), new Item.Properties()));
             RegistryHolder<Item> produce =
                     ITEMS.register(crop.produceId(), () -> new Item(new Item.Properties()));
             ModCrops.SEEDS.put(crop.id(), seed);

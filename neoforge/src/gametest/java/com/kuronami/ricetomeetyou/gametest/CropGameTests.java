@@ -193,4 +193,21 @@ public class CropGameTests {
                 "breaking amanori should drop amanori");
         helper.succeed();
     }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void placeableThingsHaveBlockItems(GameTestHelper helper) {
+        for (CropData crop : ModCrops.ALL) {
+            var seed = ModCrops.seed(crop.id()).asItem();
+            helper.assertTrue(seed instanceof net.minecraft.world.item.BlockItem bi
+                    && bi.getBlock() == ModCrops.BLOCKS.get(crop.id()).get(),
+                    "seed does not plant its crop: " + crop.id());
+        }
+        for (var item : java.util.List.of(ModItems.AMANORI.get(), ModItems.KAMADO.get(), ModItems.KAMA.get(),
+                ModItems.SHIKOMI_DARU.get(), ModItems.SUSHI_OKE.get())) {
+            helper.assertTrue(item instanceof net.minecraft.world.item.BlockItem,
+                    "not placeable: " + item);
+        }
+        helper.succeed();
+    }
 }

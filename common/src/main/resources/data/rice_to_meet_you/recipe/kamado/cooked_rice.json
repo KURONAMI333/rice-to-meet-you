@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:kamado",
+  "ingredient": { "tag": "rice_to_meet_you:rice" },
+  "water": 1000,
+  "result": { "id": "rice_to_meet_you:cooked_rice", "count": 2 },
+  "duration": 200
+}

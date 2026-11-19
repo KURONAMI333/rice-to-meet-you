@@ -6,6 +6,7 @@ import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
 import com.kuronami.ricetomeetyou.loot.FishSizeLootModifier;
 import com.kuronami.ricetomeetyou.event.CreativeTabFiller;
 import com.kuronami.ricetomeetyou.event.WandererTrades;
+import com.kuronami.ricetomeetyou.device.DeviceCapabilities;
 import com.kuronami.ricetomeetyou.network.WorkNetwork;
 import com.kuronami.ricetomeetyou.platform.registry.NeoForgeRegistrationProvider;
 import com.kuronami.ricetomeetyou.register.ModRegistries;
@@ -29,5 +30,8 @@ public class RiceToMeetYouNeoForge {
         modEventBus.addListener(FishSizeLootModifier::register);
         modEventBus.addListener(CreativeTabFiller::buildContents);
         NeoForge.EVENT_BUS.addListener(WandererTrades::onWandererTrades);
+        modEventBus.addListener(DeviceCapabilities::register);
+        com.kuronami.ricetomeetyou.device.WaitTime.setConfiguredMultiplier(
+                () -> DevFastForwardConfig.SPEC.isLoaded() ? DevFastForwardConfig.fermentMultiplier() : 1.0D);
     }
 }
