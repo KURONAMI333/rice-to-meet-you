@@ -124,7 +124,25 @@ public class DeviceGameTests {
             Player player = helper.makeMockPlayer(GameType.SURVIVAL);
             BlockState state = helper.getLevel().getBlockState(abs);
             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             state.useWithoutItem(helper.getLevel(), player, hit);
+            WorkRecordManager.Outcome bareHand = WorkRecordManager.complete(player.getUUID(),
+                    Vec3.atCenterOf(abs), abs, List.of(com.kuronami.ricetomeetyou.skillcheck.CheckOutcome.GREAT),
+                    device);
+            check(helper, bareHand.result() == WorkResult.DISCARDED, "bare hand started pot lift work");
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "bare hand produced the lift result");
+
+            ItemStack strainer = new ItemStack(ModItems.NOODLE_STRAINER.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, strainer);
+            check(helper, state.useItemOn(strainer, helper.getLevel(), player,
+                            InteractionHand.MAIN_HAND, hit) == ItemInteractionResult.SUCCESS,
+                    "noodle strainer did not start pot lift work");
+            check(helper, strainer.getCount() == 1
+                            && player.getItemInHand(InteractionHand.MAIN_HAND).getItem()
+                            == ModItems.NOODLE_STRAINER.get(),
+                    "noodle strainer was consumed");
             WorkRecordManager.Outcome done = WorkRecordManager.complete(player.getUUID(),
                     Vec3.atCenterOf(abs), abs, List.of(com.kuronami.ricetomeetyou.skillcheck.CheckOutcome.GREAT),
                     device);
@@ -137,6 +155,56 @@ public class DeviceGameTests {
         } finally {
             WaitTime.setSpeedMultiplierOverride(null);
         }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void potLiftAcceptsStrainerFromTagOfAnotherMod(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos, ModBlocks.POT.get().defaultBlockState());
+        helper.setBlock(pos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        DeviceBlockEntity device = helper.getBlockEntity(pos);
+        IItemHandler items = helper.getLevel().getCapability(
+                Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.POT_INPUT.get(), 1), false);
+        fillByBucket(helper, abs, device);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockState state = helper.getLevel().getBlockState(abs);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        ItemStack foreignStrainer = new ItemStack(GametestItems.ALT_STRAINER.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, foreignStrainer);
+        check(helper, state.useItemOn(foreignStrainer, helper.getLevel(), player,
+                        InteractionHand.MAIN_HAND, hit) == ItemInteractionResult.SUCCESS,
+                "tagged strainer from another mod did not start pot lift work");
+        WorkRecordManager.Outcome done = WorkRecordManager.complete(player.getUUID(),
+                Vec3.atCenterOf(abs), abs, List.of(com.kuronami.ricetomeetyou.skillcheck.CheckOutcome.GREAT),
+                device);
+        check(helper, done.result() == WorkResult.COMPLETED, "tagged strainer lift work was discarded");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void potAutoWorkNeedsNoTool(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos, ModBlocks.POT.get().defaultBlockState());
+        helper.setBlock(pos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        DeviceBlockEntity device = helper.getBlockEntity(pos);
+        IItemHandler items = helper.getLevel().getCapability(
+                Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.POT_INPUT.get(), 1), false);
+        fillByBucket(helper, abs, device);
+
+        check(helper, device.autoWork(), "pot auto work did not complete without a tool");
+        for (int i = 0; i < 60; i++) {
+            device.serverTick();
+        }
+        check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == Items.COOKED_SALMON,
+                "pot auto work did not produce the result");
         helper.succeed();
     }
 
