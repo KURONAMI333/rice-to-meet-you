@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.serving;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -87,5 +88,15 @@ public class VesselBlock extends Block implements EntityBlock {
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VesselBlockEntity vessel) {
+            for (ItemStack stack : vessel.contents().placedItems()) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.copy());
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 }

@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.device;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -81,5 +82,15 @@ public class DeviceBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DeviceBlockEntity device) {
+            for (int slot = 0; slot < device.slotCount(); slot++) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), device.stackInSlot(slot));
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 }
