@@ -18,6 +18,8 @@ public final class GametestItems {
             ITEMS.register("fryer_input", () -> new Item(new Item.Properties()));
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> GRILL_INPUT =
             ITEMS.register("grill_input", () -> new Item(new Item.Properties()));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> STONE_MILL_INPUT =
+            ITEMS.register("stone_mill_input", () -> new Item(new Item.Properties()));
 
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> DISH =
             ITEMS.register("dish", DummyDishItem::new);

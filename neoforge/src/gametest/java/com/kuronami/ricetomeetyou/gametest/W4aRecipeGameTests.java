@@ -145,15 +145,20 @@ public class W4aRecipeGameTests {
         DeviceBlockEntity device = place(helper, POS, ModBlocks.STONE_MILL.get());
         handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.WHEAT), false);
         Player player = nearPlayer(helper, abs);
-        check(helper, rightClick(helper, abs, player) == InteractionResult.SUCCESS,
-                "stone mill did not start the spin work");
-        tick(device, 3);
-        check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
-                "wheat flour appeared before the spin work finished");
-        check(helper, device.completeHoldWork(player.getUUID()), "spin work did not finish");
-        tick(device, 15);
-        check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.WHEAT_FLOUR.get(),
-                "stone mill did not grind wheat into flour");
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            check(helper, rightClick(helper, abs, player) == InteractionResult.SUCCESS,
+                    "stone mill did not start the spin work");
+            tick(device, 3);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "wheat flour appeared before the spin work finished");
+            check(helper, device.completeHoldWork(player.getUUID()), "spin work did not finish");
+            tick(device, 15);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.WHEAT_FLOUR.get(),
+                    "stone mill did not grind wheat into flour");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
         helper.succeed();
     }
 
@@ -267,7 +272,12 @@ public class W4aRecipeGameTests {
                 "one player could not start pounding mochi");
         check(helper, device.completeSharedWork(player.getUUID(), Vec3.atCenterOf(abs),
                 List.of(CheckOutcome.GREAT, CheckOutcome.GREAT)), "pounding mochi did not finish");
-        tick(device, 20);
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 20);
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
         ItemStack mochi = device.stackInSlot(DeviceBlockEntity.OUTPUT);
         check(helper, mochi.getItem() == ModItems.MOCHI.get(), "mortar did not pound mochi");
         check(helper, ModDataComponents.getQuality(mochi) == Quality.SUPERB, "mochi did not carry its quality");

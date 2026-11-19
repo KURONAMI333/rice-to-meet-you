@@ -53,7 +53,7 @@ public class MillDryingSteamPoundGameTests {
         check(helper, device.deviceKind().handWorkType() == HandWorkType.SPIN,
                 "stone mill does not use the spin hand-work type");
         IItemHandler items = itemHandler(helper, abs);
-        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.WHEAT, 1), false);
+        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.STONE_MILL_INPUT.get(), 1), false);
 
         Player player = nearPlayer(helper, abs);
         InteractionResult clicked = rightClickEmpty(helper, abs, player);
@@ -80,7 +80,8 @@ public class MillDryingSteamPoundGameTests {
     public static void stoneMillAutoPathProducesRegular(GameTestHelper helper) {
         BlockPos abs = helper.absolutePos(POS);
         DeviceBlockEntity device = place(helper, POS, ModBlocks.STONE_MILL.get());
-        itemHandler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.WHEAT, 1), false);
+        itemHandler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A,
+                new ItemStack(GametestItems.STONE_MILL_INPUT.get(), 1), false);
         check(helper, device.autoWork(), "stone mill auto path did not run");
         tick(device, 5);
         ItemStack result = device.stackInSlot(DeviceBlockEntity.OUTPUT);
