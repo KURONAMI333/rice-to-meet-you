@@ -88,6 +88,9 @@ public class W4aRecipeGameTests {
             if (!MOD.equals(typeId.getNamespace())) {
                 continue;
             }
+            if ("prep_table".equals(typeId.getPath())) {
+                continue;
+            }
             @SuppressWarnings("unchecked")
             RecipeType<DeviceRecipe> type = (RecipeType<DeviceRecipe>) rawType;
             for (RecipeHolder<DeviceRecipe> holder : helper.getLevel().getRecipeManager().getAllRecipesFor(type)) {

@@ -52,6 +52,11 @@ public final class ModDataComponents {
             .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(Codec.BOOL))
             .build();
 
+    public static final DataComponentType<Integer> PREP_STROKES = DataComponentType.<Integer>builder()
+            .persistent(Codec.INT)
+            .networkSynchronized(ByteBufCodecs.VAR_INT)
+            .build();
+
     private ModDataComponents() {
     }
 
@@ -62,6 +67,7 @@ public final class ModDataComponents {
         DATA_COMPONENTS.register("poison", () -> POISON);
         DATA_COMPONENTS.register("ikejime", () -> IKEJIME);
         DATA_COMPONENTS.register("live_fish", () -> LIVE_FISH);
+        DATA_COMPONENTS.register("prep_strokes", () -> PREP_STROKES);
     }
 
     public static Quality getQuality(ItemStack stack) {

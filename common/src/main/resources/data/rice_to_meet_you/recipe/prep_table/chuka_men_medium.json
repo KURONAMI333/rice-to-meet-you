@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "tag": "rice_to_meet_you:wheat_flour" },
+  "tool": "rice_to_meet_you:knives",
+  "strokes": 2,
+  "result": { "id": "rice_to_meet_you:chuka_men_medium", "count": 1 }
+}

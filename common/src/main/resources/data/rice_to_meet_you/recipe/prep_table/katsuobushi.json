@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "tag": "rice_to_meet_you:raw_bonito" },
+  "tool": "rice_to_meet_you:knives",
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:katsuobushi", "count": 1 }
+}

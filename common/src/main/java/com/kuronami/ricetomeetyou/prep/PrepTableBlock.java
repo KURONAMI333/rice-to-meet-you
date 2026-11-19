@@ -1,7 +1,14 @@
 package com.kuronami.ricetomeetyou.prep;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.fish.FishSizes;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
+import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.register.ModRecipes;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 
@@ -14,6 +21,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -129,13 +137,15 @@ public class PrepTableBlock extends Block implements EntityBlock {
                 return ItemInteractionResult.SUCCESS;
             }
             case START_WORK -> {
-                if (startCut(player, table, pos, stack)) {
+                if (startCut(player, table, pos, stack)
+                        || tryPrepStroke(level, table, pos, stack)) {
                     return ItemInteractionResult.SUCCESS;
                 }
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             case START_GRIP -> {
-                if (startGrip(player, table, pos)) {
+                if (startGrip(player, table, pos)
+                        || tryPrepStroke(level, table, pos, stack)) {
                     return ItemInteractionResult.SUCCESS;
                 }
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -177,13 +187,23 @@ public class PrepTableBlock extends Block implements EntityBlock {
             if (onTable.isEmpty() || LiveFish.isLiveFish(onTable)) {
                 return InteractionResult.PASS;
             }
-            giveToPlayer(player, second ? table.takeSecond() : table.takeMaterial());
+            ItemStack prepResult = prepTake(level, onTable);
+            if (second) {
+                table.takeSecond();
+            } else {
+                table.takeMaterial();
+            }
+            giveToPlayer(player, prepResult.isEmpty() ? onTable : prepResult);
             return InteractionResult.SUCCESS;
         }
-        if (action == PrepTableActions.Action.START_WORK && startCut(player, table, pos, ItemStack.EMPTY)) {
+        if (action == PrepTableActions.Action.START_WORK
+                && (startCut(player, table, pos, ItemStack.EMPTY)
+                || tryPrepStroke(level, table, pos, ItemStack.EMPTY))) {
             return InteractionResult.SUCCESS;
         }
-        if (action == PrepTableActions.Action.START_GRIP && startGrip(player, table, pos)) {
+        if (action == PrepTableActions.Action.START_GRIP
+                && (startGrip(player, table, pos)
+                || tryPrepStroke(level, table, pos, ItemStack.EMPTY))) {
             return InteractionResult.SUCCESS;
         }
         if (action == PrepTableActions.Action.VESSEL_INTERACT) {
@@ -213,6 +233,89 @@ public class PrepTableBlock extends Block implements EntityBlock {
         WorkRecordManager.start(player.getUUID(), pos, GRIP_RECIPE,
                 table.currentMaterials(), HandWorkType.GRIP);
         return true;
+    }
+
+    private static List<PrepTableRecipe> matchingPrepRecipes(Level level, ItemStack material,
+                                                             ItemStack second, ItemStack held,
+                                                             ItemStack tableTool) {
+        List<PrepTableRecipe> found = new ArrayList<>();
+        for (RecipeHolder<PrepTableRecipe> holder
+                : level.getRecipeManager().getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get())) {
+            PrepTableRecipe recipe = holder.value();
+            if (recipe.matchesInput(material) && recipe.matchesSecond(second)
+                    && toolSatisfied(recipe, held, tableTool)) {
+                found.add(recipe);
+            }
+        }
+        return found;
+    }
+
+    private static boolean toolSatisfied(PrepTableRecipe recipe, ItemStack held, ItemStack tableTool) {
+        if (!recipe.needsTool()) {
+            return held.isEmpty() || tableTool.isEmpty();
+        }
+        var tag = recipe.toolTag();
+        return (!held.isEmpty() && held.is(tag)) || (!tableTool.isEmpty() && tableTool.is(tag));
+    }
+
+    private static int strokesOf(ItemStack stack) {
+        Integer count = stack.get(ModDataComponents.PREP_STROKES);
+        return count == null ? 0 : count;
+    }
+
+    private static ItemStack resultOf(PrepTableRecipe recipe, ItemStack material) {
+        ItemStack result = recipe.result().copy();
+        if (result.getItem() == ModItems.KATSUOBUSHI.get()) {
+            result.setCount(KatsuobushiRules.count(FishSizes.tier(material)));
+        }
+        return result;
+    }
+
+    private static boolean tryPrepStroke(Level level, PrepTableBlockEntity table, BlockPos pos, ItemStack held) {
+        ItemStack material = table.material();
+        if (material.isEmpty() || LiveFish.isLiveFish(material)) {
+            return false;
+        }
+        List<PrepTableRecipe> recipes = matchingPrepRecipes(level, material, table.second(), held, table.tool());
+        if (recipes.isEmpty()) {
+            return false;
+        }
+        int max = 0;
+        for (PrepTableRecipe recipe : recipes) {
+            max = Math.max(max, recipe.strokes());
+        }
+        int current = strokesOf(material);
+        if (current >= max) {
+            return false;
+        }
+        int next = current + 1;
+        ItemStack advanced = material.copy();
+        advanced.set(ModDataComponents.PREP_STROKES, next);
+        table.setMaterial(advanced);
+        if (max == 1) {
+            ItemStack result = resultOf(recipes.get(0), material);
+            table.setMaterial(ItemStack.EMPTY);
+            table.setSecond(ItemStack.EMPTY);
+            if (!result.isEmpty() && !level.isClientSide) {
+                Block.popResource(level, pos, result);
+            }
+        }
+        return true;
+    }
+
+    private static ItemStack prepTake(Level level, ItemStack onTable) {
+        int count = strokesOf(onTable);
+        if (count < 1) {
+            return ItemStack.EMPTY;
+        }
+        for (RecipeHolder<PrepTableRecipe> holder
+                : level.getRecipeManager().getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get())) {
+            PrepTableRecipe recipe = holder.value();
+            if (recipe.strokes() == count && recipe.matchesInput(onTable)) {
+                return resultOf(recipe, onTable);
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     private static com.kuronami.ricetomeetyou.serving.VesselBlockEntity vesselAbove(Level level, BlockPos pos) {
