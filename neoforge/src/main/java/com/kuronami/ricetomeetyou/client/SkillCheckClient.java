@@ -159,7 +159,7 @@ public final class SkillCheckClient {
         nextNeedle = 0;
         frozenUntilMillis = 0L;
         lastTickMillis = 0L;
-        PacketDistributor.sendToServer(new WorkCancelPayload(pos));
+        sendIfConnected(new WorkCancelPayload(pos));
     }
 
     private static void completeActive() {
@@ -176,7 +176,26 @@ public final class SkillCheckClient {
         frozenUntilMillis = 0L;
         lastTickMillis = 0L;
         playWorkSound(HandWorkSoundPhase.COMPLETE);
-        PacketDistributor.sendToServer(new WorkCompletePayload(pos, results));
+        sendIfConnected(new WorkCompletePayload(pos, results));
+    }
+
+    /** After a disconnect the next client tick cancels the work; there is no connection to send on then. */
+    private static void sendIfConnected(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+        if (Minecraft.getInstance().getConnection() != null) {
+            PacketDistributor.sendToServer(payload);
+        }
+    }
+
+    /** Leaving a world drops the work locally; the server forgets it with the player. */
+    @SubscribeEvent
+    static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        activeWork = null;
+        OUTCOMES.clear();
+        stopNeedle();
+        heldMillis = 0L;
+        nextNeedle = 0;
+        frozenUntilMillis = 0L;
+        lastTickMillis = 0L;
     }
 
     @SubscribeEvent
