@@ -6,13 +6,18 @@ import java.util.function.Consumer;
 
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
+import com.kuronami.ricetomeetyou.register.ModSounds;
+import com.kuronami.ricetomeetyou.work.HandWorkSoundPhase;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkSite;
+import com.kuronami.ricetomeetyou.work.WorkStartInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -65,7 +70,15 @@ public final class WorkNetwork {
             PacketDistributor.sendToPlayer(player, new WorkStartPayload(
                     info.pos(), info.type().ordinal(), info.totalMillis(),
                     new ArrayList<>(info.needleFractions()), new ArrayList<>(info.bandCenters())));
+            playStartSound(player.serverLevel(), info);
         });
+    }
+
+    /** Plays the type's start sound at the work site; returns the event that was played. */
+    public static SoundEvent playStartSound(ServerLevel level, WorkStartInfo info) {
+        SoundEvent sound = ModSounds.handWorkSound(info.type(), HandWorkSoundPhase.START);
+        level.playSound(null, info.pos(), sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+        return sound;
     }
 
     private static void handle(WorkCompletePayload payload, IPayloadContext context) {

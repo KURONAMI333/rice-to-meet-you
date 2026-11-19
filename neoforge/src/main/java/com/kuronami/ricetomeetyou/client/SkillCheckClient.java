@@ -10,9 +10,12 @@ import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
 import com.kuronami.ricetomeetyou.network.WorkCancelPayload;
 import com.kuronami.ricetomeetyou.network.WorkCompletePayload;
 import com.kuronami.ricetomeetyou.network.WorkStartPayload;
+import com.kuronami.ricetomeetyou.register.ModSounds;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.skillcheck.SkillCheckJudge;
 import com.kuronami.ricetomeetyou.skillcheck.SkillCheckSpec;
+import com.kuronami.ricetomeetyou.work.HandWorkSoundPhase;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkMissRules;
 import com.kuronami.ricetomeetyou.work.WorkProgress;
 
@@ -88,6 +91,7 @@ public final class SkillCheckClient {
         lastOutcome = null;
         warningPlayed = false;
         playSound(SoundEvents.UI_BUTTON_CLICK.value());
+        playWorkSound(HandWorkSoundPhase.NEEDLE);
     }
 
     public static void stopNeedle() {
@@ -97,6 +101,26 @@ public final class SkillCheckClient {
 
     public static boolean isActive() {
         return bandCenter != null;
+    }
+
+    public static boolean isWorking() {
+        return activeWork != null;
+    }
+
+    public static HandWorkType workingType() {
+        return activeWork == null ? null : activeWork.work();
+    }
+
+    public static BlockPos workingPos() {
+        return activeWork == null ? null : activeWork.pos();
+    }
+
+    public static float workProgress() {
+        if (activeWork == null) {
+            return 0.0F;
+        }
+        long total = totalMillis();
+        return total <= 0L ? 0.0F : (float) Math.max(0.0D, Math.min(1.0D, (double) heldMillis / total));
     }
 
     public static CheckOutcome lastOutcome() {
@@ -151,6 +175,7 @@ public final class SkillCheckClient {
         nextNeedle = 0;
         frozenUntilMillis = 0L;
         lastTickMillis = 0L;
+        playWorkSound(HandWorkSoundPhase.COMPLETE);
         PacketDistributor.sendToServer(new WorkCompletePayload(pos, results));
     }
 
@@ -305,6 +330,13 @@ public final class SkillCheckClient {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
             minecraft.player.playSound(sound, 1.0F, 1.0F);
+        }
+    }
+
+    private static void playWorkSound(HandWorkSoundPhase phase) {
+        HandWorkType type = workingType();
+        if (type != null) {
+            playSound(ModSounds.handWorkSound(type, phase));
         }
     }
 

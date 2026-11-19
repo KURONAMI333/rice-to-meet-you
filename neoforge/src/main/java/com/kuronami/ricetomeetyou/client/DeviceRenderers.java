@@ -45,6 +45,7 @@ public final class DeviceRenderers {
                 float offset = (slot - 1) * 0.28F;
                 poseStack.translate(0.5D + offset, 1.05D, 0.5D);
                 poseStack.scale(0.45F, 0.45F, 0.45F);
+                HandWorkClientRenderer.applyFor(poseStack, device.getBlockPos());
                 Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
                         packedLight, packedOverlay, poseStack, buffer, device.getLevel(), seed + slot);
                 poseStack.popPose();
