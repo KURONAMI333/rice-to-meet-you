@@ -33,6 +33,7 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             pose.pushPose();
             pose.translate(position[0], 1.05D, position[1]);
             pose.scale(0.45F, 0.45F, 0.45F);
+            HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
             itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
                     light, overlay, pose, buffer, vessel.getLevel(), 0);
             pose.popPose();
