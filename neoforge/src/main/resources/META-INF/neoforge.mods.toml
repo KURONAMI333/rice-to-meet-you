@@ -11,6 +11,8 @@ logoFile = "rice_to_meet_you.png"
 credits = "${credits}"
 authors = "${mod_author}"
 description = '''${description}'''
+[[mixins]]
+config = "rice_to_meet_you.mixins.json"
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"

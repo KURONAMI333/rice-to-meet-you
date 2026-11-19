@@ -19,6 +19,9 @@ public final class GametestItems {
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> GRILL_INPUT =
             ITEMS.register("grill_input", () -> new Item(new Item.Properties()));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> DISH =
+            ITEMS.register("dish", DummyDishItem::new);
+
     private GametestItems() {
     }
 
