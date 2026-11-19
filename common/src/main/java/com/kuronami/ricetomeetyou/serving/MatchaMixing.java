@@ -1,0 +1,87 @@
+package com.kuronami.ricetomeetyou.serving;
+
+import java.util.Map;
+
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.quality.QualityData;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
+import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.register.ModSounds;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
+import com.kuronami.ricetomeetyou.work.WorkRecordManager;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+public final class MatchaMixing {
+
+    public static final ResourceLocation MIX_RECIPE =
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "mix_matcha");
+    public static final TagKey<Item> HOT_WATER = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "hot_water"));
+    public static final TagKey<Item> WHISKS = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "tools/whisks"));
+
+    private MatchaMixing() {
+    }
+
+    public static boolean isChawan(VesselBlockEntity vessel) {
+        return vessel.definition().id().equals("chawan");
+    }
+
+    public static boolean isHotWater(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(HOT_WATER);
+    }
+
+    public static boolean isWhisk(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(WHISKS);
+    }
+
+    public static boolean hasIngredients(VesselBlockEntity vessel) {
+        if (!isChawan(vessel)) {
+            return false;
+        }
+        boolean powder = false;
+        boolean water = false;
+        for (ItemStack stack : vessel.contents().placedItems()) {
+            if (stack.getItem() == ModItems.MATCHA_POWDER.get()) {
+                powder = true;
+            }
+            if (isHotWater(stack)) {
+                water = true;
+            }
+        }
+        return powder && water;
+    }
+
+    public static boolean startMix(Player player, Level level, BlockPos pos, VesselBlockEntity vessel) {
+        if (!hasIngredients(vessel)) {
+            return false;
+        }
+        WorkRecordManager.start(player.getUUID(), pos, MIX_RECIPE, vessel.currentMaterials(), HandWorkType.MIX);
+        level.playSound(null, pos, ModSounds.CHASEN_MIX.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
+        return true;
+    }
+
+    public static ItemStack result(Quality quality) {
+        Item item = quality == Quality.POOR ? ModItems.MATCHA_BROKEN.get() : ModItems.MATCHA.get();
+        ItemStack stack = new ItemStack(item);
+        stack.set(ModDataComponents.QUALITY, new QualityData(quality));
+        return stack;
+    }
+
+    public static void finish(VesselBlockEntity vessel, Quality quality) {
+        Map<Integer, ItemStack> cells = vessel.contents().cellsForPersistence();
+        cells.clear();
+        cells.put(0, result(quality));
+        vessel.markChanged();
+    }
+}

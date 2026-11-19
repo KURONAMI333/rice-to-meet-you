@@ -13,6 +13,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -44,9 +45,33 @@ public class VesselBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        if (MatchaMixing.isChawan(vessel) && MatchaMixing.isHotWater(stack)) {
+            return pourHotWater(level, pos, vessel, stack, player, hit)
+                    ? ItemInteractionResult.SUCCESS
+                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (MatchaMixing.isChawan(vessel) && MatchaMixing.isWhisk(stack)) {
+            return MatchaMixing.startMix(player, level, pos, vessel)
+                    ? ItemInteractionResult.SUCCESS
+                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         return placeOn(level, pos, vessel, stack, player, hit)
                 ? ItemInteractionResult.SUCCESS
                 : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    private static boolean pourHotWater(Level level, BlockPos pos, VesselBlockEntity vessel, ItemStack stack,
+                                        Player player, BlockHitResult hit) {
+        float[] uv = uv(hit, pos);
+        ItemStack portion = stack.copy();
+        portion.setCount(1);
+        if (!vessel.contents().place(uv[0], uv[1], portion)) {
+            return false;
+        }
+        stack.consume(1, player);
+        give(player, new ItemStack(Items.GLASS_BOTTLE));
+        vessel.markChanged();
+        return true;
     }
 
     @Override
