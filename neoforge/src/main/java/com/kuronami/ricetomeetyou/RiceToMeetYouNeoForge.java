@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou;
 
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
+import com.kuronami.ricetomeetyou.network.WorkNetwork;
 import com.kuronami.ricetomeetyou.platform.registry.NeoForgeRegistrationProvider;
 import com.kuronami.ricetomeetyou.register.ModRegistries;
 
@@ -16,5 +17,6 @@ public class RiceToMeetYouNeoForge {
         ModRegistries.init();
         NeoForgeRegistrationProvider.registerAll(modEventBus);
         modContainer.registerConfig(ModConfig.Type.CLIENT, SkillCheckConfig.SPEC);
+        modEventBus.addListener(WorkNetwork::register);
     }
 }

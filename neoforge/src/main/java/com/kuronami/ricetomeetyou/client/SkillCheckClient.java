@@ -124,6 +124,10 @@ public final class SkillCheckClient {
         int width = 100;
         graphics.fill(left, top, left + width, top + 6, 0x88000000);
         long elapsed = nowMillis() - startMillis;
+        if (elapsed < 0L) {
+            graphics.fill(left, top + 8, left + width, top + 12, 0xFFFF0000);
+            return;
+        }
         double angle = SkillCheckJudge.angleAt(elapsed, SkillCheckSpec.DEFAULT);
         int needleX = left + (int) (angle / 360.0 * width);
         graphics.fill(needleX, top - 2, needleX + 2, top + 8, 0xFFFFFFFF);

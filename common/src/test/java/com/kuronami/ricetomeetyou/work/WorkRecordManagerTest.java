@@ -1,0 +1,151 @@
+package com.kuronami.ricetomeetyou.work;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+
+class WorkRecordManagerTest {
+
+    private static final BlockPos POS = new BlockPos(2, 2, 2);
+    private static final Vec3 NEAR = new Vec3(2.5, 2.0, 2.5);
+    private static final ResourceLocation RECIPE =
+            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "test_grip");
+
+    @BeforeAll
+    static void bootstrap() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    @Test
+    void completeProducesQualityItem() {
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.start(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+        var outcome = WorkRecordManager.complete(worker, NEAR, POS,
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT), site);
+        assertEquals(WorkResult.COMPLETED, outcome.result());
+        assertEquals(Quality.SUPERB, outcome.quality());
+        assertEquals(Quality.SUPERB, site.quality());
+        assertEquals(0, site.currentMaterials().size());
+        assertEquals(Items.COOKED_SALMON, site.produced().getItem());
+    }
+
+    @Test
+    void cancelKeepsMaterialsAndDiscardsLaterPacket() {
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.start(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+        WorkRecordManager.cancel(worker, POS);
+        var outcome = WorkRecordManager.complete(worker, NEAR, POS,
+                List.of(CheckOutcome.GREAT), site);
+        assertEquals(WorkResult.DISCARDED, outcome.result());
+        assertEquals(1, site.currentMaterials().size());
+        assertNull(site.produced());
+    }
+
+    @Test
+    void removedMaterialsProduceNothing() {
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.start(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+        site.currentMaterials().clear();
+        var outcome = WorkRecordManager.complete(worker, NEAR, POS,
+                List.of(CheckOutcome.GREAT), site);
+        assertEquals(WorkResult.DISCARDED, outcome.result());
+        assertNull(site.produced());
+    }
+
+    @Test
+    void emptyResultsProduceNothing() {
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.start(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+        var outcome = WorkRecordManager.complete(worker, NEAR, POS, List.of(), site);
+        assertEquals(WorkResult.DISCARDED, outcome.result());
+        assertNull(site.produced());
+        assertEquals(1, site.currentMaterials().size());
+    }
+
+    @Test
+    void outOfRangePacketIsDiscarded() {
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.start(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+        var outcome = WorkRecordManager.complete(worker, new Vec3(100, 100, 100), POS,
+                List.of(CheckOutcome.GREAT), site);
+        assertEquals(WorkResult.DISCARDED, outcome.result());
+        assertNull(site.produced());
+    }
+
+    @Test
+    void disconnectRemovesRecord() {
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.start(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+        WorkRecordManager.onDisconnect(worker);
+        var outcome = WorkRecordManager.complete(worker, NEAR, POS,
+                List.of(CheckOutcome.GREAT), site);
+        assertEquals(WorkResult.DISCARDED, outcome.result());
+    }
+
+    @Test
+    void autoPathProducesRegular() {
+        StubSite site = new StubSite();
+        var outcome = WorkRecordManager.auto(POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP, site);
+        assertEquals(WorkResult.COMPLETED, outcome.result());
+        assertEquals(Quality.REGULAR, outcome.quality());
+        assertEquals(Quality.REGULAR, site.quality());
+        assertEquals(0, site.currentMaterials().size());
+        assertEquals(Items.COOKED_SALMON, site.produced().getItem());
+    }
+
+    private static final class StubSite implements WorkSite {
+
+        private final List<ItemStack> materials = new ArrayList<>(List.of(new ItemStack(Items.WHEAT, 2)));
+        private ItemStack produced;
+        private Quality quality;
+
+        @Override
+        public List<ItemStack> currentMaterials() {
+            return this.materials;
+        }
+
+        @Override
+        public boolean isWithinReach(Vec3 workerPosition, BlockPos pos) {
+            return workerPosition.distanceToSqr(Vec3.atCenterOf(pos)) <= 16.0;
+        }
+
+        @Override
+        public void finish(Quality quality) {
+            this.materials.clear();
+            this.quality = quality;
+            this.produced = new ItemStack(Items.COOKED_SALMON);
+        }
+
+        ItemStack produced() {
+            return this.produced;
+        }
+
+        Quality quality() {
+            return this.quality;
+        }
+    }
+}
