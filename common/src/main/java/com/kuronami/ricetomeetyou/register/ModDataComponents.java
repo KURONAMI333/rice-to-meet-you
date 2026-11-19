@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.register;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.dish.Ingredient;
 import com.kuronami.ricetomeetyou.dish.IngredientListData;
+import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
@@ -27,12 +28,18 @@ public final class ModDataComponents {
                     .networkSynchronized(IngredientListData.STREAM_CODEC)
                     .build();
 
+    public static final DataComponentType<FishSizeData> FISH_SIZE = DataComponentType.<FishSizeData>builder()
+            .persistent(FishSizeData.CODEC)
+            .networkSynchronized(FishSizeData.STREAM_CODEC)
+            .build();
+
     private ModDataComponents() {
     }
 
     public static void init() {
         DATA_COMPONENTS.register("quality", () -> QUALITY);
         DATA_COMPONENTS.register("ingredients", () -> INGREDIENTS);
+        DATA_COMPONENTS.register("fish_size", () -> FISH_SIZE);
     }
 
     public static Quality getQuality(ItemStack stack) {

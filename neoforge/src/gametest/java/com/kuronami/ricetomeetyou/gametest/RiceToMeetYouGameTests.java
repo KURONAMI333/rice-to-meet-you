@@ -3,6 +3,11 @@ package com.kuronami.ricetomeetyou.gametest;
 import java.util.List;
 import java.util.UUID;
 
+import com.kuronami.ricetomeetyou.fish.FishBucket;
+import com.kuronami.ricetomeetyou.fish.FishSizeData;
+import com.kuronami.ricetomeetyou.fish.FishSizeRules;
+import com.kuronami.ricetomeetyou.fish.FishSizes;
+import com.kuronami.ricetomeetyou.fish.FishTier;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
@@ -184,6 +189,53 @@ public class RiceToMeetYouGameTests {
         DummyDishes.eat(DummyDishes.sashimi("tuna", "other_mod_fish"), eater);
         check(helper, eater.hasEffect(MobEffects.MOVEMENT_SPEED), "known ingredient effect is missing");
         check(helper, !eater.hasEffect(MobEffects.LUCK), "unknown ingredient produced an effect");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void bucketKeepsFishSizeOnRelease(GameTestHelper helper) {
+        ItemStack bucket = new ItemStack(Items.BUCKET);
+        FishBucket.capture(bucket, new FishSizeData(1.9f, FishTier.LARGE));
+        ItemStack fish = FishBucket.release(bucket, new ItemStack(Items.SALMON));
+        check(helper, FishSizes.data(fish).size() == 1.9f, "bucket did not keep the individual size");
+        check(helper, FishSizes.tier(fish) == FishTier.LARGE, "released fish lost its tier");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void ikejimeRoundsFishToTier(GameTestHelper helper) {
+        ItemStack fish = new ItemStack(Items.SALMON);
+        FishSizes.attach(fish, new FishSizeData(1.8f, FishTier.NONE));
+        FishSizes.snap(fish, FishSizeRules.DEFAULT);
+        check(helper, FishSizes.tier(fish) == FishTier.LARGE, "ikejime did not round the size to a tier");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void untieredFishIsMedium(GameTestHelper helper) {
+        ItemStack fish = new ItemStack(Items.COD);
+        check(helper, FishSizes.tier(fish) == FishTier.NONE, "untiered fish unexpectedly has a tier");
+        check(helper, FishSizes.effectiveTier(fish) == FishTier.MEDIUM,
+                "untiered fish was not treated as medium");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vanillaSalmonDropGetsTier(GameTestHelper helper) {
+        var salmon = helper.spawn(EntityType.SALMON, new BlockPos(1, 1, 1));
+        salmon.kill();
+        boolean found = false;
+        for (var drop : helper.getEntities(EntityType.ITEM)) {
+            if (drop.getItem().getItem() == Items.SALMON
+                    && FishSizes.tier(drop.getItem()) != FishTier.NONE) {
+                found = true;
+            }
+        }
+        check(helper, found, "vanilla salmon drop has no fish tier");
         helper.succeed();
     }
 
