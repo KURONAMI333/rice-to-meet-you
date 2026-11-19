@@ -1,0 +1,15 @@
+{
+  "type": "rice_to_meet_you:fermentation",
+  "ingredient": {
+    "tag": "rice_to_meet_you:salted_soybeans"
+  },
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:miso",
+    "count": 1
+  },
+  "duration": 3600,
+  "secondary": {
+    "tag": "rice_to_meet_you:rice"
+  }
+}

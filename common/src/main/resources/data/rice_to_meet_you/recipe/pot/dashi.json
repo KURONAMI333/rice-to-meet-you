@@ -1,0 +1,15 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredient": {
+    "tag": "rice_to_meet_you:dried_kelp"
+  },
+  "water": 1000,
+  "result": {
+    "id": "rice_to_meet_you:dashi",
+    "count": 8
+  },
+  "duration": 600,
+  "secondary": {
+    "tag": "rice_to_meet_you:katsuobushi"
+  }
+}

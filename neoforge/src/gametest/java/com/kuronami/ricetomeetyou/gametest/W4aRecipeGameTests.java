@@ -1,0 +1,372 @@
+package com.kuronami.ricetomeetyou.gametest;
+
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
+import com.kuronami.ricetomeetyou.device.DeviceKind;
+import com.kuronami.ricetomeetyou.device.DeviceRecipe;
+import com.kuronami.ricetomeetyou.device.DeviceTags;
+import com.kuronami.ricetomeetyou.device.WaitTime;
+import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.register.ModBlocks;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
+import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.register.ModRecipes;
+import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
+import com.kuronami.ricetomeetyou.world.ModCrops;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
+
+@GameTestHolder("rice_to_meet_you")
+public class W4aRecipeGameTests {
+
+    private static final BlockPos POS = new BlockPos(1, 2, 1);
+    private static final String MOD = "rice_to_meet_you";
+
+    private static final String[] RECIPE_IDS = {
+            "kamado/cooked_rice", "kamado/salt",
+            "fermentation/sake", "fermentation/vinegar", "fermentation/bean_sprouts",
+            "fermentation/salted_soybeans", "fermentation/soy_sauce", "fermentation/miso",
+            "fermentation/red_ginger", "sushi_mixing/sushi_rice",
+            "grinding/wheat_flour", "grinding/rice_flour", "grinding/matcha_powder", "grinding/soybean_oil",
+            "drying/dried_soybean", "drying/nori", "drying/tea_leaves",
+            "pot/dashi", "pot/tsuyu_base", "pot/tsuyu", "pot/sauce",
+            "pot/tonkotsu_broth", "pot/chashu", "pot/adzuki_paste",
+            "steaming/steamed_glutinous_rice", "steaming/steamed_tea",
+            "pounding/mochi", "grill/grilled_salmon", "fryer/oil"
+    };
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void everyW4aRecipeLoadsFromTheRegistry(GameTestHelper helper) {
+        for (String path : RECIPE_IDS) {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MOD, path);
+            var found = helper.getLevel().getRecipeManager().byKey(id);
+            check(helper, found.isPresent(), "recipe is missing from the registry: " + id);
+            DeviceRecipe recipe = (DeviceRecipe) found.get().value();
+            check(helper, recipe.result().getItem() != Items.AIR, "recipe has no result: " + id);
+        }
+        DeviceRecipe dashi = byKey(helper, "pot/dashi");
+        check(helper, dashi.result().getCount() == 8, "dashi is not one batch of several bowls");
+        check(helper, dashi.ingredient().test(new ItemStack(Items.DRIED_KELP)),
+                "dashi does not accept vanilla dried kelp");
+        DeviceRecipe oil = byKey(helper, "fryer/oil");
+        check(helper, oil.fluid().toString().equals(MOD + ":soybean_oil"),
+                "fryer oil liquid data does not point at soybean oil");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void kamadoBoilsWaterDownToSalt(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.KAMA.get());
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.WATER_BUCKET), false);
+        DeviceRecipe recipe = find(helper, DeviceKind.KAMA, new ItemStack(Items.WATER_BUCKET), ItemStack.EMPTY);
+        check(helper, recipe != null && recipe.result().getItem() == ModItems.SALT.get(),
+                "no salt recipe in the kama");
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 2);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "salt appeared without a heat source");
+            helper.setBlock(POS.below(), Blocks.CAMPFIRE.defaultBlockState());
+            tick(device, 20);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.SALT.get(),
+                    "kama did not boil water down to salt");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void dryingBasketMakesSoybeanFromEdamame(GameTestHelper helper) {
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.DRYING_BASKET.get());
+        ItemStack edamame = new ItemStack(ModCrops.produce("soybean").asItem());
+        handler(helper, helper.absolutePos(POS)).insertItem(DeviceBlockEntity.INPUT_A, edamame, false);
+        openSky(helper);
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 40);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.DRIED_SOYBEAN.get(),
+                    "drying basket did not dry edamame into soybean");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void dryingBasketMakesNoriFromAmanori(GameTestHelper helper) {
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.DRYING_BASKET.get());
+        handler(helper, helper.absolutePos(POS)).insertItem(DeviceBlockEntity.INPUT_A,
+                new ItemStack(ModItems.AMANORI.get()), false);
+        openSky(helper);
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 40);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.NORI.get(),
+                    "drying basket did not dry amanori into nori");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void stoneMillGrindsWheatIntoFlour(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.STONE_MILL.get());
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.WHEAT), false);
+        Player player = nearPlayer(helper, abs);
+        check(helper, rightClick(helper, abs, player) == InteractionResult.SUCCESS,
+                "stone mill did not start the spin work");
+        tick(device, 3);
+        check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                "wheat flour appeared before the spin work finished");
+        check(helper, device.completeHoldWork(player.getUUID()), "spin work did not finish");
+        tick(device, 15);
+        check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.WHEAT_FLOUR.get(),
+                "stone mill did not grind wheat into flour");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fermentationBarrelSproutsSoybeans(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.SHIKOMI_DARU.get());
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ModItems.DRIED_SOYBEAN.get()), false);
+        device.fillWater(DeviceBlockEntity.BUCKET_AMOUNT, false);
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 130);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.BEAN_SPROUTS.get(),
+                    "soybeans did not sprout in the fermentation barrel");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fermentationBarrelBrewsSoySauceFromSaltedSoybeans(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.SHIKOMI_DARU.get());
+        IItemHandler items = handler(helper, abs);
+        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ModItems.SALTED_SOYBEANS.get()), false);
+        items.insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(Items.WHEAT), false);
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 190);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.SOY_SAUCE.get(),
+                    "fermentation barrel did not brew soy sauce");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fermentationBarrelPicklesRedGinger(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.SHIKOMI_DARU.get());
+        IItemHandler items = handler(helper, abs);
+        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ModCrops.produce("ginger").asItem()), false);
+        items.insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.VINEGAR.get()), false);
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 100);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.RED_GINGER.get(),
+                    "fermentation barrel did not pickle red ginger");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void potSimmersTonkotsuBrothOnHeat(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.POT.get());
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.PORKCHOP), false);
+        device.fillWater(DeviceBlockEntity.BUCKET_AMOUNT, false);
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 30);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "tonkotsu broth appeared without a heat source");
+            helper.setBlock(POS.below(), Blocks.CAMPFIRE.defaultBlockState());
+            tick(device, 250);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.TONKOTSU_BROTH.get(),
+                    "pot did not simmer tonkotsu broth");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void steamerSteamsGlutinousRice(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.STEAMER.get());
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A,
+                new ItemStack(ModCrops.produce("glutinous_rice").asItem()), false);
+        device.fillWater(DeviceBlockEntity.BUCKET_AMOUNT, false);
+        helper.setBlock(POS.below(), Blocks.CAMPFIRE.defaultBlockState());
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 40);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem()
+                    == ModItems.STEAMED_GLUTINOUS_RICE.get(), "steamer did not steam glutinous rice");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void mortarPoundsMochiAndCarriesQuality(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.MORTAR.get());
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A,
+                new ItemStack(ModItems.STEAMED_GLUTINOUS_RICE.get()), false);
+        Player player = nearPlayer(helper, abs);
+        check(helper, rightClick(helper, abs, player) == InteractionResult.SUCCESS,
+                "one player could not start pounding mochi");
+        check(helper, device.completeSharedWork(player.getUUID(), Vec3.atCenterOf(abs),
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT)), "pounding mochi did not finish");
+        tick(device, 20);
+        ItemStack mochi = device.stackInSlot(DeviceBlockEntity.OUTPUT);
+        check(helper, mochi.getItem() == ModItems.MOCHI.get(), "mortar did not pound mochi");
+        check(helper, ModDataComponents.getQuality(mochi) == Quality.SUPERB, "mochi did not carry its quality");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void grillTurnsSalmonIntoGrilledSalmon(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.GRILL.get());
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.SALMON), false);
+        Player player = nearPlayer(helper, abs);
+        check(helper, rightClick(helper, abs, player) == InteractionResult.SUCCESS,
+                "grill did not start the turn work");
+        check(helper, device.completeHoldWork(player.getUUID()), "turn work did not finish");
+        helper.setBlock(POS.below(), Blocks.CAMPFIRE.defaultBlockState());
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 20);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.GRILLED_SALMON.get(),
+                    "grill did not turn salmon into grilled salmon");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fryerAcceptsSoybeanOilAsItsLiquid(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.FRYER.get());
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ModItems.SOYBEAN_OIL.get()), false);
+        ResourceLocation oil = ResourceLocation.fromNamespaceAndPath(MOD, "soybean_oil");
+        check(helper, oil.equals(device.acceptedFluid()),
+                "fryer does not accept soybean oil as its liquid: " + device.acceptedFluid());
+        check(helper, device.fillFluid(oil, 1000, false) == 1000, "soybean oil did not enter the fryer");
+        check(helper, device.fluidAmount() == 1000 && oil.equals(device.fluidId()),
+                "fryer did not hold the soybean oil");
+        helper.succeed();
+    }
+
+    private static DeviceRecipe byKey(GameTestHelper helper, String path) {
+        return (DeviceRecipe) helper.getLevel().getRecipeManager()
+                .byKey(ResourceLocation.fromNamespaceAndPath(MOD, path)).orElseThrow().value();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static DeviceRecipe find(GameTestHelper helper, DeviceKind kind, ItemStack a, ItemStack b) {
+        RecipeType<DeviceRecipe> type = (RecipeType<DeviceRecipe>) BuiltInRegistries.RECIPE_TYPE.get(kind.recipeTypeId());
+        CraftingInput input = CraftingInput.of(2, 1, List.of(a, b));
+        return helper.getLevel().getRecipeManager().getRecipeFor(type, input, helper.getLevel())
+                .map(RecipeHolder::value).orElse(null);
+    }
+
+    private static DeviceBlockEntity place(GameTestHelper helper, BlockPos pos, Block block) {
+        helper.setBlock(pos, block.defaultBlockState());
+        return helper.getBlockEntity(pos);
+    }
+
+    private static IItemHandler handler(GameTestHelper helper, BlockPos abs) {
+        IItemHandler items = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        check(helper, items != null, "no item capability on the device");
+        return items;
+    }
+
+    private static void openSky(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        for (BlockPos up = abs.above(); up.getY() < helper.getLevel().getMaxBuildHeight(); up = up.above()) {
+            if (!helper.getLevel().getBlockState(up).isAir()) {
+                helper.getLevel().setBlock(up, Blocks.AIR.defaultBlockState(), 3);
+            }
+            if (up.getY() > abs.getY() + 8) {
+                break;
+            }
+        }
+    }
+
+    private static Player nearPlayer(GameTestHelper helper, BlockPos abs) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(Vec3.atCenterOf(abs));
+        return player;
+    }
+
+    private static InteractionResult rightClick(GameTestHelper helper, BlockPos abs, Player player) {
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        return helper.getLevel().getBlockState(abs).useWithoutItem(helper.getLevel(), player, hit);
+    }
+
+    private static void tick(DeviceBlockEntity device, int times) {
+        for (int i = 0; i < times; i++) {
+            device.serverTick();
+        }
+    }
+
+    private static void check(GameTestHelper helper, boolean condition, String message) {
+        if (!condition) {
+            helper.fail(message);
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "rice_to_meet_you:steaming",
+  "ingredient": {
+    "item": "rice_to_meet_you:glutinous_rice"
+  },
+  "water": 1000,
+  "result": {
+    "id": "rice_to_meet_you:steamed_glutinous_rice",
+    "count": 1
+  },
+  "duration": 600
+}

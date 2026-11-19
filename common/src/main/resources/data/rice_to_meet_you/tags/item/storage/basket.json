@@ -9,6 +9,12 @@
     "minecraft:potato",
     "minecraft:pumpkin",
     "minecraft:melon_slice",
-    "minecraft:apple"
+    "minecraft:apple",
+    "rice_to_meet_you:edamame",
+    "rice_to_meet_you:dried_soybean",
+    "rice_to_meet_you:adzuki",
+    "rice_to_meet_you:ginger",
+    "rice_to_meet_you:tea_leaves",
+    "rice_to_meet_you:bean_sprouts"
   ]
 }

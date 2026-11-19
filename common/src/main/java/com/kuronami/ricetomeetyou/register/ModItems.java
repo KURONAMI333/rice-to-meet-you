@@ -59,6 +59,46 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SUSHI_RICE = ITEMS.register("sushi_rice",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SALT = ITEMS.register("salt", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> DRIED_SOYBEAN = ITEMS.register("dried_soybean",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BEAN_SPROUTS = ITEMS.register("bean_sprouts",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NORI = ITEMS.register("nori", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> WHEAT_FLOUR = ITEMS.register("wheat_flour",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RICE_FLOUR = ITEMS.register("rice_flour",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MATCHA_POWDER = ITEMS.register("matcha_powder",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SOYBEAN_OIL = ITEMS.register("soybean_oil",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SALTED_SOYBEANS = ITEMS.register("salted_soybeans",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SOY_SAUCE = ITEMS.register("soy_sauce",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MISO = ITEMS.register("miso", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> DASHI = ITEMS.register("dashi", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TSUYU_BASE = ITEMS.register("tsuyu_base",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TSUYU = ITEMS.register("tsuyu", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SAUCE = ITEMS.register("sauce", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TONKOTSU_BROTH = ITEMS.register("tonkotsu_broth",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHASHU = ITEMS.register("chashu", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RED_GINGER = ITEMS.register("red_ginger",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ADZUKI_PASTE = ITEMS.register("adzuki_paste",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> STEAMED_GLUTINOUS_RICE = ITEMS.register("steamed_glutinous_rice",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MOCHI = ITEMS.register("mochi", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> STEAMED_TEA = ITEMS.register("steamed_tea",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> DRIED_TEA_LEAVES = ITEMS.register("dried_tea_leaves",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> GRILLED_SALMON = ITEMS.register("grilled_salmon",
+            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> TOOL_RACK =
             ITEMS.register("tool_rack", () -> new BlockItem(ModBlocks.TOOL_RACK.get(), new Item.Properties()));
     public static final RegistryHolder<Item> BASKET =
