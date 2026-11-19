@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "rice_to_meet_you:block/plate",
+    "down": "rice_to_meet_you:block/plate",
+    "up": "rice_to_meet_you:block/plate",
+    "north": "rice_to_meet_you:block/plate",
+    "south": "rice_to_meet_you:block/plate",
+    "east": "rice_to_meet_you:block/plate",
+    "west": "rice_to_meet_you:block/plate"
+  }
+}

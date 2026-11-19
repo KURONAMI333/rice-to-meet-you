@@ -1,0 +1,14 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+[[mods]]
+modId = "rice_to_meet_you_slice"
+version = "0.0.0"
+displayName = "Rice to Meet You Slice (dev only)"
+description = '''Vertical-slice only dishes. Development only; never shipped.'''
+[[dependencies.rice_to_meet_you_slice]]
+modId = "rice_to_meet_you"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

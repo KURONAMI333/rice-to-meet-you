@@ -29,6 +29,8 @@ public class PrepTableBlock extends Block implements EntityBlock {
 
     public static final ResourceLocation CUT_RECIPE =
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "cut_fish");
+    public static final ResourceLocation GRIP_RECIPE =
+            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "grip_nigiri");
 
     public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -60,14 +62,21 @@ public class PrepTableBlock extends Block implements EntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         PrepTableActions.Held held = heldKind(stack);
-        PrepTableActions.Hit hit = hitKind(state, table, hitResult);
+        PrepTableActions.Hit hit = hitKind(state, table, level, pos, hitResult);
         PrepTableActions.Action action = PrepTableActions.actionFor(held, player.isCrouching(), hit);
         switch (action) {
             case PLACE_MATERIAL -> {
-                if (!table.material().isEmpty()) {
-                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                if (hit == PrepTableActions.Hit.SECOND) {
+                    if (!table.second().isEmpty()) {
+                        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    }
+                    table.setSecond(oneOf(stack));
+                } else {
+                    if (!table.material().isEmpty()) {
+                        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    }
+                    table.setMaterial(oneOf(stack));
                 }
-                table.setMaterial(oneOf(stack));
                 stack.consume(1, player);
                 return ItemInteractionResult.SUCCESS;
             }
@@ -85,6 +94,21 @@ public class PrepTableBlock extends Block implements EntityBlock {
                 }
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
+            case START_GRIP -> {
+                if (startGrip(player, table, pos)) {
+                    return ItemInteractionResult.SUCCESS;
+                }
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            case PLACE_ON_VESSEL, VESSEL_INTERACT -> {
+                if (vesselAbove(level, pos) != null) {
+                    return com.kuronami.ricetomeetyou.serving.VesselBlock.placeOn(
+                            level, pos.above(), vesselAbove(level, pos), stack, player, hitResult)
+                            ? ItemInteractionResult.SUCCESS
+                            : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                }
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
             default -> {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
@@ -98,7 +122,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
             return InteractionResult.PASS;
         }
         PrepTableActions.Action action = PrepTableActions.actionFor(
-                PrepTableActions.Held.EMPTY, player.isCrouching(), hitKind(state, table, hitResult));
+                PrepTableActions.Held.EMPTY, player.isCrouching(), hitKind(state, table, level, pos, hitResult));
         if (action == PrepTableActions.Action.TAKE_TOOL) {
             ItemStack taken = table.takeTool();
             if (taken.isEmpty()) {
@@ -108,7 +132,8 @@ public class PrepTableBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (action == PrepTableActions.Action.TAKE_MATERIAL) {
-            ItemStack taken = table.takeMaterial();
+            ItemStack taken = hitKind(state, table, level, pos, hitResult) == PrepTableActions.Hit.SECOND
+                    ? table.takeSecond() : table.takeMaterial();
             if (taken.isEmpty()) {
                 return InteractionResult.PASS;
             }
@@ -118,7 +143,44 @@ public class PrepTableBlock extends Block implements EntityBlock {
         if (action == PrepTableActions.Action.START_WORK && startCut(player, table, pos, ItemStack.EMPTY)) {
             return InteractionResult.SUCCESS;
         }
+        if (action == PrepTableActions.Action.START_GRIP && startGrip(player, table, pos)) {
+            return InteractionResult.SUCCESS;
+        }
+        if (action == PrepTableActions.Action.VESSEL_INTERACT) {
+            var vessel = vesselAbove(level, pos);
+            if (vessel != null && com.kuronami.ricetomeetyou.serving.VesselBlock.eatFrom(
+                    level, pos.above(), vessel, player)) {
+                return InteractionResult.SUCCESS;
+            }
+            return InteractionResult.PASS;
+        }
+        if (action == PrepTableActions.Action.TAKE_FROM_VESSEL) {
+            var vessel = vesselAbove(level, pos);
+            if (vessel == null) {
+                return InteractionResult.PASS;
+            }
+            giveToPlayer(player, new ItemStack(vessel.getBlockState().getBlock().asItem()));
+            level.destroyBlock(pos.above(), false);
+            return InteractionResult.SUCCESS;
+        }
         return InteractionResult.PASS;
+    }
+
+    private static boolean startGrip(Player player, PrepTableBlockEntity table, BlockPos pos) {
+        if (!table.hasRiceAndFillet()) {
+            return false;
+        }
+        WorkRecordManager.start(player.getUUID(), pos, GRIP_RECIPE,
+                table.currentMaterials(), HandWorkType.GRIP);
+        return true;
+    }
+
+    private static com.kuronami.ricetomeetyou.serving.VesselBlockEntity vesselAbove(Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos.above())
+                instanceof com.kuronami.ricetomeetyou.serving.VesselBlockEntity vessel) {
+            return vessel;
+        }
+        return null;
     }
 
     private static boolean startCut(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held) {
@@ -169,11 +231,17 @@ public class PrepTableBlock extends Block implements EntityBlock {
     }
 
     private static PrepTableActions.Hit hitKind(BlockState state, PrepTableBlockEntity table,
-                                                BlockHitResult hit) {
+                                                 Level level, BlockPos pos, BlockHitResult hit) {
+        if (vesselAbove(level, pos) != null) {
+            return PrepTableActions.Hit.VESSEL;
+        }
         double localX = hit.getLocation().x - hit.getBlockPos().getX();
         double localZ = hit.getLocation().z - hit.getBlockPos().getZ();
         if (inToolArea(state.getValue(HORIZONTAL_FACING), localX, localZ)) {
             return table.tool().isEmpty() ? PrepTableActions.Hit.EMPTY : PrepTableActions.Hit.TOOL;
+        }
+        if (inSecondArea(state.getValue(HORIZONTAL_FACING), localX, localZ)) {
+            return PrepTableActions.Hit.SECOND;
         }
         return table.material().isEmpty() ? PrepTableActions.Hit.EMPTY : PrepTableActions.Hit.MATERIAL;
     }
@@ -184,6 +252,16 @@ public class PrepTableBlock extends Block implements EntityBlock {
             case SOUTH -> localZ > 0.75D;
             case WEST -> localX < 0.25D;
             case EAST -> localX > 0.75D;
+            default -> false;
+        };
+    }
+
+    private static boolean inSecondArea(Direction facing, double localX, double localZ) {
+        return switch (facing.getOpposite()) {
+            case NORTH -> localZ > 0.75D;
+            case SOUTH -> localZ < 0.25D;
+            case WEST -> localX > 0.75D;
+            case EAST -> localX < 0.25D;
             default -> false;
         };
     }

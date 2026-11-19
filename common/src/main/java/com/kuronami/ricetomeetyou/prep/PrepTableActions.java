@@ -13,13 +13,14 @@ public final class PrepTableActions {
     }
 
     public enum Hit {
-        EMPTY, MATERIAL, TOOL, VESSEL
+        EMPTY, MATERIAL, SECOND, TOOL, VESSEL
     }
 
     public enum Action {
         NONE,
         PLACE_MATERIAL,
         START_WORK,
+        START_GRIP,
         PLACE_TOOL,
         TAKE_TOOL,
         TAKE_MATERIAL,
@@ -36,6 +37,8 @@ public final class PrepTableActions {
             // 素手
             new Row(Held.EMPTY, false, Hit.EMPTY, Action.NONE),
             new Row(Held.EMPTY, false, Hit.MATERIAL, Action.START_WORK),
+            new Row(Held.EMPTY, false, Hit.SECOND, Action.START_GRIP),
+            new Row(Held.EMPTY, true, Hit.SECOND, Action.TAKE_MATERIAL),
             new Row(Held.EMPTY, false, Hit.TOOL, Action.TAKE_TOOL),
             new Row(Held.EMPTY, false, Hit.VESSEL, Action.VESSEL_INTERACT),
             new Row(Held.EMPTY, true, Hit.EMPTY, Action.NONE),
@@ -45,6 +48,8 @@ public final class PrepTableActions {
             // 材料を持つ
             new Row(Held.MATERIAL, false, Hit.EMPTY, Action.PLACE_MATERIAL),
             new Row(Held.MATERIAL, false, Hit.MATERIAL, Action.START_WORK),
+            new Row(Held.MATERIAL, false, Hit.SECOND, Action.PLACE_MATERIAL),
+            new Row(Held.MATERIAL, true, Hit.SECOND, Action.PLACE_MATERIAL),
             new Row(Held.MATERIAL, false, Hit.TOOL, Action.START_WORK),
             new Row(Held.MATERIAL, false, Hit.VESSEL, Action.NONE),
             new Row(Held.MATERIAL, true, Hit.EMPTY, Action.PLACE_MATERIAL),
@@ -54,6 +59,8 @@ public final class PrepTableActions {
             // 道具を持つ（包丁はタグで受ける）
             new Row(Held.TOOL, false, Hit.EMPTY, Action.NONE),
             new Row(Held.TOOL, false, Hit.MATERIAL, Action.START_WORK),
+            new Row(Held.TOOL, false, Hit.SECOND, Action.NONE),
+            new Row(Held.TOOL, true, Hit.SECOND, Action.PLACE_TOOL),
             new Row(Held.TOOL, false, Hit.TOOL, Action.NONE),
             new Row(Held.TOOL, false, Hit.VESSEL, Action.NONE),
             new Row(Held.TOOL, true, Hit.EMPTY, Action.PLACE_TOOL),
@@ -63,6 +70,8 @@ public final class PrepTableActions {
             // 出来上がった料理を持つ
             new Row(Held.DISH, false, Hit.EMPTY, Action.EAT_HELD),
             new Row(Held.DISH, false, Hit.MATERIAL, Action.NONE),
+            new Row(Held.DISH, false, Hit.SECOND, Action.NONE),
+            new Row(Held.DISH, true, Hit.SECOND, Action.NONE),
             new Row(Held.DISH, false, Hit.TOOL, Action.NONE),
             new Row(Held.DISH, false, Hit.VESSEL, Action.PLACE_ON_VESSEL),
             new Row(Held.DISH, true, Hit.EMPTY, Action.NONE),

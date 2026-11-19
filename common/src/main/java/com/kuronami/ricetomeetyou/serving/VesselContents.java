@@ -63,6 +63,20 @@ public final class VesselContents {
         return result;
     }
 
+    public boolean matchesShadow(List<String> shadow) {
+        if (shadow == null || shadow.isEmpty() || this.placed.size() != shadow.size()) {
+            return false;
+        }
+        List<String> expected = new ArrayList<>(shadow);
+        for (ItemStack stack : this.placed.values()) {
+            String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            if (!expected.remove(id)) {
+                return false;
+            }
+        }
+        return expected.isEmpty();
+    }
+
     public ItemStack returnVessel(ItemStack vessel) {
         return this.placed.isEmpty() ? vessel.copy() : ItemStack.EMPTY;
     }

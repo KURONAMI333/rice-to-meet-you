@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.serving;
 
+import java.util.List;
+
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -9,15 +11,66 @@ import net.minecraft.world.item.ItemStack;
 public class ServingVesselMenu extends AbstractContainerMenu {
 
     private final VesselDefinition definition;
+    private VesselBlockEntity vessel;
+    private final List<String> choices;
+    private int selected = -1;
 
     public ServingVesselMenu(MenuType<?> type, int containerId, Inventory inventory,
                              VesselDefinition definition) {
+        this(type, containerId, inventory, definition, null);
+    }
+
+    public ServingVesselMenu(MenuType<?> type, int containerId, Inventory inventory,
+                             VesselDefinition definition, VesselBlockEntity vessel) {
         super(type, containerId);
         this.definition = definition;
+        this.vessel = vessel;
+        this.choices = definition.menu();
     }
 
     public VesselDefinition definition() {
         return this.definition;
+    }
+
+    public void attachVessel(VesselBlockEntity vessel) {
+        this.vessel = vessel;
+    }
+
+    public List<String> choices() {
+        return this.choices;
+    }
+
+    public int selected() {
+        return this.selected;
+    }
+
+    public List<String> shadowItems() {
+        if (this.selected < 0 || this.selected >= this.choices.size()) {
+            return List.of();
+        }
+        String chosen = this.choices.get(this.selected);
+        for (var dish : com.kuronami.ricetomeetyou.dish.DishCatalog.FIXED) {
+            if (dish.id().equals(chosen)) {
+                return List.of(dish.id());
+            }
+        }
+        return List.of();
+    }
+
+    public void select(int index) {
+        if (index < 0 || index >= this.choices.size()) {
+            return;
+        }
+        this.selected = index;
+        if (this.vessel != null) {
+            this.vessel.select(this.choices.get(index));
+        }
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        select(id);
+        return true;
     }
 
     @Override

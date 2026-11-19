@@ -1,10 +1,17 @@
 package com.kuronami.ricetomeetyou.serving;
 
+import java.util.List;
 import java.util.Map;
+
+import com.kuronami.ricetomeetyou.dish.DishCatalog;
+import com.kuronami.ricetomeetyou.dish.FixedDish;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -14,6 +21,7 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
 
     private final VesselDefinition definition;
     private VesselContents contents;
+    private String selectedDish = "";
 
     protected ServingVesselBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
                                        VesselDefinition definition) {
@@ -30,6 +38,43 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
         return this.definition;
     }
 
+    public String selectedDish() {
+        return this.selectedDish;
+    }
+
+    public void select(String dishId) {
+        this.selectedDish = dishId == null ? "" : dishId;
+        markChanged();
+    }
+
+    public List<String> shadowItems() {
+        for (FixedDish dish : DishCatalog.FIXED) {
+            if (dish.id().equals(this.selectedDish)) {
+                return List.of(dish.id());
+            }
+        }
+        return List.of();
+    }
+
+    public void markChanged() {
+        setChanged();
+        if (this.level != null && !this.level.isClientSide) {
+            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+        }
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, registries);
+        return tag;
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -38,6 +83,9 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             slots.put("cell" + entry.getKey(), entry.getValue().save(registries));
         }
         tag.put("cells", slots);
+        if (!this.selectedDish.isEmpty()) {
+            tag.putString("selected", this.selectedDish);
+        }
     }
 
     @Override
@@ -59,5 +107,6 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             } catch (NumberFormatException ignored) {
             }
         }
+        this.selectedDish = tag.getString("selected");
     }
 }

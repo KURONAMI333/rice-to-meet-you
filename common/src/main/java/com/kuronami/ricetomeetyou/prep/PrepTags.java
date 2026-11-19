@@ -16,6 +16,10 @@ public final class PrepTags {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "dishes"));
     public static final TagKey<Item> FISHES = TagKey.create(Registries.ITEM,
             ResourceLocation.parse("minecraft:fishes"));
+    public static final TagKey<Item> SUSHI_RICE = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "sushi_rice"));
+    public static final TagKey<Item> FILLETS = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "fillets"));
 
     private PrepTags() {
     }
@@ -30,5 +34,17 @@ public final class PrepTags {
 
     public static boolean isDish(ItemStack stack) {
         return !stack.isEmpty() && stack.is(DISHES);
+    }
+
+    public static boolean isSushiRice(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(SUSHI_RICE);
+    }
+
+    public static boolean isFillet(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(FILLETS);
+    }
+
+    public static boolean isSushiRiceOrFillet(ItemStack stack) {
+        return isSushiRice(stack) || isFillet(stack);
     }
 }

@@ -56,5 +56,9 @@
   "block.rice_to_meet_you.prep_table": "Prep Table",
   "item.rice_to_meet_you.knife": "Knife",
   "item.rice_to_meet_you.salmon_fillet": "Salmon Fillet",
-  "item.rice_to_meet_you.pufferfish_fillet": "Pufferfish Fillet"
+  "item.rice_to_meet_you.pufferfish_fillet": "Pufferfish Fillet",
+  "item.rice_to_meet_you.salmon_nigiri": "Salmon Nigiri",
+  "item.rice_to_meet_you.salmon_nigiri_broken": "Crumbled Salmon Nigiri",
+  "block.rice_to_meet_you.sushi_geta": "Sushi Geta",
+  "item.rice_to_meet_you.sushi_geta": "Sushi Geta"
 }

@@ -27,6 +27,12 @@ public class RiceToMeetYouNeoForge {
 
     public RiceToMeetYouNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         ModRegistries.init();
+        try {
+            Class.forName("com.kuronami.ricetomeetyou.slice.SliceRegistration")
+                    .getMethod("register").invoke(null);
+        } catch (ReflectiveOperationException ignored) {
+        }
+        com.kuronami.ricetomeetyou.register.NeoForgeMenus.register();
         NeoForgeRegistrationProvider.registerAll(modEventBus);
         modContainer.registerConfig(ModConfig.Type.CLIENT, SkillCheckConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, FishConfig.SPEC, "rice_to_meet_you-fish-server.toml");
