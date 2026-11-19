@@ -143,6 +143,8 @@ public class VesselGameTests {
         ServingVesselMenu menu = new ServingVesselMenu(menuType, 1, player.getInventory(),
                 VesselCatalog.SUSHI_GETA, vessel);
         check(helper, menu.choices().contains("rice_to_meet_you:salmon_nigiri"), "menu has no salmon nigiri");
+        check(helper, menu.choices().contains("rice_to_meet_you:pufferfish_nigiri"),
+                "menu has no slice pufferfish nigiri");
         menu.clickMenuButton(player, menu.choices().indexOf("rice_to_meet_you:salmon_nigiri"));
         check(helper, vessel.selectedDish().equals("rice_to_meet_you:salmon_nigiri"), "selection did not reach the vessel");
         check(helper, menu.shadowItems().equals(java.util.List.of("rice_to_meet_you:salmon_nigiri")),

@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.gametest;
 
 import java.util.List;
 
+import com.kuronami.ricetomeetyou.dish.DishEffects;
 import com.kuronami.ricetomeetyou.dish.DishTooltip;
 import com.kuronami.ricetomeetyou.dish.EffectApplication;
 import com.kuronami.ricetomeetyou.effect.EffectDurations;
@@ -10,6 +11,7 @@ import com.kuronami.ricetomeetyou.effect.ShitatsuzumiCooldown;
 import com.kuronami.ricetomeetyou.effect.UpstreamBehavior;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.slice.SliceItems;
 import com.kuronami.ricetomeetyou.slice.SliceMobEffects;
 
 import net.minecraft.core.BlockPos;
@@ -148,6 +150,11 @@ public class EffectGameTests {
         plain.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100));
         check(helper, plain.hasEffect(MobEffects.POISON), "control entity did not receive poison");
         check(helper, plain.hasEffect(MobEffects.WEAKNESS), "control entity did not receive weakness");
+
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        DishEffects.apply(new ItemStack(SliceItems.PUFFERFISH_NIGIRI.get()), eater);
+        check(helper, eater.hasEffect(SliceMobEffects.poisonBinder()),
+                "eating the slice pufferfish nigiri did not apply poison binder");
         helper.succeed();
     }
 
