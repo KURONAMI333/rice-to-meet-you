@@ -5,6 +5,7 @@ import java.util.List;
 import com.kuronami.ricetomeetyou.fish.FishParams;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
 import com.kuronami.ricetomeetyou.fish.FishTier;
+import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.work.WorkSite;
@@ -110,7 +111,11 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     public void dropContents() {
         if (this.level != null && !this.level.isClientSide) {
             if (!this.material.isEmpty()) {
-                Block.popResource(this.level, this.worldPosition, this.material.copy());
+                ItemStack dropped = LiveFish.isLiveFish(this.material)
+                        ? LiveFish.bucketFromFish(this.material) : this.material.copy();
+                if (!dropped.isEmpty()) {
+                    Block.popResource(this.level, this.worldPosition, dropped);
+                }
             }
             if (!this.second.isEmpty()) {
                 Block.popResource(this.level, this.worldPosition, this.second.copy());
@@ -132,6 +137,9 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     public boolean canCutHere(ItemStack held) {
         if (this.level == null || !(PrepTags.isKnife(this.tool) || PrepTags.isKnife(held))
                 || !PrepTags.isFish(this.material)) {
+            return false;
+        }
+        if (LiveFish.isLiveFish(this.material) && !FilletRegistry.canProduce(this.material.getItem())) {
             return false;
         }
         FishTier tier = FishSizes.effectiveTier(this.material);
@@ -159,6 +167,11 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
     @Override
     public void finish(Quality quality) {
+        if (LiveFish.isLiveFish(this.material)) {
+            this.material = LiveFish.ikejime(this.material, quality != Quality.POOR);
+            changed();
+            return;
+        }
         if (hasRiceAndFillet()) {
             ItemStack nigiri = NigiriRecipes.create(filletStack(), quality);
             this.material = ItemStack.EMPTY;
@@ -176,6 +189,9 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         boolean toxic = this.material.getItem() == Items.PUFFERFISH;
         CuttingRules.Result result = CuttingRules.cut(tier, quality, toxic, FishParams.get());
         ItemStack fillets = FilletRegistry.produce(this.material.getItem(), result);
+        if (LiveFish.hasIkejime(this.material)) {
+            LiveFish.markFillet(fillets);
+        }
         this.material = ItemStack.EMPTY;
         changed();
         if (!fillets.isEmpty() && this.level != null && !this.level.isClientSide) {

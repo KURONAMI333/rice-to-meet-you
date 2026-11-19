@@ -9,7 +9,7 @@ import java.util.List;
 public final class PrepTableActions {
 
     public enum Held {
-        DISH, MATERIAL, TOOL, EMPTY
+        DISH, MATERIAL, TOOL, EMPTY, LIVE_BUCKET, EMPTY_BUCKET, OTHER_BUCKET
     }
 
     public enum Hit {
@@ -27,7 +27,9 @@ public final class PrepTableActions {
         PLACE_ON_VESSEL,
         EAT_HELD,
         VESSEL_INTERACT,
-        TAKE_FROM_VESSEL
+        TAKE_FROM_VESSEL,
+        PLACE_LIVE_FISH,
+        TAKE_LIVE_FISH
     }
 
     public record Row(Held held, boolean sneaking, Hit hit, Action action) {
@@ -77,7 +79,40 @@ public final class PrepTableActions {
             new Row(Held.DISH, true, Hit.EMPTY, Action.NONE),
             new Row(Held.DISH, true, Hit.MATERIAL, Action.NONE),
             new Row(Held.DISH, true, Hit.TOOL, Action.NONE),
-            new Row(Held.DISH, true, Hit.VESSEL, Action.NONE));
+            new Row(Held.DISH, true, Hit.VESSEL, Action.NONE),
+            // 生きた魚のバケツを持つ（置ける位置は PLACE_MATERIAL と同じ）
+            new Row(Held.LIVE_BUCKET, false, Hit.EMPTY, Action.PLACE_LIVE_FISH),
+            new Row(Held.LIVE_BUCKET, false, Hit.MATERIAL, Action.NONE),
+            new Row(Held.LIVE_BUCKET, false, Hit.SECOND, Action.PLACE_LIVE_FISH),
+            new Row(Held.LIVE_BUCKET, false, Hit.TOOL, Action.NONE),
+            new Row(Held.LIVE_BUCKET, false, Hit.VESSEL, Action.NONE),
+            new Row(Held.LIVE_BUCKET, true, Hit.EMPTY, Action.PLACE_LIVE_FISH),
+            new Row(Held.LIVE_BUCKET, true, Hit.MATERIAL, Action.PLACE_LIVE_FISH),
+            new Row(Held.LIVE_BUCKET, true, Hit.SECOND, Action.PLACE_LIVE_FISH),
+            new Row(Held.LIVE_BUCKET, true, Hit.TOOL, Action.PLACE_LIVE_FISH),
+            new Row(Held.LIVE_BUCKET, true, Hit.VESSEL, Action.NONE),
+            // 空のバケツを持つ（生きた魚をバケツに戻す）
+            new Row(Held.EMPTY_BUCKET, false, Hit.EMPTY, Action.NONE),
+            new Row(Held.EMPTY_BUCKET, false, Hit.MATERIAL, Action.NONE),
+            new Row(Held.EMPTY_BUCKET, false, Hit.SECOND, Action.NONE),
+            new Row(Held.EMPTY_BUCKET, false, Hit.TOOL, Action.NONE),
+            new Row(Held.EMPTY_BUCKET, false, Hit.VESSEL, Action.NONE),
+            new Row(Held.EMPTY_BUCKET, true, Hit.EMPTY, Action.NONE),
+            new Row(Held.EMPTY_BUCKET, true, Hit.MATERIAL, Action.TAKE_LIVE_FISH),
+            new Row(Held.EMPTY_BUCKET, true, Hit.SECOND, Action.NONE),
+            new Row(Held.EMPTY_BUCKET, true, Hit.TOOL, Action.NONE),
+            new Row(Held.EMPTY_BUCKET, true, Hit.VESSEL, Action.NONE),
+            // 締められないバケツ
+            new Row(Held.OTHER_BUCKET, false, Hit.EMPTY, Action.NONE),
+            new Row(Held.OTHER_BUCKET, false, Hit.MATERIAL, Action.NONE),
+            new Row(Held.OTHER_BUCKET, false, Hit.SECOND, Action.NONE),
+            new Row(Held.OTHER_BUCKET, false, Hit.TOOL, Action.NONE),
+            new Row(Held.OTHER_BUCKET, false, Hit.VESSEL, Action.NONE),
+            new Row(Held.OTHER_BUCKET, true, Hit.EMPTY, Action.NONE),
+            new Row(Held.OTHER_BUCKET, true, Hit.MATERIAL, Action.NONE),
+            new Row(Held.OTHER_BUCKET, true, Hit.SECOND, Action.NONE),
+            new Row(Held.OTHER_BUCKET, true, Hit.TOOL, Action.NONE),
+            new Row(Held.OTHER_BUCKET, true, Hit.VESSEL, Action.NONE));
 
     private PrepTableActions() {
     }

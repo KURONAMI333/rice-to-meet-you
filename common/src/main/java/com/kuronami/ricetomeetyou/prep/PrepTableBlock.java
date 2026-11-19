@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.prep;
 
+import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
@@ -80,6 +81,45 @@ public class PrepTableBlock extends Block implements EntityBlock {
                 stack.consume(1, player);
                 return ItemInteractionResult.SUCCESS;
             }
+            case PLACE_LIVE_FISH -> {
+                ItemStack fish = LiveFish.fishFromBucket(stack);
+                if (fish.isEmpty()) {
+                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                }
+                if (hit == PrepTableActions.Hit.SECOND) {
+                    if (!table.second().isEmpty()) {
+                        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    }
+                    table.setSecond(fish);
+                } else {
+                    if (!table.material().isEmpty()) {
+                        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    }
+                    table.setMaterial(fish);
+                }
+                if (!player.getAbilities().instabuild) {
+                    player.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.BUCKET));
+                }
+                return ItemInteractionResult.SUCCESS;
+            }
+            case TAKE_LIVE_FISH -> {
+                if (hit != PrepTableActions.Hit.MATERIAL || !LiveFish.isLiveFish(table.material())) {
+                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                }
+                ItemStack bucket = LiveFish.bucketFromFish(table.material());
+                if (bucket.isEmpty()) {
+                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                }
+                ItemStack heldBucket = player.getItemInHand(hand);
+                table.clearMaterial();
+                if (heldBucket.getCount() == 1) {
+                    player.setItemInHand(hand, bucket);
+                } else {
+                    heldBucket.shrink(1);
+                    giveToPlayer(player, bucket);
+                }
+                return ItemInteractionResult.SUCCESS;
+            }
             case PLACE_TOOL -> {
                 if (!table.tool().isEmpty() || !PrepTags.isKnife(stack)) {
                     return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -132,12 +172,12 @@ public class PrepTableBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (action == PrepTableActions.Action.TAKE_MATERIAL) {
-            ItemStack taken = hitKind(state, table, level, pos, hitResult) == PrepTableActions.Hit.SECOND
-                    ? table.takeSecond() : table.takeMaterial();
-            if (taken.isEmpty()) {
+            boolean second = hitKind(state, table, level, pos, hitResult) == PrepTableActions.Hit.SECOND;
+            ItemStack onTable = second ? table.second() : table.material();
+            if (onTable.isEmpty() || LiveFish.isLiveFish(onTable)) {
                 return InteractionResult.PASS;
             }
-            giveToPlayer(player, taken);
+            giveToPlayer(player, second ? table.takeSecond() : table.takeMaterial());
             return InteractionResult.SUCCESS;
         }
         if (action == PrepTableActions.Action.START_WORK && startCut(player, table, pos, ItemStack.EMPTY)) {
@@ -226,6 +266,13 @@ public class PrepTableBlock extends Block implements EntityBlock {
         }
         if (PrepTags.isDish(stack)) {
             return PrepTableActions.Held.DISH;
+        }
+        if (LiveFish.isAnyBucket(stack)) {
+            if (stack.is(net.minecraft.world.item.Items.BUCKET)) {
+                return PrepTableActions.Held.EMPTY_BUCKET;
+            }
+            return LiveFish.isLiveFishBucket(stack)
+                    ? PrepTableActions.Held.LIVE_BUCKET : PrepTableActions.Held.OTHER_BUCKET;
         }
         return PrepTableActions.Held.MATERIAL;
     }
