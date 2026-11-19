@@ -21,12 +21,12 @@ public final class EffectParticleProviders {
     @SubscribeEvent
     public static void register(RegisterParticleProvidersEvent event) {
         SpriteParticleRegistration<SimpleParticleType> registration = EffectParticleProviders::provider;
-        event.registerSpriteSet(ModParticles.TSUNOZUTSUMI.get(), registration);
+        event.registerSpriteSet(ModParticles.SHITATSUZUMI.get(), registration);
     }
 
     private static ParticleProvider<SimpleParticleType> provider(SpriteSet sprites) {
         return (type, level, x, y, z, dx, dy, dz) -> {
-            TsunozutsumiParticle particle = new TsunozutsumiParticle(level, x, y, z, dx, dy, dz);
+            ShitatsuzumiParticle particle = new ShitatsuzumiParticle(level, x, y, z, dx, dy, dz);
             particle.pickSprite(sprites);
             return particle;
         };

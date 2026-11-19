@@ -13,7 +13,7 @@ public final class DishTooltip {
     private DishTooltip() {
     }
 
-    public static List<Component> lines(List<EffectApplication> effects, boolean includeTsunozutsumi) {
+    public static List<Component> lines(List<EffectApplication> effects, boolean includeShitatsuzumi) {
         List<Component> lines = new ArrayList<>();
         for (EffectApplication effect : effects) {
             String key = EffectIds.translationKey(effect.effectId());
@@ -21,8 +21,8 @@ public final class DishTooltip {
                     .append(Component.literal(" (" + EffectDurations.format(effect.durationTicks()) + ")")));
             lines.add(Component.translatable(key + ".description"));
         }
-        if (includeTsunozutsumi) {
-            String key = EffectIds.translationKey(EffectIds.TSUNOZUTSUMI);
+        if (includeShitatsuzumi) {
+            String key = EffectIds.translationKey(EffectIds.SHITATSUZUMI);
             lines.add(Component.translatable(key));
             lines.add(Component.translatable(key + ".description"));
         }

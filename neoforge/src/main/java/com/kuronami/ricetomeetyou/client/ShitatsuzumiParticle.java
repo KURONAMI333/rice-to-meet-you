@@ -4,9 +4,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.TextureSheetParticle;
 
-public final class TsunozutsumiParticle extends TextureSheetParticle {
+public final class ShitatsuzumiParticle extends TextureSheetParticle {
 
-    TsunozutsumiParticle(ClientLevel level, double x, double y, double z, double dx, double dy, double dz) {
+    ShitatsuzumiParticle(ClientLevel level, double x, double y, double z, double dx, double dy, double dz) {
         super(level, x, y, z, dx, dy, dz);
         this.lifetime = 24;
         this.gravity = 0.02F;

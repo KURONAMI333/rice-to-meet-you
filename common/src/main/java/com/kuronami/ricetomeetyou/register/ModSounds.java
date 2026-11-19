@@ -13,9 +13,9 @@ public final class ModSounds {
     public static final RegistrationProvider<SoundEvent> SOUNDS =
             RegistrationProvider.get(Registries.SOUND_EVENT, RiceToMeetYou.MODID);
 
-    public static final RegistryHolder<SoundEvent> TSUNOZUTSUMI = SOUNDS.register("tsunozutsumi",
+    public static final RegistryHolder<SoundEvent> SHITATSUZUMI = SOUNDS.register("shitatsuzumi",
             () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "tsunozutsumi")));
+                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "shitatsuzumi")));
 
     private ModSounds() {
     }

@@ -12,8 +12,8 @@ public final class ModParticles {
     public static final RegistrationProvider<net.minecraft.core.particles.ParticleType<?>> PARTICLES =
             RegistrationProvider.get(Registries.PARTICLE_TYPE, RiceToMeetYou.MODID);
 
-    public static final RegistryHolder<SimpleParticleType> TSUNOZUTSUMI =
-            PARTICLES.register("tsunozutsumi", () -> new ModParticleType(true));
+    public static final RegistryHolder<SimpleParticleType> SHITATSUZUMI =
+            PARTICLES.register("shitatsuzumi", () -> new ModParticleType(true));
 
     private ModParticles() {
     }
