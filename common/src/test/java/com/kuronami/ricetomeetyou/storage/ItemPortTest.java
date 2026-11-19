@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.storage;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -10,6 +11,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -35,5 +38,25 @@ class ItemPortTest {
         for (int i = 0; i < client.getSlots(); i++) {
             assertTrue(client.getStackInSlot(i).isEmpty(), "slot " + i + " kept a stale stack");
         }
+    }
+
+    /** 成分（出来・大きさ・毒印）の違う物は、同じアイテムでも同じ枠に重ならないこと（パイプ・ホッパー経由）。 */
+    @Test
+    void doesNotStackItemsWithDifferentComponents() {
+        ItemPort port = new ItemPort(1, 64, stack -> true);
+        ItemStack marked = new ItemStack(Items.COD, 3);
+        marked.set(DataComponents.CUSTOM_NAME, Component.literal("superb"));
+        port.insertItem(0, marked, false);
+
+        ItemStack plain = new ItemStack(Items.COD, 2);
+        ItemStack rest = port.insertItem(0, plain, false);
+
+        assertEquals(2, rest.getCount(), "a stack with different components was merged");
+        assertEquals(3, port.getStackInSlot(0).getCount());
+        assertEquals("superb", port.getStackInSlot(0).get(DataComponents.CUSTOM_NAME).getString());
+
+        ItemStack same = marked.copyWithCount(4);
+        assertTrue(port.insertItem(0, same, false).isEmpty(), "an identical stack was refused");
+        assertEquals(7, port.getStackInSlot(0).getCount());
     }
 }

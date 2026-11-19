@@ -54,6 +54,11 @@ public final class ItemPort {
             return false;
         }
         ItemStack current = this.stacks.get(slot);
+        // Stack only identical items: quality, size and poison marks live in data components,
+        // so matching the id alone would let a poor dish join a superb stack and become superb.
+        if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, stack)) {
+            return false;
+        }
         @Nullable
         String currentId = current.isEmpty() ? null : StackView.id(current);
         return StorageRules.canInsert(currentId, StackView.id(stack), current.getCount(), this.slotLimit);
