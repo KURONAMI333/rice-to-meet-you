@@ -1,0 +1,21 @@
+package com.kuronami.ricetomeetyou.register;
+
+public final class ModRegistries {
+
+    private ModRegistries() {
+    }
+
+    public static void init() {
+        ModBlocks.init();
+        ModItems.init();
+        ModBlockEntities.init();
+        ModEntities.init();
+        ModDataComponents.init();
+        ModMobEffects.init();
+        ModRecipes.init();
+        ModMenus.init();
+        ModSounds.init();
+        ModParticles.init();
+        ModCreativeTab.init();
+    }
+}

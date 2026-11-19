@@ -1,0 +1,7 @@
+mod.id = "rice_to_meet_you"
+
+# deps.neoform = common の素バニラ / deps.neoforge_version = NeoForge 本体 / deps.java = ツールチェーン
+["1.21.1"]
+deps.neoform = "1.21.1-20240808.144430"
+deps.neoforge_version = "21.1.227"
+deps.java = "21"

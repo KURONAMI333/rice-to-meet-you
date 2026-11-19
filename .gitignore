@@ -1,0 +1,20 @@
+# gradle / stonecutter
+build
+.gradle
+**/versions/*/build
+**/versions/*/run*
+run
+.kotlin
+
+# IDE
+.idea/*
+*.iml
+out
+
+# OS
+.DS_Store
+
+# local-only: dev JEI host and design/handoff material are not published
+runclient-hosts.gradle
+_handoff/
+GAP_LOG.md

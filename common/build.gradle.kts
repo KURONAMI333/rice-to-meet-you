@@ -1,0 +1,41 @@
+plugins {
+    id("java-library")
+    id("net.neoforged.moddev") version "2.0.148"
+}
+
+group = "com.kuronami.ricetomeetyou"
+version = "${rootProject.property("version")}+${stonecutter.current.version}"
+
+val requiredJava: JavaVersion = JavaVersion.toVersion(stonecutter.properties["deps.java"] as String)
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
+}
+
+neoForge {
+    neoFormVersion = stonecutter.properties["deps.neoform"]
+    val at = file("src/main/resources/META-INF/accesstransformer.cfg")
+    if (at.exists()) accessTransformers.from(at.absolutePath)
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly("org.spongepowered:mixin:0.8.5")
+    compileOnly("io.github.llamalad7:mixinextras-common:0.3.5")
+    annotationProcessor("io.github.llamalad7:mixinextras-common:0.3.5")
+}
+
+dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.named<Test>("test") {
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "failed", "skipped")
+    }
+}
