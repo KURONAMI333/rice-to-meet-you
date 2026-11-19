@@ -1,16 +1,18 @@
 {
   "type": "rice_to_meet_you:sushi_mixing",
-  "ingredient": {
-    "item": "rice_to_meet_you:cooked_rice"
-  },
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:cooked_rice"
+    },
+    {
+      "item": "rice_to_meet_you:vinegar"
+    }
+  ],
   "water": 0,
   "result": {
     "id": "rice_to_meet_you:sushi_rice",
     "count": 1
   },
   "duration": 1,
-  "secondary": {
-    "item": "rice_to_meet_you:vinegar"
-  },
   "requires_hand_work": true
 }

@@ -36,10 +36,11 @@ import net.minecraft.world.phys.Vec3;
 
 public class DeviceBlockEntity extends BlockEntity implements WorkSite {
 
-    public static final int SLOTS = 3;
+    public static final int SLOTS = 4;
     public static final int INPUT_A = 0;
     public static final int INPUT_B = 1;
-    public static final int OUTPUT = 2;
+    public static final int INPUT_C = 2;
+    public static final int OUTPUT = 3;
     public static final int WATER_CAPACITY = 2000;
     public static final int BUCKET_AMOUNT = 1000;
     public static final ResourceLocation WATER_ID = DeviceRecipe.DEFAULT_FLUID;
@@ -113,9 +114,8 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     private void produce(DeviceRecipe recipe) {
-        this.items.get(INPUT_A).shrink(1);
-        if (!this.items.get(INPUT_B).isEmpty()) {
-            this.items.get(INPUT_B).shrink(1);
+        for (int slot = INPUT_A; slot < OUTPUT; slot++) {
+            this.items.get(slot).shrink(1);
         }
         this.water = Math.max(0, this.water - recipe.water());
         ItemStack result = recipe.result().copy();
@@ -141,11 +141,17 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         if (type == null) {
             return null;
         }
-        CraftingInput input = CraftingInput.of(2, 1,
-                List.of(this.items.get(INPUT_A), this.items.get(INPUT_B)));
+        CraftingInput input = CraftingInput.of(3, 1,
+                List.of(this.items.get(INPUT_A), this.items.get(INPUT_B), this.items.get(INPUT_C)));
         RecipeManager manager = this.level.getRecipeManager();
-        Optional<net.minecraft.world.item.crafting.RecipeHolder<DeviceRecipe>> found =
-                manager.getRecipeFor(type, input, this.level);
+        Optional<net.minecraft.world.item.crafting.RecipeHolder<DeviceRecipe>> found;
+        if (input.isEmpty()) {
+            found = manager.getAllRecipesFor(type).stream()
+                    .filter(holder -> holder.value().matches(input, this.level))
+                    .findFirst();
+        } else {
+            found = manager.getRecipeFor(type, input, this.level);
+        }
         return found.map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
     }
 
@@ -254,7 +260,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        if (stack.isEmpty() || slot < 0 || slot >= SLOTS) {
+        if (stack.isEmpty() || slot < 0 || slot >= OUTPUT) {
             return stack;
         }
         ItemStack current = this.items.get(slot);

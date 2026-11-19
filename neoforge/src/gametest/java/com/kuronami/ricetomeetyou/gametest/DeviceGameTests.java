@@ -338,8 +338,9 @@ public class DeviceGameTests {
                     Capabilities.ItemHandler.BLOCK, helper.absolutePos(pos), Direction.NORTH);
             check(helper, port != null, "no item capability on " + blocks[i]);
             port.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.WHEAT, 3), false);
-            check(helper, port.extractItem(DeviceBlockEntity.INPUT_A, 1, false).getItem() == Items.WHEAT,
-                    "item capability did not extract from " + blocks[i]);
+            check(helper, port.extractItem(DeviceBlockEntity.INPUT_A, 1, false).isEmpty()
+                    && port.getStackInSlot(DeviceBlockEntity.INPUT_A).getCount() == 3,
+                    "item capability let an input be pulled out of " + blocks[i]);
 
             CompoundTag tag = device.getUpdateTag(helper.getLevel().registryAccess());
             check(helper, tag.contains("Items") && tag.getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND).size() > 0,

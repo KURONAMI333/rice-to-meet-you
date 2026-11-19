@@ -64,8 +64,13 @@ public class DeviceBlock extends Block implements EntityBlock {
             return ItemInteractionResult.SUCCESS;
         }
         if (!stack.isEmpty() && !stack.is(Items.BUCKET)) {
-            int slot = device.stackInSlot(DeviceBlockEntity.INPUT_A).isEmpty()
-                    ? DeviceBlockEntity.INPUT_A : DeviceBlockEntity.INPUT_B;
+            int slot = DeviceBlockEntity.INPUT_A;
+            while (slot < DeviceBlockEntity.OUTPUT && !device.stackInSlot(slot).isEmpty()) {
+                slot++;
+            }
+            if (slot >= DeviceBlockEntity.OUTPUT) {
+                slot = DeviceBlockEntity.INPUT_A;
+            }
             ItemStack remainder = device.insertItem(slot, stack, false);
             if (remainder.getCount() != stack.getCount()) {
                 player.setItemInHand(hand, remainder);

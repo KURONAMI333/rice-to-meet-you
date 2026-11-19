@@ -1,8 +1,10 @@
 {
   "type": "rice_to_meet_you:drying",
-  "ingredient": {
-    "item": "rice_to_meet_you:steamed_tea"
-  },
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:steamed_tea"
+    }
+  ],
   "water": 0,
   "result": {
     "id": "rice_to_meet_you:dried_tea_leaves",

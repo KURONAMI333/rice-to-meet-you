@@ -102,14 +102,19 @@ public class MillDryingSteamPoundGameTests {
                 "simulated insertion changed the stack");
         check(helper, items.insertItem(DeviceBlockEntity.INPUT_A, stack, false).isEmpty(),
                 "item capability did not insert");
-        check(helper, items.extractItem(DeviceBlockEntity.INPUT_A, 2, false).getCount() == 2,
-                "item capability did not extract");
+        check(helper, items.extractItem(DeviceBlockEntity.INPUT_A, 2, false).isEmpty(),
+                "item capability let an input be pulled out");
 
         CompoundTag tag = device.getUpdateTag(helper.getLevel().registryAccess());
         ListTag saved = tag.getList("Items", Tag.TAG_COMPOUND);
         check(helper, saved.size() == DeviceBlockEntity.SLOTS, "update tag has no item slots");
         check(helper, !saved.getCompound(DeviceBlockEntity.INPUT_A).isEmpty(),
                 "update tag does not carry the device contents");
+
+        device.setStackInSlot(DeviceBlockEntity.OUTPUT, new ItemStack(Items.BREAD, 2));
+        check(helper, items.extractItem(DeviceBlockEntity.OUTPUT, 1, false).getItem() == Items.BREAD
+                && items.getStackInSlot(DeviceBlockEntity.OUTPUT).getCount() == 1,
+                "item capability did not extract the output");
         helper.succeed();
     }
 

@@ -67,6 +67,10 @@ public final class DeviceCapabilities {
 
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            // 搬入出の口から抜けるのは出来上がりだけ。材料を引き出せるとホッパーが仕込み中の材料を抜く。
+            if (slot != DeviceBlockEntity.OUTPUT) {
+                return ItemStack.EMPTY;
+            }
             return this.be.extractItem(slot, amount, simulate);
         }
 

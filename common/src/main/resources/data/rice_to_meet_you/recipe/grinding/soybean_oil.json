@@ -1,8 +1,10 @@
 {
   "type": "rice_to_meet_you:grinding",
-  "ingredient": {
-    "tag": "rice_to_meet_you:dried_soybean"
-  },
+  "ingredients": [
+    {
+      "tag": "rice_to_meet_you:dried_soybean"
+    }
+  ],
   "water": 0,
   "result": {
     "id": "rice_to_meet_you:soybean_oil",

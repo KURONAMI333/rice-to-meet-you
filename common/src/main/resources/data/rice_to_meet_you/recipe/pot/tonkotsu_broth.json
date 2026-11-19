@@ -1,8 +1,10 @@
 {
   "type": "rice_to_meet_you:pot",
-  "ingredient": {
-    "tag": "rice_to_meet_you:pork"
-  },
+  "ingredients": [
+    {
+      "tag": "rice_to_meet_you:pork"
+    }
+  ],
   "water": 1000,
   "result": {
     "id": "rice_to_meet_you:tonkotsu_broth",

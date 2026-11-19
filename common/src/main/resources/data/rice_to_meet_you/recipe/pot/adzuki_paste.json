@@ -1,15 +1,17 @@
 {
   "type": "rice_to_meet_you:pot",
-  "ingredient": {
-    "item": "rice_to_meet_you:adzuki"
-  },
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:adzuki"
+    },
+    {
+      "tag": "rice_to_meet_you:sugar"
+    }
+  ],
   "water": 500,
   "result": {
     "id": "rice_to_meet_you:adzuki_paste",
     "count": 1
   },
-  "duration": 900,
-  "secondary": {
-    "tag": "rice_to_meet_you:sugar"
-  }
+  "duration": 900
 }

@@ -1,5 +1,8 @@
 package com.kuronami.ricetomeetyou.device;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -19,13 +22,13 @@ import net.minecraft.world.level.Level;
 
 public final class DeviceRecipe implements Recipe<CraftingInput> {
 
+    public static final int MAX_INGREDIENTS = 3;
     public static final ResourceLocation DEFAULT_FLUID =
             ResourceLocation.fromNamespaceAndPath("minecraft", "water");
 
     private final RecipeType<DeviceRecipe> type;
     private final RecipeSerializer<?> serializer;
-    private final Ingredient ingredient;
-    private final Ingredient secondary;
+    private final List<Ingredient> ingredients;
     private final int water;
     private final ResourceLocation fluid;
     private final ItemStack result;
@@ -34,21 +37,34 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
     private final boolean resultCarriesQuality;
 
     public DeviceRecipe(RecipeType<DeviceRecipe> type, RecipeSerializer<?> serializer,
-                        Ingredient ingredient, Ingredient secondary, int water,
-                        ItemStack result, int durationTicks,
-                        boolean requiresHandWork, boolean resultCarriesQuality) {
-        this(type, serializer, ingredient, secondary, water, DEFAULT_FLUID, result,
+                        List<Ingredient> ingredients, int water, ItemStack result,
+                        int durationTicks, boolean requiresHandWork, boolean resultCarriesQuality) {
+        this(type, serializer, ingredients, water, DEFAULT_FLUID, result,
                 durationTicks, requiresHandWork, resultCarriesQuality);
     }
 
     public DeviceRecipe(RecipeType<DeviceRecipe> type, RecipeSerializer<?> serializer,
-                        Ingredient ingredient, Ingredient secondary, int water, ResourceLocation fluid,
+                        List<Ingredient> ingredients, int water, ResourceLocation fluid,
                         ItemStack result, int durationTicks,
                         boolean requiresHandWork, boolean resultCarriesQuality) {
+        if (ingredients == null) {
+            throw new IllegalArgumentException("device recipe has no ingredient list");
+        }
+        List<Ingredient> cleaned = new ArrayList<>();
+        for (Ingredient ingredient : ingredients) {
+            if (ingredient != null && !ingredient.isEmpty()) {
+                cleaned.add(ingredient);
+            }
+        }
+        if (cleaned.size() > MAX_INGREDIENTS) {
+            throw new IllegalArgumentException("device recipe has more than " + MAX_INGREDIENTS + " ingredients");
+        }
+        if (cleaned.isEmpty() && water < 1) {
+            throw new IllegalArgumentException("device recipe has neither ingredients nor liquid");
+        }
         this.type = type;
         this.serializer = serializer;
-        this.ingredient = ingredient;
-        this.secondary = secondary;
+        this.ingredients = List.copyOf(cleaned);
         this.water = Math.max(0, water);
         this.fluid = fluid == null ? DEFAULT_FLUID : fluid;
         this.result = result;
@@ -57,12 +73,8 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         this.resultCarriesQuality = resultCarriesQuality;
     }
 
-    public Ingredient ingredient() {
-        return this.ingredient;
-    }
-
-    public Ingredient secondary() {
-        return this.secondary;
+    public List<Ingredient> ingredients() {
+        return this.ingredients;
     }
 
     public int water() {
@@ -99,11 +111,29 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
 
     @Override
     public boolean matches(CraftingInput input, Level level) {
-        if (input.size() < 1 || !this.ingredient.test(input.getItem(0))) {
+        List<ItemStack> available = new ArrayList<>();
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack stack = input.getItem(i);
+            if (!stack.isEmpty()) {
+                available.add(stack);
+            }
+        }
+        if (available.size() != this.ingredients.size()) {
             return false;
         }
-        if (!this.secondary.isEmpty() && (input.size() < 2 || !this.secondary.test(input.getItem(1)))) {
-            return false;
+        boolean[] used = new boolean[available.size()];
+        for (Ingredient ingredient : this.ingredients) {
+            int match = -1;
+            for (int i = 0; i < available.size(); i++) {
+                if (!used[i] && ingredient.test(available.get(i))) {
+                    match = i;
+                    break;
+                }
+            }
+            if (match < 0) {
+                return false;
+            }
+            used[match] = true;
         }
         return true;
     }
@@ -148,6 +178,30 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                     }
                 };
 
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<Ingredient>> INGREDIENTS_STREAM =
+                new StreamCodec<>() {
+                    @Override
+                    public List<Ingredient> decode(RegistryFriendlyByteBuf buf) {
+                        int count = buf.readVarInt();
+                        if (count < 0 || count > MAX_INGREDIENTS) {
+                            throw new IllegalArgumentException("invalid device ingredient count: " + count);
+                        }
+                        List<Ingredient> ingredients = new ArrayList<>();
+                        for (int i = 0; i < count; i++) {
+                            ingredients.add(Ingredient.CONTENTS_STREAM_CODEC.decode(buf));
+                        }
+                        return ingredients;
+                    }
+
+                    @Override
+                    public void encode(RegistryFriendlyByteBuf buf, List<Ingredient> ingredients) {
+                        buf.writeVarInt(ingredients.size());
+                        for (Ingredient ingredient : ingredients) {
+                            Ingredient.CONTENTS_STREAM_CODEC.encode(buf, ingredient);
+                        }
+                    }
+                };
+
         private record FluidSpec(int amount, ResourceLocation id) {
         }
 
@@ -164,9 +218,7 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         public Serializer(RecipeType<DeviceRecipe> type) {
             this.type = type;
             this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                    Ingredient.CODEC.fieldOf("ingredient").forGetter(DeviceRecipe::ingredient),
-                    Ingredient.CODEC.optionalFieldOf("secondary", Ingredient.EMPTY)
-                            .forGetter(DeviceRecipe::secondary),
+                    Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(DeviceRecipe::ingredients),
                     Codec.INT.fieldOf("water").forGetter(DeviceRecipe::water),
                     ResourceLocation.CODEC.optionalFieldOf("fluid", DeviceRecipe.DEFAULT_FLUID)
                             .forGetter(DeviceRecipe::fluid),
@@ -176,18 +228,17 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                             .forGetter(DeviceRecipe::requiresHandWork),
                     Codec.BOOL.optionalFieldOf("result_carries_quality", false)
                             .forGetter(DeviceRecipe::resultCarriesQuality)
-            ).apply(instance, (ingredient, secondary, water, fluid, result, duration, handWork, quality) ->
-                    new DeviceRecipe(type, this, ingredient, secondary, water, fluid, result, duration,
+            ).apply(instance, (ingredients, water, fluid, result, duration, handWork, quality) ->
+                    new DeviceRecipe(type, this, ingredients, water, fluid, result, duration,
                             handWork, quality)));
             this.streamCodec = StreamCodec.composite(
-                    Ingredient.CONTENTS_STREAM_CODEC, DeviceRecipe::ingredient,
-                    Ingredient.CONTENTS_STREAM_CODEC, DeviceRecipe::secondary,
+                    INGREDIENTS_STREAM, DeviceRecipe::ingredients,
                     FLUID_SPEC_STREAM, DeviceRecipe::fluidSpec,
                     ItemStack.STREAM_CODEC, DeviceRecipe::result,
                     ByteBufCodecs.VAR_INT, DeviceRecipe::durationTicks,
                     ByteBufCodecs.VAR_INT, DeviceRecipe::flags,
-                    (ingredient, secondary, fluidSpec, result, duration, flags) ->
-                            new DeviceRecipe(type, this, ingredient, secondary,
+                    (ingredients, fluidSpec, result, duration, flags) ->
+                            new DeviceRecipe(type, this, ingredients,
                                     fluidSpec.amount(), fluidSpec.id(), result,
                                     duration, (flags & 1) != 0, (flags & 2) != 0));
         }

@@ -553,8 +553,8 @@ public class RiceToMeetYouGameTests {
                 "inserted stack was not stored");
 
         ItemStack taken = handler.extractItem(DeviceBlockEntity.INPUT_A, 2, false);
-        check(helper, taken.getCount() == 2 && handler.getStackInSlot(DeviceBlockEntity.INPUT_A).getCount() == 1,
-                "extraction did not return the requested amount");
+        check(helper, taken.isEmpty() && handler.getStackInSlot(DeviceBlockEntity.INPUT_A).getCount() == 3,
+                "an input was pulled out through the item port");
         helper.succeed();
     }
 
