@@ -28,7 +28,10 @@ repositories {
     mavenCentral()
     maven("https://maven.blamejared.com") {
         name = "BlameJared"
-        content { includeGroup("mezz.jei") }
+        content {
+            includeGroup("mezz.jei")
+            includeGroup("net.mezzdev.config")
+        }
     }
 }
 
