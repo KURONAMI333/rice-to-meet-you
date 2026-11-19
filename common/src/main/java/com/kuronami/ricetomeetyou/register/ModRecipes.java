@@ -1,6 +1,41 @@
 package com.kuronami.ricetomeetyou.register;
 
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.device.DeviceRecipe;
+import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
+import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+
 public final class ModRecipes {
+
+    public static final RegistrationProvider<RecipeType<?>> RECIPE_TYPES =
+            RegistrationProvider.get(Registries.RECIPE_TYPE, RiceToMeetYou.MODID);
+    public static final RegistrationProvider<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            RegistrationProvider.get(Registries.RECIPE_SERIALIZER, RiceToMeetYou.MODID);
+
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> KAMADO_TYPE = recipeType("kamado");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> FERMENTATION_TYPE = recipeType("fermentation");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> SUSHI_MIXING_TYPE = recipeType("sushi_mixing");
+
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> KAMADO_SERIALIZER =
+            serializer("kamado", KAMADO_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> FERMENTATION_SERIALIZER =
+            serializer("fermentation", FERMENTATION_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> SUSHI_MIXING_SERIALIZER =
+            serializer("sushi_mixing", SUSHI_MIXING_TYPE);
+
+    private static RegistryHolder<RecipeType<DeviceRecipe>> recipeType(String name) {
+        return RECIPE_TYPES.register(name, () -> new RecipeType<DeviceRecipe>() {
+        });
+    }
+
+    private static RegistryHolder<RecipeSerializer<DeviceRecipe>> serializer(
+            String name, RegistryHolder<RecipeType<DeviceRecipe>> type) {
+        return RECIPE_SERIALIZERS.register(name, () -> new DeviceRecipe.Serializer(type.get()));
+    }
 
     private ModRecipes() {
     }

@@ -1,0 +1,54 @@
+package com.kuronami.ricetomeetyou.device;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+public class KamadoBlock extends Block {
+
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
+    public KamadoBlock() {
+        super(Properties.of().strength(3.0F)
+                .lightLevel(state -> state.getValue(LIT) ? 13 : 0));
+        this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LIT);
+    }
+
+    @Override
+    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                           Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide || state.getValue(LIT) || stack.isEmpty()
+                || !AbstractFurnaceBlockEntity.isFuel(stack)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        int burnTicks = AbstractFurnaceBlockEntity.getFuel().getOrDefault(stack.getItem(), 200);
+        level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
+        level.scheduleTick(pos, this, Math.max(20, Math.min(burnTicks, 20 * 60 * 10)));
+        stack.shrink(1);
+        return ItemInteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (state.getValue(LIT)) {
+            level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
+        }
+    }
+}
