@@ -4,15 +4,14 @@ import java.util.List;
 
 import com.kuronami.ricetomeetyou.effect.EffectRules;
 import com.kuronami.ricetomeetyou.event.EffectBehaviors;
-import com.kuronami.ricetomeetyou.loot.DaifukuLootModifier;
 import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -20,7 +19,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.VanillaGameEvent;
@@ -94,20 +100,53 @@ public class W7EffectGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void daifukuAddsMoreDropsThanControl(GameTestHelper helper) {
+    public static void daifukuWorksLikeFortuneWithoutDuplicatingBlocks(GameTestHelper helper) {
         ServerPlayer blessed = helper.makeMockServerPlayerInLevel();
         blessed.addEffect(new MobEffectInstance(ModMobEffects.daifuku(), 100));
-        check(helper, blessed.hasEffect(ModMobEffects.daifuku()), "daifuku could not be applied");
-
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
-        int blessedTotal = 0;
-        int plainTotal = 0;
-        for (int seed = 0; seed < 40; seed++) {
-            blessedTotal += DaifukuLootModifier.bonusCount(1, blessed, RandomSource.create(seed));
-            plainTotal += DaifukuLootModifier.bonusCount(1, plain, RandomSource.create(seed));
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+
+        int blessedDiamonds = 0;
+        int plainDiamonds = 0;
+        for (int i = 0; i < 40; i++) {
+            blessedDiamonds += count(drops(helper, Blocks.DIAMOND_ORE, pos, blessed, pickaxe), Items.DIAMOND);
+            plainDiamonds += count(drops(helper, Blocks.DIAMOND_ORE, pos, plain, pickaxe), Items.DIAMOND);
         }
-        check(helper, blessedTotal > plainTotal, "daifuku did not increase block drops: " + blessedTotal + " vs " + plainTotal);
+        check(helper, plainDiamonds == 40, "control diamond ore dropped " + plainDiamonds + " diamonds in 40 breaks");
+        check(helper, blessedDiamonds > plainDiamonds,
+                "daifuku did not increase ore drops: " + blessedDiamonds + " vs " + plainDiamonds);
+
+        for (int i = 0; i < 20; i++) {
+            List<ItemStack> block = drops(helper, Blocks.DIAMOND_BLOCK, pos, blessed, pickaxe);
+            check(helper, count(block, Items.DIAMOND_BLOCK) == 1, "daifuku duplicated a diamond block");
+        }
+
+        ItemStack silk = new ItemStack(Items.IRON_PICKAXE);
+        var silkTouch = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                .getHolderOrThrow(Enchantments.SILK_TOUCH);
+        EnchantmentHelper.updateEnchantments(silk, m -> m.set(silkTouch, 1));
+        for (int i = 0; i < 20; i++) {
+            List<ItemStack> ore = drops(helper, Blocks.DIAMOND_ORE, pos, blessed, silk);
+            check(helper, count(ore, Items.DIAMOND_ORE) == 1 && count(ore, Items.DIAMOND) == 0,
+                    "daifuku changed silk touch drops");
+        }
         helper.succeed();
+    }
+
+    private static List<ItemStack> drops(GameTestHelper helper, Block block, BlockPos pos, ServerPlayer player,
+                                         ItemStack tool) {
+        return Block.getDrops(block.defaultBlockState(), helper.getLevel(), pos, null, player, tool);
+    }
+
+    private static int count(List<ItemStack> stacks, Item item) {
+        int n = 0;
+        for (ItemStack stack : stacks) {
+            if (stack.is(item)) {
+                n += stack.getCount();
+            }
+        }
+        return n;
     }
 
     @PrefixGameTestTemplate(false)
@@ -205,9 +244,16 @@ public class W7EffectGameTests {
     public static void snowlandUsesIcyGroundRules(GameTestHelper helper) {
         ServerPlayer winter = helper.makeMockServerPlayerInLevel();
         winter.addEffect(new MobEffectInstance(ModMobEffects.snowland(), 100));
-        check(helper, winter.hasEffect(ModMobEffects.snowland()), "snowland could not be applied");
-        check(helper, EffectBehaviors.isIcy(Blocks.ICE.defaultBlockState()), "ice was not detected as icy ground");
+        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        BlockState ice = Blocks.ICE.defaultBlockState();
+        check(helper, EffectBehaviors.isIcy(ice), "ice was not detected as icy ground");
+        check(helper, EffectBehaviors.isIcy(Blocks.SNOW_BLOCK.defaultBlockState()), "snow was not detected as icy ground");
         check(helper, !EffectBehaviors.isIcy(Blocks.STONE.defaultBlockState()), "stone was detected as icy ground");
+        check(helper, EffectBehaviors.snowlandFriction(winter, ice, 0.98F) == EffectRules.SNOWLAND_GROUND_FRICTION,
+                "snowland still slides on ice");
+        check(helper, EffectBehaviors.snowlandFriction(plain, ice, 0.98F) == 0.98F, "control stopped sliding on ice");
+        check(helper, EffectBehaviors.snowlandFriction(winter, Blocks.STONE.defaultBlockState(), 0.6F) == 0.6F,
+                "snowland changed friction off the ice");
         check(helper, EffectRules.snowlandSpeed(0.1F) > 0.1F, "snowland did not speed up movement");
         helper.succeed();
     }

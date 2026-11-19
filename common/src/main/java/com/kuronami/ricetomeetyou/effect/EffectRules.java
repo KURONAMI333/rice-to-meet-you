@@ -1,7 +1,5 @@
 package com.kuronami.ricetomeetyou.effect;
 
-import net.minecraft.util.RandomSource;
-
 /** Pure rules for the 0.1.0 dish effects. No Minecraft world state is stored here. */
 public final class EffectRules {
 
@@ -49,14 +47,5 @@ public final class EffectRules {
 
     public static int daifukuBonusLevel(int amplifier) {
         return DAIFUKU_BONUS_PER_LEVEL + Math.max(0, amplifier);
-    }
-
-    /** Fortune-style extra drops: never below the original count. */
-    public static int daifukuBonusCount(int baseCount, int bonusLevel, RandomSource random) {
-        if (baseCount <= 0) {
-            return baseCount;
-        }
-        int extra = random.nextInt(bonusLevel + 1);
-        return baseCount * (1 + extra);
     }
 }

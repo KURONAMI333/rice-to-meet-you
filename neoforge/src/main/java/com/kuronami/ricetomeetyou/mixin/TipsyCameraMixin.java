@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 @Mixin(Camera.class)
 public abstract class TipsyCameraMixin {
 
-    @ModifyVariable(method = "setRotation(FFF)V", at = @At("HEAD"), argsOnly = true, index = 2)
+    @ModifyVariable(method = "setRotation(FFF)V", at = @At("HEAD"), argsOnly = true, ordinal = 2)
     private float riceToMeetYou$tipsySwaysView(float zRot) {
         Player player = Minecraft.getInstance().player;
         if (player != null && player.hasEffect(ModMobEffects.tipsy())) {

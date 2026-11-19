@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import net.minecraft.util.RandomSource;
 
 class EffectRulesTest {
 
@@ -38,13 +37,9 @@ class EffectRulesTest {
     }
 
     @Test
-    void daifukuBonusNeverGoesBelowTheOriginalCount() {
-        RandomSource random = RandomSource.create(2026L);
-        for (int base : new int[] { 1, 2, 5 }) {
-            for (int i = 0; i < 100; i++) {
-                assertTrue(EffectRules.daifukuBonusCount(base, 2, random) >= base);
-            }
-        }
+    void daifukuFortuneLevelGrowsWithAmplifier() {
+        assertEquals(2, EffectRules.daifukuBonusLevel(0));
+        assertEquals(3, EffectRules.daifukuBonusLevel(1));
     }
 
     @Test

@@ -143,6 +143,16 @@ public final class EffectBehaviors {
         return true;
     }
 
+    /** 雪国の効果中に氷・雪の上に立っているか。 */
+    public static boolean snowlandActive(LivingEntity entity, BlockState below) {
+        return entity instanceof Player player && player.hasEffect(ModMobEffects.snowland()) && isIcy(below);
+    }
+
+    /** 雪国の効果中は、氷・雪の滑りやすさを通常の地面の値に置き換える（滑らない）。 */
+    public static float snowlandFriction(LivingEntity entity, BlockState below, float friction) {
+        return snowlandActive(entity, below) ? EffectRules.SNOWLAND_GROUND_FRICTION : friction;
+    }
+
     public static boolean isIcy(BlockState state) {
         return state.is(BlockTags.ICE) || state.is(BlockTags.SNOW);
     }
