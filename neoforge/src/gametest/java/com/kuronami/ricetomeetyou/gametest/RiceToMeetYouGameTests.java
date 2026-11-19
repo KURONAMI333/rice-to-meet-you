@@ -13,6 +13,8 @@ import com.kuronami.ricetomeetyou.work.WorkResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -160,6 +162,28 @@ public class RiceToMeetYouGameTests {
         wrong.place(0.1f, 0.1f, DummyVessel.dish(net.minecraft.world.item.Items.SALMON));
         wrong.place(0.4f, 0.1f, DummyVessel.dish(net.minecraft.world.item.Items.SALMON));
         check(helper, !DummyVessel.matchesShadow(wrong), "wrong ingredients matched the shadow");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void sashimiWithTwoIngredientsAppliesTwoEffects(GameTestHelper helper) {
+        var eater = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
+        DummyDishes.eat(DummyDishes.sashimi("tuna", "salmon"), eater);
+        check(helper, eater.hasEffect(MobEffects.MOVEMENT_SPEED), "speed effect is missing");
+        check(helper, eater.hasEffect(MobEffects.LUCK), "luck effect is missing");
+        check(helper, eater.getEffect(MobEffects.MOVEMENT_SPEED).getDuration() == 300,
+                "two ingredients did not share the base duration");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void unknownIngredientHasNoEffect(GameTestHelper helper) {
+        var eater = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
+        DummyDishes.eat(DummyDishes.sashimi("tuna", "other_mod_fish"), eater);
+        check(helper, eater.hasEffect(MobEffects.MOVEMENT_SPEED), "known ingredient effect is missing");
+        check(helper, !eater.hasEffect(MobEffects.LUCK), "unknown ingredient produced an effect");
         helper.succeed();
     }
 

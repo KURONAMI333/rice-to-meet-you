@@ -1,6 +1,8 @@
 package com.kuronami.ricetomeetyou.register;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.dish.Ingredient;
+import com.kuronami.ricetomeetyou.dish.IngredientListData;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
@@ -19,15 +21,27 @@ public final class ModDataComponents {
             .networkSynchronized(QualityData.STREAM_CODEC)
             .build();
 
+    public static final DataComponentType<IngredientListData> INGREDIENTS =
+            DataComponentType.<IngredientListData>builder()
+                    .persistent(IngredientListData.CODEC)
+                    .networkSynchronized(IngredientListData.STREAM_CODEC)
+                    .build();
+
     private ModDataComponents() {
     }
 
     public static void init() {
         DATA_COMPONENTS.register("quality", () -> QUALITY);
+        DATA_COMPONENTS.register("ingredients", () -> INGREDIENTS);
     }
 
     public static Quality getQuality(ItemStack stack) {
         QualityData data = stack.get(QUALITY);
         return data == null ? Quality.REGULAR : data.quality();
+    }
+
+    public static java.util.List<Ingredient> getIngredients(ItemStack stack) {
+        IngredientListData data = stack.get(INGREDIENTS);
+        return data == null ? IngredientListData.DEFAULT.ingredients() : data.ingredients();
     }
 }
