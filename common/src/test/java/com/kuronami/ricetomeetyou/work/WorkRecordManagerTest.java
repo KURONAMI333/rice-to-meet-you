@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,18 @@ class WorkRecordManagerTest {
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+    }
+
+    @Test
+    void startNotifiesListenerExactlyOnce() {
+        AtomicInteger calls = new AtomicInteger();
+        WorkRecordManager.setStartListener(info -> calls.incrementAndGet());
+        try {
+            WorkRecordManager.start(UUID.randomUUID(), POS, RECIPE, List.of(), HandWorkType.GRIP);
+            assertEquals(1, calls.get());
+        } finally {
+            WorkRecordManager.setStartListener(null);
+        }
     }
 
     @Test
