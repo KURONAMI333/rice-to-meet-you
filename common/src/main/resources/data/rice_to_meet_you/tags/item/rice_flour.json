@@ -2,6 +2,6 @@
   "replace": false,
   "values": [
     "rice_to_meet_you:rice_flour",
-    { "id": "#c:rice_flour", "required": false }
+    { "id": "#c:flours/rice", "required": false }
   ]
 }

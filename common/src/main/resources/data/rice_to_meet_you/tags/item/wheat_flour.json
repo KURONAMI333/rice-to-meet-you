@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "rice_to_meet_you:wheat_flour",
-    { "id": "#c:wheat_flour", "required": false }
+    { "id": "#c:flours/wheat", "required": false },
+    { "id": "farm_and_charm:flour", "required": false }
   ]
 }
