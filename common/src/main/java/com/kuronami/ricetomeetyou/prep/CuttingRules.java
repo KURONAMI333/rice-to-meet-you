@@ -7,7 +7,11 @@ import com.kuronami.ricetomeetyou.quality.Quality;
 /** 捌く作業の結果（切り身の数と、毒が残るか）を決める純粋ロジック。 */
 public final class CuttingRules {
 
-    public record Result(int fillets, boolean poison) {
+    public record Result(int fillets, boolean poison, FishTier tier) {
+
+        public Result(int fillets, boolean poison) {
+            this(fillets, poison, FishTier.MEDIUM);
+        }
     }
 
     private CuttingRules() {
@@ -20,6 +24,6 @@ public final class CuttingRules {
     public static Result cut(FishTier tier, Quality quality, boolean toxicFish, FishSizeRules.Params params) {
         int fillets = FishSizeRules.filletCount(tier, params);
         boolean poison = toxicFish && quality == Quality.POOR;
-        return new Result(fillets, poison);
+        return new Result(fillets, poison, FishSizeRules.effective(tier));
     }
 }

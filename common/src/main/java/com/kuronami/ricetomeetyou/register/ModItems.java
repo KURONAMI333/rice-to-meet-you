@@ -168,6 +168,47 @@ public final class ModItems {
     public static final RegistryHolder<Item> SUSHI_GETA = ITEMS.register("sushi_geta",
             () -> new BlockItem(ModBlocks.SUSHI_GETA.get(), new Item.Properties()));
 
+    public static final RegistryHolder<Item> TUNA_AKAMI_FILLET = ITEMS.register("tuna_akami_fillet",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TUNA_TORO_FILLET = ITEMS.register("tuna_toro_fillet",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TUNA_AKAMI_NIGIRI = ITEMS.register("tuna_akami_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_TUNA_AKAMI_NIGIRI = ITEMS.register("tuna_akami_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TUNA_TORO_NIGIRI = ITEMS.register("tuna_toro_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_TUNA_TORO_NIGIRI = ITEMS.register("tuna_toro_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SALT_ONIGIRI = ITEMS.register("salt_onigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SALT_ONIGIRI = ITEMS.register("salt_onigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SALMON_ONIGIRI = ITEMS.register("salmon_onigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SALMON_ONIGIRI = ITEMS.register("salmon_onigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SANSHOKU_DANGO = ITEMS.register("sanshoku_dango",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SANSHOKU_DANGO = ITEMS.register("sanshoku_dango_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> DAIFUKU = ITEMS.register("daifuku",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_DAIFUKU = ITEMS.register("daifuku_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SASHIMI_PIECE = ITEMS.register("sashimi_piece",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SASHIMI_PIECE = ITEMS.register("sashimi_piece_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SASHIMI = ITEMS.register("sashimi",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SASHIMI = ITEMS.register("sashimi_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KAISENDON = ITEMS.register("kaisendon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_KAISENDON = ITEMS.register("kaisendon_broken",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 

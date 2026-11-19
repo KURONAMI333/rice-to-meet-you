@@ -188,14 +188,18 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         FishTier tier = FishSizes.effectiveTier(this.material);
         boolean toxic = this.material.getItem() == Items.PUFFERFISH;
         CuttingRules.Result result = CuttingRules.cut(tier, quality, toxic, FishParams.get());
-        ItemStack fillets = FilletRegistry.produce(this.material.getItem(), result);
+        List<ItemStack> fillets = FilletRegistry.produceAll(this.material.getItem(), result);
         if (LiveFish.hasIkejime(this.material)) {
-            LiveFish.markFillet(fillets);
+            for (ItemStack fillet : fillets) {
+                LiveFish.markFillet(fillet);
+            }
         }
         this.material = ItemStack.EMPTY;
         changed();
-        if (!fillets.isEmpty() && this.level != null && !this.level.isClientSide) {
-            Block.popResource(this.level, this.worldPosition, fillets);
+        if (this.level != null && !this.level.isClientSide) {
+            for (ItemStack fillet : fillets) {
+                Block.popResource(this.level, this.worldPosition, fillet);
+            }
         }
     }
 
