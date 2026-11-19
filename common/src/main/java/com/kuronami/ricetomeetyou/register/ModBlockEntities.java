@@ -24,7 +24,9 @@ public final class ModBlockEntities {
     public static final RegistryHolder<BlockEntityType<DeviceBlockEntity>> DEVICE_TYPE =
             BLOCK_ENTITY_TYPES.register("device", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new DeviceBlockEntity(pos, state),
-                    ModBlocks.KAMA.get(), ModBlocks.SHIKOMI_DARU.get(), ModBlocks.SUSHI_OKE.get()
+                    ModBlocks.KAMA.get(), ModBlocks.SHIKOMI_DARU.get(), ModBlocks.SUSHI_OKE.get(),
+                    ModBlocks.STONE_MILL.get(), ModBlocks.DRYING_BASKET.get(),
+                    ModBlocks.STEAMER.get(), ModBlocks.MORTAR.get()
             ).build(null));
 
     public static final RegistryHolder<BlockEntityType<VesselBlockEntity>> VESSEL_TYPE =

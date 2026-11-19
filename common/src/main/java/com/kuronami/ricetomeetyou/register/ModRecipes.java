@@ -19,6 +19,10 @@ public final class ModRecipes {
     public static final RegistryHolder<RecipeType<DeviceRecipe>> KAMADO_TYPE = recipeType("kamado");
     public static final RegistryHolder<RecipeType<DeviceRecipe>> FERMENTATION_TYPE = recipeType("fermentation");
     public static final RegistryHolder<RecipeType<DeviceRecipe>> SUSHI_MIXING_TYPE = recipeType("sushi_mixing");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> GRINDING_TYPE = recipeType("grinding");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> DRYING_TYPE = recipeType("drying");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> STEAMING_TYPE = recipeType("steaming");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> POUNDING_TYPE = recipeType("pounding");
 
     public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> KAMADO_SERIALIZER =
             serializer("kamado", KAMADO_TYPE);
@@ -26,6 +30,14 @@ public final class ModRecipes {
             serializer("fermentation", FERMENTATION_TYPE);
     public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> SUSHI_MIXING_SERIALIZER =
             serializer("sushi_mixing", SUSHI_MIXING_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> GRINDING_SERIALIZER =
+            serializer("grinding", GRINDING_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> DRYING_SERIALIZER =
+            serializer("drying", DRYING_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> STEAMING_SERIALIZER =
+            serializer("steaming", STEAMING_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> POUNDING_SERIALIZER =
+            serializer("pounding", POUNDING_TYPE);
 
     private static RegistryHolder<RecipeType<DeviceRecipe>> recipeType(String name) {
         return RECIPE_TYPES.register(name, () -> new RecipeType<DeviceRecipe>() {

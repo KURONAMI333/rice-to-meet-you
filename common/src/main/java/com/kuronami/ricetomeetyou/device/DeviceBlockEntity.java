@@ -8,8 +8,8 @@ import java.util.UUID;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
-import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkResult;
 import com.kuronami.ricetomeetyou.work.WorkSite;
@@ -58,6 +58,10 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return this.level != null && this.level.getBlockState(this.worldPosition.below()).is(DeviceTags.HEAT_SOURCES);
     }
 
+    public boolean hasSkyAccess() {
+        return this.level != null && this.level.canSeeSky(this.worldPosition.above());
+    }
+
     public void serverTick() {
         if (this.level == null || this.level.isClientSide) {
             return;
@@ -75,7 +79,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             this.resetProgress();
             return;
         }
-        if (kind == DeviceKind.KAMA && !this.hasHeatSource()) {
+        if (kind.requiresHeatSource() && !this.hasHeatSource()) {
+            this.resetProgress();
+            return;
+        }
+        if (kind.requiresSky() && !this.hasSkyAccess()) {
             this.resetProgress();
             return;
         }
@@ -145,9 +153,38 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
                 || this.water < recipe.water() || !this.items.get(OUTPUT).isEmpty()) {
             return false;
         }
-        WorkRecordManager.start(worker, this.worldPosition, kind.recipeTypeId(),
-                this.currentMaterials(), HandWorkType.MIX);
+        if (kind.usesSharedWork()) {
+            WorkRecordManager.startShared(worker, this.worldPosition, kind.recipeTypeId(),
+                    this.currentMaterials(), kind.handWorkType());
+        } else {
+            WorkRecordManager.start(worker, this.worldPosition, kind.recipeTypeId(),
+                    this.currentMaterials(), kind.handWorkType());
+        }
         return true;
+    }
+
+    public boolean completeHoldWork(UUID worker) {
+        DeviceKind kind = this.deviceKind();
+        DeviceRecipe recipe = this.currentRecipe();
+        if (kind == null || recipe == null || !recipe.requiresHandWork()
+                || this.water < recipe.water() || !this.items.get(OUTPUT).isEmpty()) {
+            return false;
+        }
+        WorkRecordManager.Outcome outcome = WorkRecordManager.completeHold(worker, this.worldPosition,
+                this.currentMaterials(), kind.handWorkType(), this);
+        return outcome.result() == WorkResult.COMPLETED;
+    }
+
+    public boolean completeSharedWork(UUID worker, Vec3 workerPosition, List<CheckOutcome> outcomes) {
+        DeviceKind kind = this.deviceKind();
+        DeviceRecipe recipe = this.currentRecipe();
+        if (kind == null || recipe == null || !recipe.requiresHandWork()
+                || this.water < recipe.water() || !this.items.get(OUTPUT).isEmpty()) {
+            return false;
+        }
+        WorkRecordManager.Outcome outcome = WorkRecordManager.completeShared(worker, workerPosition,
+                this.worldPosition, outcomes, this);
+        return outcome.result() != WorkResult.DISCARDED;
     }
 
     public boolean autoWork() {
@@ -161,7 +198,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             return false;
         }
         WorkRecordManager.Outcome outcome = WorkRecordManager.auto(this.worldPosition,
-                kind.recipeTypeId(), this.currentMaterials(), HandWorkType.MIX, this);
+                kind.recipeTypeId(), this.currentMaterials(), kind.handWorkType(), this);
         return outcome.result() == WorkResult.COMPLETED;
     }
 
@@ -323,6 +360,27 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
 
     public ResourceLocation activeRecipeId() {
         return this.activeRecipe;
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        if (this.level != null && !this.level.isClientSide) {
+            BlockState state = this.getBlockState();
+            this.level.sendBlockUpdated(this.worldPosition, state, state, 3);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        ListTag list = new ListTag();
+        for (int i = 0; i < SLOTS; i++) {
+            ItemStack stack = this.items.get(i);
+            list.add(stack.isEmpty() ? new CompoundTag() : (CompoundTag) stack.save(registries));
+        }
+        tag.put("Items", list);
+        return tag;
     }
 
     @Override

@@ -2,8 +2,10 @@ package com.kuronami.ricetomeetyou.work;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.kuronami.ricetomeetyou.quality.Quality;
@@ -20,6 +22,7 @@ public final class WorkRecordManager {
     public static final long RECORD_TIMEOUT_MILLIS = 60000L;
 
     private static final Map<Key, WorkRecord> RECORDS = new HashMap<>();
+    private static final Map<BlockPos, SharedWork> SHARED = new HashMap<>();
 
     private WorkRecordManager() {
     }
@@ -33,9 +36,29 @@ public final class WorkRecordManager {
         static Outcome completed(Quality quality) {
             return new Outcome(WorkResult.COMPLETED, quality);
         }
+
+        static Outcome pending() {
+            return new Outcome(WorkResult.PENDING, null);
+        }
     }
 
     private record Key(UUID worker, BlockPos pos) {
+    }
+
+    private static final class SharedWork {
+        private final ResourceLocation recipe;
+        private final List<ItemStack> materials;
+        private final HandWorkType type;
+        private final Set<UUID> workers = new HashSet<>();
+        private final Map<UUID, List<CheckOutcome>> outcomes = new HashMap<>();
+        private final long startedMillis;
+
+        private SharedWork(ResourceLocation recipe, List<ItemStack> materials, HandWorkType type) {
+            this.recipe = recipe;
+            this.materials = materials;
+            this.type = type;
+            this.startedMillis = System.currentTimeMillis();
+        }
     }
 
     public static synchronized void start(UUID worker, BlockPos pos, ResourceLocation recipe,
@@ -100,12 +123,92 @@ public final class WorkRecordManager {
     }
 
     public static synchronized Outcome auto(BlockPos pos, ResourceLocation recipe,
-                                             List<ItemStack> materials, HandWorkType type, WorkSite site) {
+                                              List<ItemStack> materials, HandWorkType type, WorkSite site) {
         if (materials == null || materials.isEmpty() || !sameMaterials(materials, site.currentMaterials())) {
             return Outcome.discarded();
         }
         site.finish(Quality.REGULAR);
         return Outcome.completed(Quality.REGULAR);
+    }
+
+    /** Completes a started hold-to-work record without any needle outcomes (no skill check). */
+    public static synchronized Outcome completeHold(UUID worker, BlockPos pos,
+                                                     List<ItemStack> materials, HandWorkType type, WorkSite site) {
+        purgeExpired(System.currentTimeMillis());
+        Key key = new Key(worker, pos.immutable());
+        WorkRecord record = RECORDS.get(key);
+        if (record == null || record.type() != type || !sameMaterials(record.materials(), materials)) {
+            return Outcome.discarded();
+        }
+        RECORDS.remove(key);
+        site.finish(Quality.REGULAR);
+        return Outcome.completed(Quality.REGULAR);
+    }
+
+    /** Registers a worker on the shared work record at a position (several workers may share one record). */
+    public static synchronized void startShared(UUID worker, BlockPos pos, ResourceLocation recipe,
+                                                 List<ItemStack> materials, HandWorkType type) {
+        purgeSharedExpired(System.currentTimeMillis());
+        BlockPos key = pos.immutable();
+        SharedWork shared = SHARED.get(key);
+        if (shared == null || !shared.recipe.equals(recipe) || !sameMaterials(shared.materials, materials)) {
+            shared = new SharedWork(recipe, copyMaterials(materials), type);
+            SHARED.put(key, shared);
+        }
+        shared.workers.add(worker);
+        shared.outcomes.putIfAbsent(worker, new ArrayList<>());
+    }
+
+    /** Adds one worker's outcomes to the shared record; the last worker to submit finishes the work once. */
+    public static synchronized Outcome completeShared(UUID worker, Vec3 workerPosition, BlockPos pos,
+                                                       List<CheckOutcome> outcomes, WorkSite site) {
+        purgeSharedExpired(System.currentTimeMillis());
+        BlockPos key = pos.immutable();
+        SharedWork shared = SHARED.get(key);
+        if (shared == null || !shared.workers.contains(worker)
+                || !sameMaterials(shared.materials, site.currentMaterials())
+                || !site.isWithinReach(workerPosition, pos)
+                || outcomes == null || outcomes.isEmpty()) {
+            return Outcome.discarded();
+        }
+        shared.outcomes.computeIfAbsent(worker, ignored -> new ArrayList<>()).addAll(outcomes);
+        if (!shared.outcomes.keySet().containsAll(shared.workers)) {
+            return Outcome.pending();
+        }
+        int great = 0;
+        int good = 0;
+        int miss = 0;
+        for (List<CheckOutcome> part : shared.outcomes.values()) {
+            for (CheckOutcome outcome : part) {
+                switch (outcome) {
+                    case GREAT -> great++;
+                    case GOOD -> good++;
+                    case MISS -> miss++;
+                }
+            }
+        }
+        Quality quality = QualityRules.fromResults(great, good, miss);
+        SHARED.remove(key);
+        site.finish(quality);
+        return Outcome.completed(quality);
+    }
+
+    public static synchronized int sharedRecordCount() {
+        return SHARED.size();
+    }
+
+    private static void purgeSharedExpired(long nowMillis) {
+        SHARED.entrySet().removeIf(entry -> nowMillis - entry.getValue().startedMillis > RECORD_TIMEOUT_MILLIS);
+    }
+
+    private static List<ItemStack> copyMaterials(List<ItemStack> materials) {
+        List<ItemStack> copy = new ArrayList<>();
+        if (materials != null) {
+            for (ItemStack stack : materials) {
+                copy.add(stack.copy());
+            }
+        }
+        return copy;
     }
 
     private static boolean sameMaterials(List<ItemStack> expected, List<ItemStack> actual) {
