@@ -1,0 +1,22 @@
+package com.kuronami.ricetomeetyou.gametest;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class GametestItems {
+
+    public static final DeferredRegister<Item> ITEMS =
+            DeferredRegister.create(Registries.ITEM, RiceToMeetYouGameTestMod.MOD_ID);
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> RICE =
+            ITEMS.register("rice", () -> new Item(new Item.Properties()));
+
+    private GametestItems() {
+    }
+
+    public static void register(IEventBus bus) {
+        ITEMS.register(bus);
+    }
+}
