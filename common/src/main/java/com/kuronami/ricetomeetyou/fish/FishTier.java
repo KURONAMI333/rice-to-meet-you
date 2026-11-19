@@ -28,4 +28,13 @@ public enum FishTier {
     public String id() {
         return this.id;
     }
+
+    public static FishTier fromId(String id) {
+        for (FishTier tier : values()) {
+            if (tier.id.equals(id)) {
+                return tier;
+            }
+        }
+        return NONE;
+    }
 }

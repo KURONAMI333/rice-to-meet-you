@@ -1,0 +1,53 @@
+package com.kuronami.ricetomeetyou.fish;
+
+import java.util.function.Supplier;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+
+public class FishSpawnEggItem extends Item {
+
+    private final Supplier<? extends EntityType<? extends RiceFish>> type;
+    private final FishSpecies species;
+
+    public FishSpawnEggItem(Supplier<? extends EntityType<? extends RiceFish>> type, FishSpecies species) {
+        super(new Item.Properties());
+        this.type = type;
+        this.species = species;
+    }
+
+    public FishSpecies species() {
+        return this.species;
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!(level instanceof ServerLevel server)) {
+            return InteractionResult.PASS;
+        }
+        BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
+        RiceFish fish = this.type.get().spawn(server,
+                entity -> entity.rollSize(server.getRandom()), pos, MobSpawnType.SPAWN_EGG, true, false);
+        if (fish == null) {
+            return InteractionResult.PASS;
+        }
+        Player player = context.getPlayer();
+        ItemStack stack = context.getItemInHand();
+        if (player != null && !player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
+        return InteractionResult.SUCCESS;
+    }
+}

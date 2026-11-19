@@ -1,6 +1,9 @@
 package com.kuronami.ricetomeetyou.register;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.fish.FishBucketItem;
+import com.kuronami.ricetomeetyou.fish.FishSpawnEggItem;
+import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 import com.kuronami.ricetomeetyou.world.CropData;
@@ -62,6 +65,28 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> PUFFERFISH_FILLET = ITEMS.register("pufferfish_fillet",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_TUNA = ITEMS.register("raw_tuna",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_SHRIMP = ITEMS.register("raw_shrimp",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_BONITO = ITEMS.register("raw_bonito",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_SQUID = ITEMS.register("raw_squid",
+            () -> new Item(new Item.Properties()));
+
+    public static final RegistryHolder<Item> TUNA_BUCKET = ITEMS.register("tuna_bucket",
+            () -> new FishBucketItem(ModEntities.TUNA, FishSpecies.TUNA));
+    public static final RegistryHolder<Item> SHRIMP_BUCKET = ITEMS.register("shrimp_bucket",
+            () -> new FishBucketItem(ModEntities.SHRIMP, FishSpecies.SHRIMP));
+    public static final RegistryHolder<Item> BONITO_BUCKET = ITEMS.register("bonito_bucket",
+            () -> new FishBucketItem(ModEntities.BONITO, FishSpecies.BONITO));
+
+    public static final RegistryHolder<Item> TUNA_SPAWN_EGG = ITEMS.register("tuna_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.TUNA, FishSpecies.TUNA));
+    public static final RegistryHolder<Item> SHRIMP_SPAWN_EGG = ITEMS.register("shrimp_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.SHRIMP, FishSpecies.SHRIMP));
+    public static final RegistryHolder<Item> BONITO_SPAWN_EGG = ITEMS.register("bonito_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.BONITO, FishSpecies.BONITO));
 
     private ModItems() {
     }
