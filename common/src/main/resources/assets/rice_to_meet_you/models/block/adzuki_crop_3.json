@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "rice_to_meet_you:block/adzuki_stage_3"
+  }
+}

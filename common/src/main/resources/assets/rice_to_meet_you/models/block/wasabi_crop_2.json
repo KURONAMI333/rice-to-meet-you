@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "rice_to_meet_you:block/wasabi_stage_2"
+  }
+}

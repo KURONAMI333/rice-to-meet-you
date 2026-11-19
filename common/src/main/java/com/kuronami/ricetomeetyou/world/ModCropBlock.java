@@ -1,0 +1,127 @@
+package com.kuronami.ricetomeetyou.world;
+
+import java.util.function.Supplier;
+
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.PushReaction;
+
+public final class ModCropBlock extends CropBlock {
+
+    public static final MapCodec<ModCropBlock> CODEC = simpleCodec(ModCropBlock::new);
+
+    private CropData data;
+    private Supplier<ItemLike> seed;
+
+    public ModCropBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
+
+    public void configure(CropData data, Supplier<ItemLike> seed) {
+        this.data = data;
+        this.seed = seed;
+    }
+
+    public CropData data() {
+        return this.data;
+    }
+
+    @Override
+    public MapCodec<? extends CropBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected IntegerProperty getAgeProperty() {
+        return BlockStateProperties.AGE_3;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(this.getAgeProperty());
+    }
+
+    @Override
+    public int getMaxAge() {
+        return this.data == null ? 3 : this.data.maxAge();
+    }
+
+    @Override
+    protected ItemLike getBaseSeedId() {
+        return this.seed.get();
+    }
+
+    @Override
+    protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.getBlock() instanceof FarmBlock || isNaturalSoil(state);
+    }
+
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        if (!super.canSurvive(state, level, pos)) {
+            return false;
+        }
+        return this.data == null || !this.data.needsWater() || hasWaterAround(level, pos);
+    }
+
+    @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (this.data != null && this.data.needsWater() && !hasWaterAround(level, pos)) {
+            return;
+        }
+        super.randomTick(state, level, pos, random);
+    }
+
+    @Override
+    public void growCrops(Level level, BlockPos pos, BlockState state) {
+        if (this.data != null && this.data.needsWater() && !hasWaterAround(level, pos)) {
+            return;
+        }
+        super.growCrops(level, pos, state);
+    }
+
+    private static boolean hasWaterAround(LevelReader level, BlockPos pos) {
+        if (level.getFluidState(pos.below()).getType() == Fluids.WATER) {
+            return true;
+        }
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            if (level.getFluidState(pos.relative(direction)).getType() == Fluids.WATER) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isNaturalSoil(BlockState state) {
+        return state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL)
+                || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.MUD) || state.is(Blocks.SAND);
+    }
+
+    public static BlockBehaviour.Properties cropProperties() {
+        return BlockBehaviour.Properties.of()
+                .noCollission()
+                .randomTicks()
+                .instabreak()
+                .sound(SoundType.CROP)
+                .pushReaction(PushReaction.DESTROY);
+    }
+}
