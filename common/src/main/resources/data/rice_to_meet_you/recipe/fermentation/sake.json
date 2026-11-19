@@ -1,8 +1,13 @@
 {
   "type": "rice_to_meet_you:fermentation",
-  "ingredient": { "tag": "rice_to_meet_you:rice" },
+  "ingredient": {
+    "tag": "rice_to_meet_you:rice"
+  },
   "water": 1000,
-  "result": { "id": "rice_to_meet_you:sake", "count": 1 },
+  "result": {
+    "id": "rice_to_meet_you:sake",
+    "count": 1
+  },
   "duration": 400,
   "requires_hand_work": true,
   "result_carries_quality": true

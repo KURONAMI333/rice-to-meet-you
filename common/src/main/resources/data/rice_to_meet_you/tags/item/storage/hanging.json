@@ -1,5 +1,9 @@
 {
   "values": [
-    "minecraft:dried_kelp"
+    "minecraft:dried_kelp",
+    "rice_to_meet_you:dried_soybean",
+    "rice_to_meet_you:nori",
+    "rice_to_meet_you:dried_tea_leaves",
+    "rice_to_meet_you:grilled_salmon"
   ]
 }

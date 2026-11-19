@@ -1,0 +1,14 @@
+{
+  "type": "rice_to_meet_you:pounding",
+  "ingredient": {
+    "tag": "rice_to_meet_you:steamed_glutinous_rice"
+  },
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:mochi",
+    "count": 1
+  },
+  "duration": 300,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

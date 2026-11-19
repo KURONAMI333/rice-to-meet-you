@@ -1,6 +1,11 @@
 {
   "values": [
     "rice_to_meet_you:sake",
-    "rice_to_meet_you:vinegar"
+    "rice_to_meet_you:vinegar",
+    "rice_to_meet_you:soy_sauce",
+    "rice_to_meet_you:miso",
+    "rice_to_meet_you:soybean_oil",
+    "rice_to_meet_you:dashi",
+    "rice_to_meet_you:tsuyu"
   ]
 }

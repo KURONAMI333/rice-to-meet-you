@@ -1,0 +1,12 @@
+{
+  "type": "rice_to_meet_you:steaming",
+  "ingredient": {
+    "item": "rice_to_meet_you:tea_leaves"
+  },
+  "water": 500,
+  "result": {
+    "id": "rice_to_meet_you:steamed_tea",
+    "count": 1
+  },
+  "duration": 200
+}

@@ -1,0 +1,15 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredient": {
+    "tag": "rice_to_meet_you:tsuyu_base"
+  },
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:tsuyu",
+    "count": 1
+  },
+  "duration": 400,
+  "secondary": {
+    "tag": "rice_to_meet_you:sugar"
+  }
+}

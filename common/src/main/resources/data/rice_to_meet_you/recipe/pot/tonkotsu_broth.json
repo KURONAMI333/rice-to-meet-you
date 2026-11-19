@@ -1,0 +1,12 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredient": {
+    "tag": "rice_to_meet_you:pork"
+  },
+  "water": 1000,
+  "result": {
+    "id": "rice_to_meet_you:tonkotsu_broth",
+    "count": 1
+  },
+  "duration": 4800
+}

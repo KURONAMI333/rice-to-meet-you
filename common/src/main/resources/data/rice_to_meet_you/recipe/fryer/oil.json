@@ -1,0 +1,13 @@
+{
+  "type": "rice_to_meet_you:fryer",
+  "ingredient": {
+    "item": "rice_to_meet_you:soybean_oil"
+  },
+  "water": 1000,
+  "result": {
+    "id": "rice_to_meet_you:soybean_oil",
+    "count": 1
+  },
+  "duration": 1,
+  "fluid": "rice_to_meet_you:soybean_oil"
+}

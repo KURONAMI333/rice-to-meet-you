@@ -1,8 +1,14 @@
 {
   "values": [
-    { "id": "#rice_to_meet_you:rice", "required": false },
+    {
+      "id": "#rice_to_meet_you:rice",
+      "required": false
+    },
     "rice_to_meet_you:glutinous_rice",
     "#c:crops/wheat",
-    "minecraft:wheat"
+    "minecraft:wheat",
+    "rice_to_meet_you:wheat_flour",
+    "rice_to_meet_you:rice_flour",
+    "rice_to_meet_you:rice"
   ]
 }
