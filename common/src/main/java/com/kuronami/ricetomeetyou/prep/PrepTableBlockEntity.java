@@ -12,6 +12,9 @@ import com.kuronami.ricetomeetyou.work.WorkSite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -38,24 +41,38 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
     public void setMaterial(ItemStack stack) {
         this.material = stack.copy();
-        setChanged();
+        changed();
     }
 
     public void setTool(ItemStack stack) {
         this.tool = stack.copy();
-        setChanged();
+        changed();
     }
 
     public ItemStack takeTool() {
         ItemStack taken = this.tool;
         this.tool = ItemStack.EMPTY;
-        setChanged();
+        changed();
+        return taken;
+    }
+
+    public ItemStack takeMaterial() {
+        ItemStack taken = this.material;
+        this.material = ItemStack.EMPTY;
+        changed();
         return taken;
     }
 
     public void clearMaterial() {
         this.material = ItemStack.EMPTY;
+        changed();
+    }
+
+    private void changed() {
         setChanged();
+        if (this.level != null && !this.level.isClientSide) {
+            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+        }
     }
 
     public void dropContents() {
@@ -69,10 +86,16 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         }
         this.material = ItemStack.EMPTY;
         this.tool = ItemStack.EMPTY;
+        changed();
     }
 
     public boolean canCutHere() {
-        if (this.level == null || !PrepTags.isKnife(this.tool) || !PrepTags.isFish(this.material)) {
+        return canCutHere(ItemStack.EMPTY);
+    }
+
+    public boolean canCutHere(ItemStack held) {
+        if (this.level == null || !(PrepTags.isKnife(this.tool) || PrepTags.isKnife(held))
+                || !PrepTags.isFish(this.material)) {
             return false;
         }
         FishTier tier = FishSizes.effectiveTier(this.material);
@@ -101,7 +124,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         CuttingRules.Result result = CuttingRules.cut(tier, quality, toxic, FishParams.get());
         ItemStack fillets = FilletRegistry.produce(this.material.getItem(), result);
         this.material = ItemStack.EMPTY;
-        setChanged();
+        changed();
         if (!fillets.isEmpty() && this.level != null && !this.level.isClientSide) {
             Block.popResource(this.level, this.worldPosition, fillets);
         }
@@ -127,5 +150,17 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         if (tag.contains("tool")) {
             this.tool = ItemStack.parse(registries, tag.get("tool")).orElse(ItemStack.EMPTY);
         }
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        this.saveAdditional(tag, registries);
+        return tag;
     }
 }

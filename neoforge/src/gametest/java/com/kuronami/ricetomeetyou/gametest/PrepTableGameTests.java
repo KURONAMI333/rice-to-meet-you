@@ -24,13 +24,22 @@ import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkResult;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -173,6 +182,184 @@ public class PrepTableGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void placingMaterialOnlyFillsAnEmptySlot(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        face(helper, local, Direction.SOUTH);
+        BlockState state = helper.getBlockState(local);
+        PrepTableBlock block = (PrepTableBlock) state.getBlock();
+        ItemStack held = new ItemStack(Items.SALMON, 2);
+        Player player = mockPlayer(helper, held, false);
+        ItemInteractionResult result = block.useItemOn(held, state, helper.getLevel(), absolute, player,
+                InteractionHand.MAIN_HAND, hitAt(absolute, false, Direction.SOUTH));
+        check(helper, result == ItemInteractionResult.SUCCESS, "placing material on an empty table failed");
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        check(helper, table.material().getItem() == Items.SALMON, "wrong material was placed");
+        check(helper, table.material().getCount() == 1, "more than one material was placed");
+        check(helper, held.getCount() == 1, "the hand stack was not reduced by exactly one");
+
+        ItemStack second = new ItemStack(Items.COD, 2);
+        Player secondPlayer = mockPlayer(helper, second, true);
+        ItemInteractionResult again = block.useItemOn(second, state, helper.getLevel(), absolute,
+                secondPlayer, InteractionHand.MAIN_HAND, hitAt(absolute, false, Direction.SOUTH));
+        check(helper, again == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION,
+                "placing onto an occupied material slot was accepted");
+        check(helper, table.material().getItem() == Items.SALMON, "the previous material was overwritten");
+        check(helper, second.getCount() == 2, "the hand stack lost an item on a blocked placement");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void placingToolOnlyFillsAnEmptySlot(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        face(helper, local, Direction.SOUTH);
+        BlockState state = helper.getBlockState(local);
+        PrepTableBlock block = (PrepTableBlock) state.getBlock();
+        ItemStack held = new ItemStack(ModItems.KNIFE.get(), 2);
+        Player player = mockPlayer(helper, held, true);
+        ItemInteractionResult result = block.useItemOn(held, state, helper.getLevel(), absolute, player,
+                InteractionHand.MAIN_HAND, hitAt(absolute, true, Direction.SOUTH));
+        check(helper, result == ItemInteractionResult.SUCCESS, "placing a knife on the tool area failed");
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        check(helper, PrepTags.isKnife(table.tool()), "the knife was not placed on the table");
+        check(helper, table.tool().getCount() == 1, "more than one knife was placed");
+        check(helper, held.getCount() == 1, "the hand stack was not reduced by exactly one");
+
+        ItemStack second = new ItemStack(ModItems.KNIFE.get(), 2);
+        Player secondPlayer = mockPlayer(helper, second, true);
+        ItemInteractionResult again = block.useItemOn(second, state, helper.getLevel(), absolute,
+                secondPlayer, InteractionHand.MAIN_HAND, hitAt(absolute, true, Direction.SOUTH));
+        check(helper, again == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION,
+                "placing onto an occupied tool slot was accepted");
+        check(helper, table.tool().getCount() == 1, "the previous knife was overwritten");
+        check(helper, second.getCount() == 2, "the hand stack lost a knife on a blocked placement");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void tableKnifeAndBareHandStartCutting(GameTestHelper helper) {
+        for (int x = 0; x < 4; x++) {
+            face(helper, new BlockPos(x, 1, 1), Direction.SOUTH);
+        }
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        BlockState state = helper.getBlockState(local);
+        PrepTableBlock block = (PrepTableBlock) state.getBlock();
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        table.setTool(new ItemStack(ModItems.KNIFE.get()));
+        table.setMaterial(new ItemStack(Items.SALMON));
+        int before = WorkRecordManager.recordCount();
+        Player player = mockPlayer(helper, ItemStack.EMPTY, false);
+        InteractionResult result = block.useWithoutItem(state, helper.getLevel(), absolute, player,
+                hitAt(absolute, false, Direction.SOUTH));
+        check(helper, result == InteractionResult.SUCCESS, "bare hand on the material area did not start work");
+        check(helper, WorkRecordManager.recordCount() == before + 1, "no work record was created");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void bareHandTakesKnifeFromTheToolArea(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        face(helper, local, Direction.SOUTH);
+        BlockState state = helper.getBlockState(local);
+        PrepTableBlock block = (PrepTableBlock) state.getBlock();
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        table.setTool(new ItemStack(ModItems.KNIFE.get()));
+        Player player = mockPlayer(helper, ItemStack.EMPTY, false);
+        InteractionResult result = block.useWithoutItem(state, helper.getLevel(), absolute, player,
+                hitAt(absolute, true, Direction.SOUTH));
+        check(helper, result == InteractionResult.SUCCESS, "bare hand on the tool area did not return the knife");
+        check(helper, PrepTags.isKnife(player.getItemInHand(InteractionHand.MAIN_HAND)),
+                "the knife did not return to the hand");
+        check(helper, table.tool().isEmpty(), "the tool slot was not emptied");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void heldKnifeStartsWorkWithoutATableKnife(GameTestHelper helper) {
+        for (int x = 0; x < 4; x++) {
+            face(helper, new BlockPos(x, 1, 1), Direction.SOUTH);
+        }
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        BlockState state = helper.getBlockState(local);
+        PrepTableBlock block = (PrepTableBlock) state.getBlock();
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        table.setMaterial(new ItemStack(Items.SALMON));
+        check(helper, table.tool().isEmpty(), "the table was supposed to have no knife");
+        int before = WorkRecordManager.recordCount();
+        ItemStack held = new ItemStack(ModItems.KNIFE.get());
+        Player player = mockPlayer(helper, held, false);
+        ItemInteractionResult result = block.useItemOn(held, state, helper.getLevel(), absolute, player,
+                InteractionHand.MAIN_HAND, hitAt(absolute, false, Direction.SOUTH));
+        check(helper, result == ItemInteractionResult.SUCCESS, "holding a knife did not start the cut");
+        check(helper, WorkRecordManager.recordCount() == before + 1, "no work record was created");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void sneakingBareHandTakesTheMaterialBack(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        face(helper, local, Direction.SOUTH);
+        BlockState state = helper.getBlockState(local);
+        PrepTableBlock block = (PrepTableBlock) state.getBlock();
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        table.setMaterial(new ItemStack(Items.SALMON));
+        Player player = mockPlayer(helper, ItemStack.EMPTY, true);
+        InteractionResult result = block.useWithoutItem(state, helper.getLevel(), absolute, player,
+                hitAt(absolute, false, Direction.SOUTH));
+        check(helper, result == InteractionResult.SUCCESS, "sneaking on the material area did not take the material");
+        check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).getItem() == Items.SALMON,
+                "the material did not return to the hand");
+        check(helper, table.material().isEmpty(), "the material slot was not emptied");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void updateTagCarriesMaterialAndTool(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        face(helper, local, Direction.SOUTH);
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        table.setMaterial(new ItemStack(Items.SALMON));
+        table.setTool(new ItemStack(ModItems.KNIFE.get()));
+        var tag = table.getUpdateTag(helper.getLevel().registryAccess());
+        check(helper, tag.contains("material"), "update tag has no material");
+        check(helper, tag.contains("tool"), "update tag has no tool");
+        check(helper, tag.getCompound("material").getString("id").contains("salmon"),
+                "update tag material is wrong");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void hitAreasFollowThePlacedFacing(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        face(helper, local, Direction.EAST);
+        BlockState state = helper.getBlockState(local);
+        PrepTableBlock block = (PrepTableBlock) state.getBlock();
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        table.setTool(new ItemStack(ModItems.KNIFE.get()));
+        Player player = mockPlayer(helper, ItemStack.EMPTY, false);
+        InteractionResult result = block.useWithoutItem(state, helper.getLevel(), absolute, player,
+                hitAt(absolute, true, Direction.EAST));
+        check(helper, result == InteractionResult.SUCCESS, "the east-facing tool area was not found");
+        check(helper, PrepTags.isKnife(player.getItemInHand(InteractionHand.MAIN_HAND)),
+                "the knife did not come back from the east-facing tool area");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void actionTableRow01(GameTestHelper helper) { row(helper, Held.EMPTY, false, Hit.EMPTY, Action.NONE); }
 
     @PrefixGameTestTemplate(false)
@@ -193,7 +380,7 @@ public class PrepTableGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void actionTableRow06(GameTestHelper helper) { row(helper, Held.EMPTY, true, Hit.MATERIAL, Action.NONE); }
+    public static void actionTableRow06(GameTestHelper helper) { row(helper, Held.EMPTY, true, Hit.MATERIAL, Action.TAKE_MATERIAL); }
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
@@ -298,6 +485,39 @@ public class PrepTableGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void actionTableRow32(GameTestHelper helper) { row(helper, Held.DISH, true, Hit.VESSEL, Action.NONE); }
+
+    private static void face(GameTestHelper helper, BlockPos local, Direction facing) {
+        helper.setBlock(local, ModBlocks.PREP_TABLE.get().defaultBlockState()
+                .setValue(PrepTableBlock.HORIZONTAL_FACING, facing));
+    }
+
+    private static Player mockPlayer(GameTestHelper helper, ItemStack held, boolean sneaking) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        if (sneaking) {
+            player.setPose(Pose.CROUCHING);
+        }
+        return player;
+    }
+
+    private static BlockHitResult hitAt(BlockPos pos, boolean toolArea, Direction facing) {
+        double baseX = 0.5D;
+        double baseZ = toolArea ? 0.125D : 0.625D;
+        double angle = switch (facing) {
+            case SOUTH -> 0.0D;
+            case EAST -> 90.0D;
+            case NORTH -> 180.0D;
+            case WEST -> 270.0D;
+            default -> 0.0D;
+        };
+        double radians = Math.toRadians(angle);
+        double dx = baseX - 0.5D;
+        double dz = baseZ - 0.5D;
+        double x = 0.5D + dx * Math.cos(radians) + dz * Math.sin(radians);
+        double z = 0.5D - dx * Math.sin(radians) + dz * Math.cos(radians);
+        Vec3 location = new Vec3(pos.getX() + x, pos.getY() + 1.0D, pos.getZ() + z);
+        return new BlockHitResult(location, Direction.UP, pos, false);
+    }
 
     private static void row(GameTestHelper helper, Held held, boolean sneaking, Hit hit, Action expected) {
         Action actual = PrepTableActions.actionFor(held, sneaking, hit);

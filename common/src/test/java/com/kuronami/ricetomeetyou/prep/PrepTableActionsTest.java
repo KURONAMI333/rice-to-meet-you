@@ -38,6 +38,7 @@ class PrepTableActionsTest {
     @Test
     void theDocumentedRowsHaveTheirExpectedActions() {
         assertEquals(Action.TAKE_TOOL, PrepTableActions.actionFor(Held.EMPTY, false, Hit.TOOL));
+        assertEquals(Action.TAKE_MATERIAL, PrepTableActions.actionFor(Held.EMPTY, true, Hit.MATERIAL));
         assertEquals(Action.START_WORK, PrepTableActions.actionFor(Held.EMPTY, false, Hit.MATERIAL));
         assertEquals(Action.PLACE_TOOL, PrepTableActions.actionFor(Held.TOOL, true, Hit.EMPTY));
         assertEquals(Action.START_WORK, PrepTableActions.actionFor(Held.TOOL, false, Hit.MATERIAL));

@@ -5,18 +5,24 @@ import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class PrepTableBlock extends Block implements EntityBlock {
@@ -24,8 +30,22 @@ public class PrepTableBlock extends Block implements EntityBlock {
     public static final ResourceLocation CUT_RECIPE =
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "cut_fish");
 
+    public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
+
     public PrepTableBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f));
+        registerDefaultState(this.stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(HORIZONTAL_FACING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(HORIZONTAL_FACING,
+                context.getHorizontalDirection().getOpposite());
     }
 
     @Override
@@ -34,31 +54,33 @@ public class PrepTableBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-                                              Player player, net.minecraft.world.InteractionHand hand,
-                                              BlockHitResult hitResult) {
+    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                           Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!(level.getBlockEntity(pos) instanceof PrepTableBlockEntity table)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         PrepTableActions.Held held = heldKind(stack);
-        PrepTableActions.Hit hit = hitKind(table, hitResult);
+        PrepTableActions.Hit hit = hitKind(state, table, hitResult);
         PrepTableActions.Action action = PrepTableActions.actionFor(held, player.isCrouching(), hit);
         switch (action) {
             case PLACE_MATERIAL -> {
-                table.setMaterial(stack.copy());
-                player.setItemInHand(hand, ItemStack.EMPTY);
+                if (!table.material().isEmpty()) {
+                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                }
+                table.setMaterial(oneOf(stack));
+                stack.consume(1, player);
                 return ItemInteractionResult.SUCCESS;
             }
             case PLACE_TOOL -> {
-                if (!PrepTags.isKnife(stack)) {
+                if (!table.tool().isEmpty() || !PrepTags.isKnife(stack)) {
                     return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
                 }
-                table.setTool(stack.copy());
-                player.setItemInHand(hand, ItemStack.EMPTY);
+                table.setTool(oneOf(stack));
+                stack.consume(1, player);
                 return ItemInteractionResult.SUCCESS;
             }
             case START_WORK -> {
-                if (startCut(player, table, pos)) {
+                if (startCut(player, table, pos, stack)) {
                     return ItemInteractionResult.SUCCESS;
                 }
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -70,34 +92,56 @@ public class PrepTableBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                               Player player, BlockHitResult hitResult) {
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                            Player player, BlockHitResult hitResult) {
         if (!(level.getBlockEntity(pos) instanceof PrepTableBlockEntity table)) {
             return InteractionResult.PASS;
         }
         PrepTableActions.Action action = PrepTableActions.actionFor(
-                PrepTableActions.Held.EMPTY, player.isCrouching(), hitKind(table, hitResult));
+                PrepTableActions.Held.EMPTY, player.isCrouching(), hitKind(state, table, hitResult));
         if (action == PrepTableActions.Action.TAKE_TOOL) {
             ItemStack taken = table.takeTool();
-            if (!taken.isEmpty()) {
-                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, taken);
-                return InteractionResult.SUCCESS;
+            if (taken.isEmpty()) {
+                return InteractionResult.PASS;
             }
-            return InteractionResult.PASS;
+            giveToPlayer(player, taken);
+            return InteractionResult.SUCCESS;
         }
-        if (action == PrepTableActions.Action.START_WORK && startCut(player, table, pos)) {
+        if (action == PrepTableActions.Action.TAKE_MATERIAL) {
+            ItemStack taken = table.takeMaterial();
+            if (taken.isEmpty()) {
+                return InteractionResult.PASS;
+            }
+            giveToPlayer(player, taken);
+            return InteractionResult.SUCCESS;
+        }
+        if (action == PrepTableActions.Action.START_WORK && startCut(player, table, pos, ItemStack.EMPTY)) {
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }
 
-    private static boolean startCut(Player player, PrepTableBlockEntity table, BlockPos pos) {
-        if (!table.canCutHere()) {
+    private static boolean startCut(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held) {
+        if (!table.canCutHere(held)) {
             return false;
         }
         WorkRecordManager.start(player.getUUID(), pos, CUT_RECIPE,
                 table.currentMaterials(), HandWorkType.CUT);
         return true;
+    }
+
+    private static ItemStack oneOf(ItemStack stack) {
+        ItemStack one = stack.copy();
+        one.setCount(1);
+        return one;
+    }
+
+    private static void giveToPlayer(Player player, ItemStack stack) {
+        if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        } else if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
     }
 
     @Override
@@ -124,13 +168,23 @@ public class PrepTableBlock extends Block implements EntityBlock {
         return PrepTableActions.Held.MATERIAL;
     }
 
-    private static PrepTableActions.Hit hitKind(PrepTableBlockEntity table, BlockHitResult hit) {
-        if (hit.getLocation().y - hit.getBlockPos().getY() > 0.5 && !table.tool().isEmpty()) {
-            return PrepTableActions.Hit.TOOL;
+    private static PrepTableActions.Hit hitKind(BlockState state, PrepTableBlockEntity table,
+                                                BlockHitResult hit) {
+        double localX = hit.getLocation().x - hit.getBlockPos().getX();
+        double localZ = hit.getLocation().z - hit.getBlockPos().getZ();
+        if (inToolArea(state.getValue(HORIZONTAL_FACING), localX, localZ)) {
+            return table.tool().isEmpty() ? PrepTableActions.Hit.EMPTY : PrepTableActions.Hit.TOOL;
         }
-        if (!table.material().isEmpty()) {
-            return PrepTableActions.Hit.MATERIAL;
-        }
-        return PrepTableActions.Hit.EMPTY;
+        return table.material().isEmpty() ? PrepTableActions.Hit.EMPTY : PrepTableActions.Hit.MATERIAL;
+    }
+
+    private static boolean inToolArea(Direction facing, double localX, double localZ) {
+        return switch (facing.getOpposite()) {
+            case NORTH -> localZ < 0.25D;
+            case SOUTH -> localZ > 0.75D;
+            case WEST -> localX < 0.25D;
+            case EAST -> localX > 0.75D;
+            default -> false;
+        };
     }
 }

@@ -1,0 +1,61 @@
+package com.kuronami.ricetomeetyou.client;
+
+import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
+import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+
+public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlockEntity> {
+
+    public PrepTableRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    @Override
+    public void render(PrepTableBlockEntity table, float partialTick, PoseStack pose,
+                       MultiBufferSource buffer, int light, int overlay) {
+        ItemStack material = table.material();
+        ItemStack tool = table.tool();
+        if (material.isEmpty() && tool.isEmpty()) {
+            return;
+        }
+        Direction facing = table.getBlockState().getValue(PrepTableBlock.HORIZONTAL_FACING);
+        float angle = switch (facing) {
+            case SOUTH -> 0.0F;
+            case EAST -> 90.0F;
+            case NORTH -> 180.0F;
+            case WEST -> 270.0F;
+            default -> 0.0F;
+        };
+        pose.pushPose();
+        pose.translate(0.5D, 0.0D, 0.5D);
+        pose.mulPose(Axis.YP.rotationDegrees(angle));
+        pose.translate(-0.5D, 0.0D, -0.5D);
+        int seed = (int) table.getBlockPos().asLong();
+        if (!material.isEmpty()) {
+            draw(material, 0.5D, 0.625D, 1.05D, 0.45F, pose, buffer, light, overlay, table, seed);
+        }
+        if (!tool.isEmpty()) {
+            draw(tool, 0.5D, 0.125D, 1.05D, 0.45F, pose, buffer, light, overlay, table, seed + 1);
+        }
+        pose.popPose();
+    }
+
+    private static void draw(ItemStack stack, double x, double z, double y, float scale, PoseStack pose,
+                             MultiBufferSource buffer, int light, int overlay,
+                             PrepTableBlockEntity table, int seed) {
+        pose.pushPose();
+        pose.translate(x, y, z);
+        pose.scale(scale, scale, scale);
+        Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
+                light, overlay, pose, buffer, table.getLevel(), seed);
+        pose.popPose();
+    }
+}

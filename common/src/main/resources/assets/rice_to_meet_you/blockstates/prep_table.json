@@ -1,7 +1,8 @@
 {
   "variants": {
-    "": {
-      "model": "rice_to_meet_you:block/prep_table"
-    }
+    "facing=south": { "model": "rice_to_meet_you:block/prep_table", "y": 0 },
+    "facing=west": { "model": "rice_to_meet_you:block/prep_table", "y": 90 },
+    "facing=north": { "model": "rice_to_meet_you:block/prep_table", "y": 180 },
+    "facing=east": { "model": "rice_to_meet_you:block/prep_table", "y": 270 }
   }
 }
