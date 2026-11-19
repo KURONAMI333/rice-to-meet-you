@@ -1,11 +1,13 @@
 package com.kuronami.ricetomeetyou;
 
+import com.kuronami.ricetomeetyou.client.EffectParticleProviders;
 import com.kuronami.ricetomeetyou.config.DevFastForwardConfig;
 import com.kuronami.ricetomeetyou.config.FishConfig;
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
 import com.kuronami.ricetomeetyou.fish.FishParams;
 import com.kuronami.ricetomeetyou.loot.FishSizeLootModifier;
 import com.kuronami.ricetomeetyou.event.CreativeTabFiller;
+import com.kuronami.ricetomeetyou.event.EffectEvents;
 import com.kuronami.ricetomeetyou.event.WandererTrades;
 import com.kuronami.ricetomeetyou.device.DeviceCapabilities;
 import com.kuronami.ricetomeetyou.platform.ItemPortHandler;
@@ -35,6 +37,8 @@ public class RiceToMeetYouNeoForge {
         modEventBus.addListener(FishSizeLootModifier::register);
         modEventBus.addListener(CreativeTabFiller::buildContents);
         NeoForge.EVENT_BUS.addListener(WandererTrades::onWandererTrades);
+        NeoForge.EVENT_BUS.addListener(EffectEvents::onMobEffectApplicable);
+        modEventBus.addListener(EffectParticleProviders::register);
         modEventBus.addListener(DeviceCapabilities::register);
         com.kuronami.ricetomeetyou.device.WaitTime.setConfiguredMultiplier(
                 () -> DevFastForwardConfig.SPEC.isLoaded() ? DevFastForwardConfig.fermentMultiplier() : 1.0D);
