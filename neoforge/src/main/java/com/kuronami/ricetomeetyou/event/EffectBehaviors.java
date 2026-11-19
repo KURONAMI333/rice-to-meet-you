@@ -144,11 +144,6 @@ public final class EffectBehaviors {
     }
 
     public static boolean isIcy(BlockState state) {
-        return state.is(net.minecraft.world.level.block.Blocks.ICE)
-                || state.is(net.minecraft.world.level.block.Blocks.PACKED_ICE)
-                || state.is(net.minecraft.world.level.block.Blocks.BLUE_ICE)
-                || state.is(net.minecraft.world.level.block.Blocks.FROSTED_ICE)
-                || state.is(net.minecraft.world.level.block.Blocks.SNOW)
-                || state.is(net.minecraft.world.level.block.Blocks.SNOW_BLOCK);
+        return state.is(BlockTags.ICE) || state.is(BlockTags.SNOW);
     }
 }
