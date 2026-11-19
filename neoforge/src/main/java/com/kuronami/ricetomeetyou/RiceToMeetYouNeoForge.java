@@ -6,10 +6,12 @@ import com.kuronami.ricetomeetyou.config.FishConfig;
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
 import com.kuronami.ricetomeetyou.fish.FishParams;
 import com.kuronami.ricetomeetyou.fish.RiceFish;
+import com.kuronami.ricetomeetyou.loot.DaifukuLootModifier;
 import com.kuronami.ricetomeetyou.loot.FishingCatchLootModifier;
 import com.kuronami.ricetomeetyou.loot.FishSizeLootModifier;
 import com.kuronami.ricetomeetyou.loot.SquidMeatLootModifier;
 import com.kuronami.ricetomeetyou.event.CreativeTabFiller;
+import com.kuronami.ricetomeetyou.event.EffectEvents;
 import com.kuronami.ricetomeetyou.event.WandererTrades;
 import com.kuronami.ricetomeetyou.device.DeviceCapabilities;
 import com.kuronami.ricetomeetyou.platform.ItemPortHandler;
@@ -26,8 +28,12 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.event.VanillaGameEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 @Mod(RiceToMeetYou.MODID)
 public class RiceToMeetYouNeoForge {
@@ -48,10 +54,15 @@ public class RiceToMeetYouNeoForge {
         modEventBus.addListener(FishSizeLootModifier::register);
         modEventBus.addListener(FishingCatchLootModifier::register);
         modEventBus.addListener(SquidMeatLootModifier::register);
+        modEventBus.addListener(DaifukuLootModifier::register);
         modEventBus.addListener(this::registerFishSpawnPlacements);
         modEventBus.addListener(this::registerFishAttributes);
         modEventBus.addListener(CreativeTabFiller::buildContents);
         NeoForge.EVENT_BUS.addListener(WandererTrades::onWandererTrades);
+        NeoForge.EVENT_BUS.addListener(EffectEvents::onEffectAdded);
+        NeoForge.EVENT_BUS.addListener(EffectEvents::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(EffectEvents::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(EffectEvents::onVanillaGameEvent);
         modEventBus.addListener(DeviceCapabilities::register);
         if (net.neoforged.fml.loading.FMLLoader.getDist().isClient()) {
             modEventBus.addListener(FishRenderers::registerLayers);

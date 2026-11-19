@@ -5,7 +5,13 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EntityWaterCurrentMixin",
-    "LivingEntityWaterfallMixin"
+    "LivingEntityWaterfallMixin",
+    "SnowlandFrictionMixin",
+    "SolsticeFreezeMixin",
+    "TeahouseStepSoundMixin"
+  ],
+  "client": [
+    "TipsyCameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1
