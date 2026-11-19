@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "rice_to_meet_you:block/isshobin",
+    "down": "rice_to_meet_you:block/isshobin",
+    "up": "rice_to_meet_you:block/isshobin",
+    "north": "rice_to_meet_you:block/isshobin",
+    "south": "rice_to_meet_you:block/isshobin",
+    "east": "rice_to_meet_you:block/isshobin",
+    "west": "rice_to_meet_you:block/isshobin"
+  }
+}

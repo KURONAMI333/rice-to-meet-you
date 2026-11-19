@@ -6,6 +6,8 @@ import com.kuronami.ricetomeetyou.device.DeviceKind;
 import com.kuronami.ricetomeetyou.device.KamadoBlock;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
+import com.kuronami.ricetomeetyou.serving.VesselBlock;
+import com.kuronami.ricetomeetyou.serving.VesselCatalog;
 import com.kuronami.ricetomeetyou.world.AmanoriBlock;
 import com.kuronami.ricetomeetyou.world.CropData;
 import com.kuronami.ricetomeetyou.world.ModCropBlock;
@@ -28,6 +30,14 @@ public final class ModBlocks {
             BLOCKS.register("shikomi_daru", () -> new DeviceBlock(DeviceKind.SHIKOMI_DARU));
     public static final RegistryHolder<Block> SUSHI_OKE =
             BLOCKS.register("sushi_oke", () -> new DeviceBlock(DeviceKind.SUSHI_OKE));
+    public static final RegistryHolder<Block> PLATE =
+            BLOCKS.register("plate", () -> new VesselBlock(VesselCatalog.PLATE));
+    public static final RegistryHolder<Block> DONBURI =
+            BLOCKS.register("donburi", () -> new VesselBlock(VesselCatalog.DONBURI));
+    public static final RegistryHolder<Block> CHAWAN =
+            BLOCKS.register("chawan", () -> new VesselBlock(VesselCatalog.CHAWAN));
+    public static final RegistryHolder<Block> ISSHOBIN =
+            BLOCKS.register("isshobin", () -> new VesselBlock(VesselCatalog.ISSHOBIN));
 
     private ModBlocks() {
     }

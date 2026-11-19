@@ -4,8 +4,12 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
+import com.kuronami.ricetomeetyou.serving.VesselBlock;
+import com.kuronami.ricetomeetyou.serving.VesselBlockEntity;
+import com.kuronami.ricetomeetyou.serving.VesselCatalog;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class ModBlockEntities {
@@ -17,6 +21,18 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("device", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new DeviceBlockEntity(pos, state),
                     ModBlocks.KAMA.get(), ModBlocks.SHIKOMI_DARU.get(), ModBlocks.SUSHI_OKE.get()
+            ).build(null));
+
+    public static final RegistryHolder<BlockEntityType<VesselBlockEntity>> VESSEL_TYPE =
+            BLOCK_ENTITY_TYPES.register("vessel", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> {
+                        Block block = state.getBlock();
+                        var definition = block instanceof VesselBlock vessel
+                                ? vessel.definition() : VesselCatalog.PLATE;
+                        return new VesselBlockEntity(pos, state, definition);
+                    },
+                    ModBlocks.PLATE.get(), ModBlocks.DONBURI.get(),
+                    ModBlocks.CHAWAN.get(), ModBlocks.ISSHOBIN.get()
             ).build(null));
 
     private ModBlockEntities() {
