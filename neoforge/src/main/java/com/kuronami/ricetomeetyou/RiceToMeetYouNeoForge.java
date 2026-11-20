@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou;
 
 import com.kuronami.ricetomeetyou.client.FishRenderers;
+import com.kuronami.ricetomeetyou.client.WagyuRenderer;
 import com.kuronami.ricetomeetyou.config.DevFastForwardConfig;
 import com.kuronami.ricetomeetyou.config.FishConfig;
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
@@ -12,6 +13,7 @@ import com.kuronami.ricetomeetyou.loot.FishSizeLootModifier;
 import com.kuronami.ricetomeetyou.loot.SquidMeatLootModifier;
 import com.kuronami.ricetomeetyou.event.CreativeTabFiller;
 import com.kuronami.ricetomeetyou.event.EffectEvents;
+import com.kuronami.ricetomeetyou.event.GatherEvents;
 import com.kuronami.ricetomeetyou.event.WandererTrades;
 import com.kuronami.ricetomeetyou.device.DeviceCapabilities;
 import com.kuronami.ricetomeetyou.platform.ItemPortHandler;
@@ -57,16 +59,21 @@ public class RiceToMeetYouNeoForge {
         modEventBus.addListener(DaifukuLootModifier::register);
         modEventBus.addListener(this::registerFishSpawnPlacements);
         modEventBus.addListener(this::registerFishAttributes);
+        modEventBus.addListener(this::registerWagyuAttributes);
+        modEventBus.addListener(this::registerWagyuSpawnPlacement);
         modEventBus.addListener(CreativeTabFiller::buildContents);
         NeoForge.EVENT_BUS.addListener(WandererTrades::onWandererTrades);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onEffectAdded);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onVanillaGameEvent);
+        NeoForge.EVENT_BUS.addListener(GatherEvents::onBlockDrops);
+        NeoForge.EVENT_BUS.addListener(GatherEvents::onPlayerTick);
         modEventBus.addListener(DeviceCapabilities::register);
         if (net.neoforged.fml.loading.FMLLoader.getDist().isClient()) {
             modEventBus.addListener(FishRenderers::registerLayers);
             modEventBus.addListener(FishRenderers::register);
+            modEventBus.addListener(WagyuRenderer::register);
         }
         com.kuronami.ricetomeetyou.device.WaitTime.setConfiguredMultiplier(
                 () -> DevFastForwardConfig.SPEC.isLoaded() ? DevFastForwardConfig.fermentMultiplier() : 1.0D);
@@ -112,6 +119,18 @@ public class RiceToMeetYouNeoForge {
         event.register(ModEntities.EEL.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
                 net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 RiceFish::canSpawnInWater, operation);
+    }
+
+    private void registerWagyuAttributes(EntityAttributeCreationEvent event) {
+        event.put(ModEntities.WAGYU.get(), net.minecraft.world.entity.animal.Cow.createAttributes().build());
+    }
+
+    private void registerWagyuSpawnPlacement(RegisterSpawnPlacementsEvent event) {
+        event.register(ModEntities.WAGYU.get(),
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.minecraft.world.entity.animal.Animal::checkMobSpawnRules,
+                net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {

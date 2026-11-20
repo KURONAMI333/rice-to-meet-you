@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:leather" },
+    { "item": "minecraft:leather" },
+    { "item": "minecraft:glass" },
+    { "item": "minecraft:glass" },
+    { "item": "minecraft:iron_ingot" }
+  ],
+  "result": {
+    "id": "rice_to_meet_you:iso_goggles",
+    "count": 1
+  }
+}

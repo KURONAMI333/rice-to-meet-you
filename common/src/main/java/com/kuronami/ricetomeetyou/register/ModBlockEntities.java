@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.register;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.gather.TrapBlockEntity;
+import com.kuronami.ricetomeetyou.gather.IsoTubBlockEntity;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
@@ -65,6 +66,10 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("trap", () -> Services.PLATFORM.createBlockEntityType(
                     TrapBlockEntity::new,
                     ModBlocks.OCTOPUS_POT.get(), ModBlocks.FISHING_NET.get()));
+
+    public static final RegistryHolder<BlockEntityType<IsoTubBlockEntity>> ISO_TUB =
+            BLOCK_ENTITY_TYPES.register("iso_tub", () -> Services.PLATFORM
+                    .createBlockEntityType(IsoTubBlockEntity::new, ModBlocks.ISO_TUB.get()));
 
     private ModBlockEntities() {
     }

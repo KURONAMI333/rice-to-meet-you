@@ -1,11 +1,14 @@
 package com.kuronami.ricetomeetyou.register;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.entity.WagyuSpawnEggItem;
 import com.kuronami.ricetomeetyou.fish.FishBucketItem;
 import com.kuronami.ricetomeetyou.fish.FishSpawnEggItem;
 import com.kuronami.ricetomeetyou.gather.HarpoonItem;
 import com.kuronami.ricetomeetyou.gather.IsoChiselItem;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
+import com.kuronami.ricetomeetyou.gather.IsoGogglesItem;
+import com.kuronami.ricetomeetyou.gather.IsoWetsuitItem;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 import com.kuronami.ricetomeetyou.world.CropData;
@@ -76,6 +79,7 @@ public final class ModItems {
     public static final RegistryHolder<Item> SUSHI_RICE = ITEMS.register("sushi_rice",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SALT = ITEMS.register("salt", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NIGARI = ITEMS.register("nigari", () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> DRIED_SOYBEAN = ITEMS.register("dried_soybean",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BEAN_SPROUTS = ITEMS.register("bean_sprouts",
@@ -113,6 +117,14 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> GRILLED_SALMON = ITEMS.register("grilled_salmon",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SEARED_SALMON_FILLET = ITEMS.register("seared_salmon_fillet",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MARBLED_BEEF = ITEMS.register("marbled_beef",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SEARED_MARBLED_BEEF = ITEMS.register("seared_marbled_beef",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> WAGYU_SPAWN_EGG = ITEMS.register("wagyu_spawn_egg",
+            () -> new WagyuSpawnEggItem(ModEntities.WAGYU::get));
     public static final RegistryHolder<Item> KATSUOBUSHI = ITEMS.register("katsuobushi",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> CHUKA_MEN_THICK = ITEMS.register("chuka_men_thick",
@@ -311,6 +323,10 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BROKEN_SASHIMI = ITEMS.register("sashimi_broken",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ISO_GOGGLES = ITEMS.register("iso_goggles", IsoGogglesItem::new);
+    public static final RegistryHolder<Item> ISO_WETSUIT = ITEMS.register("iso_wetsuit", IsoWetsuitItem::new);
+    public static final RegistryHolder<Item> ISO_TUB = ITEMS.register("iso_tub",
+            () -> new BlockItem(ModBlocks.ISO_TUB.get(), new Item.Properties()));
     public static final RegistryHolder<Item> KAISENDON = ITEMS.register("kaisendon",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BROKEN_KAISENDON = ITEMS.register("kaisendon_broken",

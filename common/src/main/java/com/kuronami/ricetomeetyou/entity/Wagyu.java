@@ -1,0 +1,21 @@
+package com.kuronami.ricetomeetyou.entity;
+
+import com.kuronami.ricetomeetyou.register.ModEntities;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.level.Level;
+
+public class Wagyu extends Cow {
+
+    public Wagyu(EntityType<? extends Wagyu> type, Level level) {
+        super(type, level);
+    }
+
+    @Override
+    public Wagyu getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return ModEntities.WAGYU.get().create(level);
+    }
+}
