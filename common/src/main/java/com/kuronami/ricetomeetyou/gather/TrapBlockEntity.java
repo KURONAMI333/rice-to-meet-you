@@ -9,6 +9,7 @@ import com.kuronami.ricetomeetyou.fish.FishSizeRules;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.fish.FishTags;
 import com.kuronami.ricetomeetyou.fish.FishTier;
+import com.kuronami.ricetomeetyou.fish.VanillaFish;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 
@@ -18,6 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -115,10 +117,15 @@ public final class TrapBlockEntity extends BlockEntity {
                     pool.add(candidate);
                 }
             }
-            if (pool.isEmpty()) {
+            List<Item> vanilla = VanillaFish.candidates(biome);
+            if (pool.isEmpty() && vanilla.isEmpty()) {
                 return ItemStack.EMPTY;
             }
-            species = pool.get(random.nextInt(pool.size()));
+            int pick = random.nextInt(pool.size() + vanilla.size());
+            if (pick >= pool.size()) {
+                return VanillaFish.live(vanilla.get(pick - pool.size()));
+            }
+            species = pool.get(pick);
         }
         FishSizeData size = species.rollSize(random);
         if (kind == TrapBlock.TrapKind.FISHING_NET

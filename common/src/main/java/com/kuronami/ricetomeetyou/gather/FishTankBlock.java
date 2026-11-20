@@ -64,6 +64,11 @@ public class FishTankBlock extends Block implements EntityBlock {
                     ? ItemInteractionResult.SUCCESS
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        if (LiveFish.isLiveFish(stack)) {
+            return releaseCaughtFish(level, pos, player, stack)
+                    ? ItemInteractionResult.SUCCESS
+                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
@@ -107,6 +112,22 @@ public class FishTankBlock extends Block implements EntityBlock {
         return true;
     }
 
+    /** 網・タコ壺から出した生きた魚を、バケツへ移さずそのまま放す。 */
+    private static boolean releaseCaughtFish(Level level, BlockPos pos, Player player, ItemStack stack) {
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, pos);
+        if (!FishTankBlockEntity.canHold(cluster, stack)) {
+            return false;
+        }
+        if (level.isClientSide) {
+            return true;
+        }
+        FishTankBlockEntity target = cluster.get(0);
+        target.addFish(stack);
+        FishTankBlockEntity.sync(cluster);
+        stack.consume(1, player);
+        return true;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
@@ -122,8 +143,8 @@ public class FishTankBlock extends Block implements EntityBlock {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
-            ItemStack bucket = LiveFish.bucketFromFish(taken);
-            give(player, bucket.isEmpty() ? taken : bucket);
+            // 素手で取り出すと生きた魚そのものが手に入る（DESIGN l.838）。バケツを渡すと、放した時に返した空のバケツと合わせて増えてしまう。
+            give(player, taken);
             FishTankBlockEntity.sync(cluster);
         }
         return InteractionResult.SUCCESS;
@@ -157,9 +178,7 @@ public class FishTankBlock extends Block implements EntityBlock {
                 }
             }
             if (!kept) {
-                ItemStack bucket = LiveFish.bucketFromFish(stack);
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(),
-                        bucket.isEmpty() ? stack : bucket);
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
             }
         }
         for (List<FishTankBlockEntity> piece : pieces) {

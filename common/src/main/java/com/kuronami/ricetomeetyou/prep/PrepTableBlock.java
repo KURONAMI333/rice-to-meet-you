@@ -279,6 +279,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
         if (result.getItem() == ModItems.KATSUOBUSHI.get()) {
             result.setCount(KatsuobushiRules.count(FishSizes.tier(material)));
         }
+        LiveFish.carryIkejime(material, result);
         return result;
     }
 

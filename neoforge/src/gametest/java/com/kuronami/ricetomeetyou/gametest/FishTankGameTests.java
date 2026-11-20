@@ -8,6 +8,7 @@ import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.fish.FishTier;
 import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
 import com.kuronami.ricetomeetyou.gather.FishTankRules;
+import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 
 import net.minecraft.core.BlockPos;
@@ -139,8 +140,16 @@ public class FishTankGameTests {
                 net.minecraft.core.Direction.UP, helper.absolutePos(pos), false);
         check(helper, state.useWithoutItem(helper.getLevel(), player, hit) == InteractionResult.SUCCESS,
                 "bare hand could not take a fish");
-        check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).getItem()
-                == FishSpecies.SHRIMP.bucketItem(), "fish was not returned in its live bucket");
+        ItemStack taken = player.getItemInHand(InteractionHand.MAIN_HAND);
+        check(helper, LiveFish.isLiveFish(taken) && !LiveFish.isLiveFishBucket(taken),
+                "bare hand did not get the live fish itself: " + taken);
+        int buckets = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(Items.BUCKET) || LiveFish.isLiveFishBucket(stack)) {
+                buckets += stack.getCount();
+            }
+        }
+        check(helper, buckets <= 2, "taking a fish back made a bucket out of nothing: buckets=" + buckets);
         check(helper, FishTankBlockEntity.fishCount(cluster) == 1, "more than one fish was taken");
         helper.succeed();
     }
@@ -177,8 +186,10 @@ public class FishTankGameTests {
         BlockPos abs = helper.absolutePos(pos);
         List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
                 new AABB(abs).inflate(1.0D));
-        check(helper, drops.stream().anyMatch(entity -> entity.getItem().getItem()
-                == FishSpecies.SHRIMP.bucketItem()), "breaking the tank destroyed the fish");
+        check(helper, drops.stream().anyMatch(entity -> LiveFish.isLiveFish(entity.getItem())),
+                "breaking the tank destroyed the fish");
+        check(helper, drops.stream().noneMatch(entity -> LiveFish.isLiveFishBucket(entity.getItem())),
+                "breaking the tank made a bucket out of nothing");
         helper.succeed();
     }
 

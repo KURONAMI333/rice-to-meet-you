@@ -10,9 +10,8 @@ import com.kuronami.ricetomeetyou.effect.Shitatsuzumi;
 import com.kuronami.ricetomeetyou.effect.ShitatsuzumiCooldown;
 import com.kuronami.ricetomeetyou.effect.UpstreamBehavior;
 import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModMobEffects;
-import com.kuronami.ricetomeetyou.slice.SliceItems;
-import com.kuronami.ricetomeetyou.slice.SliceMobEffects;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -139,7 +138,7 @@ public class EffectGameTests {
     @GameTest(template = "empty3x3x3")
     public static void poisonBinderBlocksPoisonAndWeakness(GameTestHelper helper) {
         Mob warded = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 1, 1));
-        warded.addEffect(new MobEffectInstance(SliceMobEffects.poisonBinder(), 200));
+        warded.addEffect(new MobEffectInstance(ModMobEffects.poisonBinder(), 200));
         warded.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
         warded.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100));
         check(helper, !warded.hasEffect(MobEffects.POISON), "poison was applied through poison binder");
@@ -152,8 +151,8 @@ public class EffectGameTests {
         check(helper, plain.hasEffect(MobEffects.WEAKNESS), "control entity did not receive weakness");
 
         ServerPlayer eater = helper.makeMockServerPlayerInLevel();
-        DishEffects.apply(new ItemStack(SliceItems.PUFFERFISH_NIGIRI.get()), eater);
-        check(helper, eater.hasEffect(SliceMobEffects.poisonBinder()),
+        DishEffects.apply(new ItemStack(ModItems.PUFFERFISH_NIGIRI.get()), eater);
+        check(helper, eater.hasEffect(ModMobEffects.poisonBinder()),
                 "eating the slice pufferfish nigiri did not apply poison binder");
         helper.succeed();
     }

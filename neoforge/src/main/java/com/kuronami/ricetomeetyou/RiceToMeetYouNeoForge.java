@@ -19,6 +19,8 @@ import com.kuronami.ricetomeetyou.event.EffectEvents;
 import com.kuronami.ricetomeetyou.event.GatherEvents;
 import com.kuronami.ricetomeetyou.event.WandererTrades;
 import com.kuronami.ricetomeetyou.device.DeviceCapabilities;
+import com.kuronami.ricetomeetyou.dish.PufferfishNigiri;
+import com.kuronami.ricetomeetyou.event.PoisonBinderEvents;
 import com.kuronami.ricetomeetyou.platform.ItemPortHandler;
 import com.kuronami.ricetomeetyou.network.WorkNetwork;
 import com.kuronami.ricetomeetyou.platform.registry.NeoForgeRegistrationProvider;
@@ -45,11 +47,7 @@ public class RiceToMeetYouNeoForge {
 
     public RiceToMeetYouNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         ModRegistries.init();
-        try {
-            Class.forName("com.kuronami.ricetomeetyou.slice.SliceRegistration")
-                    .getMethod("register").invoke(null);
-        } catch (ReflectiveOperationException ignored) {
-        }
+        PufferfishNigiri.register();
         com.kuronami.ricetomeetyou.register.NeoForgeMenus.register();
         NeoForgeRegistrationProvider.registerAll(modEventBus);
         modContainer.registerConfig(ModConfig.Type.CLIENT, SkillCheckConfig.SPEC);
@@ -71,6 +69,7 @@ public class RiceToMeetYouNeoForge {
         NeoForge.EVENT_BUS.addListener(EffectEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onVanillaGameEvent);
+        NeoForge.EVENT_BUS.addListener(PoisonBinderEvents::onMobEffectApplicable);
         NeoForge.EVENT_BUS.addListener(GatherEvents::onBlockDrops);
         NeoForge.EVENT_BUS.addListener(GatherEvents::onPlayerTick);
         modEventBus.addListener(DeviceCapabilities::register);
