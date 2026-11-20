@@ -88,6 +88,12 @@ public class CropGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void chiliPlantGrowHarvest(GameTestHelper helper) {
+        cropCycle(helper, "chili");
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void riceHarvestSometimesDropsGlutinousSeeds(GameTestHelper helper) {
         CropData data = ModCrops.byId("rice");
         BlockPos plant = prepare(helper, data, data.maxAge());

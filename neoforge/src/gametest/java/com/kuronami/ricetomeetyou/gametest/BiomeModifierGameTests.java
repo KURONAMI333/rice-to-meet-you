@@ -23,7 +23,8 @@ public class BiomeModifierGameTests {
             "add_octopus_spawns", "add_eel_spawns",
             "add_amanori",
             "add_wild_adzuki", "add_wild_cabbage", "add_wild_daikon", "add_wild_ginger", "add_wild_rice",
-            "add_wild_scallion", "add_wild_soybean", "add_wild_tea", "add_wild_wasabi");
+            "add_wild_scallion", "add_wild_soybean", "add_wild_tea", "add_wild_wasabi",
+            "add_wild_chili", "add_wagyu_spawns");
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
