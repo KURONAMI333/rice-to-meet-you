@@ -42,6 +42,13 @@ public final class P2_7EffectEvents {
                     EffectRules.STEADY_LIVER_RESISTANCE_TICKS, 1));
         } else if (instance.is(ModMobEffects.sakizuke())) {
             SakizukeState.mark(player.getUUID());
+        } else if (instance.is(ModMobEffects.temakiParty()) && player.level() instanceof ServerLevel level) {
+            double r = EffectRules.PARTY_RADIUS;
+            AABB area = new AABB(player.getX() - r, player.getY() - r, player.getZ() - r,
+                    player.getX() + r, player.getY() + r, player.getZ() + r);
+            for (Player friend : level.getEntitiesOfClass(Player.class, area)) {
+                P2_7Behaviors.temakiPartyHeals(player, friend);
+            }
         }
     }
 
