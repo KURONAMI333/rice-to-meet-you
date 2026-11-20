@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.gather;
 
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -39,21 +40,28 @@ public final class HarpoonItem extends Item {
             return;
         }
         int charged = getUseDuration(stack, entity) - timeLeft;
-        boolean ready = charged >= GatherRules.HARPOON_CHARGE_TICKS && player.isInWater();
+        boolean ready = charged >= GatherRules.HARPOON_CHARGE_TICKS
+                && level.getFluidState(player.blockPosition()).is(FluidTags.WATER);
         float damage = ready ? GatherRules.HARPOON_WATER_DAMAGE : GatherRules.HARPOON_LAND_DAMAGE;
         strike(player, damage);
     }
 
-    /** 視線の先にいる一番近い生き物を突く。溜め・水中の判定は呼び出し側が行う。 */
+    /** 向いている方向の届く範囲にいる一番近い生き物を突く。溜め・水中の判定は呼び出し側が行う。 */
     public static boolean strike(Player player, float damage) {
         Level level = player.level();
-        Vec3 eye = player.getEyePosition();
-        Vec3 tip = eye.add(player.getLookAngle().scale(GatherRules.HARPOON_REACH));
-        AABB area = new AABB(eye, tip).inflate(0.75D);
+        Vec3 center = player.position().add(0.0D, 0.5D, 0.0D);
+        Vec3 look = player.getLookAngle();
+        AABB area = new AABB(net.minecraft.core.BlockPos.containing(center))
+                .inflate(GatherRules.HARPOON_REACH + 1.0D);
         Entity target = null;
         double nearest = Double.MAX_VALUE;
         for (Entity candidate : level.getEntities(player, area, entity -> entity instanceof LivingEntity)) {
-            double distance = candidate.distanceToSqr(eye);
+            Vec3 delta = candidate.position().subtract(center);
+            double distance = delta.length();
+            if (distance > GatherRules.HARPOON_REACH || distance < 0.001D
+                    || look.dot(delta.scale(1.0D / distance)) < 0.3D) {
+                continue;
+            }
             if (distance < nearest) {
                 nearest = distance;
                 target = candidate;
