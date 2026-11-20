@@ -165,7 +165,7 @@
   "effect.rice_to_meet_you.tipsy": "ほろ酔い",
   "effect.rice_to_meet_you.tipsy.description": "攻撃が強くなり、視界が少し揺れる。",
   "effect.rice_to_meet_you.ink": "墨吐き",
-  "effect.rice_to_meet_you.ink.description": "攻撃された時、周りの敵を盲目にする。仲間はならない。",
+  "effect.rice_to_meet_you.ink.description": "攻撃された時、周りの敵を盲目にする。仲間には効かない。",
   "effect.rice_to_meet_you.cleansing": "清め塩",
   "effect.rice_to_meet_you.cleansing.description": "攻撃がアンデッドに大きなダメージを与える。",
   "effect.rice_to_meet_you.hanami": "花見",
