@@ -4,11 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.kuronami.ricetomeetyou.effect.EffectDurations;
+import com.kuronami.ricetomeetyou.prep.PoisonMark;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -50,12 +53,27 @@ public final class DishEffects {
     }
 
     public static void apply(ItemStack dish, Player player) {
+        applyPoison(dish, player);
         if (dish.isEmpty() || !isCatalogDish(dish)) {
             return;
         }
         // 未登録の効果を飛ばす・不出来は無し・特上の舌鼓・サーバーだけ、は本体の処理に任せる
         com.kuronami.ricetomeetyou.effect.DishEffects.onEaten(player, ModDataComponents.getQuality(dish),
                 effectsFor(dish));
+    }
+
+    /** 毒の印が付いた料理を食べた時、バニラのフグと同じ効果を与える（器・手持ちの両方から呼ぶ）。 */
+    public static void applyPoison(ItemStack dish, Player player) {
+        if (dish.isEmpty() || player.level().isClientSide()) {
+            return;
+        }
+        PoisonMark mark = dish.get(ModDataComponents.POISON);
+        if (mark == null || !mark.poisonous()) {
+            return;
+        }
+        player.addEffect(new MobEffectInstance(MobEffects.POISON, 1200, 1));
+        player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 300, 2));
+        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 300, 0));
     }
 
     private static FixedDish fixedFor(ItemStack dish) {

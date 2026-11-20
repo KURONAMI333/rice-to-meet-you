@@ -50,7 +50,16 @@ public class DishEffectBindingGameTests {
             "rice_to_meet_you:uni_gunkan",
             "rice_to_meet_you:tarako_gunkan",
             "rice_to_meet_you:tunamayo_gunkan",
-            "rice_to_meet_you:tamago_nigiri");
+            "rice_to_meet_you:tamago_nigiri",
+            "rice_to_meet_you:unadon",
+            "rice_to_meet_you:chirashi",
+            "rice_to_meet_you:tessa",
+            "rice_to_meet_you:ara_jiru",
+            "rice_to_meet_you:chawanmushi",
+            "rice_to_meet_you:asari_miso",
+            "rice_to_meet_you:itawasa",
+            "rice_to_meet_you:kimo_sui",
+            "rice_to_meet_you:ika_shiozuke");
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")

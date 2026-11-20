@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,6 +22,9 @@ public final class FilletRegistry {
             new LinkedHashMap<>();
     private static final Map<TagKey<Item>, Function<CuttingRules.Result, List<ItemStack>>> TAG_PRODUCERS =
             new LinkedHashMap<>();
+    /** MODのアイテムは登録時点では未バインドなので、IDで遅延させて参照する。 */
+    private static final Map<String, Function<CuttingRules.Result, List<ItemStack>>> ID_PRODUCERS =
+            new LinkedHashMap<>();
     private static final Map<Item, Byproduct> BYPRODUCTS = new LinkedHashMap<>();
 
     private record Byproduct(double chance, java.util.function.Supplier<ItemStack> supplier) {
@@ -35,6 +39,10 @@ public final class FilletRegistry {
 
     public static void registerItems(Item fish, Function<CuttingRules.Result, List<ItemStack>> producer) {
         ITEM_PRODUCERS.put(fish, producer);
+    }
+
+    public static void registerItems(String itemId, Function<CuttingRules.Result, List<ItemStack>> producer) {
+        ID_PRODUCERS.put(itemId, producer);
     }
 
     public static void registerTag(TagKey<Item> tag, Function<CuttingRules.Result, List<ItemStack>> producer) {
@@ -54,6 +62,10 @@ public final class FilletRegistry {
 
     private static Function<CuttingRules.Result, List<ItemStack>> producerFor(Item fish) {
         Function<CuttingRules.Result, List<ItemStack>> producer = ITEM_PRODUCERS.get(fish);
+        if (producer != null) {
+            return producer;
+        }
+        producer = ID_PRODUCERS.get(BuiltInRegistries.ITEM.getKey(fish).toString());
         if (producer != null) {
             return producer;
         }

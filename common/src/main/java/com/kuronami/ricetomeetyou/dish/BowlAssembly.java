@@ -22,7 +22,8 @@ public final class BowlAssembly {
     public static final Set<String> BOWL_DISH_IDS = Set.of(
             "rice_to_meet_you:tonkotsu_ramen",
             "rice_to_meet_you:miso_ramen",
-            "rice_to_meet_you:tempura_don");
+            "rice_to_meet_you:tempura_don",
+            "rice_to_meet_you:unadon");
 
     private static final Map<String, String> POOR_IDS = Map.of(
             "rice_to_meet_you:tonkotsu_ramen", "rice_to_meet_you:tonkotsu_ramen_poor",

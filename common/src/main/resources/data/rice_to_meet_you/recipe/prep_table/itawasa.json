@@ -1,0 +1,8 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "item": "rice_to_meet_you:kamaboko" },
+  "second": { "item": "rice_to_meet_you:wasabi" },
+  "tool": "rice_to_meet_you:knives",
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:itawasa", "count": 1 }
+}
