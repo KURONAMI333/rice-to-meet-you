@@ -179,13 +179,22 @@ public class P2_7EffectGameTests {
     public static void doyoNoUshiStopsExhaustion(GameTestHelper helper) {
         ServerPlayer eater = eater(helper, "unadon", Quality.REGULAR);
         check(helper, eater.hasEffect(ModMobEffects.doyoNoUshi()), "unadon did not give doyo no ushi");
-        eater.getFoodData().setExhaustion(5.0F);
-        check(helper, P2_7Behaviors.doyoNoUshiStopsExhaustion(eater), "exhaustion was not stopped");
-        check(helper, eater.getFoodData().getExhaustionLevel() == 0.0F, "exhaustion did not reset");
+        eater.getAbilities().invulnerable = false;
+        eater.getFoodData().setExhaustion(0.0F);
+        eater.setSprinting(true);
+        eater.causeFoodExhaustion(1.0F);
+        check(helper, eater.getFoodData().getExhaustionLevel() == 0.0F, "sprinting still cost exhaustion");
+        eater.setSprinting(false);
+        eater.causeFoodExhaustion(1.0F);
+        check(helper, eater.getFoodData().getExhaustionLevel() == 1.0F,
+                "exhaustion outside sprinting was also stopped");
+
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
-        plain.getFoodData().setExhaustion(5.0F);
-        check(helper, !P2_7Behaviors.doyoNoUshiStopsExhaustion(plain), "control exhaustion was reset");
-        check(helper, plain.getFoodData().getExhaustionLevel() == 5.0F, "control exhausted on its own");
+        plain.getAbilities().invulnerable = false;
+        plain.getFoodData().setExhaustion(0.0F);
+        plain.setSprinting(true);
+        plain.causeFoodExhaustion(1.0F);
+        check(helper, plain.getFoodData().getExhaustionLevel() == 1.0F, "control sprint cost no exhaustion");
         helper.succeed();
     }
 

@@ -85,7 +85,6 @@ public final class P2_7EffectEvents {
             return;
         }
         P2_7Behaviors.rationRestores(player);
-        P2_7Behaviors.doyoNoUshiStopsExhaustion(player);
         if (player.hasEffect(ModMobEffects.inari()) && player.tickCount % EffectRules.INARI_SCAN_INTERVAL == 0) {
             double r = EffectRules.INARI_RADIUS;
             AABB area = new AABB(player.getX() - r, player.getY() - r, player.getZ() - r,

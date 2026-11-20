@@ -112,12 +112,9 @@ public final class P2_7Behaviors {
         return true;
     }
 
-    public static boolean doyoNoUshiStopsExhaustion(Player player) {
-        if (!player.hasEffect(ModMobEffects.doyoNoUshi())) {
-            return false;
-        }
-        player.getFoodData().setExhaustion(0.0F);
-        return true;
+    /** 土用の丑を持ち、いま走っている時だけ true。走り以外（採掘・空腹など）の減りは止めない。 */
+    public static boolean doyoNoUshiBlocksExhaustion(Player player) {
+        return player.isSprinting() && player.hasEffect(ModMobEffects.doyoNoUshi());
     }
 
     public static boolean steadyLiverWards(Player player) {
