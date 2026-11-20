@@ -140,6 +140,13 @@ public class W4aRecipeGameTests {
                             + ", recipe=" + (device.currentRecipe() == null ? "none"
                                     : device.currentRecipe().result().getItem())
                             + ", progress=" + device.progress() + ")");
+            check(helper, salt.byproduct().getItem() == ModItems.NIGARI.get(),
+                    "the salt recipe has no nigari byproduct");
+            boolean droppedNigari = helper.getLevel().getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(abs).inflate(2.0),
+                    entity -> entity.getItem().getItem() == ModItems.NIGARI.get()).stream().findAny().isPresent();
+            check(helper, droppedNigari, "boiling salt did not drop nigari");
         } finally {
             WaitTime.setSpeedMultiplierOverride(null);
         }
