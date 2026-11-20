@@ -176,17 +176,8 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             changed();
             return;
         }
-        if (hasRiceAndFillet()) {
-            ItemStack nigiri = NigiriRecipes.create(filletStack(), quality);
-            this.material = ItemStack.EMPTY;
-            this.second = ItemStack.EMPTY;
-            changed();
-            if (!nigiri.isEmpty() && this.level != null && !this.level.isClientSide) {
-                Block.popResource(this.level, this.worldPosition, nigiri);
-            }
-            return;
-        }
-        var gripHolder = GripRecipes.find(this.level, this.material, this.second);
+        var gripHolder = GripRecipes.find(this.level, this.material, this.second,
+                ItemStack.EMPTY, this.tool);
         if (gripHolder != null) {
             GripRecipe grip = gripHolder.value();
             ItemStack partStack = PrepTags.isMochi(this.material) ? this.material : this.second;
@@ -202,6 +193,16 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             changed();
             if (!dish.isEmpty() && this.level != null && !this.level.isClientSide) {
                 Block.popResource(this.level, this.worldPosition, dish);
+            }
+            return;
+        }
+        if (hasRiceAndFillet()) {
+            ItemStack nigiri = NigiriRecipes.create(filletStack(), quality);
+            this.material = ItemStack.EMPTY;
+            this.second = ItemStack.EMPTY;
+            changed();
+            if (!nigiri.isEmpty() && this.level != null && !this.level.isClientSide) {
+                Block.popResource(this.level, this.worldPosition, nigiri);
             }
             return;
         }

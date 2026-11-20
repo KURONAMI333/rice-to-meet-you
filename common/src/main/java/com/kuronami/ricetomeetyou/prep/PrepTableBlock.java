@@ -234,14 +234,20 @@ public class PrepTableBlock extends Block implements EntityBlock {
 
     private static boolean startGrip(Player player, Level level, PrepTableBlockEntity table, BlockPos pos,
                                      ItemStack held) {
-        ResourceLocation recipe = GRIP_RECIPE;
-        if (!table.hasRiceAndFillet()) {
-            RecipeHolder<GripRecipe> grip = GripRecipes.find(level, table.material(), table.second(),
-                    held, table.tool());
-            if (grip == null) {
+        ResourceLocation recipe;
+        RecipeHolder<GripRecipe> grip = GripRecipes.find(level, table.material(), table.second(),
+                held, table.tool());
+        if (grip != null) {
+            recipe = grip.id();
+        } else {
+            RecipeHolder<GripRecipe> any = GripRecipes.findAny(level, table.material(), table.second());
+            if (any != null && any.value().needsTool()) {
                 return false;
             }
-            recipe = grip.id();
+            if (!table.hasRiceAndFillet()) {
+                return false;
+            }
+            recipe = GRIP_RECIPE;
         }
         WorkRecordManager.start(player.getUUID(), pos, recipe,
                 table.currentMaterials(), HandWorkType.GRIP);

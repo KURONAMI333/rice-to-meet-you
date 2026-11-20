@@ -21,6 +21,7 @@ public final class FilletRegistry {
             new LinkedHashMap<>();
     private static final Map<TagKey<Item>, Function<CuttingRules.Result, List<ItemStack>>> TAG_PRODUCERS =
             new LinkedHashMap<>();
+    private static final Map<Item, java.util.function.Supplier<ItemStack>> BYPRODUCTS = new LinkedHashMap<>();
 
     private FilletRegistry() {
     }
@@ -35,6 +36,11 @@ public final class FilletRegistry {
 
     public static void registerTag(TagKey<Item> tag, Function<CuttingRules.Result, List<ItemStack>> producer) {
         TAG_PRODUCERS.put(tag, producer);
+    }
+
+    /** 捌いた時に切り身と一緒に出る物。元の魚を「知っている魚」にはしない（DESIGN 4.6.8 の未知の魚の扱いを保つ）。 */
+    public static void registerByproduct(Item fish, java.util.function.Supplier<ItemStack> byproduct) {
+        BYPRODUCTS.put(fish, byproduct);
     }
 
     private static Function<CuttingRules.Result, List<ItemStack>> producerFor(Item fish) {
@@ -58,7 +64,16 @@ public final class FilletRegistry {
             return List.of();
         }
         List<ItemStack> produced = new ArrayList<>();
-        for (ItemStack stack : producer.apply(result)) {
+        if (producer != null) {
+            for (ItemStack stack : producer.apply(result)) {
+                if (!stack.isEmpty()) {
+                    produced.add(stack.copy());
+                }
+            }
+        }
+        java.util.function.Supplier<ItemStack> byproduct = BYPRODUCTS.get(fish);
+        if (byproduct != null) {
+            ItemStack stack = byproduct.get();
             if (!stack.isEmpty()) {
                 produced.add(stack.copy());
             }
