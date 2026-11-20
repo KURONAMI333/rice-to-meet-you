@@ -41,8 +41,16 @@ public class DishEffectBindingGameTests {
 
     private static final BlockPos VESSEL = new BlockPos(1, 2, 1);
 
-    /** 効果は P2-7 で付ける9品。この一覧だけ効果なしを許し、それ以外の効果なしは落とす。 */
+    /** 効果は P2-7 で付ける料理。この一覧だけ効果なしを許し、それ以外の効果なしは落とす。 */
     private static final Set<String> P2_7_PENDING = Set.of(
+            "rice_to_meet_you:tekka_maki",
+            "rice_to_meet_you:temaki",
+            "rice_to_meet_you:inari",
+            "rice_to_meet_you:ikura_gunkan",
+            "rice_to_meet_you:uni_gunkan",
+            "rice_to_meet_you:tarako_gunkan",
+            "rice_to_meet_you:tunamayo_gunkan",
+            "rice_to_meet_you:tamago_nigiri",
             "rice_to_meet_you:unadon",
             "rice_to_meet_you:chirashi",
             "rice_to_meet_you:tessa",

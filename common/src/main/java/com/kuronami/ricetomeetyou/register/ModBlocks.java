@@ -51,6 +51,8 @@ public final class ModBlocks {
             BLOCKS.register("sushi_oke", () -> new DeviceBlock(DeviceKind.SUSHI_OKE));
     public static final RegistryHolder<Block> POT =
             BLOCKS.register("pot", () -> new DeviceBlock(DeviceKind.POT));
+    public static final RegistryHolder<Block> PAN =
+            BLOCKS.register("pan", () -> new DeviceBlock(DeviceKind.PAN));
     public static final RegistryHolder<Block> FRYER =
             BLOCKS.register("fryer", () -> new DeviceBlock(DeviceKind.FRYER));
     public static final RegistryHolder<Block> GRILL =

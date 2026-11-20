@@ -1,0 +1,12 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "item": "rice_to_meet_you:dried_soybean" },
+    { "item": "rice_to_meet_you:nigari" }
+  ],
+  "water": 1000,
+  "result": { "id": "rice_to_meet_you:tofu", "count": 1 },
+  "duration": 600,
+  "requires_hand_work": false,
+  "result_carries_quality": false
+}

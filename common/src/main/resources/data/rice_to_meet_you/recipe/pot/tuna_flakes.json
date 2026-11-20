@@ -1,0 +1,12 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "item": "rice_to_meet_you:tuna_akami_fillet" },
+    { "item": "rice_to_meet_you:soybean_oil" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:tuna_flakes", "count": 1 },
+  "duration": 400,
+  "requires_hand_work": false,
+  "result_carries_quality": false
+}

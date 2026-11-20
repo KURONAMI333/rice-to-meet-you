@@ -35,9 +35,10 @@ public final class DishEatingEvents {
             return;
         }
         ItemStack stack = event.getItem();
-        DishEffects.applyPoison(stack, player);
         if (stack.is(PrepTags.DISHES)) {
             DishEffects.apply(stack, player);
+        } else {
+            DishEffects.applyPoison(stack, player);
         }
     }
 }

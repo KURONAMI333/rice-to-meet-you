@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "item": "minecraft:egg" },
+  "second": { "item": "rice_to_meet_you:soybean_oil" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:mayo_base", "count": 1 }
+}
