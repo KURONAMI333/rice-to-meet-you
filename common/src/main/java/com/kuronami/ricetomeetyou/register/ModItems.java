@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.register;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.entity.WagyuSpawnEggItem;
 import com.kuronami.ricetomeetyou.fish.FishBucketItem;
 import com.kuronami.ricetomeetyou.fish.FishSpawnEggItem;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
@@ -60,6 +61,7 @@ public final class ModItems {
     public static final RegistryHolder<Item> SUSHI_RICE = ITEMS.register("sushi_rice",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SALT = ITEMS.register("salt", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NIGARI = ITEMS.register("nigari", () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> DRIED_SOYBEAN = ITEMS.register("dried_soybean",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BEAN_SPROUTS = ITEMS.register("bean_sprouts",
@@ -97,6 +99,14 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> GRILLED_SALMON = ITEMS.register("grilled_salmon",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SEARED_SALMON_FILLET = ITEMS.register("seared_salmon_fillet",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MARBLED_BEEF = ITEMS.register("marbled_beef",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SEARED_MARBLED_BEEF = ITEMS.register("seared_marbled_beef",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> WAGYU_SPAWN_EGG = ITEMS.register("wagyu_spawn_egg",
+            () -> new WagyuSpawnEggItem(ModEntities.WAGYU::get));
     public static final RegistryHolder<Item> KATSUOBUSHI = ITEMS.register("katsuobushi",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> CHUKA_MEN_THICK = ITEMS.register("chuka_men_thick",
