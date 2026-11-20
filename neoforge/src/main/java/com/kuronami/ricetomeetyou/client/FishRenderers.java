@@ -17,6 +17,11 @@ public final class FishRenderers {
     public static final ModelLayerLocation TUNA_LAYER = layer("tuna");
     public static final ModelLayerLocation SHRIMP_LAYER = layer("shrimp");
     public static final ModelLayerLocation BONITO_LAYER = layer("bonito");
+    public static final ModelLayerLocation SEA_BREAM_LAYER = layer("sea_bream");
+    public static final ModelLayerLocation MACKEREL_LAYER = layer("mackerel");
+    public static final ModelLayerLocation YELLOWTAIL_LAYER = layer("yellowtail");
+    public static final ModelLayerLocation OCTOPUS_LAYER = layer("octopus");
+    public static final ModelLayerLocation EEL_LAYER = layer("eel");
 
     private FishRenderers() {
     }
@@ -33,6 +38,11 @@ public final class FishRenderers {
         event.registerLayerDefinition(TUNA_LAYER, CodModel::createBodyLayer);
         event.registerLayerDefinition(SHRIMP_LAYER, CodModel::createBodyLayer);
         event.registerLayerDefinition(BONITO_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(SEA_BREAM_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(MACKEREL_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(YELLOWTAIL_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(OCTOPUS_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(EEL_LAYER, CodModel::createBodyLayer);
     }
 
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
@@ -42,6 +52,16 @@ public final class FishRenderers {
                 context -> new FishRenderer(context, SHRIMP_LAYER, texture("shrimp")));
         event.registerEntityRenderer(ModEntities.BONITO.get(),
                 context -> new FishRenderer(context, BONITO_LAYER, texture("bonito")));
+        event.registerEntityRenderer(ModEntities.SEA_BREAM.get(),
+                context -> new FishRenderer(context, SEA_BREAM_LAYER, texture("sea_bream")));
+        event.registerEntityRenderer(ModEntities.MACKEREL.get(),
+                context -> new FishRenderer(context, MACKEREL_LAYER, texture("mackerel")));
+        event.registerEntityRenderer(ModEntities.YELLOWTAIL.get(),
+                context -> new FishRenderer(context, YELLOWTAIL_LAYER, texture("yellowtail")));
+        event.registerEntityRenderer(ModEntities.OCTOPUS.get(),
+                context -> new FishRenderer(context, OCTOPUS_LAYER, texture("octopus")));
+        event.registerEntityRenderer(ModEntities.EEL.get(),
+                context -> new FishRenderer(context, EEL_LAYER, texture("eel")));
     }
 
     static final class FishRenderer extends MobRenderer<RiceFish, CodModel<RiceFish>> {

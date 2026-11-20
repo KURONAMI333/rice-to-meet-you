@@ -36,7 +36,13 @@ public final class KaisendonNaming {
             return PREFIX + "many";
         }
         if (kinds.size() == 1) {
-            return PREFIX + (kinds.get(0).equals("tuna") ? "tekka" : kinds.get(0));
+            String kind = kinds.get(0);
+            if (kind.equals("tuna")) {
+                return PREFIX + "tekka";
+            }
+            if (kind.equals("salmon") || kind.equals("ikura")) {
+                return PREFIX + kind;
+            }
         }
         if (kinds.size() == 2 && kinds.contains("salmon") && kinds.contains("ikura")) {
             return PREFIX + "salmon_ikura";

@@ -1,0 +1,172 @@
+package com.kuronami.ricetomeetyou.gather;
+
+import java.util.function.Predicate;
+
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * 海底・浜に置かれた物として獲る貝とウニ（DESIGN 4.2.2「貝・ウニと素潜り」）。
+ * ウニとホタテは海の底、アサリは乾いた砂の浜と水深1ブロックまでの浅瀬に限る。
+ * 水に沈めて置ける（waterlogged）ので、水中でも空気の穴が開かない。
+ */
+public final class ShellfishBlock extends BushBlock implements SimpleWaterloggedBlock {
+
+    public static final MapCodec<ShellfishBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Kind.CODEC.fieldOf("kind").forGetter(ShellfishBlock::kind),
+            propertiesCodec())
+            .apply(instance, ShellfishBlock::new));
+
+    private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 2.0, 15.0);
+
+    private final Kind kind;
+
+    public enum Kind implements StringRepresentable {
+        /** 海底の岩・砂・砂利の上。深さは問わない（素潜りで獲る）。 */
+        SEA_URCHIN("sea_urchin", ShellfishBlock::isSeabed, -1),
+        /** 海底の岩・砂・砂利の上。深さは問わない（素潜りで獲る）。 */
+        SCALLOP("scallop", ShellfishBlock::isSeabed, -1),
+        /** 乾いた砂の浜と、水深1ブロックまでの浅瀬だけ（潮干狩り）。 */
+        CLAM("clam", ShellfishBlock::isSand, 1);
+
+        public static final com.mojang.serialization.Codec<Kind> CODEC =
+                StringRepresentable.fromEnum(Kind::values);
+
+        private final String name;
+        private final Predicate<BlockState> floor;
+        private final int maxWaterDepth;
+
+        Kind(String name, Predicate<BlockState> floor, int maxWaterDepth) {
+            this.name = name;
+            this.floor = floor;
+            this.maxWaterDepth = maxWaterDepth;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+
+        public boolean canSitOn(BlockState below) {
+            return this.floor.test(below);
+        }
+
+        /** この位置から上に数えた水の最大の深さ。-1 は無制限。 */
+        public int maxWaterDepth() {
+            return this.maxWaterDepth;
+        }
+    }
+
+    public ShellfishBlock(Kind kind, BlockBehaviour.Properties properties) {
+        super(properties);
+        this.kind = kind;
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(BlockStateProperties.WATERLOGGED, Boolean.FALSE));
+    }
+
+    public Kind kind() {
+        return this.kind;
+    }
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(BlockStateProperties.WATERLOGGED);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        boolean water = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
+        return this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, water);
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState state) {
+        return state.getValue(BlockStateProperties.WATERLOGGED)
+                ? Fluids.WATER.getSource(false)
+                : super.getFluidState(state);
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        BlockPos below = pos.below();
+        if (!this.kind.canSitOn(level.getBlockState(below))) {
+            return false;
+        }
+        boolean water = level.getFluidState(pos).getType() == Fluids.WATER;
+        // 置かれた state と実際の水が食い違うと、水中に空気の穴が開く（水深1の浅瀬に乾いたアサリ等）。
+        if (water != state.getValue(BlockStateProperties.WATERLOGGED)) {
+            return false;
+        }
+        int max = this.kind.maxWaterDepth();
+        if (max < 0) {
+            return true;
+        }
+        int depth = 0;
+        BlockPos cursor = pos;
+        while (depth <= max && level.getFluidState(cursor).getType() == Fluids.WATER) {
+            depth++;
+            cursor = cursor.above();
+        }
+        return depth <= max;
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState,
+                                     LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+        if (state.getValue(BlockStateProperties.WATERLOGGED)) {
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    private static boolean isSeabed(BlockState state) {
+        return state.is(BlockTags.SAND) || state.is(BlockTags.DIRT) || state.is(Blocks.GRAVEL)
+                || state.is(Blocks.CLAY) || state.is(BlockTags.BASE_STONE_OVERWORLD);
+    }
+
+    private static boolean isSand(BlockState state) {
+        return state.is(BlockTags.SAND);
+    }
+
+    public static BlockBehaviour.Properties shellfishProperties() {
+        return BlockBehaviour.Properties.of()
+                .noCollission()
+                .noOcclusion()
+                .destroyTime(0.3F)
+                .sound(SoundType.WET_GRASS)
+                .pushReaction(PushReaction.DESTROY);
+    }
+}

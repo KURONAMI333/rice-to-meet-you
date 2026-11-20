@@ -56,6 +56,36 @@ public class FishGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void seaBreamDropCarriesIndividualSize(GameTestHelper helper) {
+        assertDrop(helper, ModEntities.SEA_BREAM.get(), ModItems.RAW_SEA_BREAM.get(), 1.2f, FishTier.MEDIUM);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void mackerelDropCarriesIndividualSize(GameTestHelper helper) {
+        assertDrop(helper, ModEntities.MACKEREL.get(), ModItems.RAW_MACKEREL.get(), 1.5f, FishTier.LARGE);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void yellowtailDropCarriesIndividualSize(GameTestHelper helper) {
+        assertDrop(helper, ModEntities.YELLOWTAIL.get(), ModItems.RAW_YELLOWTAIL.get(), 1.7f, FishTier.LARGE);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void octopusDropCarriesIndividualSize(GameTestHelper helper) {
+        assertDrop(helper, ModEntities.OCTOPUS.get(), ModItems.RAW_OCTOPUS.get(), 0.9f, FishTier.MEDIUM);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void eelDropCarriesIndividualSize(GameTestHelper helper) {
+        assertDrop(helper, ModEntities.EEL.get(), ModItems.RAW_EEL.get(), 1.8f, FishTier.LARGE);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void tunaBucketKeepsSizeThroughRightClick(GameTestHelper helper) {
         assertBucketRoundTrip(helper, ModEntities.TUNA.get(), FishSpecies.TUNA,
                 ModItems.TUNA_BUCKET.get(), 1.8f, FishTier.LARGE);
@@ -73,6 +103,41 @@ public class FishGameTests {
     public static void bonitoBucketKeepsSizeThroughRightClick(GameTestHelper helper) {
         assertBucketRoundTrip(helper, ModEntities.BONITO.get(), FishSpecies.BONITO,
                 ModItems.BONITO_BUCKET.get(), 1.7f, FishTier.LARGE);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void seaBreamBucketKeepsSizeThroughRightClick(GameTestHelper helper) {
+        assertBucketRoundTrip(helper, ModEntities.SEA_BREAM.get(), FishSpecies.SEA_BREAM,
+                ModItems.SEA_BREAM_BUCKET.get(), 1.1f, FishTier.MEDIUM);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void mackerelBucketKeepsSizeThroughRightClick(GameTestHelper helper) {
+        assertBucketRoundTrip(helper, ModEntities.MACKEREL.get(), FishSpecies.MACKEREL,
+                ModItems.MACKEREL_BUCKET.get(), 1.6f, FishTier.LARGE);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void yellowtailBucketKeepsSizeThroughRightClick(GameTestHelper helper) {
+        assertBucketRoundTrip(helper, ModEntities.YELLOWTAIL.get(), FishSpecies.YELLOWTAIL,
+                ModItems.YELLOWTAIL_BUCKET.get(), 1.2f, FishTier.MEDIUM);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void octopusBucketKeepsSizeThroughRightClick(GameTestHelper helper) {
+        assertBucketRoundTrip(helper, ModEntities.OCTOPUS.get(), FishSpecies.OCTOPUS,
+                ModItems.OCTOPUS_BUCKET.get(), 0.8f, FishTier.MEDIUM);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void eelBucketKeepsSizeThroughRightClick(GameTestHelper helper) {
+        assertBucketRoundTrip(helper, ModEntities.EEL.get(), FishSpecies.EEL,
+                ModItems.EEL_BUCKET.get(), 0.7f, FishTier.MEDIUM);
     }
 
     @PrefixGameTestTemplate(false)
@@ -96,11 +161,33 @@ public class FishGameTests {
         verify(helper, items.getTag(FishTags.RAW_SHRIMP).isPresent(), "shrimp tag is missing");
         verify(helper, items.getTag(FishTags.RAW_BONITO).isPresent(), "bonito tag is missing");
         verify(helper, items.getTag(FishTags.RAW_SQUID).isPresent(), "squid tag is missing");
+        verify(helper, items.getTag(FishTags.RAW_SEA_BREAM).isPresent(), "sea bream tag is missing");
+        verify(helper, items.getTag(FishTags.RAW_MACKEREL).isPresent(), "mackerel tag is missing");
+        verify(helper, items.getTag(FishTags.RAW_YELLOWTAIL).isPresent(), "yellowtail tag is missing");
+        verify(helper, items.getTag(FishTags.RAW_OCTOPUS).isPresent(), "octopus tag is missing");
+        verify(helper, items.getTag(FishTags.RAW_EEL).isPresent(), "eel tag is missing");
         verify(helper, items.getTag(FishTags.COMMON_RAW_FISH).isPresent(), "common raw fish tag is missing");
+        verify(helper, items.getTag(FishTags.LIVE_FISH_BUCKETS).isPresent(), "live fish bucket tag is missing");
         verifyTag(helper, items, FishTags.RAW_TUNA, ModItems.RAW_TUNA.get());
         verifyTag(helper, items, FishTags.RAW_SHRIMP, ModItems.RAW_SHRIMP.get());
         verifyTag(helper, items, FishTags.RAW_BONITO, ModItems.RAW_BONITO.get());
+        verifyTag(helper, items, FishTags.RAW_SEA_BREAM, ModItems.RAW_SEA_BREAM.get());
+        verifyTag(helper, items, FishTags.RAW_MACKEREL, ModItems.RAW_MACKEREL.get());
+        verifyTag(helper, items, FishTags.RAW_YELLOWTAIL, ModItems.RAW_YELLOWTAIL.get());
+        verifyTag(helper, items, FishTags.RAW_OCTOPUS, ModItems.RAW_OCTOPUS.get());
+        verifyTag(helper, items, FishTags.RAW_EEL, ModItems.RAW_EEL.get());
         verifyTag(helper, items, FishTags.COMMON_RAW_FISH, ModItems.RAW_TUNA.get());
+        verifyTag(helper, items, FishTags.COMMON_RAW_FISH, ModItems.RAW_SEA_BREAM.get());
+        verifyTag(helper, items, FishTags.COMMON_RAW_FISH, ModItems.RAW_MACKEREL.get());
+        verifyTag(helper, items, FishTags.COMMON_RAW_FISH, ModItems.RAW_YELLOWTAIL.get());
+        verifyTag(helper, items, FishTags.COMMON_RAW_FISH, ModItems.RAW_OCTOPUS.get());
+        verifyTag(helper, items, FishTags.COMMON_RAW_FISH, ModItems.RAW_EEL.get());
+        verifyTag(helper, items, FishTags.LIVE_FISH_BUCKETS, ModItems.TUNA_BUCKET.get());
+        verifyTag(helper, items, FishTags.LIVE_FISH_BUCKETS, ModItems.SEA_BREAM_BUCKET.get());
+        verifyTag(helper, items, FishTags.LIVE_FISH_BUCKETS, ModItems.MACKEREL_BUCKET.get());
+        verifyTag(helper, items, FishTags.LIVE_FISH_BUCKETS, ModItems.YELLOWTAIL_BUCKET.get());
+        verifyTag(helper, items, FishTags.LIVE_FISH_BUCKETS, ModItems.OCTOPUS_BUCKET.get());
+        verifyTag(helper, items, FishTags.LIVE_FISH_BUCKETS, ModItems.EEL_BUCKET.get());
         helper.succeed();
     }
 
@@ -111,9 +198,92 @@ public class FishGameTests {
         verify(helper, biomes.getTag(FishTags.SPAWNS_TUNA).isPresent(), "tuna biome tag is missing");
         verify(helper, biomes.getTag(FishTags.SPAWNS_BONITO).isPresent(), "bonito biome tag is missing");
         verify(helper, biomes.getTag(FishTags.SPAWNS_SHRIMP).isPresent(), "shrimp biome tag is missing");
+        verify(helper, biomes.getTag(FishTags.SPAWNS_SEA_BREAM).isPresent(), "sea bream biome tag is missing");
+        verify(helper, biomes.getTag(FishTags.SPAWNS_MACKEREL).isPresent(), "mackerel biome tag is missing");
+        verify(helper, biomes.getTag(FishTags.SPAWNS_YELLOWTAIL).isPresent(), "yellowtail biome tag is missing");
+        verify(helper, biomes.getTag(FishTags.SPAWNS_OCTOPUS).isPresent(), "octopus biome tag is missing");
+        verify(helper, biomes.getTag(FishTags.SPAWNS_EEL).isPresent(), "eel biome tag is missing");
         verify(helper, biomes.getTag(FishTags.SPAWNS_TUNA).get()
                 .contains(biomes.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.DEEP_OCEAN)),
                 "deep ocean is not tagged for tuna");
+        verifyBiomeTag(helper, biomes, FishTags.SPAWNS_SEA_BREAM,
+                net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN,
+                net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN,
+                net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
+        verifyBiomeTag(helper, biomes, FishTags.SPAWNS_MACKEREL,
+                net.minecraft.world.level.biome.Biomes.OCEAN,
+                net.minecraft.world.level.biome.Biomes.COLD_OCEAN,
+                net.minecraft.world.level.biome.Biomes.DEEP_COLD_OCEAN);
+        verifyBiomeTag(helper, biomes, FishTags.SPAWNS_YELLOWTAIL,
+                net.minecraft.world.level.biome.Biomes.OCEAN);
+        verifyBiomeTag(helper, biomes, FishTags.SPAWNS_OCTOPUS,
+                net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
+        verifyBiomeTag(helper, biomes, FishTags.SPAWNS_EEL,
+                net.minecraft.world.level.biome.Biomes.RIVER);
+        helper.succeed();
+    }
+
+    /**
+     * どの海に何がいるかを DESIGN 4.2.2 の表（l.486-493）と l.830「普通の海＝サバ・ハマチ、深い海＝マグロ・カツオ、
+     * 川＝うなぎ」に合わせる。タコは l.829「暖かい海の底にまれに」で、暖かい海だけ3種になる。
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void ourFishLiveOnlyInTheirDesignedBiomes(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        var B = new java.util.LinkedHashMap<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>, java.util.Set<String>>();
+        B.put(net.minecraft.world.level.biome.Biomes.OCEAN, java.util.Set.of("mackerel", "yellowtail"));
+        B.put(net.minecraft.world.level.biome.Biomes.DEEP_OCEAN, java.util.Set.of("tuna", "bonito"));
+        B.put(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN, java.util.Set.of("sea_bream", "shrimp"));
+        B.put(net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN, java.util.Set.of("sea_bream", "shrimp"));
+        B.put(net.minecraft.world.level.biome.Biomes.WARM_OCEAN, java.util.Set.of("sea_bream", "shrimp", "octopus"));
+        B.put(net.minecraft.world.level.biome.Biomes.COLD_OCEAN, java.util.Set.of("mackerel"));
+        B.put(net.minecraft.world.level.biome.Biomes.DEEP_COLD_OCEAN, java.util.Set.of("mackerel"));
+        B.put(net.minecraft.world.level.biome.Biomes.FROZEN_OCEAN, java.util.Set.of());
+        B.put(net.minecraft.world.level.biome.Biomes.RIVER, java.util.Set.of("eel"));
+        StringBuilder wrong = new StringBuilder();
+        for (var entry : B.entrySet()) {
+            var settings = biomes.getHolderOrThrow(entry.getKey()).value().getMobSettings();
+            java.util.Set<String> ours = new java.util.TreeSet<>();
+            for (var category : net.minecraft.world.entity.MobCategory.values()) {
+                for (var spawner : settings.getMobs(category).unwrap()) {
+                    var id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(spawner.type);
+                    if (id.getNamespace().equals("rice_to_meet_you")) {
+                        ours.add(id.getPath());
+                    }
+                }
+            }
+            if (!ours.equals(new java.util.TreeSet<>(entry.getValue()))) {
+                wrong.append(entry.getKey().location()).append(" has ").append(ours)
+                        .append(" expected ").append(new java.util.TreeSet<>(entry.getValue())).append("; ");
+            }
+        }
+        verify(helper, wrong.isEmpty(), "fish biomes differ from DESIGN: " + wrong);
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void newFishSpawnersReachTheirBiomes(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.OCEAN,
+                ModEntities.MACKEREL.get(), 5, 3, 6);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.COLD_OCEAN,
+                ModEntities.MACKEREL.get(), 5, 3, 6);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.DEEP_COLD_OCEAN,
+                ModEntities.MACKEREL.get(), 5, 3, 6);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.OCEAN,
+                ModEntities.YELLOWTAIL.get(), 3, 1, 2);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN,
+                ModEntities.SEA_BREAM.get(), 3, 1, 2);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN,
+                ModEntities.SEA_BREAM.get(), 3, 1, 2);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.WARM_OCEAN,
+                ModEntities.SEA_BREAM.get(), 3, 1, 2);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.WARM_OCEAN,
+                ModEntities.OCTOPUS.get(), 1, 1, 1);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.RIVER,
+                ModEntities.EEL.get(), 4, 1, 2);
         helper.succeed();
     }
 
@@ -153,8 +323,7 @@ public class FishGameTests {
         boolean modFishHasSize = true;
         for (int i = 0; i < 600; i++) {
             for (ItemStack stack : table.getRandomItems(params, 1000L + i)) {
-                if (stack.is(ModItems.RAW_TUNA.get()) || stack.is(ModItems.RAW_SHRIMP.get())
-                        || stack.is(ModItems.RAW_BONITO.get())) {
+                if (FishSpecies.forFishItem(stack.getItem()).isPresent()) {
                     mod++;
                     modFishHasSize &= stack.get(com.kuronami.ricetomeetyou.register.ModDataComponents.FISH_SIZE) != null;
                 } else if (stack.is(Items.COD) || stack.is(Items.SALMON)) {
@@ -177,7 +346,63 @@ public class FishGameTests {
                 "shrimp has no spawn placement");
         verify(helper, SpawnPlacements.getPlacementType(ModEntities.BONITO.get()) != null,
                 "bonito has no spawn placement");
+        verify(helper, SpawnPlacements.getPlacementType(ModEntities.SEA_BREAM.get()) != null,
+                "sea bream has no spawn placement");
+        verify(helper, SpawnPlacements.getPlacementType(ModEntities.MACKEREL.get()) != null,
+                "mackerel has no spawn placement");
+        verify(helper, SpawnPlacements.getPlacementType(ModEntities.YELLOWTAIL.get()) != null,
+                "yellowtail has no spawn placement");
+        verify(helper, SpawnPlacements.getPlacementType(ModEntities.OCTOPUS.get()) != null,
+                "octopus has no spawn placement");
+        verify(helper, SpawnPlacements.getPlacementType(ModEntities.EEL.get()) != null,
+                "eel has no spawn placement");
         helper.succeed();
+    }
+
+    private static void verifyBiomeTag(GameTestHelper helper,
+                                       net.minecraft.core.Registry<net.minecraft.world.level.biome.Biome> biomes,
+                                       net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome> tag,
+                                       net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>... expected) {
+        var holderSet = biomes.getTag(tag);
+        verify(helper, holderSet.isPresent(), "biome tag " + tag.location() + " is missing");
+        for (var key : expected) {
+            verify(helper, holderSet.get().contains(biomes.getHolderOrThrow(key)),
+                    "biome " + key.location() + " is not in tag " + tag.location());
+        }
+    }
+
+    private static void verifySpawner(GameTestHelper helper,
+                                      net.minecraft.core.Registry<net.minecraft.world.level.biome.Biome> biomes,
+                                      net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biomeKey,
+                                      net.minecraft.world.entity.EntityType<?> type,
+                                      int weight, int minCount, int maxCount) {
+        var spawners = biomes.getHolderOrThrow(biomeKey).value().getMobSettings()
+                .getMobs(net.minecraft.world.entity.MobCategory.WATER_AMBIENT).unwrap();
+        net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData found = null;
+        for (var spawner : spawners) {
+            if (spawner.type == type) {
+                found = spawner;
+            }
+        }
+        if (found == null) {
+            StringBuilder present = new StringBuilder();
+            for (var spawner : spawners) {
+                present.append(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(spawner.type)).append(' ');
+            }
+            var modifiers = helper.getLevel().registryAccess()
+                    .registryOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
+            helper.fail(type.toShortString() + " has no WATER_AMBIENT spawner in " + biomeKey.location()
+                    + " | WATER_AMBIENT: [" + present + "]"
+                    + " | categories: " + biomes.getHolderOrThrow(biomeKey).value().getMobSettings().getSpawnerTypes()
+                    + " | our biome modifiers: " + modifiers.keySet().stream()
+                    .filter(key -> key.getNamespace().equals("rice_to_meet_you")).toList());
+        }
+        verify(helper, found.getWeight().asInt() == weight,
+                type.toShortString() + " weight in " + biomeKey.location() + " is " + found.getWeight().asInt());
+        verify(helper, found.minCount == minCount,
+                type.toShortString() + " minCount in " + biomeKey.location() + " is " + found.minCount);
+        verify(helper, found.maxCount == maxCount,
+                type.toShortString() + " maxCount in " + biomeKey.location() + " is " + found.maxCount);
     }
 
     private static void assertDrop(GameTestHelper helper, net.minecraft.world.entity.EntityType<RiceFish> type,

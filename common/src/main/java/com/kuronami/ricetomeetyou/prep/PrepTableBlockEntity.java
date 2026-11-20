@@ -87,8 +87,9 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public boolean hasRiceAndFillet() {
-        return (PrepTags.isSushiRice(this.material) && PrepTags.isFillet(this.second))
+        boolean pair = (PrepTags.isSushiRice(this.material) && PrepTags.isFillet(this.second))
                 || (PrepTags.isFillet(this.material) && PrepTags.isSushiRice(this.second));
+        return pair && NigiriRecipes.accepts(filletStack());
     }
 
     public ItemStack filletStack() {

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#rice_to_meet_you:spawns_mackerel",
+  "spawners": {
+    "type": "rice_to_meet_you:mackerel",
+    "weight": 5,
+    "minCount": 3,
+    "maxCount": 6
+  }
+}

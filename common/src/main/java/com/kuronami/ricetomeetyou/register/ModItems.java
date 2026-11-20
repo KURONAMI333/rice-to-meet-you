@@ -1,9 +1,14 @@
 package com.kuronami.ricetomeetyou.register;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.entity.WagyuSpawnEggItem;
 import com.kuronami.ricetomeetyou.fish.FishBucketItem;
 import com.kuronami.ricetomeetyou.fish.FishSpawnEggItem;
+import com.kuronami.ricetomeetyou.gather.HarpoonItem;
+import com.kuronami.ricetomeetyou.gather.IsoChiselItem;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
+import com.kuronami.ricetomeetyou.gather.IsoGogglesItem;
+import com.kuronami.ricetomeetyou.gather.IsoWetsuitItem;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 import com.kuronami.ricetomeetyou.world.CropData;
@@ -21,6 +26,20 @@ public final class ModItems {
 
     public static final RegistryHolder<Item> AMANORI =
             ITEMS.register("amanori", () -> new BlockItem(ModBlocks.AMANORI.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> SEA_URCHIN =
+            ITEMS.register("sea_urchin", () -> new BlockItem(ModBlocks.SEA_URCHIN.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> SCALLOP =
+            ITEMS.register("scallop", () -> new BlockItem(ModBlocks.SCALLOP.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> CLAM =
+            ITEMS.register("clam", () -> new BlockItem(ModBlocks.CLAM.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> ISO_CHISEL =
+            ITEMS.register("iso_chisel", () -> new IsoChiselItem(new Item.Properties()));
+    public static final RegistryHolder<Item> HARPOON =
+            ITEMS.register("harpoon", () -> new HarpoonItem(new Item.Properties()));
+    public static final RegistryHolder<Item> OCTOPUS_POT = ITEMS.register("octopus_pot",
+            () -> new BlockItem(ModBlocks.OCTOPUS_POT.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> FISHING_NET = ITEMS.register("fishing_net",
+            () -> new BlockItem(ModBlocks.FISHING_NET.get(), new Item.Properties()));
     public static final RegistryHolder<Item> KAMADO = ITEMS.register("kamado",
             () -> new BlockItem(ModBlocks.KAMADO.get(), new Item.Properties()));
     public static final RegistryHolder<Item> KAMA = ITEMS.register("kama",
@@ -60,6 +79,7 @@ public final class ModItems {
     public static final RegistryHolder<Item> SUSHI_RICE = ITEMS.register("sushi_rice",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SALT = ITEMS.register("salt", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NIGARI = ITEMS.register("nigari", () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> DRIED_SOYBEAN = ITEMS.register("dried_soybean",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BEAN_SPROUTS = ITEMS.register("bean_sprouts",
@@ -97,6 +117,14 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> GRILLED_SALMON = ITEMS.register("grilled_salmon",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SEARED_SALMON_FILLET = ITEMS.register("seared_salmon_fillet",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MARBLED_BEEF = ITEMS.register("marbled_beef",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SEARED_MARBLED_BEEF = ITEMS.register("seared_marbled_beef",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> WAGYU_SPAWN_EGG = ITEMS.register("wagyu_spawn_egg",
+            () -> new WagyuSpawnEggItem(ModEntities.WAGYU::get));
     public static final RegistryHolder<Item> KATSUOBUSHI = ITEMS.register("katsuobushi",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> CHUKA_MEN_THICK = ITEMS.register("chuka_men_thick",
@@ -123,6 +151,8 @@ public final class ModItems {
             ITEMS.register("fish_box", () -> new BlockItem(ModBlocks.FISH_BOX.get(), new Item.Properties()));
     public static final RegistryHolder<Item> HANGING =
             ITEMS.register("hanging", () -> new BlockItem(ModBlocks.HANGING.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> FISH_TANK =
+            ITEMS.register("fish_tank", () -> new BlockItem(ModBlocks.FISH_TANK.get(), new Item.Properties()));
     public static final RegistryHolder<Item> PREP_TABLE_ITEM = ITEMS.register("prep_table",
             () -> new BlockItem(ModBlocks.PREP_TABLE.get(), new Item.Properties()));
     public static final RegistryHolder<Item> KNIFE = ITEMS.register("knife",
@@ -146,6 +176,16 @@ public final class ModItems {
     public static final RegistryHolder<Item> RAW_BONITO = ITEMS.register("raw_bonito",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> RAW_SQUID = ITEMS.register("raw_squid",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_SEA_BREAM = ITEMS.register("raw_sea_bream",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_MACKEREL = ITEMS.register("raw_mackerel",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_YELLOWTAIL = ITEMS.register("raw_yellowtail",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_OCTOPUS = ITEMS.register("raw_octopus",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_EEL = ITEMS.register("raw_eel",
             () -> new Item(new Item.Properties()));
 
     public static final RegistryHolder<Item> BOILED_NOODLES_THIN = ITEMS.register("boiled_noodles_thin",
@@ -215,6 +255,16 @@ public final class ModItems {
             () -> new FishBucketItem(ModEntities.SHRIMP, FishSpecies.SHRIMP));
     public static final RegistryHolder<Item> BONITO_BUCKET = ITEMS.register("bonito_bucket",
             () -> new FishBucketItem(ModEntities.BONITO, FishSpecies.BONITO));
+    public static final RegistryHolder<Item> SEA_BREAM_BUCKET = ITEMS.register("sea_bream_bucket",
+            () -> new FishBucketItem(ModEntities.SEA_BREAM, FishSpecies.SEA_BREAM));
+    public static final RegistryHolder<Item> MACKEREL_BUCKET = ITEMS.register("mackerel_bucket",
+            () -> new FishBucketItem(ModEntities.MACKEREL, FishSpecies.MACKEREL));
+    public static final RegistryHolder<Item> YELLOWTAIL_BUCKET = ITEMS.register("yellowtail_bucket",
+            () -> new FishBucketItem(ModEntities.YELLOWTAIL, FishSpecies.YELLOWTAIL));
+    public static final RegistryHolder<Item> OCTOPUS_BUCKET = ITEMS.register("octopus_bucket",
+            () -> new FishBucketItem(ModEntities.OCTOPUS, FishSpecies.OCTOPUS));
+    public static final RegistryHolder<Item> EEL_BUCKET = ITEMS.register("eel_bucket",
+            () -> new FishBucketItem(ModEntities.EEL, FishSpecies.EEL));
 
     public static final RegistryHolder<Item> TUNA_SPAWN_EGG = ITEMS.register("tuna_spawn_egg",
             () -> new FishSpawnEggItem(ModEntities.TUNA, FishSpecies.TUNA));
@@ -222,6 +272,16 @@ public final class ModItems {
             () -> new FishSpawnEggItem(ModEntities.SHRIMP, FishSpecies.SHRIMP));
     public static final RegistryHolder<Item> BONITO_SPAWN_EGG = ITEMS.register("bonito_spawn_egg",
             () -> new FishSpawnEggItem(ModEntities.BONITO, FishSpecies.BONITO));
+    public static final RegistryHolder<Item> SEA_BREAM_SPAWN_EGG = ITEMS.register("sea_bream_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.SEA_BREAM, FishSpecies.SEA_BREAM));
+    public static final RegistryHolder<Item> MACKEREL_SPAWN_EGG = ITEMS.register("mackerel_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.MACKEREL, FishSpecies.MACKEREL));
+    public static final RegistryHolder<Item> YELLOWTAIL_SPAWN_EGG = ITEMS.register("yellowtail_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.YELLOWTAIL, FishSpecies.YELLOWTAIL));
+    public static final RegistryHolder<Item> OCTOPUS_SPAWN_EGG = ITEMS.register("octopus_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.OCTOPUS, FishSpecies.OCTOPUS));
+    public static final RegistryHolder<Item> EEL_SPAWN_EGG = ITEMS.register("eel_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.EEL, FishSpecies.EEL));
     public static final RegistryHolder<Item> SALMON_NIGIRI = ITEMS.register("salmon_nigiri",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BROKEN_SALMON_NIGIRI = ITEMS.register("salmon_nigiri_broken",
@@ -265,6 +325,10 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BROKEN_SASHIMI = ITEMS.register("sashimi_broken",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ISO_GOGGLES = ITEMS.register("iso_goggles", IsoGogglesItem::new);
+    public static final RegistryHolder<Item> ISO_WETSUIT = ITEMS.register("iso_wetsuit", IsoWetsuitItem::new);
+    public static final RegistryHolder<Item> ISO_TUB = ITEMS.register("iso_tub",
+            () -> new BlockItem(ModBlocks.ISO_TUB.get(), new Item.Properties()));
     public static final RegistryHolder<Item> KAISENDON = ITEMS.register("kaisendon",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BROKEN_KAISENDON = ITEMS.register("kaisendon_broken",

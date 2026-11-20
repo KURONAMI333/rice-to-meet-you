@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#rice_to_meet_you:spawns_octopus",
+  "spawners": {
+    "type": "rice_to_meet_you:octopus",
+    "weight": 1,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

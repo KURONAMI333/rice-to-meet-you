@@ -144,6 +144,8 @@ class DishCatalogTest {
                 KaisendonNaming.nameKey(List.of("minecraft:salmon")));
         assertEquals("rice_to_meet_you:dish.kaisendon.many",
                 KaisendonNaming.nameKey(List.of("a", "b", "c")));
+        assertEquals("rice_to_meet_you:dish.kaisendon.many",
+                KaisendonNaming.nameKey(List.of("a")));
         assertEquals("dish.rice_to_meet_you.kaisendon.tekka",
                 KaisendonNaming.translationKey("rice_to_meet_you:dish.kaisendon.tekka"));
     }

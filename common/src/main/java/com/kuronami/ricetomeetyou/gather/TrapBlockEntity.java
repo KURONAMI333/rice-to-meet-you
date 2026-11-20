@@ -1,0 +1,178 @@
+package com.kuronami.ricetomeetyou.gather;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.fish.FishParams;
+import com.kuronami.ricetomeetyou.fish.FishSizeData;
+import com.kuronami.ricetomeetyou.fish.FishSizeRules;
+import com.kuronami.ricetomeetyou.fish.FishSpecies;
+import com.kuronami.ricetomeetyou.fish.FishTags;
+import com.kuronami.ricetomeetyou.fish.FishTier;
+import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** タコ壺と仕掛けの網の中身。読み込まれている間の tick だけ待ちを進める。 */
+public final class TrapBlockEntity extends BlockEntity {
+
+    private final List<ItemStack> catches = new ArrayList<>();
+    private int timer;
+
+    public TrapBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.TRAP.get(), pos, state);
+    }
+
+    public TrapBlock.TrapKind kind() {
+        return this.getBlockState().getBlock() instanceof TrapBlock block
+                ? block.kind() : TrapBlock.TrapKind.OCTOPUS_POT;
+    }
+
+    public int capacity() {
+        return this.kind() == TrapBlock.TrapKind.OCTOPUS_POT
+                ? GatherRules.OCTOPUS_POT_CAPACITY : GatherRules.FISHING_NET_CAPACITY;
+    }
+
+    public int catchCount() {
+        return this.catches.size();
+    }
+
+    /** 仕掛けを上げる。捕えた生きた魚をすべて取り出す。 */
+    public List<ItemStack> drain() {
+        List<ItemStack> result = new ArrayList<>(this.catches);
+        this.catches.clear();
+        this.timer = 0;
+        this.updateFilledState();
+        this.setChanged();
+        return result;
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, TrapBlockEntity entity) {
+        entity.serverTick();
+    }
+
+    public void serverTick() {
+        if (this.level == null || this.level.isClientSide) {
+            return;
+        }
+        if (!this.getBlockState().getValue(TrapBlock.WATERLOGGED)
+                || this.catches.size() >= this.capacity()) {
+            return;
+        }
+        if (this.kind() == TrapBlock.TrapKind.OCTOPUS_POT
+                && !isWarmOcean(this.level, this.worldPosition)) {
+            return;
+        }
+        if (++this.timer < GatherRules.TRAP_INTERVAL_TICKS) {
+            return;
+        }
+        this.timer = 0;
+        ItemStack fish = rollFish(this.level, this.worldPosition, this.kind(), this.level.getRandom());
+        if (!fish.isEmpty()) {
+            this.catches.add(fish);
+            this.updateFilledState();
+            this.setChanged();
+        }
+    }
+
+    /**
+     * 仕掛けを置いたマスのバイオーム。{@code level.getBiome} は境目で隣のマスへずらして選ぶ（見た目の境目をぼかすため）ので、
+     * 仕掛けの判定には使わない。置いた位置のマスをそのまま読む。
+     */
+    public static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biomeAt(Level level, BlockPos pos) {
+        return level.getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(pos.getX()),
+                net.minecraft.core.QuartPos.fromBlock(pos.getY()), net.minecraft.core.QuartPos.fromBlock(pos.getZ()));
+    }
+
+    /** タコ壺はタコが湧く暖かい海だけ機能する（DESIGN l.829）。 */
+    public static boolean isWarmOcean(Level level, BlockPos pos) {
+        return biomeAt(level, pos).is(FishTags.SPAWNS_OCTOPUS);
+    }
+
+    /**
+     * 1匹分の生きた魚を作る。網は大きさが大物の個体を掛けない（銛で獲る分として残す）。
+     * 魚の種はそのバイオームの湧きタグから選ぶ。
+     */
+    public static ItemStack rollFish(Level level, BlockPos pos, TrapBlock.TrapKind kind, RandomSource random) {
+        FishSpecies species;
+        if (kind == TrapBlock.TrapKind.OCTOPUS_POT) {
+            species = FishSpecies.OCTOPUS;
+        } else {
+            List<FishSpecies> pool = new ArrayList<>();
+            var biome = biomeAt(level, pos);
+            for (FishSpecies candidate : FishSpecies.values()) {
+                if (biome.is(tagFor(candidate))) {
+                    pool.add(candidate);
+                }
+            }
+            if (pool.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            species = pool.get(random.nextInt(pool.size()));
+        }
+        FishSizeData size = species.rollSize(random);
+        if (kind == TrapBlock.TrapKind.FISHING_NET
+                && FishSizeRules.tierFor(size.size(), FishParams.get()) == FishTier.LARGE) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack fish = species.fishStack(size);
+        fish.set(ModDataComponents.LIVE_FISH, true);
+        return fish;
+    }
+
+    private static net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome> tagFor(FishSpecies species) {
+        return switch (species) {
+            case TUNA -> FishTags.SPAWNS_TUNA;
+            case SHRIMP -> FishTags.SPAWNS_SHRIMP;
+            case BONITO -> FishTags.SPAWNS_BONITO;
+            case SEA_BREAM -> FishTags.SPAWNS_SEA_BREAM;
+            case MACKEREL -> FishTags.SPAWNS_MACKEREL;
+            case YELLOWTAIL -> FishTags.SPAWNS_YELLOWTAIL;
+            case OCTOPUS -> FishTags.SPAWNS_OCTOPUS;
+            case EEL -> FishTags.SPAWNS_EEL;
+        };
+    }
+
+    private void updateFilledState() {
+        if (this.level == null) {
+            return;
+        }
+        BlockState state = this.getBlockState();
+        this.level.setBlock(this.worldPosition,
+                state.setValue(TrapBlock.FILLED, !this.catches.isEmpty()), 3);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt("timer", this.timer);
+        ListTag list = new ListTag();
+        for (ItemStack fish : this.catches) {
+            list.add(fish.save(registries));
+        }
+        tag.put("Catches", list);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.timer = tag.getInt("timer");
+        this.catches.clear();
+        for (Tag entry : tag.getList("Catches", Tag.TAG_COMPOUND)) {
+            ItemStack fish = ItemStack.parseOptional(registries, (CompoundTag) entry);
+            if (!fish.isEmpty()) {
+                this.catches.add(fish);
+            }
+        }
+    }
+}

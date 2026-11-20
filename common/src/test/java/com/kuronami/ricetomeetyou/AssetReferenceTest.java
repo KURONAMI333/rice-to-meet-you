@@ -113,6 +113,21 @@ class AssetReferenceTest {
     }
 
     @Test
+    void biomeModifiersLiveWhereNeoForgeReadsThem() throws IOException {
+        // NeoForge 1.21.1 の登録名は neoforge:biome_modifier なので data/<ns>/neoforge/biome_modifier/ だけが読まれる。
+        // worldgen/biome_modifier/ に置くと黙って無視される（2026-11-20、魚・野生作物・アマノリが生成されていなかった）
+        Path data = commonRoot().resolve("src/main/resources/data/" + MODID);
+        Path wrong = data.resolve("worldgen/biome_modifier");
+        List<String> misplaced = new ArrayList<>();
+        if (Files.isDirectory(wrong)) {
+            try (Stream<Path> files = Files.list(wrong)) {
+                files.forEach(p -> misplaced.add(p.getFileName().toString()));
+            }
+        }
+        assertTrue(misplaced.isEmpty(), () -> "biome modifiers under worldgen/biome_modifier are ignored: " + misplaced);
+    }
+
+    @Test
     void creativeTabIsSingleNamedAfterTheModAndHoldsEveryItem() throws IOException {
         Path root = commonRoot();
         String tab = new String(Files.readAllBytes(root.resolve(

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_beach",
+  "features": "rice_to_meet_you:clam_dry",
+  "step": "vegetal_decoration"
+}

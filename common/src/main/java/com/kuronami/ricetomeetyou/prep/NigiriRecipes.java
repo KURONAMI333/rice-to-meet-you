@@ -25,6 +25,21 @@ public final class NigiriRecipes {
     private NigiriRecipes() {
     }
 
+    /**
+     * この切り身を握りにできるか。知らない魚（{@code #c:foods/raw_fish} で受けた他MODの魚・バニラのタラ）の切り身は
+     * 刺身・海鮮丼・ちらしにだけ載り、握りにしない（DESIGN 4.6.8。2026-11-20 W11a で、他MODのタラがマグロの切り身として
+     * 握られ、マグロの握りの効果が付くのを見つけた）。元の魚の記録が無い切り身は握れる。
+     */
+    public static boolean accepts(ItemStack fillet) {
+        for (com.kuronami.ricetomeetyou.dish.Ingredient ingredient
+                : com.kuronami.ricetomeetyou.register.ModDataComponents.getIngredients(fillet)) {
+            if (!FilletRegistry.isKnownSource(ingredient.id())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static void registerOutput(String filletId, String outputId) {
         EXTRA_OUTPUTS.put(filletId, outputId);
     }

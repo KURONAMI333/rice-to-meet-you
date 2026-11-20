@@ -31,6 +31,16 @@ public class FishingCatchLootModifier extends LootModifier {
     /** Chance that a caught cod or salmon becomes one of this mod's fish (DESIGN 4.2.2: vanilla shares drop). */
     public static final float REPLACE_CHANCE = 0.3F;
 
+    /**
+     * Catch pool ordered by weight. The first three keep the shares the 0.1 build shipped; the fish
+     * added for 0.2 are slotted in beside them instead of taking over vanilla's share.
+     */
+    private static final FishSpecies[] CATCH_SPECIES = {
+            FishSpecies.BONITO, FishSpecies.SHRIMP, FishSpecies.TUNA, FishSpecies.MACKEREL,
+            FishSpecies.YELLOWTAIL, FishSpecies.SEA_BREAM, FishSpecies.EEL, FishSpecies.OCTOPUS
+    };
+    private static final int[] CATCH_WEIGHTS = {6, 3, 1, 4, 2, 2, 2, 1};
+
     public static final MapCodec<FishingCatchLootModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             codecStart(instance).apply(instance, FishingCatchLootModifier::new));
 
@@ -61,14 +71,28 @@ public class FishingCatchLootModifier extends LootModifier {
             if (random.nextFloat() >= REPLACE_CHANCE) {
                 return loot;
             }
-            int roll = random.nextInt(10);
-            FishSpecies species = roll < 6 ? FishSpecies.BONITO : (roll < 9 ? FishSpecies.SHRIMP : FishSpecies.TUNA);
+            FishSpecies species = rollSpecies(random);
             ItemStack fish = new ItemStack(species.rawItem());
             FishSizes.attach(fish, species.rollSize(random));
             loot.set(i, fish);
             return loot;
         }
         return loot;
+    }
+
+    public static FishSpecies rollSpecies(RandomSource random) {
+        int total = 0;
+        for (int weight : CATCH_WEIGHTS) {
+            total += weight;
+        }
+        int roll = random.nextInt(total);
+        for (int i = 0; i < CATCH_WEIGHTS.length; i++) {
+            roll -= CATCH_WEIGHTS[i];
+            if (roll < 0) {
+                return CATCH_SPECIES[i];
+            }
+        }
+        return FishSpecies.BONITO;
     }
 
     public static void register(RegisterEvent event) {

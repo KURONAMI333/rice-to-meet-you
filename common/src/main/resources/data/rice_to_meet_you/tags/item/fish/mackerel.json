@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "rice_to_meet_you:raw_mackerel",
+    {
+      "id": "#c:foods/raw_fish",
+      "required": false
+    }
+  ]
+}
