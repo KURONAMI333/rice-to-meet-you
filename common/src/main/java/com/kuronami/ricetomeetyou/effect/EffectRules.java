@@ -38,6 +38,8 @@ public final class EffectRules {
     public static final int STEADY_LIVER_RESISTANCE_TICKS = 400;
     public static final int GUARD_BLINDNESS_TICKS = 200;
     public static final int SHIMATSU_LAST_DURABILITY = 1;
+    public static final int MEDETAI_BREED_COOLDOWN_TICKS = 600;
+    public static final double HOTATE_SPEED_MULTIPLIER = 1.6D;
 
     private EffectRules() {
     }
