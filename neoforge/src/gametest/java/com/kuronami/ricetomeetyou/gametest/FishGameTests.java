@@ -223,6 +223,45 @@ public class FishGameTests {
         helper.succeed();
     }
 
+    /**
+     * どの海に何がいるかを DESIGN 4.2.2 の表（l.486-493）と l.830「普通の海＝サバ・ハマチ、深い海＝マグロ・カツオ、
+     * 川＝うなぎ」に合わせる。タコは l.829「暖かい海の底にまれに」で、暖かい海だけ3種になる。
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void ourFishLiveOnlyInTheirDesignedBiomes(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        var B = new java.util.LinkedHashMap<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>, java.util.Set<String>>();
+        B.put(net.minecraft.world.level.biome.Biomes.OCEAN, java.util.Set.of("mackerel", "yellowtail"));
+        B.put(net.minecraft.world.level.biome.Biomes.DEEP_OCEAN, java.util.Set.of("tuna", "bonito"));
+        B.put(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN, java.util.Set.of("sea_bream", "shrimp"));
+        B.put(net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN, java.util.Set.of("sea_bream", "shrimp"));
+        B.put(net.minecraft.world.level.biome.Biomes.WARM_OCEAN, java.util.Set.of("sea_bream", "shrimp", "octopus"));
+        B.put(net.minecraft.world.level.biome.Biomes.COLD_OCEAN, java.util.Set.of("mackerel"));
+        B.put(net.minecraft.world.level.biome.Biomes.DEEP_COLD_OCEAN, java.util.Set.of("mackerel"));
+        B.put(net.minecraft.world.level.biome.Biomes.FROZEN_OCEAN, java.util.Set.of());
+        B.put(net.minecraft.world.level.biome.Biomes.RIVER, java.util.Set.of("eel"));
+        StringBuilder wrong = new StringBuilder();
+        for (var entry : B.entrySet()) {
+            var settings = biomes.getHolderOrThrow(entry.getKey()).value().getMobSettings();
+            java.util.Set<String> ours = new java.util.TreeSet<>();
+            for (var category : net.minecraft.world.entity.MobCategory.values()) {
+                for (var spawner : settings.getMobs(category).unwrap()) {
+                    var id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(spawner.type);
+                    if (id.getNamespace().equals("rice_to_meet_you")) {
+                        ours.add(id.getPath());
+                    }
+                }
+            }
+            if (!ours.equals(new java.util.TreeSet<>(entry.getValue()))) {
+                wrong.append(entry.getKey().location()).append(" has ").append(ours)
+                        .append(" expected ").append(new java.util.TreeSet<>(entry.getValue())).append("; ");
+            }
+        }
+        verify(helper, wrong.isEmpty(), "fish biomes differ from DESIGN: " + wrong);
+        helper.succeed();
+    }
+
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void newFishSpawnersReachTheirBiomes(GameTestHelper helper) {
