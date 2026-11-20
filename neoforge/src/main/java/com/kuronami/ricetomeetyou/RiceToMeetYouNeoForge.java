@@ -1,10 +1,13 @@
 package com.kuronami.ricetomeetyou;
 
 import com.kuronami.ricetomeetyou.client.FishRenderers;
+import com.kuronami.ricetomeetyou.client.SquidRenderers;
 import com.kuronami.ricetomeetyou.client.WagyuRenderer;
 import com.kuronami.ricetomeetyou.config.DevFastForwardConfig;
 import com.kuronami.ricetomeetyou.config.FishConfig;
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
+import com.kuronami.ricetomeetyou.config.SquidConfig;
+import com.kuronami.ricetomeetyou.entity.SquidAppearance;
 import com.kuronami.ricetomeetyou.fish.FishParams;
 import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.loot.DaifukuLootModifier;
@@ -50,6 +53,7 @@ public class RiceToMeetYouNeoForge {
         com.kuronami.ricetomeetyou.register.NeoForgeMenus.register();
         NeoForgeRegistrationProvider.registerAll(modEventBus);
         modContainer.registerConfig(ModConfig.Type.CLIENT, SkillCheckConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.CLIENT, SquidConfig.SPEC, "rice_to_meet_you-squid-client.toml");
         modContainer.registerConfig(ModConfig.Type.SERVER, FishConfig.SPEC, "rice_to_meet_you-fish-server.toml");
         modContainer.registerConfig(ModConfig.Type.SERVER, DevFastForwardConfig.SPEC, "rice_to_meet_you-dev-server.toml");
         modEventBus.addListener(WorkNetwork::register);
@@ -75,7 +79,9 @@ public class RiceToMeetYouNeoForge {
             modEventBus.addListener(FishRenderers::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.FishTankRenderers::register);
             modEventBus.addListener(WagyuRenderer::register);
+            modEventBus.addListener(SquidRenderers::registerLayers);
         }
+        SquidAppearance.setConfigured(SquidConfig::replaceSquid);
         com.kuronami.ricetomeetyou.device.WaitTime.setConfiguredMultiplier(
                 () -> DevFastForwardConfig.SPEC.isLoaded() ? DevFastForwardConfig.fermentMultiplier() : 1.0D);
         FishParams.set(FishConfig::params);
