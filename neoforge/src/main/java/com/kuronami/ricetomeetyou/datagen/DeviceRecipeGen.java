@@ -127,6 +127,23 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("grill/seared_marbled_beef"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.MARBLED_BEEF.get())), 0,
                 stack(ModItems.SEARED_MARBLED_BEEF.get(), 1), 300, true, false), null);
+
+        output.accept(id("fermentation/zuke_tuna_fillet"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.TUNA_AKAMI_FILLET.get()), Ingredient.of(ModItems.SOY_SAUCE.get())), 0,
+                stack(ModItems.ZUKE_FILLET.get(), 1), 600, false, false), null);
+        output.accept(id("fermentation/shime_saba_fillet"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.RAW_MACKEREL.get()), Ingredient.of(ModItems.SALT.get()),
+                        Ingredient.of(ModItems.VINEGAR.get())), 0,
+                stack(ModItems.SHIME_SABA_FILLET.get(), 1), 600, false, false), null);
+        output.accept(id("grill/katsuo_tataki_fillet"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.RAW_BONITO.get())), 0,
+                stack(ModItems.KATSUO_TATAKI_FILLET.get(), 1), 300, true, false), null);
+        output.accept(id("grill/grilled_eel_fillet"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.RAW_EEL.get())), 0,
+                stack(ModItems.GRILLED_EEL_FILLET.get(), 1), 300, true, false), null);
+
         output.accept(id("fryer/oil"), makeFluid(DeviceKind.FRYER, ModRecipes.FRYER_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SOYBEAN_OIL.get())), 1000, oilId(),
                 stack(ModItems.SOYBEAN_OIL.get(), 1), 1, false, false), null);

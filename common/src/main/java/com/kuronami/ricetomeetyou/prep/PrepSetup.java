@@ -34,5 +34,6 @@ public final class PrepSetup {
         });
         NigiriRecipes.registerOutput("rice_to_meet_you:tuna_akami_fillet", "tuna_akami_nigiri");
         NigiriRecipes.registerOutput("rice_to_meet_you:tuna_toro_fillet", "tuna_toro_nigiri");
+        com.kuronami.ricetomeetyou.dish.NigiriDishes.register();
     }
 }

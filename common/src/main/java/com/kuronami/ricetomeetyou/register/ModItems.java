@@ -305,6 +305,65 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BROKEN_TUNA_TORO_NIGIRI = ITEMS.register("tuna_toro_nigiri_broken",
             () -> new Item(new Item.Properties()));
+
+    public static final RegistryHolder<Item> ZUKE_FILLET = ITEMS.register("zuke_tuna_fillet",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SHIME_SABA_FILLET = ITEMS.register("shime_saba_fillet",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KATSUO_TATAKI_FILLET = ITEMS.register("katsuo_tataki_fillet",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> GRILLED_EEL_FILLET = ITEMS.register("grilled_eel_fillet",
+            () -> new Item(new Item.Properties()));
+
+    public static final RegistryHolder<Item> ZUKE_NIGIRI = ITEMS.register("zuke_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_ZUKE_NIGIRI = ITEMS.register("zuke_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> HAMACHI_NIGIRI = ITEMS.register("hamachi_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_HAMACHI_NIGIRI = ITEMS.register("hamachi_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SEA_BREAM_NIGIRI = ITEMS.register("sea_bream_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SEA_BREAM_NIGIRI = ITEMS.register("sea_bream_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SHIME_SABA_NIGIRI = ITEMS.register("shime_saba_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SHIME_SABA_NIGIRI = ITEMS.register("shime_saba_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KATSUO_TATAKI_NIGIRI = ITEMS.register("katsuo_tataki_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_KATSUO_TATAKI_NIGIRI =
+            ITEMS.register("katsuo_tataki_nigiri_broken", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SHRIMP_NIGIRI = ITEMS.register("shrimp_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SHRIMP_NIGIRI = ITEMS.register("shrimp_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SQUID_NIGIRI = ITEMS.register("squid_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SQUID_NIGIRI = ITEMS.register("squid_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> OCTOPUS_NIGIRI = ITEMS.register("octopus_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_OCTOPUS_NIGIRI = ITEMS.register("octopus_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SCALLOP_NIGIRI = ITEMS.register("scallop_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SCALLOP_NIGIRI = ITEMS.register("scallop_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> EEL_NIGIRI = ITEMS.register("eel_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_EEL_NIGIRI = ITEMS.register("eel_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SEARED_SALMON_NIGIRI = ITEMS.register("seared_salmon_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SEARED_SALMON_NIGIRI =
+            ITEMS.register("seared_salmon_nigiri_broken", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SEARED_WAGYU_NIGIRI = ITEMS.register("seared_wagyu_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_SEARED_WAGYU_NIGIRI =
+            ITEMS.register("seared_wagyu_nigiri_broken", () -> new Item(new Item.Properties()));
+
     public static final RegistryHolder<Item> SALT_ONIGIRI = ITEMS.register("salt_onigiri",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BROKEN_SALT_ONIGIRI = ITEMS.register("salt_onigiri_broken",
