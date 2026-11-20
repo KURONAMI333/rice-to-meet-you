@@ -99,6 +99,23 @@ class AssetReferenceTest {
     }
 
     @Test
+    void japaneseLangHasExactlyTheSameKeysAsEnglish() throws IOException {
+        // 片方にしかないキーは、日本語で遊んだ時に画面が英語（またはキー文字列）へ落ちる。
+        // 0.1 の品名・効果名298キーが ja_jp に無かった（2026-11-20）
+        Path lang = commonRoot().resolve("src/main/resources/assets/" + MODID + "/lang");
+        Set<String> en = parse(lang.resolve("en_us.json")).keySet();
+        Set<String> ja = parse(lang.resolve("ja_jp.json")).keySet();
+
+        List<String> missingInJa = new ArrayList<>(en);
+        missingInJa.removeAll(ja);
+        List<String> extraInJa = new ArrayList<>(ja);
+        extraInJa.removeAll(en);
+
+        assertTrue(missingInJa.isEmpty(), () -> "keys in en_us.json but not in ja_jp.json: " + missingInJa);
+        assertTrue(extraInJa.isEmpty(), () -> "keys in ja_jp.json but not in en_us.json: " + extraInJa);
+    }
+
+    @Test
     void everyRegisteredEffectHasAnInventoryIcon() throws IOException {
         // 無いとインベントリ横の効果の列にテクスチャ欠けの紫と黒が出る（2026-11-20 ツアー v2 のスクショで発見）
         Path root = commonRoot();
