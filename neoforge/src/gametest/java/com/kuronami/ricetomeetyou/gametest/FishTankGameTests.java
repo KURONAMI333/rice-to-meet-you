@@ -203,6 +203,40 @@ public class FishTankGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void breakingTheMiddleSplitsFishByEachPiecesRoom(GameTestHelper helper) {
+        BlockPos a = new BlockPos(0, 2, 1);
+        BlockPos b = new BlockPos(1, 2, 1);
+        BlockPos c = new BlockPos(2, 2, 1);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (BlockPos pos : List.of(a, b, c)) {
+            helper.setBlock(pos, ModBlocks.FISH_TANK.get().defaultBlockState());
+        }
+        for (BlockPos pos : List.of(a, b, c)) {
+            addWater(helper, pos, player);
+        }
+        int released = FishTankRules.capacity(2) - 1; // 割れた片方には入りきらず、2つ合わせれば入る数
+        for (int i = 0; i < released; i++) {
+            ItemStack bucket = smallBucket();
+            player.setItemInHand(InteractionHand.MAIN_HAND, bucket);
+            check(helper, use(helper, a, bucket, player) == ItemInteractionResult.SUCCESS,
+                    "fish " + i + " was not released");
+        }
+
+        helper.destroyBlock(b);
+        int left = FishTankBlockEntity.fishCount(FishTankBlockEntity.cluster(helper.getLevel(), helper.absolutePos(a)));
+        int right = FishTankBlockEntity.fishCount(FishTankBlockEntity.cluster(helper.getLevel(), helper.absolutePos(c)));
+        int room = FishTankRules.capacity(1);
+        check(helper, left <= room && right <= room,
+                "a split piece holds more fish than its water allows: left=" + left + " right=" + right);
+        int dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                new AABB(helper.absolutePos(b)).inflate(2.0D)).size();
+        check(helper, left + right + dropped == released,
+                "fish were lost or duplicated: left=" + left + " right=" + right + " dropped=" + dropped);
+        helper.succeed();
+    }
+
     private static void addWater(GameTestHelper helper, BlockPos pos, Player player) {
         ItemStack water = new ItemStack(Items.WATER_BUCKET);
         player.setItemInHand(InteractionHand.MAIN_HAND, water);
