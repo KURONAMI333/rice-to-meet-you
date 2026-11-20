@@ -87,7 +87,8 @@ class DishCatalogTest {
                 DishCatalog.validate(DishCatalog.FIXED, registered).toString());
         assertEquals(List.of("rice_to_meet_you:bountiful", "rice_to_meet_you:ink", "rice_to_meet_you:solstice"),
                 DishCatalog.TEMPURA_DON.effects());
-        assertEquals(2, DishCatalog.VARIABLE.size());
+        assertEquals(3, DishCatalog.VARIABLE.size());
+        assertTrue(DishCatalog.VARIABLE.contains(DishCatalog.CHIRASHI));
         assertTrue(DishCatalog.VARIABLE.contains(DishCatalog.SASHIMI));
         assertTrue(DishCatalog.VARIABLE.contains(DishCatalog.KAISENDON));
         assertTrue(DishCatalog.validate(List.of(), Set.of()).isEmpty());

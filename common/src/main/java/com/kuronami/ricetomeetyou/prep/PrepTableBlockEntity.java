@@ -202,8 +202,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
                     com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(quality, ikejime, part);
             List<com.kuronami.ricetomeetyou.dish.Ingredient> toppings = new java.util.ArrayList<>();
             for (ItemStack input : List.of(this.material, this.second)) {
-                if (!input.isEmpty() && (SashimiRules.isPiece(input) || input.is(ModItems.SASHIMI.get())
-                        || input.is(ModItems.KAISENDON.get()))) {
+                if (SashimiRules.isPiece(input)) {
                     toppings.addAll(ModDataComponents.getIngredients(input));
                 }
             }

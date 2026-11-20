@@ -3,16 +3,16 @@ package com.kuronami.ricetomeetyou.gametest;
 import java.util.List;
 import java.util.UUID;
 
+import com.kuronami.ricetomeetyou.dish.DishCatalog;
 import com.kuronami.ricetomeetyou.dish.Ingredient;
-import com.kuronami.ricetomeetyou.dish.IngredientListData;
 import com.kuronami.ricetomeetyou.effect.EffectDurations;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
 import com.kuronami.ricetomeetyou.prep.SashimiRules;
 import com.kuronami.ricetomeetyou.quality.Quality;
-import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.serving.VesselBlockEntity;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkResult;
@@ -53,24 +53,25 @@ public class P2_7dChirashiGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void chirashiWithTwoToppingsGivesBothEffectsSplitByCount(GameTestHelper helper) {
-        String bream = sourceOfCutPiece(helper, ModItems.SEA_BREAM_FILLET.get());
-        String salmon = sourceOfCutPiece(helper, ModItems.SALMON_FILLET.get());
-        check(helper, bream.equals("rice_to_meet_you:sea_bream"), "sea bream piece had the wrong source: " + bream);
-        check(helper, salmon.equals("minecraft:salmon"), "salmon piece had the wrong source: " + salmon);
+        ItemStack bream = cutPiece(helper, ModItems.SEA_BREAM_FILLET.get());
+        ItemStack salmon = cutPiece(helper, ModItems.SALMON_FILLET.get());
 
-        ItemStack toppings = new ItemStack(ModItems.SASHIMI_PIECE.get());
-        toppings.set(ModDataComponents.INGREDIENTS, new IngredientListData(
-                List.of(new Ingredient(bream), new Ingredient(salmon))));
-        toppings.set(ModDataComponents.QUALITY, new QualityData(Quality.REGULAR));
-
-        ItemStack chirashi = grip(helper, new ItemStack(ModItems.SUSHI_RICE.get()), toppings,
-                ModItems.CHIRASHI.get());
+        // 丼のメニューでちらし寿司を選び、酢飯と具2つを好きな位置へ並べる（DESIGN 4.6.7）。
+        freshDonburi(helper);
+        VesselBlockEntity vessel = helper.getBlockEntity(VESSEL);
+        vessel.select(DishCatalog.CHIRASHI.id());
+        placeOnVessel(helper, new ItemStack(ModItems.SUSHI_RICE.get()), 0.2D, 0.2D);
+        placeOnVessel(helper, bream, 0.5D, 0.5D);
+        placeOnVessel(helper, salmon, 0.8D, 0.8D);
+        check(helper, vessel.contents().count() == 1, "the donburi did not assemble one chirashi");
+        ItemStack chirashi = vessel.contents().placedItems().get(0);
+        check(helper, chirashi.is(ModItems.CHIRASHI.get()), "the donburi made " + chirashi + " instead of chirashi");
         check(helper, ModDataComponents.getIngredients(chirashi).size() == 2,
-                "chirashi did not carry both toppings");
+                "chirashi did not carry both toppings: " + ModDataComponents.getIngredients(chirashi));
 
         Quality quality = ModDataComponents.getQuality(chirashi);
         int expected = Math.max(20, EffectDurations.forQuality(quality) / 2);
-        ServerPlayer eater = serveAndEat(helper, chirashi, ModBlocks.DONBURI.get());
+        ServerPlayer eater = eatFromVessel(helper);
         MobEffectInstance medetai = eater.getEffect(effect(helper, "rice_to_meet_you:medetai"));
         MobEffectInstance upstream = eater.getEffect(effect(helper, "rice_to_meet_you:upstream"));
         check(helper, medetai != null && upstream != null, "chirashi did not give both topping effects");
@@ -78,6 +79,47 @@ public class P2_7dChirashiGameTests {
                 + " instead of the half duration " + expected);
         check(helper, upstream.getDuration() == expected, "upstream lasted " + upstream.getDuration()
                 + " instead of the half duration " + expected);
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void grippedChirashiKeepsItsToppingAndTakesMore(GameTestHelper helper) {
+        ItemStack bream = cutPiece(helper, ModItems.SEA_BREAM_FILLET.get());
+        ItemStack chirashi = grip(helper, new ItemStack(ModItems.SUSHI_RICE.get()), bream, ModItems.CHIRASHI.get());
+        check(helper, ModDataComponents.getIngredients(chirashi).stream()
+                        .map(Ingredient::id).toList().equals(List.of("rice_to_meet_you:sea_bream")),
+                "the gripped chirashi did not carry the sea bream: " + ModDataComponents.getIngredients(chirashi));
+        ItemStack squid = cutPiece(helper, ModItems.RAW_SQUID.get());
+
+        // まな板で作ったちらしを丼に置き、具を足すと載せた具が増える。メニューは選んでいない。
+        freshDonburi(helper);
+        VesselBlockEntity vessel = helper.getBlockEntity(VESSEL);
+        placeOnVessel(helper, chirashi, 0.3D, 0.3D);
+        placeOnVessel(helper, squid, 0.7D, 0.7D);
+        check(helper, vessel.contents().count() == 1, "the chirashi and the extra topping did not merge");
+        ItemStack merged = vessel.contents().placedItems().get(0);
+        check(helper, merged.is(ModItems.CHIRASHI.get()), "adding a topping turned chirashi into " + merged);
+        check(helper, ModDataComponents.getIngredients(merged).size() == 2, "the extra topping was not added");
+        ServerPlayer eater = eatFromVessel(helper);
+        check(helper, eater.hasEffect(effect(helper, "rice_to_meet_you:medetai")), "sea bream topping gave no medetai");
+        check(helper, eater.hasEffect(effect(helper, "rice_to_meet_you:ink")), "squid topping gave no ink");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void plainRiceInTheDonburiStillMakesKaisendon(GameTestHelper helper) {
+        ItemStack bream = cutPiece(helper, ModItems.SEA_BREAM_FILLET.get());
+        freshDonburi(helper);
+        VesselBlockEntity vessel = helper.getBlockEntity(VESSEL);
+        placeOnVessel(helper, new ItemStack(ModItems.SUSHI_RICE.get()), 0.2D, 0.2D);
+        placeOnVessel(helper, bream, 0.5D, 0.5D);
+        ItemStack dish = vessel.contents().placedItems().get(0);
+        check(helper, dish.is(ModItems.KAISENDON.get()), "without choosing chirashi the donburi made " + dish);
+        ServerPlayer eater = eatFromVessel(helper);
+        check(helper, eater.hasEffect(effect(helper, "rice_to_meet_you:medetai")),
+                "a 0.2 fish on kaisendon gave no effect");
         helper.succeed();
     }
 
@@ -214,6 +256,31 @@ public class P2_7dChirashiGameTests {
             }
         }
         return ItemStack.EMPTY;
+    }
+
+    private static void freshDonburi(GameTestHelper helper) {
+        helper.getLevel().destroyBlock(helper.absolutePos(VESSEL), false);
+        helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
+    }
+
+    private static void placeOnVessel(GameTestHelper helper, ItemStack stack, double u, double v) {
+        BlockPos abs = helper.absolutePos(VESSEL);
+        Player player = player(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack.copy());
+        BlockHitResult hit = new BlockHitResult(new Vec3(abs.getX() + u, abs.getY() + 1.0D, abs.getZ() + v),
+                Direction.UP, abs, false);
+        check(helper, helper.getBlockState(VESSEL).useItemOn(player.getMainHandItem(), helper.getLevel(), player,
+                InteractionHand.MAIN_HAND, hit) == ItemInteractionResult.SUCCESS, "the donburi refused " + stack);
+    }
+
+    private static ServerPlayer eatFromVessel(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(VESSEL);
+        BlockHitResult hit = new BlockHitResult(new Vec3(abs.getX() + 0.5D, abs.getY() + 1.0D,
+                abs.getZ() + 0.5D), Direction.UP, abs, false);
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        check(helper, helper.getBlockState(VESSEL).useWithoutItem(helper.getLevel(), eater, hit)
+                == InteractionResult.SUCCESS, "the donburi did not serve the dish");
+        return eater;
     }
 
     private static void clearDrops(GameTestHelper helper) {

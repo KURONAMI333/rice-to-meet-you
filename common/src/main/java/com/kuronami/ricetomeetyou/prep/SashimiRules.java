@@ -32,7 +32,11 @@ public final class SashimiRules {
             Map.entry("rice_to_meet_you:sea_bream_fillet", "rice_to_meet_you:sea_bream"),
             Map.entry("rice_to_meet_you:shime_saba_fillet", "rice_to_meet_you:shime_saba"),
             Map.entry("rice_to_meet_you:katsuo_tataki_fillet", "rice_to_meet_you:katsuo_tataki"),
-            Map.entry("rice_to_meet_you:seared_salmon_fillet", "rice_to_meet_you:seared_salmon"));
+            Map.entry("rice_to_meet_you:seared_salmon_fillet", "rice_to_meet_you:seared_salmon"),
+            Map.entry("rice_to_meet_you:raw_shrimp", "rice_to_meet_you:raw_shrimp"),
+            Map.entry("rice_to_meet_you:raw_squid", "rice_to_meet_you:raw_squid"),
+            Map.entry("rice_to_meet_you:raw_octopus", "rice_to_meet_you:raw_octopus"),
+            Map.entry("rice_to_meet_you:scallop", "rice_to_meet_you:scallop"));
 
     private SashimiRules() {
     }

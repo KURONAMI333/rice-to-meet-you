@@ -106,7 +106,10 @@ public final class DishCatalog {
                     new NamingRule(List.of("minecraft:salmon"),
                             "rice_to_meet_you:dish.kaisendon.salmon")));
 
-    public static final List<VariableDish> VARIABLE = List.of(SASHIMI, KAISENDON);
+    /** ちらし寿司。丼のメニューで選び、酢飯に好きな具を並べる。具で名前は変わらない。 */
+    public static final VariableDish CHIRASHI = new VariableDish("rice_to_meet_you:chirashi", "donburi", List.of());
+
+    public static final List<VariableDish> VARIABLE = List.of(SASHIMI, KAISENDON, CHIRASHI);
 
     public static void registerFixed(FixedDish dish) {
         EXTRA_FIXED.add(dish);

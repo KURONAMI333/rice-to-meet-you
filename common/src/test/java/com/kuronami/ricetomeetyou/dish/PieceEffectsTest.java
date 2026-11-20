@@ -45,6 +45,10 @@ class PieceEffectsTest {
         assertEquals("rice_to_meet_you:sujime", PieceEffects.BY_SOURCE.get("rice_to_meet_you:shime_saba"));
         assertEquals("rice_to_meet_you:hatsumono", PieceEffects.BY_SOURCE.get("rice_to_meet_you:katsuo_tataki"));
         assertEquals("rice_to_meet_you:aburi", PieceEffects.BY_SOURCE.get("rice_to_meet_you:seared_salmon"));
+        assertEquals("rice_to_meet_you:bountiful", PieceEffects.BY_SOURCE.get("rice_to_meet_you:raw_shrimp"));
+        assertEquals("rice_to_meet_you:ink", PieceEffects.BY_SOURCE.get("rice_to_meet_you:raw_squid"));
+        assertEquals("rice_to_meet_you:kyuban", PieceEffects.BY_SOURCE.get("rice_to_meet_you:raw_octopus"));
+        assertEquals("rice_to_meet_you:hotate", PieceEffects.BY_SOURCE.get("rice_to_meet_you:scallop"));
     }
 
     @Test

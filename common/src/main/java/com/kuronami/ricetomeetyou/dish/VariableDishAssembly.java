@@ -15,13 +15,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** 皿の刺身と丼の海鮮丼を、載せた具の列を持つ料理アイテムへ組み立てる。 */
+/**
+ * 皿の刺身、丼の海鮮丼とちらし寿司を、載せた具の列を持つ料理アイテムへ組み立てる。
+ *
+ * <p>丼は既定で海鮮丼になる。器のメニューでちらし寿司を選んだ時（または既にちらしが載っている時）は、
+ * 酢飯の上に好きな具を並べたちらし寿司になる（DESIGN 4.6.7「具を自分で好きに並べる料理」）。
+ * ちらしは酢飯だけで作り、普通のご飯や海鮮丼が混じると組み立てない。
+ */
 public final class VariableDishAssembly {
 
     private VariableDishAssembly() {
     }
 
     public static ItemStack assemble(String vesselId, List<ItemStack> placed) {
+        return assemble(vesselId, placed, "");
+    }
+
+    /** 器で選ばれている料理（{@code selectedDish}、未選択は空）を見て組み立てる。 */
+    public static ItemStack assemble(String vesselId, List<ItemStack> placed, String selectedDish) {
         if (placed.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -29,13 +40,21 @@ public final class VariableDishAssembly {
         if (!donburi && !"plate".equals(vesselId)) {
             return ItemStack.EMPTY;
         }
+        boolean chirashi = donburi && (DishCatalog.CHIRASHI.id().equals(selectedDish)
+                || placed.stream().anyMatch(stack -> stack.is(ModItems.CHIRASHI.get())));
         List<ItemStack> pieces = new ArrayList<>();
         int rice = 0;
         for (ItemStack stack : placed) {
             if (SashimiRules.isPiece(stack)) {
                 pieces.add(stack);
+            } else if (stack.is(ModItems.CHIRASHI.get())) {
+                if (!chirashi) {
+                    return ItemStack.EMPTY;
+                }
+                rice++;
+                expand(stack, pieces);
             } else if (isAssembled(stack, ModItems.KAISENDON.get(), ModItems.BROKEN_KAISENDON.get())) {
-                if (!donburi) {
+                if (!donburi || chirashi) {
                     return ItemStack.EMPTY;
                 }
                 rice++;
@@ -43,6 +62,9 @@ public final class VariableDishAssembly {
             } else if (isAssembled(stack, ModItems.SASHIMI.get(), ModItems.BROKEN_SASHIMI.get())) {
                 expand(stack, pieces);
             } else if (donburi && PrepTags.isCookedRice(stack)) {
+                if (chirashi && !PrepTags.isSushiRice(stack)) {
+                    return ItemStack.EMPTY;
+                }
                 rice++;
             } else {
                 return ItemStack.EMPTY;
@@ -62,14 +84,14 @@ public final class VariableDishAssembly {
             quality = QualityRules.weakest(quality, pieceQuality == null ? Quality.REGULAR : pieceQuality);
         }
         Quality dishQuality = quality == null ? Quality.REGULAR : quality;
-        ItemStack result = new ItemStack(donburi
+        ItemStack result = new ItemStack(chirashi ? ModItems.CHIRASHI.get() : donburi
                 ? (dishQuality == Quality.POOR ? ModItems.BROKEN_KAISENDON.get() : ModItems.KAISENDON.get())
                 : (dishQuality == Quality.POOR ? ModItems.BROKEN_SASHIMI.get() : ModItems.SASHIMI.get()));
         result.set(ModDataComponents.INGREDIENTS,
                 new IngredientListData(ingredientIds.stream().map(Ingredient::new).toList()));
         result.set(ModDataComponents.QUALITY, new QualityData(dishQuality));
         DishFood.apply(result);
-        if (donburi) {
+        if (donburi && !chirashi) {
             result.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                     Component.translatable(KaisendonNaming.translationKey(
                             KaisendonNaming.nameKey(ingredientIds))));

@@ -27,7 +27,11 @@ public final class PieceEffects {
             Map.entry("rice_to_meet_you:sea_bream", EffectIds.MEDETAI),
             Map.entry("rice_to_meet_you:shime_saba", EffectIds.SUJIME),
             Map.entry("rice_to_meet_you:katsuo_tataki", EffectIds.HATSUMONO),
-            Map.entry("rice_to_meet_you:seared_salmon", EffectIds.ABURI));
+            Map.entry("rice_to_meet_you:seared_salmon", EffectIds.ABURI),
+            Map.entry("rice_to_meet_you:raw_shrimp", EffectIds.BOUNTIFUL),
+            Map.entry("rice_to_meet_you:raw_squid", EffectIds.INK),
+            Map.entry("rice_to_meet_you:raw_octopus", EffectIds.KYUBAN),
+            Map.entry("rice_to_meet_you:scallop", EffectIds.HOTATE));
 
     private PieceEffects() {
     }
