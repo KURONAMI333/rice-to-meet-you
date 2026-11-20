@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#c:foods/raw_fish",
-    "minecraft:salmon"
+    "minecraft:salmon",
+    "#c:foods/raw_fish"
   ]
 }

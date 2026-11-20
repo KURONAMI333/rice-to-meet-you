@@ -144,7 +144,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         if (PrepTags.isFillet(this.material)) {
             return true;
         }
-        if (LiveFish.isLiveFish(this.material) && !FilletRegistry.canProduce(this.material.getItem())) {
+        if (!FilletRegistry.canProduce(this.material.getItem())) {
             return false;
         }
         FishTier tier = FishSizes.effectiveTier(this.material);

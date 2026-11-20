@@ -55,7 +55,18 @@ public final class DishDefaultComponents {
             "uni_gunkan", "uni_gunkan_broken",
             "tarako_gunkan", "tarako_gunkan_broken",
             "tunamayo_gunkan", "tunamayo_gunkan_broken",
-            "tamago_nigiri", "tamago_nigiri_broken");
+            "tamago_nigiri", "tamago_nigiri_broken",
+            "zuke_nigiri", "zuke_nigiri_broken",
+            "hamachi_nigiri", "hamachi_nigiri_broken",
+            "sea_bream_nigiri", "sea_bream_nigiri_broken",
+            "shime_saba_nigiri", "shime_saba_nigiri_broken",
+            "katsuo_tataki_nigiri", "katsuo_tataki_nigiri_broken",
+            "shrimp_nigiri", "shrimp_nigiri_broken",
+            "squid_nigiri", "squid_nigiri_broken",
+            "octopus_nigiri", "octopus_nigiri_broken",
+            "scallop_nigiri", "scallop_nigiri_broken",
+            "seared_salmon_nigiri", "seared_salmon_nigiri_broken",
+            "seared_wagyu_nigiri", "seared_wagyu_nigiri_broken");
 
     private DishDefaultComponents() {
     }

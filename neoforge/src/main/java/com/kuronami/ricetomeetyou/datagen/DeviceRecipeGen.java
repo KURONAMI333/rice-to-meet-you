@@ -127,6 +127,19 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("grill/seared_marbled_beef"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.MARBLED_BEEF.get())), 0,
                 stack(ModItems.SEARED_MARBLED_BEEF.get(), 1), 300, true, false), null);
+
+        output.accept(id("fermentation/zuke_tuna_fillet"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.TUNA_AKAMI_FILLET.get()), Ingredient.of(ModItems.SOY_SAUCE.get())), 0,
+                stack(ModItems.ZUKE_FILLET.get(), 1), 600, false, false), null);
+        output.accept(id("fermentation/shime_saba_fillet"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.MACKEREL_FILLET.get()), Ingredient.of(ModItems.SALT.get()),
+                        Ingredient.of(ModItems.VINEGAR.get())), 0,
+                stack(ModItems.SHIME_SABA_FILLET.get(), 1), 600, false, false), null);
+        output.accept(id("grill/katsuo_tataki_fillet"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.RAW_BONITO.get())), 0,
+                stack(ModItems.KATSUO_TATAKI_FILLET.get(), 1), 300, true, false), null);
         output.accept(id("pan/tamagoyaki"), makeOutcome(DeviceKind.PAN,
                 ModRecipes.PAN_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
                 List.of(Ingredient.of(net.minecraft.world.item.Items.EGG),
