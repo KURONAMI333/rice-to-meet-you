@@ -8,6 +8,7 @@ import com.kuronami.ricetomeetyou.fish.FishTier;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.work.WorkSite;
 
 import net.minecraft.core.BlockPos;
@@ -211,14 +212,17 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             return;
         }
         if (PrepTags.isFillet(this.material)) {
-            ItemStack sashimi = SashimiRules.create(this.material, quality);
-            if (LiveFish.hasIkejime(this.material)) {
-                LiveFish.markFillet(sashimi);
+            boolean pufferfish = this.material.is(ModItems.PUFFERFISH_FILLET.get());
+            ItemStack piece = pufferfish
+                    ? ExtraPrepSetup.createTessa(this.material, quality)
+                    : SashimiRules.create(this.material, quality);
+            if (!pufferfish && LiveFish.hasIkejime(this.material)) {
+                LiveFish.markFillet(piece);
             }
             this.material = ItemStack.EMPTY;
             changed();
-            if (!sashimi.isEmpty() && this.level != null && !this.level.isClientSide) {
-                Block.popResource(this.level, this.worldPosition, sashimi);
+            if (!piece.isEmpty() && this.level != null && !this.level.isClientSide) {
+                Block.popResource(this.level, this.worldPosition, piece);
             }
             return;
         }

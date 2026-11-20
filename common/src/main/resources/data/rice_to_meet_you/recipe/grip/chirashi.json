@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "tag": "rice_to_meet_you:sushi_rice" },
+  "second": { "item": "rice_to_meet_you:sashimi_piece" },
+  "part_quality": true,
+  "result": { "id": "rice_to_meet_you:chirashi", "count": 1 }
+}

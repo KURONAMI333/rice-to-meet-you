@@ -1,0 +1,13 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "item": "rice_to_meet_you:ara" },
+    { "item": "rice_to_meet_you:miso" },
+    { "item": "rice_to_meet_you:dashi" }
+  ],
+  "water": 500,
+  "result": { "id": "rice_to_meet_you:ara_jiru", "count": 1 },
+  "duration": 400,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

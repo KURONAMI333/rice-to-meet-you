@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,9 +20,10 @@ public final class FilletRegistry {
 
     private static final Map<Item, Function<CuttingRules.Result, List<ItemStack>>> ITEM_PRODUCERS =
             new LinkedHashMap<>();
-    private static final Map<String, Function<CuttingRules.Result, List<ItemStack>>> ID_PRODUCERS =
-            new LinkedHashMap<>();
     private static final Map<TagKey<Item>, Function<CuttingRules.Result, List<ItemStack>>> TAG_PRODUCERS =
+            new LinkedHashMap<>();
+    /** MODのアイテムは登録時点では未バインドなので、IDで遅延させて参照する。 */
+    private static final Map<String, Function<CuttingRules.Result, List<ItemStack>>> ID_PRODUCERS =
             new LinkedHashMap<>();
     private static final Map<Item, Byproduct> BYPRODUCTS = new LinkedHashMap<>();
 
@@ -44,7 +46,7 @@ public final class FilletRegistry {
         ID_PRODUCERS.put(itemId, result -> List.of(producer.apply(result)));
     }
 
-    public static void registerItemsId(String itemId, Function<CuttingRules.Result, List<ItemStack>> producer) {
+    public static void registerItems(String itemId, Function<CuttingRules.Result, List<ItemStack>> producer) {
         ID_PRODUCERS.put(itemId, producer);
     }
 
@@ -68,8 +70,7 @@ public final class FilletRegistry {
         if (producer != null) {
             return producer;
         }
-        producer = ID_PRODUCERS.get(
-                net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(fish).toString());
+        producer = ID_PRODUCERS.get(BuiltInRegistries.ITEM.getKey(fish).toString());
         if (producer != null) {
             return producer;
         }

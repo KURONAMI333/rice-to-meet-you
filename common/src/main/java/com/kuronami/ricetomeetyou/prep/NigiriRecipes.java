@@ -70,6 +70,10 @@ public final class NigiriRecipes {
         }
         ItemStack result = new ItemStack(item);
         result.set(ModDataComponents.QUALITY, new QualityData(quality));
+        PoisonMark poison = fillet.get(ModDataComponents.POISON);
+        if (poison != null && poison.poisonous()) {
+            result.set(ModDataComponents.POISON, new PoisonMark(true));
+        }
         com.kuronami.ricetomeetyou.dish.DishFood.apply(result);
         return result;
     }

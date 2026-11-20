@@ -40,7 +40,7 @@ public final class PrepSetup {
             return fillets;
         };
         FilletRegistry.registerTag(FishTags.RAW_TUNA, tunaFillets);
-        FilletRegistry.registerItemsId("rice_to_meet_you:raw_tuna", tunaFillets);
+        FilletRegistry.registerItems("rice_to_meet_you:raw_tuna", tunaFillets);
         FilletRegistry.registerId("rice_to_meet_you:raw_yellowtail", result ->
                 new ItemStack(ModItems.YELLOWTAIL_FILLET.get(), result.fillets()));
         FilletRegistry.registerId("rice_to_meet_you:raw_sea_bream", result ->

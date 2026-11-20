@@ -1,0 +1,12 @@
+{
+  "type": "rice_to_meet_you:fermentation",
+  "ingredients": [
+    { "item": "rice_to_meet_you:squid_guts" },
+    { "item": "rice_to_meet_you:raw_squid" },
+    { "item": "rice_to_meet_you:salt" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:ika_shiozuke", "count": 1 },
+  "duration": 1200,
+  "result_carries_quality": true
+}
