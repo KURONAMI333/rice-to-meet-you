@@ -15,6 +15,7 @@ public enum DeviceKind {
             ResourceLocation.fromNamespaceAndPath("minecraft", "water")),
     SUSHI_OKE("sushi_mixing", false, false, HandWorkType.MIX, null),
     POT("pot", true, true, HandWorkType.LIFT, ResourceLocation.fromNamespaceAndPath("minecraft", "water")),
+    PAN("pan", false, true, HandWorkType.TURN, null),
     FRYER("fryer", true, true, HandWorkType.LIFT, null),
     GRILL("grill", false, true, HandWorkType.TURN, null),
     STONE_MILL("grinding", false, false, HandWorkType.SPIN, null),

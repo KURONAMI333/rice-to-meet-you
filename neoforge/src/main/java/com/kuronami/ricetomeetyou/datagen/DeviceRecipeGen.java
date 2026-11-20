@@ -134,15 +134,24 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 stack(ModItems.ZUKE_FILLET.get(), 1), 600, false, false), null);
         output.accept(id("fermentation/shime_saba_fillet"), make(DeviceKind.SHIKOMI_DARU,
                 ModRecipes.FERMENTATION_SERIALIZER.get(),
-                List.of(Ingredient.of(ModItems.RAW_MACKEREL.get()), Ingredient.of(ModItems.SALT.get()),
+                List.of(Ingredient.of(ModItems.MACKEREL_FILLET.get()), Ingredient.of(ModItems.SALT.get()),
                         Ingredient.of(ModItems.VINEGAR.get())), 0,
                 stack(ModItems.SHIME_SABA_FILLET.get(), 1), 600, false, false), null);
         output.accept(id("grill/katsuo_tataki_fillet"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.RAW_BONITO.get())), 0,
                 stack(ModItems.KATSUO_TATAKI_FILLET.get(), 1), 300, true, false), null);
-        output.accept(id("grill/grilled_eel_fillet"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
-                List.of(Ingredient.of(ModItems.RAW_EEL.get())), 0,
-                stack(ModItems.GRILLED_EEL_FILLET.get(), 1), 300, true, false), null);
+        output.accept(id("pan/tamagoyaki"), makeOutcome(DeviceKind.PAN,
+                ModRecipes.PAN_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(net.minecraft.world.item.Items.EGG),
+                        Ingredient.of(ModItems.DASHI.get())), 0,
+                stack(ModItems.TAMAGOYAKI.get(), 1), stack(ModItems.TAMAGOYAKI.get(), 1),
+                ItemStack.EMPTY, 200, true, true), null);
+        output.accept(id("pot/tofu"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN), Ingredient.of(ModItems.NIGARI.get())), 1000,
+                stack(ModItems.TOFU.get(), 1), 600, false, false), null);
+        output.accept(id("fryer/fried_tofu"), makeFluid(DeviceKind.FRYER,
+                ModRecipes.FRYER_SERIALIZER.get(), List.of(Ingredient.of(ModItems.TOFU.get())), 1000,
+                oilId(), stack(ModItems.FRIED_TOFU.get(), 1), 200, false, false), null);
 
         output.accept(id("fryer/oil"), makeFluid(DeviceKind.FRYER, ModRecipes.FRYER_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SOYBEAN_OIL.get())), 1000, oilId(),

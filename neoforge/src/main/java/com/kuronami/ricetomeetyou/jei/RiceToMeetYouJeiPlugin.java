@@ -116,6 +116,7 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
             case "fermentation" -> ModRecipes.FERMENTATION_TYPE.get();
             case "sushi_mixing" -> ModRecipes.SUSHI_MIXING_TYPE.get();
             case "pot" -> ModRecipes.POT_TYPE.get();
+            case "pan" -> ModRecipes.PAN_TYPE.get();
             case "fryer" -> ModRecipes.FRYER_TYPE.get();
             case "grill" -> ModRecipes.GRILL_TYPE.get();
             case "grinding" -> ModRecipes.GRINDING_TYPE.get();

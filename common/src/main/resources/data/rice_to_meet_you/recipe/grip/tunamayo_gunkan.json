@@ -1,0 +1,6 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "item": "rice_to_meet_you:gunkan_base" },
+  "second": { "item": "rice_to_meet_you:tuna_mayo" },
+  "result": { "id": "rice_to_meet_you:tunamayo_gunkan", "count": 1 }
+}
