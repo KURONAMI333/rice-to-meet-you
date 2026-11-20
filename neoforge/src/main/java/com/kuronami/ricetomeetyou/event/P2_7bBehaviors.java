@@ -1,5 +1,8 @@
 package com.kuronami.ricetomeetyou.event;
 
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.CompoundTag;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.effect.EffectRules;
 import com.kuronami.ricetomeetyou.register.ModMobEffects;
@@ -20,24 +23,46 @@ public final class P2_7bBehaviors {
     private P2_7bBehaviors() {
     }
 
-    /** 漬け: 死亡前に付いていた本MODの効果だけ、残り時間つきで生き返った側へ戻す。 */
-    public static void restoreDishEffects(Player original, Player revived) {
-        if (original == null || !original.hasEffect(ModMobEffects.zuke())) {
+    /** 死亡時に控えた料理の効果を置く場所（死んだ側のプレイヤーのデータ。死んだまま抜けても残る）。 */
+    public static final String ZUKE_SNAPSHOT = RiceToMeetYou.MODID + ":zuke_effects";
+
+    /**
+     * 漬け: 死んだ瞬間に、付いていた本MODの効果だけを残り時間ごと控える。
+     * リスポーン時は古いプレイヤーが remove(KILLED) された後に Clone が来て、その時には効果が消えているため、ここで控える。
+     */
+    public static void snapshotDishEffects(Player dying) {
+        if (!dying.hasEffect(ModMobEffects.zuke())) {
             return;
         }
-        for (MobEffectInstance instance : original.getActiveEffects()) {
-            Holder<MobEffect> effect = instance.getEffect();
-            ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(effect.value());
+        ListTag saved = new ListTag();
+        for (MobEffectInstance instance : dying.getActiveEffects()) {
+            ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value());
             if (id != null && RiceToMeetYou.MODID.equals(id.getNamespace())) {
-                revived.addEffect(new MobEffectInstance(effect, instance.getDuration(), instance.getAmplifier(),
-                        instance.isAmbient(), instance.isVisible()));
+                saved.add(instance.save());
             }
         }
+        dying.getPersistentData().put(ZUKE_SNAPSHOT, saved);
     }
 
-    /** 出世: 拾う経験値オーブの量を2倍にする（XpChange は再帰するので使わない）。 */
-    public static int doubledXpValue(int value) {
-        return (int) Math.round(value * EffectRules.SHUSSE_XP_MULTIPLIER);
+    /** 漬け: 控えた効果を生き返った側へ戻し、控えを消す。 */
+    public static void restoreDishEffects(Player original, Player revived) {
+        CompoundTag data = original.getPersistentData();
+        if (!data.contains(ZUKE_SNAPSHOT, Tag.TAG_LIST)) {
+            return;
+        }
+        ListTag saved = data.getList(ZUKE_SNAPSHOT, Tag.TAG_COMPOUND);
+        for (int i = 0; i < saved.size(); i++) {
+            MobEffectInstance instance = MobEffectInstance.load(saved.getCompound(i));
+            if (instance != null) {
+                revived.addEffect(instance);
+            }
+        }
+        data.remove(ZUKE_SNAPSHOT);
+    }
+
+    /** 出世: オーブ1つを拾った時に上乗せする量（倍率から元の分を引いた残り）。元の分はバニラが修繕と合わせて渡す。 */
+    public static int shusseBonusXp(int value) {
+        return (int) Math.round(value * (EffectRules.SHUSSE_XP_MULTIPLIER - 1.0D));
     }
 
     /** 酢締め: 生肉・腐った肉・クモの目由来の空腹と毒を付けない。 */
@@ -46,10 +71,14 @@ public final class P2_7bBehaviors {
                 && (incoming.equals(MobEffects.HUNGER) || incoming.equals(MobEffects.POISON));
     }
 
-    /** 初物七十五日: 致死ダメージを「今の体力−1」に減らす。 */
+    /**
+     * 初物七十五日: 防具・効果で減らした後のダメージが致死なら、体力1が残る量に減らす。
+     * 衝撃吸収はこの後で引かれるので、体力と衝撃吸収の合計から1を残す。
+     */
     public static float clampLethalDamage(LivingEntity victim, float amount) {
-        if (victim.hasEffect(ModMobEffects.hatsumono()) && victim.getHealth() - amount <= 0.0F) {
-            return Math.max(0.0F, victim.getHealth() - 1.0F);
+        float buffer = victim.getHealth() + victim.getAbsorptionAmount();
+        if (victim.hasEffect(ModMobEffects.hatsumono()) && amount >= buffer) {
+            return Math.max(0.0F, buffer - 1.0F);
         }
         return amount;
     }

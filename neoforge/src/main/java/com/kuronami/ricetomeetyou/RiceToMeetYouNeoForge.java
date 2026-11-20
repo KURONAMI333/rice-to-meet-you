@@ -80,10 +80,12 @@ public class RiceToMeetYouNeoForge {
         NeoForge.EVENT_BUS.addListener(P2_7EffectEvents::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(P2_7EffectEvents::onBabySpawn);
         NeoForge.EVENT_BUS.addListener(P2_7EffectEvents::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, P2_7bEffectEvents::onDeath);
         NeoForge.EVENT_BUS.addListener(P2_7bEffectEvents::onPlayerClone);
         NeoForge.EVENT_BUS.addListener(P2_7bEffectEvents::onPickupXp);
         NeoForge.EVENT_BUS.addListener(P2_7bEffectEvents::onEffectApplicable);
         NeoForge.EVENT_BUS.addListener(P2_7bEffectEvents::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(P2_7bEffectEvents::onDamagePre);
         NeoForge.EVENT_BUS.addListener(GatherEvents::onBlockDrops);
         NeoForge.EVENT_BUS.addListener(GatherEvents::onPlayerTick);
         modEventBus.addListener(DeviceCapabilities::register);

@@ -39,20 +39,34 @@ public class P2_7bEffectGameTests {
     public static void zukeKeepsOnlyDishEffectsAfterDeath(GameTestHelper helper) {
         ServerPlayer eater = eater(helper, "zuke_nigiri", Quality.REGULAR);
         check(helper, eater.hasEffect(ModMobEffects.zuke()), "zuke nigiri did not give zuke");
+        DishEffects.apply(dish(helper, "tuna_akami_nigiri", Quality.REGULAR), eater);
         eater.addEffect(new MobEffectInstance(MobEffects.POISON, 300));
-        ServerPlayer revived = helper.makeMockServerPlayerInLevel();
-        P2_7bBehaviors.restoreDishEffects(eater, revived);
+        ServerPlayer revived = dieAndRespawn(helper, eater);
         check(helper, revived.hasEffect(ModMobEffects.zuke()), "zuke was lost after death");
+        check(helper, revived.hasEffect(ModMobEffects.migration()), "another dish effect was lost after death");
         check(helper, !revived.hasEffect(MobEffects.POISON), "a vanilla effect survived death");
 
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
         DishEffects.apply(dish(helper, "tuna_akami_nigiri", Quality.REGULAR), plain);
         check(helper, plain.hasEffect(ModMobEffects.migration()), "the control had no dish effect");
-        ServerPlayer plainRevived = helper.makeMockServerPlayerInLevel();
-        P2_7bBehaviors.restoreDishEffects(plain, plainRevived);
+        ServerPlayer plainRevived = dieAndRespawn(helper, plain);
         check(helper, !plainRevived.hasEffect(ModMobEffects.migration()),
                 "dish effects were restored without zuke");
         helper.succeed();
+    }
+
+    /** バニラのリスポーンと同じ順: 死ぬ → 古い体が remove(KILLED)（効果が消える）→ 新しい体が restoreFrom（Clone）。 */
+    private static ServerPlayer dieAndRespawn(GameTestHelper helper, ServerPlayer player) {
+        player.getAbilities().invulnerable = false;
+        player.hurt(player.damageSources().fellOutOfWorld(), 1000.0F);
+        check(helper, player.isDeadOrDying(), "the player did not die");
+        player.remove(net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+        check(helper, player.getActiveEffects().isEmpty(), "removing the dead body did not clear its effects");
+        ServerPlayer revived = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
+                player.getGameProfile(), player.clientInformation());
+        revived.connection = player.connection;
+        revived.restoreFrom(player, false);
+        return revived;
     }
 
     @PrefixGameTestTemplate(false)
@@ -60,20 +74,22 @@ public class P2_7bEffectGameTests {
     public static void shusseDoublesPickedUpExperience(GameTestHelper helper) {
         ServerPlayer eater = eater(helper, "hamachi_nigiri", Quality.REGULAR);
         check(helper, eater.hasEffect(ModMobEffects.shusse()), "hamachi nigiri did not give shusse");
-        int before = eater.totalExperience;
-        ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), 1.0D, 1.0D, 1.0D, 5);
-        NeoForge.EVENT_BUS.post(new PlayerXpEvent.PickupXp(eater, orb));
-        check(helper, eater.totalExperience - before == 10,
-                "shusse did not double the picked up experience: " + (eater.totalExperience - before));
+        check(helper, pickUp(helper, eater, 5) == 10, "shusse did not double the picked up experience");
 
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
-        int controlBefore = plain.totalExperience;
-        ExperienceOrb control = new ExperienceOrb(helper.getLevel(), 1.0D, 1.0D, 1.0D, 5);
-        PlayerXpEvent.PickupXp controlEvent = new PlayerXpEvent.PickupXp(plain, control);
-        NeoForge.EVENT_BUS.post(controlEvent);
-        check(helper, !controlEvent.isCanceled(), "the pickup was canceled without shusse");
-        check(helper, plain.totalExperience - controlBefore == 0, "experience changed without shusse");
+        check(helper, pickUp(helper, plain, 5) == 5, "the control did not get the plain experience");
         helper.succeed();
+    }
+
+    /** バニラの拾う処理（修繕・残り数を含む）を通して、増えた経験値の量を返す。 */
+    private static int pickUp(GameTestHelper helper, ServerPlayer player, int value) {
+        player.takeXpDelay = 0;
+        int before = player.totalExperience;
+        ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), player.getX(), player.getY(), player.getZ(), value);
+        helper.getLevel().addFreshEntity(orb);
+        orb.playerTouch(player);
+        check(helper, orb.isRemoved(), "the orb was not used up by the pickup");
+        return player.totalExperience - before;
     }
 
     @PrefixGameTestTemplate(false)
@@ -106,19 +122,23 @@ public class P2_7bEffectGameTests {
     public static void hatsumonoSurvivesOneLethalBlow(GameTestHelper helper) {
         ServerPlayer eater = eater(helper, "katsuo_tataki_nigiri", Quality.REGULAR);
         check(helper, eater.hasEffect(ModMobEffects.hatsumono()), "katsuo tataki did not give hatsumono");
+        eater.getAbilities().invulnerable = false;
+        // 出現直後の無敵時間を貫くダメージで、実際に体力を減らす経路を通す
         eater.setHealth(5.0F);
-        LivingIncomingDamageEvent lethal = new LivingIncomingDamageEvent(eater,
-                new DamageContainer(eater.damageSources().generic(), 50.0F));
-        NeoForge.EVENT_BUS.post(lethal);
-        check(helper, Math.abs(lethal.getAmount() - 4.0F) < 1.0E-6D,
-                "the lethal blow was not clamped: " + lethal.getAmount());
-        eater.setHealth(5.0F - lethal.getAmount());
-        check(helper, eater.getHealth() == 1.0F, "a lethal blow did not leave one health: " + eater.getHealth());
+        eater.hurt(eater.damageSources().fellOutOfWorld(), 2.0F);
+        check(helper, eater.getHealth() == 3.0F, "the first blow did not land: " + eater.getHealth());
+        check(helper, eater.hasEffect(ModMobEffects.hatsumono()), "a blow that does not kill used up hatsumono");
+        eater.invulnerableTime = 0;
+        eater.hurt(eater.damageSources().fellOutOfWorld(), 50.0F);
+        check(helper, eater.getHealth() == 1.0F && !eater.isDeadOrDying(),
+                "a lethal blow did not leave one health: " + eater.getHealth());
         check(helper, !eater.hasEffect(ModMobEffects.hatsumono()), "hatsumono was not consumed");
 
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
-        check(helper, P2_7bBehaviors.clampLethalDamage(plain, 50.0F) == 50.0F,
-                "damage was clamped without hatsumono");
+        plain.getAbilities().invulnerable = false;
+        plain.setHealth(5.0F);
+        plain.hurt(plain.damageSources().fellOutOfWorld(), 50.0F);
+        check(helper, plain.isDeadOrDying(), "the control survived a lethal blow without hatsumono");
         helper.succeed();
     }
 
