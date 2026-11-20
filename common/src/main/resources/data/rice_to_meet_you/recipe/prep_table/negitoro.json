@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "item": "rice_to_meet_you:tuna_toro_fillet" },
+  "second": { "item": "rice_to_meet_you:scallion" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:negitoro", "count": 1 }
+}
