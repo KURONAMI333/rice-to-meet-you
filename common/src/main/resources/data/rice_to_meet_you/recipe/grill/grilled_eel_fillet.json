@@ -1,0 +1,15 @@
+{
+  "type": "rice_to_meet_you:grill",
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:raw_eel"
+    }
+  ],
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:grilled_eel_fillet",
+    "count": 1
+  },
+  "duration": 300,
+  "requires_hand_work": true
+}

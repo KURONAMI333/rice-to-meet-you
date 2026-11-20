@@ -1,0 +1,20 @@
+{
+  "type": "rice_to_meet_you:fermentation",
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:raw_mackerel"
+    },
+    {
+      "item": "rice_to_meet_you:salt"
+    },
+    {
+      "item": "rice_to_meet_you:vinegar"
+    }
+  ],
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:shime_saba_fillet",
+    "count": 1
+  },
+  "duration": 600
+}
