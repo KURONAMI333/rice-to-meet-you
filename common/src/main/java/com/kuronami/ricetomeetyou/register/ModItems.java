@@ -286,6 +286,10 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BROKEN_SALMON_NIGIRI = ITEMS.register("salmon_nigiri_broken",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> PUFFERFISH_NIGIRI = ITEMS.register("pufferfish_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BROKEN_PUFFERFISH_NIGIRI = ITEMS.register("pufferfish_nigiri_broken",
+            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SUSHI_GETA = ITEMS.register("sushi_geta",
             () -> new BlockItem(ModBlocks.SUSHI_GETA.get(), new Item.Properties()));
 

@@ -5,7 +5,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.quality.QualityRules;
 import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
@@ -115,6 +117,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     private void produce(DeviceRecipe recipe) {
+        // 活け締めは締めた魚を使う料理すべてに効く（DESIGN l.913）。焼き台など器具を通る魚（焼き鮭・鮭の塩焼き）にも渡す。
+        boolean ikejime = false;
+        for (int slot = INPUT_A; slot < OUTPUT; slot++) {
+            ikejime |= LiveFish.hasIkejime(this.items.get(slot));
+        }
         for (int slot = INPUT_A; slot < OUTPUT; slot++) {
             this.items.get(slot).shrink(1);
         }
@@ -123,7 +130,10 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         ItemStack result = (quality == Quality.POOR && recipe.hasPoorResult()
                 ? recipe.poorResult() : recipe.result()).copy();
         if (recipe.resultCarriesQuality() && quality != null) {
-            result.set(ModDataComponents.QUALITY, new QualityData(quality));
+            result.set(ModDataComponents.QUALITY,
+                    new QualityData(QualityRules.dishQuality(quality, ikejime)));
+        } else if (ikejime) {
+            result.set(ModDataComponents.IKEJIME, true);
         }
         this.items.set(OUTPUT, result);
         if (!recipe.byproduct().isEmpty() && this.level != null) {

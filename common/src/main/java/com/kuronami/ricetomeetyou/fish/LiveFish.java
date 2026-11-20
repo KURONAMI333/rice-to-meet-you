@@ -37,6 +37,13 @@ public final class LiveFish {
         return !stack.isEmpty() && Boolean.TRUE.equals(stack.get(ModDataComponents.IKEJIME));
     }
 
+    /** 締めた魚から作った中間品へ印を渡す。出来は料理を組み立てる時にこの印から決める。 */
+    public static void carryIkejime(ItemStack source, ItemStack result) {
+        if (!result.isEmpty() && hasIkejime(source)) {
+            result.set(ModDataComponents.IKEJIME, true);
+        }
+    }
+
     public static ItemStack fishFromBucket(ItemStack bucket) {
         if (!isLiveFishBucket(bucket)) {
             return ItemStack.EMPTY;
