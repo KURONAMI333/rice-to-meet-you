@@ -45,7 +45,8 @@ public final class ExtraDishes {
             List.of("rice_to_meet_you:squid_guts", "rice_to_meet_you:raw_squid", "rice_to_meet_you:salt"),
             List.of(EffectIds.INK));
 
-    public static final List<FixedDish> ALL = List.of(UNADON, CHIRASHI, TESSA, ARA_JIRU, CHAWANMUSHI,
+    /** ちらしは具の効果で決まる可変の料理になったので固定料理の一覧からは外す（定義は握り型レシピ用に残す）。 */
+    public static final List<FixedDish> ALL = List.of(UNADON, TESSA, ARA_JIRU, CHAWANMUSHI,
             ASARI_MISO, ITAWASA, KIMO_SUI, IKA_SHIOZUKE);
 
     private static boolean registered;

@@ -66,8 +66,8 @@ public class P2C5DishGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void allNineDishesRegistered(GameTestHelper helper) {
-        check(helper, ExtraDishes.ALL.size() == 9, "P2-5c must register exactly nine dishes");
+    public static void allExtraFixedDishesRegistered(GameTestHelper helper) {
+        check(helper, ExtraDishes.ALL.size() == 8, "P2-5c must register exactly eight fixed dishes (chirashi is variable)");
         for (FixedDish dish : ExtraDishes.ALL) {
             FixedDish found = null;
             for (FixedDish candidate : DishCatalog.FIXED) {
@@ -207,13 +207,15 @@ public class P2C5DishGameTests {
                 List.of("rice_to_meet_you:sashimi_piece"));
         check(helper, chirashiName.equals(DishCatalog.KAISENDON.id()),
                 "a sashimi topping must not rename kaisendon");
-        for (FixedDish dish : List.of(ExtraDishes.UNADON, ExtraDishes.CHIRASHI)) {
-            boolean variable = false;
-            for (var other : DishCatalog.VARIABLE) {
-                variable |= other.id().equals(dish.id());
-            }
-            check(helper, !variable, dish.id() + " is a variable dish and can be renamed");
+        boolean unadonVariable = false;
+        for (var other : DishCatalog.VARIABLE) {
+            unadonVariable |= other.id().equals(ExtraDishes.UNADON.id());
         }
+        check(helper, !unadonVariable, "unadon is a variable dish and can be renamed");
+        // ちらしは具を好きに並べる料理だが、何を載せても名前は変わらない（DESIGN 4.6.7）。
+        String chirashiByToppings = DishRules.nameFor(DishCatalog.CHIRASHI,
+                List.of("rice_to_meet_you:tuna_akami", "minecraft:salmon"));
+        check(helper, chirashiByToppings.equals(DishCatalog.CHIRASHI.id()), "toppings renamed chirashi");
         helper.succeed();
     }
 

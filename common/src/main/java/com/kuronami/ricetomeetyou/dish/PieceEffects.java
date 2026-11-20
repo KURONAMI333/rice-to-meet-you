@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.kuronami.ricetomeetyou.effect.EffectIds;
+
 
 /**
  * 刺身・海鮮丼のように載せた具で効果が決まる料理の効果。
@@ -15,11 +17,21 @@ import java.util.Map;
  */
 public final class PieceEffects {
 
-    /** 具（刺身の元の魚）→ 効果。握りと同じネタは同じ効果。 */
-    public static final Map<String, String> BY_SOURCE = Map.of(
-            "rice_to_meet_you:tuna_akami", "rice_to_meet_you:migration",
-            "rice_to_meet_you:tuna_toro", "rice_to_meet_you:marbled",
-            "minecraft:salmon", "rice_to_meet_you:upstream");
+    /** 具（刺身の元の魚）→ 効果。握りと同じネタは同じ効果（EFFECTS_2026-11-19「魚介」表）。 */
+    public static final Map<String, String> BY_SOURCE = Map.ofEntries(
+            Map.entry("rice_to_meet_you:tuna_akami", EffectIds.MIGRATION),
+            Map.entry("rice_to_meet_you:tuna_toro", EffectIds.MARBLED),
+            Map.entry("minecraft:salmon", EffectIds.UPSTREAM),
+            Map.entry("rice_to_meet_you:zuke", EffectIds.ZUKE),
+            Map.entry("rice_to_meet_you:yellowtail", EffectIds.SHUSSE),
+            Map.entry("rice_to_meet_you:sea_bream", EffectIds.MEDETAI),
+            Map.entry("rice_to_meet_you:shime_saba", EffectIds.SUJIME),
+            Map.entry("rice_to_meet_you:katsuo_tataki", EffectIds.HATSUMONO),
+            Map.entry("rice_to_meet_you:seared_salmon", EffectIds.ABURI),
+            Map.entry("rice_to_meet_you:raw_shrimp", EffectIds.BOUNTIFUL),
+            Map.entry("rice_to_meet_you:raw_squid", EffectIds.INK),
+            Map.entry("rice_to_meet_you:raw_octopus", EffectIds.KYUBAN),
+            Map.entry("rice_to_meet_you:scallop", EffectIds.HOTATE));
 
     private PieceEffects() {
     }

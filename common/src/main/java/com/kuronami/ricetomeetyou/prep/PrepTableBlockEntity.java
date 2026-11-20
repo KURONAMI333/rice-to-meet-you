@@ -8,6 +8,7 @@ import com.kuronami.ricetomeetyou.fish.FishTier;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.work.WorkSite;
 
@@ -199,7 +200,13 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             boolean ikejime = LiveFish.hasIkejime(this.material) || LiveFish.hasIkejime(this.second);
             com.kuronami.ricetomeetyou.quality.Quality resultQuality =
                     com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(quality, ikejime, part);
-            ItemStack dish = GripRecipes.create(grip, resultQuality);
+            List<com.kuronami.ricetomeetyou.dish.Ingredient> toppings = new java.util.ArrayList<>();
+            for (ItemStack input : List.of(this.material, this.second)) {
+                if (SashimiRules.isPiece(input)) {
+                    toppings.addAll(ModDataComponents.getIngredients(input));
+                }
+            }
+            ItemStack dish = GripRecipes.create(grip, resultQuality, toppings);
             this.material = ItemStack.EMPTY;
             this.second = ItemStack.EMPTY;
             changed();

@@ -99,6 +99,7 @@ public final class DishEffects {
 
     private static boolean isVariable(ItemStack dish) {
         return dish.is(ModItems.SASHIMI.get()) || dish.is(ModItems.KAISENDON.get())
-                || dish.is(ModItems.BROKEN_SASHIMI.get()) || dish.is(ModItems.BROKEN_KAISENDON.get());
+                || dish.is(ModItems.BROKEN_SASHIMI.get()) || dish.is(ModItems.BROKEN_KAISENDON.get())
+                || dish.is(ModItems.CHIRASHI.get());
     }
 }
