@@ -2,7 +2,7 @@
   "type": "rice_to_meet_you:fermentation",
   "ingredients": [
     {
-      "item": "rice_to_meet_you:raw_mackerel"
+      "item": "rice_to_meet_you:mackerel_fillet"
     },
     {
       "item": "rice_to_meet_you:salt"

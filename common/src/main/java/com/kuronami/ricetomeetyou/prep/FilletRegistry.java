@@ -19,6 +19,8 @@ public final class FilletRegistry {
 
     private static final Map<Item, Function<CuttingRules.Result, List<ItemStack>>> ITEM_PRODUCERS =
             new LinkedHashMap<>();
+    private static final Map<String, Function<CuttingRules.Result, List<ItemStack>>> ID_PRODUCERS =
+            new LinkedHashMap<>();
     private static final Map<TagKey<Item>, Function<CuttingRules.Result, List<ItemStack>>> TAG_PRODUCERS =
             new LinkedHashMap<>();
     private static final Map<Item, Byproduct> BYPRODUCTS = new LinkedHashMap<>();
@@ -35,6 +37,15 @@ public final class FilletRegistry {
 
     public static void registerItems(Item fish, Function<CuttingRules.Result, List<ItemStack>> producer) {
         ITEM_PRODUCERS.put(fish, producer);
+    }
+
+    /** 登録時点でまだ item が未解決の MOD 内アイテムを ID で登録する（参照は分割されたレジストリの登録後に解決される）。 */
+    public static void registerId(String itemId, Function<CuttingRules.Result, ItemStack> producer) {
+        ID_PRODUCERS.put(itemId, result -> List.of(producer.apply(result)));
+    }
+
+    public static void registerItemsId(String itemId, Function<CuttingRules.Result, List<ItemStack>> producer) {
+        ID_PRODUCERS.put(itemId, producer);
     }
 
     public static void registerTag(TagKey<Item> tag, Function<CuttingRules.Result, List<ItemStack>> producer) {
@@ -54,6 +65,11 @@ public final class FilletRegistry {
 
     private static Function<CuttingRules.Result, List<ItemStack>> producerFor(Item fish) {
         Function<CuttingRules.Result, List<ItemStack>> producer = ITEM_PRODUCERS.get(fish);
+        if (producer != null) {
+            return producer;
+        }
+        producer = ID_PRODUCERS.get(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(fish).toString());
         if (producer != null) {
             return producer;
         }
@@ -111,7 +127,21 @@ public final class FilletRegistry {
         return false;
     }
 
+    /**
+     * 包丁で捌ける魚か。この MOD の魚は個別の捌き方が登録されている物だけを切る（広いタグの受け口で
+     * カツオ等が「捌く」へ入り鰹節のレシピを奪わないようにする）。他 MOD の魚はタグの受け口で認める。
+     */
     public static boolean canProduce(Item fish) {
+        if (ITEM_PRODUCERS.containsKey(fish)) {
+            return true;
+        }
+        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(fish).toString();
+        if (ID_PRODUCERS.containsKey(id)) {
+            return true;
+        }
+        if (id.startsWith(com.kuronami.ricetomeetyou.RiceToMeetYou.MODID + ":")) {
+            return false;
+        }
         return producerFor(fish) != null;
     }
 }

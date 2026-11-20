@@ -32,18 +32,20 @@ public final class PrepSetup {
             }
             return stack;
         });
-        FilletRegistry.registerTag(FishTags.RAW_TUNA, result -> {
+        java.util.function.Function<CuttingRules.Result, List<ItemStack>> tunaFillets = result -> {
             TunaCutRules.Split split = TunaCutRules.split(result.tier());
             List<ItemStack> fillets = new ArrayList<>();
             fillets.add(new ItemStack(ModItems.TUNA_AKAMI_FILLET.get(), split.akami()));
             fillets.add(new ItemStack(ModItems.TUNA_TORO_FILLET.get(), split.toro()));
             return fillets;
-        });
-        FilletRegistry.register(ModItems.RAW_YELLOWTAIL.get(), result ->
+        };
+        FilletRegistry.registerTag(FishTags.RAW_TUNA, tunaFillets);
+        FilletRegistry.registerItemsId("rice_to_meet_you:raw_tuna", tunaFillets);
+        FilletRegistry.registerId("rice_to_meet_you:raw_yellowtail", result ->
                 new ItemStack(ModItems.YELLOWTAIL_FILLET.get(), result.fillets()));
-        FilletRegistry.register(ModItems.RAW_SEA_BREAM.get(), result ->
+        FilletRegistry.registerId("rice_to_meet_you:raw_sea_bream", result ->
                 new ItemStack(ModItems.SEA_BREAM_FILLET.get(), result.fillets()));
-        FilletRegistry.register(ModItems.RAW_MACKEREL.get(), result ->
+        FilletRegistry.registerId("rice_to_meet_you:raw_mackerel", result ->
                 new ItemStack(ModItems.MACKEREL_FILLET.get(), result.fillets()));
         NigiriRecipes.registerOutput("rice_to_meet_you:tuna_akami_fillet", "tuna_akami_nigiri");
         NigiriRecipes.registerOutput("rice_to_meet_you:tuna_toro_fillet", "tuna_toro_nigiri");

@@ -12,6 +12,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -93,11 +94,12 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         return this.ingredients;
     }
 
-    /** 材料がすべて品で指定されているか。タグ指定のレシピより先に選ぶために使う。 */
+    /** 材料がすべて1品だけを受け付けるか。タグ指定のレシピより先に選ぶために使う。 */
     public boolean usesOnlyItemIngredients() {
         for (Ingredient ingredient : this.ingredients) {
-            for (Ingredient.Value value : ingredient.getValues()) {
-                if (value instanceof Ingredient.TagValue) {
+            int accepted = 0;
+            for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+                if (ingredient.test(new ItemStack(item)) && ++accepted > 1) {
                     return false;
                 }
             }
