@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "waterlogged=false": {
+      "model": "rice_to_meet_you:block/scallop"
+    },
+    "waterlogged=true": {
+      "model": "rice_to_meet_you:block/scallop"
+    }
+  }
+}

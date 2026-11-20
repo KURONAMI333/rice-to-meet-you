@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "waterlogged=false": {
+      "model": "rice_to_meet_you:block/sea_urchin"
+    },
+    "waterlogged=true": {
+      "model": "rice_to_meet_you:block/sea_urchin"
+    }
+  }
+}
