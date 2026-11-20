@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "item": "rice_to_meet_you:tuna_flakes" },
+  "second": { "item": "rice_to_meet_you:mayonnaise" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:tuna_mayo", "count": 1 }
+}

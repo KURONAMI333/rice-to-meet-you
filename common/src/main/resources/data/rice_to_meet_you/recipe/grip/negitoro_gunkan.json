@@ -1,6 +1,0 @@
-{
-  "type": "rice_to_meet_you:grip",
-  "input": { "tag": "rice_to_meet_you:sushi_rice" },
-  "second": { "item": "rice_to_meet_you:tuna_toro_fillet" },
-  "result": { "id": "rice_to_meet_you:negitoro_gunkan", "count": 1 }
-}

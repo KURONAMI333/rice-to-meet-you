@@ -21,7 +21,10 @@ public final class FilletRegistry {
             new LinkedHashMap<>();
     private static final Map<TagKey<Item>, Function<CuttingRules.Result, List<ItemStack>>> TAG_PRODUCERS =
             new LinkedHashMap<>();
-    private static final Map<Item, java.util.function.Supplier<ItemStack>> BYPRODUCTS = new LinkedHashMap<>();
+    private static final Map<Item, Byproduct> BYPRODUCTS = new LinkedHashMap<>();
+
+    private record Byproduct(double chance, java.util.function.Supplier<ItemStack> supplier) {
+    }
 
     private FilletRegistry() {
     }
@@ -40,7 +43,13 @@ public final class FilletRegistry {
 
     /** 捌いた時に切り身と一緒に出る物。元の魚を「知っている魚」にはしない（DESIGN 4.6.8 の未知の魚の扱いを保つ）。 */
     public static void registerByproduct(Item fish, java.util.function.Supplier<ItemStack> byproduct) {
-        BYPRODUCTS.put(fish, byproduct);
+        registerByproduct(fish, 1.0D, byproduct);
+    }
+
+    /** chance は 0〜1 の出現率。いくら・たらこは「時々出る」ので 0.25 で登録する。 */
+    public static void registerByproduct(Item fish, double chance,
+                                         java.util.function.Supplier<ItemStack> byproduct) {
+        BYPRODUCTS.put(fish, new Byproduct(Math.max(0.0D, Math.min(1.0D, chance)), byproduct));
     }
 
     private static Function<CuttingRules.Result, List<ItemStack>> producerFor(Item fish) {
@@ -71,9 +80,9 @@ public final class FilletRegistry {
                 }
             }
         }
-        java.util.function.Supplier<ItemStack> byproduct = BYPRODUCTS.get(fish);
-        if (byproduct != null) {
-            ItemStack stack = byproduct.get();
+        Byproduct byproduct = BYPRODUCTS.get(fish);
+        if (byproduct != null && net.minecraft.util.RandomSource.create().nextDouble() < byproduct.chance()) {
+            ItemStack stack = byproduct.supplier().get();
             if (!stack.isEmpty()) {
                 produced.add(stack.copy());
             }

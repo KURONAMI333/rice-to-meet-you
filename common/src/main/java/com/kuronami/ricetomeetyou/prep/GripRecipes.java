@@ -42,13 +42,20 @@ public final class GripRecipes {
         if (level == null) {
             return null;
         }
+        RecipeHolder<GripRecipe> withoutTool = null;
         for (RecipeHolder<GripRecipe> holder
                 : level.getRecipeManager().getAllRecipesFor(ModRecipes.GRIP_TYPE.get())) {
-            if (holder.value().matches(material, second, held, tableTool)) {
+            if (!holder.value().matches(material, second, held, tableTool)) {
+                continue;
+            }
+            if (holder.value().needsTool()) {
                 return holder;
             }
+            if (withoutTool == null) {
+                withoutTool = holder;
+            }
         }
-        return null;
+        return withoutTool;
     }
 
     public static ItemStack create(GripRecipe recipe, Quality quality) {

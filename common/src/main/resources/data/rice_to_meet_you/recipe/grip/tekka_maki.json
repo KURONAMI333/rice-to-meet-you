@@ -1,6 +1,6 @@
 {
   "type": "rice_to_meet_you:grip",
-  "input": { "item": "rice_to_meet_you:nori" },
+  "input": { "item": "rice_to_meet_you:maki_base" },
   "second": { "item": "rice_to_meet_you:tuna_akami_fillet" },
   "tool": "rice_to_meet_you:makisu",
   "result": { "id": "rice_to_meet_you:tekka_maki", "count": 1 }
