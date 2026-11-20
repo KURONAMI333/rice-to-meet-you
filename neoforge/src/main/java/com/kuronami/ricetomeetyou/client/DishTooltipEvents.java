@@ -10,6 +10,10 @@ import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -20,6 +24,9 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 /** 料理のツールチップに、ポーションと同じ形で効果名・持続時間・何が起きるかを出す。 */
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
 public final class DishTooltipEvents {
+
+    /** 説明の行を折り返す幅（GUI の px）。バニラのアイテム名が収まる幅に合わせる。 */
+    private static final int DESCRIPTION_WIDTH = 180;
 
     private DishTooltipEvents() {
     }
@@ -33,10 +40,18 @@ public final class DishTooltipEvents {
         List<EffectApplication> effects = DishEffects.effectsFor(stack);
         boolean superb = ModDataComponents.getQuality(stack) == Quality.SUPERB;
         List<Component> lines = DishTooltip.lines(effects, superb);
+        Font font = Minecraft.getInstance().font;
         for (int i = 0; i < lines.size(); i++) {
             // 効果名の行は青、説明の行は灰（ポーションの見た目に合わせる）
             Component line = lines.get(i);
-            event.getToolTip().add(line.copy().withStyle(i % 2 == 0 ? ChatFormatting.BLUE : ChatFormatting.GRAY));
+            if (i % 2 == 0) {
+                event.getToolTip().add(line.copy().withStyle(ChatFormatting.BLUE));
+                continue;
+            }
+            // 説明は長いと画面の端で切れる（2026-11-20 ツアー v2 のスクショ）ので、幅で折り返す
+            for (FormattedText part : font.getSplitter().splitLines(line, DESCRIPTION_WIDTH, Style.EMPTY)) {
+                event.getToolTip().add(Component.literal(part.getString()).withStyle(ChatFormatting.GRAY));
+            }
         }
     }
 }
