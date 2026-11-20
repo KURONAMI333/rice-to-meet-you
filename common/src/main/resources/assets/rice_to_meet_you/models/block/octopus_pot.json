@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "rice_to_meet_you:block/octopus_pot"
+  }
+}
