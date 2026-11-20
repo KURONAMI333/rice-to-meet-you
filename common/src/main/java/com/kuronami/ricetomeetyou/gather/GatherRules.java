@@ -12,8 +12,8 @@ public final class GatherRules {
     /** 銛の届く距離（通常の近接3より長い）。 */
     public static final double HARPOON_REACH = 4.5D;
 
-    /** 仕掛けが一度に入るまでに待つ間隔（tick、試作値10秒）。 */
-    public static final int TRAP_INTERVAL_TICKS = 200;
+    /** 仕掛けに1匹入るまでに待つ間隔（tick、試作値1分。網は上限4匹で約4分で満杯）。仕掛けて待つ遊びなので短くしすぎない。 */
+    public static final int TRAP_INTERVAL_TICKS = 1200;
     /** タコ壺に入るタコの上限（試作値）。 */
     public static final int OCTOPUS_POT_CAPACITY = 1;
     /** 仕掛けの網に掛かる魚の上限（試作値）。 */
