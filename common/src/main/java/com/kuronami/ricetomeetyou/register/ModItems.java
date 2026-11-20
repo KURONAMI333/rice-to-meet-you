@@ -334,6 +334,31 @@ public final class ModItems {
     public static final RegistryHolder<Item> BROKEN_KAISENDON = ITEMS.register("kaisendon_broken",
             () -> new Item(new Item.Properties()));
 
+    // P2-5c: 中間品
+    public static final RegistryHolder<Item> EEL_FILLET = ITEMS.register("eel_fillet",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ARA = ITEMS.register("ara", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> EEL_LIVER = ITEMS.register("eel_liver",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SQUID_GUTS = ITEMS.register("squid_guts",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KAMABOKO = ITEMS.register("kamaboko",
+            () -> new Item(new Item.Properties()));
+
+    // P2-5c: 料理
+    public static final RegistryHolder<Item> UNADON = ITEMS.register("unadon", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHIRASHI = ITEMS.register("chirashi", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TESSA = ITEMS.register("tessa", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ARA_JIRU = ITEMS.register("ara_jiru", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHAWANMUSHI = ITEMS.register("chawanmushi",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ASARI_MISO = ITEMS.register("asari_miso",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ITAWASA = ITEMS.register("itawasa", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KIMO_SUI = ITEMS.register("kimo_sui", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> IKA_SHIOZUKE = ITEMS.register("ika_shiozuke",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 
