@@ -22,6 +22,8 @@ import net.minecraft.world.level.Level;
 
 public final class DeviceRecipe implements Recipe<CraftingInput> {
 
+    private Boolean onlyItemIngredients;
+
     public static final int MAX_INGREDIENTS = 3;
     public static final ResourceLocation DEFAULT_FLUID =
             ResourceLocation.fromNamespaceAndPath("minecraft", "water");
@@ -91,6 +93,21 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
 
     public List<Ingredient> ingredients() {
         return this.ingredients;
+    }
+
+    /** 材料がすべて1品だけを受け付けるか。タグ指定のレシピより先に選ぶために使う。器具の毎 tick から呼ばれるので一度だけ数える。 */
+    public boolean usesOnlyItemIngredients() {
+        if (this.onlyItemIngredients == null) {
+            boolean only = true;
+            for (Ingredient ingredient : this.ingredients) {
+                if (ingredient.getItems().length > 1) {
+                    only = false;
+                    break;
+                }
+            }
+            this.onlyItemIngredients = only;
+        }
+        return this.onlyItemIngredients;
     }
 
     public int water() {

@@ -564,7 +564,7 @@ public class P2C5DishGameTests {
     }
 
     private static BlockHitResult hitAt(BlockPos pos, float[] uv) {
-        return new BlockHitResult(new Vec3(pos.getX() + uv[0], pos.getY() + 1.0D, pos.getZ() + uv[1]),
+        return new BlockHitResult(new Vec3(pos.getX() + (double) uv[0], pos.getY() + 1.0D, pos.getZ() + (double) uv[1]),
                 Direction.UP, pos, false);
     }
 

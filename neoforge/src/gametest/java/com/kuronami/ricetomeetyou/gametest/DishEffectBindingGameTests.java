@@ -41,8 +41,19 @@ public class DishEffectBindingGameTests {
 
     private static final BlockPos VESSEL = new BlockPos(1, 2, 1);
 
-    /** 効果が未決定の料理だけ効果なしを許す。ちらしは具の情報を持たないため P2-7b に送った。 */
+    /** 効果が未決定の料理だけ効果なしを許す。握り11品とちらし（具の情報を持たない）は P2-7b で付ける。 */
     private static final Set<String> P2_7_PENDING = Set.of(
+            "rice_to_meet_you:zuke_nigiri",
+            "rice_to_meet_you:hamachi_nigiri",
+            "rice_to_meet_you:sea_bream_nigiri",
+            "rice_to_meet_you:shime_saba_nigiri",
+            "rice_to_meet_you:katsuo_tataki_nigiri",
+            "rice_to_meet_you:shrimp_nigiri",
+            "rice_to_meet_you:squid_nigiri",
+            "rice_to_meet_you:octopus_nigiri",
+            "rice_to_meet_you:scallop_nigiri",
+            "rice_to_meet_you:seared_salmon_nigiri",
+            "rice_to_meet_you:seared_wagyu_nigiri",
             "rice_to_meet_you:chirashi");
 
     @PrefixGameTestTemplate(false)

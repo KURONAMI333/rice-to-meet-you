@@ -309,6 +309,24 @@ public class W5bDishGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void unadonIsPlacedInTheDonburiAndTheBowlReturns(GameTestHelper helper) {
+        helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
+        placeAll(helper, List.of(
+                new ItemStack(ModItems.COOKED_RICE.get()),
+                quality(ModItems.KABAYAKI.get(), Quality.SUPERB)));
+        VesselBlockEntity vessel = vessel(helper);
+        ItemStack unadon = vessel.contents().placedItems().get(0);
+        check(helper, vessel.contents().count() == 1 && unadon.getItem() == ModItems.UNADON.get(),
+                "rice and kabayaki placed in the donburi did not make unadon");
+        check(helper, ModDataComponents.getQuality(unadon) == Quality.SUPERB,
+                "unadon did not take the kabayaki quality");
+        eat(helper);
+        check(helper, helper.getBlockState(VESSEL).isAir(), "the unadon bowl was not returned");
+        done(helper);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void plateDishesCanBeServedAndEaten(GameTestHelper helper) {
         for (Item dish : List.of(ModItems.SHRIMP_TEMPURA.get(), ModItems.YAKITORI_MOMO.get(),
                 ModItems.SALT_GRILLED_SALMON.get())) {
