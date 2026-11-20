@@ -197,12 +197,15 @@ public final class WorkRecordManager {
     }
 
     /** Completes a started hold-to-work record without any needle outcomes (no skill check). */
-    public static synchronized Outcome completeHold(UUID worker, BlockPos pos,
+    public static synchronized Outcome completeHold(UUID worker, Vec3 workerPosition, BlockPos pos,
                                                      List<ItemStack> materials, HandWorkType type, WorkSite site) {
         purgeExpired(System.currentTimeMillis());
         Key key = new Key(worker, pos.immutable());
         WorkRecord record = RECORDS.get(key);
         if (record == null || record.type() != type || !sameMaterials(record.materials(), materials)) {
+            return Outcome.discarded();
+        }
+        if (!site.isWithinReach(workerPosition, pos)) {
             return Outcome.discarded();
         }
         RECORDS.remove(key);

@@ -203,7 +203,7 @@ public class W4aRecipeGameTests {
             tick(device, 3);
             check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
                     "wheat flour appeared before the spin work finished");
-            check(helper, device.completeHoldWork(player.getUUID()), "spin work did not finish");
+            check(helper, device.completeHoldWork(player.getUUID(), player.position()), "spin work did not finish");
             tick(device, 15);
             check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.WHEAT_FLOUR.get(),
                     "stone mill did not grind wheat into flour");
@@ -392,7 +392,7 @@ public class W4aRecipeGameTests {
         Player player = nearPlayer(helper, abs);
         check(helper, rightClick(helper, abs, player) == InteractionResult.SUCCESS,
                 "grill did not start the turn work");
-        check(helper, device.completeHoldWork(player.getUUID()), "turn work did not finish");
+        check(helper, device.completeHoldWork(player.getUUID(), player.position()), "turn work did not finish");
         WaitTime.setSpeedMultiplierOverride(20.0D);
         try {
             tick(device, 20);

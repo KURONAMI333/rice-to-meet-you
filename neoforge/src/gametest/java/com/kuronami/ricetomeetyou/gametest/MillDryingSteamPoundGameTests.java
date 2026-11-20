@@ -64,7 +64,8 @@ public class MillDryingSteamPoundGameTests {
         }
         check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
                 "stone mill ground without finishing the work");
-        check(helper, device.completeHoldWork(player.getUUID()), "hold work did not complete without a needle");
+        check(helper, device.completeHoldWork(player.getUUID(), player.position()),
+                "hold work did not complete without a needle");
         for (int i = 0; i < 5; i++) {
             device.serverTick();
         }
@@ -72,6 +73,34 @@ public class MillDryingSteamPoundGameTests {
         check(helper, flour.getItem() == Items.HAY_BLOCK, "stone mill did not produce its result");
         check(helper, ModDataComponents.getQuality(flour) == Quality.REGULAR,
                 "no-check stone mill work did not produce regular quality");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void stoneMillCompletionOutOfReachIsDiscarded(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.STONE_MILL.get());
+        IItemHandler items = itemHandler(helper, abs);
+        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.STONE_MILL_INPUT.get(), 1), false);
+
+        Player player = nearPlayer(helper, abs);
+        check(helper, rightClickEmpty(helper, abs, player) == InteractionResult.SUCCESS,
+                "stone mill did not start spin work on right click");
+
+        player.setPos(Vec3.atCenterOf(abs).add(20.0D, 0.0D, 0.0D));
+        check(helper, !device.completeHoldWork(player.getUUID(), player.position()),
+                "out-of-reach stone mill completion was accepted");
+        tick(device, 5);
+        check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                "out-of-reach completion produced flour");
+
+        player.setPos(Vec3.atCenterOf(abs));
+        check(helper, device.completeHoldWork(player.getUUID(), player.position()),
+                "rejected completion discarded the work record");
+        tick(device, 5);
+        check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == Items.HAY_BLOCK,
+                "stone mill did not grind after the player came back into reach");
         helper.succeed();
     }
 

@@ -201,14 +201,14 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return true;
     }
 
-    public boolean completeHoldWork(UUID worker) {
+    public boolean completeHoldWork(UUID worker, Vec3 workerPosition) {
         DeviceKind kind = this.deviceKind();
         DeviceRecipe recipe = this.currentRecipe();
         if (kind == null || recipe == null || !recipe.requiresHandWork()
                 || this.water < recipe.water() || !this.items.get(OUTPUT).isEmpty()) {
             return false;
         }
-        WorkRecordManager.Outcome outcome = WorkRecordManager.completeHold(worker, this.worldPosition,
+        WorkRecordManager.Outcome outcome = WorkRecordManager.completeHold(worker, workerPosition, this.worldPosition,
                 this.currentMaterials(), kind.handWorkType(), this);
         return outcome.result() == WorkResult.COMPLETED;
     }

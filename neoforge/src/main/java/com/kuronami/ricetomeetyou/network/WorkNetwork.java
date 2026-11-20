@@ -92,7 +92,7 @@ public final class WorkNetwork {
                 if (site instanceof DeviceBlockEntity device) {
                     DeviceKind kind = device.deviceKind();
                     if (kind == DeviceKind.STONE_MILL) {
-                        device.completeHoldWork(serverPlayer.getUUID());
+                        device.completeHoldWork(serverPlayer.getUUID(), serverPlayer.position());
                         return;
                     }
                     if (kind == DeviceKind.MORTAR) {
