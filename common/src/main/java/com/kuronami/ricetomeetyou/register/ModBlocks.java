@@ -5,6 +5,7 @@ import com.kuronami.ricetomeetyou.device.DeviceBlock;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
 import com.kuronami.ricetomeetyou.device.KamadoBlock;
 import com.kuronami.ricetomeetyou.gather.IsoTubBlock;
+import com.kuronami.ricetomeetyou.gather.ShellfishBlock;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
@@ -28,6 +29,12 @@ public final class ModBlocks {
 
     public static final RegistryHolder<Block> AMANORI =
             BLOCKS.register("amanori", () -> new AmanoriBlock(AmanoriBlock.amanoriProperties()));
+    public static final RegistryHolder<Block> SEA_URCHIN = BLOCKS.register("sea_urchin",
+            () -> new ShellfishBlock(ShellfishBlock.Kind.SEA_URCHIN, ShellfishBlock.shellfishProperties()));
+    public static final RegistryHolder<Block> SCALLOP = BLOCKS.register("scallop",
+            () -> new ShellfishBlock(ShellfishBlock.Kind.SCALLOP, ShellfishBlock.shellfishProperties()));
+    public static final RegistryHolder<Block> CLAM = BLOCKS.register("clam",
+            () -> new ShellfishBlock(ShellfishBlock.Kind.CLAM, ShellfishBlock.shellfishProperties()));
     public static final RegistryHolder<Block> KAMADO = BLOCKS.register("kamado", KamadoBlock::new);
     public static final RegistryHolder<Block> KAMA =
             BLOCKS.register("kama", () -> new DeviceBlock(DeviceKind.KAMA));

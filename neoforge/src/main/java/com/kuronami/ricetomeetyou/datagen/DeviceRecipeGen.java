@@ -31,9 +31,10 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("kamado/cooked_rice"), make(DeviceKind.KAMA, ModRecipes.KAMADO_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.RICE)), 1000,
                 stack(ModItems.COOKED_RICE.get(), 2), 200, false, false), null);
-        output.accept(id("kamado/salt"), make(DeviceKind.KAMA, ModRecipes.KAMADO_SERIALIZER.get(),
-                List.of(), 1000,
-                stack(ModItems.SALT.get(), 1), 200, false, false), null);
+        output.accept(id("kamado/salt"), makeOutcome(DeviceKind.KAMA, ModRecipes.KAMADO_SERIALIZER.get(),
+                DeviceRecipe.DEFAULT_FLUID, List.of(), 1000,
+                stack(ModItems.SALT.get(), 1), ItemStack.EMPTY, stack(ModItems.NIGARI.get(), 1),
+                200, false, false), null);
 
         output.accept(id("fermentation/sake"), make(DeviceKind.SHIKOMI_DARU, ModRecipes.FERMENTATION_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.RICE)), 1000,
@@ -120,6 +121,12 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("grill/grilled_salmon"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.SALMON)), 0,
                 stack(ModItems.GRILLED_SALMON.get(), 1), 300, true, false), null);
+        output.accept(id("grill/seared_salmon_fillet"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
+                List.of(Ingredient.of(DeviceTags.SALMON)), 0,
+                stack(ModItems.SEARED_SALMON_FILLET.get(), 1), 300, true, false), null);
+        output.accept(id("grill/seared_marbled_beef"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.MARBLED_BEEF.get())), 0,
+                stack(ModItems.SEARED_MARBLED_BEEF.get(), 1), 300, true, false), null);
         output.accept(id("fryer/oil"), makeFluid(DeviceKind.FRYER, ModRecipes.FRYER_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SOYBEAN_OIL.get())), 1000, oilId(),
                 stack(ModItems.SOYBEAN_OIL.get(), 1), 1, false, false), null);

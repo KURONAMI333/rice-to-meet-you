@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rice_to_meet_you:wild_chili",
+  "features": "rice_to_meet_you:wild_chili",
+  "step": "vegetal_decoration"
+}

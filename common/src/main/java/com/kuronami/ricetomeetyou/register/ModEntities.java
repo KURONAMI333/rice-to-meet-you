@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.register;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.entity.Wagyu;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
@@ -53,6 +54,10 @@ public final class ModEntities {
             () -> EntityType.Builder.<RiceFish>of((type, level) -> new RiceFish(type, level, FishSpecies.EEL),
                     FishSpecies.EEL.category())
                     .sized(0.7f, 0.3f).build("eel"));
+
+    public static final RegistryHolder<EntityType<Wagyu>> WAGYU = ENTITY_TYPES.register("wagyu",
+            () -> EntityType.Builder.<Wagyu>of(Wagyu::new, net.minecraft.world.entity.MobCategory.CREATURE)
+                    .sized(0.9f, 1.4f).build("wagyu"));
 
     private ModEntities() {
     }

@@ -6,5 +6,9 @@
     "id": "rice_to_meet_you:salt",
     "count": 1
   },
+  "byproduct": {
+    "id": "rice_to_meet_you:nigari",
+    "count": 1
+  },
   "duration": 200
 }
