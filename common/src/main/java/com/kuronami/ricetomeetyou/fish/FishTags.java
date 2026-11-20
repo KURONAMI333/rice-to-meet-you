@@ -38,6 +38,8 @@ public final class FishTags {
     public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_YELLOWTAIL = biome("spawns_yellowtail");
     public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_OCTOPUS = biome("spawns_octopus");
     public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_EEL = biome("spawns_eel");
+    public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_SALMON = biome("spawns_salmon");
+    public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_COD = biome("spawns_cod");
 
     private FishTags() {
     }

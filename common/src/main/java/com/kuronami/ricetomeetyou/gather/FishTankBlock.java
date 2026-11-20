@@ -64,6 +64,11 @@ public class FishTankBlock extends Block implements EntityBlock {
                     ? ItemInteractionResult.SUCCESS
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        if (LiveFish.isLiveFish(stack)) {
+            return releaseCaughtFish(level, pos, player, stack)
+                    ? ItemInteractionResult.SUCCESS
+                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
@@ -104,6 +109,22 @@ public class FishTankBlock extends Block implements EntityBlock {
         target.addFish(fish);
         FishTankBlockEntity.sync(cluster);
         player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+        return true;
+    }
+
+    /** 網・タコ壺から出した生きた魚を、バケツへ移さずそのまま放す。 */
+    private static boolean releaseCaughtFish(Level level, BlockPos pos, Player player, ItemStack stack) {
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, pos);
+        if (!FishTankBlockEntity.canHold(cluster, stack)) {
+            return false;
+        }
+        if (level.isClientSide) {
+            return true;
+        }
+        FishTankBlockEntity target = cluster.get(0);
+        target.addFish(stack);
+        FishTankBlockEntity.sync(cluster);
+        stack.consume(1, player);
         return true;
     }
 
