@@ -33,4 +33,26 @@ class PieceEffectsTest {
         assertTrue(PieceEffects.split(List.of("minecraft:cod"), 9600).isEmpty());
         assertTrue(PieceEffects.split(List.of(), 9600).isEmpty());
     }
+
+    @Test
+    void everySashimiFishUsesTheSameEffectAsItsNigiri() {
+        assertEquals("rice_to_meet_you:migration", PieceEffects.BY_SOURCE.get("rice_to_meet_you:tuna_akami"));
+        assertEquals("rice_to_meet_you:marbled", PieceEffects.BY_SOURCE.get("rice_to_meet_you:tuna_toro"));
+        assertEquals("rice_to_meet_you:upstream", PieceEffects.BY_SOURCE.get("minecraft:salmon"));
+        assertEquals("rice_to_meet_you:zuke", PieceEffects.BY_SOURCE.get("rice_to_meet_you:zuke"));
+        assertEquals("rice_to_meet_you:shusse", PieceEffects.BY_SOURCE.get("rice_to_meet_you:yellowtail"));
+        assertEquals("rice_to_meet_you:medetai", PieceEffects.BY_SOURCE.get("rice_to_meet_you:sea_bream"));
+        assertEquals("rice_to_meet_you:sujime", PieceEffects.BY_SOURCE.get("rice_to_meet_you:shime_saba"));
+        assertEquals("rice_to_meet_you:hatsumono", PieceEffects.BY_SOURCE.get("rice_to_meet_you:katsuo_tataki"));
+        assertEquals("rice_to_meet_you:aburi", PieceEffects.BY_SOURCE.get("rice_to_meet_you:seared_salmon"));
+    }
+
+    @Test
+    void processedPiecesSplitLikeTheUnprocessedOnes() {
+        List<EffectApplication> mixed = PieceEffects.split(
+                List.of("rice_to_meet_you:sea_bream", "minecraft:salmon"), 9600);
+        assertEquals(List.of(new EffectApplication("rice_to_meet_you:medetai", 4800),
+                new EffectApplication("rice_to_meet_you:upstream", 4800)), mixed);
+        assertTrue(PieceEffects.split(List.of("rice_to_meet_you:mackerel_fillet"), 9600).isEmpty());
+    }
 }

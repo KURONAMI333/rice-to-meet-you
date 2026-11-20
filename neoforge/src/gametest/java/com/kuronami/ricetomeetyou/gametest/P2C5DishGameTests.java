@@ -66,8 +66,8 @@ public class P2C5DishGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void allNineDishesRegistered(GameTestHelper helper) {
-        check(helper, ExtraDishes.ALL.size() == 9, "P2-5c must register exactly nine dishes");
+    public static void allExtraFixedDishesRegistered(GameTestHelper helper) {
+        check(helper, ExtraDishes.ALL.size() == 8, "P2-5c must register exactly eight fixed dishes (chirashi is variable)");
         for (FixedDish dish : ExtraDishes.ALL) {
             FixedDish found = null;
             for (FixedDish candidate : DishCatalog.FIXED) {
