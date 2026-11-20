@@ -8,7 +8,7 @@ import com.kuronami.ricetomeetyou.work.HandWorkType;
 /** 0.2 の寿司の残り2品（ネギトロ軍艦・うなぎの握り）。ネギトロ軍艦の効果（薬味）は P2-7b の効果ができてから付ける。 */
 public final class P2_5dDishes {
 
-    public static final FixedDish NEGITORO_GUNKAN = sushi("negitoro_gunkan", List.of(),
+    public static final FixedDish NEGITORO_GUNKAN = sushi("negitoro_gunkan", List.of(EffectIds.YAKUMI),
             "gunkan_base", "negitoro");
     public static final FixedDish EEL_NIGIRI = sushi("eel_nigiri", List.of(EffectIds.DOYO_NO_USHI),
             "sushi_rice", "kabayaki");
