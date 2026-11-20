@@ -51,7 +51,9 @@ public final class PrepTags {
     public static boolean isFish(ItemStack stack) {
         return !stack.isEmpty() && (stack.is(FISHES) || stack.is(FishTags.RAW_TUNA)
                 || stack.is(FishTags.RAW_SHRIMP) || stack.is(FishTags.RAW_BONITO)
-                || stack.is(FishTags.RAW_SQUID));
+                || stack.is(FishTags.RAW_SQUID) || stack.is(FishTags.RAW_SEA_BREAM)
+                || stack.is(FishTags.RAW_MACKEREL) || stack.is(FishTags.RAW_YELLOWTAIL)
+                || stack.is(FishTags.RAW_OCTOPUS) || stack.is(FishTags.RAW_EEL));
     }
 
     public static boolean isDish(ItemStack stack) {

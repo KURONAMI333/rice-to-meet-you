@@ -79,6 +79,11 @@ public class RiceToMeetYouNeoForge {
         event.put(ModEntities.TUNA.get(), attributes);
         event.put(ModEntities.SHRIMP.get(), attributes);
         event.put(ModEntities.BONITO.get(), attributes);
+        event.put(ModEntities.SEA_BREAM.get(), attributes);
+        event.put(ModEntities.MACKEREL.get(), attributes);
+        event.put(ModEntities.YELLOWTAIL.get(), attributes);
+        event.put(ModEntities.OCTOPUS.get(), attributes);
+        event.put(ModEntities.EEL.get(), attributes);
     }
 
     private void registerFishSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -90,6 +95,21 @@ public class RiceToMeetYouNeoForge {
                 net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 RiceFish::canSpawnInWater, operation);
         event.register(ModEntities.BONITO.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RiceFish::canSpawnInWater, operation);
+        event.register(ModEntities.SEA_BREAM.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RiceFish::canSpawnInWater, operation);
+        event.register(ModEntities.MACKEREL.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RiceFish::canSpawnInWater, operation);
+        event.register(ModEntities.YELLOWTAIL.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RiceFish::canSpawnInWater, operation);
+        event.register(ModEntities.OCTOPUS.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RiceFish::canSpawnInWater, operation);
+        event.register(ModEntities.EEL.get(), net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
                 net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 RiceFish::canSpawnInWater, operation);
     }

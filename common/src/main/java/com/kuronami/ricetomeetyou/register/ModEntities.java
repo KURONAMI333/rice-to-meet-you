@@ -29,6 +29,31 @@ public final class ModEntities {
                     FishSpecies.BONITO.category())
                     .sized(0.6f, 0.4f).build("bonito"));
 
+    public static final RegistryHolder<EntityType<RiceFish>> SEA_BREAM = ENTITY_TYPES.register("sea_bream",
+            () -> EntityType.Builder.<RiceFish>of((type, level) -> new RiceFish(type, level, FishSpecies.SEA_BREAM),
+                    FishSpecies.SEA_BREAM.category())
+                    .sized(0.6f, 0.4f).build("sea_bream"));
+
+    public static final RegistryHolder<EntityType<RiceFish>> MACKEREL = ENTITY_TYPES.register("mackerel",
+            () -> EntityType.Builder.<RiceFish>of((type, level) -> new RiceFish(type, level, FishSpecies.MACKEREL),
+                    FishSpecies.MACKEREL.category())
+                    .sized(0.5f, 0.35f).build("mackerel"));
+
+    public static final RegistryHolder<EntityType<RiceFish>> YELLOWTAIL = ENTITY_TYPES.register("yellowtail",
+            () -> EntityType.Builder.<RiceFish>of((type, level) -> new RiceFish(type, level, FishSpecies.YELLOWTAIL),
+                    FishSpecies.YELLOWTAIL.category())
+                    .sized(0.7f, 0.4f).build("yellowtail"));
+
+    public static final RegistryHolder<EntityType<RiceFish>> OCTOPUS = ENTITY_TYPES.register("octopus",
+            () -> EntityType.Builder.<RiceFish>of((type, level) -> new RiceFish(type, level, FishSpecies.OCTOPUS),
+                    FishSpecies.OCTOPUS.category())
+                    .sized(0.6f, 0.45f).build("octopus"));
+
+    public static final RegistryHolder<EntityType<RiceFish>> EEL = ENTITY_TYPES.register("eel",
+            () -> EntityType.Builder.<RiceFish>of((type, level) -> new RiceFish(type, level, FishSpecies.EEL),
+                    FishSpecies.EEL.category())
+                    .sized(0.7f, 0.3f).build("eel"));
+
     private ModEntities() {
     }
 

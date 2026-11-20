@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#rice_to_meet_you:spawns_sea_bream",
+  "spawners": {
+    "type": "rice_to_meet_you:sea_bream",
+    "weight": 3,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

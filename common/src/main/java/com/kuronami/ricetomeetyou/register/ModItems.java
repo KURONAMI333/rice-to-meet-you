@@ -147,6 +147,16 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> RAW_SQUID = ITEMS.register("raw_squid",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_SEA_BREAM = ITEMS.register("raw_sea_bream",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_MACKEREL = ITEMS.register("raw_mackerel",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_YELLOWTAIL = ITEMS.register("raw_yellowtail",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_OCTOPUS = ITEMS.register("raw_octopus",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_EEL = ITEMS.register("raw_eel",
+            () -> new Item(new Item.Properties()));
 
     public static final RegistryHolder<Item> BOILED_NOODLES_THIN = ITEMS.register("boiled_noodles_thin",
             () -> new Item(new Item.Properties()));
@@ -215,6 +225,16 @@ public final class ModItems {
             () -> new FishBucketItem(ModEntities.SHRIMP, FishSpecies.SHRIMP));
     public static final RegistryHolder<Item> BONITO_BUCKET = ITEMS.register("bonito_bucket",
             () -> new FishBucketItem(ModEntities.BONITO, FishSpecies.BONITO));
+    public static final RegistryHolder<Item> SEA_BREAM_BUCKET = ITEMS.register("sea_bream_bucket",
+            () -> new FishBucketItem(ModEntities.SEA_BREAM, FishSpecies.SEA_BREAM));
+    public static final RegistryHolder<Item> MACKEREL_BUCKET = ITEMS.register("mackerel_bucket",
+            () -> new FishBucketItem(ModEntities.MACKEREL, FishSpecies.MACKEREL));
+    public static final RegistryHolder<Item> YELLOWTAIL_BUCKET = ITEMS.register("yellowtail_bucket",
+            () -> new FishBucketItem(ModEntities.YELLOWTAIL, FishSpecies.YELLOWTAIL));
+    public static final RegistryHolder<Item> OCTOPUS_BUCKET = ITEMS.register("octopus_bucket",
+            () -> new FishBucketItem(ModEntities.OCTOPUS, FishSpecies.OCTOPUS));
+    public static final RegistryHolder<Item> EEL_BUCKET = ITEMS.register("eel_bucket",
+            () -> new FishBucketItem(ModEntities.EEL, FishSpecies.EEL));
 
     public static final RegistryHolder<Item> TUNA_SPAWN_EGG = ITEMS.register("tuna_spawn_egg",
             () -> new FishSpawnEggItem(ModEntities.TUNA, FishSpecies.TUNA));
@@ -222,6 +242,16 @@ public final class ModItems {
             () -> new FishSpawnEggItem(ModEntities.SHRIMP, FishSpecies.SHRIMP));
     public static final RegistryHolder<Item> BONITO_SPAWN_EGG = ITEMS.register("bonito_spawn_egg",
             () -> new FishSpawnEggItem(ModEntities.BONITO, FishSpecies.BONITO));
+    public static final RegistryHolder<Item> SEA_BREAM_SPAWN_EGG = ITEMS.register("sea_bream_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.SEA_BREAM, FishSpecies.SEA_BREAM));
+    public static final RegistryHolder<Item> MACKEREL_SPAWN_EGG = ITEMS.register("mackerel_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.MACKEREL, FishSpecies.MACKEREL));
+    public static final RegistryHolder<Item> YELLOWTAIL_SPAWN_EGG = ITEMS.register("yellowtail_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.YELLOWTAIL, FishSpecies.YELLOWTAIL));
+    public static final RegistryHolder<Item> OCTOPUS_SPAWN_EGG = ITEMS.register("octopus_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.OCTOPUS, FishSpecies.OCTOPUS));
+    public static final RegistryHolder<Item> EEL_SPAWN_EGG = ITEMS.register("eel_spawn_egg",
+            () -> new FishSpawnEggItem(ModEntities.EEL, FishSpecies.EEL));
     public static final RegistryHolder<Item> SALMON_NIGIRI = ITEMS.register("salmon_nigiri",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BROKEN_SALMON_NIGIRI = ITEMS.register("salmon_nigiri_broken",

@@ -20,6 +20,11 @@ public final class FishTags {
     public static final TagKey<Item> RAW_SHRIMP = item("fish/shrimp");
     public static final TagKey<Item> RAW_BONITO = item("fish/bonito");
     public static final TagKey<Item> RAW_SQUID = item("fish/squid");
+    public static final TagKey<Item> RAW_SEA_BREAM = item("fish/sea_bream");
+    public static final TagKey<Item> RAW_MACKEREL = item("fish/mackerel");
+    public static final TagKey<Item> RAW_YELLOWTAIL = item("fish/yellowtail");
+    public static final TagKey<Item> RAW_OCTOPUS = item("fish/octopus");
+    public static final TagKey<Item> RAW_EEL = item("fish/eel");
     public static final TagKey<Item> LIVE_FISH_BUCKETS = item("live_fish_buckets");
 
     public static final TagKey<Item> COMMON_RAW_FISH =
@@ -28,6 +33,11 @@ public final class FishTags {
     public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_TUNA = biome("spawns_tuna");
     public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_BONITO = biome("spawns_bonito");
     public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_SHRIMP = biome("spawns_shrimp");
+    public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_SEA_BREAM = biome("spawns_sea_bream");
+    public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_MACKEREL = biome("spawns_mackerel");
+    public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_YELLOWTAIL = biome("spawns_yellowtail");
+    public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_OCTOPUS = biome("spawns_octopus");
+    public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_EEL = biome("spawns_eel");
 
     private FishTags() {
     }
