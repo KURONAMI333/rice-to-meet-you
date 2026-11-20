@@ -1,0 +1,173 @@
+package com.kuronami.ricetomeetyou.gather;
+
+import java.util.function.Predicate;
+
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+
+/** 水中に仕掛けて待つタコ壺と網（DESIGN 2026-11-19「漁の細部」・「網は仕掛けて待つ形にする」）。 */
+public final class TrapBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final BooleanProperty FILLED = BooleanProperty.create("filled");
+
+    public static final MapCodec<TrapBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            TrapKind.CODEC.fieldOf("kind").forGetter(TrapBlock::kind),
+            propertiesCodec())
+            .apply(instance, TrapBlock::new));
+
+    private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
+
+    private final TrapKind kind;
+
+    public enum TrapKind implements StringRepresentable {
+        OCTOPUS_POT("octopus_pot"),
+        FISHING_NET("fishing_net");
+
+        public static final com.mojang.serialization.Codec<TrapKind> CODEC =
+                StringRepresentable.fromEnum(TrapKind::values);
+
+        private final String name;
+
+        TrapKind(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+
+        public int capacity() {
+            return this == OCTOPUS_POT
+                    ? GatherRules.OCTOPUS_POT_CAPACITY : GatherRules.FISHING_NET_CAPACITY;
+        }
+    }
+
+    public TrapBlock(TrapKind kind, BlockBehaviour.Properties properties) {
+        super(properties);
+        this.kind = kind;
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(WATERLOGGED, Boolean.FALSE)
+                .setValue(FILLED, Boolean.FALSE));
+    }
+
+    public TrapKind kind() {
+        return this.kind;
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(WATERLOGGED, FILLED);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        boolean water = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
+        return this.defaultBlockState().setValue(WATERLOGGED, water);
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED)
+                ? Fluids.WATER.getSource(false)
+                : super.getFluidState(state);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState,
+                                     LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+        if (state.getValue(WATERLOGGED)) {
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TrapBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+                                                                  BlockEntityType<T> type) {
+        if (level.isClientSide || type != ModBlockEntities.TRAP.get()) {
+            return null;
+        }
+        return (l, p, s, be) -> TrapBlockEntity.tick(l, p, s, (TrapBlockEntity) be);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                               Player player, BlockHitResult hit) {
+        if (level.isClientSide || !state.getValue(FILLED)
+                || !(level.getBlockEntity(pos) instanceof TrapBlockEntity trap)) {
+            return InteractionResult.PASS;
+        }
+        for (ItemStack fish : trap.drain()) {
+            Containers.dropItemStack(level, pos.getX(), pos.getY() + 0.5D, pos.getZ(), fish);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
+                            boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TrapBlockEntity trap) {
+            for (ItemStack fish : trap.drain()) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), fish);
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    public static BlockBehaviour.Properties trapProperties() {
+        return BlockBehaviour.Properties.of()
+                .noOcclusion()
+                .destroyTime(0.8F)
+                .sound(SoundType.WOOD)
+                .pushReaction(PushReaction.DESTROY);
+    }
+}

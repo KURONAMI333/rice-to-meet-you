@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "waterlogged=false,filled=false": {
+      "model": "rice_to_meet_you:block/octopus_pot"
+    },
+    "waterlogged=false,filled=true": {
+      "model": "rice_to_meet_you:block/octopus_pot_filled"
+    },
+    "waterlogged=true,filled=false": {
+      "model": "rice_to_meet_you:block/octopus_pot"
+    },
+    "waterlogged=true,filled=true": {
+      "model": "rice_to_meet_you:block/octopus_pot_filled"
+    }
+  }
+}
