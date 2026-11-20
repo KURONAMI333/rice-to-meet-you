@@ -5,8 +5,9 @@
     "rice_to_meet_you:pufferfish_fillet",
     "rice_to_meet_you:tuna_akami_fillet",
     "rice_to_meet_you:tuna_toro_fillet",
-    "rice_to_meet_you:raw_yellowtail",
-    "rice_to_meet_you:raw_sea_bream",
+    "rice_to_meet_you:yellowtail_fillet",
+    "rice_to_meet_you:sea_bream_fillet",
+    "rice_to_meet_you:mackerel_fillet",
     "rice_to_meet_you:raw_shrimp",
     "rice_to_meet_you:raw_squid",
     "rice_to_meet_you:raw_octopus",
@@ -14,8 +15,6 @@
     "rice_to_meet_you:zuke_tuna_fillet",
     "rice_to_meet_you:shime_saba_fillet",
     "rice_to_meet_you:katsuo_tataki_fillet",
-    "rice_to_meet_you:grilled_eel_fillet",
-    "rice_to_meet_you:seared_salmon_fillet",
-    "rice_to_meet_you:seared_marbled_beef"
+    "rice_to_meet_you:seared_salmon_fillet"
   ]
 }

@@ -93,6 +93,18 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         return this.ingredients;
     }
 
+    /** 材料がすべて品で指定されているか。タグ指定のレシピより先に選ぶために使う。 */
+    public boolean usesOnlyItemIngredients() {
+        for (Ingredient ingredient : this.ingredients) {
+            for (Ingredient.Value value : ingredient.getValues()) {
+                if (value instanceof Ingredient.TagValue) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     public int water() {
         return this.water;
     }

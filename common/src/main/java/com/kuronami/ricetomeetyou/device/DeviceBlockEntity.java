@@ -167,7 +167,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
                     .filter(holder -> holder.value().matches(input, this.level))
                     .findFirst();
         } else {
-            found = manager.getRecipeFor(type, input, this.level);
+            found = manager.getAllRecipesFor(type).stream()
+                    .filter(holder -> holder.value().matches(input, this.level))
+                    .sorted(java.util.Comparator.comparing(
+                            holder -> !holder.value().usesOnlyItemIngredients()))
+                    .findFirst();
         }
         return found.map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
     }
