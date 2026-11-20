@@ -4,6 +4,7 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceBlock;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
 import com.kuronami.ricetomeetyou.device.KamadoBlock;
+import com.kuronami.ricetomeetyou.gather.IsoTubBlock;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
@@ -71,6 +72,7 @@ public final class ModBlocks {
     public static final RegistryHolder<Block> HANGING =
             BLOCKS.register("hanging", () -> new FoodContainerBlock(StorageKind.HANGING));
     public static final RegistryHolder<Block> PREP_TABLE = BLOCKS.register("prep_table", PrepTableBlock::new);
+    public static final RegistryHolder<Block> ISO_TUB = BLOCKS.register("iso_tub", IsoTubBlock::new);
 
     private ModBlocks() {
     }

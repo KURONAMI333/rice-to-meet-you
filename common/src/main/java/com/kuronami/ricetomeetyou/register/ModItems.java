@@ -4,6 +4,8 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.fish.FishBucketItem;
 import com.kuronami.ricetomeetyou.fish.FishSpawnEggItem;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
+import com.kuronami.ricetomeetyou.gather.IsoGogglesItem;
+import com.kuronami.ricetomeetyou.gather.IsoWetsuitItem;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 import com.kuronami.ricetomeetyou.world.CropData;
@@ -295,6 +297,10 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BROKEN_SASHIMI = ITEMS.register("sashimi_broken",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ISO_GOGGLES = ITEMS.register("iso_goggles", IsoGogglesItem::new);
+    public static final RegistryHolder<Item> ISO_WETSUIT = ITEMS.register("iso_wetsuit", IsoWetsuitItem::new);
+    public static final RegistryHolder<Item> ISO_TUB = ITEMS.register("iso_tub",
+            () -> new BlockItem(ModBlocks.ISO_TUB.get(), new Item.Properties()));
     public static final RegistryHolder<Item> KAISENDON = ITEMS.register("kaisendon",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BROKEN_KAISENDON = ITEMS.register("kaisendon_broken",
