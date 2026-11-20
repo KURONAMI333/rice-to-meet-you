@@ -9,10 +9,10 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -57,17 +57,14 @@ public final class GatherEvents {
         boolean goggles = player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.ISO_GOGGLES.get());
         boolean wetsuit = player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ISO_WETSUIT.get());
         boolean both = DiveGearRules.bothEquipped(goggles, wetsuit);
-        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        AttributeInstance speed = player.getAttribute(NeoForgeMod.SWIM_SPEED);
         if (both) {
             if (speed != null && !speed.hasModifier(SWIM_SPEED_MODIFIER)) {
                 speed.addOrUpdateTransientModifier(new AttributeModifier(SWIM_SPEED_MODIFIER,
                         DiveGearRules.SWIM_SPEED_MULTIPLIER - 1.0D,
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             }
-            if (!eyeInWater(player)
-                    && player.getAirSupply() < DiveGearRules.BOOSTED_AIR_TICKS) {
-                player.setAirSupply(DiveGearRules.BOOSTED_AIR_TICKS);
-            }
+            // 陸上での息の回復はバニラ（毎 tick 少しずつ、上限は DiveGearAirMixin の 900）に任せる。
         } else {
             if (speed != null) {
                 speed.removeModifier(SWIM_SPEED_MODIFIER);

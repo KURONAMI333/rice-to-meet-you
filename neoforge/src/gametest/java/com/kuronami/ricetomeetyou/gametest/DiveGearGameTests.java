@@ -77,11 +77,16 @@ public class DiveGearGameTests {
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
         helper.assertTrue(player.getMaxAirSupply() == DiveGearRules.BOOSTED_AIR_TICKS,
                 "both pieces did not extend the air supply");
-        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        helper.assertTrue(speed != null, "player has no movement speed attribute");
+        var speed = player.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED);
+        helper.assertTrue(speed != null, "player has no swim speed attribute");
         double before = speed.getValue();
+        var walk = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        double walkBefore = walk.getValue();
+        player.setAirSupply(100);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
         helper.assertTrue(speed.getValue() > before * 1.2D, "both pieces did not boost swim speed");
+        helper.assertTrue(Math.abs(walk.getValue() - walkBefore) < 1.0E-6D, "both pieces changed walking speed on land");
+        helper.assertTrue(player.getAirSupply() < DiveGearRules.BOOSTED_AIR_TICKS, "air refilled instantly on land");
         helper.succeed();
     }
 
@@ -92,8 +97,8 @@ public class DiveGearGameTests {
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.ISO_GOGGLES.get()));
         helper.assertTrue(player.getMaxAirSupply() == DiveGearRules.VANILLA_AIR_TICKS,
                 "goggles alone extended the air supply");
-        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        helper.assertTrue(speed != null, "player has no movement speed attribute");
+        var speed = player.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED);
+        helper.assertTrue(speed != null, "player has no swim speed attribute");
         double before = speed.getValue();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
         helper.assertTrue(Math.abs(speed.getValue() - before) < 1.0E-6D, "goggles alone boosted swim speed");
