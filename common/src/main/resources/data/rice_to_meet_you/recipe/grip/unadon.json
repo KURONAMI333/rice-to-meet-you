@@ -1,7 +1,0 @@
-{
-  "type": "rice_to_meet_you:grip",
-  "input": { "tag": "rice_to_meet_you:cooked_rice" },
-  "second": { "item": "rice_to_meet_you:eel_fillet" },
-  "part_quality": true,
-  "result": { "id": "rice_to_meet_you:unadon", "count": 1 }
-}

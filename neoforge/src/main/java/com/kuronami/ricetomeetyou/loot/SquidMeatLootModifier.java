@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Squid;
 import net.minecraft.world.item.ItemStack;
@@ -19,6 +20,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 public class SquidMeatLootModifier extends LootModifier {
+
+    private static final float GUTS_CHANCE = 0.25F;
 
     public static final MapCodec<SquidMeatLootModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             codecStart(instance).apply(instance, SquidMeatLootModifier::new));
@@ -40,7 +43,15 @@ public class SquidMeatLootModifier extends LootModifier {
         }
         int count = 1 + context.getRandom().nextInt(2);
         generatedLoot.add(new ItemStack(ModItems.RAW_SQUID.get(), count));
+        addGuts(generatedLoot, context.getRandom());
         return generatedLoot;
+    }
+
+    /** イカの身と一緒に、ワタが稀に1個出る（DESIGN l.885-886）。乱数を外から受けて試験できる形にする。 */
+    public static void addGuts(ObjectArrayList<ItemStack> loot, RandomSource random) {
+        if (random.nextFloat() < GUTS_CHANCE) {
+            loot.add(new ItemStack(ModItems.SQUID_GUTS.get()));
+        }
     }
 
     public static void register(RegisterEvent event) {

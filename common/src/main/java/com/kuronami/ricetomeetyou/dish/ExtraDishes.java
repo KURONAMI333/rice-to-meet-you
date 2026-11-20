@@ -8,7 +8,7 @@ import com.kuronami.ricetomeetyou.work.HandWorkType;
 public final class ExtraDishes {
 
     public static final FixedDish UNADON = new FixedDish("rice_to_meet_you:unadon", "donburi",
-            HandWorkType.LIFT, List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:eel_fillet"),
+            HandWorkType.LIFT, List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:kabayaki"),
             List.of());
 
     public static final FixedDish CHIRASHI = new FixedDish("rice_to_meet_you:chirashi", "donburi",

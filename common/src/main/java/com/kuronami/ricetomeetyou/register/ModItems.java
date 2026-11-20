@@ -349,6 +349,8 @@ public final class ModItems {
     public static final RegistryHolder<Item> KAMABOKO = ITEMS.register("kamaboko",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SURIMI = ITEMS.register("surimi", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KABAYAKI = ITEMS.register("kabayaki",
+            () -> new Item(new Item.Properties()));
 
     // P2-5c: 料理
     public static final RegistryHolder<Item> UNADON = ITEMS.register("unadon", () -> new Item(new Item.Properties()));

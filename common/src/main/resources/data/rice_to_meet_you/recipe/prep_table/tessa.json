@@ -1,7 +1,0 @@
-{
-  "type": "rice_to_meet_you:prep_table",
-  "input": { "item": "rice_to_meet_you:pufferfish_fillet" },
-  "tool": "rice_to_meet_you:knives",
-  "strokes": 2,
-  "result": { "id": "rice_to_meet_you:tessa", "count": 1 }
-}

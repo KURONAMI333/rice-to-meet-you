@@ -1,0 +1,11 @@
+{
+  "type": "rice_to_meet_you:grill",
+  "ingredients": [
+    { "item": "rice_to_meet_you:eel_fillet" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:kabayaki", "count": 1 },
+  "duration": 300,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

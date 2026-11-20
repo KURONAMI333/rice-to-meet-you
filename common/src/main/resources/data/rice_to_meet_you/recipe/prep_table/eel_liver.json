@@ -1,7 +1,0 @@
-{
-  "type": "rice_to_meet_you:prep_table",
-  "input": { "item": "rice_to_meet_you:raw_eel" },
-  "tool": "rice_to_meet_you:knives",
-  "strokes": 1,
-  "result": { "id": "rice_to_meet_you:eel_liver", "count": 1 }
-}
