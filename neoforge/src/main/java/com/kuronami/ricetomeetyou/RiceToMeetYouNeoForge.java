@@ -18,6 +18,7 @@ import com.kuronami.ricetomeetyou.event.CreativeTabFiller;
 import com.kuronami.ricetomeetyou.event.EffectEvents;
 import com.kuronami.ricetomeetyou.event.GatherEvents;
 import com.kuronami.ricetomeetyou.event.P2_7EffectEvents;
+import com.kuronami.ricetomeetyou.event.P2_7bEffectEvents;
 import com.kuronami.ricetomeetyou.event.WandererTrades;
 import com.kuronami.ricetomeetyou.device.DeviceCapabilities;
 import com.kuronami.ricetomeetyou.dish.PufferfishNigiri;
@@ -42,6 +43,8 @@ import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 
 @Mod(RiceToMeetYou.MODID)
 public class RiceToMeetYouNeoForge {
@@ -77,6 +80,10 @@ public class RiceToMeetYouNeoForge {
         NeoForge.EVENT_BUS.addListener(P2_7EffectEvents::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(P2_7EffectEvents::onBabySpawn);
         NeoForge.EVENT_BUS.addListener(P2_7EffectEvents::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(P2_7bEffectEvents::onPlayerClone);
+        NeoForge.EVENT_BUS.addListener(P2_7bEffectEvents::onPickupXp);
+        NeoForge.EVENT_BUS.addListener(P2_7bEffectEvents::onEffectApplicable);
+        NeoForge.EVENT_BUS.addListener(P2_7bEffectEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(GatherEvents::onBlockDrops);
         NeoForge.EVENT_BUS.addListener(GatherEvents::onPlayerTick);
         modEventBus.addListener(DeviceCapabilities::register);
