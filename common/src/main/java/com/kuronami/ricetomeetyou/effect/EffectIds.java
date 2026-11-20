@@ -34,6 +34,9 @@ public final class EffectIds {
     public static final String WASABI = "rice_to_meet_you:wasabi";
     public static final String STEADY_LIVER = "rice_to_meet_you:steady_liver";
 
+    public static final String MEDETAI = "rice_to_meet_you:medetai";
+    public static final String KYUBAN = "rice_to_meet_you:kyuban";
+    public static final String HOTATE = "rice_to_meet_you:hotate";
     public static final String ZUKE = "rice_to_meet_you:zuke";
     public static final String SHUSSE = "rice_to_meet_you:shusse";
     public static final String SUJIME = "rice_to_meet_you:sujime";

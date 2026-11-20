@@ -11,13 +11,13 @@ public final class NigiriDishes {
 
     public static final FixedDish ZUKE = nigiri("zuke_nigiri", "zuke_tuna_fillet", EffectIds.ZUKE);
     public static final FixedDish HAMACHI = nigiri("hamachi_nigiri", "yellowtail_fillet", EffectIds.SHUSSE);
-    public static final FixedDish SEA_BREAM = nigiri("sea_bream_nigiri", "sea_bream_fillet");
+    public static final FixedDish SEA_BREAM = nigiri("sea_bream_nigiri", "sea_bream_fillet", EffectIds.MEDETAI);
     public static final FixedDish SHIME_SABA = nigiri("shime_saba_nigiri", "shime_saba_fillet", EffectIds.SUJIME);
     public static final FixedDish KATSUO_TATAKI = nigiri("katsuo_tataki_nigiri", "katsuo_tataki_fillet", EffectIds.HATSUMONO);
     public static final FixedDish SHRIMP = nigiri("shrimp_nigiri", "raw_shrimp", EffectIds.BOUNTIFUL);
     public static final FixedDish SQUID = nigiri("squid_nigiri", "raw_squid", EffectIds.INK);
-    public static final FixedDish OCTOPUS = nigiri("octopus_nigiri", "raw_octopus");
-    public static final FixedDish SCALLOP = nigiri("scallop_nigiri", "scallop");
+    public static final FixedDish OCTOPUS = nigiri("octopus_nigiri", "raw_octopus", EffectIds.KYUBAN);
+    public static final FixedDish SCALLOP = nigiri("scallop_nigiri", "scallop", EffectIds.HOTATE);
     public static final FixedDish SEARED_SALMON = nigiri("seared_salmon_nigiri", "seared_salmon_fillet", EffectIds.ABURI);
     public static final FixedDish SEARED_WAGYU = nigiri("seared_wagyu_nigiri", "seared_marbled_beef", EffectIds.SHIMOFURI);
 

@@ -91,6 +91,12 @@ public final class ModMobEffects {
                     Attributes.EXPLOSION_KNOCKBACK_RESISTANCE,
                     ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "steady_liver_knockback"),
                     EffectRules.STEADY_LIVER_KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE));
+    public static final RegistryHolder<MobEffect> MEDETAI =
+            MOB_EFFECTS.register("medetai", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFF9999));
+    public static final RegistryHolder<MobEffect> KYUBAN =
+            MOB_EFFECTS.register("kyuban", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x800080));
+    public static final RegistryHolder<MobEffect> HOTATE =
+            MOB_EFFECTS.register("hotate", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFA500));
 
     public static final RegistryHolder<MobEffect> ZUKE =
             MOB_EFFECTS.register("zuke", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x8B0000));
@@ -238,6 +244,18 @@ public final class ModMobEffects {
 
     public static Holder<MobEffect> steadyLiver() {
         return holder(STEADY_LIVER);
+    }
+
+    public static Holder<MobEffect> medetai() {
+        return holder(MEDETAI);
+    }
+
+    public static Holder<MobEffect> kyuban() {
+        return holder(KYUBAN);
+    }
+
+    public static Holder<MobEffect> hotate() {
+        return holder(HOTATE);
     }
 
     public static Holder<MobEffect> zuke() {

@@ -43,9 +43,6 @@ public class DishEffectBindingGameTests {
 
     /** 効果が未決定の料理だけ効果なしを許す。握り11品とちらし（具の情報を持たない）は P2-7b で付ける。 */
     private static final Set<String> P2_7_PENDING = Set.of(
-            "rice_to_meet_you:sea_bream_nigiri",
-            "rice_to_meet_you:octopus_nigiri",
-            "rice_to_meet_you:scallop_nigiri",
             "rice_to_meet_you:chirashi");
 
     @PrefixGameTestTemplate(false)
