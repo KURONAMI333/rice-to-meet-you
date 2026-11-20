@@ -8,6 +8,7 @@
     "EntityWaterCurrentMixin",
     "LivingEntityWaterfallMixin",
     "SnowlandFrictionMixin",
+    "ShimatsuHurtMixin",
     "SolsticeFreezeMixin",
     "TeahouseStepSoundMixin"
   ],

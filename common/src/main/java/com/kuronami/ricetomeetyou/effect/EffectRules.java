@@ -25,6 +25,20 @@ public final class EffectRules {
     public static final float SNOWLAND_GROUND_FRICTION = 0.6F;
     public static final float SNOWLAND_SPEED_MULTIPLIER = 1.35F;
 
+    public static final double TEKKABA_DOUBLE_CHANCE = 0.25D;
+    public static final double TEKKABA_NOTHING_CHANCE = 0.25D;
+    public static final int PARTY_RADIUS = 8;
+    public static final int PARTY_REGENERATION_TICKS = 400;
+    public static final int INARI_RADIUS = 8;
+    public static final int INARI_SCAN_INTERVAL = 40;
+    public static final double RATION_HEALTH_THRESHOLD = 6.0D;
+    public static final int RATION_INTERVAL_TICKS = 40;
+    public static final double FLUFFY_FALL_MULTIPLIER = -0.5D;
+    public static final double STEADY_LIVER_KNOCKBACK_RESISTANCE = 1.0D;
+    public static final int STEADY_LIVER_RESISTANCE_TICKS = 400;
+    public static final int GUARD_BLINDNESS_TICKS = 200;
+    public static final int SHIMATSU_LAST_DURABILITY = 1;
+
     private EffectRules() {
     }
 
