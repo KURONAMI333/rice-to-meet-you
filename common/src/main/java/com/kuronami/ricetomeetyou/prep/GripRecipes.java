@@ -20,12 +20,17 @@ public final class GripRecipes {
     }
 
     public static RecipeHolder<GripRecipe> find(Level level, ItemStack material, ItemStack second) {
+        return find(level, material, second, ItemStack.EMPTY, ItemStack.EMPTY);
+    }
+
+    public static RecipeHolder<GripRecipe> find(Level level, ItemStack material, ItemStack second,
+                                                ItemStack held, ItemStack tableTool) {
         if (level == null) {
             return null;
         }
         for (RecipeHolder<GripRecipe> holder
                 : level.getRecipeManager().getAllRecipesFor(ModRecipes.GRIP_TYPE.get())) {
-            if (holder.value().matches(material, second)) {
+            if (holder.value().matches(material, second, held, tableTool)) {
                 return holder;
             }
         }

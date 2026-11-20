@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.register;
 
+import com.kuronami.ricetomeetyou.dish.P2_5aDishes;
 import com.kuronami.ricetomeetyou.prep.PrepSetup;
 
 public final class ModRegistries {
@@ -20,5 +21,6 @@ public final class ModRegistries {
         ModParticles.init();
         ModCreativeTab.init();
         PrepSetup.init();
+        P2_5aDishes.register();
     }
 }

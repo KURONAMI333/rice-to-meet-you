@@ -16,8 +16,12 @@ public final class PrepSetup {
     }
 
     public static void init() {
-        FilletRegistry.register(Items.SALMON, result ->
-                new ItemStack(ModItems.SALMON_FILLET.get(), result.fillets()));
+        FilletRegistry.registerItems(Items.SALMON, result -> List.of(
+                new ItemStack(ModItems.SALMON_FILLET.get(), result.fillets()),
+                new ItemStack(ModItems.IKURA.get(), 1)));
+        FilletRegistry.registerItems(Items.COD, result -> List.of(
+                new ItemStack(ModItems.COD_FILLET.get(), result.fillets()),
+                new ItemStack(ModItems.TARAKO.get(), 1)));
         FilletRegistry.register(Items.PUFFERFISH, result -> {
             ItemStack stack = new ItemStack(ModItems.PUFFERFISH_FILLET.get(), result.fillets());
             if (result.poison()) {

@@ -1,0 +1,13 @@
+{
+  "type": "rice_to_meet_you:pan",
+  "ingredients": [
+    { "item": "minecraft:egg" },
+    { "item": "rice_to_meet_you:dashi" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:tamagoyaki", "count": 1 },
+  "poor_result": { "id": "rice_to_meet_you:tamagoyaki", "count": 1 },
+  "duration": 200,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

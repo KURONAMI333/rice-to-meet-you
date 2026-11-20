@@ -1,0 +1,6 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "tag": "rice_to_meet_you:sushi_rice" },
+  "second": { "item": "rice_to_meet_you:tarako" },
+  "result": { "id": "rice_to_meet_you:tarako_gunkan", "count": 1 }
+}
