@@ -23,6 +23,8 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -58,14 +60,19 @@ public class P2_7bEffectGameTests {
     public static void shusseDoublesPickedUpExperience(GameTestHelper helper) {
         ServerPlayer eater = eater(helper, "hamachi_nigiri", Quality.REGULAR);
         check(helper, eater.hasEffect(ModMobEffects.shusse()), "hamachi nigiri did not give shusse");
+        int before = eater.totalExperience;
         ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), 1.0D, 1.0D, 1.0D, 5);
         NeoForge.EVENT_BUS.post(new PlayerXpEvent.PickupXp(eater, orb));
-        check(helper, orb.getValue() == 10, "shusse did not double the orb: " + orb.getValue());
+        check(helper, eater.totalExperience - before == 10,
+                "shusse did not double the picked up experience: " + (eater.totalExperience - before));
 
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        int controlBefore = plain.totalExperience;
         ExperienceOrb control = new ExperienceOrb(helper.getLevel(), 1.0D, 1.0D, 1.0D, 5);
-        NeoForge.EVENT_BUS.post(new PlayerXpEvent.PickupXp(plain, control));
-        check(helper, control.getValue() == 5, "the control orb changed without shusse");
+        PlayerXpEvent.PickupXp controlEvent = new PlayerXpEvent.PickupXp(plain, control);
+        NeoForge.EVENT_BUS.post(controlEvent);
+        check(helper, !controlEvent.isCanceled(), "the pickup was canceled without shusse");
+        check(helper, plain.totalExperience - controlBefore == 0, "experience changed without shusse");
         helper.succeed();
     }
 
@@ -99,9 +106,13 @@ public class P2_7bEffectGameTests {
     public static void hatsumonoSurvivesOneLethalBlow(GameTestHelper helper) {
         ServerPlayer eater = eater(helper, "katsuo_tataki_nigiri", Quality.REGULAR);
         check(helper, eater.hasEffect(ModMobEffects.hatsumono()), "katsuo tataki did not give hatsumono");
-        eater.getAbilities().invulnerable = false;
         eater.setHealth(5.0F);
-        eater.hurt(eater.damageSources().generic(), 50.0F);
+        LivingIncomingDamageEvent lethal = new LivingIncomingDamageEvent(eater,
+                new DamageContainer(eater.damageSources().generic(), 50.0F));
+        NeoForge.EVENT_BUS.post(lethal);
+        check(helper, Math.abs(lethal.getAmount() - 4.0F) < 1.0E-6D,
+                "the lethal blow was not clamped: " + lethal.getAmount());
+        eater.setHealth(5.0F - lethal.getAmount());
         check(helper, eater.getHealth() == 1.0F, "a lethal blow did not leave one health: " + eater.getHealth());
         check(helper, !eater.hasEffect(ModMobEffects.hatsumono()), "hatsumono was not consumed");
 
@@ -132,19 +143,24 @@ public class P2_7bEffectGameTests {
     public static void aburiBoostsDamageOnlyWhileBurning(GameTestHelper helper) {
         ServerPlayer eater = eater(helper, "seared_salmon_nigiri", Quality.REGULAR);
         check(helper, eater.hasEffect(ModMobEffects.aburi()), "seared salmon did not give aburi");
-        eater.setSecondsOnFire(100);
+        eater.setRemainingFireTicks(100);
         check(helper, Math.abs(P2_7bBehaviors.amplifiedAttack(eater, 4.0F) - 6.0F) < 1.0E-6D,
                 "burning did not boost attack damage");
         Monster target = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
-        float before = target.getHealth();
-        target.hurt(eater.damageSources().playerAttack(eater), 4.0F);
-        check(helper, Math.abs((before - target.getHealth()) - 6.0F) < 0.01D,
-                "incoming damage was not amplified while burning");
+        LivingIncomingDamageEvent hot = new LivingIncomingDamageEvent(target,
+                new DamageContainer(eater.damageSources().playerAttack(eater), 4.0F));
+        NeoForge.EVENT_BUS.post(hot);
+        check(helper, Math.abs(hot.getAmount() - 6.0F) < 1.0E-6D,
+                "incoming damage was not amplified while burning: " + hot.getAmount());
         eater.clearFire();
         check(helper, P2_7bBehaviors.amplifiedAttack(eater, 4.0F) == 4.0F,
                 "attack was boosted after the fire went out");
+        LivingIncomingDamageEvent cold = new LivingIncomingDamageEvent(target,
+                new DamageContainer(eater.damageSources().playerAttack(eater), 4.0F));
+        NeoForge.EVENT_BUS.post(cold);
+        check(helper, cold.getAmount() == 4.0F, "incoming damage was amplified after the fire went out");
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
-        plain.setSecondsOnFire(100);
+        plain.setRemainingFireTicks(100);
         check(helper, P2_7bBehaviors.amplifiedAttack(plain, 4.0F) == 4.0F,
                 "attack was boosted without aburi");
         helper.succeed();

@@ -25,10 +25,14 @@ public final class P2_7bEffectEvents {
     }
 
     public static void onPickupXp(PlayerXpEvent.PickupXp event) {
-        if (event.getEntity().hasEffect(ModMobEffects.shusse())) {
-            ExperienceOrb orb = event.getOrb();
-            orb.setValue(P2_7bBehaviors.doubledXpValue(orb.getValue()));
+        if (!event.getEntity().hasEffect(ModMobEffects.shusse())) {
+            return;
         }
+        ExperienceOrb orb = event.getOrb();
+        int doubled = P2_7bBehaviors.doubledXpValue(orb.getValue());
+        event.setCanceled(true);
+        orb.discard();
+        event.getEntity().giveExperiencePoints(doubled);
     }
 
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
