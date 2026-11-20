@@ -13,6 +13,8 @@ public final class PrepTags {
 
     public static final TagKey<Item> KNIVES = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "knives"));
+    public static final TagKey<Item> MAKISU = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "makisu"));
     /** 調理台に道具として置ける物（包丁・茶筅・てぼなど）。切る作業ができるのは KNIVES だけ。 */
     public static final TagKey<Item> PREP_TABLE_TOOLS = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "prep_table_tools"));
@@ -42,6 +44,10 @@ public final class PrepTags {
 
     public static boolean isKnife(ItemStack stack) {
         return !stack.isEmpty() && stack.is(KNIVES);
+    }
+
+    public static boolean isMakisu(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(MAKISU);
     }
 
     public static boolean isPlaceableTool(ItemStack stack) {

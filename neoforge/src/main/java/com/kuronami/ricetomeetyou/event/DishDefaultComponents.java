@@ -47,7 +47,17 @@ public final class DishDefaultComponents {
             "yakitori_momo_burnt",
             "yakitori_momo_tare", "yakitori_momo_tare_burnt",
             "salt_grilled_salmon_burnt",
-            "pufferfish_nigiri", "pufferfish_nigiri_broken");
+            "pufferfish_nigiri", "pufferfish_nigiri_broken",
+            "tekka_maki", "tekka_maki_broken",
+            "futomaki", "futomaki_broken",
+            "temaki", "temaki_broken",
+            "inari", "inari_broken",
+            "ikura_gunkan", "ikura_gunkan_broken",
+            "uni_gunkan", "uni_gunkan_broken",
+            "tarako_gunkan", "tarako_gunkan_broken",
+            "negitoro_gunkan", "negitoro_gunkan_broken",
+            "tunamayo_gunkan", "tunamayo_gunkan_broken",
+            "tamago_nigiri", "tamago_nigiri_broken");
 
     private DishDefaultComponents() {
     }

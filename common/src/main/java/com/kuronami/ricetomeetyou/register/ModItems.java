@@ -334,6 +334,65 @@ public final class ModItems {
     public static final RegistryHolder<Item> BROKEN_KAISENDON = ITEMS.register("kaisendon_broken",
             () -> new Item(new Item.Properties()));
 
+    public static final RegistryHolder<Item> PAN = ITEMS.register("pan",
+            () -> new BlockItem(ModBlocks.PAN.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> MAKISU = ITEMS.register("makisu",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryHolder<Item> TAMAGOYAKI = ITEMS.register("tamagoyaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> IKURA = ITEMS.register("ikura", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TARAKO = ITEMS.register("tarako", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> COD_FILLET = ITEMS.register("cod_fillet",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TOFU = ITEMS.register("tofu", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> FRIED_TOFU = ITEMS.register("fried_tofu",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MAYO_BASE = ITEMS.register("mayo_base",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MAYONNAISE = ITEMS.register("mayonnaise",
+            () -> new Item(new Item.Properties()));
+
+    public static final RegistryHolder<Item> TEKKA_MAKI = ITEMS.register("tekka_maki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> FUTOMAKI = ITEMS.register("futomaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TEMAKI = ITEMS.register("temaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> INARI = ITEMS.register("inari", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> IKURA_GUNKAN = ITEMS.register("ikura_gunkan",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> UNI_GUNKAN = ITEMS.register("uni_gunkan",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TARAKO_GUNKAN = ITEMS.register("tarako_gunkan",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NEGITORO_GUNKAN = ITEMS.register("negitoro_gunkan",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TUNAMAYO_GUNKAN = ITEMS.register("tunamayo_gunkan",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TAMAGO_NIGIRI = ITEMS.register("tamago_nigiri",
+            () -> new Item(new Item.Properties()));
+
+    public static final RegistryHolder<Item> TEKKA_MAKI_BROKEN = ITEMS.register("tekka_maki_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> FUTOMAKI_BROKEN = ITEMS.register("futomaki_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TEMAKI_BROKEN = ITEMS.register("temaki_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> INARI_BROKEN = ITEMS.register("inari_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> IKURA_GUNKAN_BROKEN = ITEMS.register("ikura_gunkan_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> UNI_GUNKAN_BROKEN = ITEMS.register("uni_gunkan_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TARAKO_GUNKAN_BROKEN = ITEMS.register("tarako_gunkan_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NEGITORO_GUNKAN_BROKEN = ITEMS.register("negitoro_gunkan_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TUNAMAYO_GUNKAN_BROKEN = ITEMS.register("tunamayo_gunkan_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TAMAGO_NIGIRI_BROKEN = ITEMS.register("tamago_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 
