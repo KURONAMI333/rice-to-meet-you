@@ -1,0 +1,13 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "item": "rice_to_meet_you:fried_tofu" },
+    { "tag": "rice_to_meet_you:sugar" },
+    { "item": "rice_to_meet_you:soy_sauce" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:inari_age", "count": 1 },
+  "duration": 400,
+  "requires_hand_work": false,
+  "result_carries_quality": false
+}

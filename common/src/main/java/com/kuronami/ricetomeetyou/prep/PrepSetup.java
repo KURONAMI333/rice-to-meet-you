@@ -12,12 +12,19 @@ import net.minecraft.world.item.Items;
 
 public final class PrepSetup {
 
+    /** 捌く時にいくら・たらこが出る率（試作値）。DESIGN l.408・l.544「時々出る」。 */
+    private static final double ROE_CHANCE = 0.25D;
+
     private PrepSetup() {
     }
 
     public static void init() {
         FilletRegistry.register(Items.SALMON, result ->
                 new ItemStack(ModItems.SALMON_FILLET.get(), result.fillets()));
+        FilletRegistry.registerByproduct(Items.SALMON, ROE_CHANCE,
+                () -> new ItemStack(ModItems.IKURA.get(), 1));
+        FilletRegistry.registerByproduct(Items.COD, ROE_CHANCE,
+                () -> new ItemStack(ModItems.TARAKO.get(), 1));
         FilletRegistry.register(Items.PUFFERFISH, result -> {
             ItemStack stack = new ItemStack(ModItems.PUFFERFISH_FILLET.get(), result.fillets());
             if (result.poison()) {

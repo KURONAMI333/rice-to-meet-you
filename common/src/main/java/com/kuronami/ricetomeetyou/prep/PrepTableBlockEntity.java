@@ -186,7 +186,8 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             }
             return;
         }
-        var gripHolder = GripRecipes.find(this.level, this.material, this.second);
+        var gripHolder = GripRecipes.find(this.level, this.material, this.second,
+                ItemStack.EMPTY, this.tool);
         if (gripHolder != null) {
             GripRecipe grip = gripHolder.value();
             ItemStack partStack = PrepTags.isMochi(this.material) ? this.material : this.second;

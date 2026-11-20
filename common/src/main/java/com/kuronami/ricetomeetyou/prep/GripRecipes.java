@@ -20,6 +20,11 @@ public final class GripRecipes {
     }
 
     public static RecipeHolder<GripRecipe> find(Level level, ItemStack material, ItemStack second) {
+        return find(level, material, second, ItemStack.EMPTY, ItemStack.EMPTY);
+    }
+
+    /** 道具の有無を無視して材料だけに合う握りレシピ。道具が要る料理が材料だけ合っているかを調べるのに使う。 */
+    public static RecipeHolder<GripRecipe> findAny(Level level, ItemStack material, ItemStack second) {
         if (level == null) {
             return null;
         }
@@ -30,6 +35,27 @@ public final class GripRecipes {
             }
         }
         return null;
+    }
+
+    public static RecipeHolder<GripRecipe> find(Level level, ItemStack material, ItemStack second,
+                                                ItemStack held, ItemStack tableTool) {
+        if (level == null) {
+            return null;
+        }
+        RecipeHolder<GripRecipe> withoutTool = null;
+        for (RecipeHolder<GripRecipe> holder
+                : level.getRecipeManager().getAllRecipesFor(ModRecipes.GRIP_TYPE.get())) {
+            if (!holder.value().matches(material, second, held, tableTool)) {
+                continue;
+            }
+            if (holder.value().needsTool()) {
+                return holder;
+            }
+            if (withoutTool == null) {
+                withoutTool = holder;
+            }
+        }
+        return withoutTool;
     }
 
     public static ItemStack create(GripRecipe recipe, Quality quality) {
