@@ -194,8 +194,9 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
                     grip.partQuality()
                             ? com.kuronami.ricetomeetyou.register.ModDataComponents.peekQuality(partStack)
                             : null;
+            boolean ikejime = LiveFish.hasIkejime(this.material) || LiveFish.hasIkejime(this.second);
             com.kuronami.ricetomeetyou.quality.Quality resultQuality =
-                    com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(quality, false, part);
+                    com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(quality, ikejime, part);
             ItemStack dish = GripRecipes.create(grip, resultQuality);
             this.material = ItemStack.EMPTY;
             this.second = ItemStack.EMPTY;

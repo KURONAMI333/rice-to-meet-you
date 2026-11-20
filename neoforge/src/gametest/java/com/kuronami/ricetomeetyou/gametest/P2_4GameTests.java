@@ -1,0 +1,309 @@
+package com.kuronami.ricetomeetyou.gametest;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import com.kuronami.ricetomeetyou.dish.DishEffects;
+import com.kuronami.ricetomeetyou.dish.EffectApplication;
+import com.kuronami.ricetomeetyou.dish.PufferfishNigiri;
+import com.kuronami.ricetomeetyou.dish.VariableDishAssembly;
+import com.kuronami.ricetomeetyou.fish.LiveFish;
+import com.kuronami.ricetomeetyou.fish.VanillaFish;
+import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
+import com.kuronami.ricetomeetyou.gather.TrapBlock;
+import com.kuronami.ricetomeetyou.gather.TrapBlockEntity;
+import com.kuronami.ricetomeetyou.prep.CuttingRules;
+import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
+import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
+import com.kuronami.ricetomeetyou.prep.SashimiRules;
+import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.register.ModBlocks;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
+import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
+import com.kuronami.ricetomeetyou.work.WorkRecordManager;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** P2-4: 網・生け簀→活け締め→握る、締めた魚の出来、縦切り物の本体移し。 */
+@GameTestHolder("rice_to_meet_you")
+public class P2_4GameTests {
+
+    private static final BlockPos TABLE = new BlockPos(1, 1, 1);
+    private static final BlockPos TANK = new BlockPos(1, 1, 1);
+    private static final BlockPos NET = new BlockPos(1, 2, 1);
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void coldWaterNetCatchesSalmonAndCodWithFixedSize(GameTestHelper helper) {
+        helper.setBiome(Biomes.COLD_OCEAN);
+        boolean salmon = false;
+        boolean cod = false;
+        for (int i = 0; i < 200; i++) {
+            ItemStack fish = TrapBlockEntity.rollFish(helper.getLevel(), helper.absolutePos(NET),
+                    TrapBlock.TrapKind.FISHING_NET, RandomSource.create(i));
+            if (fish.getItem() == Items.SALMON) {
+                salmon = true;
+                check(helper, VanillaFish.BODY_SIZE == com.kuronami.ricetomeetyou.fish.FishSizes.data(fish).size(),
+                        "the net salmon did not get the fixed body size");
+            }
+            if (fish.getItem() == Items.COD) {
+                cod = true;
+                check(helper, VanillaFish.BODY_SIZE == com.kuronami.ricetomeetyou.fish.FishSizes.data(fish).size(),
+                        "the net cod did not get the fixed body size");
+            }
+            if (!fish.isEmpty()) {
+                check(helper, LiveFish.isLiveFish(fish), "the net fish was not alive");
+            }
+        }
+        check(helper, salmon, "a cold ocean net never caught salmon");
+        check(helper, cod, "a cold ocean net never caught cod");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void riverNetAlsoCatchesVanillaFish(GameTestHelper helper) {
+        helper.setBiome(Biomes.RIVER);
+        boolean found = false;
+        for (int i = 0; i < 200; i++) {
+            ItemStack fish = TrapBlockEntity.rollFish(helper.getLevel(), helper.absolutePos(NET),
+                    TrapBlock.TrapKind.FISHING_NET, RandomSource.create(i));
+            if (fish.getItem() == Items.SALMON || fish.getItem() == Items.COD) {
+                found = true;
+                break;
+            }
+        }
+        check(helper, found, "a river net never caught salmon or cod");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void warmOceanNetStillCatchesOnlyOurFish(GameTestHelper helper) {
+        helper.setBiome(Biomes.WARM_OCEAN);
+        for (int i = 0; i < 200; i++) {
+            ItemStack fish = TrapBlockEntity.rollFish(helper.getLevel(), helper.absolutePos(NET),
+                    TrapBlock.TrapKind.FISHING_NET, RandomSource.create(i));
+            check(helper, fish.getItem() != Items.SALMON && fish.getItem() != Items.COD,
+                    "vanilla salmon or cod was caught outside cold water");
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void aNetFishGoesIntoTheTankAndComesBackInABucket(GameTestHelper helper) {
+        helper.setBlock(TANK, ModBlocks.FISH_TANK.get().defaultBlockState());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        useTank(helper, new ItemStack(Items.WATER_BUCKET), player);
+        ItemStack caught = VanillaFish.live(Items.SALMON);
+        check(helper, useTank(helper, caught, player) == ItemInteractionResult.SUCCESS,
+                "a fish straight from the net was refused by the tank");
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(helper.getLevel(), helper.absolutePos(TANK));
+        check(helper, FishTankBlockEntity.fishCount(cluster) == 1, "the net fish did not reach the tank");
+        ItemStack returned = takeFromTank(helper, player);
+        check(helper, returned.getItem() == Items.SALMON_BUCKET, "the tank did not return a salmon bucket");
+        check(helper, LiveFish.isLiveFish(LiveFish.fishFromBucket(returned)), "the returned fish was not alive");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void aNetSalmonGoesAllTheWayToFineNigiri(GameTestHelper helper) {
+        faceTable(helper);
+        ItemStack caught = VanillaFish.live(Items.SALMON);
+        PrepTableBlockEntity table = helper.getBlockEntity(TABLE);
+        table.setMaterial(caught);
+        table.setTool(new ItemStack(ModItems.KNIFE.get()));
+        finish(helper, PrepTableBlock.CUT_RECIPE, HandWorkType.CUT, List.of(CheckOutcome.GOOD));
+        check(helper, LiveFish.hasIkejime(table.material()), "the net salmon was not ikejime'd");
+
+        table.setTool(new ItemStack(ModItems.KNIFE.get()));
+        finish(helper, PrepTableBlock.CUT_RECIPE, HandWorkType.CUT, List.of(CheckOutcome.GOOD));
+        ItemStack fillet = drop(helper, ModItems.SALMON_FILLET.get());
+        check(helper, !fillet.isEmpty(), "cutting the net salmon produced no fillet");
+        check(helper, LiveFish.hasIkejime(fillet), "the fillet lost the ikejime mark");
+
+        table.setMaterial(new ItemStack(ModItems.SUSHI_RICE.get()));
+        table.setSecond(fillet);
+        finish(helper, PrepTableBlock.GRIP_RECIPE, HandWorkType.GRIP, List.of(CheckOutcome.MISS));
+        ItemStack nigiri = drop(helper, ModItems.SALMON_NIGIRI.get());
+        check(helper, !nigiri.isEmpty(), "the net salmon did not become nigiri");
+        check(helper, ModDataComponents.getQuality(nigiri) == Quality.FINE,
+                "an ikejime net salmon did not start at fine");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void ikejimeSashimiAndKaisendonStartFine(GameTestHelper helper) {
+        faceTable(helper);
+        PrepTableBlockEntity table = helper.getBlockEntity(TABLE);
+        ItemStack fillet = new ItemStack(ModItems.SALMON_FILLET.get());
+        LiveFish.markFillet(fillet);
+        table.setMaterial(fillet);
+        table.setTool(new ItemStack(ModItems.KNIFE.get()));
+        finish(helper, PrepTableBlock.CUT_RECIPE, HandWorkType.CUT, List.of(CheckOutcome.MISS));
+        ItemStack piece = drop(helper, ModItems.SASHIMI_PIECE.get(), ModItems.BROKEN_SASHIMI_PIECE.get());
+        check(helper, !piece.isEmpty(), "cutting the fillet produced no sashimi");
+        check(helper, LiveFish.hasIkejime(piece), "the sashimi lost the ikejime mark");
+        check(helper, ModDataComponents.getQuality(piece) == Quality.FINE,
+                "ikejime sashimi did not start at fine");
+
+        ItemStack bowl = VariableDishAssembly.assemble("donburi",
+                List.of(new ItemStack(ModItems.SUSHI_RICE.get()), piece));
+        check(helper, bowl.getItem() == ModItems.KAISENDON.get(), "the sashimi did not make kaisendon");
+        check(helper, ModDataComponents.getQuality(bowl) == Quality.FINE,
+                "kaisendon from ikejime sashimi did not start at fine");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void theMainModKeepsTheSliceIdsAndThePoisonRule(GameTestHelper helper) {
+        check(helper, !ModList.get().isLoaded("rice_to_meet_you_slice"), "the slice-only mod is still loaded");
+        check(helper, net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(
+                ModItems.PUFFERFISH_NIGIRI.get()).toString().equals("rice_to_meet_you:pufferfish_nigiri"),
+                "the pufferfish nigiri item id changed");
+        check(helper, net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(
+                ModItems.BROKEN_PUFFERFISH_NIGIRI.get()).toString().equals("rice_to_meet_you:pufferfish_nigiri_broken"),
+                "the crumbled pufferfish nigiri item id changed");
+        check(helper, net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(
+                com.kuronami.ricetomeetyou.register.ModMobEffects.POISON_BINDER.get())
+                .toString().equals("rice_to_meet_you:poison_binder"), "the poison binder effect id changed");
+        check(helper, com.kuronami.ricetomeetyou.dish.DishCatalog.FIXED.contains(PufferfishNigiri.DISH),
+                "pufferfish nigiri is not in the main dish catalog");
+        ItemStack nigiri = new ItemStack(ModItems.PUFFERFISH_NIGIRI.get());
+        List<String> ids = new ArrayList<>();
+        for (EffectApplication effect : DishEffects.effectsFor(nigiri)) {
+            ids.add(effect.effectId());
+        }
+        check(helper, ids.contains(PufferfishNigiri.DISH.effects().get(0)),
+                "eating pufferfish nigiri does not grant poison binder");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void pufferfishOnlyLeavesPoisonWhenTheCutIsPoor(GameTestHelper helper) {
+        check(helper, CuttingRules.cut(com.kuronami.ricetomeetyou.fish.FishTier.MEDIUM, Quality.POOR, true,
+                com.kuronami.ricetomeetyou.fish.FishParams.get()).poison(), "a poor cut should leave poison");
+        check(helper, !CuttingRules.cut(com.kuronami.ricetomeetyou.fish.FishTier.MEDIUM, Quality.REGULAR, true,
+                com.kuronami.ricetomeetyou.fish.FishParams.get()).poison(), "a regular cut should clear poison");
+        faceTable(helper);
+        PrepTableBlockEntity table = helper.getBlockEntity(TABLE);
+        table.setMaterial(new ItemStack(Items.PUFFERFISH));
+        table.setTool(new ItemStack(ModItems.KNIFE.get()));
+        finish(helper, PrepTableBlock.CUT_RECIPE, HandWorkType.CUT,
+                List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS));
+        boolean poisoned = false;
+        for (ItemStack fillet : drops(helper)) {
+            if (fillet.getItem() == ModItems.PUFFERFISH_FILLET.get()
+                    && fillet.get(ModDataComponents.POISON) != null) {
+                poisoned = true;
+            }
+        }
+        check(helper, poisoned, "the poor pufferfish cut left no poison");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void ikejimeMarkSurvivesFishPrepRecipes(GameTestHelper helper) {
+        ItemStack source = new ItemStack(ModItems.SALMON_FILLET.get());
+        LiveFish.markFillet(source);
+        ItemStack result = new ItemStack(ModItems.GRILLED_SALMON.get());
+        LiveFish.carryIkejime(source, result);
+        check(helper, LiveFish.hasIkejime(result), "a fish prep result lost the ikejime mark");
+        helper.succeed();
+    }
+
+    private static void faceTable(GameTestHelper helper) {
+        for (int dx = -1; dx <= 1; dx++) {
+            helper.setBlock(TABLE.offset(dx, 0, 0), ModBlocks.PREP_TABLE.get().defaultBlockState()
+                    .setValue(PrepTableBlock.HORIZONTAL_FACING, Direction.SOUTH));
+        }
+    }
+
+    private static void finish(GameTestHelper helper, net.minecraft.resources.ResourceLocation recipe,
+                               HandWorkType work, List<CheckOutcome> outcomes) {
+        clearDrops(helper);
+        BlockPos absolute = helper.absolutePos(TABLE);
+        PrepTableBlockEntity table = helper.getBlockEntity(TABLE);
+        UUID worker = UUID.randomUUID();
+        WorkRecordManager.start(worker, absolute, recipe, table.currentMaterials(), work);
+        WorkRecordManager.complete(worker, Vec3.atCenterOf(absolute), absolute, outcomes, table);
+    }
+
+    private static ItemInteractionResult useTank(GameTestHelper helper, ItemStack stack, Player player) {
+        BlockPos pos = helper.absolutePos(TANK);
+        BlockState state = helper.getLevel().getBlockState(pos);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        return state.useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+    }
+
+    private static ItemStack takeFromTank(GameTestHelper helper, Player player) {
+        BlockPos pos = helper.absolutePos(TANK);
+        BlockState state = helper.getLevel().getBlockState(pos);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        check(helper, state.useWithoutItem(helper.getLevel(), player,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)) == InteractionResult.SUCCESS,
+                "the tank did not give back a fish");
+        return player.getItemInHand(InteractionHand.MAIN_HAND);
+    }
+
+    private static ItemStack drop(GameTestHelper helper, Item... items) {
+        for (ItemStack stack : drops(helper)) {
+            for (Item item : items) {
+                if (stack.getItem() == item) {
+                    return stack;
+                }
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static List<ItemStack> drops(GameTestHelper helper) {
+        List<ItemStack> result = new ArrayList<>();
+        for (var entity : helper.getEntities(EntityType.ITEM)) {
+            result.add(entity.getItem());
+        }
+        return result;
+    }
+
+    private static void clearDrops(GameTestHelper helper) {
+        for (var entity : new ArrayList<>(helper.getEntities(EntityType.ITEM))) {
+            entity.discard();
+        }
+    }
+
+    private static void check(GameTestHelper helper, boolean condition, String message) {
+        if (!condition) {
+            helper.fail(message);
+        }
+    }
+}
