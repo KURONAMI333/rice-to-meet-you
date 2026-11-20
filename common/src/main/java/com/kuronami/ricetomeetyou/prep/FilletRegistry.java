@@ -71,6 +71,22 @@ public final class FilletRegistry {
         return produced.isEmpty() ? ItemStack.EMPTY : produced.get(0);
     }
 
+    /**
+     * 切り身の元の魚が、この MOD が知っている魚か。この MOD の魚と、捌き方をアイテムで個別に登録した魚（鮭・フグ）が該当する。
+     * アイテムタグ（{@code #c:foods/raw_fish}）で受けた他MODの魚は知らない魚で、刺身・海鮮丼・ちらしにだけ載る（DESIGN 4.6.8）。
+     */
+    public static boolean isKnownSource(String itemId) {
+        if (itemId.startsWith(com.kuronami.ricetomeetyou.RiceToMeetYou.MODID + ":")) {
+            return true;
+        }
+        for (Item item : ITEM_PRODUCERS.keySet()) {
+            if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString().equals(itemId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean canProduce(Item fish) {
         return producerFor(fish) != null;
     }
