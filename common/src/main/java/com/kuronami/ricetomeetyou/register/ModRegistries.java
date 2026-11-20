@@ -1,7 +1,6 @@
 package com.kuronami.ricetomeetyou.register;
 
 import com.kuronami.ricetomeetyou.dish.ExtraDishes;
-import com.kuronami.ricetomeetyou.prep.ExtraPrepSetup;
 import com.kuronami.ricetomeetyou.prep.PrepSetup;
 
 public final class ModRegistries {
@@ -22,7 +21,6 @@ public final class ModRegistries {
         ModParticles.init();
         ModCreativeTab.init();
         PrepSetup.init();
-        ExtraPrepSetup.init();
         ExtraDishes.register();
     }
 }

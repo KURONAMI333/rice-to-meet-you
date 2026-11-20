@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "item": "minecraft:cod" },
+  "tool": "rice_to_meet_you:knives",
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:ara", "count": 1 }
+}
