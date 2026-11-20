@@ -1,0 +1,204 @@
+package com.kuronami.ricetomeetyou.gametest;
+
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.fish.FishSizes;
+import com.kuronami.ricetomeetyou.fish.FishSpecies;
+import com.kuronami.ricetomeetyou.fish.FishTier;
+import com.kuronami.ricetomeetyou.fish.LiveFish;
+import com.kuronami.ricetomeetyou.fish.RiceFish;
+import com.kuronami.ricetomeetyou.gather.GatherRules;
+import com.kuronami.ricetomeetyou.gather.HarpoonItem;
+import com.kuronami.ricetomeetyou.gather.TrapBlock;
+import com.kuronami.ricetomeetyou.gather.TrapBlockEntity;
+import com.kuronami.ricetomeetyou.register.ModBlocks;
+import com.kuronami.ricetomeetyou.register.ModEntities;
+import com.kuronami.ricetomeetyou.register.ModItems;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** 銛・タコ壺・仕掛けの網（DESIGN l.824-829・l.854）。 */
+@GameTestHolder("rice_to_meet_you")
+public class GatherGameTests {
+
+    private static final BlockPos TRAP = new BlockPos(1, 2, 1);
+    private static final BlockPos PLAYER = new BlockPos(1, 2, 1);
+    private static final BlockPos FISH = new BlockPos(1, 2, 3);
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void chargedHarpoonInWaterKillsFishInOneBlow(GameTestHelper helper) {
+        fillWater(helper);
+        var fish = strike(helper, 0);
+        helper.assertTrue(!fish.isAlive(), "a full charge in water should kill the fish in one blow");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void unchargedHarpoonOnlyWounds(GameTestHelper helper) {
+        fillWater(helper);
+        var fish = strike(helper, GatherRules.HARPOON_CHARGE_TICKS);
+        helper.assertTrue(fish.isAlive(), "an uncharged harpoon should not kill the fish");
+        helper.assertTrue(fish.getHealth() < fish.getMaxHealth(), "an uncharged harpoon should still injure the fish");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void harpoonOnLandOnlyWounds(GameTestHelper helper) {
+        var player = player(helper);
+        var fish = helper.spawn(ModEntities.MACKEREL.get(), FISH);
+        fish.setHealth(fish.getMaxHealth());
+        ItemStack harpoon = ModItems.HARPOON.get().getDefaultInstance();
+        harpoon.getItem().releaseUsing(harpoon, helper.getLevel(), player, 0);
+        helper.assertTrue(fish.isAlive(), "a harpoon on land should not kill the fish");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void octopusPotFillsWithTimeInWarmOcean(GameTestHelper helper) {
+        helper.setBiome(Biomes.WARM_OCEAN);
+        TrapBlockEntity pot = placeTrap(helper, ModBlocks.OCTOPUS_POT.get());
+        for (int i = 0; i < GatherRules.TRAP_INTERVAL_TICKS; i++) {
+            pot.serverTick();
+        }
+        helper.assertTrue(pot.catchCount() == 1, "the pot should hold one octopus after waiting (" + pot.catchCount() + ")");
+        helper.assertTrue(helper.getBlockState(TRAP).getValue(TrapBlock.FILLED),
+                "a filled pot should show the filled model");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void octopusPotStaysEmptyOutsideWarmOcean(GameTestHelper helper) {
+        helper.setBiome(Biomes.OCEAN);
+        TrapBlockEntity pot = placeTrap(helper, ModBlocks.OCTOPUS_POT.get());
+        for (int i = 0; i < GatherRules.TRAP_INTERVAL_TICKS * 2; i++) {
+            pot.serverTick();
+        }
+        helper.assertTrue(pot.catchCount() == 0, "the pot should stay empty outside a warm ocean");
+        helper.assertFalse(helper.getBlockState(TRAP).getValue(TrapBlock.FILLED),
+                "an empty pot should show the empty model");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fishingNetFillsWithTimeAndStopsAtCapacity(GameTestHelper helper) {
+        helper.setBiome(Biomes.OCEAN);
+        TrapBlockEntity net = placeTrap(helper, ModBlocks.FISHING_NET.get());
+        for (int i = 0; i < GatherRules.TRAP_INTERVAL_TICKS * (GatherRules.FISHING_NET_CAPACITY * 6 + 5); i++) {
+            net.serverTick();
+        }
+        helper.assertTrue(net.catchCount() > 0, "fish should be caught over time");
+        helper.assertTrue(net.catchCount() == GatherRules.FISHING_NET_CAPACITY,
+                "the net should stop at " + GatherRules.FISHING_NET_CAPACITY + " fish (got " + net.catchCount() + ")");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fishingNetNeverCatchesLargeFish(GameTestHelper helper) {
+        helper.setBiome(Biomes.DEEP_OCEAN);
+        int caught = 0;
+        for (int seed = 0; seed < 200; seed++) {
+            ItemStack fish = TrapBlockEntity.rollFish(helper.getLevel(), helper.absolutePos(TRAP),
+                    TrapBlock.TrapKind.FISHING_NET, RandomSource.create(seed));
+            if (fish.isEmpty()) {
+                continue;
+            }
+            caught++;
+            helper.assertTrue(FishSizes.tier(fish) != FishTier.LARGE,
+                    "a large fish must not be caught in the net");
+        }
+        helper.assertTrue(caught > 0, "the roll should produce some fish");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void liftingTrapGivesALiveFish(GameTestHelper helper) {
+        helper.setBiome(Biomes.WARM_OCEAN);
+        TrapBlockEntity pot = placeTrap(helper, ModBlocks.OCTOPUS_POT.get());
+        for (int i = 0; i < GatherRules.TRAP_INTERVAL_TICKS; i++) {
+            pot.serverTick();
+        }
+        Player player = player(helper);
+        helper.useBlock(TRAP, player);
+        helper.assertTrue(pot.catchCount() == 0, "lifting the pot should empty it");
+        ItemStack dropped = droppedFish(helper);
+        helper.assertTrue(dropped != null, "lifting the pot should drop the fish");
+        helper.assertTrue(LiveFish.isLiveFish(dropped), "the dropped fish should still be alive");
+        helper.assertTrue(FishSpecies.forFishItem(dropped.getItem()).orElse(null) == FishSpecies.OCTOPUS,
+                "the pot should contain an octopus");
+        helper.assertTrue(!helper.getBlockState(TRAP).getValue(TrapBlock.FILLED),
+                "an emptied pot should show the empty model");
+        helper.succeed();
+    }
+
+    private static void fillWater(GameTestHelper helper) {
+        for (int y = 2; y <= 3; y++) {
+            for (int x = 1; x <= 3; x++) {
+                for (int z = 1; z <= 3; z++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.WATER);
+                }
+            }
+        }
+    }
+
+    private static Player player(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(Vec3.atCenterOf(helper.absolutePos(PLAYER)));
+        player.setXRot(0.0F);
+        player.setYRot(0.0F);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ModItems.HARPOON.get().getDefaultInstance());
+        return player;
+    }
+
+    private static RiceFish strike(GameTestHelper helper, int timeLeft) {
+        Player player = player(helper);
+        var fish = helper.spawn(ModEntities.MACKEREL.get(), FISH);
+        fish.setHealth(fish.getMaxHealth());
+        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        held.getItem().releaseUsing(held, helper.getLevel(), player, timeLeft);
+        return fish;
+    }
+
+    private static TrapBlockEntity placeTrap(GameTestHelper helper, Block block) {
+        BlockState state = block.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
+        helper.setBlock(TRAP, state);
+        var entity = helper.getBlockEntity(TRAP);
+        helper.assertTrue(entity instanceof TrapBlockEntity, "the trap should have a block entity");
+        return (TrapBlockEntity) entity;
+    }
+
+    private static ItemStack droppedFish(GameTestHelper helper) {
+        List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                new AABB(helper.absolutePos(TRAP)).inflate(3));
+        for (ItemEntity drop : drops) {
+            if (LiveFish.isLiveFish(drop.getItem())) {
+                return drop.getItem();
+            }
+        }
+        return null;
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "waterlogged=false,filled=false": {
+      "model": "rice_to_meet_you:block/fishing_net"
+    },
+    "waterlogged=false,filled=true": {
+      "model": "rice_to_meet_you:block/fishing_net_filled"
+    },
+    "waterlogged=true,filled=false": {
+      "model": "rice_to_meet_you:block/fishing_net"
+    },
+    "waterlogged=true,filled=true": {
+      "model": "rice_to_meet_you:block/fishing_net_filled"
+    }
+  }
+}

@@ -4,6 +4,7 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.entity.WagyuSpawnEggItem;
 import com.kuronami.ricetomeetyou.fish.FishBucketItem;
 import com.kuronami.ricetomeetyou.fish.FishSpawnEggItem;
+import com.kuronami.ricetomeetyou.gather.HarpoonItem;
 import com.kuronami.ricetomeetyou.gather.IsoChiselItem;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.gather.IsoGogglesItem;
@@ -33,6 +34,12 @@ public final class ModItems {
             ITEMS.register("clam", () -> new BlockItem(ModBlocks.CLAM.get(), new Item.Properties()));
     public static final RegistryHolder<Item> ISO_CHISEL =
             ITEMS.register("iso_chisel", () -> new IsoChiselItem(new Item.Properties()));
+    public static final RegistryHolder<Item> HARPOON =
+            ITEMS.register("harpoon", () -> new HarpoonItem(new Item.Properties()));
+    public static final RegistryHolder<Item> OCTOPUS_POT = ITEMS.register("octopus_pot",
+            () -> new BlockItem(ModBlocks.OCTOPUS_POT.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> FISHING_NET = ITEMS.register("fishing_net",
+            () -> new BlockItem(ModBlocks.FISHING_NET.get(), new Item.Properties()));
     public static final RegistryHolder<Item> KAMADO = ITEMS.register("kamado",
             () -> new BlockItem(ModBlocks.KAMADO.get(), new Item.Properties()));
     public static final RegistryHolder<Item> KAMA = ITEMS.register("kama",
