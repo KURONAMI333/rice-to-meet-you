@@ -54,7 +54,8 @@ public class DishEffectBindingGameTests {
             "rice_to_meet_you:scallop_nigiri",
             "rice_to_meet_you:seared_salmon_nigiri",
             "rice_to_meet_you:seared_wagyu_nigiri",
-            "rice_to_meet_you:chirashi");
+            "rice_to_meet_you:chirashi",
+            "rice_to_meet_you:negitoro_gunkan");
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")

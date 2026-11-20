@@ -485,6 +485,18 @@ public final class ModItems {
     public static final RegistryHolder<Item> TAMAGO_NIGIRI_BROKEN = ITEMS.register("tamago_nigiri_broken",
             () -> new Item(new Item.Properties()));
 
+    // P2-5d
+    public static final RegistryHolder<Item> NEGITORO = ITEMS.register("negitoro",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NEGITORO_GUNKAN = ITEMS.register("negitoro_gunkan",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NEGITORO_GUNKAN_BROKEN = ITEMS.register("negitoro_gunkan_broken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> EEL_NIGIRI = ITEMS.register("eel_nigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> EEL_NIGIRI_BROKEN = ITEMS.register("eel_nigiri_broken",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 
