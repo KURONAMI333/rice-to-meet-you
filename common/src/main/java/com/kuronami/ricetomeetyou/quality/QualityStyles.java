@@ -23,14 +23,20 @@ public final class QualityStyles {
         return RARITIES.get(quality);
     }
 
+    /**
+     * 不出来の名前を灰色にする。既定の名前は ITEM_NAME で差し替える（CUSTOM_NAME はバニラが斜体で出し、
+     * 金床で付けた名前と同じ扱いになるため使わない）。料理側が既に CUSTOM_NAME を持つ時だけ、それを灰色にする。
+     */
     public static void applyTo(ItemStack stack, Quality quality) {
         if (quality != Quality.POOR || stack.isEmpty()) {
             return;
         }
-        Component name = stack.get(DataComponents.CUSTOM_NAME);
-        if (name == null) {
-            name = stack.getItem().getName(stack);
+        Component custom = stack.get(DataComponents.CUSTOM_NAME);
+        if (custom != null) {
+            stack.set(DataComponents.CUSTOM_NAME, custom.copy().withStyle(ChatFormatting.GRAY));
+            return;
         }
-        stack.set(DataComponents.CUSTOM_NAME, name.copy().withStyle(ChatFormatting.GRAY));
+        Component name = stack.getOrDefault(DataComponents.ITEM_NAME, stack.getItem().getName(stack));
+        stack.set(DataComponents.ITEM_NAME, name.copy().withStyle(ChatFormatting.GRAY));
     }
 }
