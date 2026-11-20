@@ -29,15 +29,14 @@ public final class IsoTubBlock extends Block implements EntityBlock {
         super(Block.Properties.of().strength(0.8F).sound(SoundType.WOOD));
     }
 
+    public static boolean canPlaceAt(Level level, BlockPos pos) {
+        return level.getBlockState(pos).is(Blocks.WATER) && level.getBlockState(pos.above()).isAir();
+    }
+
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockPos pos = context.getClickedPos();
-        Level level = context.getLevel();
-        if (!level.getBlockState(pos).is(Blocks.WATER) || !level.getBlockState(pos.above()).isAir()) {
-            return null;
-        }
-        return this.defaultBlockState();
+        return canPlaceAt(context.getLevel(), context.getClickedPos()) ? this.defaultBlockState() : null;
     }
 
     @Nullable

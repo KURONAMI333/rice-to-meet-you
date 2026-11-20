@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.event;
 import com.kuronami.ricetomeetyou.gather.DiveGearRules;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -26,11 +27,15 @@ public final class GatherEvents {
     private GatherEvents() {
     }
 
+    private static boolean eyeInWater(Player player) {
+        return player.level().getFluidState(BlockPos.containing(player.getEyePosition())).is(FluidTags.WATER);
+    }
+
     public static void onBlockDrops(BlockDropsEvent event) {
         if (!(event.getBreaker() instanceof Player player) || player.level().isClientSide()) {
             return;
         }
-        if (!player.isEyeInFluid(FluidTags.WATER)
+        if (!eyeInWater(player)
                 || !player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ISO_WETSUIT.get())) {
             return;
         }
@@ -59,7 +64,7 @@ public final class GatherEvents {
                         DiveGearRules.SWIM_SPEED_MULTIPLIER - 1.0D,
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             }
-            if (!player.isEyeInFluid(FluidTags.WATER)
+            if (!eyeInWater(player)
                     && player.getAirSupply() < DiveGearRules.BOOSTED_AIR_TICKS) {
                 player.setAirSupply(DiveGearRules.BOOSTED_AIR_TICKS);
             }
@@ -67,7 +72,7 @@ public final class GatherEvents {
             if (speed != null) {
                 speed.removeModifier(SWIM_SPEED_MODIFIER);
             }
-            if (!player.isEyeInFluid(FluidTags.WATER)
+            if (!eyeInWater(player)
                     && player.getAirSupply() > DiveGearRules.VANILLA_AIR_TICKS) {
                 player.setAirSupply(DiveGearRules.VANILLA_AIR_TICKS);
             }

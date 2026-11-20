@@ -18,7 +18,7 @@ public abstract class DiveGearAirMixin {
 
     @Inject(method = "getMaxAirSupply", at = @At("RETURN"), cancellable = true)
     private void riceToMeetYou$diveGearMaxAir(CallbackInfoReturnable<Integer> cir) {
-        if ((Object) this instanceof Player player
+        if ((Object) this instanceof Player player && player.getInventory() != null
                 && player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.ISO_GOGGLES.get())
                 && player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ISO_WETSUIT.get())) {
             cir.setReturnValue(DiveGearRules.BOOSTED_AIR_TICKS);
