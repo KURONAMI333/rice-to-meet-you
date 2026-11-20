@@ -186,8 +186,10 @@ public class FishTankGameTests {
         BlockPos abs = helper.absolutePos(pos);
         List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
                 new AABB(abs).inflate(1.0D));
-        check(helper, drops.stream().anyMatch(entity -> entity.getItem().getItem()
-                == FishSpecies.SHRIMP.bucketItem()), "breaking the tank destroyed the fish");
+        check(helper, drops.stream().anyMatch(entity -> LiveFish.isLiveFish(entity.getItem())),
+                "breaking the tank destroyed the fish");
+        check(helper, drops.stream().noneMatch(entity -> LiveFish.isLiveFishBucket(entity.getItem())),
+                "breaking the tank made a bucket out of nothing");
         helper.succeed();
     }
 
