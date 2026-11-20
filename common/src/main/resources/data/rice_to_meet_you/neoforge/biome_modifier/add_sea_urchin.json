@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_ocean",
+  "features": "rice_to_meet_you:sea_urchin",
+  "step": "vegetal_decoration"
+}
