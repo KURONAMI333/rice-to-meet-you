@@ -99,6 +99,20 @@ class AssetReferenceTest {
     }
 
     @Test
+    void everyRegisteredEffectHasAnInventoryIcon() throws IOException {
+        // 無いとインベントリ横の効果の列にテクスチャ欠けの紫と黒が出る（2026-11-20 ツアー v2 のスクショで発見）
+        Path root = commonRoot();
+        Path icons = root.resolve("src/main/resources/assets/" + MODID + "/textures/mob_effect");
+        List<String> missing = new ArrayList<>();
+        for (String id : registeredIds(root, "ModMobEffects.java", "MOB_EFFECTS")) {
+            if (!Files.isRegularFile(icons.resolve(id + ".png"))) {
+                missing.add(id);
+            }
+        }
+        assertTrue(missing.isEmpty(), () -> "effects without textures/mob_effect/<id>.png: " + missing);
+    }
+
+    @Test
     void creativeTabIsSingleNamedAfterTheModAndHoldsEveryItem() throws IOException {
         Path root = commonRoot();
         String tab = new String(Files.readAllBytes(root.resolve(
