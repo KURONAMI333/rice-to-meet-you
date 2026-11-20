@@ -2,7 +2,7 @@
   "mod.rice_to_meet_you": "Rice to Meet You",
   "key.rice_to_meet_you.skill_check": "針を止める",
   "key.categories.rice_to_meet_you": "Rice to Meet You",
-  "rice_to_meet_you.configuration.missRollbackPercent": "ミス時の遅戻し（%）",
+  "rice_to_meet_you.configuration.missRollbackPercent": "ミス時の後戻り（%）",
   "rice_to_meet_you.configuration.missRollbackPercent.tooltip": "針を外したときに失う作業進捗の割合（%）。",
   "rice_to_meet_you.configuration.hitAdvancePercent": "ヒット時の前進（%）",
   "rice_to_meet_you.configuration.hitAdvancePercent.tooltip": "針を止めたときに進む作業進捗の割合（%）。",
