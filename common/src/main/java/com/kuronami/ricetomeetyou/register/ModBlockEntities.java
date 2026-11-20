@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.register;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
+import com.kuronami.ricetomeetyou.gather.IsoTubBlockEntity;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
@@ -59,6 +60,10 @@ public final class ModBlockEntities {
     public static final RegistryHolder<BlockEntityType<PrepTableBlockEntity>> PREP_TABLE =
             BLOCK_ENTITY_TYPES.register("prep_table", () -> Services.PLATFORM
                     .createBlockEntityType(PrepTableBlockEntity::new, ModBlocks.PREP_TABLE.get()));
+
+    public static final RegistryHolder<BlockEntityType<IsoTubBlockEntity>> ISO_TUB =
+            BLOCK_ENTITY_TYPES.register("iso_tub", () -> Services.PLATFORM
+                    .createBlockEntityType(IsoTubBlockEntity::new, ModBlocks.ISO_TUB.get()));
 
     private ModBlockEntities() {
     }

@@ -13,6 +13,7 @@ import com.kuronami.ricetomeetyou.loot.FishSizeLootModifier;
 import com.kuronami.ricetomeetyou.loot.SquidMeatLootModifier;
 import com.kuronami.ricetomeetyou.event.CreativeTabFiller;
 import com.kuronami.ricetomeetyou.event.EffectEvents;
+import com.kuronami.ricetomeetyou.event.GatherEvents;
 import com.kuronami.ricetomeetyou.event.WandererTrades;
 import com.kuronami.ricetomeetyou.device.DeviceCapabilities;
 import com.kuronami.ricetomeetyou.platform.ItemPortHandler;
@@ -66,6 +67,8 @@ public class RiceToMeetYouNeoForge {
         NeoForge.EVENT_BUS.addListener(EffectEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onVanillaGameEvent);
+        NeoForge.EVENT_BUS.addListener(GatherEvents::onBlockDrops);
+        NeoForge.EVENT_BUS.addListener(GatherEvents::onPlayerTick);
         modEventBus.addListener(DeviceCapabilities::register);
         if (net.neoforged.fml.loading.FMLLoader.getDist().isClient()) {
             modEventBus.addListener(FishRenderers::registerLayers);

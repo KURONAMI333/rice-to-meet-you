@@ -270,5 +270,9 @@
   "subtitles.rice_to_meet_you.handwork.spin.complete": "Spin Complete",
   "subtitles.rice_to_meet_you.handwork.pound.start": "Pound Start",
   "subtitles.rice_to_meet_you.handwork.pound.needle": "Pound Needle",
-  "subtitles.rice_to_meet_you.handwork.pound.complete": "Pound Complete"
+  "subtitles.rice_to_meet_you.handwork.pound.complete": "Pound Complete",
+  "item.rice_to_meet_you.iso_goggles": "Iso Goggles",
+  "item.rice_to_meet_you.iso_wetsuit": "Iso Wetsuit",
+  "item.rice_to_meet_you.iso_tub": "Iso Tub",
+  "block.rice_to_meet_you.iso_tub": "Iso Tub"
 }
