@@ -92,6 +92,23 @@ public final class ModMobEffects {
                     ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "steady_liver_knockback"),
                     EffectRules.STEADY_LIVER_KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE));
 
+    public static final RegistryHolder<MobEffect> ZUKE =
+            MOB_EFFECTS.register("zuke", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x8B0000));
+    public static final RegistryHolder<MobEffect> SHUSSE =
+            MOB_EFFECTS.register("shusse", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFD700));
+    public static final RegistryHolder<MobEffect> SUJIME =
+            MOB_EFFECTS.register("sujime", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xF0FFF0));
+    public static final RegistryHolder<MobEffect> HATSUMONO =
+            MOB_EFFECTS.register("hatsumono", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFF6347));
+    public static final RegistryHolder<MobEffect> ABURI =
+            MOB_EFFECTS.register("aburi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFA500));
+    public static final RegistryHolder<MobEffect> SHIMOFURI =
+            MOB_EFFECTS.register("shimofuri", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xFFF5EE,
+                    Attributes.MAX_HEALTH, ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "shimofuri_health"),
+                    EffectRules.SHIMOFURI_MAX_HEALTH, AttributeModifier.Operation.ADD_VALUE));
+    public static final RegistryHolder<MobEffect> YAKUMI =
+            MOB_EFFECTS.register("yakumi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x9ACD32));
+
     private static Holder<MobEffect> upstreamHolder;
 
     private ModMobEffects() {
@@ -221,5 +238,33 @@ public final class ModMobEffects {
 
     public static Holder<MobEffect> steadyLiver() {
         return holder(STEADY_LIVER);
+    }
+
+    public static Holder<MobEffect> zuke() {
+        return holder(ZUKE);
+    }
+
+    public static Holder<MobEffect> shusse() {
+        return holder(SHUSSE);
+    }
+
+    public static Holder<MobEffect> sujime() {
+        return holder(SUJIME);
+    }
+
+    public static Holder<MobEffect> hatsumono() {
+        return holder(HATSUMONO);
+    }
+
+    public static Holder<MobEffect> aburi() {
+        return holder(ABURI);
+    }
+
+    public static Holder<MobEffect> shimofuri() {
+        return holder(SHIMOFURI);
+    }
+
+    public static Holder<MobEffect> yakumi() {
+        return holder(YAKUMI);
     }
 }

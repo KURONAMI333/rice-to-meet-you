@@ -34,6 +34,14 @@ public final class EffectIds {
     public static final String WASABI = "rice_to_meet_you:wasabi";
     public static final String STEADY_LIVER = "rice_to_meet_you:steady_liver";
 
+    public static final String ZUKE = "rice_to_meet_you:zuke";
+    public static final String SHUSSE = "rice_to_meet_you:shusse";
+    public static final String SUJIME = "rice_to_meet_you:sujime";
+    public static final String HATSUMONO = "rice_to_meet_you:hatsumono";
+    public static final String ABURI = "rice_to_meet_you:aburi";
+    public static final String SHIMOFURI = "rice_to_meet_you:shimofuri";
+    public static final String YAKUMI = "rice_to_meet_you:yakumi";
+
     public static String translationKey(String effectId) {
         int colon = effectId.indexOf(':');
         return "effect." + effectId.substring(0, colon) + "." + effectId.substring(colon + 1);
