@@ -17,6 +17,9 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.GlowSquidRenderer;
 import net.minecraft.client.renderer.entity.SquidRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +33,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import com.mojang.math.Axis;
+
+import java.lang.reflect.Field;
+import java.util.Map;
 
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class SquidRenderers {
@@ -56,27 +62,61 @@ public final class SquidRenderers {
         event.registerLayerDefinition(GLOW_SQUID_LAYER, SquidModelImpl::createBodyLayer);
     }
 
+    /**
+     * 最後に登録してこちらのイカを優先する（DESIGN 4.2「こちらのイカを優先」）。
+     * 上書きする前の描画（バニラ、または先に登録した他MODの物）を取っておき、設定でバニラに戻した時はそれで描く。
+     */
+    private static EntityRendererProvider<Squid> previousSquid;
+    private static EntityRendererProvider<GlowSquid> previousGlow;
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
+        // 2回目以降の登録では、表に入っているのはこちらの描画なので取り直さない（取り直すと自分を呼び続ける）。
+        if (previousSquid == null) {
+            previousSquid = previous(EntityType.SQUID,
+                context -> new SquidRenderer<>(context,
+                        new net.minecraft.client.model.SquidModel<>(context.bakeLayer(ModelLayers.SQUID))));
+            previousGlow = previous(EntityType.GLOW_SQUID,
+                    context -> new GlowSquidRenderer(context,
+                            new net.minecraft.client.model.SquidModel<>(context.bakeLayer(ModelLayers.GLOW_SQUID))));
+        }
+        EntityRendererProvider<Squid> squidFallback = previousSquid;
+        EntityRendererProvider<GlowSquid> glowFallback = previousGlow;
         event.registerEntityRenderer(EntityType.SQUID,
-                context -> new Renderer<Squid>(context, SQUID_LAYER, SQUID_TEXTURE, false));
+                context -> new Renderer<Squid>(context, SQUID_LAYER, SQUID_TEXTURE, false, squidFallback));
         event.registerEntityRenderer(EntityType.GLOW_SQUID,
-                context -> new Renderer<GlowSquid>(context, GLOW_SQUID_LAYER, GLOW_SQUID_TEXTURE, true));
+                context -> new Renderer<GlowSquid>(context, GLOW_SQUID_LAYER, GLOW_SQUID_TEXTURE, true,
+                        glowFallback));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Squid> EntityRendererProvider<T> previous(EntityType<T> type,
+            EntityRendererProvider<T> fallback) {
+        try {
+            Field field = EntityRenderers.class.getDeclaredField("PROVIDERS");
+            field.setAccessible(true);
+            Object found = ((Map<EntityType<?>, EntityRendererProvider<?>>) field.get(null)).get(type);
+            if (found != null) {
+                return (EntityRendererProvider<T>) found;
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            RiceToMeetYou.LOGGER.warn("Could not read the previous squid renderer; using the vanilla one", e);
+        }
+        return fallback;
     }
 
     static final class Renderer<T extends Squid> extends MobRenderer<T, SquidModelImpl<T>> {
 
         private final ResourceLocation texture;
         private final boolean glow;
-        private final SquidRenderer<T> vanilla;
+        private final EntityRenderer<T> previous;
 
         Renderer(EntityRendererProvider.Context context, ModelLayerLocation layer, ResourceLocation texture,
-                boolean glow) {
+                boolean glow, EntityRendererProvider<T> previous) {
             super(context, new SquidModelImpl<>(context.bakeLayer(layer)), 0.5F);
             this.texture = texture;
             this.glow = glow;
-            this.vanilla = new SquidRenderer<>(context,
-                    new net.minecraft.client.model.SquidModel<>(context.bakeLayer(ModelLayers.SQUID)));
+            this.previous = previous.create(context);
         }
 
         @Override
@@ -115,7 +155,7 @@ public final class SquidRenderers {
         public void render(T squid, float entityYaw, float partialTick, PoseStack pose, MultiBufferSource buffer,
                 int packedLight) {
             if (!SquidAppearance.replaceVanillaSquid()) {
-                this.vanilla.render(squid, entityYaw, partialTick, pose, buffer, packedLight);
+                this.previous.render(squid, entityYaw, partialTick, pose, buffer, packedLight);
                 return;
             }
             super.render(squid, entityYaw, partialTick, pose, buffer, packedLight);
@@ -142,31 +182,36 @@ public final class SquidRenderers {
             }
         }
 
+        /**
+         * バニラのイカと同じ向き（体の軸が縦、足が下）で、先の尖った胴・三角のひれ・10本の足（うち2本が長い触腕）。
+         * バニラの回転（泳ぐ時に体を傾ける）をそのまま使うため、軸をバニラに合わせてある。
+         */
         static LayerDefinition createBodyLayer() {
             MeshDefinition mesh = new MeshDefinition();
             PartDefinition root = mesh.getRoot();
 
             PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
-                    .texOffs(0, 0).addBox(-5.0F, -5.0F, -6.0F, 10.0F, 10.0F, 10.0F)
-                    .texOffs(0, 20).addBox(-4.0F, -4.0F, 4.0F, 8.0F, 8.0F, 6.0F)
-                    .texOffs(0, 34).addBox(-2.5F, -2.5F, 10.0F, 5.0F, 5.0F, 5.0F)
-                    .texOffs(0, 44).addBox(-1.0F, -1.0F, 15.0F, 2.0F, 2.0F, 3.0F),
-                    PartPose.offset(0.0F, 8.0F, 0.0F));
+                    .texOffs(0, 0).addBox(-5.0F, -2.0F, -5.0F, 10.0F, 8.0F, 10.0F)
+                    .texOffs(0, 18).addBox(-4.0F, -9.0F, -4.0F, 8.0F, 7.0F, 8.0F)
+                    .texOffs(0, 34).addBox(-2.5F, -14.0F, -2.5F, 5.0F, 5.0F, 5.0F)
+                    .texOffs(0, 44).addBox(-1.0F, -17.0F, -1.0F, 2.0F, 3.0F, 2.0F),
+                    PartPose.offset(0.0F, 10.0F, 0.0F));
 
             body.addOrReplaceChild("fin_left", CubeListBuilder.create().texOffs(40, 0)
-                    .addBox(-7.0F, 0.0F, -2.0F, 7.0F, 0.5F, 8.0F),
-                    PartPose.offsetAndRotation(-4.0F, -1.0F, 7.0F, 0.0F, -0.30F, 0.22F));
+                    .addBox(-7.0F, -4.0F, -0.25F, 7.0F, 8.0F, 0.5F),
+                    PartPose.offsetAndRotation(-2.5F, -10.0F, 0.0F, 0.0F, 0.0F, -0.35F));
             body.addOrReplaceChild("fin_right", CubeListBuilder.create().texOffs(40, 12)
-                    .addBox(0.0F, 0.0F, -2.0F, 7.0F, 0.5F, 8.0F),
-                    PartPose.offsetAndRotation(4.0F, -1.0F, 7.0F, 0.0F, 0.30F, -0.22F));
+                    .addBox(0.0F, -4.0F, -0.25F, 7.0F, 8.0F, 0.5F),
+                    PartPose.offsetAndRotation(2.5F, -10.0F, 0.0F, 0.0F, 0.0F, 0.35F));
 
             for (int i = 0; i < TENTACLE_COUNT; i++) {
                 double angle = (double) i * Math.PI * 2.0 / TENTACLE_COUNT;
                 float x = (float) Math.cos(angle) * 3.4F;
-                float z = (float) Math.sin(angle) * 3.4F - 5.0F;
-                root.addOrReplaceChild("tentacle" + i, CubeListBuilder.create().texOffs(40, 24)
-                        .addBox(-0.6F, 0.0F, -0.6F, 1.2F, 11.0F, 1.2F),
-                        PartPose.offsetAndRotation(x, 15.0F, z, 0.0F, (float) angle, 0.0F));
+                float z = (float) Math.sin(angle) * 3.4F;
+                boolean feeding = i == 0 || i == TENTACLE_COUNT / 2;
+                root.addOrReplaceChild("tentacle" + i, CubeListBuilder.create().texOffs(feeding ? 48 : 40, 24)
+                        .addBox(-0.6F, 0.0F, -0.6F, 1.2F, feeding ? 14.0F : 9.0F, 1.2F),
+                        PartPose.offsetAndRotation(x, 16.0F, z, 0.0F, (float) -angle, 0.0F));
             }
 
             return LayerDefinition.create(mesh, 64, 64);
@@ -184,9 +229,9 @@ public final class SquidRenderers {
                 this.tentacles[i].xRot = Mth.sin(ageInTicks * 0.18F + (float) i) * 0.22F;
                 this.tentacles[i].zRot = Mth.cos(ageInTicks * 0.14F + (float) i) * 0.16F;
             }
-            this.leftFin.zRot = 0.22F + Mth.sin(ageInTicks * 0.10F) * 0.10F;
-            this.rightFin.zRot = -0.22F - Mth.sin(ageInTicks * 0.10F) * 0.10F;
-            this.body.xRot = Mth.sin(ageInTicks * 0.08F) * 0.05F;
+            this.leftFin.yRot = Mth.sin(ageInTicks * 0.10F) * 0.25F;
+            this.rightFin.yRot = -Mth.sin(ageInTicks * 0.10F) * 0.25F;
+            this.body.yRot = Mth.sin(ageInTicks * 0.05F) * 0.05F;
         }
     }
 }
