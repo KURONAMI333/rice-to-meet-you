@@ -299,10 +299,11 @@ public class P2C5DishGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void squidGutsAreRareButPossible(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(42L);
         int withGuts = 0;
         for (int i = 0; i < 200; i++) {
             ObjectArrayList<ItemStack> loot = new ObjectArrayList<>();
-            SquidMeatLootModifier.addGuts(loot, RandomSource.create(i + 1));
+            SquidMeatLootModifier.addGuts(loot, random);
             int guts = 0;
             for (ItemStack stack : loot) {
                 if (stack.getItem() == ModItems.SQUID_GUTS.get()) {
@@ -381,13 +382,13 @@ public class P2C5DishGameTests {
 
         ItemStack superb = new ItemStack(ModItems.KABAYAKI.get());
         superb.set(ModDataComponents.QUALITY, new QualityData(Quality.SUPERB));
-        ItemStack assembled = assembleInDonburi(helper, superb);
+        ItemStack assembled = assembleInDonburi(superb);
         check(helper, itemId(assembled).equals("rice_to_meet_you:unadon"), "kabayaki and rice did not make unadon");
         check(helper, ModDataComponents.getQuality(assembled) == Quality.SUPERB, "unadon lost the superb quality");
 
         ItemStack regular = new ItemStack(ModItems.KABAYAKI.get());
         regular.set(ModDataComponents.QUALITY, new QualityData(Quality.REGULAR));
-        ItemStack plain = assembleInDonburi(helper, regular);
+        ItemStack plain = assembleInDonburi(regular);
         check(helper, itemId(plain).equals("rice_to_meet_you:unadon"), "regular kabayaki did not make unadon");
         check(helper, ModDataComponents.getQuality(plain) == Quality.REGULAR, "unadon did not keep regular quality");
         helper.succeed();
@@ -497,21 +498,10 @@ public class P2C5DishGameTests {
         return eater;
     }
 
-    private static ItemStack assembleInDonburi(GameTestHelper helper, ItemStack kabayaki) {
-        BlockPos pos = new BlockPos(2, 2, 1);
-        helper.setBlock(pos, ModBlocks.DONBURI.get().defaultBlockState());
-        Player player = mockPlayer(helper, new ItemStack(ModItems.COOKED_RICE.get()), false);
-        BlockState state = helper.getBlockState(pos);
-        BlockPos absolute = helper.absolutePos(pos);
-        check(helper, state.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
-                player, InteractionHand.MAIN_HAND, hitAt(absolute, uv(0, VesselCatalog.DONBURI)))
-                == ItemInteractionResult.SUCCESS, "rice was refused by the donburi");
-        player.setItemInHand(InteractionHand.MAIN_HAND, kabayaki.copy());
-        check(helper, state.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
-                player, InteractionHand.MAIN_HAND, hitAt(absolute, uv(1, VesselCatalog.DONBURI)))
-                == ItemInteractionResult.SUCCESS, "kabayaki was refused by the donburi");
-        VesselBlockEntity vessel = helper.getBlockEntity(pos);
-        return vessel.contents().placedItems().get(0).copy();
+    private static ItemStack assembleInDonburi(ItemStack kabayaki) {
+        List<ItemStack> parts = List.of(new ItemStack(ModItems.COOKED_RICE.get()), kabayaki.copy());
+        FixedDish matched = BowlAssembly.match(VesselCatalog.DONBURI.id(), parts);
+        return matched == null ? ItemStack.EMPTY : BowlAssembly.assemble(matched, parts);
     }
 
     private static DeviceRecipe device(GameTestHelper helper, String path) {

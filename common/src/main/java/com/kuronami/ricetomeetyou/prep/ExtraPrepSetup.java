@@ -12,7 +12,6 @@ import com.kuronami.ricetomeetyou.register.ModItems;
 
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 /** P2-5c: うなぎ・鱈の捌きと、てっさへの毒の印の引き継ぎ。毒の仕組み（PoisonMark）自体は変更しない。 */
 public final class ExtraPrepSetup {
@@ -24,7 +23,7 @@ public final class ExtraPrepSetup {
     }
 
     public static void init() {
-        FilletRegistry.registerItems(ModItems.RAW_EEL.get(), result -> {
+        FilletRegistry.registerItems("rice_to_meet_you:raw_eel", result -> {
             List<ItemStack> produced = new ArrayList<>();
             produced.add(new ItemStack(ModItems.EEL_FILLET.get(), result.fillets()));
             if (RANDOM.nextFloat() < EEL_LIVER_CHANCE) {
@@ -32,7 +31,7 @@ public final class ExtraPrepSetup {
             }
             return produced;
         });
-        FilletRegistry.registerItems(Items.COD, result -> List.of(new ItemStack(ModItems.ARA.get())));
+        FilletRegistry.registerItems("minecraft:cod", result -> List.of(new ItemStack(ModItems.ARA.get())));
     }
 
     /** 捌いたフグの切り身を包丁で切っててっさにする。出来は作業と活け締めから決め、毒の印を写す。 */
