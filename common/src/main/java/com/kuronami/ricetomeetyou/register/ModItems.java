@@ -151,6 +151,8 @@ public final class ModItems {
             ITEMS.register("fish_box", () -> new BlockItem(ModBlocks.FISH_BOX.get(), new Item.Properties()));
     public static final RegistryHolder<Item> HANGING =
             ITEMS.register("hanging", () -> new BlockItem(ModBlocks.HANGING.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> FISH_TANK =
+            ITEMS.register("fish_tank", () -> new BlockItem(ModBlocks.FISH_TANK.get(), new Item.Properties()));
     public static final RegistryHolder<Item> PREP_TABLE_ITEM = ITEMS.register("prep_table",
             () -> new BlockItem(ModBlocks.PREP_TABLE.get(), new Item.Properties()));
     public static final RegistryHolder<Item> KNIFE = ITEMS.register("knife",

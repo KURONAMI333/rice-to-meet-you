@@ -73,6 +73,7 @@ public class RiceToMeetYouNeoForge {
         if (net.neoforged.fml.loading.FMLLoader.getDist().isClient()) {
             modEventBus.addListener(FishRenderers::registerLayers);
             modEventBus.addListener(FishRenderers::register);
+            modEventBus.addListener(com.kuronami.ricetomeetyou.client.FishTankRenderers::register);
             modEventBus.addListener(WagyuRenderer::register);
         }
         com.kuronami.ricetomeetyou.device.WaitTime.setConfiguredMultiplier(

@@ -85,9 +85,18 @@ public final class TrapBlockEntity extends BlockEntity {
         }
     }
 
+    /**
+     * 仕掛けを置いたマスのバイオーム。{@code level.getBiome} は境目で隣のマスへずらして選ぶ（見た目の境目をぼかすため）ので、
+     * 仕掛けの判定には使わない。置いた位置のマスをそのまま読む。
+     */
+    public static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biomeAt(Level level, BlockPos pos) {
+        return level.getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(pos.getX()),
+                net.minecraft.core.QuartPos.fromBlock(pos.getY()), net.minecraft.core.QuartPos.fromBlock(pos.getZ()));
+    }
+
     /** タコ壺はタコが湧く暖かい海だけ機能する（DESIGN l.829）。 */
     public static boolean isWarmOcean(Level level, BlockPos pos) {
-        return level.getBiome(pos).is(FishTags.SPAWNS_OCTOPUS);
+        return biomeAt(level, pos).is(FishTags.SPAWNS_OCTOPUS);
     }
 
     /**
@@ -100,7 +109,7 @@ public final class TrapBlockEntity extends BlockEntity {
             species = FishSpecies.OCTOPUS;
         } else {
             List<FishSpecies> pool = new ArrayList<>();
-            var biome = level.getBiome(pos);
+            var biome = biomeAt(level, pos);
             for (FishSpecies candidate : FishSpecies.values()) {
                 if (biome.is(tagFor(candidate))) {
                     pool.add(candidate);
