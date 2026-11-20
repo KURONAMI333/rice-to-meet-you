@@ -98,7 +98,7 @@ public class P2_7dChirashiGameTests {
     public static void chirashiWithOnlyEffectlessToppingGivesNoEffect(GameTestHelper helper) {
         ItemStack piece = cutPiece(helper, ModItems.MACKEREL_FILLET.get());
         ItemStack chirashi = grip(helper, new ItemStack(ModItems.SUSHI_RICE.get()), piece,
-                ModItems.CHIRASHI.get());
+                ModItems.CHIRASHI.get(), List.of(CheckOutcome.GOOD));
         check(helper, ModDataComponents.getIngredients(chirashi).size() == 1,
                 "chirashi lost its effectless topping");
         ServerPlayer eater = serveAndEat(helper, chirashi, ModBlocks.DONBURI.get());
@@ -129,6 +129,11 @@ public class P2_7dChirashiGameTests {
     }
 
     private static ItemStack grip(GameTestHelper helper, ItemStack material, ItemStack second, Item expected) {
+        return grip(helper, material, second, expected, List.of(CheckOutcome.GREAT, CheckOutcome.GREAT));
+    }
+
+    private static ItemStack grip(GameTestHelper helper, ItemStack material, ItemStack second, Item expected,
+                                  List<CheckOutcome> outcomes) {
         face(helper);
         BlockPos abs = helper.absolutePos(TABLE);
         BlockState state = helper.getBlockState(TABLE);
@@ -138,7 +143,7 @@ public class P2_7dChirashiGameTests {
         check(helper, state.useWithoutItem(helper.getLevel(), cook, hit(abs, 0.875D))
                 == InteractionResult.SUCCESS, "the grip work did not start for " + expected);
         var outcome = WorkRecordManager.complete(cook.getUUID(), Vec3.atCenterOf(abs), abs,
-                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), helper.getBlockEntity(TABLE));
+                outcomes, helper.getBlockEntity(TABLE));
         check(helper, outcome.result() == WorkResult.COMPLETED, "the grip work was discarded for " + expected);
         ItemStack result = drop(helper, expected);
         check(helper, !result.isEmpty(), "the grip did not make " + expected);
