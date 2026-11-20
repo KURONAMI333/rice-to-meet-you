@@ -40,6 +40,9 @@ public final class EffectRules {
     public static final int SHIMATSU_LAST_DURABILITY = 1;
     public static final int MEDETAI_BREED_COOLDOWN_TICKS = 600;
     public static final double HOTATE_SPEED_MULTIPLIER = 1.6D;
+    public static final double SHUSSE_XP_MULTIPLIER = 2.0D;
+    public static final float ABURI_DAMAGE_MULTIPLIER = 1.5F;
+    public static final double SHIMOFURI_MAX_HEALTH = 8.0D;
 
     private EffectRules() {
     }
