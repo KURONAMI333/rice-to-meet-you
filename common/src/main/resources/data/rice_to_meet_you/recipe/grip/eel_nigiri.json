@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "tag": "rice_to_meet_you:sushi_rice" },
+  "second": { "item": "rice_to_meet_you:kabayaki" },
+  "result": { "id": "rice_to_meet_you:eel_nigiri", "count": 1 },
+  "part_quality": true
+}

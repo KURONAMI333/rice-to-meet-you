@@ -70,7 +70,9 @@ public class DishEffectBindingGameTests {
             "rice_to_meet_you:asari_miso",
             "rice_to_meet_you:itawasa",
             "rice_to_meet_you:kimo_sui",
-            "rice_to_meet_you:ika_shiozuke");
+            "rice_to_meet_you:ika_shiozuke",
+            "rice_to_meet_you:negitoro_gunkan",
+            "rice_to_meet_you:eel_nigiri");
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")

@@ -66,7 +66,9 @@ public final class DishDefaultComponents {
             "octopus_nigiri", "octopus_nigiri_broken",
             "scallop_nigiri", "scallop_nigiri_broken",
             "seared_salmon_nigiri", "seared_salmon_nigiri_broken",
-            "seared_wagyu_nigiri", "seared_wagyu_nigiri_broken");
+            "seared_wagyu_nigiri", "seared_wagyu_nigiri_broken",
+            "negitoro_gunkan", "negitoro_gunkan_broken",
+            "eel_nigiri", "eel_nigiri_broken");
 
     private DishDefaultComponents() {
     }
