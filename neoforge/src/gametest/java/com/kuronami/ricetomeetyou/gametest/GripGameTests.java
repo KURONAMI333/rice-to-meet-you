@@ -13,7 +13,6 @@ import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkResult;
-import com.kuronami.ricetomeetyou.slice.SliceItems;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,14 +59,14 @@ public class GripGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void pufferfishNigiriComesFromTheSliceSourceSet(GameTestHelper helper) {
+    public static void pufferfishNigiriComesFromTheMainMod(GameTestHelper helper) {
         ItemStack nigiri = grip(helper, new ItemStack(ModItems.PUFFERFISH_FILLET.get()),
-                List.of(CheckOutcome.GOOD, CheckOutcome.GOOD), SliceItems.PUFFERFISH_NIGIRI.get(), Quality.FINE);
-        check(helper, !nigiri.isEmpty(), "slice-only pufferfish nigiri was not produced");
-        check(helper, nigiri.getItem() == SliceItems.PUFFERFISH_NIGIRI.get(), "wrong pufferfish nigiri item");
+                List.of(CheckOutcome.GOOD, CheckOutcome.GOOD), ModItems.PUFFERFISH_NIGIRI.get(), Quality.FINE);
+        check(helper, !nigiri.isEmpty(), "pufferfish nigiri was not produced");
+        check(helper, nigiri.getItem() == ModItems.PUFFERFISH_NIGIRI.get(), "wrong pufferfish nigiri item");
         ItemStack broken = grip(helper, new ItemStack(ModItems.PUFFERFISH_FILLET.get()),
-                List.of(CheckOutcome.MISS, CheckOutcome.MISS), SliceItems.BROKEN_PUFFERFISH_NIGIRI.get(), Quality.POOR);
-        check(helper, broken.getItem() == SliceItems.BROKEN_PUFFERFISH_NIGIRI.get(), "wrong crumbled pufferfish nigiri");
+                List.of(CheckOutcome.MISS, CheckOutcome.MISS), ModItems.BROKEN_PUFFERFISH_NIGIRI.get(), Quality.POOR);
+        check(helper, broken.getItem() == ModItems.BROKEN_PUFFERFISH_NIGIRI.get(), "wrong crumbled pufferfish nigiri");
         helper.succeed();
     }
 

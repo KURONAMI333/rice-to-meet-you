@@ -53,6 +53,9 @@ public final class ModMobEffects {
             MOB_EFFECTS.register("solstice", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x4682B4));
     public static final RegistryHolder<MobEffect> TEAHOUSE =
             MOB_EFFECTS.register("teahouse", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x6B8E23));
+    public static final RegistryHolder<MobEffect> POISON_BINDER =
+            MOB_EFFECTS.register("poison_binder",
+                    () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x7BC86C));
 
     private static Holder<MobEffect> upstreamHolder;
 
@@ -123,5 +126,9 @@ public final class ModMobEffects {
 
     public static Holder<MobEffect> teahouse() {
         return holder(TEAHOUSE);
+    }
+
+    public static Holder<MobEffect> poisonBinder() {
+        return holder(POISON_BINDER);
     }
 }
