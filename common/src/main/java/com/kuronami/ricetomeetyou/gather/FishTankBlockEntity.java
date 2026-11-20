@@ -70,7 +70,8 @@ public class FishTankBlockEntity extends BlockEntity {
         seen.add(start.immutable());
         while (!queue.isEmpty()) {
             BlockPos pos = queue.removeFirst();
-            if (!(level.getBlockEntity(pos) instanceof FishTankBlockEntity tank)) {
+            FishTankBlockEntity tank = at(level, pos);
+            if (tank == null) {
                 continue;
             }
             found.add(tank);
@@ -82,6 +83,15 @@ public class FishTankBlockEntity extends BlockEntity {
             }
         }
         return found;
+    }
+
+    private static FishTankBlockEntity at(Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof FishTankBlockEntity tank) {
+            return tank;
+        }
+        BlockEntity raw = level.getChunkAt(pos).getBlockEntity(pos,
+                net.minecraft.world.level.chunk.LevelChunk.EntityCreationType.CHECK);
+        return raw instanceof FishTankBlockEntity tank ? tank : null;
     }
 
     /** 指定した位置を外した塊（壊す直後に残る側）を集める。 */
@@ -98,7 +108,8 @@ public class FishTankBlockEntity extends BlockEntity {
         }
         while (!queue.isEmpty()) {
             BlockPos pos = queue.removeFirst();
-            if (!(level.getBlockEntity(pos) instanceof FishTankBlockEntity tank)) {
+            FishTankBlockEntity tank = at(level, pos);
+            if (tank == null) {
                 continue;
             }
             found.add(tank);

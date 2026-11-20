@@ -44,6 +44,7 @@ public class FishTankGameTests {
         FishTankRules.Shape shape = FishTankBlockEntity.shape(cluster);
         check(helper, shape.width() == 2 && shape.height() == 2 && shape.depth() == 1,
                 "connected shape was not the expected cuboid");
+        helper.succeed();
     }
 
     @PrefixGameTestTemplate(false)
@@ -67,6 +68,7 @@ public class FishTankGameTests {
                 "capacity did not follow water volume");
         check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).getItem() == Items.BUCKET,
                 "empty bucket was not returned");
+        helper.succeed();
     }
 
     @PrefixGameTestTemplate(false)
@@ -89,6 +91,7 @@ public class FishTankGameTests {
         check(helper, use(helper, pos, extra, player) != ItemInteractionResult.SUCCESS,
                 "fish over capacity was accepted");
         check(helper, FishTankBlockEntity.fishCount(cluster) == 4, "fish count exceeded capacity");
+        helper.succeed();
     }
 
     @PrefixGameTestTemplate(false)
@@ -113,6 +116,7 @@ public class FishTankGameTests {
         check(helper, use(helper, pos, bucket, player) == ItemInteractionResult.SUCCESS,
                 "large fish did not fit after the tank was enlarged");
         check(helper, FishTankBlockEntity.fishCount(cluster) == 1, "large fish was not stored");
+        helper.succeed();
     }
 
     @PrefixGameTestTemplate(false)
@@ -138,6 +142,7 @@ public class FishTankGameTests {
         check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).getItem()
                 == FishSpecies.SHRIMP.bucketItem(), "fish was not returned in its live bucket");
         check(helper, FishTankBlockEntity.fishCount(cluster) == 1, "more than one fish was taken");
+        helper.succeed();
     }
 
     @PrefixGameTestTemplate(false)
@@ -174,6 +179,7 @@ public class FishTankGameTests {
                 new AABB(abs).inflate(1.0D));
         check(helper, drops.stream().anyMatch(entity -> entity.getItem().getItem()
                 == FishSpecies.SHRIMP.bucketItem()), "breaking the tank destroyed the fish");
+        helper.succeed();
     }
 
     @PrefixGameTestTemplate(false)
@@ -194,6 +200,7 @@ public class FishTankGameTests {
         List<FishTankBlockEntity> remaining = FishTankBlockEntity.cluster(helper.getLevel(), helper.absolutePos(a));
         check(helper, FishTankBlockEntity.fishCount(remaining) == 1,
                 "fish did not move into the remaining tank");
+        helper.succeed();
     }
 
     private static void addWater(GameTestHelper helper, BlockPos pos, Player player) {

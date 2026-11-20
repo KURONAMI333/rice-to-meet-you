@@ -137,13 +137,18 @@ public class FishTankBlock extends Block implements EntityBlock {
         List<FishTankBlockEntity> remaining = FishTankBlockEntity.clusterFromNeighbors(level, pos);
         if (!fish.isEmpty() && !remaining.isEmpty() && canKeepAll(remaining, fish)) {
             FishTankBlockEntity anchor = remaining.get(0);
+            for (FishTankBlockEntity tank : oldCluster) {
+                tank.clearFish();
+            }
             for (ItemStack stack : fish) {
                 anchor.addFish(stack);
             }
             FishTankBlockEntity.sync(remaining);
         } else {
             for (ItemStack stack : fish) {
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+                ItemStack bucket = LiveFish.bucketFromFish(stack);
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(),
+                        bucket.isEmpty() ? stack : bucket);
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
