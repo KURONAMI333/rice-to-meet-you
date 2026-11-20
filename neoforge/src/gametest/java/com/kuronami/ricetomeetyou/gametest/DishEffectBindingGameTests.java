@@ -45,13 +45,10 @@ public class DishEffectBindingGameTests {
     private static final Set<String> P2_7_PENDING = Set.of(
             "rice_to_meet_you:zuke_nigiri",
             "rice_to_meet_you:hamachi_nigiri",
-            "rice_to_meet_you:sea_bream_nigiri",
             "rice_to_meet_you:shime_saba_nigiri",
             "rice_to_meet_you:katsuo_tataki_nigiri",
             "rice_to_meet_you:shrimp_nigiri",
             "rice_to_meet_you:squid_nigiri",
-            "rice_to_meet_you:octopus_nigiri",
-            "rice_to_meet_you:scallop_nigiri",
             "rice_to_meet_you:seared_salmon_nigiri",
             "rice_to_meet_you:seared_wagyu_nigiri",
             "rice_to_meet_you:chirashi",
