@@ -1,0 +1,206 @@
+package com.kuronami.ricetomeetyou.gather;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.kuronami.ricetomeetyou.fish.FishSizeData;
+import com.kuronami.ricetomeetyou.fish.FishSizes;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** 生け簀の1ブロック。つながったブロックは毎回の操作で塊として扱う（DESIGN l.838-839）。 */
+public class FishTankBlockEntity extends BlockEntity {
+
+    private static final Direction[] NEIGHBORS = Direction.values();
+    private static final String WATER_KEY = "water";
+    private static final String FISH_KEY = "fish";
+
+    private boolean water;
+    private final List<ItemStack> fish = new ArrayList<>();
+
+    public FishTankBlockEntity(BlockPos pos, BlockState state) {
+        super(com.kuronami.ricetomeetyou.register.ModBlockEntities.FISH_TANK_TYPE.get(), pos, state);
+    }
+
+    public boolean hasWater() {
+        return this.water;
+    }
+
+    public void setWater(boolean water) {
+        this.water = water;
+    }
+
+    public List<ItemStack> fish() {
+        return this.fish;
+    }
+
+    public void addFish(ItemStack stack) {
+        if (!stack.isEmpty()) {
+            this.fish.add(stack.copyWithCount(1));
+        }
+    }
+
+    public ItemStack takeFish() {
+        return this.fish.isEmpty() ? ItemStack.EMPTY : this.fish.remove(this.fish.size() - 1);
+    }
+
+    public void clearFish() {
+        this.fish.clear();
+    }
+
+    /** ここから同じ生け簀をたどる。直方体にならない置き方も、ひとまず1つの塊に含める。 */
+    public static List<FishTankBlockEntity> cluster(Level level, BlockPos start) {
+        List<FishTankBlockEntity> found = new ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(start.immutable());
+        seen.add(start.immutable());
+        while (!queue.isEmpty()) {
+            BlockPos pos = queue.removeFirst();
+            if (!(level.getBlockEntity(pos) instanceof FishTankBlockEntity tank)) {
+                continue;
+            }
+            found.add(tank);
+            for (Direction direction : NEIGHBORS) {
+                BlockPos next = pos.relative(direction).immutable();
+                if (seen.add(next) && level.getBlockState(next).getBlock() instanceof FishTankBlock) {
+                    queue.add(next);
+                }
+            }
+        }
+        return found;
+    }
+
+    /** 指定した位置を外した塊（壊す直後に残る側）を集める。 */
+    public static List<FishTankBlockEntity> clusterFromNeighbors(Level level, BlockPos removed) {
+        List<FishTankBlockEntity> found = new ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>();
+        seen.add(removed.immutable());
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        for (Direction direction : NEIGHBORS) {
+            BlockPos next = removed.relative(direction).immutable();
+            if (seen.add(next) && level.getBlockState(next).getBlock() instanceof FishTankBlock) {
+                queue.add(next);
+            }
+        }
+        while (!queue.isEmpty()) {
+            BlockPos pos = queue.removeFirst();
+            if (!(level.getBlockEntity(pos) instanceof FishTankBlockEntity tank)) {
+                continue;
+            }
+            found.add(tank);
+            for (Direction direction : NEIGHBORS) {
+                BlockPos next = pos.relative(direction).immutable();
+                if (seen.add(next) && level.getBlockState(next).getBlock() instanceof FishTankBlock) {
+                    queue.add(next);
+                }
+            }
+        }
+        return found;
+    }
+
+    public static FishTankRules.Shape shape(List<FishTankBlockEntity> cluster) {
+        FishTankRules.Shape shape = new FishTankRules.Shape(
+                cluster.get(0).getBlockPos(), cluster.get(0).getBlockPos());
+        for (FishTankBlockEntity tank : cluster) {
+            shape = shape.grow(tank.getBlockPos());
+        }
+        return shape;
+    }
+
+    public static int waterBlocks(List<FishTankBlockEntity> cluster) {
+        int count = 0;
+        for (FishTankBlockEntity tank : cluster) {
+            if (tank.hasWater()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static int fishCount(List<FishTankBlockEntity> cluster) {
+        int count = 0;
+        for (FishTankBlockEntity tank : cluster) {
+            count += tank.fish.size();
+        }
+        return count;
+    }
+
+    public static List<ItemStack> allFish(List<FishTankBlockEntity> cluster) {
+        List<ItemStack> all = new ArrayList<>();
+        for (FishTankBlockEntity tank : cluster) {
+            all.addAll(tank.fish);
+        }
+        return all;
+    }
+
+    public static boolean canHold(List<FishTankBlockEntity> cluster, ItemStack stack) {
+        FishTankRules.Shape shape = shape(cluster);
+        if (!shape.withinLimit()) {
+            return false;
+        }
+        FishSizeData size = FishSizes.data(stack);
+        return fishCount(cluster) < FishTankRules.capacity(waterBlocks(cluster))
+                && FishTankRules.fits(size, shape.width(), shape.height(), shape.depth());
+    }
+
+    public static void sync(List<FishTankBlockEntity> cluster) {
+        for (FishTankBlockEntity tank : cluster) {
+            tank.setChanged();
+            BlockState state = tank.getBlockState();
+            if (tank.getLevel() != null && !tank.getLevel().isClientSide) {
+                tank.getLevel().sendBlockUpdated(tank.getBlockPos(), state, state, 3);
+            }
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putBoolean(WATER_KEY, this.water);
+        ListTag list = new ListTag();
+        for (ItemStack stack : this.fish) {
+            list.add(stack.save(registries, new CompoundTag()));
+        }
+        tag.put(FISH_KEY, list);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.water = tag.getBoolean(WATER_KEY);
+        this.fish.clear();
+        ListTag list = tag.getList(FISH_KEY, Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            ItemStack stack = ItemStack.parse(registries, list.getCompound(i)).orElse(ItemStack.EMPTY);
+            if (!stack.isEmpty()) {
+                this.fish.add(stack);
+            }
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        tag.putBoolean(WATER_KEY, this.water);
+        ListTag list = new ListTag();
+        for (ItemStack stack : this.fish) {
+            list.add(stack.save(registries, new CompoundTag()));
+        }
+        tag.put(FISH_KEY, list);
+        return tag;
+    }
+}
