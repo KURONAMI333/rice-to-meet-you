@@ -17,6 +17,25 @@ public class VesselBlockEntity extends ServingVesselBlockEntity implements WorkS
         super(ModBlockEntities.VESSEL_TYPE.get(), pos, state, definition);
     }
 
+    /**
+     * 器のブロックが別の器に入れ替わった時、ブロックエンティティの削除が走らなかった残骸を
+     * そのまま使わない。残骸は前の器の capacity と grid を持つため、丼に2つ目を置けないなどの
+     * ずれが出る。false を返すと LevelChunk がブロックエンティティを作り直す。
+     */
+    @Override
+    public boolean isValidBlockState(BlockState state) {
+        if (!super.isValidBlockState(state)) {
+            return false;
+        }
+        VesselDefinition definition = this.definition();
+        if (definition == null) {
+            // 親のコンストラクタから呼ばれる段階では、まだ definition が入っていない。
+            return true;
+        }
+        return state.getBlock() instanceof VesselBlock vessel
+                && vessel.definition().id().equals(definition.id());
+    }
+
     @Override
     public List<ItemStack> currentMaterials() {
         return this.contents().placedItems();
