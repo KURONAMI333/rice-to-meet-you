@@ -115,7 +115,7 @@ public class P2_4GameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void aNetFishGoesIntoTheTankAndComesBackInABucket(GameTestHelper helper) {
+    public static void aNetFishGoesIntoTheTankAndComesBackAlive(GameTestHelper helper) {
         helper.setBlock(TANK, ModBlocks.FISH_TANK.get().defaultBlockState());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         useTank(helper, new ItemStack(Items.WATER_BUCKET), player);
@@ -125,8 +125,8 @@ public class P2_4GameTests {
         List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(helper.getLevel(), helper.absolutePos(TANK));
         check(helper, FishTankBlockEntity.fishCount(cluster) == 1, "the net fish did not reach the tank");
         ItemStack returned = takeFromTank(helper, player);
-        check(helper, returned.getItem() == Items.SALMON_BUCKET, "the tank did not return a salmon bucket");
-        check(helper, LiveFish.isLiveFish(LiveFish.fishFromBucket(returned)), "the returned fish was not alive");
+        check(helper, returned.getItem() == Items.SALMON && LiveFish.isLiveFish(returned),
+                "the tank did not return the live salmon itself: " + returned);
         helper.succeed();
     }
 
@@ -239,6 +239,52 @@ public class P2_4GameTests {
         LiveFish.carryIkejime(source, result);
         check(helper, LiveFish.hasIkejime(result), "a fish prep result lost the ikejime mark");
         helper.succeed();
+    }
+
+    /** 器具（焼き台）を通る魚にも活け締めが効く: 締めた鮭の塩焼きは並の作業でも上から始まり、締めていない鮭は並のまま。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void ikejimeSalmonStartsFineOnTheGrill(GameTestHelper helper) {
+        Quality marked = grillSaltSalmon(helper, new BlockPos(0, 2, 1), true);
+        Quality plain = grillSaltSalmon(helper, new BlockPos(2, 2, 1), false);
+        check(helper, marked == Quality.FINE, "an ikejime salmon on the grill did not start at fine: " + marked);
+        check(helper, plain == Quality.REGULAR, "an ordinary salmon on the grill was lifted: " + plain);
+        helper.succeed();
+    }
+
+    private static Quality grillSaltSalmon(GameTestHelper helper, BlockPos pos, boolean ikejime) {
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(pos, ModBlocks.GRILL.get().defaultBlockState());
+        com.kuronami.ricetomeetyou.device.DeviceBlockEntity device = helper.getBlockEntity(pos);
+        net.neoforged.neoforge.items.IItemHandler items = helper.getLevel().getCapability(
+                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        // 焼き台の塩焼きはバニラの鮭（タグ rice_to_meet_you:salmon）を使う。締めた鮭は IKEJIME の印を持つ。
+        ItemStack fillet = new ItemStack(Items.SALMON);
+        if (ikejime) {
+            fillet.set(ModDataComponents.IKEJIME, true);
+        }
+        items.insertItem(com.kuronami.ricetomeetyou.device.DeviceBlockEntity.INPUT_A, fillet, false);
+        items.insertItem(com.kuronami.ricetomeetyou.device.DeviceBlockEntity.INPUT_B,
+                new ItemStack(ModItems.SALT.get()), false);
+        com.kuronami.ricetomeetyou.device.WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            BlockState state = helper.getLevel().getBlockState(abs);
+            state.useWithoutItem(helper.getLevel(), player,
+                    new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false));
+            WorkRecordManager.complete(player.getUUID(), Vec3.atCenterOf(abs), abs,
+                    List.of(CheckOutcome.MISS), device);
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+        } finally {
+            com.kuronami.ricetomeetyou.device.WaitTime.setSpeedMultiplierOverride(null);
+        }
+        ItemStack out = device.stackInSlot(com.kuronami.ricetomeetyou.device.DeviceBlockEntity.OUTPUT);
+        check(helper, out.getItem() == ModItems.SALT_GRILLED_SALMON.get(),
+                "the grill did not make salt-grilled salmon: " + out);
+        return ModDataComponents.getQuality(out);
     }
 
     private static void faceTable(GameTestHelper helper) {

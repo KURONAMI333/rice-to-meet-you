@@ -143,8 +143,8 @@ public class FishTankBlock extends Block implements EntityBlock {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
-            ItemStack bucket = LiveFish.bucketFromFish(taken);
-            give(player, bucket.isEmpty() ? taken : bucket);
+            // 素手で取り出すと生きた魚そのものが手に入る（DESIGN l.838）。バケツを渡すと、放した時に返した空のバケツと合わせて増えてしまう。
+            give(player, taken);
             FishTankBlockEntity.sync(cluster);
         }
         return InteractionResult.SUCCESS;
@@ -178,9 +178,7 @@ public class FishTankBlock extends Block implements EntityBlock {
                 }
             }
             if (!kept) {
-                ItemStack bucket = LiveFish.bucketFromFish(stack);
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(),
-                        bucket.isEmpty() ? stack : bucket);
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
             }
         }
         for (List<FishTankBlockEntity> piece : pieces) {
