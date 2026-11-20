@@ -25,6 +25,7 @@ public final class P2_7cBehaviors {
 
     public static boolean kyubanCanClimb(LivingEntity entity) {
         return entity instanceof Player player
+                && !player.isSpectator()
                 && player.hasEffect(ModMobEffects.kyuban())
                 && player.horizontalCollision;
     }
