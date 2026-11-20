@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.kuronami.ricetomeetyou.effect.EffectDurations;
+import com.kuronami.ricetomeetyou.effect.SakizukeState;
 import com.kuronami.ricetomeetyou.prep.PoisonMark;
 import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
@@ -57,9 +59,15 @@ public final class DishEffects {
         if (dish.isEmpty() || !isCatalogDish(dish)) {
             return;
         }
+        Quality quality = ModDataComponents.getQuality(dish);
+        Quality servedQuality = SakizukeState.applyOnce(player.getUUID(), quality);
+        ItemStack served = dish;
+        if (servedQuality != quality) {
+            served = dish.copy();
+            served.set(ModDataComponents.QUALITY, new QualityData(servedQuality));
+        }
         // 未登録の効果を飛ばす・不出来は無し・特上の舌鼓・サーバーだけ、は本体の処理に任せる
-        com.kuronami.ricetomeetyou.effect.DishEffects.onEaten(player, ModDataComponents.getQuality(dish),
-                effectsFor(dish));
+        com.kuronami.ricetomeetyou.effect.DishEffects.onEaten(player, servedQuality, effectsFor(served));
     }
 
     /** 毒の印が付いた料理を食べた時、バニラのフグと同じ効果を与える（器・手持ちの両方から呼ぶ）。 */

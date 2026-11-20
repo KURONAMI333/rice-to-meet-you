@@ -57,6 +57,41 @@ public final class ModMobEffects {
             MOB_EFFECTS.register("poison_binder",
                     () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x7BC86C));
 
+    public static final RegistryHolder<MobEffect> TEKKABA =
+            MOB_EFFECTS.register("tekkaba", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xB22222));
+    public static final RegistryHolder<MobEffect> TEMAKI_PARTY =
+            MOB_EFFECTS.register("temaki_party", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFA07A));
+    public static final RegistryHolder<MobEffect> INARI =
+            MOB_EFFECTS.register("inari", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFF8C00));
+    public static final RegistryHolder<MobEffect> KODAKARA =
+            MOB_EFFECTS.register("kodakara", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFF69B4));
+    public static final RegistryHolder<MobEffect> TOGE =
+            MOB_EFFECTS.register("toge", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x483D8B));
+    public static final RegistryHolder<MobEffect> TARAFUKU =
+            MOB_EFFECTS.register("tarafuku", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xDEB887));
+    public static final RegistryHolder<MobEffect> EMERGENCY_RATION =
+            MOB_EFFECTS.register("emergency_ration", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x6B8E23));
+    public static final RegistryHolder<MobEffect> FLUFFY =
+            MOB_EFFECTS.register("fluffy", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xFFF8DC,
+                    Attributes.FALL_DAMAGE_MULTIPLIER,
+                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "fluffy_fall"),
+                    EffectRules.FLUFFY_FALL_MULTIPLIER, AttributeModifier.Operation.ADD_VALUE));
+    public static final RegistryHolder<MobEffect> DOYO_NO_USHI =
+            MOB_EFFECTS.register("doyo_no_ushi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x8B4513));
+    public static final RegistryHolder<MobEffect> SHIMATSU =
+            MOB_EFFECTS.register("shimatsu", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x708090));
+    public static final RegistryHolder<MobEffect> SAKIZUKE =
+            MOB_EFFECTS.register("sakizuke", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFDAB9));
+    public static final RegistryHolder<MobEffect> SOBER_UP =
+            MOB_EFFECTS.register("sober_up", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x87CEFA));
+    public static final RegistryHolder<MobEffect> WASABI =
+            MOB_EFFECTS.register("wasabi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x7CFC00));
+    public static final RegistryHolder<MobEffect> STEADY_LIVER =
+            MOB_EFFECTS.register("steady_liver", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xA0522D,
+                    Attributes.EXPLOSION_KNOCKBACK_RESISTANCE,
+                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "steady_liver_knockback"),
+                    EffectRules.STEADY_LIVER_KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE));
+
     private static Holder<MobEffect> upstreamHolder;
 
     private ModMobEffects() {
@@ -130,5 +165,61 @@ public final class ModMobEffects {
 
     public static Holder<MobEffect> poisonBinder() {
         return holder(POISON_BINDER);
+    }
+
+    public static Holder<MobEffect> tekkaba() {
+        return holder(TEKKABA);
+    }
+
+    public static Holder<MobEffect> temakiParty() {
+        return holder(TEMAKI_PARTY);
+    }
+
+    public static Holder<MobEffect> inari() {
+        return holder(INARI);
+    }
+
+    public static Holder<MobEffect> kodakara() {
+        return holder(KODAKARA);
+    }
+
+    public static Holder<MobEffect> toge() {
+        return holder(TOGE);
+    }
+
+    public static Holder<MobEffect> tarafuku() {
+        return holder(TARAFUKU);
+    }
+
+    public static Holder<MobEffect> emergencyRation() {
+        return holder(EMERGENCY_RATION);
+    }
+
+    public static Holder<MobEffect> fluffy() {
+        return holder(FLUFFY);
+    }
+
+    public static Holder<MobEffect> doyoNoUshi() {
+        return holder(DOYO_NO_USHI);
+    }
+
+    public static Holder<MobEffect> shimatsu() {
+        return holder(SHIMATSU);
+    }
+
+    public static Holder<MobEffect> sakizuke() {
+        return holder(SAKIZUKE);
+    }
+
+    public static Holder<MobEffect> soberUp() {
+        return holder(SOBER_UP);
+    }
+
+    public static Holder<MobEffect> wasabi() {
+        return holder(WASABI);
+    }
+
+    public static Holder<MobEffect> steadyLiver() {
+        return holder(STEADY_LIVER);
     }
 }

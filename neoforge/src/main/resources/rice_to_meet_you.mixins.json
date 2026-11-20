@@ -5,9 +5,11 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "DiveGearAirMixin",
+    "DoyoNoUshiExhaustionMixin",
     "EntityWaterCurrentMixin",
     "LivingEntityWaterfallMixin",
     "SnowlandFrictionMixin",
+    "ShimatsuHurtMixin",
     "SolsticeFreezeMixin",
     "TeahouseStepSoundMixin"
   ],

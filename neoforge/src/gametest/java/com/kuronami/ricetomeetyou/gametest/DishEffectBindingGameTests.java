@@ -41,16 +41,8 @@ public class DishEffectBindingGameTests {
 
     private static final BlockPos VESSEL = new BlockPos(1, 2, 1);
 
-    /** 効果は P2-7 で付ける料理。この一覧だけ効果なしを許し、それ以外の効果なしは落とす。 */
+    /** 効果が未決定の料理だけ効果なしを許す。握り11品とちらし（具の情報を持たない）は P2-7b で付ける。 */
     private static final Set<String> P2_7_PENDING = Set.of(
-            "rice_to_meet_you:tekka_maki",
-            "rice_to_meet_you:temaki",
-            "rice_to_meet_you:inari",
-            "rice_to_meet_you:ikura_gunkan",
-            "rice_to_meet_you:uni_gunkan",
-            "rice_to_meet_you:tarako_gunkan",
-            "rice_to_meet_you:tunamayo_gunkan",
-            "rice_to_meet_you:tamago_nigiri",
             "rice_to_meet_you:zuke_nigiri",
             "rice_to_meet_you:hamachi_nigiri",
             "rice_to_meet_you:sea_bream_nigiri",
@@ -62,17 +54,8 @@ public class DishEffectBindingGameTests {
             "rice_to_meet_you:scallop_nigiri",
             "rice_to_meet_you:seared_salmon_nigiri",
             "rice_to_meet_you:seared_wagyu_nigiri",
-            "rice_to_meet_you:unadon",
             "rice_to_meet_you:chirashi",
-            "rice_to_meet_you:tessa",
-            "rice_to_meet_you:ara_jiru",
-            "rice_to_meet_you:chawanmushi",
-            "rice_to_meet_you:asari_miso",
-            "rice_to_meet_you:itawasa",
-            "rice_to_meet_you:kimo_sui",
-            "rice_to_meet_you:ika_shiozuke",
-            "rice_to_meet_you:negitoro_gunkan",
-            "rice_to_meet_you:eel_nigiri");
+            "rice_to_meet_you:negitoro_gunkan");
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")

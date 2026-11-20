@@ -19,6 +19,21 @@ public final class EffectIds {
     public static final String SOLSTICE = "rice_to_meet_you:solstice";
     public static final String TEAHOUSE = "rice_to_meet_you:teahouse";
 
+    public static final String TEKKABA = "rice_to_meet_you:tekkaba";
+    public static final String TEMAKI_PARTY = "rice_to_meet_you:temaki_party";
+    public static final String INARI = "rice_to_meet_you:inari";
+    public static final String KODAKARA = "rice_to_meet_you:kodakara";
+    public static final String TOGE = "rice_to_meet_you:toge";
+    public static final String TARAFUKU = "rice_to_meet_you:tarafuku";
+    public static final String EMERGENCY_RATION = "rice_to_meet_you:emergency_ration";
+    public static final String FLUFFY = "rice_to_meet_you:fluffy";
+    public static final String DOYO_NO_USHI = "rice_to_meet_you:doyo_no_ushi";
+    public static final String SHIMATSU = "rice_to_meet_you:shimatsu";
+    public static final String SAKIZUKE = "rice_to_meet_you:sakizuke";
+    public static final String SOBER_UP = "rice_to_meet_you:sober_up";
+    public static final String WASABI = "rice_to_meet_you:wasabi";
+    public static final String STEADY_LIVER = "rice_to_meet_you:steady_liver";
+
     public static String translationKey(String effectId) {
         int colon = effectId.indexOf(':');
         return "effect." + effectId.substring(0, colon) + "." + effectId.substring(colon + 1);
