@@ -94,33 +94,38 @@ public class FishTankBlockEntity extends BlockEntity {
         return raw instanceof FishTankBlockEntity tank ? tank : null;
     }
 
-    /** 指定した位置を外した塊（壊す直後に残る側）を集める。 */
-    public static List<FishTankBlockEntity> clusterFromNeighbors(Level level, BlockPos removed) {
-        List<FishTankBlockEntity> found = new ArrayList<>();
+    /** 指定した位置を外した後に残る塊を、つながっている塊ごとに分けて集める（壊すと2つ以上に割れることがある）。 */
+    public static List<List<FishTankBlockEntity>> piecesAfterRemoving(Level level, BlockPos removed) {
+        List<List<FishTankBlockEntity>> pieces = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         seen.add(removed.immutable());
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-        for (Direction direction : NEIGHBORS) {
-            BlockPos next = removed.relative(direction).immutable();
-            if (seen.add(next) && level.getBlockState(next).getBlock() instanceof FishTankBlock) {
-                queue.add(next);
-            }
-        }
-        while (!queue.isEmpty()) {
-            BlockPos pos = queue.removeFirst();
-            FishTankBlockEntity tank = at(level, pos);
-            if (tank == null) {
+        for (Direction start : NEIGHBORS) {
+            BlockPos first = removed.relative(start).immutable();
+            if (!seen.add(first) || !(level.getBlockState(first).getBlock() instanceof FishTankBlock)) {
                 continue;
             }
-            found.add(tank);
-            for (Direction direction : NEIGHBORS) {
-                BlockPos next = pos.relative(direction).immutable();
-                if (seen.add(next) && level.getBlockState(next).getBlock() instanceof FishTankBlock) {
-                    queue.add(next);
+            List<FishTankBlockEntity> piece = new ArrayList<>();
+            ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+            queue.add(first);
+            while (!queue.isEmpty()) {
+                BlockPos pos = queue.removeFirst();
+                FishTankBlockEntity tank = at(level, pos);
+                if (tank == null) {
+                    continue;
+                }
+                piece.add(tank);
+                for (Direction direction : NEIGHBORS) {
+                    BlockPos next = pos.relative(direction).immutable();
+                    if (seen.add(next) && level.getBlockState(next).getBlock() instanceof FishTankBlock) {
+                        queue.add(next);
+                    }
                 }
             }
+            if (!piece.isEmpty()) {
+                pieces.add(piece);
+            }
         }
-        return found;
+        return pieces;
     }
 
     public static FishTankRules.Shape shape(List<FishTankBlockEntity> cluster) {

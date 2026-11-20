@@ -39,8 +39,11 @@ public class FishTankBlock extends Block implements EntityBlock {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         FishTankRules.Shape shape = new FishTankRules.Shape(pos, pos);
-        for (FishTankBlockEntity tank : FishTankBlockEntity.clusterFromNeighbors(level, pos)) {
-            shape = shape.grow(tank.getBlockPos());
+        // 置くと隣の塊がすべてこのブロックでつながる。
+        for (List<FishTankBlockEntity> piece : FishTankBlockEntity.piecesAfterRemoving(level, pos)) {
+            for (FishTankBlockEntity tank : piece) {
+                shape = shape.grow(tank.getBlockPos());
+            }
         }
         return shape.withinLimit() ? this.defaultBlockState() : null;
     }
@@ -134,38 +137,42 @@ public class FishTankBlock extends Block implements EntityBlock {
         }
         List<FishTankBlockEntity> oldCluster = FishTankBlockEntity.cluster(level, pos);
         List<ItemStack> fish = FishTankBlockEntity.allFish(oldCluster);
-        List<FishTankBlockEntity> remaining = FishTankBlockEntity.clusterFromNeighbors(level, pos);
-        if (!fish.isEmpty() && !remaining.isEmpty() && canKeepAll(remaining, fish)) {
-            FishTankBlockEntity anchor = remaining.get(0);
-            for (FishTankBlockEntity tank : oldCluster) {
-                tank.clearFish();
+        for (FishTankBlockEntity tank : oldCluster) {
+            tank.clearFish();
+        }
+        // 1ブロックを壊すと塊が2つ以上に割れることがある。割れた塊ごとに、容量と体の収まりを確かめて振り分ける。
+        List<List<FishTankBlockEntity>> pieces = FishTankBlockEntity.piecesAfterRemoving(level, pos);
+        List<Integer> counts = new java.util.ArrayList<>();
+        for (int i = 0; i < pieces.size(); i++) {
+            counts.add(0);
+        }
+        for (ItemStack stack : fish) {
+            boolean kept = false;
+            for (int i = 0; i < pieces.size() && !kept; i++) {
+                List<FishTankBlockEntity> piece = pieces.get(i);
+                if (canKeepOneMore(piece, counts.get(i), stack)) {
+                    piece.get(0).addFish(stack);
+                    counts.set(i, counts.get(i) + 1);
+                    kept = true;
+                }
             }
-            for (ItemStack stack : fish) {
-                anchor.addFish(stack);
-            }
-            FishTankBlockEntity.sync(remaining);
-        } else {
-            for (ItemStack stack : fish) {
+            if (!kept) {
                 ItemStack bucket = LiveFish.bucketFromFish(stack);
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(),
                         bucket.isEmpty() ? stack : bucket);
             }
         }
+        for (List<FishTankBlockEntity> piece : pieces) {
+            FishTankBlockEntity.sync(piece);
+        }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
-    private static boolean canKeepAll(List<FishTankBlockEntity> cluster, List<ItemStack> fish) {
-        FishTankRules.Shape shape = FishTankBlockEntity.shape(cluster);
-        if (!shape.withinLimit()
-                || fish.size() > FishTankRules.capacity(FishTankBlockEntity.waterBlocks(cluster))) {
-            return false;
-        }
-        for (ItemStack stack : fish) {
-            if (!FishTankRules.fits(FishSizes.data(stack), shape.width(), shape.height(), shape.depth())) {
-                return false;
-            }
-        }
-        return true;
+    private static boolean canKeepOneMore(List<FishTankBlockEntity> piece, int alreadyKept, ItemStack stack) {
+        FishTankRules.Shape shape = FishTankBlockEntity.shape(piece);
+        return shape.withinLimit()
+                && alreadyKept < FishTankRules.capacity(FishTankBlockEntity.waterBlocks(piece))
+                && FishTankRules.fits(FishSizes.data(stack), shape.width(), shape.height(), shape.depth());
     }
 
     private static void give(Player player, ItemStack stack) {
