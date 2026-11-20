@@ -22,6 +22,7 @@ public class BiomeModifierGameTests {
             "add_sea_bream_spawns", "add_mackerel_spawns", "add_yellowtail_spawns",
             "add_octopus_spawns", "add_eel_spawns",
             "add_amanori",
+            "add_sea_urchin", "add_scallop", "add_clam_shallow", "add_clam_dry",
             "add_wild_adzuki", "add_wild_cabbage", "add_wild_daikon", "add_wild_ginger", "add_wild_rice",
             "add_wild_scallion", "add_wild_soybean", "add_wild_tea", "add_wild_wasabi");
 
