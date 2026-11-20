@@ -167,7 +167,7 @@ public class P2_4GameTests {
         table.setMaterial(fillet);
         table.setTool(new ItemStack(ModItems.KNIFE.get()));
         finish(helper, PrepTableBlock.CUT_RECIPE, HandWorkType.CUT, List.of(CheckOutcome.MISS));
-        ItemStack piece = drop(helper, ModItems.SASHIMI_PIECE.get(), ModItems.BROKEN_SASHIMI_PIECE.get());
+        ItemStack piece = drop(helper, ModItems.SASHIMI_PIECE.get(), ModItems.SASHIMI_PIECE.get());
         check(helper, !piece.isEmpty(), "cutting the fillet produced no sashimi");
         check(helper, LiveFish.hasIkejime(piece), "the sashimi lost the ikejime mark");
         check(helper, ModDataComponents.getQuality(piece) == Quality.FINE,
@@ -188,9 +188,9 @@ public class P2_4GameTests {
         check(helper, net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(
                 ModItems.PUFFERFISH_NIGIRI.get()).toString().equals("rice_to_meet_you:pufferfish_nigiri"),
                 "the pufferfish nigiri item id changed");
-        check(helper, net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(
-                ModItems.BROKEN_PUFFERFISH_NIGIRI.get()).toString().equals("rice_to_meet_you:pufferfish_nigiri_broken"),
-                "the crumbled pufferfish nigiri item id changed");
+        check(helper, com.kuronami.ricetomeetyou.prep.NigiriRecipes.outputId(
+                ModItems.PUFFERFISH_FILLET.get(), Quality.POOR).equals("rice_to_meet_you:pufferfish_nigiri"),
+                "a poor pufferfish nigiri changed its item id");
         check(helper, net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(
                 com.kuronami.ricetomeetyou.register.ModMobEffects.POISON_BINDER.get())
                 .toString().equals("rice_to_meet_you:poison_binder"), "the poison binder effect id changed");

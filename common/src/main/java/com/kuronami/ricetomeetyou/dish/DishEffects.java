@@ -7,7 +7,6 @@ import com.kuronami.ricetomeetyou.effect.EffectDurations;
 import com.kuronami.ricetomeetyou.effect.SakizukeState;
 import com.kuronami.ricetomeetyou.prep.PoisonMark;
 import com.kuronami.ricetomeetyou.quality.Quality;
-import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
@@ -64,7 +63,7 @@ public final class DishEffects {
         ItemStack served = dish;
         if (servedQuality != quality) {
             served = dish.copy();
-            served.set(ModDataComponents.QUALITY, new QualityData(servedQuality));
+            ModDataComponents.setQuality(served, servedQuality);
         }
         // 未登録の効果を飛ばす・不出来は無し・特上の舌鼓・サーバーだけ、は本体の処理に任せる
         com.kuronami.ricetomeetyou.effect.DishEffects.onEaten(player, servedQuality, effectsFor(served));
@@ -99,7 +98,6 @@ public final class DishEffects {
 
     private static boolean isVariable(ItemStack dish) {
         return dish.is(ModItems.SASHIMI.get()) || dish.is(ModItems.KAISENDON.get())
-                || dish.is(ModItems.BROKEN_SASHIMI.get()) || dish.is(ModItems.BROKEN_KAISENDON.get())
                 || dish.is(ModItems.CHIRASHI.get());
     }
 }

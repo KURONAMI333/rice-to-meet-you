@@ -51,7 +51,7 @@ public class W5aGripGameTests {
     public static void poorGripCrumblesOnigiri(GameTestHelper helper) {
         ItemStack poor = grip(helper, new ItemStack(ModItems.SUSHI_RICE.get()), new ItemStack(ModItems.SALT.get()),
                 List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS),
-                ModItems.BROKEN_SALT_ONIGIRI.get(), Quality.POOR);
+                ModItems.SALT_ONIGIRI.get(), Quality.POOR);
         check(helper, !poor.isEmpty(), "poor grip did not make a crumbled onigiri");
         helper.succeed();
     }
@@ -94,7 +94,7 @@ public class W5aGripGameTests {
         ItemStack mochi = new ItemStack(ModItems.MOCHI.get());
         mochi.set(ModDataComponents.QUALITY, new QualityData(Quality.POOR));
         ItemStack daifuku = grip(helper, mochi, new ItemStack(ModItems.ADZUKI_PASTE.get()),
-                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), ModItems.BROKEN_DAIFUKU.get(), Quality.SUPERB);
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), ModItems.DAIFUKU.get(), Quality.SUPERB);
         check(helper, !daifuku.isEmpty(), "poor mochi did not make a broken daifuku");
         check(helper, ModDataComponents.getQuality(daifuku) == Quality.POOR,
                 "poor mochi did not make a poor daifuku");

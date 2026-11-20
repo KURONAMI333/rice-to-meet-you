@@ -8,7 +8,6 @@ import java.util.UUID;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityRules;
-import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
@@ -130,8 +129,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         ItemStack result = (quality == Quality.POOR && recipe.hasPoorResult()
                 ? recipe.poorResult() : recipe.result()).copy();
         if (recipe.resultCarriesQuality() && quality != null) {
-            result.set(ModDataComponents.QUALITY,
-                    new QualityData(QualityRules.dishQuality(quality, ikejime)));
+            ModDataComponents.setQuality(result, QualityRules.dishQuality(quality, ikejime));
         } else if (ikejime) {
             result.set(ModDataComponents.IKEJIME, true);
         }

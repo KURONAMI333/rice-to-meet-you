@@ -2,8 +2,6 @@
   "replace": false,
   "values": [
     "rice_to_meet_you:salt_onigiri",
-    "rice_to_meet_you:salt_onigiri_broken",
-    "rice_to_meet_you:salmon_onigiri",
-    "rice_to_meet_you:salmon_onigiri_broken"
+    "rice_to_meet_you:salmon_onigiri"
   ]
 }

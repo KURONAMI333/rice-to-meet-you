@@ -173,7 +173,7 @@ public class MatchaGameTests {
     @GameTest(template = "empty3x3x3")
     public static void poorWhiskMakesLumpyMatcha(GameTestHelper helper) {
         mix(helper, List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS), Quality.POOR,
-                ModItems.MATCHA_BROKEN.get(), "poor");
+                ModItems.MATCHA.get(), "poor");
         helper.succeed();
     }
 

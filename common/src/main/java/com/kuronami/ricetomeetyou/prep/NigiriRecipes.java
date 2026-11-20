@@ -8,7 +8,6 @@ import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityRules;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
-import com.kuronami.ricetomeetyou.quality.QualityData;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -54,7 +53,7 @@ public final class NigiriRecipes {
         if (name == null) {
             return "";
         }
-        return NAMESPACE + ":" + name + (quality == Quality.POOR ? "_broken" : "");
+        return NAMESPACE + ":" + name;
     }
 
     public static ItemStack create(ItemStack fillet, Quality workQuality) {
@@ -69,7 +68,7 @@ public final class NigiriRecipes {
             return ItemStack.EMPTY;
         }
         ItemStack result = new ItemStack(item);
-        result.set(ModDataComponents.QUALITY, new QualityData(quality));
+        ModDataComponents.setQuality(result, quality);
         PoisonMark poison = fillet.get(ModDataComponents.POISON);
         if (poison != null && poison.poisonous()) {
             result.set(ModDataComponents.POISON, new PoisonMark(true));

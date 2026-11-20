@@ -163,7 +163,7 @@ public class IkejimeGameTests {
         LiveFish.markFillet(poorFillet);
         ItemStack poor = grip(helper, poorFillet,
                 List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS));
-        check(helper, poor.getItem() == ModItems.BROKEN_SALMON_NIGIRI.get(), "poor was not left broken");
+        check(helper, poor.getItem() == ModItems.SALMON_NIGIRI.get(), "poor was not left broken");
         check(helper, ModDataComponents.getQuality(poor) == Quality.POOR, "poor was raised");
         helper.succeed();
     }
@@ -280,7 +280,7 @@ public class IkejimeGameTests {
                 table.currentMaterials(), HandWorkType.GRIP);
         var result = WorkRecordManager.complete(worker, Vec3.atCenterOf(absolute), absolute, outcomes, table);
         check(helper, result.result() == WorkResult.COMPLETED, "the grip did not complete");
-        return dropOf(helper, ModItems.SALMON_NIGIRI.get(), ModItems.BROKEN_SALMON_NIGIRI.get());
+        return dropOf(helper, ModItems.SALMON_NIGIRI.get(), ModItems.SALMON_NIGIRI.get());
     }
 
     private static ItemStack dropOf(GameTestHelper helper, net.minecraft.world.item.Item... items) {

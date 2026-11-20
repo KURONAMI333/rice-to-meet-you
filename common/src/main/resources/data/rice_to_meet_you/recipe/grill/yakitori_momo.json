@@ -6,7 +6,6 @@
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:yakitori_momo", "count": 1 },
-  "poor_result": { "id": "rice_to_meet_you:yakitori_momo_burnt", "count": 1 },
   "duration": 200,
   "requires_hand_work": true,
   "result_carries_quality": true

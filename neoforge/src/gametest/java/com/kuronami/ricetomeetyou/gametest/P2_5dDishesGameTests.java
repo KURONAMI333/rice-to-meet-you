@@ -100,8 +100,8 @@ public class P2_5dDishesGameTests {
         ItemStack negitoro = makeNegitoro(helper);
         ItemStack gunkan = grip(helper, new ItemStack(ModItems.GUNKAN_BASE.get()), negitoro,
                 List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS),
-                ModItems.NEGITORO_GUNKAN_BROKEN.get(), Quality.POOR);
-        check(helper, gunkan.getItem() == ModItems.NEGITORO_GUNKAN_BROKEN.get(),
+                ModItems.NEGITORO_GUNKAN.get(), Quality.POOR);
+        check(helper, gunkan.getItem() == ModItems.NEGITORO_GUNKAN.get(),
                 "a poor grip did not crumble the negitoro gunkan");
         helper.succeed();
     }
@@ -123,8 +123,8 @@ public class P2_5dDishesGameTests {
         kabayaki.set(ModDataComponents.QUALITY, new QualityData(Quality.POOR));
         ItemStack nigiri = grip(helper, new ItemStack(ModItems.SUSHI_RICE.get()), kabayaki,
                 List.of(CheckOutcome.GREAT, CheckOutcome.GREAT),
-                ModItems.EEL_NIGIRI_BROKEN.get(), Quality.POOR);
-        check(helper, nigiri.getItem() == ModItems.EEL_NIGIRI_BROKEN.get()
+                ModItems.EEL_NIGIRI.get(), Quality.POOR);
+        check(helper, nigiri.getItem() == ModItems.EEL_NIGIRI.get()
                         && ModDataComponents.getQuality(nigiri) == Quality.POOR,
                 "poor kabayaki did not make a crumbled eel nigiri");
         helper.succeed();
@@ -136,8 +136,8 @@ public class P2_5dDishesGameTests {
         ItemStack nigiri = grip(helper, new ItemStack(ModItems.SUSHI_RICE.get()),
                 new ItemStack(ModItems.KABAYAKI.get()),
                 List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS),
-                ModItems.EEL_NIGIRI_BROKEN.get(), Quality.POOR);
-        check(helper, nigiri.getItem() == ModItems.EEL_NIGIRI_BROKEN.get(),
+                ModItems.EEL_NIGIRI.get(), Quality.POOR);
+        check(helper, nigiri.getItem() == ModItems.EEL_NIGIRI.get(),
                 "a poor grip did not crumble the eel nigiri");
         helper.succeed();
     }

@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.quality.Quality;
-import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.quality.QualityRules;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
@@ -38,7 +37,7 @@ public final class ExtraPrepSetup {
     public static ItemStack createTessa(ItemStack fillet, Quality workQuality) {
         Quality quality = QualityRules.dishQuality(workQuality, LiveFish.hasIkejime(fillet));
         ItemStack dish = new ItemStack(ModItems.TESSA.get(), fillet.getCount());
-        dish.set(ModDataComponents.QUALITY, new QualityData(quality));
+        ModDataComponents.setQuality(dish, quality);
         return carryPoison(fillet, dish);
     }
 

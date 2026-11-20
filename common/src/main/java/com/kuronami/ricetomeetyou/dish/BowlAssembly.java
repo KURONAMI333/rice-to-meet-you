@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Set;
 
 import com.kuronami.ricetomeetyou.quality.Quality;
-import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.quality.QualityRules;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
@@ -24,11 +23,6 @@ public final class BowlAssembly {
             "rice_to_meet_you:miso_ramen",
             "rice_to_meet_you:tempura_don",
             "rice_to_meet_you:unadon");
-
-    private static final Map<String, String> POOR_IDS = Map.of(
-            "rice_to_meet_you:tonkotsu_ramen", "rice_to_meet_you:tonkotsu_ramen_poor",
-            "rice_to_meet_you:miso_ramen", "rice_to_meet_you:miso_ramen_poor",
-            "rice_to_meet_you:tempura_don", "rice_to_meet_you:tempura_don_burnt");
 
     private BowlAssembly() {
     }
@@ -78,19 +72,13 @@ public final class BowlAssembly {
         return "";
     }
 
-    public static String poorIdFor(String dishId) {
-        return POOR_IDS.getOrDefault(dishId, dishId);
-    }
-
     public static boolean isBowlDish(ItemStack stack) {
-        return BOWL_DISH_IDS.contains(idOf(stack)) || POOR_IDS.containsValue(idOf(stack));
+        return BOWL_DISH_IDS.contains(idOf(stack));
     }
 
     public static boolean isRamen(ItemStack stack) {
         String id = idOf(stack);
-        return id.equals("rice_to_meet_you:tonkotsu_ramen") || id.equals("rice_to_meet_you:miso_ramen")
-                || id.equals("rice_to_meet_you:tonkotsu_ramen_poor")
-                || id.equals("rice_to_meet_you:miso_ramen_poor");
+        return id.equals("rice_to_meet_you:tonkotsu_ramen") || id.equals("rice_to_meet_you:miso_ramen");
     }
 
     public static boolean isBroth(ItemStack stack) {
@@ -133,11 +121,10 @@ public final class BowlAssembly {
     }
 
     private static ItemStack create(String dishId, Quality quality) {
-        String id = quality == Quality.POOR ? poorIdFor(dishId) : dishId;
-        Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id));
+        Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(dishId));
         ItemStack stack = item == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
         if (!stack.isEmpty()) {
-            stack.set(ModDataComponents.QUALITY, new QualityData(quality));
+            ModDataComponents.setQuality(stack, quality);
         }
         return stack;
     }
@@ -154,9 +141,6 @@ public final class BowlAssembly {
     /** 焦げ・のびた部品も同じ部品として扱う。出来は品質データ成分側で一番低い物に合わせる。 */
     private static String normalizePart(String id) {
         return switch (id) {
-            case "rice_to_meet_you:shrimp_tempura_burnt" -> "rice_to_meet_you:shrimp_tempura";
-            case "rice_to_meet_you:squid_tempura_burnt" -> "rice_to_meet_you:squid_tempura";
-            case "rice_to_meet_you:pumpkin_tempura_burnt" -> "rice_to_meet_you:pumpkin_tempura";
             case "rice_to_meet_you:boiled_noodles_thin_stretched" -> "rice_to_meet_you:boiled_noodles_thin";
             case "rice_to_meet_you:boiled_noodles_thick_stretched" -> "rice_to_meet_you:boiled_noodles_thick";
             default -> id;

@@ -6,13 +6,11 @@ import java.util.List;
 import com.kuronami.ricetomeetyou.prep.PrepTags;
 import com.kuronami.ricetomeetyou.prep.SashimiRules;
 import com.kuronami.ricetomeetyou.quality.Quality;
-import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.quality.QualityRules;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -53,13 +51,13 @@ public final class VariableDishAssembly {
                 }
                 rice++;
                 expand(stack, pieces);
-            } else if (isAssembled(stack, ModItems.KAISENDON.get(), ModItems.BROKEN_KAISENDON.get())) {
+            } else if (stack.is(ModItems.KAISENDON.get())) {
                 if (!donburi || chirashi) {
                     return ItemStack.EMPTY;
                 }
                 rice++;
                 expand(stack, pieces);
-            } else if (isAssembled(stack, ModItems.SASHIMI.get(), ModItems.BROKEN_SASHIMI.get())) {
+            } else if (stack.is(ModItems.SASHIMI.get())) {
                 expand(stack, pieces);
             } else if (donburi && PrepTags.isCookedRice(stack)) {
                 if (chirashi && !PrepTags.isSushiRice(stack)) {
@@ -84,23 +82,18 @@ public final class VariableDishAssembly {
             quality = QualityRules.weakest(quality, pieceQuality == null ? Quality.REGULAR : pieceQuality);
         }
         Quality dishQuality = quality == null ? Quality.REGULAR : quality;
-        ItemStack result = new ItemStack(chirashi ? ModItems.CHIRASHI.get() : donburi
-                ? (dishQuality == Quality.POOR ? ModItems.BROKEN_KAISENDON.get() : ModItems.KAISENDON.get())
-                : (dishQuality == Quality.POOR ? ModItems.BROKEN_SASHIMI.get() : ModItems.SASHIMI.get()));
+        ItemStack result = new ItemStack(chirashi ? ModItems.CHIRASHI.get()
+                : donburi ? ModItems.KAISENDON.get() : ModItems.SASHIMI.get());
         result.set(ModDataComponents.INGREDIENTS,
                 new IngredientListData(ingredientIds.stream().map(Ingredient::new).toList()));
-        result.set(ModDataComponents.QUALITY, new QualityData(dishQuality));
         DishFood.apply(result);
         if (donburi && !chirashi) {
             result.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                     Component.translatable(KaisendonNaming.translationKey(
                             KaisendonNaming.nameKey(ingredientIds))));
         }
+        ModDataComponents.setQuality(result, dishQuality);
         return result;
-    }
-
-    private static boolean isAssembled(ItemStack stack, Item good, Item broken) {
-        return !stack.isEmpty() && (stack.is(good) || stack.is(broken));
     }
 
     private static void expand(ItemStack dish, List<ItemStack> pieces) {
@@ -109,7 +102,7 @@ public final class VariableDishAssembly {
             ItemStack virtual = new ItemStack(ModItems.SASHIMI_PIECE.get());
             virtual.set(ModDataComponents.INGREDIENTS,
                     new IngredientListData(List.of(ingredient)));
-            virtual.set(ModDataComponents.QUALITY, new QualityData(quality));
+            ModDataComponents.setQuality(virtual, quality);
             pieces.add(virtual);
         }
     }

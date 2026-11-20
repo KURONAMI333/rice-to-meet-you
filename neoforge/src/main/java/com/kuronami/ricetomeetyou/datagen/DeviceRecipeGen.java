@@ -173,37 +173,37 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("fryer/shrimp_tempura"), makeOutcome(DeviceKind.FRYER,
                 ModRecipes.FRYER_SERIALIZER.get(), oilId(),
                 List.of(Ingredient.of(ModItems.BATTERED_SHRIMP.get())), 1000,
-                stack(ModItems.SHRIMP_TEMPURA.get(), 1), stack(ModItems.SHRIMP_TEMPURA_BURNT.get(), 1),
+                stack(ModItems.SHRIMP_TEMPURA.get(), 1), ItemStack.EMPTY,
                 stack(ModItems.TEMPURA_CRUMBS.get(), 1), 200, true, true), null);
         output.accept(id("fryer/squid_tempura"), makeOutcome(DeviceKind.FRYER,
                 ModRecipes.FRYER_SERIALIZER.get(), oilId(),
                 List.of(Ingredient.of(ModItems.BATTERED_SQUID.get())), 1000,
-                stack(ModItems.SQUID_TEMPURA.get(), 1), stack(ModItems.SQUID_TEMPURA_BURNT.get(), 1),
+                stack(ModItems.SQUID_TEMPURA.get(), 1), ItemStack.EMPTY,
                 stack(ModItems.TEMPURA_CRUMBS.get(), 1), 200, true, true), null);
         output.accept(id("fryer/pumpkin_tempura"), makeOutcome(DeviceKind.FRYER,
                 ModRecipes.FRYER_SERIALIZER.get(), oilId(),
                 List.of(Ingredient.of(ModItems.BATTERED_PUMPKIN.get())), 1000,
-                stack(ModItems.PUMPKIN_TEMPURA.get(), 1), stack(ModItems.PUMPKIN_TEMPURA_BURNT.get(), 1),
+                stack(ModItems.PUMPKIN_TEMPURA.get(), 1), ItemStack.EMPTY,
                 stack(ModItems.TEMPURA_CRUMBS.get(), 1), 200, true, true), null);
 
         output.accept(id("grill/yakitori_momo"), makeOutcome(DeviceKind.GRILL,
                 ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
                 List.of(Ingredient.of(ModItems.YAKITORI_SKEWER_RAW.get()),
                         Ingredient.of(ModItems.SALT.get())), 0,
-                stack(ModItems.YAKITORI_MOMO.get(), 1), stack(ModItems.YAKITORI_MOMO_BURNT.get(), 1),
+                stack(ModItems.YAKITORI_MOMO.get(), 1), ItemStack.EMPTY,
                 ItemStack.EMPTY, 200, true, true), null);
         output.accept(id("grill/yakitori_momo_tare"), makeOutcome(DeviceKind.GRILL,
                 ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
                 List.of(Ingredient.of(ModItems.YAKITORI_SKEWER_RAW.get()),
                         Ingredient.of(ModItems.SAUCE.get())), 0,
                 stack(ModItems.YAKITORI_MOMO_TARE.get(), 1),
-                stack(ModItems.YAKITORI_MOMO_TARE_BURNT.get(), 1),
+                ItemStack.EMPTY,
                 ItemStack.EMPTY, 200, true, true), null);
         output.accept(id("grill/salt_grilled_salmon"), makeOutcome(DeviceKind.GRILL,
                 ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
                 List.of(Ingredient.of(DeviceTags.SALMON), Ingredient.of(ModItems.SALT.get())), 0,
                 stack(ModItems.SALT_GRILLED_SALMON.get(), 1),
-                stack(ModItems.SALT_GRILLED_SALMON_BURNT.get(), 1),
+                ItemStack.EMPTY,
                 ItemStack.EMPTY, 200, true, true), null);
     }
 

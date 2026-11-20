@@ -7,7 +7,6 @@ import com.kuronami.ricetomeetyou.dish.Ingredient;
 import com.kuronami.ricetomeetyou.dish.IngredientListData;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.quality.Quality;
-import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.quality.QualityRules;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
@@ -62,16 +61,14 @@ public final class SashimiRules {
 
     public static ItemStack create(ItemStack fillet, Quality workQuality) {
         Quality quality = QualityRules.dishQuality(workQuality, LiveFish.hasIkejime(fillet));
-        ItemStack piece = new ItemStack(quality == Quality.POOR
-                ? ModItems.BROKEN_SASHIMI_PIECE.get() : ModItems.SASHIMI_PIECE.get(), fillet.getCount());
+        ItemStack piece = new ItemStack(ModItems.SASHIMI_PIECE.get(), fillet.getCount());
         piece.set(ModDataComponents.INGREDIENTS,
                 new IngredientListData(List.of(new Ingredient(sourceFor(fillet)))));
-        piece.set(ModDataComponents.QUALITY, new QualityData(quality));
+        ModDataComponents.setQuality(piece, quality);
         return piece;
     }
 
     public static boolean isPiece(ItemStack stack) {
-        return !stack.isEmpty() && (stack.is(ModItems.SASHIMI_PIECE.get())
-                || stack.is(ModItems.BROKEN_SASHIMI_PIECE.get()));
+        return !stack.isEmpty() && stack.is(ModItems.SASHIMI_PIECE.get());
     }
 }

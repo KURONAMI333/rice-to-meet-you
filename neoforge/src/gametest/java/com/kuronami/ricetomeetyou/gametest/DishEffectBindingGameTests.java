@@ -76,7 +76,9 @@ public class DishEffectBindingGameTests {
             }
         }
         ServerPlayer eater = helper.makeMockServerPlayerInLevel();
-        DishEffects.apply(new ItemStack(ModItems.TONKOTSU_RAMEN_POOR.get()), eater);
+        ItemStack overboiled = new ItemStack(ModItems.TONKOTSU_RAMEN.get());
+        overboiled.set(ModDataComponents.QUALITY, new QualityData(Quality.POOR));
+        DishEffects.apply(overboiled, eater);
         check(helper, eater.getActiveEffects().isEmpty(), "overboiled ramen gave an effect");
         helper.succeed();
     }

@@ -8,6 +8,7 @@ import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.prep.PoisonMark;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
+import com.kuronami.ricetomeetyou.quality.QualityStyles;
 
 import com.mojang.serialization.Codec;
 
@@ -68,6 +69,11 @@ public final class ModDataComponents {
         DATA_COMPONENTS.register("ikejime", () -> IKEJIME);
         DATA_COMPONENTS.register("live_fish", () -> LIVE_FISH);
         DATA_COMPONENTS.register("prep_strokes", () -> PREP_STROKES);
+    }
+
+    public static void setQuality(ItemStack stack, Quality quality) {
+        stack.set(QUALITY, new QualityData(quality));
+        QualityStyles.applyTo(stack, quality);
     }
 
     public static Quality getQuality(ItemStack stack) {

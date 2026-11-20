@@ -4,7 +4,6 @@ import java.util.Map;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.quality.Quality;
-import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModSounds;
@@ -72,9 +71,8 @@ public final class MatchaMixing {
     }
 
     public static ItemStack result(Quality quality) {
-        Item item = quality == Quality.POOR ? ModItems.MATCHA_BROKEN.get() : ModItems.MATCHA.get();
-        ItemStack stack = new ItemStack(item);
-        stack.set(ModDataComponents.QUALITY, new QualityData(quality));
+        ItemStack stack = new ItemStack(ModItems.MATCHA.get());
+        ModDataComponents.setQuality(stack, quality);
         com.kuronami.ricetomeetyou.dish.DishFood.apply(stack);
         return stack;
     }

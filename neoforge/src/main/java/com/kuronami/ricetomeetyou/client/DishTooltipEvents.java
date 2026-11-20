@@ -38,7 +38,12 @@ public final class DishTooltipEvents {
             return;
         }
         List<EffectApplication> effects = DishEffects.effectsFor(stack);
-        boolean superb = ModDataComponents.getQuality(stack) == Quality.SUPERB;
+        Quality quality = ModDataComponents.getQuality(stack);
+        if (quality == Quality.POOR) {
+            event.getToolTip().add(Component.translatable("quality.rice_to_meet_you.poor")
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        boolean superb = quality == Quality.SUPERB;
         List<Component> lines = DishTooltip.lines(effects, superb);
         Font font = Minecraft.getInstance().font;
         for (int i = 0; i < lines.size(); i++) {

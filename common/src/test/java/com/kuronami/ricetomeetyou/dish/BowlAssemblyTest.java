@@ -33,12 +33,9 @@ class BowlAssemblyTest {
     }
 
     @Test
-    void poorDishIdsAreTheBurntOrStretchedForms() {
-        assertEquals("rice_to_meet_you:tempura_don_burnt",
-                BowlAssembly.poorIdFor("rice_to_meet_you:tempura_don"));
-        assertEquals("rice_to_meet_you:tonkotsu_ramen_poor",
-                BowlAssembly.poorIdFor("rice_to_meet_you:tonkotsu_ramen"));
-        assertEquals("rice_to_meet_you:miso_ramen_poor",
-                BowlAssembly.poorIdFor("rice_to_meet_you:miso_ramen"));
+    void bowlDishesKeepTheirIdRegardlessOfQuality() {
+        assertTrue(BowlAssembly.BOWL_DISH_IDS.contains("rice_to_meet_you:tempura_don"));
+        assertTrue(BowlAssembly.BOWL_DISH_IDS.contains("rice_to_meet_you:tonkotsu_ramen"));
+        assertTrue(BowlAssembly.BOWL_DISH_IDS.contains("rice_to_meet_you:miso_ramen"));
     }
 }

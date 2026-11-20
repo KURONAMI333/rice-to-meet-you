@@ -52,32 +52,21 @@ public class P2_5bNigiriGameTests {
     private static final BlockPos VESSEL = new BlockPos(1, 2, 1);
     private static final BlockPos DEVICE = new BlockPos(0, 2, 1);
 
-    private record Case(String id, Item topping, Item whole, Item crumbled) {
+    private record Case(String id, Item topping, Item whole) {
     }
 
     private static final List<Case> CASES = List.of(
-            new Case("zuke_nigiri", ModItems.ZUKE_FILLET.get(), ModItems.ZUKE_NIGIRI.get(),
-                    ModItems.BROKEN_ZUKE_NIGIRI.get()),
-            new Case("hamachi_nigiri", ModItems.YELLOWTAIL_FILLET.get(), ModItems.HAMACHI_NIGIRI.get(),
-                    ModItems.BROKEN_HAMACHI_NIGIRI.get()),
-            new Case("sea_bream_nigiri", ModItems.SEA_BREAM_FILLET.get(), ModItems.SEA_BREAM_NIGIRI.get(),
-                    ModItems.BROKEN_SEA_BREAM_NIGIRI.get()),
-            new Case("shime_saba_nigiri", ModItems.SHIME_SABA_FILLET.get(), ModItems.SHIME_SABA_NIGIRI.get(),
-                    ModItems.BROKEN_SHIME_SABA_NIGIRI.get()),
-            new Case("katsuo_tataki_nigiri", ModItems.KATSUO_TATAKI_FILLET.get(),
-                    ModItems.KATSUO_TATAKI_NIGIRI.get(), ModItems.BROKEN_KATSUO_TATAKI_NIGIRI.get()),
-            new Case("shrimp_nigiri", ModItems.RAW_SHRIMP.get(), ModItems.SHRIMP_NIGIRI.get(),
-                    ModItems.BROKEN_SHRIMP_NIGIRI.get()),
-            new Case("squid_nigiri", ModItems.RAW_SQUID.get(), ModItems.SQUID_NIGIRI.get(),
-                    ModItems.BROKEN_SQUID_NIGIRI.get()),
-            new Case("octopus_nigiri", ModItems.RAW_OCTOPUS.get(), ModItems.OCTOPUS_NIGIRI.get(),
-                    ModItems.BROKEN_OCTOPUS_NIGIRI.get()),
-            new Case("scallop_nigiri", ModItems.SCALLOP.get(), ModItems.SCALLOP_NIGIRI.get(),
-                    ModItems.BROKEN_SCALLOP_NIGIRI.get()),
-            new Case("seared_salmon_nigiri", ModItems.SEARED_SALMON_FILLET.get(),
-                    ModItems.SEARED_SALMON_NIGIRI.get(), ModItems.BROKEN_SEARED_SALMON_NIGIRI.get()),
-            new Case("seared_wagyu_nigiri", ModItems.SEARED_MARBLED_BEEF.get(),
-                    ModItems.SEARED_WAGYU_NIGIRI.get(), ModItems.BROKEN_SEARED_WAGYU_NIGIRI.get()));
+            new Case("zuke_nigiri", ModItems.ZUKE_FILLET.get(), ModItems.ZUKE_NIGIRI.get()),
+            new Case("hamachi_nigiri", ModItems.YELLOWTAIL_FILLET.get(), ModItems.HAMACHI_NIGIRI.get()),
+            new Case("sea_bream_nigiri", ModItems.SEA_BREAM_FILLET.get(), ModItems.SEA_BREAM_NIGIRI.get()),
+            new Case("shime_saba_nigiri", ModItems.SHIME_SABA_FILLET.get(), ModItems.SHIME_SABA_NIGIRI.get()),
+            new Case("katsuo_tataki_nigiri", ModItems.KATSUO_TATAKI_FILLET.get(), ModItems.KATSUO_TATAKI_NIGIRI.get()),
+            new Case("shrimp_nigiri", ModItems.RAW_SHRIMP.get(), ModItems.SHRIMP_NIGIRI.get()),
+            new Case("squid_nigiri", ModItems.RAW_SQUID.get(), ModItems.SQUID_NIGIRI.get()),
+            new Case("octopus_nigiri", ModItems.RAW_OCTOPUS.get(), ModItems.OCTOPUS_NIGIRI.get()),
+            new Case("scallop_nigiri", ModItems.SCALLOP.get(), ModItems.SCALLOP_NIGIRI.get()),
+            new Case("seared_salmon_nigiri", ModItems.SEARED_SALMON_FILLET.get(), ModItems.SEARED_SALMON_NIGIRI.get()),
+            new Case("seared_wagyu_nigiri", ModItems.SEARED_MARBLED_BEEF.get(), ModItems.SEARED_WAGYU_NIGIRI.get()));
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
@@ -90,7 +79,7 @@ public class P2_5bNigiriGameTests {
             table.setSecond(new ItemStack(item.topping()));
             finish(helper, PrepTableBlock.GRIP_RECIPE, HandWorkType.GRIP, List.of(CheckOutcome.GOOD));
 
-            ItemStack nigiri = drop(helper, item.whole(), item.crumbled());
+            ItemStack nigiri = drop(helper, item.whole());
             check(helper, nigiri.getItem() == item.whole(),
                     "the wrong nigiri came out of the prep table for " + item.id() + ": " + nigiri);
             check(helper, ModDataComponents.getQuality(nigiri) == Quality.FINE,
@@ -128,8 +117,8 @@ public class P2_5bNigiriGameTests {
             table.setSecond(new ItemStack(item.topping()));
             finish(helper, PrepTableBlock.GRIP_RECIPE, HandWorkType.GRIP,
                     List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS));
-            ItemStack crumbled = drop(helper, item.crumbled(), item.whole());
-            check(helper, crumbled.getItem() == item.crumbled(),
+            ItemStack crumbled = drop(helper, item.whole());
+            check(helper, crumbled.getItem() == item.whole(),
                     "a poor grip did not crumble " + item.id() + ": " + crumbled);
             check(helper, ModDataComponents.getQuality(crumbled) == Quality.POOR,
                     item.id() + " crumbled form has the wrong quality");
@@ -204,7 +193,7 @@ public class P2_5bNigiriGameTests {
                 table.setMaterial(new ItemStack(ModItems.SUSHI_RICE.get()));
                 table.setSecond(intermediate);
                 finish(helper, PrepTableBlock.GRIP_RECIPE, HandWorkType.GRIP, List.of(CheckOutcome.MISS));
-                ItemStack nigiri = drop(helper, item.whole(), item.crumbled());
+                ItemStack nigiri = drop(helper, item.whole());
                 Quality expected = marked ? Quality.FINE : Quality.REGULAR;
                 check(helper, nigiri.getItem() == item.whole(), "the intermediate did not become " + item.id());
                 check(helper, ModDataComponents.getQuality(nigiri) == expected,

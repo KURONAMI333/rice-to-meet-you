@@ -57,7 +57,8 @@ public class W5bDishGameTests {
             DeviceRecipe recipe = deviceRecipe(helper, path);
             check(helper, recipe.requiresHandWork(), path + " has no hand work");
             check(helper, recipe.resultCarriesQuality(), path + " does not carry quality");
-            check(helper, recipe.hasPoorResult(), path + " has no poor form");
+            check(helper, recipe.hasPoorResult() == path.startsWith("pot/"),
+                    path + " has the wrong poor form");
             check(helper, recipe.result().getItem() != Items.AIR, path + " has no result");
         }
         DeviceRecipe shrimp = deviceRecipe(helper, "fryer/shrimp_tempura");
@@ -175,7 +176,7 @@ public class W5bDishGameTests {
         helper.getBlockState(POS).useWithoutItem(helper.getLevel(), again, hit(helper));
         finish(second, again, CheckOutcome.MISS, CheckOutcome.MISS);
         check(helper, second.stackInSlot(DeviceBlockEntity.OUTPUT).getItem()
-                == ModItems.SHRIMP_TEMPURA_BURNT.get(), "burnt tempura is not the poor form");
+                == ModItems.SHRIMP_TEMPURA.get(), "burnt tempura is not the poor form");
         done(helper);
     }
 
@@ -213,7 +214,7 @@ public class W5bDishGameTests {
         helper.getBlockState(POS).useWithoutItem(helper.getLevel(), again, hit(helper));
         finish(second, again, CheckOutcome.MISS, CheckOutcome.MISS);
         check(helper, second.stackInSlot(DeviceBlockEntity.OUTPUT).getItem()
-                == ModItems.SALT_GRILLED_SALMON_BURNT.get(), "burnt salmon is not the poor form");
+                == ModItems.SALT_GRILLED_SALMON.get(), "burnt salmon is not the poor form");
         done(helper);
     }
 
@@ -291,14 +292,14 @@ public class W5bDishGameTests {
         helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
         placeAll(helper, List.of(
                 new ItemStack(ModItems.COOKED_RICE.get()),
-                quality(ModItems.SHRIMP_TEMPURA_BURNT.get(), Quality.POOR),
+                quality(ModItems.SHRIMP_TEMPURA.get(), Quality.POOR),
                 quality(ModItems.SQUID_TEMPURA.get(), Quality.SUPERB),
                 quality(ModItems.PUMPKIN_TEMPURA.get(), Quality.SUPERB),
                 new ItemStack(ModItems.TSUYU.get())));
         VesselBlockEntity vessel = vessel(helper);
         ItemStack tendon = vessel.contents().placedItems().get(0);
         check(helper, vessel.contents().count() == 1
-                && tendon.getItem() == ModItems.TEMPURA_DON_BURNT.get(),
+                && tendon.getItem() == ModItems.TEMPURA_DON.get(),
                 "a burnt tempura did not make a burnt tendon");
         check(helper, ModDataComponents.getQuality(tendon) == Quality.POOR,
                 "tendon did not take the lowest part quality");

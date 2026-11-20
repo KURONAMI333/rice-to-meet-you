@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.gametest;
 import java.util.List;
 import java.util.UUID;
 
+import com.kuronami.ricetomeetyou.dish.DishEffects;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
 import com.kuronami.ricetomeetyou.prep.PrepTags;
@@ -16,6 +17,7 @@ import com.kuronami.ricetomeetyou.work.WorkResult;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
@@ -51,9 +53,27 @@ public class GripGameTests {
     public static void poorGripMakesCrumbledNigiri(GameTestHelper helper) {
         ItemStack nigiri = grip(helper, new ItemStack(ModItems.SALMON_FILLET.get()),
                 List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS),
-                ModItems.BROKEN_SALMON_NIGIRI.get(), Quality.POOR);
+                ModItems.SALMON_NIGIRI.get(), Quality.POOR);
         check(helper, !nigiri.isEmpty(), "poor grip produced nothing");
         check(helper, ModDataComponents.getQuality(nigiri) == Quality.POOR, "poor grip has the wrong quality");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void poorGripUsesTheRegularItemIdAndGivesNoEffect(GameTestHelper helper) {
+        ItemStack nigiri = grip(helper, new ItemStack(ModItems.SALMON_FILLET.get()),
+                List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS),
+                ModItems.SALMON_NIGIRI.get(), Quality.POOR);
+        check(helper, nigiri.getItem() == new ItemStack(ModItems.SALMON_NIGIRI.get()).getItem(),
+                "a poor grip used a different item id");
+        check(helper, BuiltInRegistries.ITEM.getKey(nigiri.getItem()).toString()
+                .equals("rice_to_meet_you:salmon_nigiri"), "a poor grip did not make salmon nigiri");
+        check(helper, ModDataComponents.getQuality(nigiri) == Quality.POOR, "poor grip lost its quality");
+        check(helper, DishEffects.effectsFor(nigiri).isEmpty(), "a poor dish has effects");
+        Player eater = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(nigiri, eater);
+        check(helper, eater.getActiveEffects().isEmpty(), "a poor grip gave an effect");
         helper.succeed();
     }
 
@@ -65,8 +85,8 @@ public class GripGameTests {
         check(helper, !nigiri.isEmpty(), "pufferfish nigiri was not produced");
         check(helper, nigiri.getItem() == ModItems.PUFFERFISH_NIGIRI.get(), "wrong pufferfish nigiri item");
         ItemStack broken = grip(helper, new ItemStack(ModItems.PUFFERFISH_FILLET.get()),
-                List.of(CheckOutcome.MISS, CheckOutcome.MISS), ModItems.BROKEN_PUFFERFISH_NIGIRI.get(), Quality.POOR);
-        check(helper, broken.getItem() == ModItems.BROKEN_PUFFERFISH_NIGIRI.get(), "wrong crumbled pufferfish nigiri");
+                List.of(CheckOutcome.MISS, CheckOutcome.MISS), ModItems.PUFFERFISH_NIGIRI.get(), Quality.POOR);
+        check(helper, broken.getItem() == ModItems.PUFFERFISH_NIGIRI.get(), "wrong crumbled pufferfish nigiri");
         helper.succeed();
     }
 

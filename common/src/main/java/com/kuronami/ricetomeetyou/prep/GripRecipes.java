@@ -6,12 +6,9 @@ import com.kuronami.ricetomeetyou.dish.DishFood;
 import com.kuronami.ricetomeetyou.dish.Ingredient;
 import com.kuronami.ricetomeetyou.dish.IngredientListData;
 import com.kuronami.ricetomeetyou.quality.Quality;
-import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -69,20 +66,12 @@ public final class GripRecipes {
     /** 握り型の料理を作る。載せた具の効果が決まる料理（ちらし）は具の ID を結果に写す。 */
     public static ItemStack create(GripRecipe recipe, Quality quality, List<Ingredient> ingredients) {
         ItemStack base = recipe.result();
-        String id = BuiltInRegistries.ITEM.getKey(base.getItem()).toString();
-        Item item = base.getItem();
-        if (quality == Quality.POOR) {
-            Item broken = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id + "_broken"));
-            if (broken != net.minecraft.world.item.Items.AIR) {
-                item = broken;
-            }
-        }
-        ItemStack result = new ItemStack(item, base.getCount());
-        result.set(ModDataComponents.QUALITY, new QualityData(quality));
+        ItemStack result = new ItemStack(base.getItem(), base.getCount());
         if (!ingredients.isEmpty()) {
             result.set(ModDataComponents.INGREDIENTS, new IngredientListData(ingredients));
         }
         DishFood.apply(result);
+        ModDataComponents.setQuality(result, quality);
         return result;
     }
 }
