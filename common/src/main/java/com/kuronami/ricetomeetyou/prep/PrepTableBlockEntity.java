@@ -199,7 +199,14 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             boolean ikejime = LiveFish.hasIkejime(this.material) || LiveFish.hasIkejime(this.second);
             com.kuronami.ricetomeetyou.quality.Quality resultQuality =
                     com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(quality, ikejime, part);
-            ItemStack dish = GripRecipes.create(grip, resultQuality);
+            List<com.kuronami.ricetomeetyou.dish.Ingredient> toppings = new java.util.ArrayList<>();
+            for (ItemStack input : List.of(this.material, this.second)) {
+                if (!input.isEmpty() && (SashimiRules.isPiece(input) || input.is(ModItems.SASHIMI.get())
+                        || input.is(ModItems.KAISENDON.get()))) {
+                    toppings.addAll(ModDataComponents.getIngredients(input));
+                }
+            }
+            ItemStack dish = GripRecipes.create(grip, resultQuality, toppings);
             this.material = ItemStack.EMPTY;
             this.second = ItemStack.EMPTY;
             changed();

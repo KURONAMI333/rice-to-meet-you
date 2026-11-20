@@ -1,6 +1,10 @@
 package com.kuronami.ricetomeetyou.prep;
 
+import java.util.List;
+
 import com.kuronami.ricetomeetyou.dish.DishFood;
+import com.kuronami.ricetomeetyou.dish.Ingredient;
+import com.kuronami.ricetomeetyou.dish.IngredientListData;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
@@ -59,6 +63,11 @@ public final class GripRecipes {
     }
 
     public static ItemStack create(GripRecipe recipe, Quality quality) {
+        return create(recipe, quality, List.of());
+    }
+
+    /** 握り型の料理を作る。載せた具の効果が決まる料理（ちらし）は具の ID を結果に写す。 */
+    public static ItemStack create(GripRecipe recipe, Quality quality, List<Ingredient> ingredients) {
         ItemStack base = recipe.result();
         String id = BuiltInRegistries.ITEM.getKey(base.getItem()).toString();
         Item item = base.getItem();
@@ -70,6 +79,9 @@ public final class GripRecipes {
         }
         ItemStack result = new ItemStack(item, base.getCount());
         result.set(ModDataComponents.QUALITY, new QualityData(quality));
+        if (!ingredients.isEmpty()) {
+            result.set(ModDataComponents.INGREDIENTS, new IngredientListData(ingredients));
+        }
         DishFood.apply(result);
         return result;
     }

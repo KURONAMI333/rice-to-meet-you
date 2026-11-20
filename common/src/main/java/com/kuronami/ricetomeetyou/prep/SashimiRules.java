@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.prep;
 
 import java.util.List;
+import java.util.Map;
 
 import com.kuronami.ricetomeetyou.dish.Ingredient;
 import com.kuronami.ricetomeetyou.dish.IngredientListData;
@@ -17,15 +18,35 @@ import net.minecraft.world.item.ItemStack;
 /** 切り身を包丁で切った刺身の具。具のIDをデータ成分に持ち、出来は切る作業と活け締めから決まる。 */
 public final class SashimiRules {
 
+    /**
+     * 切り身アイテム → 刺身の具の source ID。切り身が加工前の魚 ID の INGREDIENTS を持っていても、
+     * 握りと同じネタの効果になるように、加工後のネタ ID を先に返す（BRIEF「加工したネタの扱い」）。
+     */
+    private static final Map<String, String> SOURCE_BY_FILLET = Map.ofEntries(
+            Map.entry("rice_to_meet_you:tuna_akami_fillet", "rice_to_meet_you:tuna_akami"),
+            Map.entry("rice_to_meet_you:tuna_toro_fillet", "rice_to_meet_you:tuna_toro"),
+            Map.entry("rice_to_meet_you:salmon_fillet", "minecraft:salmon"),
+            Map.entry("rice_to_meet_you:pufferfish_fillet", "minecraft:pufferfish"),
+            Map.entry("rice_to_meet_you:zuke_tuna_fillet", "rice_to_meet_you:zuke"),
+            Map.entry("rice_to_meet_you:yellowtail_fillet", "rice_to_meet_you:yellowtail"),
+            Map.entry("rice_to_meet_you:sea_bream_fillet", "rice_to_meet_you:sea_bream"),
+            Map.entry("rice_to_meet_you:shime_saba_fillet", "rice_to_meet_you:shime_saba"),
+            Map.entry("rice_to_meet_you:katsuo_tataki_fillet", "rice_to_meet_you:katsuo_tataki"),
+            Map.entry("rice_to_meet_you:seared_salmon_fillet", "rice_to_meet_you:seared_salmon"));
+
     private SashimiRules() {
     }
 
     public static String sourceFor(ItemStack fillet) {
+        String id = BuiltInRegistries.ITEM.getKey(fillet.getItem()).toString();
+        String neta = SOURCE_BY_FILLET.get(id);
+        if (neta != null) {
+            return neta;
+        }
         List<Ingredient> known = ModDataComponents.getIngredients(fillet);
         if (!known.isEmpty()) {
             return known.get(0).id();
         }
-        String id = BuiltInRegistries.ITEM.getKey(fillet.getItem()).toString();
         return switch (id) {
             case "rice_to_meet_you:tuna_akami_fillet" -> "rice_to_meet_you:tuna_akami";
             case "rice_to_meet_you:tuna_toro_fillet" -> "rice_to_meet_you:tuna_toro";
