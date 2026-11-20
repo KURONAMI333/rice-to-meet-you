@@ -80,7 +80,7 @@ public class P2C5DishGameTests {
             check(helper, found.vessel().equals(dish.vessel()), dish.id() + " has the wrong vessel");
             check(helper, found.workType() == dish.workType(), dish.id() + " has the wrong work type");
             check(helper, found.ingredients().equals(dish.ingredients()), dish.id() + " has the wrong ingredients");
-            check(helper, found.effects().isEmpty(), dish.id() + " has effects (effects are P2-7)");
+            check(helper, found.effects().equals(dish.effects()), dish.id() + " has different effects than its definition");
             Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(dish.id()));
             check(helper, item != net.minecraft.world.item.Items.AIR, dish.id() + " has no item");
             check(helper, VesselCatalog.byId(dish.vessel()) != null, dish.id() + " uses an unknown vessel");
@@ -242,7 +242,9 @@ public class P2C5DishGameTests {
                 + " instead of " + dish.id());
         check(helper, placed.get(ModDataComponents.QUALITY).quality() == quality,
                 dish.id() + " lost its quality on the vessel");
-        check(helper, DishEffects.effectsFor(placed).isEmpty(), dish.id() + " has effects (effects are P2-7)");
+        int expectedEffects = quality == Quality.POOR ? 0 : dish.effects().size();
+        check(helper, DishEffects.effectsFor(placed).size() == expectedEffects,
+                dish.id() + " serves " + DishEffects.effectsFor(placed).size() + " effects instead of " + expectedEffects);
 
         Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
         check(helper, state.useWithoutItem(helper.getLevel(), eater,
