@@ -12,7 +12,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -22,6 +21,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 public final class DeviceRecipe implements Recipe<CraftingInput> {
+
+    private Boolean onlyItemIngredients;
 
     public static final int MAX_INGREDIENTS = 3;
     public static final ResourceLocation DEFAULT_FLUID =
@@ -94,17 +95,19 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         return this.ingredients;
     }
 
-    /** 材料がすべて1品だけを受け付けるか。タグ指定のレシピより先に選ぶために使う。 */
+    /** 材料がすべて1品だけを受け付けるか。タグ指定のレシピより先に選ぶために使う。器具の毎 tick から呼ばれるので一度だけ数える。 */
     public boolean usesOnlyItemIngredients() {
-        for (Ingredient ingredient : this.ingredients) {
-            int accepted = 0;
-            for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
-                if (ingredient.test(new ItemStack(item)) && ++accepted > 1) {
-                    return false;
+        if (this.onlyItemIngredients == null) {
+            boolean only = true;
+            for (Ingredient ingredient : this.ingredients) {
+                if (ingredient.getItems().length > 1) {
+                    only = false;
+                    break;
                 }
             }
+            this.onlyItemIngredients = only;
         }
-        return true;
+        return this.onlyItemIngredients;
     }
 
     public int water() {
