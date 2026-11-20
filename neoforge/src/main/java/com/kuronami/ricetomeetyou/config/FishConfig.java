@@ -8,13 +8,13 @@ public final class FishConfig {
 
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    public static final ModConfigSpec.DoubleValue SMALL_MAX = BUILDER
-            .comment("Individual fish size below this is small.")
-            .defineInRange("smallMax", 0.5, 0.0, 10.0);
+    public static final ModConfigSpec.IntValue SMALL_MAX_PERCENT = BUILDER
+            .comment("Maximum small fish size as a percent of the standard size.")
+            .defineInRange("smallMaxPercent", 50, 0, 1000);
 
-    public static final ModConfigSpec.DoubleValue LARGE_MIN = BUILDER
-            .comment("Individual fish size at or above this is large.")
-            .defineInRange("largeMin", 1.5, 0.0, 10.0);
+    public static final ModConfigSpec.IntValue LARGE_MIN_PERCENT = BUILDER
+            .comment("Minimum large fish size as a percent of the standard size.")
+            .defineInRange("largeMinPercent", 150, 0, 1000);
 
     public static final ModConfigSpec.IntValue SMALL_FILLETS = BUILDER
             .comment("Fillets cut from a small fish.")
@@ -47,7 +47,7 @@ public final class FishConfig {
 
     public static FishSizeRules.Params params() {
         return new FishSizeRules.Params(
-                SMALL_MAX.get().floatValue(), LARGE_MIN.get().floatValue(),
+                SMALL_MAX_PERCENT.get() / 100.0F, LARGE_MIN_PERCENT.get() / 100.0F,
                 SMALL_FILLETS.get(), MEDIUM_FILLETS.get(), LARGE_FILLETS.get(),
                 SMALL_BOARD.get(), MEDIUM_BOARD.get(), LARGE_BOARD.get());
     }

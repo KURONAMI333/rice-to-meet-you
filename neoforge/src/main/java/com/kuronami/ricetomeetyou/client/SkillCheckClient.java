@@ -1,7 +1,13 @@
 package com.kuronami.ricetomeetyou.client;
 
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import org.lwjgl.glfw.GLFW;
 
@@ -22,6 +28,7 @@ import com.kuronami.ricetomeetyou.work.WorkProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
@@ -51,7 +58,51 @@ public final class SkillCheckClient {
     private static boolean warningPlayed;
     private static CheckOutcome lastOutcome;
 
+    private static final ResourceLocation COLORS = ResourceLocation.fromNamespaceAndPath(
+            RiceToMeetYou.MODID, "skillcheck/colors.json");
+
+    private static int needleColor = 0xFFFFFFFF;
+    private static int bandColor = 0xFFE0E000;
+    private static int greatColor = 0xFF60E060;
+    private static int gaugeColor = 0xFF60A0FF;
+    private static int backgroundColor = 0x88000000;
+    private static boolean colorsLoaded;
+
     private SkillCheckClient() {
+    }
+
+    private static void ensureColors() {
+        if (colorsLoaded) {
+            return;
+        }
+        colorsLoaded = true;
+        var resource = Minecraft.getInstance().getResourceManager().getResource(COLORS);
+        if (resource.isEmpty()) {
+            return;
+        }
+        try (InputStream stream = resource.get().open()) {
+            JsonObject json = JsonParser.parseReader(
+                    new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+            needleColor = readColor(json, "needle", needleColor);
+            bandColor = readColor(json, "band", bandColor);
+            greatColor = readColor(json, "great", greatColor);
+            gaugeColor = readColor(json, "gauge", gaugeColor);
+            backgroundColor = readColor(json, "background", backgroundColor);
+        } catch (Exception ignored) {
+            needleColor = 0xFFFFFFFF;
+            bandColor = 0xFFE0E000;
+            greatColor = 0xFF60E060;
+            gaugeColor = 0xFF60A0FF;
+            backgroundColor = 0x88000000;
+        }
+    }
+
+    private static int readColor(JsonObject json, String key, int fallback) {
+        try {
+            return Integer.parseUnsignedInt(json.get(key).getAsString().replace("#", ""), 16);
+        } catch (Exception ignored) {
+            return fallback;
+        }
     }
 
     /**
@@ -135,14 +186,14 @@ public final class SkillCheckClient {
         OUTCOMES.add(outcome);
         if (outcome == CheckOutcome.MISS) {
             WorkMissRules.Penalty penalty = WorkMissRules.apply(
-                    heldMillis, totalMillis(), SkillCheckConfig.MISS_ROLLBACK_FRACTION.get().floatValue(),
+                    heldMillis, totalMillis(), SkillCheckConfig.MISS_ROLLBACK_PERCENT.get() / 100.0F,
                     nowMillis(), SkillCheckConfig.MISS_FREEZE_MILLIS.get());
             heldMillis = penalty.elapsedAfterRollback();
             frozenUntilMillis = penalty.frozenUntilMillis();
             playSound(SoundEvents.NOTE_BLOCK_BASS.value());
         } else if (outcome == CheckOutcome.GREAT) {
             long advance = Math.round((double) totalMillis()
-                    * SkillCheckConfig.HIT_ADVANCE_FRACTION.get().floatValue());
+                    * (SkillCheckConfig.HIT_ADVANCE_PERCENT.get() / 100.0F));
             heldMillis = Math.min(totalMillis(), heldMillis + advance);
         }
     }
@@ -279,33 +330,29 @@ public final class SkillCheckClient {
         int centerY = minecraft.getWindow().getGuiScaledHeight() / 2 + 40;
         int radius = 36;
 
-        drawRing(graphics, centerX, centerY, radius, SkillCheckConfig.HUD_BACKGROUND_COLOR.get());
+        ensureColors();
+        drawRing(graphics, centerX, centerY, radius, backgroundColor);
 
         if (isActive()) {
             double goodHalf = SkillCheckSpec.DEFAULT.goodHalfWidthDegrees();
             double greatHalf = SkillCheckSpec.DEFAULT.greatHalfWidthDegrees();
-            drawArc(graphics, centerX, centerY, radius, bandCenter - goodHalf, bandCenter + goodHalf,
-                    SkillCheckConfig.HUD_BAND_COLOR.get());
-            drawArc(graphics, centerX, centerY, radius, bandCenter - greatHalf, bandCenter + greatHalf,
-                    SkillCheckConfig.HUD_GREAT_COLOR.get());
+            drawArc(graphics, centerX, centerY, radius, bandCenter - goodHalf, bandCenter + goodHalf, bandColor);
+            drawArc(graphics, centerX, centerY, radius, bandCenter - greatHalf, bandCenter + greatHalf, greatColor);
             long elapsed = nowMillis() - needleStartMillis;
             if (elapsed < 0L) {
-                drawRing(graphics, centerX, centerY, radius + 3, SkillCheckConfig.HUD_NEEDLE_COLOR.get());
+                drawRing(graphics, centerX, centerY, radius + 3, needleColor);
             } else {
                 double angle = SkillCheckJudge.angleAt(elapsed, SkillCheckSpec.DEFAULT);
-                drawNeedle(graphics, centerX, centerY, radius, angle,
-                        SkillCheckConfig.HUD_NEEDLE_COLOR.get());
+                drawNeedle(graphics, centerX, centerY, radius, angle, needleColor);
             }
         }
 
         int gaugeWidth = 120;
         int gaugeX = centerX - gaugeWidth / 2;
         int gaugeY = centerY + radius + 16;
-        graphics.fill(gaugeX - 1, gaugeY - 1, gaugeX + gaugeWidth + 1, gaugeY + 7,
-                SkillCheckConfig.HUD_BACKGROUND_COLOR.get());
+        graphics.fill(gaugeX - 1, gaugeY - 1, gaugeX + gaugeWidth + 1, gaugeY + 7, backgroundColor);
         int filled = activeWork == null ? 0 : (int) (gaugeWidth * heldMillis / totalMillis());
-        graphics.fill(gaugeX, gaugeY, gaugeX + filled, gaugeY + 5,
-                SkillCheckConfig.HUD_GAUGE_COLOR.get());
+        graphics.fill(gaugeX, gaugeY, gaugeX + filled, gaugeY + 5, gaugeColor);
     }
 
     private static void drawRing(GuiGraphics graphics, int cx, int cy, int radius, int color) {
