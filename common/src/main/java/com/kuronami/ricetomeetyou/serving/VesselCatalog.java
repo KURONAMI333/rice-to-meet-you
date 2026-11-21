@@ -10,11 +10,16 @@ import com.kuronami.ricetomeetyou.dish.VariableDish;
 
 public final class VesselCatalog {
 
-    public static final VesselDefinition SUSHI_GETA = define("sushi_geta", 3, 3, 1);
-    public static final VesselDefinition PLATE = define("plate", 8, 4, 2);
-    public static final VesselDefinition DONBURI = define("donburi", 6, 3, 3);
-    public static final VesselDefinition CHAWAN = define("chawan", 3, 2, 2);
-    public static final VesselDefinition ISSHOBIN = define("isshobin", 1, 1, 1);
+    public static final VesselDefinition SUSHI_GETA = define("sushi_geta", 3, 3, 1,
+            new VesselShape(1, 0, 4, 15, 3, 12, 3.0D / 16.0D, 0, 0));
+    public static final VesselDefinition PLATE = define("plate", 8, 4, 2,
+            new VesselShape(1, 0, 2, 15, 3, 14, 3.0D / 16.0D, 0, 0));
+    public static final VesselDefinition DONBURI = define("donburi", 6, 3, 3,
+            new VesselShape(2, 0, 2, 14, 7, 14, 5.0D / 16.0D, 0, 0));
+    public static final VesselDefinition CHAWAN = define("chawan", 3, 2, 2,
+            new VesselShape(4, 0, 4, 12, 6, 12, 2.0D / 16.0D, 0, 0));
+    public static final VesselDefinition ISSHOBIN = define("isshobin", 1, 1, 1,
+            new VesselShape(6, 0, 3, 10, 16, 7, 0, 0, 0.25D));
 
     public static final List<VesselDefinition> ALL =
             List.of(SUSHI_GETA, PLATE, DONBURI, CHAWAN, ISSHOBIN);
@@ -22,8 +27,8 @@ public final class VesselCatalog {
     private VesselCatalog() {
     }
 
-    private static VesselDefinition define(String id, int capacity, int columns, int rows) {
-        return new VesselDefinition(id, capacity, columns, rows, List.of(), "", liveMenu(id));
+    private static VesselDefinition define(String id, int capacity, int columns, int rows, VesselShape shape) {
+        return new VesselDefinition(id, capacity, columns, rows, List.of(), "", liveMenu(id), shape);
     }
 
     private static List<String> liveMenu(String vesselId) {

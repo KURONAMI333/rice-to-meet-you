@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.kuronami.ricetomeetyou.serving.ServingVesselBlockEntity;
+import com.kuronami.ricetomeetyou.serving.VesselShape;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -28,11 +29,14 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         light = TopLight.of(vessel, light);
         Map<Integer, ItemStack> cells = vessel.contents().cellsForPersistence();
         var grid = vessel.definition().grid();
+        VesselShape shape = vessel.definition().shape();
+        double dishY = shape.serveY() + 0.225D;
         ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
         for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
             float[] position = position(entry.getKey(), grid.columns(), grid.rows());
             pose.pushPose();
-            pose.translate(position[0], 1.05D, position[1]);
+            pose.translate(position[0] + shape.serveOffsetX(), dishY,
+                    position[1] + shape.serveOffsetZ());
             pose.scale(0.45F, 0.45F, 0.45F);
             HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
             itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
@@ -49,6 +53,8 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         if (shadow.isEmpty()) {
             return;
         }
+        VesselShape shape = vessel.definition().shape();
+        double shadowY = shape.serveY() + 0.19D;
         MultiBufferSource.BufferSource ghostBuffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
         MultiBufferSource translucent = renderType -> new GhostVertexConsumer(
                 ghostBuffer.getBuffer(RenderType.translucent()));
@@ -66,7 +72,8 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             }
             float[] position = position(index, columns, rows);
             pose.pushPose();
-            pose.translate(position[0], 1.05D, position[1]);
+            pose.translate(position[0] + shape.serveOffsetX(), shadowY,
+                    position[1] + shape.serveOffsetZ());
             pose.scale(0.38F, 0.38F, 0.38F);
             itemRenderer.renderStatic(new ItemStack(item), ItemDisplayContext.FIXED,
                     light, overlay, pose, translucent, vessel.getLevel(), 0);

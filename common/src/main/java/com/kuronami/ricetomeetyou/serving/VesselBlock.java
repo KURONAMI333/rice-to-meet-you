@@ -16,24 +16,32 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class VesselBlock extends Block implements EntityBlock {
 
     private final VesselDefinition definition;
 
     public VesselBlock(VesselDefinition definition) {
-        super(Properties.of().strength(0.8F));
+        super(Properties.of().strength(0.8F).noOcclusion());
         this.definition = definition;
     }
 
     public VesselDefinition definition() {
         return this.definition;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return this.definition.shape().box();
     }
 
     @Override

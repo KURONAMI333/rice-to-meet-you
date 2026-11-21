@@ -26,8 +26,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -43,6 +45,51 @@ public class VesselGameTests {
         assertBlockItem(helper, ModBlocks.CHAWAN.get(), ModItems.CHAWAN.get());
         assertBlockItem(helper, ModBlocks.ISSHOBIN.get(), ModItems.ISSHOBIN.get());
         check(helper, ModBlocks.SUSHI_GETA.get().getLootTable() != null, "sushi geta has no loot table");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vesselShapesFollowTheirModels(GameTestHelper helper) {
+        assertShape(helper, ModBlocks.PLATE.get(), new AABB(1, 0, 2, 15, 3, 14), "plate");
+        assertShape(helper, ModBlocks.SUSHI_GETA.get(), new AABB(1, 0, 4, 15, 3, 12), "sushi geta");
+        assertShape(helper, ModBlocks.DONBURI.get(), new AABB(2, 0, 2, 14, 7, 14), "donburi");
+        assertShape(helper, ModBlocks.CHAWAN.get(), new AABB(4, 0, 4, 12, 6, 12), "chawan");
+        assertShape(helper, ModBlocks.ISSHOBIN.get(), new AABB(6, 0, 3, 10, 16, 7), "isshobin");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vesselServingHeightsMatchTheirSurfaces(GameTestHelper helper) {
+        check(helper, near(VesselCatalog.PLATE.shape().serveY(), 3.0D / 16.0D), "plate serving height");
+        check(helper, near(VesselCatalog.SUSHI_GETA.shape().serveY(), 3.0D / 16.0D), "geta serving height");
+        check(helper, near(VesselCatalog.DONBURI.shape().serveY(), 5.0D / 16.0D), "donburi serving height");
+        check(helper, near(VesselCatalog.CHAWAN.shape().serveY(), 2.0D / 16.0D), "chawan serving height");
+        check(helper, near(VesselCatalog.ISSHOBIN.shape().serveY(), 0.0D), "isshobin serving height");
+        check(helper, near(VesselCatalog.ISSHOBIN.shape().serveOffsetZ(), 0.25D),
+                "isshobin sake sits in front of the bottle");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vesselsDoNotOccludeTheirNeighbours(GameTestHelper helper) {
+        check(helper, !ModBlocks.PLATE.get().defaultBlockState().canOcclude(),
+                "plate still occludes neighbouring block faces");
+        check(helper, !ModBlocks.ISSHOBIN.get().defaultBlockState().canOcclude(),
+                "isshobin still occludes neighbouring block faces");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void isshobinLeavesTheGroundInFrontOfTheBottleEmpty(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, ModBlocks.ISSHOBIN.get().defaultBlockState());
+        VoxelShape shape = helper.getBlockState(pos).getShape(helper.getLevel(), helper.absolutePos(pos));
+        check(helper, !shape.bounds().intersects(new AABB(0.4D, 0.0D, 0.7D, 0.6D, 0.2D, 0.8D)),
+                "isshobin occupies the ground where the sake image belongs");
         helper.succeed();
     }
 
@@ -258,6 +305,24 @@ public class VesselGameTests {
         }
         check(helper, vessel.contents().isEmpty(), definition.id() + " is not empty after eating everything");
         check(helper, hasItem(eater, block.asItem()), definition.id() + " did not return the empty vessel");
+    }
+
+    private static void assertShape(GameTestHelper helper, Block block, AABB sixteenths, String label) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, block.defaultBlockState());
+        VoxelShape shape = helper.getBlockState(pos).getShape(helper.getLevel(), helper.absolutePos(pos));
+        AABB expected = new AABB(sixteenths.minX / 16.0D, sixteenths.minY / 16.0D, sixteenths.minZ / 16.0D,
+                sixteenths.maxX / 16.0D, sixteenths.maxY / 16.0D, sixteenths.maxZ / 16.0D);
+        AABB actual = shape.bounds();
+        check(helper, near(actual.minX, expected.minX) && near(actual.minY, expected.minY)
+                        && near(actual.minZ, expected.minZ) && near(actual.maxX, expected.maxX)
+                        && near(actual.maxY, expected.maxY) && near(actual.maxZ, expected.maxZ),
+                label + " shape is " + actual + " expected " + expected);
+        helper.getLevel().destroyBlock(helper.absolutePos(pos), false);
+    }
+
+    private static boolean near(double a, double b) {
+        return Math.abs(a - b) < 1.0E-6D;
     }
 
     private static Block blockFor(VesselDefinition definition) {
