@@ -46,6 +46,9 @@ public final class DeviceRenderers {
     private static final String OIL_ID = "rice_to_meet_you:soybean_oil";
     private static final ResourceLocation OIL_SPRITE =
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "block/fryer_oil");
+    /** 鍋の出来上がりの面。白に近い絵に出来上がり品の色を掛ける（灰色の水の絵に掛けると暗く濁る）。 */
+    private static final ResourceLocation COOKED_SPRITE =
+            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "block/pot_surface");
     private static final ResourceLocation WATER_SPRITE =
             ResourceLocation.fromNamespaceAndPath("minecraft", "block/water_still");
 
@@ -204,7 +207,8 @@ public final class DeviceRenderers {
         private static void renderSurface(DeviceBlockEntity device, FluidBounds bounds, PoseStack pose,
                                           MultiBufferSource buffer, int light, int overlay,
                                           double y, int rgb, boolean outputSurface) {
-            ResourceLocation spriteId = OIL_ID.equals(String.valueOf(device.fluidId())) ? OIL_SPRITE : WATER_SPRITE;
+            ResourceLocation spriteId = outputSurface ? COOKED_SPRITE
+                    : OIL_ID.equals(String.valueOf(device.fluidId())) ? OIL_SPRITE : WATER_SPRITE;
             TextureAtlas atlas = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS);
             TextureAtlasSprite sprite = atlas.getSprite(spriteId);
             VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
