@@ -189,8 +189,16 @@ class AssetReferenceTest {
         Path models = assets.resolve("models");
         List<String> missing = new ArrayList<>();
 
-        try (Stream<Path> files = Files.walk(models)) {
-            for (Path file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+        // バニラの item の器・器具の立体は PlacedModels が item の名前空間で引くので assets/minecraft/models/placed に置く
+        Path vanillaPlaced = root.resolve("src/main/resources/assets/minecraft/models/placed");
+        List<Path> modelFiles = new ArrayList<>();
+        for (Path dir : Files.isDirectory(vanillaPlaced) ? List.of(models, vanillaPlaced) : List.of(models)) {
+            try (Stream<Path> files = Files.walk(dir)) {
+                files.filter(p -> p.toString().endsWith(".json")).forEach(modelFiles::add);
+            }
+        }
+        {
+            for (Path file : modelFiles) {
                 JsonObject model = parse(file).getAsJsonObject();
                 JsonElement textures = model.get("textures");
                 if (textures != null && textures.isJsonObject()) {
