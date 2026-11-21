@@ -20,6 +20,25 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("rice_to_meet_you")
 public class ShapeGameTests {
 
+    /** BaseEntityBlock を継承すると既定で INVISIBLE になり、model があっても見えない（蛸壺・網で起きた）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void everyBlockDrawsItsModel(GameTestHelper helper) {
+        List<String> invisible = new java.util.ArrayList<>();
+        for (var entry : net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet()) {
+            if (!entry.getKey().location().getNamespace().equals("rice_to_meet_you")) {
+                continue;
+            }
+            if (entry.getValue().defaultBlockState().getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) {
+                invisible.add(entry.getKey().location().getPath());
+            }
+        }
+        if (!invisible.isEmpty()) {
+            helper.fail("blocks without a drawn model: " + invisible);
+        }
+        helper.succeed();
+    }
+
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void deviceShapesFollowTheirModels(GameTestHelper helper) {
