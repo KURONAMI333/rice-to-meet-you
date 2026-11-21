@@ -162,6 +162,26 @@ class AssetReferenceTest {
                 () -> "the tab name must be the MOD name from mod." + MODID);
     }
 
+    /** Block atlas = textures/block, textures/item, plus directory sources in assets/minecraft/atlases/blocks.json. */
+    private static boolean inBlockAtlas(Path root, String texturePath) throws IOException {
+        if (texturePath.startsWith("block/") || texturePath.startsWith("item/")) {
+            return true;
+        }
+        Path atlas = root.resolve("src/main/resources/assets/minecraft/atlases/blocks.json");
+        if (!Files.isRegularFile(atlas)) {
+            return false;
+        }
+        for (JsonElement source : parse(atlas).getAsJsonObject().getAsJsonArray("sources")) {
+            JsonObject object = source.getAsJsonObject();
+            if ("directory".equals(object.get("type").getAsString().replace("minecraft:", ""))
+                    && texturePath.startsWith(object.get("prefix").getAsString())
+                    && object.get("prefix").getAsString().equals(object.get("source").getAsString() + "/")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Test
     void everyModTextureAndParentReferenceResolves() throws IOException {
         Path root = commonRoot();
@@ -182,6 +202,9 @@ class AssetReferenceTest {
                             String path = ref.substring(MODID.length() + 1);
                             if (!Files.isRegularFile(assets.resolve("textures/" + path + ".png"))) {
                                 missing.add(rel(root, file) + " texture " + ref);
+                            } else if (!inBlockAtlas(root, path)) {
+                                // モデルの絵はブロックのアトラスに載っていないと紫黒になる（textures/placed を足し忘れた実例）
+                                missing.add(rel(root, file) + " texture outside the block atlas " + ref);
                             }
                         }
                     }

@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {
+      "type": "directory",
+      "source": "placed",
+      "prefix": "placed/"
+    }
+  ]
+}
