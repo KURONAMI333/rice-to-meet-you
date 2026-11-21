@@ -9,6 +9,9 @@ import java.util.Set;
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
 
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -206,6 +209,12 @@ public class FishTankBlockEntity extends BlockEntity {
                 this.fish.add(stack);
             }
         }
+    }
+
+    /** これが無いと sendBlockUpdated が何も送らず、水を入れても魚を放しても入り直すまで見えなかった。 */
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override

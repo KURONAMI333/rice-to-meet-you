@@ -105,15 +105,17 @@ public final class FishTankRenderers {
         private static void renderSurface(PoseStack poseStack, MultiBufferSource buffer,
                                           int packedLight, int packedOverlay) {
             VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(WATER_TEXTURE));
-            var matrix = poseStack.last().pose();
-            consumer.addVertex(matrix, 0.06F, 0.93F, 0.06F).setUv(0.0F, 0.0F)
-                    .setLight(packedLight).setOverlay(packedOverlay);
-            consumer.addVertex(matrix, 0.06F, 0.93F, 0.94F).setUv(0.0F, 1.0F)
-                    .setLight(packedLight).setOverlay(packedOverlay);
-            consumer.addVertex(matrix, 0.94F, 0.93F, 0.94F).setUv(1.0F, 1.0F)
-                    .setLight(packedLight).setOverlay(packedOverlay);
-            consumer.addVertex(matrix, 0.94F, 0.93F, 0.06F).setUv(1.0F, 0.0F)
-                    .setLight(packedLight).setOverlay(packedOverlay);
+            PoseStack.Pose pose = poseStack.last();
+            // entityTranslucent は色と法線が要る。欠けると水を入れた生け簀を描いた時点で落ちた。
+            // water_still.png は 32 コマの縦長（16×512）で色の無い灰色。1コマ目だけを使い、バニラの水の色で塗る。
+            float frame = 1.0F / 32.0F;
+            float[][] corners = {{0.06F, 0.06F, 0.0F, 0.0F}, {0.06F, 0.94F, 0.0F, frame},
+                    {0.94F, 0.94F, 1.0F, frame}, {0.94F, 0.06F, 1.0F, 0.0F}};
+            for (float[] c : corners) {
+                consumer.addVertex(pose, c[0], 0.93F, c[1]).setColor(0x3F, 0x76, 0xE4, 0xC0)
+                        .setUv(c[2], c[3]).setOverlay(packedOverlay).setLight(packedLight)
+                        .setNormal(pose, 0.0F, 1.0F, 0.0F);
+            }
         }
 
         private static EntityType<RiceFish> typeFor(FishSpecies species) {

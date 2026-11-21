@@ -33,6 +33,20 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("rice_to_meet_you")
 public class FishTankGameTests {
 
+    /** 水と魚をクライアントへ送る更新パケットがある（無いと入り直すまで水も魚も見えなかった）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void tankSendsWaterToClients(GameTestHelper helper) {
+        BlockPos a = new BlockPos(1, 2, 1);
+        helper.setBlock(a, ModBlocks.FISH_TANK.get().defaultBlockState());
+        FishTankBlockEntity tank = (FishTankBlockEntity) helper.getBlockEntity(a);
+        tank.setWater(true);
+        check(helper, tank.getUpdatePacket() != null, "fish tank sends no update packet to clients");
+        check(helper, tank.getUpdateTag(helper.getLevel().registryAccess()).getBoolean("water"),
+                "fish tank update does not carry its water");
+        helper.succeed();
+    }
+
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void neighboringAndStackedTanksConnect(GameTestHelper helper) {
