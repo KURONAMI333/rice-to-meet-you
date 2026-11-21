@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
+import com.kuronami.ricetomeetyou.device.DeviceRecipe;
 import com.kuronami.ricetomeetyou.device.WaitTime;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
@@ -73,6 +74,44 @@ public class MillDryingSteamPoundGameTests {
         check(helper, flour.getItem() == Items.HAY_BLOCK, "stone mill did not produce its result");
         check(helper, ModDataComponents.getQuality(flour) == Quality.REGULAR,
                 "no-check stone mill work did not produce regular quality");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void stoneMillFinishesAtTheRequiredTimeAndNotBefore(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.STONE_MILL.get());
+        itemHandler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A,
+                new ItemStack(GametestItems.STONE_MILL_INPUT.get(), 1), false);
+        DeviceRecipe recipe = device.currentRecipe();
+        check(helper, recipe != null, "stone mill has no matching grinding recipe");
+
+        WaitTime.setSpeedMultiplierOverride(1.0D);
+        try {
+            long required = Math.max(1L, recipe.durationTicks());
+            check(helper, required >= 2, "the grinding recipe is too short to check early completion");
+
+            Player player = nearPlayer(helper, abs);
+            check(helper, rightClickEmpty(helper, abs, player) == InteractionResult.SUCCESS,
+                    "stone mill did not start spin work on right click");
+            check(helper, device.completeHoldWork(player.getUUID(), player.position()),
+                    "hold work did not complete without a needle");
+
+            for (int i = 0; i < required - 1; i++) {
+                device.serverTick();
+            }
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "stone mill ground before the required " + required + " ticks");
+            check(helper, device.progress() == required - 1,
+                    "progress does not advance one tick at a time");
+
+            device.serverTick();
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == Items.HAY_BLOCK,
+                    "stone mill did not grind after the required " + required + " ticks");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
         helper.succeed();
     }
 
