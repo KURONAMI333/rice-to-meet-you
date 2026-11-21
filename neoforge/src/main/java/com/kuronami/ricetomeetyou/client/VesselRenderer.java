@@ -33,10 +33,9 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         double dishY = shape.serveY() + 0.225D;
         ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
         for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
-            float[] position = position(entry.getKey(), grid.columns(), grid.rows());
+            float[] position = shape.cell(entry.getKey(), grid.columns(), grid.rows());
             pose.pushPose();
-            pose.translate(position[0] + shape.serveOffsetX(), dishY,
-                    position[1] + shape.serveOffsetZ());
+            pose.translate(position[0], dishY, position[1]);
             pose.scale(0.45F, 0.45F, 0.45F);
             HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
             itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
@@ -70,25 +69,15 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             if (item == Items.AIR) {
                 continue;
             }
-            float[] position = position(index, columns, rows);
+            float[] position = shape.cell(index, columns, rows);
             pose.pushPose();
-            pose.translate(position[0] + shape.serveOffsetX(), shadowY,
-                    position[1] + shape.serveOffsetZ());
+            pose.translate(position[0], shadowY, position[1]);
             pose.scale(0.38F, 0.38F, 0.38F);
             itemRenderer.renderStatic(new ItemStack(item), ItemDisplayContext.FIXED,
                     light, overlay, pose, translucent, vessel.getLevel(), 0);
             pose.popPose();
         }
         ghostBuffer.endBatch();
-    }
-
-    private static float[] position(int cell, int columns, int rows) {
-        int column = cell % columns;
-        int row = cell / columns;
-        return new float[]{
-                columns == 1 ? 0.5F : 0.2F + 0.6F * column / (columns - 1),
-                rows == 1 ? 0.5F : 0.2F + 0.6F * row / (rows - 1)
-        };
     }
 
     private static final class GhostVertexConsumer implements VertexConsumer {

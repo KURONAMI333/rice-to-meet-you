@@ -6,6 +6,7 @@ import com.kuronami.ricetomeetyou.register.ModMenus;
 import com.kuronami.ricetomeetyou.serving.ServingVesselMenu;
 import com.kuronami.ricetomeetyou.serving.VesselBlockEntity;
 import com.kuronami.ricetomeetyou.serving.VesselCatalog;
+import com.kuronami.ricetomeetyou.serving.VesselShape;
 import com.kuronami.ricetomeetyou.serving.VesselContents;
 import com.kuronami.ricetomeetyou.serving.VesselDefinition;
 
@@ -65,10 +66,30 @@ public class VesselGameTests {
         check(helper, near(VesselCatalog.PLATE.shape().serveY(), 3.0D / 16.0D), "plate serving height");
         check(helper, near(VesselCatalog.SUSHI_GETA.shape().serveY(), 3.0D / 16.0D), "geta serving height");
         check(helper, near(VesselCatalog.DONBURI.shape().serveY(), 5.0D / 16.0D), "donburi serving height");
-        check(helper, near(VesselCatalog.CHAWAN.shape().serveY(), 2.0D / 16.0D), "chawan serving height");
+        check(helper, near(VesselCatalog.CHAWAN.shape().serveY(), 3.0D / 16.0D), "chawan serving height");
         check(helper, near(VesselCatalog.ISSHOBIN.shape().serveY(), 0.0D), "isshobin serving height");
-        check(helper, near(VesselCatalog.ISSHOBIN.shape().serveOffsetZ(), 0.25D),
-                "isshobin sake sits in front of the bottle");
+        float[] sake = VesselCatalog.ISSHOBIN.shape().cell(0, 1, 1);
+        check(helper, near(sake[0], 0.5D) && near(sake[1], 0.75D),
+                "isshobin sake sits on the ground in front of the bottle");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void servedDishesStayInsideTheirVessel(GameTestHelper helper) {
+        for (VesselDefinition vessel : VesselCatalog.ALL) {
+            if (vessel == VesselCatalog.ISSHOBIN) {
+                continue; // 酒は瓶の手前の地面に置く
+            }
+            VesselShape shape = vessel.shape();
+            var grid = vessel.grid();
+            for (int cell = 0; cell < grid.columns() * grid.rows(); cell++) {
+                float[] at = shape.cell(cell, grid.columns(), grid.rows());
+                check(helper, at[0] * 16 >= shape.minX() && at[0] * 16 <= shape.maxX()
+                                && at[1] * 16 >= shape.minZ() && at[1] * 16 <= shape.maxZ(),
+                        vessel.id() + " cell " + cell + " lies outside the vessel");
+            }
+        }
         helper.succeed();
     }
 
