@@ -1,12 +1,50 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/furnace_side",
-    "down": "minecraft:block/furnace_side",
-    "up": "minecraft:block/furnace_top",
-    "north": "minecraft:block/furnace_front",
-    "south": "minecraft:block/furnace_side",
-    "east": "minecraft:block/furnace_side",
-    "west": "minecraft:block/furnace_side"
-  }
+    "side": "rice_to_meet_you:block/kamado_side",
+    "front": "rice_to_meet_you:block/kamado_front",
+    "top": "rice_to_meet_you:block/kamado_top",
+    "bottom": "rice_to_meet_you:block/kamado_bottom",
+    "particle": "rice_to_meet_you:block/kamado_side"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "cullface": "north"
+        },
+        "west": {
+          "texture": "#side",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#side",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#front",
+          "cullface": "south"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#bottom",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
 }

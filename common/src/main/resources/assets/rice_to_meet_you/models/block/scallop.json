@@ -1,6 +1,107 @@
 {
-  "parent": "minecraft:block/carpet",
+  "parent": "minecraft:block/block",
   "textures": {
-    "wool": "rice_to_meet_you:block/scallop"
-  }
+    "scallop": "rice_to_meet_you:block/scallop",
+    "particle": "rice_to_meet_you:block/scallop"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        1,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallop"
+        },
+        "south": {
+          "texture": "#scallop"
+        },
+        "west": {
+          "texture": "#scallop"
+        },
+        "east": {
+          "texture": "#scallop"
+        },
+        "up": {
+          "texture": "#scallop"
+        },
+        "down": {
+          "texture": "#scallop",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        1,
+        5
+      ],
+      "to": [
+        10,
+        1.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallop"
+        },
+        "south": {
+          "texture": "#scallop"
+        },
+        "west": {
+          "texture": "#scallop"
+        },
+        "east": {
+          "texture": "#scallop"
+        },
+        "up": {
+          "texture": "#scallop"
+        },
+        "down": {
+          "texture": "#scallop"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0,
+        11
+      ],
+      "to": [
+        10,
+        1,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallop"
+        },
+        "south": {
+          "texture": "#scallop"
+        },
+        "west": {
+          "texture": "#scallop"
+        },
+        "east": {
+          "texture": "#scallop"
+        },
+        "up": {
+          "texture": "#scallop"
+        },
+        "down": {
+          "texture": "#scallop",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
 }

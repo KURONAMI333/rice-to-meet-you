@@ -1,6 +1,221 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "rice_to_meet_you:block/octopus_pot_filled"
-  }
+    "side": "rice_to_meet_you:block/octopus_pot_side",
+    "mouth": "rice_to_meet_you:block/octopus_pot_mouth",
+    "rope": "rice_to_meet_you:block/octopus_pot_rope",
+    "tako": "rice_to_meet_you:block/octopus_pot_tako",
+    "particle": "rice_to_meet_you:block/octopus_pot_side"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        2
+      ],
+      "to": [
+        13,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        1,
+        12
+      ],
+      "to": [
+        12,
+        8,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#mouth"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        6
+      ],
+      "to": [
+        14,
+        6,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rope"
+        },
+        "south": {
+          "texture": "#rope"
+        },
+        "west": {
+          "texture": "#rope"
+        },
+        "east": {
+          "texture": "#rope"
+        },
+        "up": {
+          "texture": "#rope"
+        },
+        "down": {
+          "texture": "#rope"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        2,
+        14
+      ],
+      "to": [
+        7,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tako"
+        },
+        "south": {
+          "texture": "#tako",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#tako"
+        },
+        "east": {
+          "texture": "#tako"
+        },
+        "up": {
+          "texture": "#tako"
+        },
+        "down": {
+          "texture": "#tako"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        3,
+        14
+      ],
+      "to": [
+        10,
+        4,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tako"
+        },
+        "south": {
+          "texture": "#tako"
+        },
+        "west": {
+          "texture": "#tako"
+        },
+        "east": {
+          "texture": "#tako"
+        },
+        "up": {
+          "texture": "#tako"
+        },
+        "down": {
+          "texture": "#tako"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        1,
+        14
+      ],
+      "to": [
+        9,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tako"
+        },
+        "south": {
+          "texture": "#tako",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#tako"
+        },
+        "east": {
+          "texture": "#tako"
+        },
+        "up": {
+          "texture": "#tako"
+        },
+        "down": {
+          "texture": "#tako"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        13
+      ],
+      "to": [
+        10,
+        7,
+        14
+      ],
+      "faces": {
+        "south": {
+          "texture": "#tako"
+        }
+      }
+    }
+  ]
 }
