@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/cooked_chicken"
+    "layer0": "rice_to_meet_you:item/pumpkin_tempura"
   }
 }

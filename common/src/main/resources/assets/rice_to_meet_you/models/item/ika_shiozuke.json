@@ -1,4 +1,4 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "minecraft:item/squid" }
+  "textures": { "layer0": "rice_to_meet_you:item/ika_shiozuke" }
 }

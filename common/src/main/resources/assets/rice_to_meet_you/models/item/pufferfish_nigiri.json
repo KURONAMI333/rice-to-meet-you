@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/pufferfish"
+    "layer0": "rice_to_meet_you:item/pufferfish_nigiri"
   }
 }

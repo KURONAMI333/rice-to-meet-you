@@ -1,1 +1,1 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "minecraft:item/bread" } }
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "rice_to_meet_you:item/tamago_nigiri" } }
