@@ -25,7 +25,7 @@ import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, bus = EventBusSubscriber.Bus.MOD)
 public final class DishDefaultComponents {
 
-    /** タグ dishes と同じ並び。縦切り専用の pufferfish_nigiri は登録されている時だけ効く。 */
+    /** タグ dishes と同じ品を別の順で持つ。並びに依存する処理は無く、縦切り専用の pufferfish_nigiri は登録されている時だけ効く。 */
     public static final List<String> DISH_PATHS = List.of(
             "salmon_nigiri", "matcha", "tonkotsu_ramen",
             "miso_ramen", "shrimp_tempura", "tempura_don",

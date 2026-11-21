@@ -43,7 +43,7 @@ public final class NigiriRecipes {
         EXTRA_OUTPUTS.put(filletId, outputId);
     }
 
-    public static String outputId(Item fillet, Quality quality) {
+    public static String outputId(Item fillet) {
         String name;
         if (fillet == ModItems.SALMON_FILLET.get()) {
             name = "salmon_nigiri";
@@ -59,7 +59,7 @@ public final class NigiriRecipes {
     public static ItemStack create(ItemStack fillet, Quality workQuality) {
         Quality quality = QualityRules.dishQuality(workQuality, LiveFish.hasIkejime(fillet),
                 ModDataComponents.peekQuality(fillet));
-        String id = outputId(fillet.getItem(), quality);
+        String id = outputId(fillet.getItem());
         if (id.isEmpty()) {
             return ItemStack.EMPTY;
         }

@@ -189,7 +189,7 @@ public class P2_4GameTests {
                 ModItems.PUFFERFISH_NIGIRI.get()).toString().equals("rice_to_meet_you:pufferfish_nigiri"),
                 "the pufferfish nigiri item id changed");
         check(helper, com.kuronami.ricetomeetyou.prep.NigiriRecipes.outputId(
-                ModItems.PUFFERFISH_FILLET.get(), Quality.POOR).equals("rice_to_meet_you:pufferfish_nigiri"),
+                ModItems.PUFFERFISH_FILLET.get()).equals("rice_to_meet_you:pufferfish_nigiri"),
                 "a poor pufferfish nigiri changed its item id");
         check(helper, net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(
                 com.kuronami.ricetomeetyou.register.ModMobEffects.POISON_BINDER.get())

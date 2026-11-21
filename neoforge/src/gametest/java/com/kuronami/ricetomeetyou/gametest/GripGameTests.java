@@ -65,8 +65,6 @@ public class GripGameTests {
         ItemStack nigiri = grip(helper, new ItemStack(ModItems.SALMON_FILLET.get()),
                 List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS),
                 ModItems.SALMON_NIGIRI.get(), Quality.POOR);
-        check(helper, nigiri.getItem() == new ItemStack(ModItems.SALMON_NIGIRI.get()).getItem(),
-                "a poor grip used a different item id");
         check(helper, BuiltInRegistries.ITEM.getKey(nigiri.getItem()).toString()
                 .equals("rice_to_meet_you:salmon_nigiri"), "a poor grip did not make salmon nigiri");
         check(helper, ModDataComponents.getQuality(nigiri) == Quality.POOR, "poor grip lost its quality");
