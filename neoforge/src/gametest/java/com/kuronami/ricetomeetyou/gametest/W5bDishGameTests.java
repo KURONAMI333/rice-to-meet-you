@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
 import com.kuronami.ricetomeetyou.device.WaitTime;
+import com.kuronami.ricetomeetyou.dish.DishTooltip;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
@@ -24,6 +25,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -262,6 +264,25 @@ public class W5bDishGameTests {
         ItemStack superb = new ItemStack(ModItems.SALT_GRILLED_SALMON.get());
         ModDataComponents.setQuality(superb, Quality.SUPERB);
         check(helper, superb.getRarity() == Rarity.EPIC, "a superb dish is not epic rarity");
+        done(helper);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void poorDishGetsThePoorLabelAndRegularDoesNot(GameTestHelper helper) {
+        ItemStack poor = new ItemStack(ModItems.SALT_GRILLED_SALMON.get());
+        ModDataComponents.setQuality(poor, Quality.POOR);
+        List<Component> lines = DishTooltip.qualityLines(poor);
+        check(helper, lines.size() == 1, "a poor dish has no quality label");
+        Component label = lines.get(0);
+        check(helper, label.getContents() instanceof TranslatableContents contents
+                && contents.getKey().equals("quality.rice_to_meet_you.poor"),
+                "the quality label uses the wrong translation key");
+        check(helper, TextColor.fromLegacyFormat(ChatFormatting.GRAY).equals(label.getStyle().getColor()),
+                "the quality label is not grey: " + label.getStyle().getColor());
+
+        ItemStack regular = new ItemStack(ModItems.SALT_GRILLED_SALMON.get());
+        check(helper, DishTooltip.qualityLines(regular).isEmpty(), "a regular dish got the poor label");
         done(helper);
     }
 
