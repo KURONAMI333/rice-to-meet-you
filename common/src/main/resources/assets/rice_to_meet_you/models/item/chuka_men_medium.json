@@ -1,4 +1,6 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "minecraft:item/bread" }
+  "textures": {
+    "layer0": "rice_to_meet_you:item/chuka_men_medium"
+  }
 }
