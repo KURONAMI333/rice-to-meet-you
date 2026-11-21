@@ -4,24 +4,36 @@ import java.util.EnumSet;
 import java.util.Set;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.shape.PlacementShape;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 
 import net.minecraft.resources.ResourceLocation;
 
 public enum DeviceKind {
 
-    KAMA("kamado", true, true, null, ResourceLocation.fromNamespaceAndPath("minecraft", "water")),
+    KAMA("kamado", true, true, null, ResourceLocation.fromNamespaceAndPath("minecraft", "water"),
+            new PlacementShape(1, 0, 1, 15, 11, 15, 11.0D / 16.0D, 3, 3, 13, 13)),
     SHIKOMI_DARU("fermentation", true, false, HandWorkType.MIX,
-            ResourceLocation.fromNamespaceAndPath("minecraft", "water")),
-    SUSHI_OKE("sushi_mixing", false, false, HandWorkType.MIX, null),
-    POT("pot", true, true, HandWorkType.LIFT, ResourceLocation.fromNamespaceAndPath("minecraft", "water")),
-    PAN("pan", false, true, HandWorkType.TURN, null),
-    FRYER("fryer", true, true, HandWorkType.LIFT, null),
-    GRILL("grill", false, true, HandWorkType.TURN, null),
-    STONE_MILL("grinding", false, false, HandWorkType.SPIN, null),
-    DRYING_BASKET("drying", false, false, null, null),
-    STEAMER("steaming", true, true, null, ResourceLocation.fromNamespaceAndPath("minecraft", "water")),
-    MORTAR("pounding", false, false, HandWorkType.POUND, null);
+            ResourceLocation.fromNamespaceAndPath("minecraft", "water"),
+            new PlacementShape(1, 0, 1, 15, 16, 15, 1.0D, 3, 3, 13, 13)),
+    SUSHI_OKE("sushi_mixing", false, false, HandWorkType.MIX, null,
+            new PlacementShape(1, 0, 1, 15, 5, 15, 1.0D / 16.0D, 3, 3, 13, 13)),
+    POT("pot", true, true, HandWorkType.LIFT, ResourceLocation.fromNamespaceAndPath("minecraft", "water"),
+            new PlacementShape(1, 0, 3, 15, 7, 13, 7.0D / 16.0D, 3, 5, 13, 11)),
+    PAN("pan", false, true, HandWorkType.TURN, null,
+            new PlacementShape(3, 0, 3, 16, 3, 13, 2.0D / 16.0D, 5, 5, 14, 11)),
+    FRYER("fryer", true, true, HandWorkType.LIFT, null,
+            new PlacementShape(2, 0, 2, 14, 8, 14, 8.0D / 16.0D, 4, 4, 12, 12)),
+    GRILL("grill", false, true, HandWorkType.TURN, null,
+            new PlacementShape(1, 0, 4, 15, 6, 12, 6.0D / 16.0D, 3, 6, 13, 10)),
+    STONE_MILL("grinding", false, false, HandWorkType.SPIN, null,
+            new PlacementShape(2, 0, 2, 15, 13, 14, 10.0D / 16.0D, 4, 4, 13, 12)),
+    DRYING_BASKET("drying", false, false, null, null,
+            new PlacementShape(1, 0, 1, 15, 5, 15, 4.0D / 16.0D, 3, 3, 13, 13)),
+    STEAMER("steaming", true, true, null, ResourceLocation.fromNamespaceAndPath("minecraft", "water"),
+            new PlacementShape(2, 0, 2, 14, 12, 14, 12.0D / 16.0D, 4, 4, 12, 12)),
+    MORTAR("pounding", false, false, HandWorkType.POUND, null,
+            new PlacementShape(2, 0, 2, 14, 10, 14, 7.0D / 16.0D, 4, 4, 12, 12));
 
     private static final Set<DeviceKind> SKY_REQUIRED = EnumSet.of(DRYING_BASKET);
     private static final Set<DeviceKind> SHARED_WORK = EnumSet.of(MORTAR);
@@ -31,14 +43,16 @@ public enum DeviceKind {
     private final boolean needsHeat;
     private final HandWorkType handWorkType;
     private final ResourceLocation defaultFluid;
+    private final PlacementShape placement;
 
     DeviceKind(String recipePath, boolean holdsFluid, boolean needsHeat,
-               HandWorkType handWorkType, ResourceLocation defaultFluid) {
+               HandWorkType handWorkType, ResourceLocation defaultFluid, PlacementShape placement) {
         this.recipePath = recipePath;
         this.holdsFluid = holdsFluid;
         this.needsHeat = needsHeat;
         this.handWorkType = handWorkType;
         this.defaultFluid = defaultFluid;
+        this.placement = placement;
     }
 
     public ResourceLocation recipeTypeId() {
@@ -67,6 +81,10 @@ public enum DeviceKind {
 
     public ResourceLocation defaultFluid() {
         return this.defaultFluid;
+    }
+
+    public PlacementShape placement() {
+        return this.placement;
     }
 
     public boolean requiresHeatSource() {

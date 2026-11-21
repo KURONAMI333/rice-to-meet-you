@@ -26,7 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
 public class FishTankBlock extends Block implements EntityBlock {
 
     public FishTankBlock() {
-        super(Properties.of().strength(0.8F));
+        super(Properties.of().strength(0.8F).noOcclusion());
     }
 
     @Override

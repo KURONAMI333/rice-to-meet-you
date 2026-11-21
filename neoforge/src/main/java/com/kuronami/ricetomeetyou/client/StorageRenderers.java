@@ -2,7 +2,9 @@ package com.kuronami.ricetomeetyou.client;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.shape.PlacementShape;
 import com.kuronami.ricetomeetyou.storage.FoodContainerBlockEntity;
+import com.kuronami.ricetomeetyou.storage.StorageKind;
 import com.kuronami.ricetomeetyou.storage.ToolRackBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -44,10 +46,14 @@ public final class StorageRenderers {
             packedLight = TopLight.of(container, packedLight);
             int stage = Math.max(1, container.visualStage());
             int seed = (int) container.getBlockPos().asLong();
+            StorageKind kind = container.kind();
+            PlacementShape shape = kind.placement();
+            // 吊るしは面に載せるのではなく、縄の下の中心（surfaceY）に絵の中心を置く。
+            double y = kind == StorageKind.HANGING ? shape.surfaceY() : shape.surfaceY() + 0.225D;
             for (int i = 0; i < stage; i++) {
+                float[] at = shape.cell(i, stage, 1);
                 poseStack.pushPose();
-                float offset = (i - (stage - 1) / 2.0F) * 0.18F;
-                poseStack.translate(0.5D + offset, 1.04D, 0.5D);
+                poseStack.translate(at[0], y, at[1]);
                 poseStack.scale(0.45F, 0.45F, 0.45F);
                 Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
                         packedLight, packedOverlay, poseStack, buffer, container.getLevel(), seed + i);

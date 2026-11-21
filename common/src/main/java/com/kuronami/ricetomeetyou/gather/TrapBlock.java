@@ -48,7 +48,8 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
             propertiesCodec())
             .apply(instance, TrapBlock::new));
 
-    private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
+    private static final VoxelShape OCTOPUS_POT_SHAPE = Block.box(2, 0, 2, 14, 9, 14);
+    private static final VoxelShape FISHING_NET_SHAPE = Block.box(2, 0, 2, 14, 11, 14);
 
     private final TrapKind kind;
 
@@ -160,7 +161,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return this.kind == TrapKind.FISHING_NET ? FISHING_NET_SHAPE : OCTOPUS_POT_SHAPE;
     }
 
     public static BlockBehaviour.Properties trapProperties() {
