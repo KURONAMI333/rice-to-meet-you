@@ -16,10 +16,14 @@ import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.world.ModCrops;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -29,6 +33,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -107,6 +112,8 @@ public class W5bDishGameTests {
         finish(second, again, CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS);
         check(helper, second.stackInSlot(DeviceBlockEntity.OUTPUT).getItem()
                 == ModItems.BOILED_NOODLES_THIN_STRETCHED.get(), "poor noodles are not stretched");
+        check(helper, ModDataComponents.getQuality(second.stackInSlot(DeviceBlockEntity.OUTPUT))
+                == Quality.POOR, "stretched noodles do not have poor quality");
         done(helper);
     }
 
@@ -177,6 +184,8 @@ public class W5bDishGameTests {
         finish(second, again, CheckOutcome.MISS, CheckOutcome.MISS);
         check(helper, second.stackInSlot(DeviceBlockEntity.OUTPUT).getItem()
                 == ModItems.SHRIMP_TEMPURA.get(), "burnt tempura is not the poor form");
+        check(helper, ModDataComponents.getQuality(second.stackInSlot(DeviceBlockEntity.OUTPUT))
+                == Quality.POOR, "burnt tempura does not have poor quality");
         done(helper);
     }
 
@@ -215,6 +224,8 @@ public class W5bDishGameTests {
         finish(second, again, CheckOutcome.MISS, CheckOutcome.MISS);
         check(helper, second.stackInSlot(DeviceBlockEntity.OUTPUT).getItem()
                 == ModItems.SALT_GRILLED_SALMON.get(), "burnt salmon is not the poor form");
+        check(helper, ModDataComponents.getQuality(second.stackInSlot(DeviceBlockEntity.OUTPUT))
+                == Quality.POOR, "burnt salmon does not have poor quality");
         done(helper);
     }
 
@@ -233,6 +244,24 @@ public class W5bDishGameTests {
                 == ModItems.YAKITORI_MOMO.get(), "automatic work made nothing");
         check(helper, ModDataComponents.getQuality(device.stackInSlot(DeviceBlockEntity.OUTPUT))
                 == Quality.REGULAR, "automatic work did not make regular quality");
+        done(helper);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void poorDishNameIsGreyAndUpperQualitiesUseTheirRarity(GameTestHelper helper) {
+        ItemStack poor = new ItemStack(ModItems.SALT_GRILLED_SALMON.get());
+        ModDataComponents.setQuality(poor, Quality.POOR);
+        Component name = poor.get(DataComponents.ITEM_NAME);
+        check(helper, name != null, "a poor dish has no item name");
+        check(helper, TextColor.fromLegacyFormat(ChatFormatting.GRAY).equals(name.getStyle().getColor()),
+                "a poor dish name is not grey: " + name.getStyle().getColor());
+        ItemStack fine = new ItemStack(ModItems.SALT_GRILLED_SALMON.get());
+        ModDataComponents.setQuality(fine, Quality.FINE);
+        check(helper, fine.getRarity() == Rarity.UNCOMMON, "a fine dish is not uncommon rarity");
+        ItemStack superb = new ItemStack(ModItems.SALT_GRILLED_SALMON.get());
+        ModDataComponents.setQuality(superb, Quality.SUPERB);
+        check(helper, superb.getRarity() == Rarity.EPIC, "a superb dish is not epic rarity");
         done(helper);
     }
 
