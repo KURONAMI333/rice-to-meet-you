@@ -46,6 +46,9 @@ public final class SkillCheckClient {
 
     private static final List<CheckOutcome> OUTCOMES = new ArrayList<>();
 
+    private static final float MISS_ROLLBACK_FRACTION = 0.10F; // 本人の実プレイ値で決める予定の仮値
+    private static final float HIT_ADVANCE_FRACTION = 0.02F; // 本人の実プレイ値で決める予定の仮値
+
     private static WorkStartPayload activeWork;
     private static long heldMillis;
     private static long lastTickMillis;
@@ -186,14 +189,13 @@ public final class SkillCheckClient {
         OUTCOMES.add(outcome);
         if (outcome == CheckOutcome.MISS) {
             WorkMissRules.Penalty penalty = WorkMissRules.apply(
-                    heldMillis, totalMillis(), SkillCheckConfig.MISS_ROLLBACK_PERCENT.get() / 100.0F,
+                    heldMillis, totalMillis(), MISS_ROLLBACK_FRACTION,
                     nowMillis(), SkillCheckConfig.MISS_FREEZE_MILLIS.get());
             heldMillis = penalty.elapsedAfterRollback();
             frozenUntilMillis = penalty.frozenUntilMillis();
             playSound(SoundEvents.NOTE_BLOCK_BASS.value());
         } else if (outcome == CheckOutcome.GREAT) {
-            long advance = Math.round((double) totalMillis()
-                    * (SkillCheckConfig.HIT_ADVANCE_PERCENT.get() / 100.0F));
+            long advance = Math.round((double) totalMillis() * HIT_ADVANCE_FRACTION);
             heldMillis = Math.min(totalMillis(), heldMillis + advance);
         }
     }

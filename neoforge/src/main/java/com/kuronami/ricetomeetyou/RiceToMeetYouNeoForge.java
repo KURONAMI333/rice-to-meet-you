@@ -57,7 +57,6 @@ public class RiceToMeetYouNeoForge {
         modContainer.registerConfig(ModConfig.Type.CLIENT, SkillCheckConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, SquidConfig.SPEC, "rice_to_meet_you-squid-client.toml");
         modContainer.registerConfig(ModConfig.Type.SERVER, FishConfig.SPEC, "rice_to_meet_you-fish-server.toml");
-        modContainer.registerConfig(ModConfig.Type.SERVER, DevFastForwardConfig.SPEC, "rice_to_meet_you-dev-server.toml");
         modEventBus.addListener(WorkNetwork::register);
         modEventBus.addListener(FishSizeLootModifier::register);
         modEventBus.addListener(FishingCatchLootModifier::register);
@@ -98,7 +97,7 @@ public class RiceToMeetYouNeoForge {
         }
         SquidAppearance.setConfigured(SquidConfig::replaceSquid);
         com.kuronami.ricetomeetyou.device.WaitTime.setConfiguredMultiplier(
-                () -> DevFastForwardConfig.SPEC.isLoaded() ? DevFastForwardConfig.fermentMultiplier() : 1.0D);
+                () -> DevFastForwardConfig.fermentMultiplier());
         FishParams.set(FishConfig::params);
         modEventBus.addListener(this::registerCapabilities);
     }
