@@ -19,19 +19,22 @@ public final class PlacedModels {
 
     private static final String FOLDER = "placed/";
     private static final String SUFFIX = ".json";
+    private static final String MODELS = "models/";
+    private static final String WHOLE = "whole/";
 
     private PlacedModels() {
     }
 
     static void registerAll(ResourceManager resources, Consumer<ModelResourceLocation> sink) {
         resources.listResources("models/placed", id -> id.getPath().endsWith(SUFFIX))
-                .keySet().forEach(file -> {
-                    String path = file.getPath();
-                    String name = path.substring(0, path.length() - SUFFIX.length());
-                    ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
-                            file.getNamespace(), FOLDER + name);
-                    sink.accept(ModelResourceLocation.standalone(id));
-                });
+                .keySet().forEach(file -> sink.accept(ModelResourceLocation.standalone(modelIdForFile(file))));
+    }
+
+    /** models/placed/whole/ramen.json -> ns:placed/whole/ramen (listResources returns the path from the pack root). */
+    public static ResourceLocation modelIdForFile(ResourceLocation file) {
+        String path = file.getPath();
+        String name = path.substring(MODELS.length(), path.length() - SUFFIX.length());
+        return ResourceLocation.fromNamespaceAndPath(file.getNamespace(), name);
     }
 
     public static ResourceLocation modelId(String itemId) {
@@ -47,6 +50,11 @@ public final class PlacedModels {
         ModelManager manager = Minecraft.getInstance().getModelManager();
         BakedModel model = manager.getModel(ModelResourceLocation.standalone(modelId(itemId)));
         return model == manager.getMissingModel() ? null : model;
+    }
+
+    /** Whole-vessel model (block coordinates of the vessel), or null. */
+    static BakedModel bakedWhole(ResourceLocation itemId) {
+        return baked(ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(), WHOLE + itemId.getPath()));
     }
 
     static void render(BakedModel model, PoseStack pose, VertexConsumer consumer, int light, int overlay) {

@@ -36,8 +36,14 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
             float[] position = shape.cell(entry.getKey(), grid.columns(), grid.rows());
             pose.pushPose();
-            BakedModel placed = placedModel(entry.getValue());
-            if (placed != null) {
+            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
+            BakedModel whole = PlacedModels.bakedWhole(itemId);
+            BakedModel placed = whole == null ? PlacedModels.baked(itemId) : null;
+            if (whole != null) {
+                // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く
+                HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
+                PlacedModels.render(whole, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
+            } else if (placed != null) {
                 pose.translate(position[0] - 0.5D, shape.serveY(), position[1] - 0.5D);
                 HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
                 PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
@@ -51,10 +57,6 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             pose.popPose();
         }
         renderShadow(vessel, grid.columns(), grid.rows(), cells, itemRenderer, pose, buffer, light, overlay);
-    }
-
-    private static BakedModel placedModel(ItemStack stack) {
-        return PlacedModels.baked(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     private static void renderShadow(ServingVesselBlockEntity vessel, int columns, int rows,
