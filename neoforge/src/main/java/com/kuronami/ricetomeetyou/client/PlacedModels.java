@@ -47,8 +47,16 @@ public final class PlacedModels {
 
     /** Returns null when the dish has no placed model, so the caller falls back to item drawing. */
     static BakedModel baked(ResourceLocation itemId) {
+        return bakedAt(modelId(itemId));
+    }
+
+    /** 完成したモデル id（例: ns:placed/storage/fish_box/salmon）で引く。無ければ null。 */
+    static BakedModel bakedAt(ResourceLocation modelId) {
+        if (modelId == null) {
+            return null;
+        }
         ModelManager manager = Minecraft.getInstance().getModelManager();
-        BakedModel model = manager.getModel(ModelResourceLocation.standalone(modelId(itemId)));
+        BakedModel model = manager.getModel(ModelResourceLocation.standalone(modelId));
         return model == manager.getMissingModel() ? null : model;
     }
 

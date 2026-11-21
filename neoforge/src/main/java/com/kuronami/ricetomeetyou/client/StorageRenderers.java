@@ -10,8 +10,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -48,6 +52,33 @@ public final class StorageRenderers {
             int seed = (int) container.getBlockPos().asLong();
             StorageKind kind = container.kind();
             PlacementShape shape = kind.placement();
+            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+
+            BakedModel filled = PlacedModels.bakedAt(StorageRenderMath.storageModelId(kind, itemId));
+            if (filled != null) {
+                // 中身を満たすモデルはブロック座標で満杯の高さに描いてあるので、段の分だけ下げて原点に1回描く
+                poseStack.pushPose();
+                poseStack.translate(0.0D, StorageRenderMath.fillOffsetY(kind, stage), 0.0D);
+                PlacedModels.render(filled, poseStack, buffer.getBuffer(RenderType.cutout()),
+                        packedLight, packedOverlay);
+                poseStack.popPose();
+                return;
+            }
+
+            // 吊るしは縄の下に1つ吊るすだけなので、升目に並べる描き方はしない
+            BakedModel placed = kind == StorageKind.HANGING ? null : PlacedModels.baked(itemId);
+            if (placed != null) {
+                for (int i = 0; i < stage; i++) {
+                    float[] at = shape.cell(i, stage, 1);
+                    poseStack.pushPose();
+                    poseStack.translate(at[0] - 0.5D, shape.surfaceY(), at[1] - 0.5D);
+                    PlacedModels.render(placed, poseStack, buffer.getBuffer(RenderType.cutout()),
+                            packedLight, packedOverlay);
+                    poseStack.popPose();
+                }
+                return;
+            }
+
             // 吊るしは面に載せるのではなく、縄の下の中心（surfaceY）に絵の中心を置く。
             double y = kind == StorageKind.HANGING ? shape.surfaceY() : shape.surfaceY() + 0.225D;
             for (int i = 0; i < stage; i++) {
