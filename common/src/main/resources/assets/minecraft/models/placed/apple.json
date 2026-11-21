@@ -1,0 +1,106 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/apple",
+  "a": "rice_to_meet_you:placed/apple",
+  "s": "rice_to_meet_you:placed/carrot_top"
+ },
+ "elements": [
+  {
+   "from": [
+    6.75,
+    0,
+    6.75
+   ],
+   "to": [
+    9.25,
+    2.25,
+    9.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#a"
+    },
+    "east": {
+     "texture": "#a"
+    },
+    "south": {
+     "texture": "#a"
+    },
+    "west": {
+     "texture": "#a"
+    },
+    "up": {
+     "texture": "#a"
+    },
+    "down": {
+     "texture": "#a"
+    }
+   }
+  },
+  {
+   "from": [
+    7.0,
+    0.25,
+    7.0
+   ],
+   "to": [
+    9.0,
+    2.5,
+    9.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#a"
+    },
+    "east": {
+     "texture": "#a"
+    },
+    "south": {
+     "texture": "#a"
+    },
+    "west": {
+     "texture": "#a"
+    },
+    "up": {
+     "texture": "#a"
+    },
+    "down": {
+     "texture": "#a"
+    }
+   }
+  },
+  {
+   "from": [
+    7.75,
+    2.5,
+    7.75
+   ],
+   "to": [
+    8.25,
+    3.0,
+    8.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#s"
+    },
+    "east": {
+     "texture": "#s"
+    },
+    "south": {
+     "texture": "#s"
+    },
+    "west": {
+     "texture": "#s"
+    },
+    "up": {
+     "texture": "#s"
+    },
+    "down": {
+     "texture": "#s"
+    }
+   }
+  }
+ ]
+}
