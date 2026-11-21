@@ -85,6 +85,52 @@ public class RecipeRoundTripGameTests {
     }
 
     /**
+     * データファイルそのものを JSON コーデックで parse し、同期用 STREAM_CODEC で往復させる。
+     * 読み込み済みレシピからの往復（上の検査）では見えない、JSON 側の書き損ないを落とす。
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void everyRecipeDataJsonParsesAndSurvivesSync(GameTestHelper helper) {
+        RegistryAccess access = helper.getLevel().registryAccess();
+        DynamicOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, access);
+        var resources = helper.getLevel().getServer().getResourceManager();
+        var files = resources.listResources("recipe",
+                loc -> loc.getNamespace().equals("rice_to_meet_you") && loc.getPath().endsWith(".json"));
+        expect(helper, !files.isEmpty(), "no rice_to_meet_you recipe data JSON files were found");
+
+        int checked = 0;
+        for (var entry : files.entrySet()) {
+            ResourceLocation file = entry.getKey();
+            JsonElement json;
+            try (var in = entry.getValue().open()) {
+                json = JsonParser.parseReader(new java.io.InputStreamReader(in,
+                        java.nio.charset.StandardCharsets.UTF_8));
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException("cannot read " + file + ": " + e.getMessage(), e);
+            }
+            ResourceLocation type = ResourceLocation.parse(json.getAsJsonObject().get("type").getAsString());
+            RecipeSerializer<?> serializer = BuiltInRegistries.RECIPE_SERIALIZER.get(type);
+            expect(helper, serializer != null, "no serializer for " + type + " in " + file);
+
+            Recipe<?> parsed;
+            try {
+                parsed = (Recipe<?>) ((MapCodec) serializer.codec()).codec().parse(ops, json).getOrThrow();
+            } catch (RuntimeException e) {
+                throw new IllegalStateException("cannot parse " + file + ": " + e.getMessage(), e);
+            }
+            try {
+                streamRoundTrip(serializer, parsed, access, file);
+            } catch (RuntimeException e) {
+                throw new IllegalStateException("sync round trip failed for " + file + ": " + e.getMessage(), e);
+            }
+            checked++;
+        }
+        expect(helper, checked > 0, "no recipe data JSON was checked");
+        RiceToMeetYou.LOGGER.info("[RecipeRoundTrip] parsed and synced {} raw recipe JSON files", checked);
+        helper.succeed();
+    }
+
+    /**
      * タグが空に解決された材料は、クライアントには空の材料（[]）として届く。その材料だけ・水0の
      * レシピが JSON の往復と STREAM_CODEC の復号で例外にならないこと（review2 #3）。
      */
