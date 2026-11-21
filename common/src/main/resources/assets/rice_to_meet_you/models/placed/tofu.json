@@ -1,0 +1,41 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/tofu",
+  "t": "rice_to_meet_you:placed/tofu"
+ },
+ "elements": [
+  {
+   "from": [
+    6.75,
+    0,
+    6.75
+   ],
+   "to": [
+    9.25,
+    1.5,
+    9.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#t"
+    },
+    "east": {
+     "texture": "#t"
+    },
+    "south": {
+     "texture": "#t"
+    },
+    "west": {
+     "texture": "#t"
+    },
+    "up": {
+     "texture": "#t"
+    },
+    "down": {
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

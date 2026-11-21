@@ -1,0 +1,73 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/noodle_thin",
+  "n": "rice_to_meet_you:placed/noodle_thin"
+ },
+ "elements": [
+  {
+   "from": [
+    6.5,
+    0,
+    6.5
+   ],
+   "to": [
+    9.5,
+    1.0,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#n"
+    },
+    "east": {
+     "texture": "#n"
+    },
+    "south": {
+     "texture": "#n"
+    },
+    "west": {
+     "texture": "#n"
+    },
+    "up": {
+     "texture": "#n"
+    },
+    "down": {
+     "texture": "#n"
+    }
+   }
+  },
+  {
+   "from": [
+    7.0,
+    1.0,
+    7.0
+   ],
+   "to": [
+    9.0,
+    1.5,
+    9.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#n"
+    },
+    "east": {
+     "texture": "#n"
+    },
+    "south": {
+     "texture": "#n"
+    },
+    "west": {
+     "texture": "#n"
+    },
+    "up": {
+     "texture": "#n"
+    },
+    "down": {
+     "texture": "#n"
+    }
+   }
+  }
+ ]
+}

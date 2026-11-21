@@ -1,0 +1,138 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/stick",
+  "stick": "rice_to_meet_you:placed/stick",
+  "meat": "rice_to_meet_you:placed/chicken_raw"
+ },
+ "elements": [
+  {
+   "from": [
+    7.75,
+    0.75,
+    5.0
+   ],
+   "to": [
+    8.25,
+    1.25,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#stick"
+    },
+    "east": {
+     "texture": "#stick"
+    },
+    "south": {
+     "texture": "#stick"
+    },
+    "west": {
+     "texture": "#stick"
+    },
+    "up": {
+     "texture": "#stick"
+    },
+    "down": {
+     "texture": "#stick"
+    }
+   }
+  },
+  {
+   "from": [
+    7.25,
+    0.25,
+    5.75
+   ],
+   "to": [
+    8.75,
+    1.75,
+    7.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#meat"
+    },
+    "east": {
+     "texture": "#meat"
+    },
+    "south": {
+     "texture": "#meat"
+    },
+    "west": {
+     "texture": "#meat"
+    },
+    "up": {
+     "texture": "#meat"
+    },
+    "down": {
+     "texture": "#meat"
+    }
+   }
+  },
+  {
+   "from": [
+    7.25,
+    0.25,
+    7.5
+   ],
+   "to": [
+    8.75,
+    1.75,
+    9.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#meat"
+    },
+    "east": {
+     "texture": "#meat"
+    },
+    "south": {
+     "texture": "#meat"
+    },
+    "west": {
+     "texture": "#meat"
+    },
+    "up": {
+     "texture": "#meat"
+    },
+    "down": {
+     "texture": "#meat"
+    }
+   }
+  },
+  {
+   "from": [
+    7.25,
+    0.25,
+    9.25
+   ],
+   "to": [
+    8.75,
+    1.75,
+    10.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#meat"
+    },
+    "east": {
+     "texture": "#meat"
+    },
+    "south": {
+     "texture": "#meat"
+    },
+    "west": {
+     "texture": "#meat"
+    },
+    "up": {
+     "texture": "#meat"
+    },
+    "down": {
+     "texture": "#meat"
+    }
+   }
+  }
+ ]
+}

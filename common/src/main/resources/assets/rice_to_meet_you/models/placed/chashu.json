@@ -1,0 +1,73 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/chashu",
+  "c": "rice_to_meet_you:placed/chashu"
+ },
+ "elements": [
+  {
+   "from": [
+    6.75,
+    0,
+    6.0
+   ],
+   "to": [
+    9.25,
+    2.25,
+    10.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#c"
+    },
+    "east": {
+     "texture": "#c"
+    },
+    "south": {
+     "texture": "#c"
+    },
+    "west": {
+     "texture": "#c"
+    },
+    "up": {
+     "texture": "#c"
+    },
+    "down": {
+     "texture": "#c"
+    }
+   }
+  },
+  {
+   "from": [
+    7.0,
+    2.25,
+    6.25
+   ],
+   "to": [
+    9.0,
+    2.5,
+    9.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#c"
+    },
+    "east": {
+     "texture": "#c"
+    },
+    "south": {
+     "texture": "#c"
+    },
+    "west": {
+     "texture": "#c"
+    },
+    "up": {
+     "texture": "#c"
+    },
+    "down": {
+     "texture": "#c"
+    }
+   }
+  }
+ ]
+}
