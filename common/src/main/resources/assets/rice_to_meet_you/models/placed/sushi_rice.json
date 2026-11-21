@@ -1,0 +1,41 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/sushi_rice_bed",
+  "r": "rice_to_meet_you:placed/sushi_rice_bed"
+ },
+ "elements": [
+  {
+   "from": [
+    6.75,
+    0,
+    5.5
+   ],
+   "to": [
+    9.25,
+    2.0,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#r"
+    },
+    "east": {
+     "texture": "#r"
+    },
+    "south": {
+     "texture": "#r"
+    },
+    "west": {
+     "texture": "#r"
+    },
+    "up": {
+     "texture": "#r"
+    },
+    "down": {
+     "texture": "#r"
+    }
+   }
+  }
+ ]
+}

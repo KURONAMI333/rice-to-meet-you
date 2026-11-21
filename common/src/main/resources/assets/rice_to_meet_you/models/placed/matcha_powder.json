@@ -1,0 +1,73 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/matcha_powder",
+  "p": "rice_to_meet_you:placed/matcha_powder"
+ },
+ "elements": [
+  {
+   "from": [
+    7.0,
+    0,
+    7.0
+   ],
+   "to": [
+    9.0,
+    0.6,
+    9.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#p"
+    },
+    "east": {
+     "texture": "#p"
+    },
+    "south": {
+     "texture": "#p"
+    },
+    "west": {
+     "texture": "#p"
+    },
+    "up": {
+     "texture": "#p"
+    },
+    "down": {
+     "texture": "#p"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    0.6,
+    7.5
+   ],
+   "to": [
+    8.5,
+    1.0,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#p"
+    },
+    "east": {
+     "texture": "#p"
+    },
+    "south": {
+     "texture": "#p"
+    },
+    "west": {
+     "texture": "#p"
+    },
+    "up": {
+     "texture": "#p"
+    },
+    "down": {
+     "texture": "#p"
+    }
+   }
+  }
+ ]
+}

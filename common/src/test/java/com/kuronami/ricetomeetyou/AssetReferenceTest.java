@@ -217,6 +217,23 @@ class AssetReferenceTest {
                         }
                     }
                 }
+                // 親を持たないモデルの面は、同じモデルの textures にある名前だけを指す（無い名前はゲーム内で紫黒）
+                if (model.get("parent") == null && model.get("elements") != null) {
+                    JsonObject defined = textures != null && textures.isJsonObject()
+                            ? textures.getAsJsonObject() : new JsonObject();
+                    for (JsonElement element : model.getAsJsonArray("elements")) {
+                        JsonElement faces = element.getAsJsonObject().get("faces");
+                        if (faces == null) {
+                            continue;
+                        }
+                        for (Map.Entry<String, JsonElement> face : faces.getAsJsonObject().entrySet()) {
+                            String ref = face.getValue().getAsJsonObject().get("texture").getAsString();
+                            if (ref.startsWith("#") && !defined.has(ref.substring(1))) {
+                                missing.add(rel(root, file) + " face texture " + ref);
+                            }
+                        }
+                    }
+                }
                 JsonElement parent = model.get("parent");
                 if (parent != null && parent.isJsonPrimitive() && parent.getAsJsonPrimitive().isString()) {
                     String ref = parent.getAsString();

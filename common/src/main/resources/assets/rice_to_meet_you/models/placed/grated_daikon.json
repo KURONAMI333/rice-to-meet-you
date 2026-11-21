@@ -1,0 +1,73 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/daikon",
+  "d": "rice_to_meet_you:placed/daikon"
+ },
+ "elements": [
+  {
+   "from": [
+    7.0,
+    0,
+    7.0
+   ],
+   "to": [
+    9.0,
+    0.75,
+    9.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#d"
+    },
+    "east": {
+     "texture": "#d"
+    },
+    "south": {
+     "texture": "#d"
+    },
+    "west": {
+     "texture": "#d"
+    },
+    "up": {
+     "texture": "#d"
+    },
+    "down": {
+     "texture": "#d"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    0.75,
+    7.5
+   ],
+   "to": [
+    8.5,
+    1.25,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#d"
+    },
+    "east": {
+     "texture": "#d"
+    },
+    "south": {
+     "texture": "#d"
+    },
+    "west": {
+     "texture": "#d"
+    },
+    "up": {
+     "texture": "#d"
+    },
+    "down": {
+     "texture": "#d"
+    }
+   }
+  }
+ ]
+}

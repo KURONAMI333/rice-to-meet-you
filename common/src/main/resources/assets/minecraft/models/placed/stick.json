@@ -1,0 +1,41 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/stick",
+  "stick": "rice_to_meet_you:placed/stick"
+ },
+ "elements": [
+  {
+   "from": [
+    7.75,
+    0.75,
+    5.0
+   ],
+   "to": [
+    8.25,
+    1.25,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#stick"
+    },
+    "east": {
+     "texture": "#stick"
+    },
+    "south": {
+     "texture": "#stick"
+    },
+    "west": {
+     "texture": "#stick"
+    },
+    "up": {
+     "texture": "#stick"
+    },
+    "down": {
+     "texture": "#stick"
+    }
+   }
+  }
+ ]
+}
