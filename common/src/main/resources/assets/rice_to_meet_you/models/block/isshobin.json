@@ -1,12 +1,100 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/block",
   "textures": {
-    "particle": "rice_to_meet_you:block/isshobin",
-    "down": "rice_to_meet_you:block/isshobin",
-    "up": "rice_to_meet_you:block/isshobin",
-    "north": "rice_to_meet_you:block/isshobin",
-    "south": "rice_to_meet_you:block/isshobin",
-    "east": "rice_to_meet_you:block/isshobin",
-    "west": "rice_to_meet_you:block/isshobin"
-  }
+    "side": "rice_to_meet_you:block/isshobin_side",
+    "front": "rice_to_meet_you:block/isshobin_front",
+    "top": "rice_to_meet_you:block/isshobin_top",
+    "particle": "rice_to_meet_you:block/isshobin_side"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        3
+      ],
+      "to": [
+        10,
+        10,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#front"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#side",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        10,
+        4
+      ],
+      "to": [
+        9,
+        15,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        15,
+        4
+      ],
+      "to": [
+        9,
+        16,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        }
+      }
+    }
+  ]
 }
