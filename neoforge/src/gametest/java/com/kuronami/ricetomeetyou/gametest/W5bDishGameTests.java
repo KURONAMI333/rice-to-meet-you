@@ -15,6 +15,7 @@ import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.serving.VesselBlockEntity;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
+import com.kuronami.ricetomeetyou.work.WorkResult;
 import com.kuronami.ricetomeetyou.world.ModCrops;
 
 import net.minecraft.ChatFormatting;
@@ -288,6 +289,45 @@ public class W5bDishGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void shikomiDaruGivesIKAShiozukeQualityFromHandWork(GameTestHelper helper) {
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            DeviceBlockEntity great = ikaShiozukeBarrel(helper);
+            UUID greatWorker = UUID.randomUUID();
+            check(helper, great.startHandWork(greatWorker), "the barrel refused ika shiozuke hand work");
+            var greatOutcome = WorkRecordManager.complete(greatWorker, Vec3.atCenterOf(helper.absolutePos(POS)),
+                    helper.absolutePos(POS), List.of(CheckOutcome.GREAT), great);
+            check(helper, greatOutcome.result() == WorkResult.COMPLETED, "great hand work was discarded");
+            for (int i = 0; i < 120; i++) {
+                great.serverTick();
+            }
+            ItemStack good = great.stackInSlot(DeviceBlockEntity.OUTPUT);
+            check(helper, good.getItem() == ModItems.IKA_SHIOZUKE.get(), "the barrel did not make ika shiozuke");
+            check(helper, ModDataComponents.getQuality(good) == Quality.SUPERB,
+                    "ika shiozuke did not take the great work quality");
+
+            helper.getLevel().destroyBlock(helper.absolutePos(POS), true);
+            DeviceBlockEntity poor = ikaShiozukeBarrel(helper);
+            UUID poorWorker = UUID.randomUUID();
+            check(helper, poor.startHandWork(poorWorker), "the barrel refused the second hand work");
+            var poorOutcome = WorkRecordManager.complete(poorWorker, Vec3.atCenterOf(helper.absolutePos(POS)),
+                    helper.absolutePos(POS), List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS), poor);
+            check(helper, poorOutcome.result() == WorkResult.COMPLETED, "missed hand work was discarded");
+            for (int i = 0; i < 120; i++) {
+                poor.serverTick();
+            }
+            ItemStack ruined = poor.stackInSlot(DeviceBlockEntity.OUTPUT);
+            check(helper, ruined.getItem() == ModItems.IKA_SHIOZUKE.get(), "missed work made no ika shiozuke");
+            check(helper, ModDataComponents.getQuality(ruined) == Quality.POOR,
+                    "ika shiozuke from missed work is not poor");
+            helper.succeed();
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void tonkotsuRamenAssemblesAndKaedamaRefillsTheBroth(GameTestHelper helper) {
         helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
         placeAll(helper, List.of(
@@ -443,6 +483,15 @@ public class W5bDishGameTests {
         Player player = player(helper);
         check(helper, helper.getBlockState(VESSEL).useWithoutItem(helper.getLevel(), player, hit(helper))
                 == InteractionResult.SUCCESS, "the bowl refused to serve a dish");
+    }
+
+    private static DeviceBlockEntity ikaShiozukeBarrel(GameTestHelper helper) {
+        helper.setBlock(POS, ModBlocks.SHIKOMI_DARU.get().defaultBlockState());
+        DeviceBlockEntity device = helper.getBlockEntity(POS);
+        port(helper).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ModItems.SQUID_GUTS.get()), false);
+        port(helper).insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.RAW_SQUID.get()), false);
+        port(helper).insertItem(DeviceBlockEntity.INPUT_C, new ItemStack(ModItems.SALT.get()), false);
+        return device;
     }
 
     private static DeviceBlockEntity heatDevice(GameTestHelper helper, Block block) {
