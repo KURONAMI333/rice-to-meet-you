@@ -59,6 +59,37 @@ public class WorkStartGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void repeatedStartSharedKeepsWorkerAndCompletes(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        UUID worker = UUID.randomUUID();
+        DummyWorkSite site = GametestWorkRecipes.gripSite();
+        WorkRecordManager.StartListener previous = WorkRecordManager.getStartListener();
+        AtomicInteger starts = new AtomicInteger();
+        WorkRecordManager.setStartListener(info -> {
+            // 2度目の start はクライアントの cancelActive と同じ経路で作業者を共有記録から外す。
+            if (starts.incrementAndGet() > 1) {
+                WorkNetwork.handleCancelFor(worker, pos);
+            }
+        });
+        try {
+            WorkRecordManager.startShared(worker, pos, GametestWorkRecipes.GRIP,
+                    site.currentMaterials(), HandWorkType.POUND);
+            WorkRecordManager.startShared(worker, pos, GametestWorkRecipes.GRIP,
+                    site.currentMaterials(), HandWorkType.POUND);
+            check(helper, starts.get() == 1, "repeated startShared notified the client twice");
+            var outcome = WorkRecordManager.completeShared(worker, Vec3.atCenterOf(pos), pos,
+                    List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), site);
+            check(helper, outcome.result() == WorkResult.COMPLETED,
+                    "worker left the shared record after a repeated startShared");
+            check(helper, site.produced() != null, "shared work did not produce an item");
+        } finally {
+            WorkRecordManager.setStartListener(previous);
+        }
+        helper.succeed();
+    }
+
     private static void check(GameTestHelper helper, boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);

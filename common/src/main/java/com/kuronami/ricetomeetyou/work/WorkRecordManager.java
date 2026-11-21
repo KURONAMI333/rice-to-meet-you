@@ -222,6 +222,9 @@ public final class WorkRecordManager {
         if (shared == null || !shared.recipe.equals(recipe) || !sameMaterials(shared.materials, materials)) {
             shared = new SharedWork(recipe, copyMaterials(materials), type);
             SHARED.put(key, shared);
+        } else if (shared.workers.contains(worker)) {
+            // 同じ共有作業を既に始めている作業者の再送。記録とクライアントの進行をそのまま保つ。
+            return;
         }
         shared.workers.add(worker);
         notifyStarted(worker, key, type);
