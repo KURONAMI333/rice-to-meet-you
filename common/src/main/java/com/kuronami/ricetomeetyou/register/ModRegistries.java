@@ -12,6 +12,7 @@ public final class ModRegistries {
     }
 
     public static void init() {
+        ModArmorMaterials.init();
         ModBlocks.init();
         ModItems.init();
         ModBlockEntities.init();

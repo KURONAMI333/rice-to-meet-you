@@ -9,11 +9,13 @@ import com.kuronami.ricetomeetyou.register.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -120,6 +122,27 @@ public class DiveGearGameTests {
                 "the shellfish tag itself was not recognized");
         helper.assertTrue(!DiveGearRules.isShellfishTag(net.minecraft.tags.BlockTags.LOGS),
                 "an unrelated tag was recognized as shellfish");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void isoGearUsesItsOwnArmorMaterial(GameTestHelper helper) {
+        ResourceLocation materialId =
+                ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "iso");
+        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
+                "rice_to_meet_you", "textures/models/armor/iso_layer_1.png");
+
+        for (Item item : new Item[] { ModItems.ISO_WETSUIT.get(), ModItems.ISO_GOGGLES.get() }) {
+            helper.assertTrue(item instanceof ArmorItem, item + " is not armor");
+            var holder = ((ArmorItem) item).getMaterial();
+            helper.assertTrue(holder.is(materialId),
+                    item + " used material " + holder.getKey() + " instead of " + materialId);
+            var layers = holder.value().layers();
+            helper.assertTrue(layers.size() == 1, "expected exactly one armor layer on " + item);
+            helper.assertTrue(texture.equals(layers.get(0).texture(false)),
+                    "armor texture was " + layers.get(0).texture(false) + " instead of " + texture);
+        }
         helper.succeed();
     }
 
