@@ -4,12 +4,17 @@ import java.util.Optional;
 
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
 import com.kuronami.ricetomeetyou.dish.DishFood;
+import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.register.ModMobEffects;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
 import com.kuronami.ricetomeetyou.serving.VesselBlockEntity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -17,8 +22,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.GameType;
@@ -54,6 +61,50 @@ public class W5aHeldDishGameTests {
                 fullDish.getItem().use(helper.getLevel(), full, InteractionHand.MAIN_HAND);
         verify(helper, blocked.getResult() == InteractionResult.FAIL, "a full player could eat a dish");
         helper.succeed();
+    }
+
+    /** 0.2 で足した料理も手から食べられ、並の出来なら定義の効果が付く（DishEatingEvents 経由）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void addedDishesCanBeEatenFromHandWithEffects(GameTestHelper helper) {
+        verifyHeldEating(helper, ModItems.UNADON.get(), Quality.REGULAR, ModMobEffects.doyoNoUshi());
+        verifyHeldEating(helper, ModItems.IKA_SHIOZUKE.get(), Quality.REGULAR, ModMobEffects.ink());
+        helper.succeed();
+    }
+
+    /** 同じ料理でも不出来なら満腹度は戻るが効果は付かない。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void addedDishesRestoreHungerWithoutEffectsWhenPoor(GameTestHelper helper) {
+        verifyHeldEating(helper, ModItems.UNADON.get(), Quality.POOR, ModMobEffects.doyoNoUshi());
+        verifyHeldEating(helper, ModItems.IKA_SHIOZUKE.get(), Quality.POOR, ModMobEffects.ink());
+        helper.succeed();
+    }
+
+    private static void verifyHeldEating(GameTestHelper helper, Item dishItem, Quality quality,
+            Holder<MobEffect> effect) {
+        ItemStack dish = new ItemStack(dishItem);
+        dish.set(ModDataComponents.QUALITY, new QualityData(quality));
+        verify(helper, dish.has(DataComponents.FOOD), "a registered dish had no default food component");
+        int before = 2;
+        Player player = eatFromHand(helper, dish, before);
+        verify(helper, player.getFoodData().getFoodLevel() > before, "eating a held dish did not restore hunger");
+        verify(helper, player.hasEffect(effect) == (quality != Quality.POOR),
+                "the held dish applied the wrong effect at quality " + quality);
+    }
+
+    private static Player eatFromHand(GameTestHelper helper, ItemStack dish, int foodLevel) {
+        Player player = mockPlayer(helper, dish, false);
+        player.getFoodData().setFoodLevel(foodLevel);
+        player.getFoodData().setSaturation(0.0F);
+        InteractionResultHolder<ItemStack> result =
+                dish.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        verify(helper, result.getResult() == InteractionResult.CONSUME, "a held dish was not eaten");
+        for (int i = 0; i < 40 && player.isUsingItem(); i++) {
+            player.tick();
+        }
+        verify(helper, !player.isUsingItem(), "eating the held dish did not finish");
+        return player;
     }
 
     @PrefixGameTestTemplate(false)

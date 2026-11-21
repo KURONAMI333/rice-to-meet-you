@@ -1,6 +1,11 @@
 package com.kuronami.ricetomeetyou.gametest;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.dish.DishFood;
+import com.kuronami.ricetomeetyou.event.DishDefaultComponents;
 import com.kuronami.ricetomeetyou.prep.PrepTags;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
@@ -32,6 +37,30 @@ public class DishDefaultFoodGameTests {
         }
         if (count < 30) {
             helper.fail("dishes tag looked empty or partial: " + count);
+            return;
+        }
+        helper.succeed();
+    }
+
+    /** タグ dishes と DISH_PATHS が同じ品を持つ（片方だけに足した漏れを落とす）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void tagAndDefaultPathsMatch(GameTestHelper helper) {
+        Set<String> tagged = new HashSet<>();
+        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(PrepTags.DISHES)) {
+            tagged.add(BuiltInRegistries.ITEM.getKey(holder.value()).toString());
+        }
+        Set<String> paths = new HashSet<>();
+        for (String path : DishDefaultComponents.DISH_PATHS) {
+            paths.add(RiceToMeetYou.MODID + ":" + path);
+        }
+        if (!tagged.equals(paths)) {
+            Set<String> missingInTag = new HashSet<>(paths);
+            missingInTag.removeAll(tagged);
+            Set<String> missingInPaths = new HashSet<>(tagged);
+            missingInPaths.removeAll(paths);
+            helper.fail("dishes tag and DISH_PATHS differ: only in paths " + missingInTag
+                    + ", only in tag " + missingInPaths);
             return;
         }
         helper.succeed();
