@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -35,14 +36,25 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
             float[] position = shape.cell(entry.getKey(), grid.columns(), grid.rows());
             pose.pushPose();
-            pose.translate(position[0], dishY, position[1]);
-            pose.scale(0.45F, 0.45F, 0.45F);
-            HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
-            itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
-                    light, overlay, pose, buffer, vessel.getLevel(), 0);
+            BakedModel placed = placedModel(entry.getValue());
+            if (placed != null) {
+                pose.translate(position[0] - 0.5D, shape.serveY(), position[1] - 0.5D);
+                HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
+                PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
+            } else {
+                pose.translate(position[0], dishY, position[1]);
+                pose.scale(0.45F, 0.45F, 0.45F);
+                HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
+                itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
+                        light, overlay, pose, buffer, vessel.getLevel(), 0);
+            }
             pose.popPose();
         }
         renderShadow(vessel, grid.columns(), grid.rows(), cells, itemRenderer, pose, buffer, light, overlay);
+    }
+
+    private static BakedModel placedModel(ItemStack stack) {
+        return PlacedModels.baked(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     private static void renderShadow(ServingVesselBlockEntity vessel, int columns, int rows,
@@ -71,10 +83,16 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             }
             float[] position = shape.cell(index, columns, rows);
             pose.pushPose();
-            pose.translate(position[0], shadowY, position[1]);
-            pose.scale(0.38F, 0.38F, 0.38F);
-            itemRenderer.renderStatic(new ItemStack(item), ItemDisplayContext.FIXED,
-                    light, overlay, pose, translucent, vessel.getLevel(), 0);
+            BakedModel placed = PlacedModels.baked(id);
+            if (placed != null) {
+                pose.translate(position[0] - 0.5D, shape.serveY(), position[1] - 0.5D);
+                PlacedModels.render(placed, pose, translucent.getBuffer(RenderType.cutout()), light, overlay);
+            } else {
+                pose.translate(position[0], shadowY, position[1]);
+                pose.scale(0.38F, 0.38F, 0.38F);
+                itemRenderer.renderStatic(new ItemStack(item), ItemDisplayContext.FIXED,
+                        light, overlay, pose, translucent, vessel.getLevel(), 0);
+            }
             pose.popPose();
         }
         ghostBuffer.endBatch();

@@ -1,0 +1,57 @@
+package com.kuronami.ricetomeetyou.client;
+
+import java.util.function.Consumer;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.neoforged.neoforge.client.model.data.ModelData;
+
+/** Dish models drawn on vessels: assets/&lt;namespace&gt;/models/placed/&lt;dish&gt;.json. */
+public final class PlacedModels {
+
+    private static final String FOLDER = "placed/";
+    private static final String SUFFIX = ".json";
+
+    private PlacedModels() {
+    }
+
+    static void registerAll(ResourceManager resources, Consumer<ModelResourceLocation> sink) {
+        resources.listResources("models/placed", id -> id.getPath().endsWith(SUFFIX))
+                .keySet().forEach(file -> {
+                    String path = file.getPath();
+                    String name = path.substring(0, path.length() - SUFFIX.length());
+                    ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
+                            file.getNamespace(), FOLDER + name);
+                    sink.accept(ModelResourceLocation.standalone(id));
+                });
+    }
+
+    public static ResourceLocation modelId(String itemId) {
+        return modelId(ResourceLocation.parse(itemId));
+    }
+
+    static ResourceLocation modelId(ResourceLocation itemId) {
+        return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(), FOLDER + itemId.getPath());
+    }
+
+    /** Returns null when the dish has no placed model, so the caller falls back to item drawing. */
+    static BakedModel baked(ResourceLocation itemId) {
+        ModelManager manager = Minecraft.getInstance().getModelManager();
+        BakedModel model = manager.getModel(ModelResourceLocation.standalone(modelId(itemId)));
+        return model == manager.getMissingModel() ? null : model;
+    }
+
+    static void render(BakedModel model, PoseStack pose, VertexConsumer consumer, int light, int overlay) {
+        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(
+                pose.last(), consumer, null, model, 1.0F, 1.0F, 1.0F,
+                light, overlay, ModelData.EMPTY, RenderType.cutout());
+    }
+}
