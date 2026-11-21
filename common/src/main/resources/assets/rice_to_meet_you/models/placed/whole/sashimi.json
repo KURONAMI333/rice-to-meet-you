@@ -1,0 +1,250 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/daikon",
+  "d": "rice_to_meet_you:placed/daikon",
+  "leaf": "rice_to_meet_you:placed/ooba",
+  "salmon": "rice_to_meet_you:placed/neta_salmon",
+  "tuna": "rice_to_meet_you:placed/neta_tuna_akami",
+  "hamachi": "rice_to_meet_you:placed/neta_hamachi"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    2,
+    8
+   ],
+   "to": [
+    12,
+    3.5,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#d"
+    },
+    "east": {
+     "texture": "#d"
+    },
+    "south": {
+     "texture": "#d"
+    },
+    "west": {
+     "texture": "#d"
+    },
+    "up": {
+     "texture": "#d"
+    },
+    "down": {
+     "texture": "#d"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    2,
+    6.5
+   ],
+   "to": [
+    11.5,
+    2.25,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf"
+    },
+    "east": {
+     "texture": "#leaf"
+    },
+    "south": {
+     "texture": "#leaf"
+    },
+    "west": {
+     "texture": "#leaf"
+    },
+    "up": {
+     "texture": "#leaf"
+    },
+    "down": {
+     "texture": "#leaf"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     2,
+     8
+    ]
+   }
+  },
+  {
+   "from": [
+    3.5,
+    2.25,
+    5
+   ],
+   "to": [
+    5.75,
+    3.25,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#salmon"
+    },
+    "east": {
+     "texture": "#salmon"
+    },
+    "south": {
+     "texture": "#salmon"
+    },
+    "west": {
+     "texture": "#salmon"
+    },
+    "up": {
+     "texture": "#salmon"
+    },
+    "down": {
+     "texture": "#salmon"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     2.5,
+     7
+    ]
+   }
+  },
+  {
+   "from": [
+    6.0,
+    2.25,
+    5
+   ],
+   "to": [
+    8.25,
+    3.25,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#salmon"
+    },
+    "east": {
+     "texture": "#salmon"
+    },
+    "south": {
+     "texture": "#salmon"
+    },
+    "west": {
+     "texture": "#salmon"
+    },
+    "up": {
+     "texture": "#salmon"
+    },
+    "down": {
+     "texture": "#salmon"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     2.5,
+     7
+    ]
+   }
+  },
+  {
+   "from": [
+    8.5,
+    2.25,
+    5
+   ],
+   "to": [
+    10.75,
+    3.25,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tuna"
+    },
+    "east": {
+     "texture": "#tuna"
+    },
+    "south": {
+     "texture": "#tuna"
+    },
+    "west": {
+     "texture": "#tuna"
+    },
+    "up": {
+     "texture": "#tuna"
+    },
+    "down": {
+     "texture": "#tuna"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     2.5,
+     7
+    ]
+   }
+  },
+  {
+   "from": [
+    11.0,
+    2.25,
+    5
+   ],
+   "to": [
+    13.25,
+    3.25,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#hamachi"
+    },
+    "east": {
+     "texture": "#hamachi"
+    },
+    "south": {
+     "texture": "#hamachi"
+    },
+    "west": {
+     "texture": "#hamachi"
+    },
+    "up": {
+     "texture": "#hamachi"
+    },
+    "down": {
+     "texture": "#hamachi"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     2.5,
+     7
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/ika_shiozuke",
+  "ika": "rice_to_meet_you:placed/ika_shiozuke"
+ },
+ "elements": [
+  {
+   "from": [
+    7.0,
+    0,
+    7.0
+   ],
+   "to": [
+    9.0,
+    1.0,
+    9.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#ika"
+    },
+    "east": {
+     "texture": "#ika"
+    },
+    "south": {
+     "texture": "#ika"
+    },
+    "west": {
+     "texture": "#ika"
+    },
+    "up": {
+     "texture": "#ika"
+    },
+    "down": {
+     "texture": "#ika"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    1.0,
+    7.25
+   ],
+   "to": [
+    8.75,
+    1.5,
+    8.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#ika"
+    },
+    "east": {
+     "texture": "#ika"
+    },
+    "south": {
+     "texture": "#ika"
+    },
+    "west": {
+     "texture": "#ika"
+    },
+    "up": {
+     "texture": "#ika"
+    },
+    "down": {
+     "texture": "#ika"
+    }
+   }
+  }
+ ]
+}

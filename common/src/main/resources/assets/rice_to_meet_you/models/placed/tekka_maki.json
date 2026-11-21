@@ -1,0 +1,86 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/nori",
+  "nori": "rice_to_meet_you:placed/nori",
+  "cut": "rice_to_meet_you:placed/cut_tekka"
+ },
+ "elements": [
+  {
+   "from": [
+    6.5,
+    0,
+    5.5
+   ],
+   "to": [
+    9.5,
+    2.5,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#nori"
+    },
+    "east": {
+     "texture": "#nori"
+    },
+    "south": {
+     "texture": "#nori"
+    },
+    "west": {
+     "texture": "#nori"
+    },
+    "up": {
+     "texture": "#cut",
+     "uv": [
+      0,
+      0,
+      3,
+      3
+     ]
+    },
+    "down": {
+     "texture": "#nori"
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    0,
+    8.5
+   ],
+   "to": [
+    9.5,
+    2.5,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#nori"
+    },
+    "east": {
+     "texture": "#nori"
+    },
+    "south": {
+     "texture": "#nori"
+    },
+    "west": {
+     "texture": "#nori"
+    },
+    "up": {
+     "texture": "#cut",
+     "uv": [
+      0,
+      0,
+      3,
+      3
+     ]
+    },
+    "down": {
+     "texture": "#nori"
+    }
+   }
+  }
+ ]
+}

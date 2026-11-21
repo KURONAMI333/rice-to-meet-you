@@ -1,0 +1,158 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/broth_miso",
+  "broth": "rice_to_meet_you:placed/broth_miso",
+  "noodle": "rice_to_meet_you:placed/noodle_thick",
+  "chashu": "rice_to_meet_you:placed/chashu",
+  "sprouts": "rice_to_meet_you:placed/sprouts",
+  "cabbage": "rice_to_meet_you:placed/cabbage"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    5.0,
+    3
+   ],
+   "to": [
+    13,
+    6.0,
+    13
+   ],
+   "faces": {
+    "up": {
+     "texture": "#broth"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    5.75,
+    7.5
+   ],
+   "to": [
+    9,
+    6.25,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#noodle"
+    },
+    "east": {
+     "texture": "#noodle"
+    },
+    "south": {
+     "texture": "#noodle"
+    },
+    "west": {
+     "texture": "#noodle"
+    },
+    "up": {
+     "texture": "#noodle"
+    },
+    "down": {
+     "texture": "#noodle"
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    5.75,
+    4.5
+   ],
+   "to": [
+    10.5,
+    7.0,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#sprouts"
+    },
+    "east": {
+     "texture": "#sprouts"
+    },
+    "south": {
+     "texture": "#sprouts"
+    },
+    "west": {
+     "texture": "#sprouts"
+    },
+    "up": {
+     "texture": "#sprouts"
+    },
+    "down": {
+     "texture": "#sprouts"
+    }
+   }
+  },
+  {
+   "from": [
+    9.5,
+    5.75,
+    8.5
+   ],
+   "to": [
+    12.5,
+    6.5,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cabbage"
+    },
+    "east": {
+     "texture": "#cabbage"
+    },
+    "south": {
+     "texture": "#cabbage"
+    },
+    "west": {
+     "texture": "#cabbage"
+    },
+    "up": {
+     "texture": "#cabbage"
+    },
+    "down": {
+     "texture": "#cabbage"
+    }
+   }
+  },
+  {
+   "from": [
+    9.5,
+    5.75,
+    4
+   ],
+   "to": [
+    12.5,
+    6.5,
+    7
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chashu"
+    },
+    "east": {
+     "texture": "#chashu"
+    },
+    "south": {
+     "texture": "#chashu"
+    },
+    "west": {
+     "texture": "#chashu"
+    },
+    "up": {
+     "texture": "#chashu"
+    },
+    "down": {
+     "texture": "#chashu"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/shari",
+  "shari": "rice_to_meet_you:placed/shari",
+  "neta": "rice_to_meet_you:placed/neta_zuke"
+ },
+ "elements": [
+  {
+   "from": [
+    6.75,
+    0,
+    5.5
+   ],
+   "to": [
+    9.25,
+    2,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#shari"
+    },
+    "east": {
+     "texture": "#shari"
+    },
+    "south": {
+     "texture": "#shari"
+    },
+    "west": {
+     "texture": "#shari"
+    },
+    "up": {
+     "texture": "#shari"
+    },
+    "down": {
+     "texture": "#shari"
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    2,
+    5.5
+   ],
+   "to": [
+    9.5,
+    3.0,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#neta"
+    },
+    "east": {
+     "texture": "#neta"
+    },
+    "south": {
+     "texture": "#neta"
+    },
+    "west": {
+     "texture": "#neta"
+    },
+    "up": {
+     "texture": "#neta"
+    },
+    "down": {
+     "texture": "#neta"
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    1.5,
+    5.0
+   ],
+   "to": [
+    9.5,
+    2.5,
+    5.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#neta"
+    },
+    "east": {
+     "texture": "#neta"
+    },
+    "south": {
+     "texture": "#neta"
+    },
+    "west": {
+     "texture": "#neta"
+    },
+    "up": {
+     "texture": "#neta"
+    },
+    "down": {
+     "texture": "#neta"
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    1.5,
+    10.5
+   ],
+   "to": [
+    9.5,
+    2.5,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#neta"
+    },
+    "east": {
+     "texture": "#neta"
+    },
+    "south": {
+     "texture": "#neta"
+    },
+    "west": {
+     "texture": "#neta"
+    },
+    "up": {
+     "texture": "#neta"
+    },
+    "down": {
+     "texture": "#neta"
+    }
+   }
+  }
+ ]
+}

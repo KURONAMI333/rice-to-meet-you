@@ -1,0 +1,92 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/broth_clear",
+  "b": "rice_to_meet_you:placed/broth_clear",
+  "l": "rice_to_meet_you:placed/liver",
+  "g": "rice_to_meet_you:placed/mitsuba"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    4.0,
+    5
+   ],
+   "to": [
+    11,
+    5.0,
+    11
+   ],
+   "faces": {
+    "up": {
+     "texture": "#b"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    4.5,
+    7
+   ],
+   "to": [
+    9,
+    5.25,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#l"
+    },
+    "east": {
+     "texture": "#l"
+    },
+    "south": {
+     "texture": "#l"
+    },
+    "west": {
+     "texture": "#l"
+    },
+    "up": {
+     "texture": "#l"
+    },
+    "down": {
+     "texture": "#l"
+    }
+   }
+  },
+  {
+   "from": [
+    8.5,
+    4.9,
+    6
+   ],
+   "to": [
+    10,
+    5.15,
+    7
+   ],
+   "faces": {
+    "north": {
+     "texture": "#g"
+    },
+    "east": {
+     "texture": "#g"
+    },
+    "south": {
+     "texture": "#g"
+    },
+    "west": {
+     "texture": "#g"
+    },
+    "up": {
+     "texture": "#g"
+    },
+    "down": {
+     "texture": "#g"
+    }
+   }
+  }
+ ]
+}

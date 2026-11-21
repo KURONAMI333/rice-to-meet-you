@@ -1,0 +1,73 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/inari",
+  "neta": "rice_to_meet_you:placed/inari"
+ },
+ "elements": [
+  {
+   "from": [
+    6.5,
+    0,
+    5.5
+   ],
+   "to": [
+    9.5,
+    2.25,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#neta"
+    },
+    "east": {
+     "texture": "#neta"
+    },
+    "south": {
+     "texture": "#neta"
+    },
+    "west": {
+     "texture": "#neta"
+    },
+    "up": {
+     "texture": "#neta"
+    },
+    "down": {
+     "texture": "#neta"
+    }
+   }
+  },
+  {
+   "from": [
+    6.75,
+    2.25,
+    5.75
+   ],
+   "to": [
+    9.25,
+    2.75,
+    10.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#neta"
+    },
+    "east": {
+     "texture": "#neta"
+    },
+    "south": {
+     "texture": "#neta"
+    },
+    "west": {
+     "texture": "#neta"
+    },
+    "up": {
+     "texture": "#neta"
+    },
+    "down": {
+     "texture": "#neta"
+    }
+   }
+  }
+ ]
+}
