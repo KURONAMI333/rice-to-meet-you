@@ -84,6 +84,11 @@ public final class DeviceRenderMath {
                 "device/" + kind.name().toLowerCase(Locale.ROOT) + "/" + itemId.getPath());
     }
 
+    /** NativeImage#getPixelRGBA は名前に反して ABGR で返す。ARGB に並べ替える。 */
+    public static int abgrToArgb(int abgr) {
+        return (abgr & 0xFF00FF00) | ((abgr & 0xFF) << 16) | ((abgr >>> 16) & 0xFF);
+    }
+
     /** 不透明（alpha 半分超）な画素の RGB 平均を 0xAARRGGBB で返す。該当が無ければ 0。 */
     public static int averageOpaqueColor(int[] pixels) {
         long red = 0;

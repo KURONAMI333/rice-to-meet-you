@@ -126,4 +126,15 @@ public class DeviceRenderMathGameTests {
             helper.fail(label + " is " + actual + ", expected " + expected);
         }
     }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nativeImageAbgrBecomesArgb(GameTestHelper helper) {
+        // 赤い画素は NativeImage では 0xFF0000FF（ABGR）。ARGB の 0xFFFF0000 にならないと面の色の赤と青が入れ替わる
+        int argb = com.kuronami.ricetomeetyou.client.DeviceRenderMath.abgrToArgb(0xFF0000FF);
+        if (argb != 0xFFFF0000) {
+            helper.fail("ABGR red converted to " + Integer.toHexString(argb));
+        }
+        helper.succeed();
+    }
 }

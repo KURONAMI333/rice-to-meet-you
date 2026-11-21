@@ -180,7 +180,7 @@ public final class DeviceRenderers {
                         int index = 0;
                         for (int y = 0; y < image.getHeight(); y++) {
                             for (int x = 0; x < image.getWidth(); x++) {
-                                pixels[index++] = image.getPixelRGBA(x, y);
+                                pixels[index++] = DeviceRenderMath.abgrToArgb(image.getPixelRGBA(x, y));
                             }
                         }
                         color = DeviceRenderMath.averageOpaqueColor(pixels);
