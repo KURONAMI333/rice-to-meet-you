@@ -36,6 +36,22 @@ public final class FoodContainerBlockEntity extends BlockEntity {
         return new FoodContainerBlockEntity(pos, state, kind);
     }
 
+    /**
+     * 5種の食品容器が同じブロックエンティティ型を共有するため、別の容器に入れ替わった残骸を
+     * そのまま使わない。false を返すと LevelChunk がブロックエンティティを作り直す。
+     */
+    @Override
+    public boolean isValidBlockState(BlockState state) {
+        if (!super.isValidBlockState(state)) {
+            return false;
+        }
+        if (this.kind == null) {
+            // 親のコンストラクタから呼ばれる段階では、まだ kind が入っていない。
+            return true;
+        }
+        return state.getBlock() instanceof FoodContainerBlock container && container.kind() == this.kind;
+    }
+
     public StorageKind kind() {
         return this.kind;
     }
