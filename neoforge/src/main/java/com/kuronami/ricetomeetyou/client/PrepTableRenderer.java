@@ -61,10 +61,14 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         if (!material.isEmpty()) {
             Integer strokes = material.get(ModDataComponents.PREP_STROKES);
             float scale = 0.45F - 0.05F * Math.min(3, strokes == null ? 0 : strokes);
-            draw(material, PrepTableRenderMath.MATERIAL, scale, pose, buffer, light, overlay, table, seed);
+            PrepTableRenderMath.Cell placed = second.isEmpty()
+                    ? PrepTableRenderMath.PLACED_CENTER : PrepTableRenderMath.PLACED_MATERIAL;
+            draw(material, PrepTableRenderMath.MATERIAL, placed, scale, pose, buffer, light, overlay, table, seed);
         }
         if (!second.isEmpty()) {
-            draw(second, PrepTableRenderMath.SECOND, 0.45F, pose, buffer, light, overlay, table, seed + 2);
+            PrepTableRenderMath.Cell placed = material.isEmpty()
+                    ? PrepTableRenderMath.PLACED_CENTER : PrepTableRenderMath.PLACED_SECOND;
+            draw(second, PrepTableRenderMath.SECOND, placed, 0.45F, pose, buffer, light, overlay, table, seed + 2);
         }
         if (!tool.isEmpty()) {
             drawFlat(tool, PrepTableRenderMath.TOOL.x(), PrepTableRenderMath.TOOL.z(), 1.05D, 0.45F,
@@ -74,21 +78,25 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
     }
 
     /** 立体モデルが有れば面の上に置き、無ければ今までの平たい絵のまま。 */
-    private static void draw(ItemStack stack, PrepTableRenderMath.Cell cell, float scale, PoseStack pose,
+    private static void draw(ItemStack stack, PrepTableRenderMath.Cell flatCell,
+                              PrepTableRenderMath.Cell placedCell, float scale, PoseStack pose,
                               MultiBufferSource buffer, int light, int overlay,
                               PrepTableBlockEntity table, int seed) {
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
         BakedModel placed = PlacedModels.baked(itemId);
         if (placed != null) {
-            PrepTableRenderMath.Placement at = PrepTableRenderMath.placedOrigin(cell);
+            PrepTableRenderMath.Placement at = PrepTableRenderMath.placedOrigin(
+                    placedCell, PrepTableRenderMath.PLACED_SCALE);
             pose.pushPose();
             pose.translate(at.x(), at.y(), at.z());
+            float modelScale = (float) at.scale();
+            pose.scale(modelScale, modelScale, modelScale);
             HandWorkClientRenderer.applyFor(pose, table.getBlockPos());
             PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
             pose.popPose();
             return;
         }
-        drawFlat(stack, cell.x(), cell.z(), 1.05D, scale, pose, buffer, light, overlay, table, seed);
+        drawFlat(stack, flatCell.x(), flatCell.z(), 1.05D, scale, pose, buffer, light, overlay, table, seed);
     }
 
     private static void drawFlat(ItemStack stack, double x, double z, double y, float scale, PoseStack pose,

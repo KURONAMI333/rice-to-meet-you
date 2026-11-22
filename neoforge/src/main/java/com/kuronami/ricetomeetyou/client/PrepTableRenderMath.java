@@ -11,17 +11,39 @@ public final class PrepTableRenderMath {
     public static final Cell SECOND = new Cell(0.5D, 0.875D);
     public static final Cell TOOL = new Cell(0.5D, 0.125D);
 
+    /** 立体モデルの外形。16 単位で幅 4（中心から 2）と見積もる。 */
+    public static final double MODEL_HALF_WIDTH = 2.0D / 16.0D;
+
+    /**
+     * 立体材料の倍率と升目。平たい絵の分岐には使わない。
+     * 1.6 倍なら幅 4 のモデルは 0.4 ブロックになり、板の中央に 1 つ、
+     * 材料一と材料二が両方あれば左右に 0.44 離して並べても内側に収まる。
+     */
+    public static final double PLACED_SCALE = 1.6D;
+    public static final Cell PLACED_CENTER = new Cell(0.5D, 0.5D);
+    public static final Cell PLACED_MATERIAL = new Cell(0.28D, 0.5D);
+    public static final Cell PLACED_SECOND = new Cell(0.72D, 0.5D);
+
     private PrepTableRenderMath() {
     }
 
     public record Cell(double x, double z) {
     }
 
-    public record Placement(double x, double y, double z) {
+    public record Placement(double x, double y, double z, double scale) {
     }
 
-    /** モデルの中心 (0.5, 0.5) を升目に合わせ、底面を面に置く時の平行移動。 */
+    /** 平たい絵と同じ位置に底面を置く（倍率 1）。 */
     public static Placement placedOrigin(Cell cell) {
-        return new Placement(cell.x() - 0.5D, SURFACE_Y, cell.z() - 0.5D);
+        return placedOrigin(cell, 1.0D);
+    }
+
+    /**
+     * モデルの中心下 (8, 0, 8) を軸に scale 倍して升目へ置く。
+     * x/z の平行移動を 0.5*scale だけ引くので、拡大後もモデルの中心は升目に合い、
+     * y は原点（底面）から伸びるため上面の高さは変わらない。
+     */
+    public static Placement placedOrigin(Cell cell, double scale) {
+        return new Placement(cell.x() - 0.5D * scale, SURFACE_Y, cell.z() - 0.5D * scale, scale);
     }
 }
