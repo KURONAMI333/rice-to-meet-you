@@ -148,6 +148,27 @@ public class W5aHeldDishGameTests {
     }
 
     @SuppressWarnings("unchecked")
+    /** 器に置いた食べ物でない物（石）は「食べる」で消えず、手元へ返る（2026-11-23 R1 C）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nonFoodOnAPlateIsReturnedInsteadOfEaten(GameTestHelper helper) {
+        helper.setBlock(VESSEL, ModBlocks.PLATE.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(VESSEL);
+        VesselBlockEntity vessel = helper.getBlockEntity(VESSEL);
+        ItemStack stone = new ItemStack(net.minecraft.world.item.Items.STONE);
+        Player placer = mockPlayer(helper, stone, false);
+        BlockHitResult hit = new BlockHitResult(new Vec3(abs.getX() + 0.5D, abs.getY() + 0.1D, abs.getZ() + 0.5D),
+                Direction.UP, abs, false);
+        verify(helper, com.kuronami.ricetomeetyou.serving.VesselBlock.placeOn(
+                helper.getLevel(), abs, vessel, stone, placer, hit), "stone was not placed on the plate");
+        Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
+        verify(helper, com.kuronami.ricetomeetyou.serving.VesselBlock.eatFrom(
+                helper.getLevel(), abs, vessel, eater), "eating from the plate did nothing");
+        verify(helper, eater.getInventory().countItem(net.minecraft.world.item.Items.STONE) == 1,
+                "the stone was eaten away instead of returned");
+        helper.succeed();
+    }
+
     private static Optional<RecipeHolder<DeviceRecipe>> recipe(GameTestHelper helper, ResourceLocation id) {
         return helper.getLevel().getRecipeManager().byKey(id)
                 .map(holder -> (RecipeHolder<DeviceRecipe>) holder);

@@ -140,6 +140,17 @@ public class VesselBlock extends Block implements EntityBlock {
         if (eaten.isEmpty()) {
             return false;
         }
+        if (!isEdible(eaten)) {
+            // 器に置いた食べ物でない物（石など）は食べずに手元へ返す（R1 C: 無効果で消えていた）。
+            give(player, eaten);
+            if (vessel.contents().isEmpty()) {
+                ItemStack returned = vessel.contents().returnVessel(new ItemStack(vessel.getBlockState().getBlock().asItem()));
+                level.destroyBlock(pos, false);
+                give(player, returned);
+            }
+            vessel.markChanged();
+            return true;
+        }
         DishEffects.apply(eaten, player);
         vessel.markChanged();
         if (BowlAssembly.isRamen(eaten)) {
@@ -155,6 +166,13 @@ public class VesselBlock extends Block implements EntityBlock {
             give(player, returned);
         }
         return true;
+    }
+
+    /** 器から「食べる」で口に入る物か。料理・具の記録を持つ物・バニラの食べ物が該当する。 */
+    private static boolean isEdible(ItemStack stack) {
+        return DishEffects.isCatalogDish(stack)
+                || stack.has(net.minecraft.core.component.DataComponents.FOOD)
+                || !com.kuronami.ricetomeetyou.register.ModDataComponents.getIngredients(stack).isEmpty();
     }
 
     public static boolean takeFrom(Level level, BlockPos pos, VesselBlockEntity vessel, Player player,
