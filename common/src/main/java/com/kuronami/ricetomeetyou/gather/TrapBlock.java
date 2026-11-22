@@ -159,7 +159,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
                             boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TrapBlockEntity trap) {
-            for (ItemStack fish : trap.drain()) {
+            for (ItemStack fish : trap.takeCatchesForRemoval()) {
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), fish);
             }
         }

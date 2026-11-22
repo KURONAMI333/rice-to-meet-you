@@ -118,6 +118,10 @@ public final class DeviceCapabilities {
 
         @Override
         public FluidStack drain(FluidStack stack, FluidAction action) {
+            // 求められた種類と中身が違えば何も抜かない（水を油として渡さない）。
+            if (stack.isEmpty() || !fluidId(stack).equals(this.be.fluidId())) {
+                return FluidStack.EMPTY;
+            }
             int amount = this.be.drainFluid(stack.getAmount(), action.simulate());
             return fluidStack(this.be.fluidId(), amount);
         }

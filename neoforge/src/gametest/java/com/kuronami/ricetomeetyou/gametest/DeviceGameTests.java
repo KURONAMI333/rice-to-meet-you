@@ -74,6 +74,10 @@ public class DeviceGameTests {
                 IFluidHandler.FluidAction.EXECUTE);
         check(helper, added == 500 && device.fluidAmount() == 1500,
                 "fluid capability did not add water to the pot");
+        FluidStack wrongKind = fluids.drain(new FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 500),
+                IFluidHandler.FluidAction.EXECUTE);
+        check(helper, wrongKind.isEmpty() && device.fluidAmount() == 1500,
+                "draining another fluid took water out of the pot");
 
         check(helper, Blocks.CAMPFIRE.defaultBlockState().is(DeviceTags.HEAT_SOURCES),
                 "campfire is not a heat source");

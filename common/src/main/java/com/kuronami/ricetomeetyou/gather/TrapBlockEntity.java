@@ -51,10 +51,23 @@ public final class TrapBlockEntity extends BlockEntity {
 
     /** 仕掛けを上げる。捕えた生きた魚をすべて取り出す。 */
     public List<ItemStack> drain() {
+        List<ItemStack> result = this.takeCatches();
+        this.updateFilledState();
+        return result;
+    }
+
+    /**
+     * 壊される途中の仕掛けから魚を取り出す。ブロックの状態は書き換えない
+     * （削除中の同じマスへ setBlock すると、外側の削除が止まって仕掛けがアイテムと二重に残る）。
+     */
+    public List<ItemStack> takeCatchesForRemoval() {
+        return this.takeCatches();
+    }
+
+    private List<ItemStack> takeCatches() {
         List<ItemStack> result = new ArrayList<>(this.catches);
         this.catches.clear();
         this.timer = 0;
-        this.updateFilledState();
         this.setChanged();
         return result;
     }

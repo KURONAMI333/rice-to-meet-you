@@ -89,6 +89,22 @@ public class GatherGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void breakingAFilledPotRemovesItAndDropsTheCatchOnce(GameTestHelper helper) {
+        helper.setBiome(Biomes.WARM_OCEAN);
+        TrapBlockEntity pot = placeTrap(helper, ModBlocks.OCTOPUS_POT.get());
+        for (int i = 0; i < GatherRules.TRAP_INTERVAL_TICKS; i++) {
+            pot.serverTick();
+        }
+        helper.assertTrue(helper.getBlockState(TRAP).getValue(TrapBlock.FILLED), "the pot did not fill");
+        helper.getLevel().destroyBlock(helper.absolutePos(TRAP), true);
+        helper.assertFalse(helper.getBlockState(TRAP).getBlock() instanceof TrapBlock,
+                "the broken pot stayed in the world");
+        helper.assertTrue(droppedFish(helper) != null, "the caught octopus was not dropped");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void octopusPotStaysEmptyOutsideWarmOcean(GameTestHelper helper) {
         helper.setBiome(Biomes.OCEAN);
         TrapBlockEntity pot = placeTrap(helper, ModBlocks.OCTOPUS_POT.get());
