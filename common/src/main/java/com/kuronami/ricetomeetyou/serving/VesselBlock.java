@@ -152,6 +152,14 @@ public class VesselBlock extends Block implements EntityBlock {
             return true;
         }
         DishEffects.apply(eaten, player);
+        // 器から食べた分の満腹度。料理は手に持って食べる時と同じ食物成分（DishFood）、バニラの食べ物はその成分。
+        net.minecraft.world.food.FoodProperties food = eaten.get(net.minecraft.core.component.DataComponents.FOOD);
+        if (food == null && DishEffects.isCatalogDish(eaten)) {
+            food = com.kuronami.ricetomeetyou.dish.DishFood.PROPERTIES;
+        }
+        if (food != null) {
+            player.getFoodData().eat(food);
+        }
         vessel.markChanged();
         if (BowlAssembly.isRamen(eaten)) {
             var cells = vessel.contents().cellsForPersistence();
