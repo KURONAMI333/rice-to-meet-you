@@ -137,18 +137,34 @@ public class StorageRenderMathGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void fishBoxLinesTheFishUpAlongZ(GameTestHelper helper) {
-        // 段4は z 方向に4匹。x は中央 8/16、魚は横向き（Y 90度）
-        double[] expectedZ = {4.0D / 16.0D, 20.0D / 48.0D, 28.0D / 48.0D, 12.0D / 16.0D};
-        for (int i = 0; i < 4; i++) {
-            StorageRenderMath.CellPlacement at = StorageRenderMath.cellPlacement(StorageKind.FISH_BOX, i, 4);
-            near(helper, 8.0D / 16.0D, at.x(), "fish " + i + " x");
-            near(helper, 3.0D / 16.0D, at.y(), "fish " + i + " y");
-            near(helper, expectedZ[i], at.z(), "fish " + i + " z");
-            near(helper, 90.0D, at.yawDeg(), "fish " + i + " yaw");
+    public static void fishBoxLaysTwoFishAndStacksTheThird(GameTestHelper helper) {
+        // 魚は z 方向へ縦に寝かせる（Y 0/180度）。下の2匹は x 5/16 と 11/16（幅 6 で内側 2..14 に収まる）、
+        // 3匹目は中央 x 8/16 で 2/16 上に重ねる。段4も3匹まで
+        StorageRenderMath.CellPlacement first = StorageRenderMath.cellPlacement(StorageKind.FISH_BOX, 0, 4);
+        near(helper, 5.0D / 16.0D, first.x(), "fish 0 x");
+        near(helper, 3.0D / 16.0D, first.y(), "fish 0 y");
+        near(helper, 8.0D / 16.0D, first.z(), "fish 0 z");
+        near(helper, 0.0D, first.yawDeg(), "fish 0 yaw");
+        StorageRenderMath.CellPlacement second = StorageRenderMath.cellPlacement(StorageKind.FISH_BOX, 1, 4);
+        near(helper, 11.0D / 16.0D, second.x(), "fish 1 x");
+        near(helper, 3.0D / 16.0D, second.y(), "fish 1 y");
+        near(helper, 180.0D, second.yawDeg(), "fish 1 yaw");
+        StorageRenderMath.CellPlacement third = StorageRenderMath.cellPlacement(StorageKind.FISH_BOX, 2, 3);
+        near(helper, 8.0D / 16.0D, third.x(), "fish 2 x");
+        near(helper, 5.0D / 16.0D, third.y(), "fish 2 y");
+        StorageRenderMath.CellPlacement alone = StorageRenderMath.cellPlacement(StorageKind.FISH_BOX, 0, 1);
+        near(helper, 8.0D / 16.0D, alone.x(), "fish alone x");
+        near(helper, 8.0D / 16.0D, alone.z(), "fish alone z");
+        int[] expectedCount = {1, 2, 3, 3};
+        for (int stage = 1; stage <= 4; stage++) {
+            int count = StorageRenderMath.visibleCount(StorageKind.FISH_BOX, stage);
+            if (count != expectedCount[stage - 1]) {
+                helper.fail("fish box stage " + stage + " draws " + count);
+            }
         }
-        near(helper, 8.0D / 16.0D, StorageRenderMath.cellPlacement(StorageKind.FISH_BOX, 0, 1).z(),
-                "fish alone z");
+        if (StorageRenderMath.visibleCount(StorageKind.BASKET, 4) != 4) {
+            helper.fail("basket must draw every stage");
+        }
         helper.succeed();
     }
 

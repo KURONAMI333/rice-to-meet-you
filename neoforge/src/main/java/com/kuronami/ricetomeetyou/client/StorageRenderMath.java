@@ -53,7 +53,7 @@ public final class StorageRenderMath {
     }
 
     /**
-     * 升目に並べる種類の中身の置き場所。籠は1升に2個を寄せて置き、魚箱は1列に並べる。
+     * 升目に並べる種類の中身の置き場所。籠は1升に2個を寄せて置き、魚箱は下に2匹並べて3匹目を上に重ねる。
      * それ以外の種類は升目の並べ方を変えないので null を返す。
      */
     public static CellPlacement cellPlacement(StorageKind kind, int index, int stage) {
@@ -71,9 +71,36 @@ public final class StorageRenderMath {
                     cell[1], 90.0F);
         }
         if (kind == StorageKind.FISH_BOX) {
-            float[] cell = kind.placement().cell(index, 1, Math.max(1, stage));
-            return new CellPlacement(cell[0], kind.placement().surfaceY(), cell[1], 90.0F);
+            // 魚（幅 6・長さ 9）は z 方向へ縦に寝かせる。箱の内側 x 2..14 に2匹がちょうど並び、
+            // 3匹目は中央で一段上に重ねる。2匹目は頭を逆へ向けて1匹ずつ読めるようにする
+            double y = kind.placement().surfaceY();
+            int visible = visibleCount(kind, stage);
+            if (visible == 1) {
+                return new CellPlacement(8.0D / 16.0D, y, 8.0D / 16.0D, 0.0F);
+            }
+            if (index == 0) {
+                return new CellPlacement(5.0D / 16.0D, y, 8.0D / 16.0D, 0.0F);
+            }
+            if (index == 1) {
+                return new CellPlacement(11.0D / 16.0D, y, 8.0D / 16.0D, 180.0F);
+            }
+            return new CellPlacement(8.0D / 16.0D, y + FISH_STACK_RISE, 8.0D / 16.0D, 0.0F);
         }
         return null;
+    }
+
+    /** 重ねた魚を下の2匹の上に載せる高さ（魚の厚み 2/16）。 */
+    private static final double FISH_STACK_RISE = 2.0D / 16.0D;
+
+    /**
+     * 升目に並べる中身を実際に描く数。魚箱は箱に収まる3匹（下2・上1）までにし、段4も3匹で描く。
+     * それ以外の種類は段の数をそのまま描く。
+     */
+    public static int visibleCount(StorageKind kind, int stage) {
+        int count = Math.max(1, stage);
+        if (kind == StorageKind.FISH_BOX) {
+            return Math.min(count, 3);
+        }
+        return count;
     }
 }

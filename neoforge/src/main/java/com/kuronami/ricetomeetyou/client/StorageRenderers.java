@@ -70,7 +70,8 @@ public final class StorageRenderers {
             // 甕は蓋付きで中身（酒・醤油・油などの液体）は蓋の上に置くので、液体の立体（溜まり）は使わず平たい絵にする
             BakedModel placed = kind == StorageKind.HANGING || kind == StorageKind.JAR ? null : PlacedModels.baked(itemId);
             if (placed != null) {
-                for (int i = 0; i < stage; i++) {
+                int count = StorageRenderMath.visibleCount(kind, stage);
+                for (int i = 0; i < count; i++) {
                     StorageRenderMath.CellPlacement at = StorageRenderMath.cellPlacement(kind, i, stage);
                     poseStack.pushPose();
                     if (at == null) {
