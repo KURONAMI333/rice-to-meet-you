@@ -534,7 +534,7 @@ public class W5bDishGameTests {
 
     private static void done(GameTestHelper helper) {
         WaitTime.setSpeedMultiplierOverride(null);
-        WorkRecordManager.cancel(UUID.fromString("00000000-0000-0000-0000-000000000001"), POS);
+        WorkRecordManager.discard(UUID.fromString("00000000-0000-0000-0000-000000000001"), POS);
         helper.succeed();
     }
 

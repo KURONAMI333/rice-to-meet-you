@@ -5,6 +5,6 @@ import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
 
-public record WorkStartInfo(UUID worker, BlockPos pos, HandWorkType type, long totalMillis,
+public record WorkStartInfo(UUID worker, long id, BlockPos pos, HandWorkType type, long totalMillis,
                             List<Float> needleFractions, List<Double> bandCenters) {
 }

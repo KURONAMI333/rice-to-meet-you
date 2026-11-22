@@ -205,6 +205,7 @@ public final class SkillCheckClient {
             return;
         }
         BlockPos pos = activeWork.pos();
+        long workId = activeWork.workId();
         stopNeedle();
         activeWork = null;
         OUTCOMES.clear();
@@ -212,7 +213,7 @@ public final class SkillCheckClient {
         nextNeedle = 0;
         frozenUntilMillis = 0L;
         lastTickMillis = 0L;
-        sendIfConnected(new WorkCancelPayload(pos));
+        sendIfConnected(new WorkCancelPayload(pos, workId));
     }
 
     private static void completeActive() {

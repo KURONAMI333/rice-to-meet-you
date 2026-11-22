@@ -12,7 +12,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-public record WorkStartPayload(BlockPos pos, int workType, long totalMillis,
+public record WorkStartPayload(BlockPos pos, long workId, int workType, long totalMillis,
                                List<Float> needleFractions, List<Double> bandCenters) implements CustomPacketPayload {
 
     private static final int MAX_NEEDLES = 64;
@@ -25,6 +25,7 @@ public record WorkStartPayload(BlockPos pos, int workType, long totalMillis,
                 @Override
                 public void encode(RegistryFriendlyByteBuf buf, WorkStartPayload payload) {
                     buf.writeBlockPos(payload.pos());
+                    buf.writeLong(payload.workId());
                     buf.writeByte(payload.workType());
                     buf.writeLong(payload.totalMillis());
                     buf.writeVarInt(payload.needleFractions().size());
@@ -40,6 +41,7 @@ public record WorkStartPayload(BlockPos pos, int workType, long totalMillis,
                 @Override
                 public WorkStartPayload decode(RegistryFriendlyByteBuf buf) {
                     BlockPos pos = buf.readBlockPos();
+                    long workId = buf.readLong();
                     int type = buf.readUnsignedByte();
                     long total = buf.readLong();
                     int needleCount = Math.min(Math.max(buf.readVarInt(), 0), MAX_NEEDLES);
@@ -52,7 +54,7 @@ public record WorkStartPayload(BlockPos pos, int workType, long totalMillis,
                     for (int i = 0; i < bandCount; i++) {
                         centers.add(buf.readDouble());
                     }
-                    return new WorkStartPayload(pos, type, total, fractions, centers);
+                    return new WorkStartPayload(pos, workId, type, total, fractions, centers);
                 }
             };
 

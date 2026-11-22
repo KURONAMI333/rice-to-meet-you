@@ -15,7 +15,7 @@ public final class WorkStartPlanner {
     private WorkStartPlanner() {
     }
 
-    public static WorkStartInfo plan(UUID worker, BlockPos pos, HandWorkType type,
+    public static WorkStartInfo plan(UUID worker, long id, BlockPos pos, HandWorkType type,
                                      long totalMillis, Random random, SkillCheckSpec spec) {
         WorkProgress progress = WorkProgress.of(totalMillis);
         List<Float> fractions = new ArrayList<>();
@@ -26,6 +26,6 @@ public final class WorkStartPlanner {
                 centers.add(SkillCheckJudge.randomBandCenter(random, spec));
             }
         }
-        return new WorkStartInfo(worker, pos.immutable(), type, totalMillis, fractions, centers);
+        return new WorkStartInfo(worker, id, pos.immutable(), type, totalMillis, fractions, centers);
     }
 }

@@ -49,7 +49,7 @@ public final class WorkNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("1");
+        var registrar = event.registrar("2");
         registrar.playToServer(
                 WorkCompletePayload.TYPE, WorkCompletePayload.CODEC, WorkNetwork::handle);
         registrar.playToServer(
@@ -68,7 +68,7 @@ public final class WorkNetwork {
                 return;
             }
             PacketDistributor.sendToPlayer(player, new WorkStartPayload(
-                    info.pos(), info.type().ordinal(), info.totalMillis(),
+                    info.pos(), info.id(), info.type().ordinal(), info.totalMillis(),
                     new ArrayList<>(info.needleFractions()), new ArrayList<>(info.bandCenters())));
             playStartSound(player.serverLevel(), info);
         });
@@ -112,10 +112,10 @@ public final class WorkNetwork {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        context.enqueueWork(() -> handleCancelFor(serverPlayer.getUUID(), payload.pos()));
+        context.enqueueWork(() -> handleCancelFor(serverPlayer.getUUID(), payload.pos(), payload.workId()));
     }
 
-    public static void handleCancelFor(java.util.UUID worker, BlockPos pos) {
-        WorkRecordManager.cancel(worker, pos);
+    public static void handleCancelFor(java.util.UUID worker, BlockPos pos, long workId) {
+        WorkRecordManager.cancel(worker, pos, workId);
     }
 }

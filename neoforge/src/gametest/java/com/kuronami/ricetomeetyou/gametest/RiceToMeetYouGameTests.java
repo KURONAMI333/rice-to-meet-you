@@ -88,7 +88,7 @@ public class RiceToMeetYouGameTests {
         DummyWorkSite site = GametestWorkRecipes.gripSite();
         WorkRecordManager.start(worker, pos, GametestWorkRecipes.GRIP,
                 site.currentMaterials(), HandWorkType.GRIP);
-        WorkRecordManager.cancel(worker, pos);
+        WorkRecordManager.discard(worker, pos);
         var outcome = WorkRecordManager.complete(worker, Vec3.atCenterOf(pos), pos,
                 List.of(CheckOutcome.GREAT), site);
         check(helper, outcome.result() == WorkResult.DISCARDED, "cancelled work was not discarded");
@@ -510,7 +510,7 @@ public class RiceToMeetYouGameTests {
         UUID worker = UUID.randomUUID();
         WorkRecordManager.start(worker, abs, DeviceKind.SUSHI_OKE.recipeTypeId(),
                 device.currentMaterials(), HandWorkType.MIX);
-        WorkRecordManager.cancel(worker, abs);
+        WorkRecordManager.discard(worker, abs);
         WorkRecordManager.Outcome cancelled = WorkRecordManager.complete(worker,
                 Vec3.atCenterOf(abs), abs, List.of(CheckOutcome.GREAT), device);
         check(helper, cancelled.result() == WorkResult.DISCARDED, "cancelled mix was not discarded");

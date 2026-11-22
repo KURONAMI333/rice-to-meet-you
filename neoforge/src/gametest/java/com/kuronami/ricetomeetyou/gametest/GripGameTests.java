@@ -110,7 +110,7 @@ public class GripGameTests {
         check(helper, state.useWithoutItem(helper.getLevel(), bare, hitAt(absolute, true)) == InteractionResult.SUCCESS,
                 "bare hand did not start the grip work");
         check(helper, WorkRecordManager.recordCount() == before + 1, "no work record was created");
-        WorkRecordManager.cancel(bare.getUUID(), absolute);
+        WorkRecordManager.discard(bare.getUUID(), absolute);
         check(helper, table.hasRiceAndFillet(), "cancelling consumed the materials");
         check(helper, helper.getEntities(EntityType.ITEM).isEmpty(), "cancelling produced an item");
         helper.succeed();

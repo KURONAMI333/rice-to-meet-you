@@ -208,7 +208,7 @@ public class P2_7dChirashiGameTests {
         check(helper, helper.getBlockState(VESSEL).useWithoutItem(helper.getLevel(), eater, hit)
                 == InteractionResult.SUCCESS, "the vessel did not serve the dish");
         check(helper, helper.getBlockState(VESSEL).isAir(), "the vessel was not returned");
-        WorkRecordManager.cancel(UUID.fromString("00000000-0000-0000-0000-000000000001"), TABLE);
+        WorkRecordManager.discard(UUID.fromString("00000000-0000-0000-0000-000000000001"), TABLE);
         return eater;
     }
 

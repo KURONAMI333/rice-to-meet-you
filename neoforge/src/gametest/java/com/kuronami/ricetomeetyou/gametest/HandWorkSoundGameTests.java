@@ -40,7 +40,7 @@ public class HandWorkSoundGameTests {
                 UUID worker = UUID.randomUUID();
                 WorkRecordManager.start(worker, pos, GametestWorkRecipes.GRIP,
                         List.of(new ItemStack(Items.WHEAT, 1)), type);
-                WorkRecordManager.cancel(worker, pos);
+                WorkRecordManager.discard(worker, pos);
             }
         } finally {
             WorkRecordManager.setStartListener(previous);

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityRules;
@@ -25,6 +26,7 @@ public final class WorkRecordManager {
 
     private static final Map<Key, WorkRecord> RECORDS = new HashMap<>();
     private static final Map<BlockPos, SharedWork> SHARED = new HashMap<>();
+    private static final AtomicLong NEXT_ID = new AtomicLong();
 
     public interface StartListener {
         void onWorkStarted(WorkStartInfo info);
@@ -45,11 +47,15 @@ public final class WorkRecordManager {
         return startListener;
     }
 
-    private static void notifyStarted(UUID worker, BlockPos pos, HandWorkType type) {
-        startListener.onWorkStarted(WorkStartPlanner.plan(worker, pos, type,
+    private static void notifyStarted(UUID worker, long id, BlockPos pos, HandWorkType type) {
+        startListener.onWorkStarted(WorkStartPlanner.plan(worker, id, pos, type,
                 WorkProgress.DEFAULT_TOTAL_MILLIS,
                 new Random(System.nanoTime() ^ worker.getLeastSignificantBits()),
                 SkillCheckSpec.DEFAULT));
+    }
+
+    private static long nextId() {
+        return NEXT_ID.incrementAndGet();
     }
 
     public record Outcome(WorkResult result, Quality quality) {
@@ -77,6 +83,7 @@ public final class WorkRecordManager {
         private final Set<UUID> workers = new HashSet<>();
         private final Map<UUID, List<CheckOutcome>> outcomes = new HashMap<>();
         private final long startedMillis;
+        private final long id;
         /** The site seen at the last submission, so a record can finish when a remaining worker leaves. */
         private WorkSite lastSite;
 
@@ -85,6 +92,7 @@ public final class WorkRecordManager {
             this.materials = materials;
             this.type = type;
             this.startedMillis = System.currentTimeMillis();
+            this.id = nextId();
         }
     }
 
@@ -103,8 +111,9 @@ public final class WorkRecordManager {
             return;
         }
         RECORDS.put(key,
-                new WorkRecord(worker, pos.immutable(), recipe, snapshot, type, System.currentTimeMillis()));
-        notifyStarted(worker, pos, type);
+                new WorkRecord(worker, pos.immutable(), recipe, snapshot, type, System.currentTimeMillis(),
+                        nextId()));
+        notifyStarted(worker, RECORDS.get(key).id(), pos, type);
     }
 
     public static synchronized Outcome complete(UUID worker, Vec3 workerPosition, BlockPos pos,
@@ -140,7 +149,20 @@ public final class WorkRecordManager {
         return Outcome.completed(quality);
     }
 
-    public static synchronized void cancel(UUID worker, BlockPos pos) {
+    public static synchronized void cancel(UUID worker, BlockPos pos, long id) {
+        Key key = new Key(worker, pos.immutable());
+        WorkRecord record = RECORDS.get(key);
+        if (record != null && record.id() == id) {
+            RECORDS.remove(key);
+        }
+        SharedWork shared = SHARED.get(pos.immutable());
+        if (shared != null && shared.id == id) {
+            leaveShared(pos.immutable(), shared, worker);
+        }
+    }
+
+    /** Drops whatever record is at the position, whatever its id. For test cleanup and server-side resets. */
+    public static synchronized void discard(UUID worker, BlockPos pos) {
         RECORDS.remove(new Key(worker, pos.immutable()));
         SharedWork shared = SHARED.get(pos.immutable());
         if (shared != null) {
@@ -227,7 +249,7 @@ public final class WorkRecordManager {
             return;
         }
         shared.workers.add(worker);
-        notifyStarted(worker, key, type);
+        notifyStarted(worker, shared.id, key, type);
     }
 
     /** Adds one worker's outcomes to the shared record; the last worker to submit finishes the work once. */

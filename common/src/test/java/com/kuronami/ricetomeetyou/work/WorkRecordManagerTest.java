@@ -84,7 +84,7 @@ class WorkRecordManagerTest {
         UUID worker = UUID.randomUUID();
         StubSite site = new StubSite();
         WorkRecordManager.start(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
-        WorkRecordManager.cancel(worker, POS);
+        WorkRecordManager.discard(worker, POS);
         var outcome = WorkRecordManager.complete(worker, NEAR, POS,
                 List.of(CheckOutcome.GREAT), site);
         assertEquals(WorkResult.DISCARDED, outcome.result());

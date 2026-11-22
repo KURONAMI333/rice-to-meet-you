@@ -26,12 +26,12 @@ class WorkStartPlannerTest {
 
     @Test
     void needleCountDependsOnDurationAndNeverZero() {
-        WorkStartInfo shortWork = WorkStartPlanner.plan(WORKER, POS, HandWorkType.GRIP,
+        WorkStartInfo shortWork = WorkStartPlanner.plan(WORKER, 1L, POS, HandWorkType.GRIP,
                 1000L, new Random(1L), SkillCheckSpec.DEFAULT);
         assertEquals(1, shortWork.needleFractions().size());
         assertEquals(1, shortWork.bandCenters().size());
 
-        WorkStartInfo longWork = WorkStartPlanner.plan(WORKER, POS, HandWorkType.GRIP,
+        WorkStartInfo longWork = WorkStartPlanner.plan(WORKER, 1L, POS, HandWorkType.GRIP,
                 5000L, new Random(1L), SkillCheckSpec.DEFAULT);
         assertEquals(3, longWork.needleFractions().size());
         assertEquals(3, longWork.bandCenters().size());
@@ -40,7 +40,7 @@ class WorkStartPlannerTest {
 
     @Test
     void spinWorkHasNoNeedles() {
-        WorkStartInfo spin = WorkStartPlanner.plan(WORKER, POS, HandWorkType.SPIN,
+        WorkStartInfo spin = WorkStartPlanner.plan(WORKER, 1L, POS, HandWorkType.SPIN,
                 5000L, new Random(1L), SkillCheckSpec.DEFAULT);
         assertTrue(spin.needleFractions().isEmpty());
         assertTrue(spin.bandCenters().isEmpty());
@@ -51,7 +51,7 @@ class WorkStartPlannerTest {
         SkillCheckSpec spec = SkillCheckSpec.DEFAULT;
         double low = spec.bandMinDegrees() + spec.goodHalfWidthDegrees();
         double high = spec.bandMaxDegrees() - spec.goodHalfWidthDegrees();
-        WorkStartInfo info = WorkStartPlanner.plan(WORKER, POS, HandWorkType.CUT,
+        WorkStartInfo info = WorkStartPlanner.plan(WORKER, 1L, POS, HandWorkType.CUT,
                 9000L, new Random(42L), spec);
         for (double center : info.bandCenters()) {
             assertTrue(center >= low && center <= high);

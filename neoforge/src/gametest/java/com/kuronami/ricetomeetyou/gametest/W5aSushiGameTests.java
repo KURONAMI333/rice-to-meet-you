@@ -317,7 +317,7 @@ public class W5aSushiGameTests {
         check(helper, com.kuronami.ricetomeetyou.serving.VesselBlock.eatFrom(
                 helper.getLevel(), vesselAbs, vessel, player(helper, VESSEL)), name + " was not eaten");
         check(helper, helper.getBlockState(VESSEL).is(Blocks.AIR), name + " did not return the sushi geta");
-        WorkRecordManager.cancel(UUID.fromString("00000000-0000-0000-0000-000000000001"), TABLE);
+        WorkRecordManager.discard(UUID.fromString("00000000-0000-0000-0000-000000000001"), TABLE);
     }
 
     private static boolean cutFish(GameTestHelper helper, Item fish, Item byproduct) {
