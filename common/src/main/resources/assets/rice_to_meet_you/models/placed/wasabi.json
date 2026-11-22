@@ -1,21 +1,23 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/wasabi_root",
-  "w": "rice_to_meet_you:placed/wasabi_root",
-  "l": "rice_to_meet_you:placed/tea_steamed"
+  "particle": "rice_to_meet_you:placed/wasabi_root2",
+  "w": "rice_to_meet_you:placed/wasabi_root2",
+  "c": "rice_to_meet_you:placed/wasabi_cut",
+  "st": "rice_to_meet_you:placed/negi_bit",
+  "l": "rice_to_meet_you:placed/wasabi_leaf"
  },
  "elements": [
   {
    "from": [
-    7.25,
+    6.75,
     0,
-    5.5
+    6.0
    ],
    "to": [
-    8.75,
-    1.5,
-    9.5
+    9.25,
+    2.25,
+    11.0
    ],
    "faces": {
     "north": {
@@ -36,18 +38,135 @@
     "down": {
      "texture": "#w"
     }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     8
+    ],
+    "axis": "y",
+    "angle": -22.5
    }
   },
   {
    "from": [
     7.0,
     0.25,
-    9.5
+    11.0
    ],
    "to": [
     9.0,
-    1.25,
-    11.0
+    2.0,
+    11.1
+   ],
+   "faces": {
+    "south": {
+     "texture": "#c"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     8
+    ],
+    "axis": "y",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    7.5,
+    1.0,
+    3.5
+   ],
+   "to": [
+    8.0,
+    1.5,
+    6.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#st"
+    },
+    "east": {
+     "texture": "#st"
+    },
+    "south": {
+     "texture": "#st"
+    },
+    "west": {
+     "texture": "#st"
+    },
+    "up": {
+     "texture": "#st"
+    },
+    "down": {
+     "texture": "#st"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     8
+    ],
+    "axis": "y",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    8.25,
+    1.0,
+    3.75
+   ],
+   "to": [
+    8.75,
+    1.5,
+    6.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#st"
+    },
+    "east": {
+     "texture": "#st"
+    },
+    "south": {
+     "texture": "#st"
+    },
+    "west": {
+     "texture": "#st"
+    },
+    "up": {
+     "texture": "#st"
+    },
+    "down": {
+     "texture": "#st"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.5,
+     1,
+     6
+    ],
+    "axis": "y",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    6.5,
+    1.5,
+    2.5
+   ],
+   "to": [
+    8.5,
+    1.75,
+    4.25
    ],
    "faces": {
     "north": {
@@ -68,6 +187,15 @@
     "down": {
      "texture": "#l"
     }
+   },
+   "rotation": {
+    "origin": [
+     7.5,
+     1.5,
+     3.5
+    ],
+    "axis": "y",
+    "angle": -22.5
    }
   }
  ]
