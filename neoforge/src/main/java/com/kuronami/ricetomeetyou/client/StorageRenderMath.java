@@ -89,6 +89,28 @@ public final class StorageRenderMath {
         return null;
     }
 
+    /**
+     * 立体の置き物が無い中身（バニラの鮭・フグ・熱帯魚など）を平たいアイテムの絵で描く時の置き場所。
+     * x/z はブロック単位、y は器の面（surfaceY）からの高さ。魚箱は下に2匹（x 5/16・11/16）、3匹目を中央で
+     * 2.5/16 上げて 1/16 手前に出す（同じ面に重ねると絵がちらつく）。それ以外の種類は null（升目の並べ方のまま）。
+     */
+    public static CellPlacement spritePlacement(StorageKind kind, int index, int stage) {
+        if (kind != StorageKind.FISH_BOX) {
+            return null;
+        }
+        int visible = visibleCount(kind, stage);
+        if (visible == 1) {
+            return new CellPlacement(8.0D / 16.0D, 0.0D, 8.0D / 16.0D, 0.0F);
+        }
+        if (index == 0) {
+            return new CellPlacement(5.0D / 16.0D, 0.0D, 7.5D / 16.0D, 0.0F);
+        }
+        if (index == 1) {
+            return new CellPlacement(11.0D / 16.0D, 0.0D, 7.5D / 16.0D, 0.0F);
+        }
+        return new CellPlacement(8.0D / 16.0D, 2.5D / 16.0D, 8.5D / 16.0D, 0.0F);
+    }
+
     /** 重ねた魚を下の2匹の上に載せる高さ（魚の厚み 2/16）。 */
     private static final double FISH_STACK_RISE = 2.0D / 16.0D;
 

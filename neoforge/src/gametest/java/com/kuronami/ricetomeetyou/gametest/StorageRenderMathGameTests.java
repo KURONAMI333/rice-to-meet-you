@@ -170,6 +170,29 @@ public class StorageRenderMathGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void fishBoxSpritesStackTheThirdInFront(GameTestHelper helper) {
+        // 立体の無い魚（鮭・フグ）の平たい絵も下に2匹、3匹目は上げて手前（z が大きい）に出す
+        StorageRenderMath.CellPlacement first = StorageRenderMath.spritePlacement(StorageKind.FISH_BOX, 0, 4);
+        StorageRenderMath.CellPlacement second = StorageRenderMath.spritePlacement(StorageKind.FISH_BOX, 1, 4);
+        StorageRenderMath.CellPlacement third = StorageRenderMath.spritePlacement(StorageKind.FISH_BOX, 2, 4);
+        near(helper, 5.0D / 16.0D, first.x(), "sprite 0 x");
+        near(helper, 11.0D / 16.0D, second.x(), "sprite 1 x");
+        near(helper, 0.0D, first.y(), "sprite 0 rise");
+        near(helper, 8.0D / 16.0D, third.x(), "sprite 2 x");
+        near(helper, 2.5D / 16.0D, third.y(), "sprite 2 rise");
+        if (!(third.z() > first.z())) {
+            helper.fail("third sprite must sit in front of the bottom pair");
+        }
+        near(helper, 8.0D / 16.0D, StorageRenderMath.spritePlacement(StorageKind.FISH_BOX, 0, 1).x(),
+                "sprite alone x");
+        if (StorageRenderMath.spritePlacement(StorageKind.BASKET, 0, 4) != null) {
+            helper.fail("basket sprites keep the plain cell layout");
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void otherKindsKeepTheirOldCellLayout(GameTestHelper helper) {
         for (StorageKind kind : StorageKind.values()) {
             if (kind == StorageKind.BASKET || kind == StorageKind.FISH_BOX) {

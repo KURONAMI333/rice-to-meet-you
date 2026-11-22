@@ -92,10 +92,13 @@ public final class StorageRenderers {
 
             // 吊るしは面に載せるのではなく、縄の下の中心（surfaceY）に絵の中心を置く。
             double y = kind == StorageKind.HANGING ? shape.surfaceY() : shape.surfaceY() + 0.225D;
-            for (int i = 0; i < stage; i++) {
-                float[] at = shape.cell(i, stage, 1);
+            int spriteCount = StorageRenderMath.visibleCount(kind, stage);
+            for (int i = 0; i < spriteCount; i++) {
+                StorageRenderMath.CellPlacement sprite = StorageRenderMath.spritePlacement(kind, i, stage);
+                float[] at = sprite == null ? shape.cell(i, stage, 1)
+                        : new float[]{(float) sprite.x(), (float) sprite.z()};
                 poseStack.pushPose();
-                poseStack.translate(at[0], y, at[1]);
+                poseStack.translate(at[0], y + (sprite == null ? 0.0D : sprite.y()), at[1]);
                 poseStack.scale(0.45F, 0.45F, 0.45F);
                 Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
                         packedLight, packedOverlay, poseStack, buffer, container.getLevel(), seed + i);
