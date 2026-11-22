@@ -1,24 +1,30 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/matcha",
-  "m": "rice_to_meet_you:placed/matcha"
+  "t": "rice_to_meet_you:placed/sl_whole_matcha",
+  "particle": "rice_to_meet_you:placed/sl_whole_matcha"
  },
  "elements": [
   {
    "from": [
     5,
-    4.0,
+    4,
     5
    ],
    "to": [
     11,
-    5.0,
+    5,
     11
    ],
    "faces": {
     "up": {
-     "texture": "#m"
+     "uv": [
+      0.0,
+      0.0,
+      6.0,
+      6.0
+     ],
+     "texture": "#t"
     }
    }
   }

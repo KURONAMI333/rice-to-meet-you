@@ -1,24 +1,30 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/hot_water",
-  "w": "rice_to_meet_you:placed/hot_water"
+  "t": "rice_to_meet_you:placed/sl_whole_hot_water",
+  "particle": "rice_to_meet_you:placed/sl_whole_hot_water"
  },
  "elements": [
   {
    "from": [
     5,
-    4.0,
+    4,
     5
    ],
    "to": [
     11,
-    5.0,
+    5,
     11
    ],
    "faces": {
     "up": {
-     "texture": "#w"
+     "uv": [
+      0.0,
+      0.0,
+      6.0,
+      6.0
+     ],
+     "texture": "#t"
     }
    }
   }

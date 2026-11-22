@@ -1,72 +1,72 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/tea_leaf",
-  "l": "rice_to_meet_you:placed/tea_leaf"
+  "t": "rice_to_meet_you:placed/sl_tea_leaves",
+  "particle": "rice_to_meet_you:placed/sl_tea_leaves"
  },
  "elements": [
   {
    "from": [
     6.5,
-    0,
-    6.5
+    0.01,
+    5
    ],
    "to": [
     9.5,
-    0.5,
-    9.5
+    0.01,
+    11
    ],
    "faces": {
-    "north": {
-     "texture": "#l"
-    },
-    "east": {
-     "texture": "#l"
-    },
-    "south": {
-     "texture": "#l"
-    },
-    "west": {
-     "texture": "#l"
-    },
     "up": {
-     "texture": "#l"
-    },
-    "down": {
-     "texture": "#l"
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      6.0
+     ],
+     "texture": "#t"
     }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "y",
+    "origin": [
+     8,
+     0,
+     8
+    ]
    }
   },
   {
    "from": [
-    7.25,
+    6.5,
     0.5,
-    7.0
+    5.5
    ],
    "to": [
-    9.0,
-    1.0,
-    9.0
+    9.5,
+    0.5,
+    10.5
    ],
    "faces": {
-    "north": {
-     "texture": "#l"
-    },
-    "east": {
-     "texture": "#l"
-    },
-    "south": {
-     "texture": "#l"
-    },
-    "west": {
-     "texture": "#l"
-    },
     "up": {
-     "texture": "#l"
-    },
-    "down": {
-     "texture": "#l"
+     "uv": [
+      3.0,
+      0.0,
+      6.0,
+      5.0
+     ],
+     "texture": "#t"
     }
+   },
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     8,
+     0,
+     8
+    ]
    }
   }
  ]

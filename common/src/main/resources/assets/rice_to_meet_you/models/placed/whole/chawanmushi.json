@@ -1,90 +1,121 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/custard",
-  "c": "rice_to_meet_you:placed/custard",
-  "g": "rice_to_meet_you:placed/mitsuba",
-  "s": "rice_to_meet_you:placed/neta_shrimp"
+  "t": "rice_to_meet_you:placed/sl_whole_chawanmushi",
+  "particle": "rice_to_meet_you:placed/sl_whole_chawanmushi"
  },
  "elements": [
   {
    "from": [
     5,
-    4.0,
+    4,
     5
    ],
    "to": [
     11,
-    5.0,
+    5,
     11
    ],
    "faces": {
     "up": {
-     "texture": "#c"
+     "uv": [
+      0.0,
+      0.0,
+      6.0,
+      6.0
+     ],
+     "texture": "#t"
     }
    }
   },
   {
    "from": [
-    6.5,
-    4.9,
+    6,
+    4.5,
     6.5
    ],
    "to": [
-    8.5,
-    5.300000000000001,
-    8.0
+    8,
+    5.5,
+    7.5
    ],
    "faces": {
-    "north": {
-     "texture": "#s"
-    },
-    "east": {
-     "texture": "#s"
-    },
-    "south": {
-     "texture": "#s"
-    },
-    "west": {
-     "texture": "#s"
-    },
     "up": {
-     "texture": "#s"
+     "uv": [
+      8.0,
+      0.0,
+      10.0,
+      1.0
+     ],
+     "texture": "#t"
     },
     "down": {
-     "texture": "#s"
+     "uv": [
+      8.0,
+      0.0,
+      10.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      12.0,
+      0.0,
+      10.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      10.0,
+      0.0,
+      12.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      13.0,
+      0.0,
+      12.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      12.0,
+      0.0,
+      13.0,
+      1.0
+     ],
+     "texture": "#t"
     }
    }
   },
   {
    "from": [
     8.5,
-    4.9,
+    5.01,
     8.5
    ],
    "to": [
-    9.5,
-    5.2,
-    9.5
+    10.5,
+    5.01,
+    10.5
    ],
    "faces": {
-    "north": {
-     "texture": "#g"
-    },
-    "east": {
-     "texture": "#g"
-    },
-    "south": {
-     "texture": "#g"
-    },
-    "west": {
-     "texture": "#g"
-    },
     "up": {
-     "texture": "#g"
-    },
-    "down": {
-     "texture": "#g"
+     "uv": [
+      6.0,
+      0.0,
+      8.0,
+      2.0
+     ],
+     "texture": "#t"
     }
    }
   }

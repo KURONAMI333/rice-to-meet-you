@@ -1,8 +1,8 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/rice_bed",
-  "r": "rice_to_meet_you:placed/rice_bed"
+  "t": "rice_to_meet_you:placed/sl_device_mortar_steamed_glutinous_rice",
+  "particle": "rice_to_meet_you:placed/sl_device_mortar_steamed_glutinous_rice"
  },
  "elements": [
   {
@@ -13,91 +13,113 @@
    ],
    "to": [
     13,
-    8.25,
+    8,
     13
    ],
    "faces": {
-    "north": {
-     "texture": "#r"
+    "up": {
+     "uv": [
+      0.0,
+      0.0,
+      10.0,
+      10.0
+     ],
+     "texture": "#t"
     },
-    "east": {
-     "texture": "#r"
+    "north": {
+     "uv": [
+      10.0,
+      10.0,
+      0.0,
+      11.0
+     ],
+     "texture": "#t"
     },
     "south": {
-     "texture": "#r"
+     "uv": [
+      0.0,
+      10.0,
+      10.0,
+      11.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      10.0,
+      11.0,
+      0.0,
+      12.0
+     ],
+     "texture": "#t"
     },
     "west": {
-     "texture": "#r"
-    },
-    "up": {
-     "texture": "#r"
-    },
-    "down": {
-     "texture": "#r"
+     "uv": [
+      0.0,
+      11.0,
+      10.0,
+      12.0
+     ],
+     "texture": "#t"
     }
    }
   },
   {
    "from": [
-    4.5,
-    8.25,
-    4.5
+    5,
+    8,
+    5
    ],
    "to": [
-    11.5,
-    9.0,
-    11.5
+    11,
+    9,
+    11
    ],
    "faces": {
-    "north": {
-     "texture": "#r"
+    "up": {
+     "uv": [
+      10.0,
+      0.0,
+      16.0,
+      6.0
+     ],
+     "texture": "#t"
     },
-    "east": {
-     "texture": "#r"
+    "north": {
+     "uv": [
+      16.0,
+      11.0,
+      10.0,
+      12.0
+     ],
+     "texture": "#t"
     },
     "south": {
-     "texture": "#r"
-    },
-    "west": {
-     "texture": "#r"
-    },
-    "up": {
-     "texture": "#r"
-    },
-    "down": {
-     "texture": "#r"
-    }
-   }
-  },
-  {
-   "from": [
-    6.5,
-    9.0,
-    6.5
-   ],
-   "to": [
-    9.5,
-    9.5,
-    9.5
-   ],
-   "faces": {
-    "north": {
-     "texture": "#r"
+     "uv": [
+      10.0,
+      11.0,
+      16.0,
+      12.0
+     ],
+     "texture": "#t"
     },
     "east": {
-     "texture": "#r"
-    },
-    "south": {
-     "texture": "#r"
+     "uv": [
+      6.0,
+      12.0,
+      0.0,
+      13.0
+     ],
+     "texture": "#t"
     },
     "west": {
-     "texture": "#r"
-    },
-    "up": {
-     "texture": "#r"
-    },
-    "down": {
-     "texture": "#r"
+     "uv": [
+      0.0,
+      12.0,
+      6.0,
+      13.0
+     ],
+     "texture": "#t"
     }
    }
   }

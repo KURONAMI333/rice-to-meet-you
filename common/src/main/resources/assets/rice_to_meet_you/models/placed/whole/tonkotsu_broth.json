@@ -1,8 +1,8 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/broth_tonkotsu",
-  "b": "rice_to_meet_you:placed/broth_tonkotsu"
+  "t": "rice_to_meet_you:placed/sl_whole_tonkotsu_broth",
+  "particle": "rice_to_meet_you:placed/sl_whole_tonkotsu_broth"
  },
  "elements": [
   {
@@ -18,7 +18,13 @@
    ],
    "faces": {
     "up": {
-     "texture": "#b"
+     "uv": [
+      0.0,
+      0.0,
+      10.0,
+      10.0
+     ],
+     "texture": "#t"
     }
    }
   }

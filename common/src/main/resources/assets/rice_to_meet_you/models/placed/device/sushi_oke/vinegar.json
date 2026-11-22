@@ -1,41 +1,53 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/vinegar_wet",
-  "v": "rice_to_meet_you:placed/vinegar_wet"
+  "t": "rice_to_meet_you:placed/sl_device_sushi_oke_vinegar",
+  "particle": "rice_to_meet_you:placed/sl_device_sushi_oke_vinegar"
  },
  "elements": [
   {
    "from": [
-    5.5,
-    4.0,
-    5.5
+    5,
+    4.01,
+    5
    ],
    "to": [
-    10.5,
-    4.1,
-    10.5
+    11,
+    4.01,
+    11
    ],
    "faces": {
     "up": {
-     "texture": "#v"
+     "uv": [
+      8.0,
+      0.0,
+      14.0,
+      6.0
+     ],
+     "texture": "#t"
     }
    }
   },
   {
    "from": [
-    4.0,
-    1.0,
-    4.0
+    4,
+    1.01,
+    4
    ],
    "to": [
-    12.0,
-    1.1,
-    12.0
+    12,
+    1.01,
+    12
    ],
    "faces": {
     "up": {
-     "texture": "#v"
+     "uv": [
+      0.0,
+      0.0,
+      8.0,
+      8.0
+     ],
+     "texture": "#t"
     }
    }
   }

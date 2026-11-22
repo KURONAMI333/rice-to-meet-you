@@ -1,24 +1,30 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/broth_tonkotsu",
-  "broth": "rice_to_meet_you:placed/broth_tonkotsu"
+  "t": "rice_to_meet_you:placed/sl_whole_ramen_broth",
+  "particle": "rice_to_meet_you:placed/sl_whole_ramen_broth"
  },
  "elements": [
   {
    "from": [
     3,
-    5.0,
+    5,
     3
    ],
    "to": [
     13,
-    6.0,
+    6,
     13
    ],
    "faces": {
     "up": {
-     "texture": "#broth"
+     "uv": [
+      0.0,
+      0.0,
+      10.0,
+      10.0
+     ],
+     "texture": "#t"
     }
    }
   }

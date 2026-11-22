@@ -1,9 +1,8 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/pumpkin_skin",
-  "p": "rice_to_meet_you:placed/pumpkin_skin",
-  "s": "rice_to_meet_you:placed/carrot_top"
+  "t": "rice_to_meet_you:placed/sl_mc_pumpkin",
+  "particle": "rice_to_meet_you:placed/sl_mc_pumpkin"
  },
  "elements": [
   {
@@ -14,59 +13,131 @@
    ],
    "to": [
     9.5,
-    2.5,
+    3,
     9.5
    ],
    "faces": {
-    "north": {
-     "texture": "#p"
-    },
-    "east": {
-     "texture": "#p"
-    },
-    "south": {
-     "texture": "#p"
-    },
-    "west": {
-     "texture": "#p"
-    },
     "up": {
-     "texture": "#p"
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      3.0
+     ],
+     "texture": "#t"
     },
     "down": {
-     "texture": "#p"
+     "uv": [
+      3.0,
+      0.0,
+      6.0,
+      3.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      9.0,
+      0.0,
+      6.0,
+      3.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      6.0,
+      0.0,
+      9.0,
+      3.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      12.0,
+      0.0,
+      9.0,
+      3.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      9.0,
+      0.0,
+      12.0,
+      3.0
+     ],
+     "texture": "#t"
     }
    }
   },
   {
    "from": [
-    7.75,
-    2.5,
-    7.75
+    7.5,
+    3,
+    7.5
    ],
    "to": [
-    8.25,
-    3.25,
-    8.25
+    8.5,
+    4,
+    8.5
    ],
    "faces": {
-    "north": {
-     "texture": "#s"
-    },
-    "east": {
-     "texture": "#s"
-    },
-    "south": {
-     "texture": "#s"
-    },
-    "west": {
-     "texture": "#s"
-    },
     "up": {
-     "texture": "#s"
+     "uv": [
+      12.0,
+      0.0,
+      13.0,
+      1.0
+     ],
+     "texture": "#t"
     },
     "down": {
-     "texture": "#s"
+     "uv": [
+      12.0,
+      0.0,
+      13.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      13.0,
+      0.0,
+      12.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      12.0,
+      0.0,
+      13.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      13.0,
+      0.0,
+      12.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      12.0,
+      0.0,
+      13.0,
+      1.0
+     ],
+     "texture": "#t"
     }
    }
   }

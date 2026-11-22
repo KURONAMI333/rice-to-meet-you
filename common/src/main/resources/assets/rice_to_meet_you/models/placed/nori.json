@@ -1,40 +1,63 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/nori",
-  "n": "rice_to_meet_you:placed/nori"
+  "t": "rice_to_meet_you:placed/sl_nori",
+  "particle": "rice_to_meet_you:placed/sl_nori"
  },
  "elements": [
   {
    "from": [
-    6.25,
-    0,
-    6.25
+    6.5,
+    0.01,
+    6
    ],
    "to": [
-    9.75,
-    0.25,
-    9.75
+    9.5,
+    0.01,
+    10
    ],
    "faces": {
-    "north": {
-     "texture": "#n"
-    },
-    "east": {
-     "texture": "#n"
-    },
-    "south": {
-     "texture": "#n"
-    },
-    "west": {
-     "texture": "#n"
-    },
     "up": {
-     "texture": "#n"
-    },
-    "down": {
-     "texture": "#n"
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      4.0
+     ],
+     "texture": "#t"
     }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    0.5,
+    6
+   ],
+   "to": [
+    9.5,
+    0.5,
+    10
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      3.0,
+      0.0,
+      6.0,
+      4.0
+     ],
+     "texture": "#t"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "y",
+    "origin": [
+     8,
+     0.5,
+     8
+    ]
    }
   }
  ]
