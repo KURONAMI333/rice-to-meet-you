@@ -1,71 +1,75 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/neta_toro",
-  "f": "rice_to_meet_you:placed/neta_toro"
+  "t": "rice_to_meet_you:placed/sl_tuna_toro_fillet",
+  "particle": "rice_to_meet_you:placed/sl_tuna_toro_fillet"
  },
  "elements": [
   {
    "from": [
-    6.75,
+    6.5,
     0,
-    5.75
+    5
    ],
    "to": [
-    9.25,
-    1.25,
-    10.25
+    9.5,
+    2,
+    11
    ],
    "faces": {
-    "north": {
-     "texture": "#f"
-    },
-    "east": {
-     "texture": "#f"
-    },
-    "south": {
-     "texture": "#f"
-    },
-    "west": {
-     "texture": "#f"
-    },
     "up": {
-     "texture": "#f"
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      6.0
+     ],
+     "texture": "#t"
     },
     "down": {
-     "texture": "#f"
-    }
-   }
-  },
-  {
-   "from": [
-    7.0,
-    1.25,
-    6.25
-   ],
-   "to": [
-    9.0,
-    1.75,
-    9.75
-   ],
-   "faces": {
-    "north": {
-     "texture": "#f"
+     "uv": [
+      3.0,
+      0.0,
+      6.0,
+      6.0
+     ],
+     "texture": "#t"
     },
-    "east": {
-     "texture": "#f"
+    "north": {
+     "uv": [
+      15.0,
+      0.0,
+      12.0,
+      2.0
+     ],
+     "texture": "#t"
     },
     "south": {
-     "texture": "#f"
+     "uv": [
+      12.0,
+      0.0,
+      15.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      12.0,
+      0.0,
+      6.0,
+      2.0
+     ],
+     "texture": "#t"
     },
     "west": {
-     "texture": "#f"
-    },
-    "up": {
-     "texture": "#f"
-    },
-    "down": {
-     "texture": "#f"
+     "uv": [
+      6.0,
+      0.0,
+      12.0,
+      2.0
+     ],
+     "texture": "#t"
     }
    }
   }

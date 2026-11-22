@@ -1,39 +1,75 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/stick",
-  "stick": "rice_to_meet_you:placed/stick"
+  "t": "rice_to_meet_you:placed/sl_mc_stick",
+  "particle": "rice_to_meet_you:placed/sl_mc_stick"
  },
  "elements": [
   {
    "from": [
-    7.75,
-    0.75,
-    5.0
+    7.5,
+    0,
+    5
    ],
    "to": [
-    8.25,
-    1.25,
-    11.0
+    8.5,
+    1,
+    11
    ],
    "faces": {
-    "north": {
-     "texture": "#stick"
-    },
-    "east": {
-     "texture": "#stick"
-    },
-    "south": {
-     "texture": "#stick"
-    },
-    "west": {
-     "texture": "#stick"
-    },
     "up": {
-     "texture": "#stick"
+     "uv": [
+      0.0,
+      0.0,
+      1.0,
+      6.0
+     ],
+     "texture": "#t"
     },
     "down": {
-     "texture": "#stick"
+     "uv": [
+      1.0,
+      0.0,
+      2.0,
+      6.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      9.0,
+      0.0,
+      8.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      8.0,
+      0.0,
+      9.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      8.0,
+      0.0,
+      2.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      2.0,
+      0.0,
+      8.0,
+      1.0
+     ],
+     "texture": "#t"
     }
    }
   }

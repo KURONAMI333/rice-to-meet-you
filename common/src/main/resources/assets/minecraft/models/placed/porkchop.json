@@ -1,39 +1,143 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/pork_raw",
-  "p": "rice_to_meet_you:placed/pork_raw"
+  "t": "rice_to_meet_you:placed/sl_mc_porkchop",
+  "particle": "rice_to_meet_you:placed/sl_mc_porkchop"
  },
  "elements": [
   {
    "from": [
     6.5,
     0,
-    6.0
+    5.5
    ],
    "to": [
     9.5,
-    1.0,
-    10.0
+    2,
+    10.5
    ],
    "faces": {
-    "north": {
-     "texture": "#p"
-    },
-    "east": {
-     "texture": "#p"
-    },
-    "south": {
-     "texture": "#p"
-    },
-    "west": {
-     "texture": "#p"
-    },
     "up": {
-     "texture": "#p"
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      5.0
+     ],
+     "texture": "#t"
     },
     "down": {
-     "texture": "#p"
+     "uv": [
+      3.0,
+      0.0,
+      6.0,
+      5.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      3.0,
+      5.0,
+      0.0,
+      7.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      5.0,
+      3.0,
+      7.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      11.0,
+      0.0,
+      6.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      11.0,
+      0.0,
+      16.0,
+      2.0
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "from": [
+    9.5,
+    0.5,
+    6
+   ],
+   "to": [
+    11.5,
+    1.5,
+    7
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      3.0,
+      5.0,
+      5.0,
+      6.0
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      3.0,
+      5.0,
+      5.0,
+      6.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      5.0,
+      5.0,
+      3.0,
+      6.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      3.0,
+      5.0,
+      5.0,
+      6.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      6.0,
+      5.0,
+      5.0,
+      6.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      5.0,
+      5.0,
+      6.0,
+      6.0
+     ],
+     "texture": "#t"
     }
    }
   }
