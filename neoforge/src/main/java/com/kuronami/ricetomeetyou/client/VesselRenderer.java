@@ -40,8 +40,8 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             BakedModel whole = PlacedModels.bakedWhole(itemId);
             BakedModel placed = whole == null ? PlacedModels.baked(itemId) : null;
             if (whole != null) {
-                // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く
-                HandWorkClientRenderer.applyForModel(pose, vessel.getBlockPos());
+                // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
+                // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
                 PlacedModels.render(whole, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
             } else if (placed != null) {
                 pose.translate(position[0] - 0.5D, shape.serveY(), position[1] - 0.5D);

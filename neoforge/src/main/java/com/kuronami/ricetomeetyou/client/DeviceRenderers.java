@@ -128,10 +128,10 @@ public final class DeviceRenderers {
                 ResourceLocation deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
                 BakedModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
                 if (deviceModel != null) {
-                    // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く
+                    // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
+                    // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の壁を抜ける）。作業は道具の動きで見せる。
                     if (drawnDeviceModels.add(deviceModelId)) {
                         poseStack.pushPose();
-                        HandWorkClientRenderer.applyForModel(poseStack, device.getBlockPos());
                         PlacedModels.render(deviceModel, poseStack, buffer.getBuffer(RenderType.cutout()),
                                 packedLight, packedOverlay);
                         poseStack.popPose();
