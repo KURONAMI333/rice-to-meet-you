@@ -97,6 +97,45 @@ public class W11aForeignFishGameTests {
         helper.succeed();
     }
 
+    /**
+     * Aquaculture が無くても走る同じ確認。{@code #c:foods/raw_fish} に入れた試験用の魚を、切り身→刺身まで通し、
+     * 刺身の具が切り身の種類（マグロ）でなく元の魚のままか、衣のエビ（海老天の材料）に入らないかを見る。
+     * 2026-11-23 R1 C で、刺身が切り身の種類を先に返してマグロの効果が付くのと、エビの受け口が生魚全般を含むのを見つけた。
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void unknownFishSashimiKeepsTheFishAndIsNotShrimp(GameTestHelper helper) {
+        ItemStack fishStack = new ItemStack(GametestItems.UNKNOWN_FISH.get());
+        String fishId = BuiltInRegistries.ITEM.getKey(fishStack.getItem()).toString();
+        verify(helper, fishStack.is(FishTags.RAW_TUNA), "test fish is not in the sashimi acceptance tag");
+        verify(helper, !fishStack.is(FishTags.RAW_SHRIMP), "any raw fish was accepted as shrimp (battered_shrimp)");
+        verify(helper, !new ItemStack(net.minecraft.world.item.Items.COD).is(FishTags.RAW_SHRIMP),
+                "cod was accepted as shrimp (battered_shrimp)");
+        verify(helper, new ItemStack(ModItems.RAW_SHRIMP.get()).is(FishTags.RAW_SHRIMP),
+                "raw shrimp left the shrimp tag");
+
+        setUpRun(helper);
+        List<ItemStack> fillets = cutFish(helper, fishStack);
+        verify(helper, !fillets.isEmpty(), "cutting the test fish dropped no fillet");
+        ItemStack fillet = fillets.get(0);
+        verify(helper, com.kuronami.ricetomeetyou.prep.SashimiRules.sourceFor(fillet).equals(fishId),
+                "sashimi source of a foreign fish fillet was "
+                        + com.kuronami.ricetomeetyou.prep.SashimiRules.sourceFor(fillet));
+        helper.getEntities(EntityType.ITEM).forEach(e -> e.discard());
+        ItemStack piece = cutFillet(helper, fillet);
+        verify(helper, !piece.isEmpty(), "cutting the fillet dropped no sashimi piece");
+        List<Ingredient> ingredients = ModDataComponents.getIngredients(piece);
+        verify(helper, ingredients.size() == 1 && ingredients.get(0).id().equals(fishId),
+                "sashimi took the fillet kind instead of the fish: " + ingredients);
+
+        // マグロの切り身（元の魚の記録がこの MOD の魚）は今まで通りマグロの具になる。
+        ItemStack tuna = new ItemStack(ModItems.TUNA_AKAMI_FILLET.get());
+        verify(helper, com.kuronami.ricetomeetyou.prep.SashimiRules.sourceFor(tuna)
+                        .equals("rice_to_meet_you:tuna_akami"),
+                "tuna fillet lost its neta: " + com.kuronami.ricetomeetyou.prep.SashimiRules.sourceFor(tuna));
+        helper.succeed();
+    }
+
     private static List<ItemStack> cutFish(GameTestHelper helper, ItemStack fish) {
         BlockPos abs = helper.absolutePos(TABLE);
         BlockState state = helper.getBlockState(TABLE);

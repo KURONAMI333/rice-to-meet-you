@@ -42,6 +42,13 @@ public final class SashimiRules {
 
     public static String sourceFor(ItemStack fillet) {
         String id = BuiltInRegistries.ITEM.getKey(fillet.getItem()).toString();
+        // 知らない魚（#c:foods/raw_fish で受けた他MODの魚）から捌いた切り身は、切り身の種類でなく元の魚を具にする。
+        // 切り身の種類（マグロなど）で数えると、その魚の効果が付いてしまう（握りは NigiriRecipes.accepts で同じ判定）。
+        for (Ingredient ingredient : ModDataComponents.getIngredients(fillet)) {
+            if (!FilletRegistry.isKnownSource(ingredient.id())) {
+                return ingredient.id();
+            }
+        }
         String neta = SOURCE_BY_FILLET.get(id);
         if (neta != null) {
             return neta;
