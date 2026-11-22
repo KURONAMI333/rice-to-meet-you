@@ -189,6 +189,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
                 || (kind.requiresHeatSource() && !this.hasHeatSource())) {
             return false;
         }
+        if (this.handWorkDone) {
+            // 手作業を終えて出来上がりを待っている間は、もう一度始めない（待ち時間が戻り、出来を引き直せてしまう。
+            // 2026-11-23 W11 の2人試験で、搗き終えた直後の右クリックが2回目の餅つきを始めるのを見つけた）。
+            return false;
+        }
         if (kind.usesSharedWork()) {
             WorkRecordManager.startShared(worker, this.worldPosition, kind.recipeTypeId(),
                     this.currentMaterials(), kind.handWorkType());
