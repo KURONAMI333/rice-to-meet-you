@@ -1,8 +1,8 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/sl_salmon_nigiri",
-  "t": "rice_to_meet_you:placed/sl_salmon_nigiri"
+  "t": "rice_to_meet_you:placed/sl_salmon_nigiri",
+  "particle": "rice_to_meet_you:placed/sl_salmon_nigiri"
  },
  "elements": [
   {

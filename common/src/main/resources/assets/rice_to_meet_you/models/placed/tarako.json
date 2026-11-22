@@ -1,8 +1,8 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/sl_tarako",
-  "t": "rice_to_meet_you:placed/sl_tarako"
+  "t": "rice_to_meet_you:placed/sl_tarako",
+  "particle": "rice_to_meet_you:placed/sl_tarako"
  },
  "elements": [
   {

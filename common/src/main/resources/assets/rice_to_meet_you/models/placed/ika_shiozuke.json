@@ -1,8 +1,8 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/sl_ika_shiozuke",
-  "t": "rice_to_meet_you:placed/sl_ika_shiozuke"
+  "t": "rice_to_meet_you:placed/sl_ika_shiozuke",
+  "particle": "rice_to_meet_you:placed/sl_ika_shiozuke"
  },
  "elements": [
   {
