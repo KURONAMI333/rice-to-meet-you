@@ -25,7 +25,7 @@ public class PrepTableRenderMathGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void placedMaterialIsScaledAndCentered(GameTestHelper helper) {
-        near(helper, 1.6D, PrepTableRenderMath.PLACED_SCALE, "placed scale");
+        near(helper, 1.0D, PrepTableRenderMath.PLACED_SCALE, "placed scale");
         Cell center = PrepTableRenderMath.PLACED_CENTER;
         near(helper, 0.5D, center.x(), "placed center x");
         near(helper, 0.5D, center.z(), "placed center z");

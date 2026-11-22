@@ -11,15 +11,15 @@ public final class PrepTableRenderMath {
     public static final Cell SECOND = new Cell(0.5D, 0.875D);
     public static final Cell TOOL = new Cell(0.5D, 0.125D);
 
-    /** 立体モデルの外形。16 単位で幅 4（中心から 2）と見積もる。 */
-    public static final double MODEL_HALF_WIDTH = 2.0D / 16.0D;
+    /** 立体モデルの外形。16 単位で幅 6（中心から 3）と見積もる（代表5品は幅 3〜6、丸の鮪だけ 8）。 */
+    public static final double MODEL_HALF_WIDTH = 3.0D / 16.0D;
 
     /**
      * 立体材料の倍率と升目。平たい絵の分岐には使わない。
-     * 1.6 倍なら幅 4 のモデルは 0.4 ブロックになり、板の中央に 1 つ、
-     * 材料一と材料二が両方あれば左右に 0.44 離して並べても内側に収まる。
+     * 1 倍に置き、モデルの 1 単位 = 1 画素をブロックと参考MOD（卓上に材料を 1 倍で置く）の画素に揃える。
+     * 幅 6 のモデルは 0.375 ブロックで、材料一と材料二を左右に 0.44 離して並べても重ならない。
      */
-    public static final double PLACED_SCALE = 1.6D;
+    public static final double PLACED_SCALE = 1.0D;
     public static final Cell PLACED_CENTER = new Cell(0.5D, 0.5D);
     public static final Cell PLACED_MATERIAL = new Cell(0.28D, 0.5D);
     public static final Cell PLACED_SECOND = new Cell(0.72D, 0.5D);
