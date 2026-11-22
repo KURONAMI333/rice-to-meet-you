@@ -62,7 +62,13 @@
    ],
    "faces": {
     "south": {
-     "texture": "#c"
+     "texture": "#c",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
     }
    },
    "rotation": {
