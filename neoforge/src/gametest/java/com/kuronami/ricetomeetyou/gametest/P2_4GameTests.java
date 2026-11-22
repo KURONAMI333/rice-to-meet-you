@@ -287,6 +287,81 @@ public class P2_4GameTests {
         return ModDataComponents.getQuality(out);
     }
 
+    /** 焼き台の鮭の料理（塩焼き・焼き鮭・炙りサーモン）はバニラの鮭だけ。鱈などの他の生魚は鮭として焼けない（DESIGN 4.6.8）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void codIsNotGrilledAsSalmon(GameTestHelper helper) {
+        check(helper, new ItemStack(Items.SALMON).is(com.kuronami.ricetomeetyou.device.DeviceTags.SALMON),
+                "vanilla salmon is not in the salmon tag");
+        for (Item other : List.of(Items.COD, Items.PUFFERFISH, Items.TROPICAL_FISH)) {
+            check(helper, !new ItemStack(other).is(com.kuronami.ricetomeetyou.device.DeviceTags.SALMON),
+                    "another raw fish counts as salmon: " + other);
+        }
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(pos, ModBlocks.GRILL.get().defaultBlockState());
+        com.kuronami.ricetomeetyou.device.DeviceBlockEntity device = helper.getBlockEntity(pos);
+        device.insertItem(com.kuronami.ricetomeetyou.device.DeviceBlockEntity.INPUT_A, new ItemStack(Items.COD), false);
+        device.insertItem(com.kuronami.ricetomeetyou.device.DeviceBlockEntity.INPUT_B,
+                new ItemStack(ModItems.SALT.get()), false);
+        com.kuronami.ricetomeetyou.device.WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            UUID worker = UUID.randomUUID();
+            device.startHandWork(worker);
+            WorkRecordManager.complete(worker, Vec3.atCenterOf(abs), abs, List.of(CheckOutcome.GREAT), device);
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+        } finally {
+            com.kuronami.ricetomeetyou.device.WaitTime.setSpeedMultiplierOverride(null);
+        }
+        ItemStack out = device.stackInSlot(com.kuronami.ricetomeetyou.device.DeviceBlockEntity.OUTPUT);
+        check(helper, out.getItem() != ModItems.SALT_GRILLED_SALMON.get(),
+                "a cod became salt-grilled salmon on the grill");
+        helper.succeed();
+    }
+
+    /** 2人が同じ焼き台で個別に返しを始めても、後から終えた方で出来が上書きされない（先に終えた方の出来を採る）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void secondWorkerDoesNotOverwriteAFinishedGrill(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(pos, ModBlocks.GRILL.get().defaultBlockState());
+        com.kuronami.ricetomeetyou.device.DeviceBlockEntity device = helper.getBlockEntity(pos);
+        device.insertItem(com.kuronami.ricetomeetyou.device.DeviceBlockEntity.INPUT_A, new ItemStack(Items.SALMON), false);
+        device.insertItem(com.kuronami.ricetomeetyou.device.DeviceBlockEntity.INPUT_B,
+                new ItemStack(ModItems.SALT.get()), false);
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        check(helper, device.startHandWork(first), "the first worker could not start turning");
+        check(helper, device.startHandWork(second), "the second worker could not start turning");
+        List<CheckOutcome> perfect = List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT,
+                CheckOutcome.GREAT, CheckOutcome.GREAT);
+        WorkRecordManager.Outcome firstDone = WorkRecordManager.complete(first, Vec3.atCenterOf(abs), abs,
+                perfect, device);
+        check(helper, firstDone.quality() != null && firstDone.quality() != Quality.REGULAR,
+                "the first worker's perfect turning was not above regular: " + firstDone.quality());
+        WorkRecordManager.complete(second, Vec3.atCenterOf(abs), abs,
+                List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS), device);
+        com.kuronami.ricetomeetyou.device.WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            for (int i = 0; i < 60; i++) {
+                device.serverTick();
+            }
+        } finally {
+            com.kuronami.ricetomeetyou.device.WaitTime.setSpeedMultiplierOverride(null);
+        }
+        ItemStack out = device.stackInSlot(com.kuronami.ricetomeetyou.device.DeviceBlockEntity.OUTPUT);
+        check(helper, out.getItem() == ModItems.SALT_GRILLED_SALMON.get(), "the grill did not finish: " + out);
+        check(helper, ModDataComponents.getQuality(out) == firstDone.quality(),
+                "the second worker's late finish overwrote the quality: " + ModDataComponents.getQuality(out)
+                        + " instead of " + firstDone.quality());
+        helper.succeed();
+    }
+
     private static void faceTable(GameTestHelper helper) {
         for (int dx = -1; dx <= 1; dx++) {
             helper.setBlock(TABLE.offset(dx, 0, 0), ModBlocks.PREP_TABLE.get().defaultBlockState()

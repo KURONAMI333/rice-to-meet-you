@@ -268,6 +268,10 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         if (recipe == null || !recipe.requiresHandWork() || !this.items.get(OUTPUT).isEmpty()) {
             return;
         }
+        if (this.handWorkDone) {
+            // 2人が同じ器具で個別の作業を同時に始めた時、後から終えた方で出来と待ち時間を上書きしない（先に終えた方の出来を採る）。
+            return;
+        }
         this.pendingQuality = quality;
         this.handWorkDone = true;
         this.resetProgress();
