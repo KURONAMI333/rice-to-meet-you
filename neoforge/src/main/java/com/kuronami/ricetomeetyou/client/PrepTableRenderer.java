@@ -68,7 +68,10 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         if (!second.isEmpty()) {
             PrepTableRenderMath.Cell placed = material.isEmpty()
                     ? PrepTableRenderMath.PLACED_CENTER : PrepTableRenderMath.PLACED_SECOND;
-            draw(second, PrepTableRenderMath.SECOND, placed, 0.45F, pose, buffer, light, overlay, table, seed + 2);
+            // 材料一が空なら平たい絵も板の中ほど（材料一の升目）へ。南端の升目のままだと板の縁からはみ出す
+            PrepTableRenderMath.Cell flat = material.isEmpty()
+                    ? PrepTableRenderMath.MATERIAL : PrepTableRenderMath.SECOND;
+            draw(second, flat, placed, 0.45F, pose, buffer, light, overlay, table, seed + 2);
         }
         if (!tool.isEmpty()) {
             drawFlat(tool, PrepTableRenderMath.TOOL.x(), PrepTableRenderMath.TOOL.z(), 1.05D, 0.45F,
