@@ -52,19 +52,21 @@ public class DeviceToolMotionGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void turnLiftsAndRollsWithTheHandCycles(GameTestHelper helper) {
-        // 3周期。1周期の半ばで 1.5/16 ・20 度まで上がり、周期の終わりで 0 に戻る。
+    public static void turnLiftsAndRaisesTheChopstickTips(GameTestHelper helper) {
+        // 3周期。1周期の半ばで 1.5/16 浮いて箸先を 25 度起こし、周期の終わりで 0 に戻る。
+        // 箸は z に沿って寝ているので、roll（z 軸）では見えない。回すのは pitch（x 軸）だけ。
         near(helper, 0.0D, DeviceToolMotion.pose(HandWorkType.TURN, 0.0F).translateY(), "turn start");
         DeviceToolMotion.Pose peak = DeviceToolMotion.pose(HandWorkType.TURN, 1.0F / 6.0F);
         near(helper, 1.5D * SIXTEENTH, peak.translateY(), "turn peak lift");
-        near(helper, 20.0F, peak.rollDeg(), "turn peak roll");
+        near(helper, 25.0F, peak.pitchDeg(), "turn peak pitch");
+        near(helper, 0.0F, peak.rollDeg(), "turn peak roll");
         near(helper, 0.0D, DeviceToolMotion.pose(HandWorkType.TURN, 1.0F / 3.0F).translateY(), "turn back");
         DeviceToolMotion.Pose quarter = DeviceToolMotion.pose(HandWorkType.TURN, 0.25F);
         near(helper, 0.75D * SIXTEENTH, quarter.translateY(), "turn quarter lift");
-        near(helper, 10.0F, quarter.rollDeg(), "turn quarter roll");
+        near(helper, 12.5F, quarter.pitchDeg(), "turn quarter pitch");
         for (int i = 0; i <= 60; i++) {
             DeviceToolMotion.Pose pose = DeviceToolMotion.pose(HandWorkType.TURN, i / 60.0F);
-            if (pose.translateY() < -1.0E-9D || pose.rollDeg() < -1.0E-5F) {
+            if (pose.translateY() < -1.0E-9D || pose.pitchDeg() < -1.0E-5F) {
                 helper.fail("turn must not dip below the rest pose at " + (i / 60.0F));
             }
         }

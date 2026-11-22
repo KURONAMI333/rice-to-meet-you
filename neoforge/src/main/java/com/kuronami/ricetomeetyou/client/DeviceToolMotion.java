@@ -29,12 +29,15 @@ public final class DeviceToolMotion {
     private static final double POUND_PIVOT_Z = 20.0D / 16.0D;
     private static final float POUND_PITCH_DEG = 30.0F;
 
-    /** 回す：1 周期につき 20 度傾けながら 1.5/16 浮かせる。 */
+    /**
+     * 回す：1 周期につき箸先を 25 度起こしながら 1.5/16 浮かせる。箸は z 方向に寝ているので、
+     * z 軸まわり（roll）に回すと箸が自分の長さの軸で回るだけで見えない。手前（z=12）を軸に x 軸まわりで起こす。
+     */
     private static final double TURN_PIVOT_X = 8.0D / 16.0D;
     private static final double TURN_PIVOT_Y = 6.75D / 16.0D;
     private static final double TURN_PIVOT_Z = 12.0D / 16.0D;
     private static final double TURN_LIFT = 1.5D / 16.0D;
-    private static final float TURN_ROLL_DEG = 20.0F;
+    private static final float TURN_PITCH_DEG = 25.0F;
 
     /** 持ち上げる：前半は 1/16 沈め、後半は 3/16 浮かせて -10 度傾ける。 */
     private static final double LIFT_PIVOT_X = 8.0D / 16.0D;
@@ -91,7 +94,7 @@ public final class DeviceToolMotion {
         // 1周期で持ち上げて戻る。沈む側は作らないので 0 から 1 の山だけを往復する。
         double wave = 0.5D - 0.5D * Math.cos(TWO_PI * HandWorkMotion.TURN_CYCLES * p);
         return new Pose(TURN_PIVOT_X, TURN_PIVOT_Y, TURN_PIVOT_Z,
-                0.0D, TURN_LIFT * wave, 0.0D, 0.0F, TURN_ROLL_DEG * (float) wave, 0.0F);
+                0.0D, TURN_LIFT * wave, 0.0D, TURN_PITCH_DEG * (float) wave, 0.0F, 0.0F);
     }
 
     private static Pose lift(float p) {
