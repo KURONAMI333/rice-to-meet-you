@@ -1,0 +1,91 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/tool_bamboo",
+  "b": "rice_to_meet_you:placed/tool_bamboo"
+ },
+ "elements": [
+  {
+   "from": [
+    7.0,
+    6.5,
+    5.0
+   ],
+   "to": [
+    7.5,
+    7.0,
+    14.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#b"
+    },
+    "east": {
+     "texture": "#b"
+    },
+    "south": {
+     "texture": "#b"
+    },
+    "west": {
+     "texture": "#b"
+    },
+    "up": {
+     "texture": "#b"
+    },
+    "down": {
+     "texture": "#b"
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     6.5,
+     7
+    ]
+   }
+  },
+  {
+   "from": [
+    8.5,
+    6.5,
+    5.0
+   ],
+   "to": [
+    9.0,
+    7.0,
+    14.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#b"
+    },
+    "east": {
+     "texture": "#b"
+    },
+    "south": {
+     "texture": "#b"
+    },
+    "west": {
+     "texture": "#b"
+    },
+    "up": {
+     "texture": "#b"
+    },
+    "down": {
+     "texture": "#b"
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     6.5,
+     7
+    ]
+   }
+  }
+ ]
+}
