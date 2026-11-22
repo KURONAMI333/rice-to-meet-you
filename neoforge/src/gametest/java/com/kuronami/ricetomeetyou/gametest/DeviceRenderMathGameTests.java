@@ -114,6 +114,57 @@ public class DeviceRenderMathGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void toolModelIdExistsOnlyForVesselsWithAHandTool(GameTestHelper helper) {
+        check(helper, DeviceRenderMath.toolModelId(DeviceKind.MORTAR),
+                "rice_to_meet_you:placed/tool/mortar");
+        check(helper, DeviceRenderMath.toolModelId(DeviceKind.SUSHI_OKE),
+                "rice_to_meet_you:placed/tool/sushi_oke");
+        check(helper, DeviceRenderMath.toolModelId(DeviceKind.PAN),
+                "rice_to_meet_you:placed/tool/pan");
+        check(helper, DeviceRenderMath.toolModelId(DeviceKind.GRILL),
+                "rice_to_meet_you:placed/tool/grill");
+        check(helper, DeviceRenderMath.toolModelId(DeviceKind.POT),
+                "rice_to_meet_you:placed/tool/pot");
+        check(helper, DeviceRenderMath.toolModelId(DeviceKind.FRYER),
+                "rice_to_meet_you:placed/tool/fryer");
+        check(helper, DeviceRenderMath.PREP_TABLE_TOOL_MODEL,
+                "rice_to_meet_you:placed/tool/prep_table");
+        for (DeviceKind kind : DeviceKind.values()) {
+            boolean hasTool = kind == DeviceKind.MORTAR || kind == DeviceKind.SUSHI_OKE
+                    || kind == DeviceKind.PAN || kind == DeviceKind.GRILL
+                    || kind == DeviceKind.POT || kind == DeviceKind.FRYER;
+            if (hasTool && DeviceRenderMath.toolModelId(kind) == null) {
+                helper.fail(kind + " lost its hand tool model");
+            }
+            if (!hasTool && DeviceRenderMath.toolModelId(kind) != null) {
+                helper.fail(kind + " must not draw a hand tool model");
+            }
+        }
+        if (DeviceRenderMath.toolModelId(null) != null) {
+            helper.fail("null kind must not produce a tool model id");
+        }
+        helper.succeed();
+    }
+
+    /** 描く側が引く id と、models/placed 以下を登録する時に付く id が一致すること。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void toolModelIdMatchesRegisteredFile(GameTestHelper helper) {
+        for (DeviceKind kind : new DeviceKind[]{DeviceKind.SUSHI_OKE, DeviceKind.MORTAR, DeviceKind.PAN,
+                DeviceKind.GRILL, DeviceKind.POT, DeviceKind.FRYER}) {
+            ResourceLocation fileId = PlacedModels.modelIdForFile(ResourceLocation.fromNamespaceAndPath(
+                    "rice_to_meet_you", "models/placed/tool/" + kind.name().toLowerCase(java.util.Locale.ROOT)
+                            + ".json"));
+            check(helper, DeviceRenderMath.toolModelId(kind), fileId.toString());
+        }
+        ResourceLocation prepFile = PlacedModels.modelIdForFile(ResourceLocation.fromNamespaceAndPath(
+                "rice_to_meet_you", "models/placed/tool/prep_table.json"));
+        check(helper, DeviceRenderMath.PREP_TABLE_TOOL_MODEL, prepFile.toString());
+        helper.succeed();
+    }
+
     private static void check(GameTestHelper helper, ResourceLocation actual, String expected) {
         ResourceLocation wanted = ResourceLocation.parse(expected);
         if (!wanted.equals(actual)) {

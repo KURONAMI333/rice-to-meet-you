@@ -14,6 +14,7 @@ import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.shape.PlacementShape;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -164,6 +165,26 @@ public final class DeviceRenderers {
                 }
                 poseStack.popPose();
             }
+
+            drawWorkingTool(device, kind, poseStack, buffer, packedLight, packedOverlay);
+        }
+
+        /** 自分がこの器具で手作業中の時だけ、器具の中の道具を動かして描く。 */
+        private static void drawWorkingTool(DeviceBlockEntity device, DeviceKind kind, PoseStack poseStack,
+                                            MultiBufferSource buffer, int light, int overlay) {
+            HandWorkType working = HandWorkClientRenderer.workingTypeAt(device.getBlockPos());
+            if (working == null) {
+                return;
+            }
+            ResourceLocation toolId = DeviceRenderMath.toolModelId(kind);
+            BakedModel tool = toolId == null ? null : PlacedModels.bakedAt(toolId);
+            if (tool == null) {
+                return;
+            }
+            poseStack.pushPose();
+            HandWorkClientRenderer.applyDeviceTool(poseStack, working, SkillCheckClient.workProgress());
+            PlacedModels.render(tool, poseStack, buffer.getBuffer(RenderType.cutout()), light, overlay);
+            poseStack.popPose();
         }
 
         private int outputColor(ResourceManager resources, Item item) {

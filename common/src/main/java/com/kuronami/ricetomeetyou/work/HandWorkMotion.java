@@ -12,12 +12,13 @@ public final class HandWorkMotion {
 
     private static final double TWO_PI = Math.PI * 2.0D;
 
-    private static final int GRIP_CYCLES = 3;
-    private static final int CUT_CYCLES = 6;
-    private static final int TURN_CYCLES = 3;
-    private static final int LIFT_CYCLES = 3;
-    private static final int MIX_CYCLES = 5;
-    private static final int POUND_CYCLES = 4;
+    /** 器具の中の道具も同じ周期で動かすので、手の動きの周期は外から読めるようにしてある。 */
+    public static final int GRIP_CYCLES = 3;
+    public static final int CUT_CYCLES = 6;
+    public static final int TURN_CYCLES = 3;
+    public static final int LIFT_CYCLES = 3;
+    public static final int MIX_CYCLES = 5;
+    public static final int POUND_CYCLES = 4;
 
     private static final float GRIP_PITCH_DEG = 14.0F;
     private static final float GRIP_LIFT = 0.05F;

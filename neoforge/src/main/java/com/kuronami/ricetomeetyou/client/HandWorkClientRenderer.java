@@ -40,6 +40,25 @@ public final class HandWorkClientRenderer {
         apply(pose);
     }
 
+    /** そのブロックで自分が作業中なら、その作業の種類。他人の作業と作業外は null。 */
+    static HandWorkType workingTypeAt(BlockPos pos) {
+        if (pos == null || !SkillCheckClient.isWorking() || !pos.equals(SkillCheckClient.workingPos())) {
+            return null;
+        }
+        return SkillCheckClient.workingType();
+    }
+
+    /** 器具の中に置いた道具の姿勢。translate → pivot へ移動 → 回転 → pivot を戻す。 */
+    static void applyDeviceTool(PoseStack pose, HandWorkType type, float progress) {
+        DeviceToolMotion.Pose motion = DeviceToolMotion.pose(type, progress);
+        pose.translate(motion.translateX(), motion.translateY(), motion.translateZ());
+        pose.translate(motion.pivotX(), motion.pivotY(), motion.pivotZ());
+        pose.mulPose(Axis.XP.rotationDegrees(motion.pitchDeg()));
+        pose.mulPose(Axis.YP.rotationDegrees(motion.yawDeg()));
+        pose.mulPose(Axis.ZP.rotationDegrees(motion.rollDeg()));
+        pose.translate(-motion.pivotX(), -motion.pivotY(), -motion.pivotZ());
+    }
+
     static void apply(PoseStack pose) {
         HandWorkType type = SkillCheckClient.workingType();
         if (type == null) {

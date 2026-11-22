@@ -1,7 +1,10 @@
 package com.kuronami.ricetomeetyou.client;
 
+import java.util.EnumSet;
 import java.util.Locale;
+import java.util.Set;
 
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
 
 import net.minecraft.resources.ResourceLocation;
@@ -39,6 +42,15 @@ public final class DeviceRenderMath {
 
     public static final FluidBounds POT = new FluidBounds(4, 12, 4, 12, 1.0D, 6.5D);
     public static final FluidBounds FRYER = new FluidBounds(3, 13, 3, 13, 1.0D, 7.0D);
+
+    /** 手の作業中に器具の中で動かす道具のモデルを持つ器具。 */
+    private static final Set<DeviceKind> TOOL_MODEL_KINDS = EnumSet.of(
+            DeviceKind.SUSHI_OKE, DeviceKind.MORTAR, DeviceKind.PAN,
+            DeviceKind.GRILL, DeviceKind.POT, DeviceKind.FRYER);
+
+    /** まな板の CUT 用。器具ではなくブロックなので、器具の種類からは引かない。 */
+    public static final ResourceLocation PREP_TABLE_TOOL_MODEL =
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "placed/tool/prep_table");
 
     private static final float BOB_AMPLITUDE = 0.02F;
 
@@ -82,6 +94,15 @@ public final class DeviceRenderMath {
         }
         return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(),
                 "device/" + kind.name().toLowerCase(Locale.ROOT) + "/" + itemId.getPath());
+    }
+
+    /** 手の作業中に器具の中で動かす道具のモデル。持たない器具は null。 */
+    public static ResourceLocation toolModelId(DeviceKind kind) {
+        if (kind == null || !TOOL_MODEL_KINDS.contains(kind)) {
+            return null;
+        }
+        return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID,
+                "placed/tool/" + kind.name().toLowerCase(Locale.ROOT));
     }
 
     /** NativeImage#getPixelRGBA は名前に反して ABGR で返す。ARGB に並べ替える。 */

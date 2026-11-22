@@ -3,13 +3,16 @@ package com.kuronami.ricetomeetyou.client;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +28,9 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         ItemStack material = table.material();
         ItemStack second = table.second();
         ItemStack tool = table.tool();
-        if (material.isEmpty() && second.isEmpty() && tool.isEmpty()) {
+        HandWorkType working = HandWorkClientRenderer.workingTypeAt(table.getBlockPos());
+        // まな板の上は空でも、切り始めていれば道具（包丁）のモデルを出す
+        if (material.isEmpty() && second.isEmpty() && tool.isEmpty() && working != HandWorkType.CUT) {
             return;
         }
         light = TopLight.of(table, light);
@@ -42,6 +47,15 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         pose.mulPose(Axis.YP.rotationDegrees(angle));
         pose.translate(-0.5D, 0.0D, -0.5D);
         int seed = (int) table.getBlockPos().asLong();
+        if (working == HandWorkType.CUT) {
+            BakedModel cuttingTool = PlacedModels.bakedAt(DeviceRenderMath.PREP_TABLE_TOOL_MODEL);
+            if (cuttingTool != null) {
+                pose.pushPose();
+                HandWorkClientRenderer.applyDeviceTool(pose, HandWorkType.CUT, SkillCheckClient.workProgress());
+                PlacedModels.render(cuttingTool, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
+                pose.popPose();
+            }
+        }
         if (!material.isEmpty()) {
             Integer strokes = material.get(ModDataComponents.PREP_STROKES);
             float scale = 0.45F - 0.05F * Math.min(3, strokes == null ? 0 : strokes);
