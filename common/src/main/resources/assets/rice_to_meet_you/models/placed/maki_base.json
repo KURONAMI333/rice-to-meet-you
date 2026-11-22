@@ -1,72 +1,75 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/nori",
-  "n": "rice_to_meet_you:placed/nori",
-  "s": "rice_to_meet_you:placed/shari"
+  "t": "rice_to_meet_you:placed/sl_maki_base",
+  "particle": "rice_to_meet_you:placed/sl_maki_base"
  },
  "elements": [
   {
    "from": [
-    6.0,
+    6,
     0,
-    6.0
+    6
    ],
    "to": [
-    10.0,
-    0.25,
-    10.0
+    10,
+    1,
+    10
    ],
    "faces": {
-    "north": {
-     "texture": "#n"
-    },
-    "east": {
-     "texture": "#n"
-    },
-    "south": {
-     "texture": "#n"
-    },
-    "west": {
-     "texture": "#n"
-    },
     "up": {
-     "texture": "#n"
+     "uv": [
+      0.0,
+      0.0,
+      4.0,
+      4.0
+     ],
+     "texture": "#t"
     },
     "down": {
-     "texture": "#n"
-    }
-   }
-  },
-  {
-   "from": [
-    6.25,
-    0.25,
-    6.5
-   ],
-   "to": [
-    9.75,
-    0.75,
-    10.0
-   ],
-   "faces": {
-    "north": {
-     "texture": "#s"
+     "uv": [
+      8.0,
+      0.0,
+      12.0,
+      4.0
+     ],
+     "texture": "#t"
     },
-    "east": {
-     "texture": "#s"
+    "north": {
+     "uv": [
+      8.0,
+      1.0,
+      4.0,
+      2.0
+     ],
+     "texture": "#t"
     },
     "south": {
-     "texture": "#s"
+     "uv": [
+      4.0,
+      0.0,
+      8.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      8.0,
+      0.0,
+      4.0,
+      1.0
+     ],
+     "texture": "#t"
     },
     "west": {
-     "texture": "#s"
-    },
-    "up": {
-     "texture": "#s"
-    },
-    "down": {
-     "texture": "#s"
+     "uv": [
+      4.0,
+      0.0,
+      8.0,
+      1.0
+     ],
+     "texture": "#t"
     }
    }
   }

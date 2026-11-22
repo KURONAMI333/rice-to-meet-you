@@ -1,8 +1,8 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/inari",
-  "neta": "rice_to_meet_you:placed/inari"
+  "t": "rice_to_meet_you:placed/sl_inari",
+  "particle": "rice_to_meet_you:placed/sl_inari"
  },
  "elements": [
   {
@@ -13,59 +13,122 @@
    ],
    "to": [
     9.5,
-    2.25,
+    2,
     10.5
    ],
    "faces": {
-    "north": {
-     "texture": "#neta"
-    },
-    "east": {
-     "texture": "#neta"
-    },
-    "south": {
-     "texture": "#neta"
-    },
-    "west": {
-     "texture": "#neta"
-    },
     "up": {
-     "texture": "#neta"
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      5.0
+     ],
+     "texture": "#t"
     },
     "down": {
-     "texture": "#neta"
+     "uv": [
+      11.0,
+      0.0,
+      14.0,
+      5.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      11.0,
+      0.0,
+      8.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      8.0,
+      0.0,
+      11.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      8.0,
+      0.0,
+      3.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      3.0,
+      0.0,
+      8.0,
+      2.0
+     ],
+     "texture": "#t"
     }
    }
   },
   {
    "from": [
-    6.75,
-    2.25,
-    5.75
+    7,
+    2,
+    6
    ],
    "to": [
-    9.25,
-    2.75,
-    10.25
+    9,
+    3,
+    10
    ],
    "faces": {
-    "north": {
-     "texture": "#neta"
+    "up": {
+     "uv": [
+      0.0,
+      5.0,
+      2.0,
+      9.0
+     ],
+     "texture": "#t"
     },
-    "east": {
-     "texture": "#neta"
+    "north": {
+     "uv": [
+      8.0,
+      5.0,
+      6.0,
+      6.0
+     ],
+     "texture": "#t"
     },
     "south": {
-     "texture": "#neta"
+     "uv": [
+      6.0,
+      5.0,
+      8.0,
+      6.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      6.0,
+      5.0,
+      2.0,
+      6.0
+     ],
+     "texture": "#t"
     },
     "west": {
-     "texture": "#neta"
-    },
-    "up": {
-     "texture": "#neta"
-    },
-    "down": {
-     "texture": "#neta"
+     "uv": [
+      2.0,
+      5.0,
+      6.0,
+      6.0
+     ],
+     "texture": "#t"
     }
    }
   }

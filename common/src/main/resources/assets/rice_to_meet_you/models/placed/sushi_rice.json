@@ -1,39 +1,134 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/sushi_rice_bed",
-  "r": "rice_to_meet_you:placed/sushi_rice_bed"
+  "t": "rice_to_meet_you:placed/sl_sushi_rice",
+  "particle": "rice_to_meet_you:placed/sl_sushi_rice"
  },
  "elements": [
   {
    "from": [
-    6.75,
+    6.5,
     0,
     5.5
    ],
    "to": [
-    9.25,
-    2.0,
+    9.5,
+    2,
     10.5
    ],
    "faces": {
-    "north": {
-     "texture": "#r"
-    },
-    "east": {
-     "texture": "#r"
-    },
-    "south": {
-     "texture": "#r"
-    },
-    "west": {
-     "texture": "#r"
-    },
     "up": {
-     "texture": "#r"
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      5.0
+     ],
+     "texture": "#t"
     },
     "down": {
-     "texture": "#r"
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      5.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      11.0,
+      0.0,
+      8.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      8.0,
+      0.0,
+      11.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      8.0,
+      0.0,
+      3.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      3.0,
+      0.0,
+      8.0,
+      2.0
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    2,
+    6.5
+   ],
+   "to": [
+    9,
+    3,
+    9.5
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0.0,
+      5.0,
+      2.0,
+      8.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      7.0,
+      5.0,
+      5.0,
+      6.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      5.0,
+      5.0,
+      7.0,
+      6.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      5.0,
+      5.0,
+      2.0,
+      6.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      2.0,
+      5.0,
+      5.0,
+      6.0
+     ],
+     "texture": "#t"
     }
    }
   }

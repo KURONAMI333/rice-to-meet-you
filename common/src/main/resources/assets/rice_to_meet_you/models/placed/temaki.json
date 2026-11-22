@@ -1,87 +1,79 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rice_to_meet_you:placed/nori",
-  "nori": "rice_to_meet_you:placed/nori",
-  "shari": "rice_to_meet_you:placed/shari",
-  "neta": "rice_to_meet_you:placed/neta_tuna_akami",
-  "leaf": "rice_to_meet_you:placed/ooba"
+  "t": "rice_to_meet_you:placed/sl_temaki",
+  "particle": "rice_to_meet_you:placed/sl_temaki"
  },
  "elements": [
   {
    "from": [
     6.5,
     0.5,
-    6.5
+    6
    ],
    "to": [
     9.5,
-    3.0,
-    11.5
-   ],
-   "faces": {
-    "north": {
-     "texture": "#nori"
-    },
-    "east": {
-     "texture": "#nori"
-    },
-    "south": {
-     "texture": "#nori"
-    },
-    "west": {
-     "texture": "#nori"
-    },
-    "up": {
-     "texture": "#nori"
-    },
-    "down": {
-     "texture": "#nori"
-    }
-   },
-   "rotation": {
-    "angle": 22.5,
-    "axis": "x",
-    "origin": [
-     8,
-     0,
-     8.5
-    ]
-   }
-  },
-  {
-   "from": [
-    6.75,
-    2.0,
-    5.25
-   ],
-   "to": [
-    9.25,
     3.5,
-    7.0
+    11
    ],
    "faces": {
-    "north": {
-     "texture": "#shari"
-    },
-    "east": {
-     "texture": "#shari"
-    },
-    "south": {
-     "texture": "#shari"
-    },
-    "west": {
-     "texture": "#shari"
-    },
     "up": {
-     "texture": "#shari"
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      5.0
+     ],
+     "texture": "#t"
     },
     "down": {
-     "texture": "#shari"
+     "uv": [
+      11.0,
+      0.0,
+      14.0,
+      5.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      11.0,
+      0.0,
+      8.0,
+      3.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      8.0,
+      0.0,
+      11.0,
+      3.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      8.0,
+      0.0,
+      3.0,
+      3.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      3.0,
+      0.0,
+      8.0,
+      3.0
+     ],
+     "texture": "#t"
     }
    },
    "rotation": {
-    "angle": 22.5,
+    "angle": -22.5,
     "axis": "x",
     "origin": [
      8,
@@ -92,78 +84,37 @@
   },
   {
    "from": [
-    6.75,
-    3.5,
-    5.5
-   ],
-   "to": [
-    8.5,
-    4.25,
-    6.75
-   ],
-   "faces": {
-    "north": {
-     "texture": "#neta"
-    },
-    "east": {
-     "texture": "#neta"
-    },
-    "south": {
-     "texture": "#neta"
-    },
-    "west": {
-     "texture": "#neta"
-    },
-    "up": {
-     "texture": "#neta"
-    },
-    "down": {
-     "texture": "#neta"
-    }
-   },
-   "rotation": {
-    "angle": 22.5,
-    "axis": "x",
-    "origin": [
-     8,
-     0,
-     8.5
-    ]
-   }
-  },
-  {
-   "from": [
-    8.25,
-    3.25,
-    5.25
+    6.5,
+    3.6,
+    5
    ],
    "to": [
     9.5,
-    4.5,
-    6.0
+    3.6,
+    8
    ],
    "faces": {
-    "north": {
-     "texture": "#leaf"
-    },
-    "east": {
-     "texture": "#leaf"
-    },
-    "south": {
-     "texture": "#leaf"
-    },
-    "west": {
-     "texture": "#leaf"
-    },
     "up": {
-     "texture": "#leaf"
+     "uv": [
+      0.0,
+      5.0,
+      3.0,
+      8.0
+     ],
+     "texture": "#t"
     },
     "down": {
-     "texture": "#leaf"
+     "uv": [
+      0.0,
+      5.0,
+      3.0,
+      8.0
+     ],
+     "texture": "#t"
     }
    },
    "rotation": {
-    "angle": 22.5,
+    "angle": -22.5,
     "axis": "x",
     "origin": [
      8,
