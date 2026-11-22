@@ -280,9 +280,15 @@ public class P2_5bNigiriGameTests {
                 "the salmon-fish tag recipe shadowed the item recipe for bonito: " + bonito);
         ItemStack salmon = prepare(helper, "grill/grilled_salmon", new ItemStack(Items.SALMON));
         check(helper, salmon.getItem() == ModItems.GRILLED_SALMON.get(), "vanilla salmon no longer grills: " + salmon);
-        ItemStack tuna = prepare(helper, "grill/grilled_salmon", new ItemStack(ModItems.RAW_TUNA.get()));
-        check(helper, tuna.getItem() == ModItems.GRILLED_SALMON.get(),
-                "a fish with only a tag recipe stopped grilling: " + tuna);
+        // 鮭のタグはバニラの鮭だけ（DESIGN 4.6.8: 知らない魚は刺身・海鮮丼・ちらしにだけ載る）。
+        // 他の魚（このMODのマグロ丸ごとも）を焼き台に入れても焼き鮭にならない。
+        helper.getLevel().destroyBlock(helper.absolutePos(DEVICE), true);
+        helper.setBlock(DEVICE.below(), Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(DEVICE, ModBlocks.GRILL.get().defaultBlockState());
+        DeviceBlockEntity grill = helper.getBlockEntity(DEVICE);
+        grill.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ModItems.RAW_TUNA.get()), false);
+        check(helper, !grill.autoWork(), "a whole tuna started grilling as salmon");
+        helper.getLevel().destroyBlock(helper.absolutePos(DEVICE), true);
         helper.succeed();
     }
 

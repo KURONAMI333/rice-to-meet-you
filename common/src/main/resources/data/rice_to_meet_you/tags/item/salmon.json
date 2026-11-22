@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "minecraft:salmon",
-    "#c:foods/raw_fish"
+    "minecraft:salmon"
   ]
 }
