@@ -7,6 +7,10 @@ import net.minecraft.resources.ResourceLocation;
 /** 保管ブロックの中身の描画に使う純粋な計算。GameTest から直接確かめられるように副作用を持たせない。 */
 public final class StorageRenderMath {
 
+    /** 中身1つ分の置き場所。x/y/z はブロック単位、yawDeg は升目の中心まわりの Y 回転。 */
+    public record CellPlacement(double x, double y, double z, float yawDeg) {
+    }
+
     /** 米びつと甕は、満杯のモデルが容器の底から 10/16 の高さまで使う。 */
     private static final double RICE_BIN_FILL_DEPTH = 10.0D / 16.0D;
     private static final double JAR_FILL_DEPTH = 10.0D / 16.0D;
@@ -46,5 +50,30 @@ public final class StorageRenderMath {
             return JAR_FILL_DEPTH;
         }
         return 0.0D;
+    }
+
+    /**
+     * 升目に並べる種類の中身の置き場所。籠は1升に2個を寄せて置き、魚箱は1列に並べる。
+     * それ以外の種類は升目の並べ方を変えないので null を返す。
+     */
+    public static CellPlacement cellPlacement(StorageKind kind, int index, int stage) {
+        if (kind == null) {
+            return null;
+        }
+        if (kind == StorageKind.BASKET) {
+            // 段1で1升、段4で2升。1升に2個入るので、2個目は少し横へ寄せて回す。
+            int cells = Math.max(1, (stage + 1) / 2);
+            float[] cell = kind.placement().cell(index / 2, cells, 1);
+            if ((index & 1) == 0) {
+                return new CellPlacement(cell[0], kind.placement().surfaceY(), cell[1], 0.0F);
+            }
+            return new CellPlacement(cell[0] + 0.75D / 16.0D, kind.placement().surfaceY() + 1.0D / 16.0D,
+                    cell[1], 90.0F);
+        }
+        if (kind == StorageKind.FISH_BOX) {
+            float[] cell = kind.placement().cell(index, 1, Math.max(1, stage));
+            return new CellPlacement(cell[0], kind.placement().surfaceY(), cell[1], 90.0F);
+        }
+        return null;
     }
 }

@@ -7,6 +7,7 @@ import com.kuronami.ricetomeetyou.storage.FoodContainerBlockEntity;
 import com.kuronami.ricetomeetyou.storage.StorageKind;
 import com.kuronami.ricetomeetyou.storage.ToolRackBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -70,9 +71,17 @@ public final class StorageRenderers {
             BakedModel placed = kind == StorageKind.HANGING || kind == StorageKind.JAR ? null : PlacedModels.baked(itemId);
             if (placed != null) {
                 for (int i = 0; i < stage; i++) {
-                    float[] at = shape.cell(i, stage, 1);
+                    StorageRenderMath.CellPlacement at = StorageRenderMath.cellPlacement(kind, i, stage);
                     poseStack.pushPose();
-                    poseStack.translate(at[0] - 0.5D, shape.surfaceY(), at[1] - 0.5D);
+                    if (at == null) {
+                        float[] cell = shape.cell(i, stage, 1);
+                        poseStack.translate(cell[0] - 0.5D, shape.surfaceY(), cell[1] - 0.5D);
+                    } else {
+                        // 升目の中心へ寄せてから回し、モデルの中心（0.5, 0.5）を升目に合わせる
+                        poseStack.translate(at.x(), at.y(), at.z());
+                        poseStack.mulPose(Axis.YP.rotationDegrees(at.yawDeg()));
+                        poseStack.translate(-0.5D, 0.0D, -0.5D);
+                    }
                     PlacedModels.render(placed, poseStack, buffer.getBuffer(RenderType.cutout()),
                             packedLight, packedOverlay);
                     poseStack.popPose();

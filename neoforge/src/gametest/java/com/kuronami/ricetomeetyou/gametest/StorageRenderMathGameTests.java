@@ -106,6 +106,71 @@ public class StorageRenderMathGameTests {
         }
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void basketPutsTwoItemsInEachCell(GameTestHelper helper) {
+        // 段4は2升。1升目は x=4/16、2升目は x=12/16、z は中央 8/16
+        StorageRenderMath.CellPlacement first = StorageRenderMath.cellPlacement(StorageKind.BASKET, 0, 4);
+        near(helper, 4.0D / 16.0D, first.x(), "basket first x");
+        near(helper, 4.0D / 16.0D, first.y(), "basket first y");
+        near(helper, 8.0D / 16.0D, first.z(), "basket first z");
+        near(helper, 0.0D, first.yawDeg(), "basket first yaw");
+
+        StorageRenderMath.CellPlacement second = StorageRenderMath.cellPlacement(StorageKind.BASKET, 1, 4);
+        near(helper, 4.75D / 16.0D, second.x(), "basket second x");
+        near(helper, 5.0D / 16.0D, second.y(), "basket second y");
+        near(helper, 8.0D / 16.0D, second.z(), "basket second z");
+        near(helper, 90.0D, second.yawDeg(), "basket second yaw");
+
+        StorageRenderMath.CellPlacement third = StorageRenderMath.cellPlacement(StorageKind.BASKET, 2, 4);
+        near(helper, 12.0D / 16.0D, third.x(), "basket third x");
+        near(helper, 12.75D / 16.0D,
+                StorageRenderMath.cellPlacement(StorageKind.BASKET, 3, 4).x(), "basket fourth x");
+
+        // 段1〜2は1升に寄せる。2個目は升目の中央から 0.75/16 横へずらす
+        near(helper, 8.0D / 16.0D, StorageRenderMath.cellPlacement(StorageKind.BASKET, 0, 1).x(),
+                "basket stage 1 x");
+        near(helper, 8.75D / 16.0D, StorageRenderMath.cellPlacement(StorageKind.BASKET, 1, 2).x(),
+                "basket stage 2 x");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fishBoxLinesTheFishUpAlongZ(GameTestHelper helper) {
+        // 段4は z 方向に4匹。x は中央 8/16、魚は横向き（Y 90度）
+        double[] expectedZ = {4.0D / 16.0D, 20.0D / 48.0D, 28.0D / 48.0D, 12.0D / 16.0D};
+        for (int i = 0; i < 4; i++) {
+            StorageRenderMath.CellPlacement at = StorageRenderMath.cellPlacement(StorageKind.FISH_BOX, i, 4);
+            near(helper, 8.0D / 16.0D, at.x(), "fish " + i + " x");
+            near(helper, 3.0D / 16.0D, at.y(), "fish " + i + " y");
+            near(helper, expectedZ[i], at.z(), "fish " + i + " z");
+            near(helper, 90.0D, at.yawDeg(), "fish " + i + " yaw");
+        }
+        near(helper, 8.0D / 16.0D, StorageRenderMath.cellPlacement(StorageKind.FISH_BOX, 0, 1).z(),
+                "fish alone z");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void otherKindsKeepTheirOldCellLayout(GameTestHelper helper) {
+        for (StorageKind kind : StorageKind.values()) {
+            if (kind == StorageKind.BASKET || kind == StorageKind.FISH_BOX) {
+                continue;
+            }
+            for (int index = 0; index < kind.stageCount(); index++) {
+                if (StorageRenderMath.cellPlacement(kind, index, kind.stageCount()) != null) {
+                    helper.fail(kind.path() + " must keep the plain cell layout");
+                }
+            }
+        }
+        if (StorageRenderMath.cellPlacement(null, 0, 1) != null) {
+            helper.fail("null kind must not produce a placement");
+        }
+        helper.succeed();
+    }
+
     private static void near(GameTestHelper helper, double expected, double actual, String label) {
         if (Math.abs(expected - actual) > 1.0E-6D) {
             helper.fail(label + " is " + actual + ", expected " + expected);
