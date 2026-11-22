@@ -1,0 +1,26 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/broth_clear",
+  "d": "rice_to_meet_you:placed/broth_clear"
+ },
+ "elements": [
+  {
+   "from": [
+    5.5,
+    2.05,
+    5.5
+   ],
+   "to": [
+    13.5,
+    2.15,
+    10.5
+   ],
+   "faces": {
+    "up": {
+     "texture": "#d"
+    }
+   }
+  }
+ ]
+}

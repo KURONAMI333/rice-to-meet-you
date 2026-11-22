@@ -1,0 +1,41 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/kelp",
+  "k": "rice_to_meet_you:placed/kelp"
+ },
+ "elements": [
+  {
+   "from": [
+    7.0,
+    0,
+    5.0
+   ],
+   "to": [
+    9.0,
+    0.25,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#k"
+    },
+    "east": {
+     "texture": "#k"
+    },
+    "south": {
+     "texture": "#k"
+    },
+    "west": {
+     "texture": "#k"
+    },
+    "up": {
+     "texture": "#k"
+    },
+    "down": {
+     "texture": "#k"
+    }
+   }
+  }
+ ]
+}

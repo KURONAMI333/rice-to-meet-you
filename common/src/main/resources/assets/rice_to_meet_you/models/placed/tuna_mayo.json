@@ -1,0 +1,73 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/top_tunamayo",
+  "n": "rice_to_meet_you:placed/top_tunamayo"
+ },
+ "elements": [
+  {
+   "from": [
+    6.75,
+    0,
+    6.75
+   ],
+   "to": [
+    9.25,
+    0.6,
+    9.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#n"
+    },
+    "east": {
+     "texture": "#n"
+    },
+    "south": {
+     "texture": "#n"
+    },
+    "west": {
+     "texture": "#n"
+    },
+    "up": {
+     "texture": "#n"
+    },
+    "down": {
+     "texture": "#n"
+    }
+   }
+  },
+  {
+   "from": [
+    7.25,
+    0.6,
+    7.25
+   ],
+   "to": [
+    8.75,
+    1.0,
+    8.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#n"
+    },
+    "east": {
+     "texture": "#n"
+    },
+    "south": {
+     "texture": "#n"
+    },
+    "west": {
+     "texture": "#n"
+    },
+    "up": {
+     "texture": "#n"
+    },
+    "down": {
+     "texture": "#n"
+    }
+   }
+  }
+ ]
+}

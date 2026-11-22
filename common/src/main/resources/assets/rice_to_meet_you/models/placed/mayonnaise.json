@@ -1,0 +1,187 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/kobachi",
+  "bowl": "rice_to_meet_you:placed/kobachi",
+  "l": "rice_to_meet_you:placed/mayo"
+ },
+ "elements": [
+  {
+   "from": [
+    6.0,
+    0,
+    6.0
+   ],
+   "to": [
+    10.0,
+    0.5,
+    10.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bowl"
+    },
+    "east": {
+     "texture": "#bowl"
+    },
+    "south": {
+     "texture": "#bowl"
+    },
+    "west": {
+     "texture": "#bowl"
+    },
+    "up": {
+     "texture": "#bowl"
+    },
+    "down": {
+     "texture": "#bowl"
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    0.5,
+    6.0
+   ],
+   "to": [
+    10.0,
+    1.75,
+    6.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bowl"
+    },
+    "east": {
+     "texture": "#bowl"
+    },
+    "south": {
+     "texture": "#bowl"
+    },
+    "west": {
+     "texture": "#bowl"
+    },
+    "up": {
+     "texture": "#bowl"
+    },
+    "down": {
+     "texture": "#bowl"
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    0.5,
+    9.5
+   ],
+   "to": [
+    10.0,
+    1.75,
+    10.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bowl"
+    },
+    "east": {
+     "texture": "#bowl"
+    },
+    "south": {
+     "texture": "#bowl"
+    },
+    "west": {
+     "texture": "#bowl"
+    },
+    "up": {
+     "texture": "#bowl"
+    },
+    "down": {
+     "texture": "#bowl"
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    0.5,
+    6.5
+   ],
+   "to": [
+    6.5,
+    1.75,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bowl"
+    },
+    "east": {
+     "texture": "#bowl"
+    },
+    "south": {
+     "texture": "#bowl"
+    },
+    "west": {
+     "texture": "#bowl"
+    },
+    "up": {
+     "texture": "#bowl"
+    },
+    "down": {
+     "texture": "#bowl"
+    }
+   }
+  },
+  {
+   "from": [
+    9.5,
+    0.5,
+    6.5
+   ],
+   "to": [
+    10.0,
+    1.75,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bowl"
+    },
+    "east": {
+     "texture": "#bowl"
+    },
+    "south": {
+     "texture": "#bowl"
+    },
+    "west": {
+     "texture": "#bowl"
+    },
+    "up": {
+     "texture": "#bowl"
+    },
+    "down": {
+     "texture": "#bowl"
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    1.5,
+    6.5
+   ],
+   "to": [
+    9.5,
+    1.5,
+    9.5
+   ],
+   "faces": {
+    "up": {
+     "texture": "#l"
+    }
+   }
+  }
+ ]
+}

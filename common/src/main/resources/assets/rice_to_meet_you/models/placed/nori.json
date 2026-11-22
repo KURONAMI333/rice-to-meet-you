@@ -1,0 +1,41 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/nori",
+  "n": "rice_to_meet_you:placed/nori"
+ },
+ "elements": [
+  {
+   "from": [
+    6.25,
+    0,
+    6.25
+   ],
+   "to": [
+    9.75,
+    0.25,
+    9.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#n"
+    },
+    "east": {
+     "texture": "#n"
+    },
+    "south": {
+     "texture": "#n"
+    },
+    "west": {
+     "texture": "#n"
+    },
+    "up": {
+     "texture": "#n"
+    },
+    "down": {
+     "texture": "#n"
+    }
+   }
+  }
+ ]
+}

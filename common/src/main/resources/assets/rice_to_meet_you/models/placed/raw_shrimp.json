@@ -1,0 +1,106 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rice_to_meet_you:placed/shrimp_raw",
+  "s": "rice_to_meet_you:placed/shrimp_raw",
+  "tail": "rice_to_meet_you:placed/shrimp_tail"
+ },
+ "elements": [
+  {
+   "from": [
+    7.25,
+    0,
+    5.5
+   ],
+   "to": [
+    8.75,
+    1.25,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#s"
+    },
+    "east": {
+     "texture": "#s"
+    },
+    "south": {
+     "texture": "#s"
+    },
+    "west": {
+     "texture": "#s"
+    },
+    "up": {
+     "texture": "#s"
+    },
+    "down": {
+     "texture": "#s"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    0,
+    9.5
+   ],
+   "to": [
+    8.5,
+    1.0,
+    10.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#s"
+    },
+    "east": {
+     "texture": "#s"
+    },
+    "south": {
+     "texture": "#s"
+    },
+    "west": {
+     "texture": "#s"
+    },
+    "up": {
+     "texture": "#s"
+    },
+    "down": {
+     "texture": "#s"
+    }
+   }
+  },
+  {
+   "from": [
+    7.25,
+    0.25,
+    10.25
+   ],
+   "to": [
+    8.75,
+    0.75,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tail"
+    },
+    "east": {
+     "texture": "#tail"
+    },
+    "south": {
+     "texture": "#tail"
+    },
+    "west": {
+     "texture": "#tail"
+    },
+    "up": {
+     "texture": "#tail"
+    },
+    "down": {
+     "texture": "#tail"
+    }
+   }
+  }
+ ]
+}
