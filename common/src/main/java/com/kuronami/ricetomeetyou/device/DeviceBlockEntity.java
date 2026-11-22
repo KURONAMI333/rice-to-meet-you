@@ -254,7 +254,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
 
     @Override
     public boolean isWithinReach(Vec3 workerPosition, BlockPos pos) {
-        return workerPosition.distanceToSqr(Vec3.atCenterOf(pos)) <= 16.0D;
+        return WorkSite.withinBlockReach(workerPosition, this.worldPosition);
     }
 
     @Override

@@ -92,16 +92,16 @@ public final class WorkNetwork {
                 if (site instanceof DeviceBlockEntity device) {
                     DeviceKind kind = device.deviceKind();
                     if (kind == DeviceKind.STONE_MILL) {
-                        device.completeHoldWork(serverPlayer.getUUID(), serverPlayer.position());
+                        device.completeHoldWork(serverPlayer.getUUID(), serverPlayer.getEyePosition());
                         return;
                     }
                     if (kind == DeviceKind.MORTAR) {
-                        device.completeSharedWork(serverPlayer.getUUID(), serverPlayer.position(),
+                        device.completeSharedWork(serverPlayer.getUUID(), serverPlayer.getEyePosition(),
                                 payload.outcomes());
                         return;
                     }
                 }
-                WorkRecordManager.complete(serverPlayer.getUUID(), serverPlayer.position(),
+                WorkRecordManager.complete(serverPlayer.getUUID(), serverPlayer.getEyePosition(),
                         payload.pos(), payload.outcomes(), site);
             });
         });

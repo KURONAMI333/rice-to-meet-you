@@ -168,7 +168,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
     @Override
     public boolean isWithinReach(Vec3 workerPosition, BlockPos pos) {
-        return workerPosition.distanceTo(Vec3.atCenterOf(this.worldPosition)) <= 4.0;
+        return WorkSite.withinBlockReach(workerPosition, this.worldPosition);
     }
 
     @Override

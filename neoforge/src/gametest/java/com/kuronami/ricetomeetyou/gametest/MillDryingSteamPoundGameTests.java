@@ -134,9 +134,10 @@ public class MillDryingSteamPoundGameTests {
         check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
                 "out-of-reach completion produced flour");
 
-        player.setPos(Vec3.atCenterOf(abs));
-        check(helper, device.completeHoldWork(player.getUUID(), player.position()),
-                "rejected completion discarded the work record");
+        // 中心から 4.8（右クリックが届く距離）でも完了を受け付ける。前は中心から 4.0 で切っていた。
+        Vec3 edgeOfReach = Vec3.atCenterOf(abs).add(4.8D, 0.0D, 0.0D);
+        check(helper, device.completeHoldWork(player.getUUID(), edgeOfReach),
+                "completion within right-click reach was discarded");
         tick(device, 5);
         check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == Items.HAY_BLOCK,
                 "stone mill did not grind after the player came back into reach");

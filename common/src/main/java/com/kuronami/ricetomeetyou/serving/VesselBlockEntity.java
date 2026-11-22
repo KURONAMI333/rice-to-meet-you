@@ -43,7 +43,7 @@ public class VesselBlockEntity extends ServingVesselBlockEntity implements WorkS
 
     @Override
     public boolean isWithinReach(Vec3 workerPosition, BlockPos pos) {
-        return workerPosition.distanceTo(Vec3.atCenterOf(this.worldPosition)) <= 4.0D;
+        return WorkSite.withinBlockReach(workerPosition, this.worldPosition);
     }
 
     @Override
