@@ -131,7 +131,7 @@ public final class DeviceRenderers {
                     // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く
                     if (drawnDeviceModels.add(deviceModelId)) {
                         poseStack.pushPose();
-                        HandWorkClientRenderer.applyFor(poseStack, device.getBlockPos());
+                        HandWorkClientRenderer.applyForModel(poseStack, device.getBlockPos());
                         PlacedModels.render(deviceModel, poseStack, buffer.getBuffer(RenderType.cutout()),
                                 packedLight, packedOverlay);
                         poseStack.popPose();
@@ -149,7 +149,7 @@ public final class DeviceRenderers {
                             ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
                             : (shape == null ? 0.75D : shape.surfaceY());
                     poseStack.translate(at[0] - 0.5D, baseY + bob, at[1] - 0.5D);
-                    HandWorkClientRenderer.applyFor(poseStack, device.getBlockPos());
+                    HandWorkClientRenderer.applyForModel(poseStack, device.getBlockPos());
                     PlacedModels.render(placed, poseStack, buffer.getBuffer(RenderType.cutout()),
                             packedLight, packedOverlay);
                 } else {

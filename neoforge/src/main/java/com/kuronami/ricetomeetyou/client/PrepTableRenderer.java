@@ -91,7 +91,7 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
             pose.translate(at.x(), at.y(), at.z());
             float modelScale = (float) at.scale();
             pose.scale(modelScale, modelScale, modelScale);
-            HandWorkClientRenderer.applyFor(pose, table.getBlockPos());
+            HandWorkClientRenderer.applyForModel(pose, table.getBlockPos());
             PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
             pose.popPose();
             return;
