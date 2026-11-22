@@ -14,6 +14,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -59,20 +61,39 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         if (!material.isEmpty()) {
             Integer strokes = material.get(ModDataComponents.PREP_STROKES);
             float scale = 0.45F - 0.05F * Math.min(3, strokes == null ? 0 : strokes);
-            draw(material, 0.5D, 0.625D, 1.05D, scale, pose, buffer, light, overlay, table, seed);
+            draw(material, PrepTableRenderMath.MATERIAL, scale, pose, buffer, light, overlay, table, seed);
         }
         if (!second.isEmpty()) {
-            draw(second, 0.5D, 0.875D, 1.05D, 0.45F, pose, buffer, light, overlay, table, seed + 2);
+            draw(second, PrepTableRenderMath.SECOND, 0.45F, pose, buffer, light, overlay, table, seed + 2);
         }
         if (!tool.isEmpty()) {
-            draw(tool, 0.5D, 0.125D, 1.05D, 0.45F, pose, buffer, light, overlay, table, seed + 1);
+            drawFlat(tool, PrepTableRenderMath.TOOL.x(), PrepTableRenderMath.TOOL.z(), 1.05D, 0.45F,
+                    pose, buffer, light, overlay, table, seed + 1);
         }
         pose.popPose();
     }
 
-    private static void draw(ItemStack stack, double x, double z, double y, float scale, PoseStack pose,
-                             MultiBufferSource buffer, int light, int overlay,
-                             PrepTableBlockEntity table, int seed) {
+    /** 立体モデルが有れば面の上に置き、無ければ今までの平たい絵のまま。 */
+    private static void draw(ItemStack stack, PrepTableRenderMath.Cell cell, float scale, PoseStack pose,
+                              MultiBufferSource buffer, int light, int overlay,
+                              PrepTableBlockEntity table, int seed) {
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        BakedModel placed = PlacedModels.baked(itemId);
+        if (placed != null) {
+            PrepTableRenderMath.Placement at = PrepTableRenderMath.placedOrigin(cell);
+            pose.pushPose();
+            pose.translate(at.x(), at.y(), at.z());
+            HandWorkClientRenderer.applyFor(pose, table.getBlockPos());
+            PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
+            pose.popPose();
+            return;
+        }
+        drawFlat(stack, cell.x(), cell.z(), 1.05D, scale, pose, buffer, light, overlay, table, seed);
+    }
+
+    private static void drawFlat(ItemStack stack, double x, double z, double y, float scale, PoseStack pose,
+                                 MultiBufferSource buffer, int light, int overlay,
+                                 PrepTableBlockEntity table, int seed) {
         pose.pushPose();
         pose.translate(x, y, z);
         pose.scale(scale, scale, scale);
