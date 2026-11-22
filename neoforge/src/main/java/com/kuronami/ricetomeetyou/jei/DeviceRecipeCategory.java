@@ -68,24 +68,19 @@ public final class DeviceRecipeCategory extends AbstractRecipeCategory<RecipeHol
         arrow.draw(guiGraphics, 94, 28);
         DeviceRecipe recipe = holder.value();
         DeviceKind kind = this.view.kind();
-        List<String> parts = new ArrayList<>();
+        // 液体・不出来・副産物はスロットで見えるので、文字は量・加熱・手作業・時間だけにする。
+        List<Component> parts = new ArrayList<>();
         if (recipe.water() > 0) {
-            parts.add(recipe.fluid().getPath() + " " + recipe.water() + "mB");
+            parts.add(Component.literal(recipe.water() + " mB"));
         }
         if (kind.requiresHeatSource()) {
-            parts.add("Heat");
+            parts.add(Component.translatable("rice_to_meet_you.jei.heat"));
         }
         if (recipe.requiresHandWork() && kind.handWorkType() != null) {
-            parts.add(kind.handWorkType().id());
+            parts.add(JeiText.handWork(kind.handWorkType().id()));
         }
-        if (recipe.hasPoorResult()) {
-            parts.add("poor");
-        }
-        if (!recipe.byproduct().isEmpty()) {
-            parts.add("by");
-        }
-        parts.add(recipe.durationTicks() / 20 + "s");
-        guiGraphics.drawString(Minecraft.getInstance().font, Component.literal(String.join(" | ", parts)),
+        parts.add(Component.literal(recipe.durationTicks() / 20 + "s"));
+        guiGraphics.drawString(Minecraft.getInstance().font, JeiText.join(parts),
                 6, 68, 0x404040, false);
     }
 }

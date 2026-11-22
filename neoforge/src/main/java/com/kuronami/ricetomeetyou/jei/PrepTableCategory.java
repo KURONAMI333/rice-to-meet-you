@@ -13,6 +13,8 @@ import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public final class PrepTableCategory extends AbstractRecipeCategory<RecipeHolder<PrepTableRecipe>> {
@@ -31,6 +33,9 @@ public final class PrepTableCategory extends AbstractRecipeCategory<RecipeHolder
         if (recipe.needsSecond()) {
             builder.addInputSlot(30, 26).addIngredients(recipe.second());
         }
+        if (recipe.toolTag() != null) {
+            builder.addSlot(RecipeIngredientRole.CATALYST, 6, 48).addIngredients(Ingredient.of(recipe.toolTag()));
+        }
         builder.addOutputSlot(122, 26).addItemStack(recipe.result());
     }
 
@@ -40,9 +45,8 @@ public final class PrepTableCategory extends AbstractRecipeCategory<RecipeHolder
         IDrawableStatic arrow = this.guiHelper.getRecipeArrow();
         arrow.draw(guiGraphics, 94, 28);
         PrepTableRecipe recipe = holder.value();
-        String tool = recipe.tool() == null ? "hand" : recipe.tool().getPath();
         guiGraphics.drawString(Minecraft.getInstance().font,
-                Component.literal(tool + " | " + recipe.strokes() + "x"),
+                Component.literal(recipe.strokes() + "x"),
                 6, 68, 0x404040, false);
     }
 }

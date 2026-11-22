@@ -13,6 +13,8 @@ import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public final class GripCategory extends AbstractRecipeCategory<RecipeHolder<GripRecipe>> {
@@ -31,6 +33,9 @@ public final class GripCategory extends AbstractRecipeCategory<RecipeHolder<Grip
         if (!recipe.second().isEmpty()) {
             builder.addInputSlot(30, 26).addIngredients(recipe.second());
         }
+        if (recipe.toolTag() != null) {
+            builder.addSlot(RecipeIngredientRole.CATALYST, 6, 48).addIngredients(Ingredient.of(recipe.toolTag()));
+        }
         builder.addOutputSlot(122, 26).addItemStack(recipe.result());
     }
 
@@ -40,8 +45,10 @@ public final class GripCategory extends AbstractRecipeCategory<RecipeHolder<Grip
         IDrawableStatic arrow = this.guiHelper.getRecipeArrow();
         arrow.draw(guiGraphics, 94, 28);
         GripRecipe recipe = holder.value();
-        guiGraphics.drawString(Minecraft.getInstance().font,
-                Component.literal("material " + recipe.materialCount() + " | part " + recipe.partQuality()),
-                6, 68, 0x404040, false);
+        if (recipe.materialCount() > 1) {
+            // 材料の数は値なので文字で出す（材料スロットの下）。
+            guiGraphics.drawString(Minecraft.getInstance().font,
+                    Component.literal("x" + recipe.materialCount()), 6, 68, 0x404040, false);
+        }
     }
 }

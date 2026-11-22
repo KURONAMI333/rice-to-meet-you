@@ -39,8 +39,11 @@ public final class ServingCategory extends AbstractRecipeCategory<ServingDisplay
                      GuiGraphics guiGraphics, double mouseX, double mouseY) {
         IDrawableStatic arrow = this.guiHelper.getRecipeArrow();
         arrow.draw(guiGraphics, 148, 28);
-        guiGraphics.drawString(Minecraft.getInstance().font,
-                Component.literal(display.vesselId() + " | " + display.workId()),
-                6, 68, 0x404040, false);
+        // 器はスロットで見えるので、文字は手作業の種類だけ。
+        if (!display.workId().isEmpty()) {
+            guiGraphics.drawString(Minecraft.getInstance().font,
+                    JeiText.handWork(display.workId()),
+                    6, 68, 0x404040, false);
+        }
     }
 }
