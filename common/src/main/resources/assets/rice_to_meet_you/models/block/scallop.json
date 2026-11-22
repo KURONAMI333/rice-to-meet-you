@@ -1,107 +1,51 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "scallop": "rice_to_meet_you:block/scallop",
-    "particle": "rice_to_meet_you:block/scallop"
+    "scallop": "rice_to_meet_you:item/scallop",
+    "particle": "rice_to_meet_you:item/scallop"
   },
   "elements": [
     {
       "from": [
-        4,
-        0,
-        4
+        2,
+        0.1,
+        2
       ],
       "to": [
-        12,
-        1,
-        11
+        14,
+        0.1,
+        14
       ],
       "faces": {
-        "north": {
-          "texture": "#scallop"
-        },
-        "south": {
-          "texture": "#scallop"
-        },
-        "west": {
-          "texture": "#scallop"
-        },
-        "east": {
-          "texture": "#scallop"
-        },
         "up": {
-          "texture": "#scallop"
+          "texture": "#scallop",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
           "texture": "#scallop",
-          "cullface": "down"
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ]
         }
-      }
-    },
-    {
-      "from": [
-        6,
-        1,
-        5
-      ],
-      "to": [
-        10,
-        1.5,
-        10
-      ],
-      "faces": {
-        "north": {
-          "texture": "#scallop"
-        },
-        "south": {
-          "texture": "#scallop"
-        },
-        "west": {
-          "texture": "#scallop"
-        },
-        "east": {
-          "texture": "#scallop"
-        },
-        "up": {
-          "texture": "#scallop"
-        },
-        "down": {
-          "texture": "#scallop"
-        }
-      }
-    },
-    {
-      "from": [
-        6,
-        0,
-        11
-      ],
-      "to": [
-        10,
-        1,
-        12
-      ],
-      "faces": {
-        "north": {
-          "texture": "#scallop"
-        },
-        "south": {
-          "texture": "#scallop"
-        },
-        "west": {
-          "texture": "#scallop"
-        },
-        "east": {
-          "texture": "#scallop"
-        },
-        "up": {
-          "texture": "#scallop"
-        },
-        "down": {
-          "texture": "#scallop",
-          "cullface": "down"
-        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0.1,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
       }
     }
-  ]
+  ],
+  "render_type": "minecraft:cutout"
 }
