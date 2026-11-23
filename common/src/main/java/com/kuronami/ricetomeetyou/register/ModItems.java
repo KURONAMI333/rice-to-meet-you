@@ -734,6 +734,8 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> ROASTED_RICE = ITEMS.register("roasted_rice",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ROASTED_SOYBEAN = ITEMS.register("roasted_soybean",
+            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SAKE_LEES = ITEMS.register("sake_lees",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> GREEN_TEA = ITEMS.register("green_tea",

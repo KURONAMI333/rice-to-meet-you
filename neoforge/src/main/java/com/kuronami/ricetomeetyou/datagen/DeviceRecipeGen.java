@@ -81,8 +81,9 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("grinding/soybean_oil"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN)), 0,
                 stack(ModItems.SOYBEAN_OIL.get(), 1), 200, true, false), null);
+        // きな粉は炒った大豆から挽く（乾燥大豆のままだと大豆油と同じ入力になり、片方しか選ばれない）。
         output.accept(id("grinding/kinako"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN)), 0,
+                List.of(Ingredient.of(ModItems.ROASTED_SOYBEAN.get())), 0,
                 stack(ModItems.KINAKO.get(), 1), 200, false, false), null);
         // P5-5: バニラのじゃがいもを石臼で挽いて片栗粉にする（材料の工程なのでスキルチェックは出さない）。
         output.accept(id("grinding/katakuriko"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
@@ -176,6 +177,9 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("pan/roasted_rice"), make(DeviceKind.PAN, ModRecipes.PAN_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.RICE)), 0,
                 stack(ModItems.ROASTED_RICE.get(), 1), 200, true, true), null);
+        output.accept(id("pan/roasted_soybean"), make(DeviceKind.PAN, ModRecipes.PAN_SERIALIZER.get(),
+                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN)), 0,
+                stack(ModItems.ROASTED_SOYBEAN.get(), 1), 200, true, true), null);
         output.accept(id("pot/tofu"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN), Ingredient.of(ModItems.NIGARI.get())), 1000,
                 stack(ModItems.TOFU.get(), 1), 600, false, false), null);

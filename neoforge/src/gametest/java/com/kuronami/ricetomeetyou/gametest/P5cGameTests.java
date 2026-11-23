@@ -114,6 +114,8 @@ public class P5cGameTests {
         roast(helper, new ItemStack(ModItems.SENCHA_LEAVES.get()), ModItems.HOJICHA_LEAVES.get(),
                 "pan/hojicha_leaves");
         roast(helper, new ItemStack(GametestItems.RICE.get()), ModItems.ROASTED_RICE.get(), "pan/roasted_rice");
+        roast(helper, new ItemStack(ModItems.DRIED_SOYBEAN.get()), ModItems.ROASTED_SOYBEAN.get(),
+                "pan/roasted_soybean");
 
         DeviceRecipe hojicha = deviceRecipe(helper, "pan/hojicha_leaves");
         check(helper, hojicha.requiresHandWork() && hojicha.resultCarriesQuality(),

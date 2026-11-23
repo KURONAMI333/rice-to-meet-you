@@ -118,20 +118,37 @@ public class P5bGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void kinakoIsGroundFromDriedSoybeans(GameTestHelper helper) {
+    public static void kinakoIsGroundFromRoastedSoybeans(GameTestHelper helper) {
+        check(helper, millOutput(helper, new BlockPos(1, 2, 1), new ItemStack(ModItems.ROASTED_SOYBEAN.get()))
+                == ModItems.KINAKO.get(), "the stone mill did not grind kinako from roasted soybeans");
+        helper.succeed();
+    }
+
+    /** きな粉を足しても、乾燥大豆はこれまでどおり大豆油（揚げ物の油）になる。同じ入力のレシピが2つあると片方しか選ばれない。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void driedSoybeansStillGrindIntoSoybeanOil(GameTestHelper helper) {
+        // 大豆油は手の作業が要るので、時間を進めるのではなく、石臼が選ぶレシピを見る。
         BlockPos abs = helper.absolutePos(POS);
         DeviceBlockEntity device = place(helper, POS, ModBlocks.STONE_MILL.get());
-        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A,
-                new ItemStack(ModItems.DRIED_SOYBEAN.get()), false);
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ModItems.DRIED_SOYBEAN.get()), false);
+        var recipe = device.currentRecipe();
+        check(helper, recipe != null && recipe.result().getItem() == ModItems.SOYBEAN_OIL.get(),
+                "dried soybeans no longer grind into soybean oil");
+        helper.succeed();
+    }
+
+    private static net.minecraft.world.item.Item millOutput(GameTestHelper helper, BlockPos pos, ItemStack input) {
+        BlockPos abs = helper.absolutePos(pos);
+        DeviceBlockEntity device = place(helper, pos, ModBlocks.STONE_MILL.get());
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, input, false);
         WaitTime.setSpeedMultiplierOverride(20.0D);
         try {
             tick(device, 30);
-            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.KINAKO.get(),
-                    "the stone mill did not grind kinako");
+            return device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem();
         } finally {
             WaitTime.setSpeedMultiplierOverride(null);
         }
-        helper.succeed();
     }
 
     @PrefixGameTestTemplate(false)
@@ -256,6 +273,8 @@ public class P5bGameTests {
         float[] middle = VesselCatalog.SANPOU.stackCell(9);
         float[] top = VesselCatalog.SANPOU.stackCell(13);
         check(helper, middle[2] > bottom[2] && top[2] > middle[2], "sanpou tiers must rise");
+        // 描く側が器の盛る高さを足すので、最下段の持ち上げは 0（ここに serveY を含めると団子が浮く）。
+        check(helper, bottom[2] == 0.0F, "the bottom tier must sit on the tray, not above it");
 
         helper.setBlock(POS, ModBlocks.SANPOU.get().defaultBlockState());
         BlockState state = helper.getBlockState(POS);
