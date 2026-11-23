@@ -1,0 +1,5 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "#rice_to_meet_you:vanilla_kelp_cold_shores",
+  "features": "minecraft:kelp_cold"
+}

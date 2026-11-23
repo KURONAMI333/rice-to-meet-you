@@ -15,6 +15,7 @@ import com.kuronami.ricetomeetyou.world.CropData;
 import com.kuronami.ricetomeetyou.world.ModCrops;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
@@ -204,6 +205,8 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> WAKAME =
             ITEMS.register("wakame", () -> new BlockItem(ModBlocks.WAKAME.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> TENGUSA =
+            ITEMS.register("tengusa", () -> new BlockItem(ModBlocks.TENGUSA.get(), new Item.Properties()));
     public static final RegistryHolder<Item> TAKENOKO = ITEMS.register("takenoko",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> CHICKEN_CARCASS = ITEMS.register("chicken_carcass",
@@ -707,8 +710,10 @@ public final class ModItems {
             RegistryHolder<Item> seed =
                     ITEMS.register(crop.seedId(), () -> new ItemNameBlockItem(
                             ModCrops.BLOCKS.get(crop.id()).get(), new Item.Properties()));
-            RegistryHolder<Item> produce =
-                    ITEMS.register(crop.produceId(), () -> new Item(new Item.Properties()));
+            RegistryHolder<Item> produce = ITEMS.register(crop.produceId(), () -> crop.id().equals("strawberry")
+                    ? new Item(new Item.Properties().food(new FoodProperties.Builder()
+                            .nutrition(2).saturationModifier(0.1f).build()))
+                    : new Item(new Item.Properties()));
             ModCrops.SEEDS.put(crop.id(), seed);
             ModCrops.PRODUCE.put(crop.id(), produce);
         }

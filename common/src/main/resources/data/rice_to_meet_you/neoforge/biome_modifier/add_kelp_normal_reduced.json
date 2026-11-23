@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rice_to_meet_you:normal_ocean_shores",
+  "features": "rice_to_meet_you:kelp_normal_reduced",
+  "step": "vegetal_decoration"
+}

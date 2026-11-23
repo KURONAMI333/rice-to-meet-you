@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rice_to_meet_you:tengusa_shores",
+  "features": "rice_to_meet_you:tengusa",
+  "step": "vegetal_decoration"
+}
