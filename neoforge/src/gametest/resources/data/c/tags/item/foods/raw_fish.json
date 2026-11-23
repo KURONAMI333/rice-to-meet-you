@@ -1,4 +1,9 @@
 {
   "replace": false,
-  "values": [ "rice_to_meet_you_gametest:unknown_fish", "rice_to_meet_you_gametest:unknown_tuna" ]
+  "values": [
+    "rice_to_meet_you_gametest:unknown_fish",
+    "rice_to_meet_you_gametest:unknown_tuna",
+    "rice_to_meet_you_gametest:bonito_fish",
+    "rice_to_meet_you_gametest:salmon"
+  ]
 }

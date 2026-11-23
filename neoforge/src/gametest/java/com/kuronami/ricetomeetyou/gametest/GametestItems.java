@@ -23,6 +23,12 @@ public final class GametestItems {
     /** {@code #c:foods/raw_fish} だけに入り、ID に tuna を含む魚。魚種タグでなく ID の文字で鉄火にならないことを確かめる。 */
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> UNKNOWN_TUNA =
             ITEMS.register("unknown_tuna", () -> new Item(new Item.Properties()));
+    /** {@code #c:foods/raw_fish} と {@code rice_to_meet_you:fish/bonito} だけに入る魚。捌き方を持たない魚種は知らない魚のままか。 */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> BONITO_FISH =
+            ITEMS.register("bonito_fish", () -> new Item(new Item.Properties()));
+    /** ID が {@code salmon} で終わるだけの魚。名前だけでは鮭と名乗らないか。 */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> SALMON =
+            ITEMS.register("salmon", () -> new Item(new Item.Properties()));
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> POT_INPUT =
             ITEMS.register("pot_input", () -> new Item(new Item.Properties()));
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> FRYER_INPUT =
