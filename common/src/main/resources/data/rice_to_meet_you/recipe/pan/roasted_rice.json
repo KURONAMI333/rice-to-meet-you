@@ -1,0 +1,16 @@
+{
+  "type": "rice_to_meet_you:pan",
+  "ingredients": [
+    {
+      "tag": "rice_to_meet_you:rice"
+    }
+  ],
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:roasted_rice",
+    "count": 1
+  },
+  "duration": 200,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

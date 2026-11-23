@@ -1,0 +1,5 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "item": "rice_to_meet_you:steamed_tea" },
+  "result": { "id": "rice_to_meet_you:rolled_tea_leaves", "count": 1 }
+}

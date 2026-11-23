@@ -61,6 +61,10 @@ public final class BowlAssembly {
                 ids.add(dish.id());
             }
         }
+        // 0.5 P5-C: 茶碗の上で部品から組み上がる茶と甘酒。
+        for (FixedDish dish : P5cDishes.ALL) {
+            ids.add(dish.id());
+        }
         return Collections.unmodifiableSet(ids);
     }
 

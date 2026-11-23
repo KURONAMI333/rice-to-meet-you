@@ -1,0 +1,145 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "t": "rice_to_meet_you:placed/sl_rice",
+  "particle": "rice_to_meet_you:placed/sl_rice"
+ },
+ "elements": [
+  {
+   "from": [
+    6.5,
+    0,
+    6.5
+   ],
+   "to": [
+    9.5,
+    1,
+    9.5
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      3.0
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      3.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      8.0,
+      0.0,
+      5.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      5.0,
+      0.0,
+      8.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      11.0,
+      0.0,
+      8.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      8.0,
+      0.0,
+      11.0,
+      1.0
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    1,
+    7
+   ],
+   "to": [
+    9,
+    2,
+    9
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      3.0,
+      0.0,
+      5.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      3.0,
+      0.0,
+      5.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      13.0,
+      0.0,
+      11.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      11.0,
+      0.0,
+      13.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      13.0,
+      0.0,
+      11.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      11.0,
+      0.0,
+      13.0,
+      1.0
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

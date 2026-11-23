@@ -58,7 +58,8 @@ public final class DishDefaultComponents {
             "shigure_onigiri", "yaki_onigiri", "futomaki", "hiyayakko", "gyudon", "oyakodon",
             "miso_soup", "tonjiru", "salmon_chazuke", "mentaiko_chazuke", "katsudon",
             "yaki_mochi", "isobe_yaki", "zouni", "mitarashi_dango", "kinako_dango",
-            "an_dango", "matcha_dango", "tsukimi_dango", "ohagi", "zenzai"
+            "an_dango", "matcha_dango", "tsukimi_dango", "ohagi", "zenzai",
+            "green_tea", "hojicha", "genmaicha", "amazake"
     );
 
     private DishDefaultComponents() {

@@ -38,9 +38,11 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 stack(ModItems.SALT.get(), 1), ItemStack.EMPTY, stack(ModItems.NIGARI.get(), 1),
                 200, false, false), null);
 
-        output.accept(id("fermentation/sake"), make(DeviceKind.SHIKOMI_DARU, ModRecipes.FERMENTATION_SERIALIZER.get(),
+        output.accept(id("fermentation/sake"), makeOutcome(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
                 List.of(Ingredient.of(DeviceTags.RICE)), 1000,
-                stack(ModItems.SAKE.get(), 1), 400, true, true), null);
+                stack(ModItems.SAKE.get(), 1), ItemStack.EMPTY, stack(ModItems.SAKE_LEES.get(), 1),
+                400, true, true), null);
         output.accept(id("fermentation/vinegar"), make(DeviceKind.SHIKOMI_DARU, ModRecipes.FERMENTATION_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SAKE.get())), 0,
                 stack(ModItems.VINEGAR.get(), 1), 300, false, false), null);
@@ -92,6 +94,10 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("drying/tea_leaves"), make(DeviceKind.DRYING_BASKET, ModRecipes.DRYING_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.STEAMED_TEA.get())), 0,
                 stack(ModItems.DRIED_TEA_LEAVES.get(), 1), 600, false, false), null);
+        // P5-C: 揉んだ茶葉を干して緑茶葉にする（抹茶の道は drying/tea_leaves のまま）。
+        output.accept(id("drying/sencha_leaves"), make(DeviceKind.DRYING_BASKET, ModRecipes.DRYING_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.ROLLED_TEA_LEAVES.get())), 0,
+                stack(ModItems.SENCHA_LEAVES.get(), 1), 600, false, false), null);
 
         output.accept(id("pot/dashi"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.DRIED_KELP), Ingredient.of(DeviceTags.KATSUOBUSHI)), 1000,
@@ -159,6 +165,13 @@ public final class DeviceRecipeGen extends RecipeProvider {
                         Ingredient.of(ModItems.DASHI.get())), 0,
                 stack(ModItems.TAMAGOYAKI.get(), 1), stack(ModItems.TAMAGOYAKI.get(), 1),
                 ItemStack.EMPTY, 200, true, true), null);
+        // P5-C: 緑茶葉と米を鍋で炒る（返す・チェックあり）。
+        output.accept(id("pan/hojicha_leaves"), make(DeviceKind.PAN, ModRecipes.PAN_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.SENCHA_LEAVES.get())), 0,
+                stack(ModItems.HOJICHA_LEAVES.get(), 1), 200, true, true), null);
+        output.accept(id("pan/roasted_rice"), make(DeviceKind.PAN, ModRecipes.PAN_SERIALIZER.get(),
+                List.of(Ingredient.of(DeviceTags.RICE)), 0,
+                stack(ModItems.ROASTED_RICE.get(), 1), 200, true, true), null);
         output.accept(id("pot/tofu"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN), Ingredient.of(ModItems.NIGARI.get())), 1000,
                 stack(ModItems.TOFU.get(), 1), 600, false, false), null);

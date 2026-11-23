@@ -191,9 +191,9 @@ public class P4eGameTests {
                 new Item[] { ModItems.TONJIRU.get(), Items.PORKCHOP,
                         ModItems.TONJIRU_VEGETABLES.get(), ModItems.MISO.get() },
                 new Item[] { ModItems.SALMON_CHAZUKE.get(), ModItems.COOKED_RICE.get(),
-                        ModItems.GRILLED_SALMON.get(), ModCrops.produce("tea").asItem() },
+                        ModItems.GRILLED_SALMON.get(), ModItems.GREEN_TEA.get() },
                 new Item[] { ModItems.MENTAIKO_CHAZUKE.get(), ModItems.COOKED_RICE.get(),
-                        ModItems.MENTAIKO.get(), ModCrops.produce("tea").asItem() },
+                        ModItems.MENTAIKO.get(), ModItems.GREEN_TEA.get() },
                 new Item[] { ModItems.KATSUDON.get(), ModItems.COOKED_RICE.get(), ModItems.KATSU_TOJI.get() });
         for (int i = 0; i < menus.size(); i++) {
             Item[] menu = menus.get(i);
@@ -221,9 +221,9 @@ public class P4eGameTests {
                 new Item[] { ModItems.COOKED_RICE.get(), ModItems.OYAKO_TOJI.get(),
                         ModCrops.produce("scallion").asItem() },
                 new Item[] { ModItems.COOKED_RICE.get(), ModItems.GRILLED_SALMON.get(),
-                        ModCrops.produce("tea").asItem() },
+                        ModItems.GREEN_TEA.get() },
                 new Item[] { ModItems.COOKED_RICE.get(), ModItems.MENTAIKO.get(),
-                        ModCrops.produce("tea").asItem() },
+                        ModItems.GREEN_TEA.get() },
                 new Item[] { ModItems.COOKED_RICE.get(), ModItems.KATSU_TOJI.get() });
         List<FixedDish> dishes = List.of(P4eDishes.HIAYAYAKKO, P4eDishes.GYUDON, P4eDishes.OYAKODON,
                 P4eDishes.SALMON_CHAZUKE, P4eDishes.MENTAIKO_CHAZUKE, P4eDishes.KATSUDON);

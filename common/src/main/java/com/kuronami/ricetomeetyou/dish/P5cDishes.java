@@ -1,0 +1,38 @@
+package com.kuronami.ricetomeetyou.dish;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.work.HandWorkType;
+
+/**
+ * 0.5 P5-C の茶（緑茶・ほうじ茶・玄米茶）と甘酒。効果は P5-6 で割り当てるので、この単位では空のままにする。
+ * 茶碗の上で部品から組み上がり、出来は揉む・炒るのチェックを持つ部品から引き継ぐ。
+ */
+public final class P5cDishes {
+
+    public static final FixedDish GREEN_TEA = chawan("green_tea", "sencha_leaves", "hot_water");
+    public static final FixedDish HOJICHA = chawan("hojicha", "hojicha_leaves", "hot_water");
+    public static final FixedDish GENMAICHA = chawan("genmaicha", "sencha_leaves", "roasted_rice", "hot_water");
+    public static final FixedDish AMAZAKE = chawan("amazake", "sake_lees", "hot_water", "minecraft:sugar");
+
+    public static final List<FixedDish> ALL = List.of(GREEN_TEA, HOJICHA, GENMAICHA, AMAZAKE);
+
+    private P5cDishes() {
+    }
+
+    private static FixedDish chawan(String id, String... ingredients) {
+        List<String> ids = new ArrayList<>();
+        ids.add("rice_to_meet_you:" + id);
+        for (String ingredient : ingredients) {
+            ids.add(ingredient.startsWith("minecraft:") ? ingredient : "rice_to_meet_you:" + ingredient);
+        }
+        return new FixedDish(ids.get(0), "chawan", HandWorkType.MIX, ids.subList(1, ids.size()), List.of());
+    }
+
+    public static void register() {
+        for (FixedDish fixed : ALL) {
+            DishCatalog.registerFixed(fixed);
+        }
+    }
+}

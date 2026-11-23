@@ -725,6 +725,26 @@ public final class ModItems {
     public static final RegistryHolder<Item> MENTAIKO_CHAZUKE = ITEMS.register("mentaiko_chazuke",
             () -> new Item(new Item.Properties()));
 
+    // P5-C: 茶（揉む・炒る）と甘酒
+    public static final RegistryHolder<Item> ROLLED_TEA_LEAVES = ITEMS.register("rolled_tea_leaves",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SENCHA_LEAVES = ITEMS.register("sencha_leaves",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> HOJICHA_LEAVES = ITEMS.register("hojicha_leaves",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ROASTED_RICE = ITEMS.register("roasted_rice",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SAKE_LEES = ITEMS.register("sake_lees",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> GREEN_TEA = ITEMS.register("green_tea",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> HOJICHA = ITEMS.register("hojicha",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> GENMAICHA = ITEMS.register("genmaicha",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> AMAZAKE = ITEMS.register("amazake",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 

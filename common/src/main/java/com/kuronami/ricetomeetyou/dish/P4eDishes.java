@@ -42,10 +42,10 @@ public final class P4eDishes {
     public static final FixedDish TONJIRU = effects(dish("tonjiru", "chawan", HandWorkType.MIX,
             "minecraft:porkchop", "tonjiru_vegetables", "miso"), EffectIds.GUDAKUSAN);
     public static final FixedDish SALMON_CHAZUKE = effects(dish("salmon_chazuke", "chawan", HandWorkType.MIX,
-            "cooked_rice", "grilled_salmon", "tea_leaves"), EffectIds.BUBUZUKE, EffectIds.UPSTREAM);
+            "cooked_rice", "grilled_salmon", "green_tea"), EffectIds.BUBUZUKE, EffectIds.UPSTREAM);
     public static final FixedDish MENTAIKO_CHAZUKE = effects(
             dish("mentaiko_chazuke", "chawan", HandWorkType.MIX,
-                    "cooked_rice", "mentaiko", "tea_leaves"),
+                    "cooked_rice", "mentaiko", "green_tea"),
             EffectIds.BUBUZUKE, EffectIds.KARAKUCHI);
 
     public static final List<FixedDish> ALL = List.of(
