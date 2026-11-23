@@ -68,7 +68,7 @@ public class VesselBlock extends Block implements EntityBlock {
         }
         if (MatchaMixing.isChawan(vessel) && MatchaMixing.isWhisk(stack)) {
             boolean mixed = Services.PLATFORM.isFakePlayer(player)
-                    ? WorkRecordManager.auto(pos, MatchaMixing.MIX_RECIPE, vessel.currentMaterials(),
+                    ? MatchaMixing.hasIngredients(vessel) && WorkRecordManager.auto(pos, MatchaMixing.MIX_RECIPE, vessel.currentMaterials(),
                             HandWorkType.MIX, vessel).result() == WorkResult.COMPLETED
                     : MatchaMixing.startMix(player, level, pos, vessel);
             return mixed ? ItemInteractionResult.SUCCESS
