@@ -16,6 +16,8 @@ import com.kuronami.ricetomeetyou.world.AmanoriBlock;
 import com.kuronami.ricetomeetyou.world.CropData;
 import com.kuronami.ricetomeetyou.world.ModCropBlock;
 import com.kuronami.ricetomeetyou.world.ModCrops;
+import com.kuronami.ricetomeetyou.world.UdonDoughBlock;
+import com.kuronami.ricetomeetyou.world.WakameBlock;
 import com.kuronami.ricetomeetyou.storage.FoodContainerBlock;
 import com.kuronami.ricetomeetyou.storage.StorageKind;
 import com.kuronami.ricetomeetyou.storage.ToolRackBlock;
@@ -31,6 +33,10 @@ public final class ModBlocks {
 
     public static final RegistryHolder<Block> AMANORI =
             BLOCKS.register("amanori", () -> new AmanoriBlock(AmanoriBlock.amanoriProperties()));
+    public static final RegistryHolder<Block> WAKAME =
+            BLOCKS.register("wakame", () -> new WakameBlock(WakameBlock.wakameProperties()));
+    public static final RegistryHolder<Block> UDON_DOUGH =
+            BLOCKS.register("udon_dough", UdonDoughBlock::new);
     public static final RegistryHolder<Block> SEA_URCHIN = BLOCKS.register("sea_urchin",
             () -> new ShellfishBlock(ShellfishBlock.Kind.SEA_URCHIN, ShellfishBlock.shellfishProperties()));
     public static final RegistryHolder<Block> SCALLOP = BLOCKS.register("scallop",

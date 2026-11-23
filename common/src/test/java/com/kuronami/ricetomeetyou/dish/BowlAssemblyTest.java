@@ -23,12 +23,8 @@ class BowlAssemblyTest {
     void kaedamaStateTransitionsFollowNoodleWidth() {
         assertEquals("rice_to_meet_you:tonkotsu_ramen",
                 BowlAssembly.dishIdForNoodles("rice_to_meet_you:boiled_noodles_thin"));
-        assertEquals("rice_to_meet_you:tonkotsu_ramen",
-                BowlAssembly.dishIdForNoodles("rice_to_meet_you:boiled_noodles_thin_stretched"));
         assertEquals("rice_to_meet_you:miso_ramen",
                 BowlAssembly.dishIdForNoodles("rice_to_meet_you:boiled_noodles_thick"));
-        assertEquals("rice_to_meet_you:miso_ramen",
-                BowlAssembly.dishIdForNoodles("rice_to_meet_you:boiled_noodles_thick_stretched"));
         assertTrue(BowlAssembly.dishIdForNoodles("minecraft:wheat").isEmpty());
     }
 

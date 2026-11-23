@@ -14,6 +14,7 @@ import com.kuronami.ricetomeetyou.loot.DaifukuLootModifier;
 import com.kuronami.ricetomeetyou.loot.FishingCatchLootModifier;
 import com.kuronami.ricetomeetyou.loot.FishSizeLootModifier;
 import com.kuronami.ricetomeetyou.loot.SquidMeatLootModifier;
+import com.kuronami.ricetomeetyou.loot.TakenokoLootModifier;
 import com.kuronami.ricetomeetyou.event.CreativeTabFiller;
 import com.kuronami.ricetomeetyou.event.EffectEvents;
 import com.kuronami.ricetomeetyou.event.GatherEvents;
@@ -62,6 +63,7 @@ public class RiceToMeetYouNeoForge {
         modEventBus.addListener(FishingCatchLootModifier::register);
         modEventBus.addListener(SquidMeatLootModifier::register);
         modEventBus.addListener(DaifukuLootModifier::register);
+        modEventBus.addListener(TakenokoLootModifier::register);
         modEventBus.addListener(this::registerFishSpawnPlacements);
         modEventBus.addListener(this::registerFishAttributes);
         modEventBus.addListener(this::registerWagyuAttributes);

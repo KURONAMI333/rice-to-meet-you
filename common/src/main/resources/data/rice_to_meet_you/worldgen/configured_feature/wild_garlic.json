@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:simple_state_provider",
+      "state": { "Name": "rice_to_meet_you:garlic_crop", "Properties": { "age": "3" } }
+    }
+  }
+}

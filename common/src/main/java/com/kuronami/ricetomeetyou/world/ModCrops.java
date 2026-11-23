@@ -28,7 +28,10 @@ public final class ModCrops {
             new CropData("ginger", "ginger_seeds", "ginger", 3, 0.0f, false),
             new CropData("cabbage", "cabbage_seeds", "cabbage", 3, 0.0f, false),
             new CropData("glutinous_rice", "glutinous_rice_seeds", "glutinous_rice", 3, 0.0f, false),
-            new CropData("chili", "chili_seeds", "chili", 3, 0.0f, false));
+            new CropData("chili", "chili_seeds", "chili", 3, 0.0f, false),
+            new CropData("buckwheat", "buckwheat_seeds", "buckwheat", 3, 0.0f, false),
+            new CropData("garlic", "garlic_seeds", "garlic", 3, 0.0f, false),
+            new CropData("onion", "onion_seeds", "onion", 3, 0.0f, false));
 
     public static final Map<String, RegistryHolder<Block>> BLOCKS = new HashMap<>();
     public static final Map<String, RegistryHolder<Item>> SEEDS = new HashMap<>();

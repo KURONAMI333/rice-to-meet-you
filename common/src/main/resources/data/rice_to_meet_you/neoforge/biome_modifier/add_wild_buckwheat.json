@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rice_to_meet_you:wild_buckwheat",
+  "features": "rice_to_meet_you:wild_buckwheat",
+  "step": "vegetal_decoration"
+}

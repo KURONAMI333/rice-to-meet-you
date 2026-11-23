@@ -13,5 +13,6 @@
     "id": "rice_to_meet_you:chashu",
     "count": 1
   },
+  "byproduct": { "id": "rice_to_meet_you:back_fat", "count": 1 },
   "duration": 1200
 }

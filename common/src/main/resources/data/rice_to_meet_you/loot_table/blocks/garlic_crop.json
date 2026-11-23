@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [ { "type": "minecraft:item", "name": "rice_to_meet_you:garlic" } ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "rice_to_meet_you:garlic_crop",
+          "properties": { "age": "3" }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [ { "type": "minecraft:item", "name": "rice_to_meet_you:garlic_seeds" } ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "rice_to_meet_you:garlic_crop",
+          "properties": { "age": "3" }
+        }
+      ]
+    }
+  ]
+}

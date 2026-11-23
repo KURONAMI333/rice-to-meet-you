@@ -37,12 +37,19 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
     private final Ingredient second;
     private final int strokes;
     private final ItemStack result;
+    private final ItemStack byproduct;
     private final RecipeType<PrepTableRecipe> type;
     private final RecipeSerializer<?> serializer;
 
     public PrepTableRecipe(RecipeType<PrepTableRecipe> type, RecipeSerializer<?> serializer,
                            Ingredient input, ResourceLocation tool, Ingredient second,
                            int strokes, ItemStack result) {
+        this(type, serializer, input, tool, second, strokes, result, ItemStack.EMPTY);
+    }
+
+    public PrepTableRecipe(RecipeType<PrepTableRecipe> type, RecipeSerializer<?> serializer,
+                           Ingredient input, ResourceLocation tool, Ingredient second,
+                           int strokes, ItemStack result, ItemStack byproduct) {
         this.type = type;
         this.serializer = serializer;
         this.input = input == null ? Ingredient.EMPTY : input;
@@ -50,6 +57,7 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
         this.second = second == null ? Ingredient.EMPTY : second;
         this.strokes = Math.max(1, strokes);
         this.result = result;
+        this.byproduct = byproduct == null ? ItemStack.EMPTY : byproduct;
     }
 
     public Ingredient input() {
@@ -82,6 +90,10 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
 
     public ItemStack result() {
         return this.result;
+    }
+
+    public ItemStack byproduct() {
+        return this.byproduct;
     }
 
     public boolean matchesInput(ItemStack stack) {
@@ -177,18 +189,21 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                             recipe.tool() == null ? java.util.Optional.empty() : java.util.Optional.of(recipe.tool())),
                     Ingredient.CODEC.optionalFieldOf("second", Ingredient.EMPTY).forGetter(PrepTableRecipe::second),
                     Codec.INT.optionalFieldOf("strokes", 1).forGetter(PrepTableRecipe::strokes),
-                    ItemStack.CODEC.fieldOf("result").forGetter(PrepTableRecipe::result)
-            ).apply(instance, (input, tool, second, strokes, result) ->
-                    new PrepTableRecipe(type, this, input, tool.orElse(null), second, strokes, result)));
+                    ItemStack.CODEC.fieldOf("result").forGetter(PrepTableRecipe::result),
+                    ItemStack.CODEC.optionalFieldOf("byproduct", ItemStack.EMPTY)
+                            .forGetter(PrepTableRecipe::byproduct)
+            ).apply(instance, (input, tool, second, strokes, result, byproduct) ->
+                    new PrepTableRecipe(type, this, input, tool.orElse(null), second, strokes, result, byproduct)));
             this.streamCodec = StreamCodec.composite(
                     Ingredient.CONTENTS_STREAM_CODEC, PrepTableRecipe::input,
                     TOOL_STREAM, recipe -> recipe.tool() == null ? NO_TOOL : recipe.tool(),
                     EMPTY_SECOND_STREAM, recipe -> List.of(recipe.second()),
                     ByteBufCodecs.VAR_INT, PrepTableRecipe::strokes,
                     ItemStack.STREAM_CODEC, PrepTableRecipe::result,
-                    (input, tool, second, strokes, result) -> new PrepTableRecipe(type, this, input,
+                    ItemStack.OPTIONAL_STREAM_CODEC, PrepTableRecipe::byproduct,
+                    (input, tool, second, strokes, result, byproduct) -> new PrepTableRecipe(type, this, input,
                             tool.equals(NO_TOOL) ? null : tool,
-                            second.isEmpty() ? Ingredient.EMPTY : second.get(0), strokes, result));
+                            second.isEmpty() ? Ingredient.EMPTY : second.get(0), strokes, result, byproduct));
         }
 
         @Override

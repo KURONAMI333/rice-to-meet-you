@@ -61,12 +61,10 @@ public final class BowlAssembly {
 
     /** 替え玉の状態遷移: 細麺なら豚骨、太麺なら味噌の丼へ戻る。文字列だけで決まる純粋な対応。 */
     public static String dishIdForNoodles(String noodleId) {
-        if (noodleId.equals("rice_to_meet_you:boiled_noodles_thin")
-                || noodleId.equals("rice_to_meet_you:boiled_noodles_thin_stretched")) {
+        if (noodleId.equals("rice_to_meet_you:boiled_noodles_thin")) {
             return "rice_to_meet_you:tonkotsu_ramen";
         }
-        if (noodleId.equals("rice_to_meet_you:boiled_noodles_thick")
-                || noodleId.equals("rice_to_meet_you:boiled_noodles_thick_stretched")) {
+        if (noodleId.equals("rice_to_meet_you:boiled_noodles_thick")) {
             return "rice_to_meet_you:miso_ramen";
         }
         return "";
@@ -92,9 +90,8 @@ public final class BowlAssembly {
     public static boolean isBoiledNoodles(ItemStack stack) {
         String id = idOf(stack);
         return id.equals("rice_to_meet_you:boiled_noodles_thin")
-                || id.equals("rice_to_meet_you:boiled_noodles_thick")
-                || id.equals("rice_to_meet_you:boiled_noodles_thin_stretched")
-                || id.equals("rice_to_meet_you:boiled_noodles_thick_stretched");
+                || id.equals("rice_to_meet_you:boiled_noodles_medium")
+                || id.equals("rice_to_meet_you:boiled_noodles_thick");
     }
 
     public static ItemStack brothRemnant() {
@@ -138,13 +135,8 @@ public final class BowlAssembly {
         return result;
     }
 
-    /** 焦げ・のびた部品も同じ部品として扱う。出来は品質データ成分側で一番低い物に合わせる。 */
     private static String normalizePart(String id) {
-        return switch (id) {
-            case "rice_to_meet_you:boiled_noodles_thin_stretched" -> "rice_to_meet_you:boiled_noodles_thin";
-            case "rice_to_meet_you:boiled_noodles_thick_stretched" -> "rice_to_meet_you:boiled_noodles_thick";
-            default -> id;
-        };
+        return id;
     }
 
     private static boolean sameItems(List<String> expected, List<String> actual) {

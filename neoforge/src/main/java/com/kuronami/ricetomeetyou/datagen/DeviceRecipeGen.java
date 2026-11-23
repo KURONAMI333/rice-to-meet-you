@@ -101,9 +101,11 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("pot/tonkotsu_broth"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.PORK)), 1000,
                 stack(ModItems.TONKOTSU_BROTH.get(), 1), 4800, false, false), null);
-        output.accept(id("pot/chashu"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+        output.accept(id("pot/chashu"), makeOutcome(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                DeviceRecipe.DEFAULT_FLUID,
                 List.of(Ingredient.of(DeviceTags.PORK), Ingredient.of(ModItems.SOY_SAUCE.get())), 500,
-                stack(ModItems.CHASHU.get(), 1), 1200, false, false), null);
+                stack(ModItems.CHASHU.get(), 1), ItemStack.EMPTY, stack(ModItems.BACK_FAT.get(), 1),
+                1200, false, false), null);
         output.accept(id("pot/adzuki_paste"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModCrops.produce("adzuki")), Ingredient.of(DeviceTags.SUGAR)), 500,
                 stack(ModItems.ADZUKI_PASTE.get(), 1), 900, false, false), null);
@@ -157,18 +159,18 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 List.of(Ingredient.of(ModItems.SOYBEAN_OIL.get())), 1000, oilId(),
                 stack(ModItems.SOYBEAN_OIL.get(), 1), 1, false, false), null);
 
-        output.accept(id("pot/boiled_noodles_thin"), makeOutcome(DeviceKind.POT,
-                ModRecipes.POT_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+        output.accept(id("pot/boiled_noodles_thin"), make(DeviceKind.POT,
+                ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.CHUKA_MEN_THIN.get())), 1000,
-                stack(ModItems.BOILED_NOODLES_THIN.get(), 1),
-                stack(ModItems.BOILED_NOODLES_THIN_STRETCHED.get(), 1), ItemStack.EMPTY,
-                200, true, true), null);
-        output.accept(id("pot/boiled_noodles_thick"), makeOutcome(DeviceKind.POT,
-                ModRecipes.POT_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                stack(ModItems.BOILED_NOODLES_THIN.get(), 1), 200, true, true), null);
+        output.accept(id("pot/boiled_noodles_medium"), make(DeviceKind.POT,
+                ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.CHUKA_MEN_MEDIUM.get())), 1000,
+                stack(ModItems.BOILED_NOODLES_MEDIUM.get(), 1), 200, true, true), null);
+        output.accept(id("pot/boiled_noodles_thick"), make(DeviceKind.POT,
+                ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.CHUKA_MEN_THICK.get())), 1000,
-                stack(ModItems.BOILED_NOODLES_THICK.get(), 1),
-                stack(ModItems.BOILED_NOODLES_THICK_STRETCHED.get(), 1), ItemStack.EMPTY,
-                200, true, true), null);
+                stack(ModItems.BOILED_NOODLES_THICK.get(), 1), 200, true, true), null);
 
         output.accept(id("fryer/shrimp_tempura"), makeOutcome(DeviceKind.FRYER,
                 ModRecipes.FRYER_SERIALIZER.get(), oilId(),
@@ -205,6 +207,63 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 stack(ModItems.SALT_GRILLED_SALMON.get(), 1),
                 ItemStack.EMPTY,
                 ItemStack.EMPTY, 200, true, true), null);
+
+        // P3-A: 0.3 の原材料と中間品
+        output.accept(id("grinding/buckwheat_flour"), make(DeviceKind.STONE_MILL,
+                ModRecipes.GRINDING_SERIALIZER.get(),
+                List.of(Ingredient.of(ModCrops.produce("buckwheat"))), 0,
+                stack(ModItems.BUCKWHEAT_FLOUR.get(), 1), 200, true, false), null);
+        output.accept(id("pot/chicken_broth"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.CHICKEN_CARCASS.get())), 1000,
+                stack(ModItems.CHICKEN_BROTH.get(), 1), 4800, false, false), null);
+        output.accept(id("pot/boiled_takenoko"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.TAKENOKO.get())), 1000,
+                stack(ModItems.BOILED_TAKENOKO.get(), 1), 600, false, false), null);
+        output.accept(id("fermentation/menma"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.BOILED_TAKENOKO.get())), 0,
+                stack(ModItems.MENMA.get(), 1), 3600, false, false), null);
+        output.accept(id("pot/boiled_egg"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(net.minecraft.world.item.Items.EGG)), 1000,
+                stack(ModItems.BOILED_EGG.get(), 1), 400, false, false), null);
+        output.accept(id("fermentation/ajitama"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.BOILED_EGG.get()), Ingredient.of(ModItems.SOY_SAUCE.get())), 0,
+                stack(ModItems.AJITAMA.get(), 1), 1800, false, false), null);
+        output.accept(id("steaming/naruto"), make(DeviceKind.STEAMER, ModRecipes.STEAMING_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.SURIMI.get()),
+                        Ingredient.of(net.minecraft.world.item.Items.BEETROOT)), 500,
+                stack(ModItems.NARUTO.get(), 1), 400, false, false), null);
+        output.accept(id("pot/ichiran_sauce"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModCrops.produce("chili")), Ingredient.of(ModItems.SOY_SAUCE.get()),
+                        Ingredient.of(ModCrops.produce("garlic"))), 0,
+                stack(ModItems.ICHIRAN_SAUCE.get(), 1), 600, false, false), null);
+        output.accept(id("pot/simmered_beef"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(net.minecraft.world.item.Items.BEEF),
+                        Ingredient.of(ModCrops.produce("onion")), Ingredient.of(ModItems.SAUCE.get())), 0,
+                stack(ModItems.SIMMERED_BEEF.get(), 1), 1200, false, false), null);
+        output.accept(id("grill/chikuwa"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.SURIMI.get())), 0,
+                stack(ModItems.CHIKUWA.get(), 1), 300, true, true), null);
+        output.accept(id("fryer/chikuwa_tempura"), makeOutcome(DeviceKind.FRYER,
+                ModRecipes.FRYER_SERIALIZER.get(), oilId(),
+                List.of(Ingredient.of(ModItems.BATTERED_CHIKUWA.get())), 1000,
+                stack(ModItems.CHIKUWA_TEMPURA.get(), 1), ItemStack.EMPTY,
+                stack(ModItems.TEMPURA_CRUMBS.get(), 1), 200, true, true), null);
+        output.accept(id("fermentation/soba_dough"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.BUCKWHEAT_FLOUR.get())), 1000,
+                stack(ModItems.SOBA_DOUGH.get(), 1), 200, true, false), null);
+        output.accept(id("fermentation/udon_dough"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.WHEAT_FLOUR.get()), Ingredient.of(ModItems.SALT.get())), 1000,
+                stack(ModItems.UDON_DOUGH.get(), 1), 200, true, false), null);
+        output.accept(id("pot/boiled_soba"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.SOBA_NOODLES.get())), 1000,
+                stack(ModItems.BOILED_SOBA.get(), 1), 200, true, true), null);
+        output.accept(id("pot/boiled_udon"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.UDON_NOODLES.get())), 1000,
+                stack(ModItems.BOILED_UDON.get(), 1), 200, true, true), null);
     }
 
     private static ItemStack stack(net.minecraft.world.level.ItemLike item, int count) {

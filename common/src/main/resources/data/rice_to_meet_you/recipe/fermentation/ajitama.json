@@ -1,0 +1,10 @@
+{
+  "type": "rice_to_meet_you:fermentation",
+  "ingredients": [
+    { "item": "rice_to_meet_you:boiled_egg" },
+    { "item": "rice_to_meet_you:soy_sauce" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:ajitama", "count": 1 },
+  "duration": 1800
+}

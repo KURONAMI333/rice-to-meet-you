@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "age=0": { "model": "rice_to_meet_you:block/udon_dough" },
+    "age=1": { "model": "rice_to_meet_you:block/udon_dough" },
+    "age=2": { "model": "rice_to_meet_you:block/udon_dough" },
+    "age=3": { "model": "rice_to_meet_you:block/udon_dough" }
+  }
+}

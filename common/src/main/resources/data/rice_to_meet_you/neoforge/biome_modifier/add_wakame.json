@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rice_to_meet_you:wakame_shores",
+  "features": "rice_to_meet_you:wakame",
+  "step": "vegetal_decoration"
+}

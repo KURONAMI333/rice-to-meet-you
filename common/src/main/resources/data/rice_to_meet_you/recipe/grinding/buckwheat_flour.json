@@ -1,0 +1,8 @@
+{
+  "type": "rice_to_meet_you:grinding",
+  "ingredients": [ { "item": "rice_to_meet_you:buckwheat" } ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:buckwheat_flour", "count": 1 },
+  "duration": 200,
+  "requires_hand_work": true
+}

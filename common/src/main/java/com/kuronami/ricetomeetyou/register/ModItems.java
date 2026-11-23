@@ -188,17 +188,59 @@ public final class ModItems {
 
     public static final RegistryHolder<Item> BOILED_NOODLES_THIN = ITEMS.register("boiled_noodles_thin",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BOILED_NOODLES_MEDIUM = ITEMS.register("boiled_noodles_medium",
+            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BOILED_NOODLES_THICK = ITEMS.register("boiled_noodles_thick",
             () -> new Item(new Item.Properties()));
-    public static final RegistryHolder<Item> BOILED_NOODLES_THIN_STRETCHED =
-            ITEMS.register("boiled_noodles_thin_stretched", () -> new Item(new Item.Properties()));
-    public static final RegistryHolder<Item> BOILED_NOODLES_THICK_STRETCHED =
-            ITEMS.register("boiled_noodles_thick_stretched", () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> RAMEN_BROTH = ITEMS.register("ramen_broth",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> TONKOTSU_RAMEN = ITEMS.register("tonkotsu_ramen",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> MISO_RAMEN = ITEMS.register("miso_ramen",
+            () -> new Item(new Item.Properties()));
+
+    // P3-A: 0.3 の原材料と中間品
+    public static final RegistryHolder<Item> BUCKWHEAT_FLOUR = ITEMS.register("buckwheat_flour",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> WAKAME =
+            ITEMS.register("wakame", () -> new BlockItem(ModBlocks.WAKAME.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> TAKENOKO = ITEMS.register("takenoko",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHICKEN_CARCASS = ITEMS.register("chicken_carcass",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHICKEN_BROTH = ITEMS.register("chicken_broth",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BACK_FAT = ITEMS.register("back_fat",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BOILED_TAKENOKO = ITEMS.register("boiled_takenoko",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MENMA = ITEMS.register("menma", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BOILED_EGG = ITEMS.register("boiled_egg",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> AJITAMA = ITEMS.register("ajitama", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NARUTO = ITEMS.register("naruto", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ICHIRAN_SAUCE = ITEMS.register("ichiran_sauce",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SIMMERED_BEEF = ITEMS.register("simmered_beef",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHIKUWA = ITEMS.register("chikuwa", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BATTERED_CHIKUWA = ITEMS.register("battered_chikuwa",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHIKUWA_TEMPURA = ITEMS.register("chikuwa_tempura",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SOBA_DOUGH = ITEMS.register("soba_dough",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SOBA_NOODLES = ITEMS.register("soba_noodles",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BOILED_SOBA = ITEMS.register("boiled_soba",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> UDON_DOUGH =
+            ITEMS.register("udon_dough", () -> new BlockItem(ModBlocks.UDON_DOUGH.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> KNEADED_UDON_DOUGH = ITEMS.register("kneaded_udon_dough",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> UDON_NOODLES = ITEMS.register("udon_noodles",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BOILED_UDON = ITEMS.register("boiled_udon",
             () -> new Item(new Item.Properties()));
 
     public static final RegistryHolder<Item> BATTERED_SHRIMP = ITEMS.register("battered_shrimp",

@@ -193,7 +193,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
             if (onTable.isEmpty() || LiveFish.isLiveFish(onTable)) {
                 return InteractionResult.PASS;
             }
-            ItemStack prepResult = prepTake(level, onTable, second ? ItemStack.EMPTY : table.second());
+            ItemStack prepResult = prepTake(level, pos, onTable, second ? ItemStack.EMPTY : table.second());
             if (second) {
                 table.takeSecond();
             } else {
@@ -319,11 +319,12 @@ public class PrepTableBlock extends Block implements EntityBlock {
             if (!result.isEmpty() && !level.isClientSide) {
                 Block.popResource(level, pos, result);
             }
+            dropByproduct(level, pos, recipes.get(0));
         }
         return true;
     }
 
-    private static ItemStack prepTake(Level level, ItemStack onTable, ItemStack second) {
+    private static ItemStack prepTake(Level level, BlockPos pos, ItemStack onTable, ItemStack second) {
         int count = strokesOf(onTable);
         if (count < 1) {
             return ItemStack.EMPTY;
@@ -332,10 +333,17 @@ public class PrepTableBlock extends Block implements EntityBlock {
                 : level.getRecipeManager().getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get())) {
             PrepTableRecipe recipe = holder.value();
             if (recipe.strokes() == count && recipe.matchesInput(onTable) && recipe.matchesSecond(second)) {
+                dropByproduct(level, pos, recipe);
                 return resultOf(recipe, onTable);
             }
         }
         return ItemStack.EMPTY;
+    }
+
+    private static void dropByproduct(Level level, BlockPos pos, PrepTableRecipe recipe) {
+        if (!level.isClientSide && !recipe.byproduct().isEmpty()) {
+            Block.popResource(level, pos, recipe.byproduct().copy());
+        }
     }
 
     private static com.kuronami.ricetomeetyou.serving.VesselBlockEntity vesselAbove(Level level, BlockPos pos) {

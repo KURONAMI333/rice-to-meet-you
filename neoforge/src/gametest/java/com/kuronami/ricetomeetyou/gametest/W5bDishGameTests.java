@@ -65,8 +65,7 @@ public class W5bDishGameTests {
             DeviceRecipe recipe = deviceRecipe(helper, path);
             check(helper, recipe.requiresHandWork(), path + " has no hand work");
             check(helper, recipe.resultCarriesQuality(), path + " does not carry quality");
-            check(helper, recipe.hasPoorResult() == path.startsWith("pot/"),
-                    path + " has the wrong poor form");
+            check(helper, !recipe.hasPoorResult(), path + " still names a separate poor result");
             check(helper, recipe.result().getItem() != Items.AIR, path + " has no result");
         }
         DeviceRecipe shrimp = deviceRecipe(helper, "fryer/shrimp_tempura");
@@ -114,9 +113,9 @@ public class W5bDishGameTests {
                 helper.getLevel(), again, InteractionHand.MAIN_HAND, hit(helper));
         finish(second, again, CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS);
         check(helper, second.stackInSlot(DeviceBlockEntity.OUTPUT).getItem()
-                == ModItems.BOILED_NOODLES_THIN_STRETCHED.get(), "poor noodles are not stretched");
+                == ModItems.BOILED_NOODLES_THIN.get(), "poor noodles are a separate item");
         check(helper, ModDataComponents.getQuality(second.stackInSlot(DeviceBlockEntity.OUTPUT))
-                == Quality.POOR, "stretched noodles do not have poor quality");
+                == Quality.POOR, "poor noodles do not carry the POOR quality");
         done(helper);
     }
 

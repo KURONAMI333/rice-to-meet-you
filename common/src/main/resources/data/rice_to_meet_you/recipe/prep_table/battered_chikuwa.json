@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "item": "rice_to_meet_you:chikuwa" },
+  "second": { "item": "rice_to_meet_you:tempura_batter" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:battered_chikuwa", "count": 1 }
+}

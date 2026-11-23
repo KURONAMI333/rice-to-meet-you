@@ -1,0 +1,8 @@
+{
+  "type": "rice_to_meet_you:fermentation",
+  "ingredients": [ { "item": "rice_to_meet_you:buckwheat_flour" } ],
+  "water": 1000,
+  "result": { "id": "rice_to_meet_you:soba_dough", "count": 1 },
+  "duration": 200,
+  "requires_hand_work": true
+}
