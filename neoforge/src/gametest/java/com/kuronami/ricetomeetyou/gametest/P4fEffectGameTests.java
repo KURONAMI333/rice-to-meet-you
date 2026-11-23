@@ -160,10 +160,15 @@ public class P4fEffectGameTests {
     public static void dokyouRaisesAttackWhenHurt(GameTestHelper helper) {
         ServerPlayer eater = helper.makeMockServerPlayerInLevel();
         eater.addEffect(new MobEffectInstance(ModMobEffects.dokyou(), 200));
-        eater.setHealth(EffectRules.DOKYOU_HEALTH_THRESHOLD - 4.0F);
+        eater.setHealth(eater.getMaxHealth() * 0.75F);
         P4fEffectBehaviors.tickAttributes(eater);
-        check(helper, eater.getAttribute(Attributes.ATTACK_DAMAGE).getModifier(DOKYOU_MODIFIER) != null,
-                "dokyou did not raise the attack when hurt");
+        var light = eater.getAttribute(Attributes.ATTACK_DAMAGE).getModifier(DOKYOU_MODIFIER);
+        check(helper, light != null, "dokyou did not raise the attack when hurt");
+        eater.setHealth(eater.getMaxHealth() * 0.2F);
+        P4fEffectBehaviors.tickAttributes(eater);
+        var heavy = eater.getAttribute(Attributes.ATTACK_DAMAGE).getModifier(DOKYOU_MODIFIER);
+        check(helper, heavy != null && heavy.amount() > light.amount(),
+                "dokyou did not grow as health fell");
         eater.setHealth(eater.getMaxHealth());
         P4fEffectBehaviors.tickAttributes(eater);
         check(helper, eater.getAttribute(Attributes.ATTACK_DAMAGE).getModifier(DOKYOU_MODIFIER) == null,
@@ -178,11 +183,9 @@ public class P4fEffectGameTests {
         check(helper, !P4fEffectBehaviors.dodges(1.0D), "the dodge roll always dodged");
         ServerPlayer eater = helper.makeMockServerPlayerInLevel();
         eater.addEffect(new MobEffectInstance(ModMobEffects.sabaYomu(), 200));
-        check(helper, P4fEffectBehaviors.softenHit(eater, 10.0F, 0.0D) == 0.0F,
-                "saba yomu did not dodge the hit");
+        check(helper, P4fEffectBehaviors.dodgesHit(eater, 0.0D), "saba yomu did not dodge the hit");
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
-        check(helper, P4fEffectBehaviors.softenHit(plain, 10.0F, 0.0D) == 10.0F,
-                "a plain player dodged the hit");
+        check(helper, !P4fEffectBehaviors.dodgesHit(plain, 0.0D), "a plain player dodged the hit");
         helper.succeed();
     }
 
@@ -200,9 +203,12 @@ public class P4fEffectGameTests {
         check(helper, lucky.hasEffect(MobEffects.LUCK), "ehou gave no luck");
 
         ServerPlayer full = helper.makeMockServerPlayerInLevel();
-        full.addEffect(new MobEffectInstance(ModMobEffects.gudakusan(), 200));
-        P4fEffectBehaviors.mirrorMapped(full, full.getEffect(ModMobEffects.gudakusan()));
-        check(helper, full.hasEffect(MobEffects.SATURATION), "gudakusan gave no saturation");
+        full.getFoodData().setFoodLevel(2);
+        full.getFoodData().setSaturation(0.0F);
+        DishEffects.onEaten(full, Quality.REGULAR, List.of(new EffectApplication(EffectIds.GUDAKUSAN, 200)));
+        check(helper, full.getFoodData().getFoodLevel() == 20 && full.getFoodData().getSaturationLevel() > 10.0F,
+                "gudakusan did not fill the hunger and saturation");
+        check(helper, !full.hasEffect(MobEffects.SATURATION), "gudakusan left a lasting saturation effect");
         helper.succeed();
     }
 
@@ -211,14 +217,14 @@ public class P4fEffectGameTests {
     public static void teppanHalvesOneBigHit(GameTestHelper helper) {
         ServerPlayer eater = helper.makeMockServerPlayerInLevel();
         eater.addEffect(new MobEffectInstance(ModMobEffects.teppan(), 200));
-        float softened = P4fEffectBehaviors.softenHit(eater, 10.0F, 1.0D);
+        float softened = P4fEffectBehaviors.softenHit(eater, 10.0F);
         check(helper, Math.abs(softened - 10.0F * EffectRules.TEPPAN_DAMAGE_MULTIPLIER) < 1.0E-4F,
                 "teppan did not halve the hit: " + softened);
         check(helper, !eater.hasEffect(ModMobEffects.teppan()), "teppan was not used up");
-        check(helper, P4fEffectBehaviors.softenHit(eater, 10.0F, 1.0D) == 10.0F,
+        check(helper, P4fEffectBehaviors.softenHit(eater, 10.0F) == 10.0F,
                 "teppan softened a second hit");
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
-        check(helper, P4fEffectBehaviors.softenHit(plain, 10.0F, 1.0D) == 10.0F,
+        check(helper, P4fEffectBehaviors.softenHit(plain, 10.0F) == 10.0F,
                 "a plain player softened the hit");
         helper.succeed();
     }
@@ -240,6 +246,15 @@ public class P4fEffectGameTests {
         eater.addEffect(new MobEffectInstance(ModMobEffects.kakiatsumeru(), 200));
         P4fEffectBehaviors.pullItems(helper.getLevel(), eater);
         check(helper, !item.getDeltaMovement().equals(before), "kakiatsumeru did not pull the item");
+        ServerPlayer other = helper.makeMockServerPlayerInLevel();
+        ItemEntity dropped = new ItemEntity(helper.getLevel(),
+                abs.getX() + 0.5D, abs.getY() + 0.5D, abs.getZ() + 0.5D, new ItemStack(Items.STONE));
+        dropped.setThrower(other);
+        helper.getLevel().addFreshEntity(dropped);
+        Vec3 droppedBefore = dropped.getDeltaMovement();
+        P4fEffectBehaviors.pullItems(helper.getLevel(), eater);
+        check(helper, dropped.getDeltaMovement().equals(droppedBefore),
+                "kakiatsumeru pulled an item another player dropped");
         helper.succeed();
     }
 
@@ -266,14 +281,21 @@ public class P4fEffectGameTests {
     @GameTest(template = "empty3x3x3")
     public static void makuFreezesWaterUnderfoot(GameTestHelper helper) {
         ServerPlayer eater = helper.makeMockServerPlayerInLevel();
-        eater.tickCount = 0;
         eater.addEffect(new MobEffectInstance(ModMobEffects.maku(), 200));
         BlockPos water = new BlockPos(1, 1, 1);
+        BlockPos slab = new BlockPos(0, 1, 1);
         helper.setBlock(water, Blocks.WATER.defaultBlockState());
-        BlockPos abs = helper.absolutePos(water);
-        eater.setPos(abs.getX() + 0.5D, abs.getY() + 0.5D, abs.getZ() + 0.5D);
+        helper.setBlock(slab, Blocks.OAK_SLAB.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true));
+        BlockPos abs = helper.absolutePos(water.above());
+        eater.setPos(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
+        eater.setOnGround(false);
+        P4fEffectBehaviors.freezeSurface(helper.getLevel(), eater);
+        helper.assertBlockPresent(Blocks.WATER, water);
+        eater.setOnGround(true);
         P4fEffectBehaviors.freezeSurface(helper.getLevel(), eater);
         helper.assertBlockPresent(Blocks.FROSTED_ICE, water);
+        helper.assertBlockPresent(Blocks.OAK_SLAB, slab);
         helper.succeed();
     }
 
@@ -292,6 +314,13 @@ public class P4fEffectGameTests {
         int extended = umami.getEffect(effectOf(helper, EffectIds.UPSTREAM)).getDuration();
         check(helper, extended == Math.round(EffectDurations.REGULAR_TICKS * EffectRules.UMAMI_DURATION_MULTIPLIER),
                 "umami did not extend the effect time: " + extended);
+        check(helper, !umami.hasEffect(ModMobEffects.umami()), "umami was not used up");
+        ServerPlayer kombu = helper.makeMockServerPlayerInLevel();
+        kombu.addEffect(new MobEffectInstance(ModMobEffects.umami(), 200));
+        DishEffects.onEaten(kombu, Quality.REGULAR,
+                List.of(new EffectApplication(EffectIds.UMAMI, EffectDurations.REGULAR_TICKS)));
+        check(helper, kombu.hasEffect(ModMobEffects.umami()),
+                "eating a kombu onigiri under umami removed the new umami");
         helper.succeed();
     }
 

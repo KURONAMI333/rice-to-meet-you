@@ -7,20 +7,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -33,7 +35,6 @@ public final class P4fEffectBehaviors {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "toufu_block_range");
     private static final ResourceLocation TOUFU_ENTITY_MODIFIER =
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "toufu_entity_range");
-    private static final int MAKU_INTERVAL = 20;
     private static final int BUBUZUKE_INTERVAL = 20;
     private static final int GAKIYASUMERU_INTERVAL = 10;
     private static final double GAKIYASUMERU_PULL = 0.35D;
@@ -48,8 +49,6 @@ public final class P4fEffectBehaviors {
             add(target, MobEffects.HERO_OF_THE_VILLAGE, instance.getDuration(), instance.getAmplifier());
         } else if (instance.is(ModMobEffects.ehou())) {
             add(target, MobEffects.LUCK, instance.getDuration(), instance.getAmplifier());
-        } else if (instance.is(ModMobEffects.gudakusan())) {
-            add(target, MobEffects.SATURATION, instance.getDuration(), instance.getAmplifier());
         }
     }
 
@@ -104,16 +103,17 @@ public final class P4fEffectBehaviors {
     public static void tickAttributes(Player player) {
         var attack = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
         if (attack != null) {
-            boolean active = player.hasEffect(ModMobEffects.dokyou())
-                    && player.getHealth() < EffectRules.DOKYOU_HEALTH_THRESHOLD;
-            if (active) {
-                if (attack.getModifier(DOKYOU_MODIFIER) == null) {
-                    attack.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                            DOKYOU_MODIFIER, EffectRules.DOKYOU_ATTACK_BONUS,
-                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
-                }
-            } else if (attack.getModifier(DOKYOU_MODIFIER) != null) {
+            double bonus = player.hasEffect(ModMobEffects.dokyou())
+                    ? dokyouBonus(player.getHealth(), player.getMaxHealth()) : 0.0D;
+            var current = attack.getModifier(DOKYOU_MODIFIER);
+            if (current != null && current.amount() != bonus) {
                 attack.removeModifier(DOKYOU_MODIFIER);
+                current = null;
+            }
+            if (current == null && bonus > 0.0D) {
+                attack.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        DOKYOU_MODIFIER, bonus,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
             }
         }
         boolean reach = player.hasEffect(ModMobEffects.toufuKenchiku());
@@ -121,6 +121,15 @@ public final class P4fEffectBehaviors {
                 TOUFU_BLOCK_MODIFIER, reach);
         applyReach(player, net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE,
                 TOUFU_ENTITY_MODIFIER, reach);
+    }
+
+    /** 度胸: 減った体力の割合に比例して攻撃力が上がる（0.5 刻み、満タンで 0、0 に近いほど DOKYOU_ATTACK_BONUS）。 */
+    public static double dokyouBonus(float health, float maxHealth) {
+        if (maxHealth <= 0.0F) {
+            return 0.0D;
+        }
+        double missing = Math.max(0.0D, Math.min(1.0D, 1.0D - health / maxHealth));
+        return Math.round(EffectRules.DOKYOU_ATTACK_BONUS * missing * 2.0D) / 2.0D;
     }
 
     private static void applyReach(Player player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
@@ -144,16 +153,18 @@ public final class P4fEffectBehaviors {
         return roll < EffectRules.SABA_YOMU_DODGE_CHANCE;
     }
 
-    public static float softenHit(LivingEntity victim, float amount, double roll) {
-        float remaining = amount;
-        if (remaining >= EffectRules.TEPPAN_DAMAGE_THRESHOLD && victim.hasEffect(ModMobEffects.teppan())) {
-            remaining *= EffectRules.TEPPAN_DAMAGE_MULTIPLIER;
+    /** サバを読む: この被弾を無かったことにするか（イベント側で取り消す）。 */
+    public static boolean dodgesHit(LivingEntity victim, double roll) {
+        return victim.hasEffect(ModMobEffects.sabaYomu()) && dodges(roll);
+    }
+
+    /** 鉄板: しきい値以上の被弾を1回だけ半分にして効果を使い切る。 */
+    public static float softenHit(LivingEntity victim, float amount) {
+        if (amount >= EffectRules.TEPPAN_DAMAGE_THRESHOLD && victim.hasEffect(ModMobEffects.teppan())) {
             victim.removeEffect(ModMobEffects.teppan());
+            return amount * EffectRules.TEPPAN_DAMAGE_MULTIPLIER;
         }
-        if (remaining > 0.0F && victim.hasEffect(ModMobEffects.sabaYomu()) && dodges(roll)) {
-            return 0.0F;
-        }
-        return remaining;
+        return amount;
     }
 
     public static void extendStrength(ServerPlayer killer) {
@@ -174,6 +185,11 @@ public final class P4fEffectBehaviors {
         AABB area = new AABB(player.getX() - r, player.getY() - r, player.getZ() - r,
                 player.getX() + r, player.getY() + r, player.getZ() + r);
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, area)) {
+            // 他の人が投げた物・落とした物（死んだ時の持ち物を含む）は引かない
+            Entity thrower = item.getOwner();
+            if (thrower != null && thrower != player) {
+                continue;
+            }
             Vec3 toward = player.position().add(0.0D, 0.5D, 0.0D).subtract(item.position());
             if (toward.lengthSqr() > 1.0E-4D) {
                 item.setDeltaMovement(toward.normalize().scale(0.3D));
@@ -181,31 +197,25 @@ public final class P4fEffectBehaviors {
         }
     }
 
+    /** 膜: バニラの氷渡りと同じく、地面に立っている間、足元の水源（水だけのブロック）を毎 tick 薄氷にする。 */
     public static void freezeSurface(ServerLevel level, Player player) {
-        if (!player.hasEffect(ModMobEffects.maku()) || player.isShiftKeyDown()) {
+        if (!player.hasEffect(ModMobEffects.maku()) || player.isShiftKeyDown() || !player.onGround()) {
             return;
         }
-        if (player.tickCount % MAKU_INTERVAL != 0) {
-            return;
-        }
-        BlockPos center = player.blockPosition();
+        BlockState ice = Blocks.FROSTED_ICE.defaultBlockState();
+        BlockPos below = player.blockPosition().below();
         int r = EffectRules.MAKU_RADIUS;
-        for (int dx = -r; dx <= r; dx++) {
-            for (int dz = -r; dz <= r; dz++) {
-                for (int dy = 0; dy >= -1; dy--) {
-                    BlockPos pos = center.offset(dx, dy, dz);
-                    FluidState fluid = level.getFluidState(pos);
-                    if (!fluid.is(FluidTags.WATER) || !fluid.isSource()) {
-                        continue;
-                    }
-                    if (!level.getBlockState(pos.above()).isAir()) {
-                        continue;
-                    }
-                    if (level.getBlockState(pos).is(Blocks.FROSTED_ICE)) {
-                        continue;
-                    }
-                    level.setBlockAndUpdate(pos, Blocks.FROSTED_ICE.defaultBlockState());
-                }
+        for (BlockPos pos : BlockPos.betweenClosed(below.offset(-r, 0, -r), below.offset(r, 0, r))) {
+            if (!level.getBlockState(pos.above()).isAir()) {
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            if (!state.is(Blocks.WATER) || state.getValue(LiquidBlock.LEVEL) != 0) {
+                continue;
+            }
+            if (ice.canSurvive(level, pos) && level.isUnobstructed(ice, pos, CollisionContext.empty())) {
+                level.setBlockAndUpdate(pos, ice);
+                level.scheduleTick(pos, Blocks.FROSTED_ICE, Mth.nextInt(player.getRandom(), 60, 120));
             }
         }
     }
@@ -222,7 +232,9 @@ public final class P4fEffectBehaviors {
             if (animal.is(player) || animal.isBaby()) {
                 continue;
             }
-            if (animal instanceof TamableAnimal tame && tame.isTame() && !tame.isOwnedBy(player)) {
+            // 他の人の飼っている動物（犬猫・馬など）は連れて行かない
+            if (animal instanceof OwnableEntity owned && owned.getOwnerUUID() != null
+                    && !owned.getOwnerUUID().equals(player.getUUID())) {
                 continue;
             }
             animal.getNavigation().moveTo(player, 1.0D);

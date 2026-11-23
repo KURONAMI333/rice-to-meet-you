@@ -44,16 +44,25 @@ public final class P4fEffectEvents {
     }
 
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
-        event.setNewSpeed(P4fEffectBehaviors.miningSpeed(
-                event.getEntity(), event.getState(), event.getOriginalSpeed()));
+        // 効果がある時だけ、他の MOD の補正を含む今の速さに掛ける
+        if (event.getEntity().hasEffect(com.kuronami.ricetomeetyou.register.ModMobEffects.sunagimo())) {
+            event.setNewSpeed(P4fEffectBehaviors.miningSpeed(
+                    event.getEntity(), event.getState(), event.getNewSpeed()));
+        }
     }
 
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        float softened = P4fEffectBehaviors.softenHit(
-                victim, event.getAmount(), victim.getRandom().nextDouble());
+        // 無敵時間中の被弾はバニラがほぼ無効にするので、鉄板もサバを読むも使わない
+        if (victim.invulnerableTime > 10) {
+            return;
+        }
+        float softened = P4fEffectBehaviors.softenHit(victim, event.getAmount());
         if (softened != event.getAmount()) {
             event.setAmount(softened);
+        }
+        if (P4fEffectBehaviors.dodgesHit(victim, victim.getRandom().nextDouble())) {
+            event.setCanceled(true);
         }
     }
 

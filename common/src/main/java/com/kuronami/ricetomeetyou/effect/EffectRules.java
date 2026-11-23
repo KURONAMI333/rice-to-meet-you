@@ -60,7 +60,6 @@ public final class EffectRules {
     public static final double TORIKAWA_ARMOR = 4.0D;
     public static final float SUNAGIMO_SPEED_MULTIPLIER = 4.0F;
     public static final double DOKYOU_ATTACK_BONUS = 6.0D;
-    public static final float DOKYOU_HEALTH_THRESHOLD = 8.0F;
     public static final double SABA_YOMU_DODGE_CHANCE = 0.35D;
     public static final float TEPPAN_DAMAGE_THRESHOLD = 6.0F;
     public static final float TEPPAN_DAMAGE_MULTIPLIER = 0.5F;
@@ -78,6 +77,8 @@ public final class EffectRules {
     public static final float ISHAIRAZU_HEAL = 6.0F;
     public static final double BUBUZUKE_RADIUS = 6.0D;
     public static final double BUBUZUKE_PUSH = 0.6D;
+    public static final int GUDAKUSAN_FOOD = 20;
+    public static final float GUDAKUSAN_SATURATION_MODIFIER = 0.5F;
 
     private EffectRules() {
     }

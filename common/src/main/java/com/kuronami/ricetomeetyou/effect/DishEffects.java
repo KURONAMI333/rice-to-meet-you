@@ -17,6 +17,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * 料理を食べ終えた時に効果を付ける。料理アイテムの食べ終わりから呼ぶ。
@@ -35,6 +38,10 @@ public final class DishEffects {
             return;
         }
         boolean umami = !effects.isEmpty() && eater.hasEffect(ModMobEffects.umami());
+        if (umami) {
+            // 先に使い切る（昆布おにぎりで付け直したうま味まで消さない）
+            eater.removeEffect(ModMobEffects.umami());
+        }
         for (EffectApplication effect : effects) {
             int duration = umami
                     ? (int) Math.round(effect.durationTicks() * EffectRules.UMAMI_DURATION_MULTIPLIER)
@@ -42,8 +49,9 @@ public final class DishEffects {
             resolve(effect.effectId()).ifPresent(holder ->
                     eater.addEffect(new MobEffectInstance(holder, duration)));
         }
-        if (umami) {
-            eater.removeEffect(ModMobEffects.umami());
+        if (contains(effects, EffectIds.GUDAKUSAN) && eater instanceof Player player) {
+            // 具だくさん: 満腹度と隠れ値を一度に大きく回復する（続けて満腹にはしない）
+            player.getFoodData().eat(EffectRules.GUDAKUSAN_FOOD, EffectRules.GUDAKUSAN_SATURATION_MODIFIER);
         }
         boolean oyako = contains(effects, EffectIds.OYAKO);
         boolean ishairazu = contains(effects, EffectIds.ISHAIRAZU);
@@ -66,8 +74,11 @@ public final class DishEffects {
     private static void applyOyako(LivingEntity eater) {
         eater.addEffect(new MobEffectInstance(MobEffects.REGENERATION, EffectRules.OYAKO_REGENERATION_TICKS));
         if (eater.level() instanceof ServerLevel level) {
-            for (TamableAnimal animal : level.getEntitiesOfClass(TamableAnimal.class,
-                    eater.getBoundingBox().inflate(EffectRules.OYAKO_RADIUS), TamableAnimal::isTame)) {
+            // 飼い慣らした動物（犬猫・オウムと、馬・ロバ・ラマなど）
+            for (Animal animal : level.getEntitiesOfClass(Animal.class,
+                    eater.getBoundingBox().inflate(EffectRules.OYAKO_RADIUS),
+                    a -> a instanceof TamableAnimal tame ? tame.isTame()
+                            : a instanceof AbstractHorse horse && horse.isTamed())) {
                 animal.addEffect(new MobEffectInstance(MobEffects.REGENERATION,
                         EffectRules.OYAKO_REGENERATION_TICKS));
             }
