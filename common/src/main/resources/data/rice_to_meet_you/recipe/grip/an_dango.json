@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "tag": "rice_to_meet_you:dango" },
+  "second": { "tag": "rice_to_meet_you:adzuki_paste" },
+  "material_count": 3,
+  "result": { "id": "rice_to_meet_you:an_dango", "count": 1 }
+}

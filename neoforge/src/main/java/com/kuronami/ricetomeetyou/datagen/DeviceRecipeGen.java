@@ -79,6 +79,9 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("grinding/soybean_oil"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN)), 0,
                 stack(ModItems.SOYBEAN_OIL.get(), 1), 200, true, false), null);
+        output.accept(id("grinding/kinako"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
+                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN)), 0,
+                stack(ModItems.KINAKO.get(), 1), 200, false, false), null);
 
         output.accept(id("drying/dried_soybean"), make(DeviceKind.DRYING_BASKET, ModRecipes.DRYING_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.EDAMAME)), 0,
@@ -111,6 +114,9 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("pot/adzuki_paste"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModCrops.produce("adzuki")), Ingredient.of(DeviceTags.SUGAR)), 500,
                 stack(ModItems.ADZUKI_PASTE.get(), 1), 900, false, false), null);
+        output.accept(id("pot/white_an"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.WHITE_ADZUKI.get()), Ingredient.of(DeviceTags.SUGAR)), 500,
+                stack(ModItems.WHITE_AN.get(), 1), 900, false, false), null);
 
         output.accept(id("steaming/steamed_glutinous_rice"), make(DeviceKind.STEAMER,
                 ModRecipes.STEAMING_SERIALIZER.get(),
@@ -122,6 +128,9 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("pounding/mochi"), make(DeviceKind.MORTAR, ModRecipes.POUNDING_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.STEAMED_GLUTINOUS_RICE)), 0,
                 stack(ModItems.MOCHI.get(), 1), 300, true, true), null);
+        output.accept(id("grill/yaki_mochi"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.MOCHI.get())), 0,
+                stack(ModItems.YAKI_MOCHI.get(), 1), 200, true, true), null);
         output.accept(id("grill/grilled_salmon"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.SALMON)), 0,
                 stack(ModItems.GRILLED_SALMON.get(), 1), 300, true, false), null);

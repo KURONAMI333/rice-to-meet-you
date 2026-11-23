@@ -19,6 +19,7 @@ public final class NeoForgeMenus {
         ModMenus.setPlate(register("plate", VesselCatalog.PLATE));
         ModMenus.setDonburi(register("donburi", VesselCatalog.DONBURI));
         ModMenus.setChawan(register("chawan", VesselCatalog.CHAWAN));
+        ModMenus.setSanpou(register("sanpou", VesselCatalog.SANPOU));
     }
 
     private static RegistryHolder<MenuType<ServingVesselMenu>> register(String id, VesselDefinition definition) {

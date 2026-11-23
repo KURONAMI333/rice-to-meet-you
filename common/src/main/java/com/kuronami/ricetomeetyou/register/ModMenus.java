@@ -19,6 +19,7 @@ public final class ModMenus {
     private static RegistryHolder<MenuType<ServingVesselMenu>> plate;
     private static RegistryHolder<MenuType<ServingVesselMenu>> donburi;
     private static RegistryHolder<MenuType<ServingVesselMenu>> chawan;
+    private static RegistryHolder<MenuType<ServingVesselMenu>> sanpou;
 
     private ModMenus() {
     }
@@ -42,6 +43,10 @@ public final class ModMenus {
         chawan = type;
     }
 
+    public static void setSanpou(RegistryHolder<MenuType<ServingVesselMenu>> type) {
+        sanpou = type;
+    }
+
     public static MenuType<ServingVesselMenu> menuType(VesselDefinition definition) {
         if (definition.id().equals(VesselCatalog.SUSHI_GETA.id())) {
             return sushiGeta == null ? null : sushiGeta.get();
@@ -54,6 +59,9 @@ public final class ModMenus {
         }
         if (definition.id().equals(VesselCatalog.CHAWAN.id())) {
             return chawan == null ? null : chawan.get();
+        }
+        if (definition.id().equals(VesselCatalog.SANPOU.id())) {
+            return sanpou == null ? null : sanpou.get();
         }
         return null;
     }

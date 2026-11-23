@@ -112,6 +112,11 @@ public final class ModItems {
     public static final RegistryHolder<Item> STEAMED_GLUTINOUS_RICE = ITEMS.register("steamed_glutinous_rice",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> MOCHI = ITEMS.register("mochi", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KOSHI_AN = ITEMS.register("koshi_an", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> WHITE_ADZUKI = ITEMS.register("white_adzuki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> WHITE_AN = ITEMS.register("white_an", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KINAKO = ITEMS.register("kinako", () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> STEAMED_TEA = ITEMS.register("steamed_tea",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> DRIED_TEA_LEAVES = ITEMS.register("dried_tea_leaves",
@@ -367,6 +372,24 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> DAIFUKU = ITEMS.register("daifuku",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YAKI_MOCHI = ITEMS.register("yaki_mochi",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ISOBE_YAKI = ITEMS.register("isobe_yaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ZOUNI = ITEMS.register("zouni", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MITARASHI_DANGO = ITEMS.register("mitarashi_dango",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KINAKO_DANGO = ITEMS.register("kinako_dango",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> AN_DANGO = ITEMS.register("an_dango", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MATCHA_DANGO = ITEMS.register("matcha_dango",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TSUKIMI_DANGO = ITEMS.register("tsukimi_dango",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> OHAGI = ITEMS.register("ohagi", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ZENZAI = ITEMS.register("zenzai", () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SANPOU = ITEMS.register("sanpou",
+            () -> new BlockItem(ModBlocks.SANPOU.get(), new Item.Properties()));
     public static final RegistryHolder<Item> SASHIMI_PIECE = ITEMS.register("sashimi_piece",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SASHIMI = ITEMS.register("sashimi",

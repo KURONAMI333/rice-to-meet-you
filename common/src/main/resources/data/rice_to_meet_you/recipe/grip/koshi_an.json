@@ -1,0 +1,5 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "item": "rice_to_meet_you:adzuki_paste" },
+  "result": { "id": "rice_to_meet_you:koshi_an", "count": 1 }
+}

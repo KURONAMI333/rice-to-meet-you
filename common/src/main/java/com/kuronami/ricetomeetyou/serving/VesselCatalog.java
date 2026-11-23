@@ -20,9 +20,14 @@ public final class VesselCatalog {
             new VesselShape(4, 0, 4, 12, 6, 12, 3.0D / 16.0D, 6, 6, 10, 10));
     public static final VesselDefinition ISSHOBIN = define("isshobin", 1, 1, 1,
             new VesselShape(6, 0, 3, 10, 16, 7, 0, 8, 12, 8, 12));
+    /** 三方。月見団子だけを15個（9・4・2）まで積む。other vessels are untouched. */
+    public static final VesselDefinition SANPOU = new VesselDefinition("sanpou", 15, 3, 5,
+            List.of(), "", liveMenu("sanpou"),
+            new VesselShape(2, 0, 2, 14, 4, 14, 4.0D / 16.0D, 3, 3, 13, 13),
+            "rice_to_meet_you:tsukimi_dango", List.of(9, 4, 2));
 
     public static final List<VesselDefinition> ALL =
-            List.of(SUSHI_GETA, PLATE, DONBURI, CHAWAN, ISSHOBIN);
+            List.of(SUSHI_GETA, PLATE, DONBURI, CHAWAN, ISSHOBIN, SANPOU);
 
     private VesselCatalog() {
     }

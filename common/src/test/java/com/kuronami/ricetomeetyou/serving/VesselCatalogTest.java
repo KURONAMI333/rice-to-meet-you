@@ -22,7 +22,8 @@ class VesselCatalogTest {
         assertDefinition(VesselCatalog.DONBURI, "donburi", 6, 3, 3);
         assertDefinition(VesselCatalog.CHAWAN, "chawan", 3, 2, 2);
         assertDefinition(VesselCatalog.ISSHOBIN, "isshobin", 1, 1, 1);
-        assertEquals(5, VesselCatalog.ALL.size());
+        assertDefinition(VesselCatalog.SANPOU, "sanpou", 15, 3, 5);
+        assertEquals(6, VesselCatalog.ALL.size());
     }
 
     @Test

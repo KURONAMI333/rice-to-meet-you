@@ -5,11 +5,16 @@ import java.util.Objects;
 
 public record VesselDefinition(String id, int capacity, int columns, int rows,
                                List<String> shadow, String dishId, List<String> menu,
-                               VesselShape shape) {
+                               VesselShape shape, String acceptedItem, List<Integer> tiers) {
 
     public VesselDefinition(String id, int capacity, int columns, int rows,
                             List<String> shadow, String dishId, VesselShape shape) {
         this(id, capacity, columns, rows, shadow, dishId, List.of(), shape);
+    }
+
+    public VesselDefinition(String id, int capacity, int columns, int rows,
+                            List<String> shadow, String dishId, List<String> menu, VesselShape shape) {
+        this(id, capacity, columns, rows, shadow, dishId, menu, shape, "", List.of());
     }
 
     public VesselDefinition(String id, int capacity, int columns, int rows,
@@ -21,6 +26,56 @@ public record VesselDefinition(String id, int capacity, int columns, int rows,
         shadow = List.copyOf(shadow);
         menu = Objects.requireNonNull(menu);
         shape = Objects.requireNonNull(shape);
+        acceptedItem = acceptedItem == null ? "" : acceptedItem;
+        tiers = List.copyOf(tiers);
+    }
+
+    public boolean acceptsItem(String itemId) {
+        return acceptedItem.isEmpty() || acceptedItem.equals(itemId);
+    }
+
+    public boolean isStacking() {
+        return !tiers.isEmpty();
+    }
+
+    /** 積み物の升目。下の段から埋まり、段ごとに中央へ寄せて高さを変える。 */
+    public float[] stackCell(int cell) {
+        if (!isStacking()) {
+            return shape.cell(cell, columns, rows);
+        }
+        int tier = 0;
+        int local = cell;
+        for (int i = 0; i < tiers.size(); i++) {
+            if (local < tiers.get(i)) {
+                tier = i;
+                break;
+            }
+            local -= tiers.get(i);
+        }
+        int size = tiers.get(tier);
+        int tierColumns = (int) Math.ceil(Math.sqrt(size));
+        int tierRows = (int) Math.ceil((double) size / tierColumns);
+        int column = local % tierColumns;
+        int row = local / tierColumns;
+        double x = lerp(shape.serveMinX(), shape.serveMaxX(), tierColumns, column);
+        double z = lerp(shape.serveMinZ(), shape.serveMaxZ(), tierRows, row);
+        return new float[]{(float) (x / 16.0D), (float) (z / 16.0D), (float) (shape.serveY() + tier * 0.22D)};
+    }
+
+    public int tierOf(int cell) {
+        int tier = 0;
+        int rest = cell;
+        for (int i = 0; i < tiers.size(); i++) {
+            if (rest < tiers.get(i)) {
+                return tier + i;
+            }
+            rest -= tiers.get(i);
+        }
+        return Math.max(0, tiers.size() - 1);
+    }
+
+    private static double lerp(double min, double max, int count, int index) {
+        return count == 1 ? (min + max) / 2.0D : min + (max - min) * index / (count - 1);
     }
 
     public PlacementGrid grid() {

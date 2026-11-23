@@ -68,10 +68,11 @@ public class W5aGripGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void threeDangoOnAStickMakesSanshokuDango(GameTestHelper helper) {
-        ItemStack dango = grip(helper, new ItemStack(ModItems.DANGO.get(), 3), new ItemStack(Items.STICK),
+    public static void threeDangoWithStrawberryMakesSanshokuDango(GameTestHelper helper) {
+        ItemStack dango = grip(helper, new ItemStack(ModItems.DANGO.get(), 3),
+                new ItemStack(com.kuronami.ricetomeetyou.world.ModCrops.produce("strawberry").asItem()),
                 List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), ModItems.SANSHOKU_DANGO.get(), Quality.SUPERB);
-        check(helper, !dango.isEmpty(), "three dango on a stick did not make sanshoku dango");
+        check(helper, !dango.isEmpty(), "three dango with strawberry did not make sanshoku dango");
         helper.succeed();
     }
 

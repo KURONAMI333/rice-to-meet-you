@@ -86,6 +86,8 @@ public final class ModBlocks {
             BLOCKS.register("chawan", () -> new VesselBlock(VesselCatalog.CHAWAN));
     public static final RegistryHolder<Block> ISSHOBIN =
             BLOCKS.register("isshobin", () -> new VesselBlock(VesselCatalog.ISSHOBIN));
+    public static final RegistryHolder<Block> SANPOU =
+            BLOCKS.register("sanpou", () -> new VesselBlock(VesselCatalog.SANPOU));
     public static final RegistryHolder<Block> TOOL_RACK =
             BLOCKS.register("tool_rack", ToolRackBlock::new);
     public static final RegistryHolder<Block> BASKET =

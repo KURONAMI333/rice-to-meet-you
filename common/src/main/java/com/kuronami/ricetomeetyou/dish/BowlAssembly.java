@@ -55,6 +55,12 @@ public final class BowlAssembly {
         ids.add(P4eDishes.SALMON_CHAZUKE.id());
         ids.add(P4eDishes.MENTAIKO_CHAZUKE.id());
         ids.add(P4eDishes.KATSUDON.id());
+        // 0.5 P5-2: 皿・汁椀で部品から組み上がる料理。三方の月見団子は15個をそのまま載せるので入れない。
+        for (FixedDish dish : P5bDishes.ALL) {
+            if (!dish.id().equals(P5bDishes.TSUKIMI_DANGO.id())) {
+                ids.add(dish.id());
+            }
+        }
         return Collections.unmodifiableSet(ids);
     }
 

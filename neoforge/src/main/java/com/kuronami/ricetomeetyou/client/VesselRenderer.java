@@ -34,7 +34,10 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         double dishY = shape.serveY() + 0.225D;
         ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
         for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
-            float[] position = shape.cell(entry.getKey(), grid.columns(), grid.rows());
+            float[] position = vessel.definition().isStacking()
+                    ? vessel.definition().stackCell(entry.getKey())
+                    : shape.cell(entry.getKey(), grid.columns(), grid.rows());
+            double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
             pose.pushPose();
             ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
             BakedModel whole = PlacedModels.bakedWhole(itemId);
@@ -44,11 +47,11 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
                 // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
                 PlacedModels.render(whole, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
             } else if (placed != null) {
-                pose.translate(position[0] - 0.5D, shape.serveY(), position[1] - 0.5D);
+                pose.translate(position[0] - 0.5D, shape.serveY() + raised, position[1] - 0.5D);
                 HandWorkClientRenderer.applyForModel(pose, vessel.getBlockPos());
                 PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
             } else {
-                pose.translate(position[0], dishY, position[1]);
+                pose.translate(position[0], dishY + raised, position[1]);
                 pose.scale(0.45F, 0.45F, 0.45F);
                 HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
                 itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,

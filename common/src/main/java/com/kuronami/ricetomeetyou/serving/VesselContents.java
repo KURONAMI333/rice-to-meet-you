@@ -21,12 +21,27 @@ public final class VesselContents {
         if (!grid.accepts(this.placed.size())) {
             return false;
         }
-        int cell = grid.cellFor(u, v);
-        if (this.placed.containsKey(cell)) {
+        if (!this.definition.acceptsItem(idOf(stack))) {
             return false;
+        }
+        int cell;
+        if (this.definition.isStacking()) {
+            cell = this.placed.size();
+            while (this.placed.containsKey(cell)) {
+                cell++;
+            }
+        } else {
+            cell = grid.cellFor(u, v);
+            if (this.placed.containsKey(cell)) {
+                return false;
+            }
         }
         this.placed.put(cell, stack.copy());
         return true;
+    }
+
+    private static String idOf(ItemStack stack) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
     public ItemStack take(int cell) {
@@ -37,6 +52,13 @@ public final class VesselContents {
     public ItemStack eatNext() {
         if (this.placed.isEmpty()) {
             return ItemStack.EMPTY;
+        }
+        if (this.definition.isStacking()) {
+            int highest = Integer.MIN_VALUE;
+            for (int cell : this.placed.keySet()) {
+                highest = Math.max(highest, cell);
+            }
+            return this.placed.remove(highest);
         }
         int lowest = Integer.MAX_VALUE;
         for (int cell : this.placed.keySet()) {

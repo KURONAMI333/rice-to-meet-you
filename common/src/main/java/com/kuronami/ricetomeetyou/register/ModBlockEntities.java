@@ -43,7 +43,7 @@ public final class ModBlockEntities {
                         return new VesselBlockEntity(pos, state, definition);
                     },
                     ModBlocks.SUSHI_GETA.get(), ModBlocks.PLATE.get(), ModBlocks.DONBURI.get(),
-                    ModBlocks.CHAWAN.get(), ModBlocks.ISSHOBIN.get()
+                    ModBlocks.CHAWAN.get(), ModBlocks.ISSHOBIN.get(), ModBlocks.SANPOU.get()
             ).build(null));
 
     public static final RegistryHolder<BlockEntityType<FoodContainerBlockEntity>> FOOD_STORAGE =
