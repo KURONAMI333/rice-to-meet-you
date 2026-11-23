@@ -71,8 +71,10 @@ public class GatherPortGameTests {
         ItemStack preview = port.extractItem(0, 1, true);
         check(helper, ItemStack.isSameItemSameComponents(preview, fish), "simulate did not see the catch");
         check(helper, trap.catchCount() == 1, "simulate removed the catch");
+        ItemStack shown = port.getStackInSlot(0).copy();
         ItemStack taken = port.extractItem(0, 1, false);
         check(helper, ItemStack.isSameItemSameComponents(taken, fish), "the port returned a different fish");
+        check(helper, ItemStack.isSameItemSameComponents(taken, shown), "the port showed a different fish than it gave");
         check(helper, trap.catchCount() == 0, "the port did not remove the catch");
 
         // 右クリックの取出しがそのまま動くこと。
@@ -105,8 +107,10 @@ public class GatherPortGameTests {
         check(helper, ItemStack.isSameItemSameComponents(cluster.get(0).fish().get(0), fish),
                 "the port recorded a different fish than right click");
 
+        ItemStack shown = port.getStackInSlot(0).copy();
         ItemStack taken = port.extractItem(0, 1, false);
         check(helper, ItemStack.isSameItemSameComponents(taken, fish), "the port returned a different fish");
+        check(helper, ItemStack.isSameItemSameComponents(taken, shown), "the port showed a different fish than it gave");
         check(helper, LiveFish.isLiveFish(taken), "the port returned a dead fish");
         check(helper, FishTankBlockEntity.fishCount(cluster) == 0, "the port did not remove the fish");
 
@@ -155,6 +159,9 @@ public class GatherPortGameTests {
         check(helper, state.useWithoutItem(helper.getLevel(), player, hit(helper, pos)) == InteractionResult.SUCCESS,
                 "right click no longer opens the tub");
         check(helper, tub.contents().getItem(0).getCount() == 5, "right click changed the tub contents");
+        ItemStack rest = port.extractItem(0, 64, false);
+        check(helper, rest.getItem() == Items.CARROT && rest.getCount() == 5, "emptying a tub slot through the port lost the items");
+        check(helper, tub.contents().getItem(0).isEmpty(), "the tub slot was not emptied");
         helper.succeed();
     }
 

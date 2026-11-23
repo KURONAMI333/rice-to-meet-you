@@ -66,11 +66,13 @@ public final class IsoTubBlockEntity extends BlockEntity {
             return ItemStack.EMPTY;
         }
         int toTake = Math.min(Math.min(amount, current.getMaxStackSize()), current.getCount());
+        // 減らす前に写す（全部取ると current が空になり、空の写しが返って中身が消える）。
+        ItemStack taken = current.copyWithCount(toTake);
         if (!simulate) {
             current.shrink(toTake);
             this.markContentsChanged();
         }
-        return current.copyWithCount(toTake);
+        return taken;
     }
 
     public Container contents() {

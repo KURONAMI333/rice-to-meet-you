@@ -40,10 +40,7 @@ public class FishTankBlockEntity extends BlockEntity {
     public FishTankBlockEntity(BlockPos pos, BlockState state) {
         super(com.kuronami.ricetomeetyou.register.ModBlockEntities.FISH_TANK_TYPE.get(), pos, state);
         this.port = new ItemPort(1, 1, LiveFish::isLiveFish,
-                slot -> {
-                    List<ItemStack> all = allFish(cluster(this.level, this.getBlockPos()));
-                    return all.isEmpty() ? ItemStack.EMPTY : all.get(0).copy();
-                },
+                slot -> this.extractThroughPort(0, 1, true),
                 this::insertThroughPort,
                 this::extractThroughPort);
     }
