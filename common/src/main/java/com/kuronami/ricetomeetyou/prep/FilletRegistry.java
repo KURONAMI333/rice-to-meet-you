@@ -122,11 +122,15 @@ public final class FilletRegistry {
     }
 
     /**
-     * 切り身の元の魚が、この MOD が知っている魚か。この MOD の魚と、捌き方をアイテムで個別に登録した魚（鮭・フグ）が該当する。
-     * アイテムタグ（{@code #c:foods/raw_fish}）で受けた他MODの魚は知らない魚で、刺身・海鮮丼・ちらしにだけ載る（DESIGN 4.6.8）。
+     * 切り身の元の魚が、この MOD が知っている魚か。この MOD の魚と、捌き方をアイテムで個別に登録した魚（鮭・フグ）、
+     * こちらの魚種タグに入っている他MODの魚（例: {@code #c:foods/raw_tuna} のマグロ）が該当する。
+     * どの魚種タグにも入っていない魚は知らない魚で、刺身・海鮮丼・ちらしにだけ載る（DESIGN 4.6.8）。
      */
     public static boolean isKnownSource(String itemId) {
         if (itemId.startsWith(com.kuronami.ricetomeetyou.RiceToMeetYou.MODID + ":")) {
+            return true;
+        }
+        if (com.kuronami.ricetomeetyou.fish.FishSpeciesTags.ofId(itemId) != null) {
             return true;
         }
         for (Item item : ITEM_PRODUCERS.keySet()) {
