@@ -226,6 +226,40 @@ public class P4bGameTests {
         done(helper);
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void takoyakiDishesAreAssembledFromPartsOnThePlate(GameTestHelper helper) {
+        List<Item[]> parts = List.of(
+                new Item[] { ModItems.GRILLED_TAKOYAKI.get(), ModItems.OKONOMI_SAUCE.get(),
+                        ModItems.MAYONNAISE.get(), ModItems.KATSUOBUSHI.get() },
+                new Item[] { ModItems.GRILLED_TAKOYAKI.get(), scallion(), ModItems.SOY_SAUCE.get() },
+                new Item[] { ModItems.GRILLED_TAKOYAKI.get(), ModItems.CHEESE.get(), ModItems.MENTAIKO.get() });
+        List<Item> expected = List.of(ModItems.TAKOYAKI.get(), ModItems.NEGITAKO.get(),
+                ModItems.CHEESE_MENTAIKO_TAKOYAKI.get());
+        int[] cells = { 0, 2, 6, 8 };
+        for (int i = 0; i < parts.size(); i++) {
+            helper.getLevel().destroyBlock(helper.absolutePos(VESSEL), false);
+            helper.setBlock(VESSEL, ModBlocks.PLATE.get().defaultBlockState());
+            Item[] set = parts.get(i);
+            for (int j = 0; j < set.length; j++) {
+                Player cook = player(helper);
+                ItemStack part = j == 0 ? quality(set[j], Quality.FINE) : new ItemStack(set[j]);
+                cook.setItemInHand(InteractionHand.MAIN_HAND, part.copy());
+                check(helper, helper.getBlockState(VESSEL).useItemOn(part, helper.getLevel(), cook,
+                                InteractionHand.MAIN_HAND, hitFor(helper, VESSEL, cells[j]))
+                                == ItemInteractionResult.SUCCESS,
+                        "the plate refused the part " + set[j]);
+            }
+            VesselBlockEntity vessel = helper.getBlockEntity(VESSEL);
+            check(helper, vessel.contents().count() == 1
+                            && vessel.contents().placedItems().get(0).getItem() == expected.get(i),
+                    "the parts on the plate did not become " + expected.get(i) + ": " + vessel.contents().placedItems());
+            check(helper, ModDataComponents.getQuality(vessel.contents().placedItems().get(0)) == Quality.FINE,
+                    expected.get(i) + " did not keep the grilled takoyaki quality");
+        }
+        done(helper);
+    }
+
     private static Item scallion() {
         return ModCrops.produce("scallion").asItem();
     }

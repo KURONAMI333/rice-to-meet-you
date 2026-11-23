@@ -32,6 +32,10 @@ public final class BowlAssembly {
         for (FixedDish dish : P3cDishes.ALL) {
             ids.add(dish.id());
         }
+        // 皿の上で部品から組み立てる料理（match は器の種類も見るので、皿の料理も同じ集合で扱える）。
+        for (FixedDish dish : P4bDishes.ALL) {
+            ids.add(dish.id());
+        }
         return Collections.unmodifiableSet(ids);
     }
 
