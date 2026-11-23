@@ -32,6 +32,9 @@ public final class BowlAssembly {
         for (FixedDish dish : P3cDishes.ALL) {
             ids.add(dish.id());
         }
+        // 湯葉刺しは ID が部品と異なり、器具が直接作らないので皿の上で部品から組み上がる。
+        // 他の P4-D 料理は揚げた物が料理そのものなので、ここへ入れない（鮭の塩焼きと同じ扱い）。
+        ids.add(P4dDishes.YUBA_SASHI.id());
         return Collections.unmodifiableSet(ids);
     }
 
