@@ -39,6 +39,9 @@ public final class BowlAssembly {
         // 皿の上で部品から組み立てる料理。match は器の種類も見るので皿の料理も同じ集合で扱える。
         // 器具が料理そのもののアイテムを作る品（料理 ID が部品に含まれる）は入れない。
         ids.add(P4cDishes.OKONOMIYAKI.id());
+        // 湯葉刺しは ID が部品と異なり、器具が直接作らないので皿の上で部品から組み上がる。
+        // 他の P4-D 料理は揚げた物が料理そのものなので、ここへ入れない（鮭の塩焼きと同じ扱い）。
+        ids.add(P4dDishes.YUBA_SASHI.id());
         return Collections.unmodifiableSet(ids);
     }
 
