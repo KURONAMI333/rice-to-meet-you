@@ -205,15 +205,16 @@ public class P4dGameTests {
             helper.getLevel().destroyBlock(helper.absolutePos(VESSEL), false);
             helper.setBlock(VESSEL, vessels[i].defaultBlockState());
             Player server = player(helper);
-            ItemStack served = quality(item(definition.id()), Quality.FINE);
+            Item expected = item(definition.id());
+            ItemStack served = quality(expected, Quality.FINE);
             server.setItemInHand(InteractionHand.MAIN_HAND, served);
             check(helper, helper.getBlockState(VESSEL).useItemOn(served, helper.getLevel(), server,
                             InteractionHand.MAIN_HAND, hitFor(helper, VESSEL, 0)) == ItemInteractionResult.SUCCESS,
                     definition.id() + " was refused by its vessel");
             VesselBlockEntity vessel = helper.getBlockEntity(VESSEL);
             check(helper, vessel.contents().count() == 1
-                            && vessel.contents().placedItems().get(0).getItem() == served.getItem(),
-                    definition.id() + " was not placed on the vessel");
+                            && vessel.contents().placedItems().get(0).getItem() == expected,
+                    definition.id() + " was not placed on the vessel: " + vessel.contents().placedItems());
             check(helper, vessel.contents().placedItems().get(0).has(DataComponents.FOOD),
                     definition.id() + " is not edible");
             check(helper, ModDataComponents.getQuality(vessel.contents().placedItems().get(0)) == Quality.FINE,
