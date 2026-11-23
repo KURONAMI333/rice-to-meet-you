@@ -72,6 +72,10 @@ public class PrepTableBlock extends Block implements EntityBlock {
         }
         PrepTableActions.Held held = heldKind(stack);
         PrepTableActions.Hit hit = hitKind(state, table, level, pos, hitResult);
+        if (held == PrepTableActions.Held.DISH && hit == PrepTableActions.Hit.SECOND
+                && PrepTags.isPrepSecondDish(stack)) {
+            held = PrepTableActions.Held.MATERIAL;
+        }
         PrepTableActions.Action action = PrepTableActions.actionFor(held, player.isCrouching(), hit);
         switch (action) {
             case PLACE_MATERIAL -> {

@@ -131,9 +131,8 @@ public class P4eGameTests {
     @GameTest(template = "empty3x3x3")
     public static void futomakiBuildsInOrderAndCannotSkip(GameTestHelper helper) {
         prep(helper, ModItems.MAKI_BASE.get(), ModItems.TAMAGOYAKI.get(), ModItems.FUTOMAKI_BASE_1.get());
-        // えび天は dishes タグの料理で調理台に置けないので、途中2はレシピの材料で検証する。
-        prepRecipe(helper, "futomaki_base_2", ModItems.FUTOMAKI_BASE_1.get(),
-                ModItems.SHRIMP_TEMPURA.get(), ModItems.FUTOMAKI_BASE_2.get());
+        // えび天は料理だが prep_second_dishes により2つ目の材料として置ける。
+        prep(helper, ModItems.FUTOMAKI_BASE_1.get(), ModItems.SHRIMP_TEMPURA.get(), ModItems.FUTOMAKI_BASE_2.get());
         prep(helper, ModItems.FUTOMAKI_BASE_2.get(), ModItems.KABAYAKI.get(), ModItems.FUTOMAKI_BASE_3.get());
         prepRecipe(helper, "futomaki_base_2", ModItems.MAKI_BASE.get(),
                 ModItems.SHRIMP_TEMPURA.get(), null);

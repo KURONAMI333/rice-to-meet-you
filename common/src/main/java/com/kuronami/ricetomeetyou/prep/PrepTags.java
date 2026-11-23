@@ -20,6 +20,9 @@ public final class PrepTags {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "prep_table_tools"));
     public static final TagKey<Item> DISHES = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "dishes"));
+    /** 料理だが、調理台の2つ目の材料としては置ける物（太巻きのえび天など）。 */
+    public static final TagKey<Item> PREP_SECOND_DISHES = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "prep_second_dishes"));
     public static final TagKey<Item> FISHES = TagKey.create(Registries.ITEM,
             ResourceLocation.parse("minecraft:fishes"));
     public static final TagKey<Item> SUSHI_RICE = TagKey.create(Registries.ITEM,
@@ -64,6 +67,10 @@ public final class PrepTags {
 
     public static boolean isDish(ItemStack stack) {
         return !stack.isEmpty() && stack.is(DISHES);
+    }
+
+    public static boolean isPrepSecondDish(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(PREP_SECOND_DISHES);
     }
 
     public static boolean isSushiRice(ItemStack stack) {
