@@ -26,7 +26,7 @@ public final class OrderSheetScreen extends Screen {
     private int panelY;
 
     public OrderSheetScreen(BlockPos pos, RamenOrderData initial) {
-        super(Component.literal("Order Sheet"));
+        super(Component.translatable(OrderSheet.LANG_PREFIX));
         this.pos = pos;
         if (initial != null) {
             int[] values = initial.values();
@@ -47,10 +47,10 @@ public final class OrderSheetScreen extends Screen {
         this.panelX = (this.width - WIDTH) / 2;
         this.panelY = (this.height - panelHeight()) / 2;
 
-        addRenderableWidget(Button.builder(Component.literal(OrderSheet.formLabel(RamenStyles.JIRO)),
+        addRenderableWidget(Button.builder(Component.translatable(OrderSheet.formLangKey(RamenStyles.JIRO)),
                 button -> switchForm(RamenStyles.JIRO))
                 .pos(this.panelX + 8, this.panelY + 26).size(88, 20).build());
-        addRenderableWidget(Button.builder(Component.literal(OrderSheet.formLabel(RamenStyles.ICHIRAN)),
+        addRenderableWidget(Button.builder(Component.translatable(OrderSheet.formLangKey(RamenStyles.ICHIRAN)),
                 button -> switchForm(RamenStyles.ICHIRAN))
                 .pos(this.panelX + 100, this.panelY + 26).size(88, 20).build());
 
@@ -60,7 +60,7 @@ public final class OrderSheetScreen extends Screen {
             for (int level = 0; level < items.get(i).levels(); level++) {
                 int step = level;
                 addRenderableWidget(Button.builder(
-                        Component.literal(OrderSheet.levelLabel(this.dishId, row, step)),
+                        Component.translatable(OrderSheet.levelKey(this.dishId, row, step)),
                         button -> values()[row] = step)
                         .pos(this.panelX + 100 + step * 54, this.panelY + 60 + i * 38)
                         .size(50, 18)
@@ -68,7 +68,7 @@ public final class OrderSheetScreen extends Screen {
             }
         }
 
-        addRenderableWidget(Button.builder(Component.literal("Done"),
+        addRenderableWidget(Button.builder(Component.translatable(OrderSheet.LANG_PREFIX + ".done"),
                 button -> send())
                 .pos(this.panelX + 8, this.panelY + panelHeight() - 28).size(120, 20).build());
     }
@@ -80,7 +80,7 @@ public final class OrderSheetScreen extends Screen {
         List<OrderSheet.Item> items = OrderSheet.itemsFor(this.dishId);
         for (int i = 0; i < items.size(); i++) {
             graphics.drawString(this.font,
-                    Component.literal(OrderSheet.itemLabel(this.dishId, i)),
+                    Component.translatable(OrderSheet.itemKey(this.dishId, i)),
                     this.panelX + 8, this.panelY + 62 + i * 38, 0xFFFFFF, false);
         }
     }

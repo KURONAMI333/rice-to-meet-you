@@ -35,7 +35,7 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
                 .equals(this.menu.definition().id()) && this.menu.vessel() != null) {
             var vessel = this.menu.vessel();
             addRenderableWidget(Button.builder(
-                    Component.literal("Order Sheet"),
+                    Component.translatable(com.kuronami.ricetomeetyou.dish.OrderSheet.LANG_PREFIX),
                     button -> this.minecraft.setScreen(new OrderSheetScreen(
                             vessel.getBlockPos(), vessel.ramenOrder())))
                     .pos(x + 12, y + 22 + choices.size() * 22)

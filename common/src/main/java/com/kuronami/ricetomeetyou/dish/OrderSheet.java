@@ -4,26 +4,25 @@ import java.util.List;
 
 public final class OrderSheet {
 
-    public record Item(String key, String label, List<String> levelNames) {
-        public int levels() {
-            return this.levelNames.size();
-        }
+    /** 用紙の1項目。表示名は lang の {@link #itemKey}・{@link #levelKey} から引く。 */
+    public record Item(String key, int levels) {
     }
 
-    private static final List<String> JIRO_LEVELS = List.of("Normal", "Mashi", "Mashimashi");
+    /** lang キーの頭。画面のタイトル・決定ボタン・型の名前もこの下に置く。 */
+    public static final String LANG_PREFIX = "screen.rice_to_meet_you.order_sheet";
 
     public static final List<Item> JIRO_ITEMS = List.of(
-            new Item("yasai", "Yasai", JIRO_LEVELS),
-            new Item("garlic", "Garlic", JIRO_LEVELS),
-            new Item("abura", "Abura", JIRO_LEVELS),
-            new Item("karame", "Karame", JIRO_LEVELS));
+            new Item("yasai", 3),
+            new Item("garlic", 3),
+            new Item("abura", 3),
+            new Item("karame", 3));
 
     public static final List<Item> ICHIRAN_ITEMS = List.of(
-            new Item("flavor", "Flavor", List.of("Mild", "Basic", "Rich")),
-            new Item("richness", "Richness", List.of("None", "Light", "Basic", "Rich", "Extra Rich")),
-            new Item("garlic", "Garlic", List.of("None", "Little", "Basic", "Half Clove", "One Clove")),
-            new Item("negi", "Negi", List.of("None", "White", "Green")),
-            new Item("secret_sauce", "Chili Sauce", List.of("None", "Half", "Basic", "Double", "Triple Plus")));
+            new Item("flavor", 3),
+            new Item("richness", 5),
+            new Item("garlic", 5),
+            new Item("negi", 3),
+            new Item("secret_sauce", 5));
 
     private OrderSheet() {
     }
@@ -48,8 +47,8 @@ public final class OrderSheet {
         return "";
     }
 
-    public static String formLabel(String dishId) {
-        return RamenStyles.JIRO.equals(dishId) ? "Jiro" : "Ichiran";
+    public static String formLangKey(String dishId) {
+        return LANG_PREFIX + ".form." + formKey(dishId);
     }
 
     public static int clamp(String dishId, int index, int value) {
@@ -70,17 +69,17 @@ public final class OrderSheet {
         return result;
     }
 
-    public static String itemLabel(String dishId, int index) {
+    public static String itemKey(String dishId, int index) {
         List<Item> items = itemsFor(dishId);
-        return index < 0 || index >= items.size() ? "" : items.get(index).label();
+        return index < 0 || index >= items.size() ? ""
+                : LANG_PREFIX + "." + formKey(dishId) + "." + items.get(index).key();
     }
 
-    public static String levelLabel(String dishId, int index, int level) {
+    public static String levelKey(String dishId, int index, int level) {
         List<Item> items = itemsFor(dishId);
-        if (index < 0 || index >= items.size()) {
+        if (index < 0 || index >= items.size() || level < 0 || level >= items.get(index).levels()) {
             return "";
         }
-        List<String> names = items.get(index).levelNames();
-        return level < 0 || level >= names.size() ? "" : names.get(level);
+        return itemKey(dishId, index) + "." + level;
     }
 }
