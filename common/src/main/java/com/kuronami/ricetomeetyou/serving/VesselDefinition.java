@@ -38,7 +38,7 @@ public record VesselDefinition(String id, int capacity, int columns, int rows,
         return !tiers.isEmpty();
     }
 
-    /** 積み物の升目。下の段から埋まり、段ごとに中央へ寄せて高さを変える。 */
+    /** 積み物の升目。下の段から埋まり、段ごとに中央へ寄せて高さを変える。3つ目は器の盛る高さ（serveY）からの持ち上げ分で、描く側が serveY を足す。 */
     public float[] stackCell(int cell) {
         if (!isStacking()) {
             return shape.cell(cell, columns, rows);
@@ -59,7 +59,7 @@ public record VesselDefinition(String id, int capacity, int columns, int rows,
         int row = local / tierColumns;
         double x = lerp(shape.serveMinX(), shape.serveMaxX(), tierColumns, column);
         double z = lerp(shape.serveMinZ(), shape.serveMaxZ(), tierRows, row);
-        return new float[]{(float) (x / 16.0D), (float) (z / 16.0D), (float) (shape.serveY() + tier * 0.22D)};
+        return new float[]{(float) (x / 16.0D), (float) (z / 16.0D), (float) (tier * 0.22D)};
     }
 
     public int tierOf(int cell) {
