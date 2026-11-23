@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+import com.kuronami.ricetomeetyou.fish.FishTags;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -80,6 +82,13 @@ public final class FilletRegistry {
             if (stack.is(entry.getKey())) {
                 return entry.getValue();
             }
+        }
+        // 魚種タグへ広げるのをやめた #c:foods/raw_fish の受け口。知らない魚は今まで通りマグロと同じ捌き方で
+        // 切り身にする。切り身の具は元の魚 ID のままで、握り・効果には使わない（SashimiRules / NigiriRecipes）。
+        if (stack.is(FishTags.COMMON_RAW_FISH)
+                && !BuiltInRegistries.ITEM.getKey(fish).getNamespace()
+                        .equals(com.kuronami.ricetomeetyou.RiceToMeetYou.MODID)) {
+            return TAG_PRODUCERS.get(FishTags.RAW_TUNA);
         }
         return null;
     }

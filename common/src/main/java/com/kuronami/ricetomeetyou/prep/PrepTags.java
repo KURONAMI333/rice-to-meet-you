@@ -69,7 +69,8 @@ public final class PrepTags {
                 || stack.is(FishTags.RAW_SHRIMP) || stack.is(FishTags.RAW_BONITO)
                 || stack.is(FishTags.RAW_SQUID) || stack.is(FishTags.RAW_SEA_BREAM)
                 || stack.is(FishTags.RAW_MACKEREL) || stack.is(FishTags.RAW_YELLOWTAIL)
-                || stack.is(FishTags.RAW_OCTOPUS) || stack.is(FishTags.RAW_EEL));
+                || stack.is(FishTags.RAW_OCTOPUS) || stack.is(FishTags.RAW_EEL)
+                || stack.is(FishTags.COMMON_RAW_FISH));
     }
 
     public static boolean isDish(ItemStack stack) {

@@ -4,6 +4,7 @@
     "rice_to_meet_you:kamado",
     "minecraft:campfire",
     "minecraft:soul_campfire",
-    "minecraft:magma_block"
+    "minecraft:magma_block",
+    { "id": "#farmersdelight:heat_sources", "required": false }
   ]
 }

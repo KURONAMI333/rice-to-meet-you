@@ -1,10 +1,6 @@
 {
   "replace": false,
   "values": [
-    "rice_to_meet_you:raw_yellowtail",
-    {
-      "id": "#c:foods/raw_fish",
-      "required": false
-    }
+    "rice_to_meet_you:raw_yellowtail"
   ]
 }
