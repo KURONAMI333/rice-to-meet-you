@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+import com.kuronami.ricetomeetyou.fish.FishSpeciesTags;
 import com.kuronami.ricetomeetyou.fish.FishTags;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -123,14 +124,16 @@ public final class FilletRegistry {
 
     /**
      * 切り身の元の魚が、この MOD が知っている魚か。この MOD の魚と、捌き方をアイテムで個別に登録した魚（鮭・フグ）、
-     * こちらの魚種タグに入っている他MODの魚（例: {@code #c:foods/raw_tuna} のマグロ）が該当する。
-     * どの魚種タグにも入っていない魚は知らない魚で、刺身・海鮮丼・ちらしにだけ載る（DESIGN 4.6.8）。
+     * 魚種タグに捌き方を登録した魚種（例: {@code #c:foods/raw_tuna} のマグロ）が該当する。
+     * 魚種タグに入っているだけでは足りない（捌き方を持たない魚種は、握り・効果に使わない）。
+     * 知らない魚は刺身・海鮮丼・ちらしにだけ載る（DESIGN 4.6.8）。
      */
     public static boolean isKnownSource(String itemId) {
         if (itemId.startsWith(com.kuronami.ricetomeetyou.RiceToMeetYou.MODID + ":")) {
             return true;
         }
-        if (com.kuronami.ricetomeetyou.fish.FishSpeciesTags.ofId(itemId) != null) {
+        FishSpeciesTags.Species species = FishSpeciesTags.ofId(itemId);
+        if (species != null && hasSpeciesProducer(species.tag())) {
             return true;
         }
         for (Item item : ITEM_PRODUCERS.keySet()) {
@@ -139,6 +142,11 @@ public final class FilletRegistry {
             }
         }
         return false;
+    }
+
+    /** この魚種タグに捌き方（切り身の作り方）を登録してあるか。握り・効果に魚種を使えるかの判定に使う。 */
+    public static boolean hasSpeciesProducer(TagKey<Item> speciesTag) {
+        return TAG_PRODUCERS.containsKey(speciesTag);
     }
 
     /**

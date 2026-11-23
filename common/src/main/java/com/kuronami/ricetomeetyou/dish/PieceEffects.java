@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.kuronami.ricetomeetyou.effect.EffectIds;
+import com.kuronami.ricetomeetyou.prep.SashimiRules;
 
 
 /**
@@ -43,7 +44,9 @@ public final class PieceEffects {
         }
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (String source : sources) {
-            String effect = BY_SOURCE.get(source);
+            // 他MODの魚のまま残った具でも、名前（KaisendonNaming）と同じ判定で効果を引く。
+            String neta = SashimiRules.netaFor(source);
+            String effect = BY_SOURCE.get(neta == null ? source : neta);
             if (effect != null) {
                 counts.merge(effect, 1, Integer::sum);
             }

@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import com.kuronami.ricetomeetyou.fish.FishSpeciesTags;
+import com.kuronami.ricetomeetyou.prep.FilletRegistry;
+import com.kuronami.ricetomeetyou.prep.SashimiRules;
 
 /** 海鮮丼の名前を載せた具から決める純粋ロジック（DESIGN 4.6.7）。 */
 public final class KaisendonNaming {
@@ -13,7 +14,7 @@ public final class KaisendonNaming {
 
     /**
      * こちらのマグロの具。魚種タグが結ばれていない単体テストでも鉄火と分かるよう、ID を直接持つ
-     * （他MODの魚は {@link FishSpeciesTags} の魚種タグで判定する）。
+     * （他MODの魚は {@link SashimiRules#netaFor} でこちらのネタへ寄せた後に判定する）。
      */
     private static final Set<String> TUNA_NETA = Set.of(
             "rice_to_meet_you:tuna_akami",
@@ -24,16 +25,22 @@ public final class KaisendonNaming {
     }
 
     public static String normalize(String ingredientId) {
-        if (TUNA_NETA.contains(ingredientId) || FishSpeciesTags.isTuna(ingredientId)) {
+        // 効果（PieceEffects）と同じ判定を使う。具の ID が他MODの魚のまま残っていても、
+        // こちらの魚種として扱える魚なら代表のネタ ID に寄せてから名前を決める。
+        String neta = SashimiRules.netaFor(ingredientId);
+        String known = neta == null ? ingredientId : neta;
+        if (TUNA_NETA.contains(known)) {
             return "tuna";
         }
-        if (ingredientId.equals("minecraft:salmon") || ingredientId.endsWith(":salmon")) {
+        // 名前だけ ID の末尾で鮭と名乗らせない。こちらの知っている魚（バニラの鮭）だけを鮭とする。
+        if (known.equals("minecraft:salmon")
+                || (known.endsWith(":salmon") && FilletRegistry.isKnownSource(known))) {
             return "salmon";
         }
-        if (ingredientId.contains("ikura")) {
+        if (known.contains("ikura")) {
             return "ikura";
         }
-        return ingredientId;
+        return known;
     }
 
     public static String nameKey(List<String> ingredientIds) {

@@ -13,7 +13,9 @@ import net.minecraft.world.item.ItemStack;
  *
  * <p>「同じ魚」の判定は魚の ID ではなくこの所属で行う（DESIGN l.905）。他MODの魚でも、こちらの魚種タグに
  * 入っていれば（例: {@code #c:foods/raw_tuna} 経由のマグロ）こちらの同じ魚として握り・効果・名前に効く。
- * どの魚種タグにも入っていない魚は今まで通り知らない魚として扱う。
+ * 握り・効果に効くのは、その魚種の捌き方（切り身の作り方）を登録してある魚種だけ
+ * （{@link com.kuronami.ricetomeetyou.prep.FilletRegistry#hasSpeciesProducer}）。魚種タグに入っているだけで
+ * 捌き方が無い魚は、今まで通り知らない魚として扱う。
  */
 public final class FishSpeciesTags {
 
