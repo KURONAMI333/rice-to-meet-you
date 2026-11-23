@@ -5,6 +5,8 @@ import java.util.List;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
+import com.kuronami.ricetomeetyou.dish.DishCatalog;
+import com.kuronami.ricetomeetyou.dish.FixedDish;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 
 import net.minecraft.resources.ResourceLocation;
@@ -12,6 +14,14 @@ import net.minecraft.resources.ResourceLocation;
 public final class RecipeViewCatalog {
 
     public record DeviceView(ResourceLocation typeId, ResourceLocation catalystItemId, DeviceKind kind) {
+    }
+
+    /** 盛り付け画面の1件。料理の定義は DishCatalog を唯一の出所にする。 */
+    public record ServingView(String id, String vesselId, List<String> ingredientIds,
+                              String resultId, String workId) {
+        public ServingView {
+            ingredientIds = List.copyOf(ingredientIds);
+        }
     }
 
     public static final ResourceLocation SERVING_TYPE_ID = id("serving");
@@ -37,6 +47,20 @@ public final class RecipeViewCatalog {
 
     public static List<DeviceView> deviceViews() {
         return DEVICE_VIEWS;
+    }
+
+    public static List<ServingView> servingViews() {
+        List<ServingView> views = new ArrayList<>();
+        for (FixedDish dish : DishCatalog.FIXED) {
+            String work = dish.workType() == null ? "" : dish.workType().id();
+            views.add(new ServingView(dish.id(), dish.vessel(), dish.ingredients(), dish.id(), work));
+        }
+        views.add(new ServingView("sample/sashimi", "plate",
+                List.of("rice_to_meet_you:sashimi_piece"), "rice_to_meet_you:sashimi", "cut"));
+        views.add(new ServingView("sample/kaisendon", "donburi",
+                List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:sashimi_piece"),
+                "rice_to_meet_you:kaisendon", "cut"));
+        return List.copyOf(views);
     }
 
     public static List<ResourceLocation> registeredRecipeTypeIds() {
