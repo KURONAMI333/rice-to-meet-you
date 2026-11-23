@@ -618,6 +618,50 @@ public final class ModItems {
     public static final RegistryHolder<Item> OKONOMIYAKI = ITEMS.register("okonomiyaki",
             () -> new Item(new Item.Properties()));
 
+    // P4-E: 握る・切る・混ぜるの族
+    public static final RegistryHolder<Item> TUNAMAYO_ONIGIRI = ITEMS.register("tunamayo_onigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MENTAIKO_ONIGIRI = ITEMS.register("mentaiko_onigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KOMBU_ONIGIRI = ITEMS.register("kombu_onigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> OKAKA_ONIGIRI = ITEMS.register("okaka_onigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BEEF_SHIGURENI = ITEMS.register("beef_shigureni",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SHIGURE_ONIGIRI = ITEMS.register("shigure_onigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YAKI_ONIGIRI = ITEMS.register("yaki_onigiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> FUTOMAKI_BASE_1 = ITEMS.register("futomaki_base_1",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> FUTOMAKI_BASE_2 = ITEMS.register("futomaki_base_2",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> FUTOMAKI_BASE_3 = ITEMS.register("futomaki_base_3",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> FUTOMAKI = ITEMS.register("futomaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> HIAYAYAKKO = ITEMS.register("hiyayakko",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> GYUDON = ITEMS.register("gyudon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHICKEN_AND_ONION = ITEMS.register("chicken_and_onion",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> OYAKO_TOJI = ITEMS.register("oyako_toji",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> OYAKODON = ITEMS.register("oyakodon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MISO_SOUP = ITEMS.register("miso_soup",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TONJIRU_VEGETABLES = ITEMS.register("tonjiru_vegetables",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TONJIRU = ITEMS.register("tonjiru",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SALMON_CHAZUKE = ITEMS.register("salmon_chazuke",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MENTAIKO_CHAZUKE = ITEMS.register("mentaiko_chazuke",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 
