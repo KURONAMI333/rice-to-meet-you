@@ -119,7 +119,8 @@ public class ShapeGameTests {
     private static List<Block> deviceBlocks() {
         return List.of(
                 ModBlocks.KAMA.get(), ModBlocks.SHIKOMI_DARU.get(), ModBlocks.SUSHI_OKE.get(),
-                ModBlocks.POT.get(), ModBlocks.PAN.get(), ModBlocks.FRYER.get(), ModBlocks.GRILL.get(),
+                ModBlocks.POT.get(), ModBlocks.PAN.get(), ModBlocks.TAKOYAKI_PLATE.get(),
+                ModBlocks.FRYER.get(), ModBlocks.GRILL.get(),
                 ModBlocks.STONE_MILL.get(), ModBlocks.DRYING_BASKET.get(), ModBlocks.STEAMER.get(),
                 ModBlocks.MORTAR.get());
     }

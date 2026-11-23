@@ -17,6 +17,7 @@ class DishVesselCapacityTest {
     void everyFixedDishFitsItsVessel() {
         List<FixedDish> dishes = new ArrayList<>(DishCatalog.FIXED);
         dishes.addAll(P3cDishes.ALL);
+        dishes.addAll(P4bDishes.ALL);
         List<String> over = new ArrayList<>();
         for (FixedDish dish : dishes) {
             VesselDefinition vessel = VesselCatalog.ALL.stream()

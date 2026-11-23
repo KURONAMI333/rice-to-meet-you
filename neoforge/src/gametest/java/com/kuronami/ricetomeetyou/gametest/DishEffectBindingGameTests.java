@@ -41,8 +41,10 @@ public class DishEffectBindingGameTests {
 
     private static final BlockPos VESSEL = new BlockPos(1, 2, 1);
 
-    /** 効果が未決定の料理だけ効果なしを許す。握り11品とちらしは具の効果に移ったので保留は無い。 */
-    private static final Set<String> P2_7_PENDING = Set.of();
+    /** 効果が未決定の料理だけ効果なしを許す。P4-B のたこ焼き3品は P4-F で割り当てるまで保留。 */
+    private static final Set<String> P2_7_PENDING = Set.of(
+            "rice_to_meet_you:takoyaki", "rice_to_meet_you:negitako",
+            "rice_to_meet_you:cheese_mentaiko_takoyaki");
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
