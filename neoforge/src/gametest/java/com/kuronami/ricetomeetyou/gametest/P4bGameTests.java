@@ -192,7 +192,7 @@ public class P4bGameTests {
         for (int i = 0; i < menus.size(); i++) {
             Item[] menu = menus.get(i);
             FixedDish definition = definitions.get(i);
-            check(helper, definition.effects().isEmpty(), menu[0] + " should have no effect until P4-F");
+            check(helper, !definition.effects().isEmpty(), menu[0] + " has no effect assigned");
             check(helper, definition.ingredients().size() == menu.length,
                     menu[0] + " has the wrong number of parts");
             check(helper, definition.ingredients().contains("rice_to_meet_you:grilled_takoyaki"),

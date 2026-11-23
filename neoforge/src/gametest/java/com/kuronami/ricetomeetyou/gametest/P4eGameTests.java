@@ -198,7 +198,7 @@ public class P4eGameTests {
         for (int i = 0; i < menus.size(); i++) {
             Item[] menu = menus.get(i);
             FixedDish definition = P4eDishes.ALL.get(i);
-            check(helper, definition.effects().isEmpty(), menu[0] + " should have no effect until P4-F");
+            check(helper, !definition.effects().isEmpty(), menu[0] + " has no effect assigned");
             check(helper, definition.ingredients().size() == menu.length - 1,
                     menu[0] + " has the wrong number of parts");
             check(helper, definition.id().equals(BuiltInRegistries.ITEM.getKey(menu[0]).toString()),

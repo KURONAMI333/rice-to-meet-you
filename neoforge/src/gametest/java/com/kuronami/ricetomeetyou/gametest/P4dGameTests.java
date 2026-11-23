@@ -94,7 +94,7 @@ public class P4dGameTests {
         for (FixedDish dish : P4dDishes.ALL) {
             check(helper, DishCatalog.FIXED.contains(dish), dish.id() + " is not in the dish catalog");
             check(helper, dish.workType() == HandWorkType.LIFT, dish.id() + " does not use lift work");
-            check(helper, dish.effects().isEmpty(), dish.id() + " should have no effect until P4-F");
+            check(helper, !dish.effects().isEmpty(), dish.id() + " has no effect assigned");
         }
         check(helper, BowlAssembly.BOWL_DISH_IDS.contains(P4dDishes.YUBA_SASHI.id()),
                 "yuba sashi is not assembled from parts on the plate");
