@@ -15,15 +15,29 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
     public ServingVesselScreen(ServingVesselMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 160;
-        this.imageHeight = 140;
+        this.imageHeight = 96;
     }
+
+    private static final int PAD = 12;
+    private static final int TOP = 20;
+    private static final int BUTTON_W = 136;
+    private static final int BUTTON_H = 20;
+    private static final int STEP = 22;
+    private static final int COLUMN_GAP = 4;
 
     @Override
     protected void init() {
-        super.init();
-        int x = (this.width - this.imageWidth) / 2;
-        int y = (this.height - this.imageHeight) / 2;
         var choices = this.menu.choices();
+        // 料理の数に合わせて枠を伸ばし、画面の高さに収まらなければ列を増やす。
+        int n = Math.max(1, choices.size());
+        int maxRows = Math.max(1, (this.height - TOP - PAD) / STEP);
+        int columns = (n + maxRows - 1) / maxRows;
+        int rows = (n + columns - 1) / columns;
+        this.imageWidth = PAD * 2 + columns * BUTTON_W + (columns - 1) * COLUMN_GAP;
+        this.imageHeight = TOP + rows * STEP + PAD - (STEP - BUTTON_H);
+        super.init();
+        int x = this.leftPos;
+        int y = this.topPos;
         for (int i = 0; i < choices.size(); i++) {
             String choice = choices.get(i);
             Component label = Component.translatable("item." + choice.replace(':', '.'));
@@ -43,16 +57,16 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
                             RamenOrderData.of(choice, choice, new int[0])));
                 }
             })
-                    .pos(x + 12, y + 20 + i * 22)
-                    .size(136, 20)
+                    .pos(x + PAD + (i / rows) * (BUTTON_W + COLUMN_GAP), y + TOP + (i % rows) * STEP)
+                    .size(BUTTON_W, BUTTON_H)
                     .build());
         }
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        int x = (this.width - this.imageWidth) / 2;
-        int y = (this.height - this.imageHeight) / 2;
+        int x = this.leftPos;
+        int y = this.topPos;
         graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFF373737);
     }
 

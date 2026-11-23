@@ -1,1 +1,6 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "rice_to_meet_you:item/salt_onigiri" } }
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rice_to_meet_you:item/yaki_onigiri"
+  }
+}

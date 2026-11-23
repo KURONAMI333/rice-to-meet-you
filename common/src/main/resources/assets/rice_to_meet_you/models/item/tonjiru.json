@@ -1,1 +1,6 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "rice_to_meet_you:item/asari_miso" } }
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rice_to_meet_you:item/tonjiru"
+  }
+}
