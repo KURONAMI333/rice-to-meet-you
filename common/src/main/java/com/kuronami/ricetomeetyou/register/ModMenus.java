@@ -16,6 +16,7 @@ public final class ModMenus {
             RegistrationProvider.get(Registries.MENU, RiceToMeetYou.MODID);
 
     private static RegistryHolder<MenuType<ServingVesselMenu>> sushiGeta;
+    private static RegistryHolder<MenuType<ServingVesselMenu>> donburi;
 
     private ModMenus() {
     }
@@ -27,9 +28,16 @@ public final class ModMenus {
         sushiGeta = type;
     }
 
+    public static void setDonburi(RegistryHolder<MenuType<ServingVesselMenu>> type) {
+        donburi = type;
+    }
+
     public static MenuType<ServingVesselMenu> menuType(VesselDefinition definition) {
         if (definition.id().equals(VesselCatalog.SUSHI_GETA.id())) {
             return sushiGeta == null ? null : sushiGeta.get();
+        }
+        if (definition.id().equals(VesselCatalog.DONBURI.id())) {
+            return donburi == null ? null : donburi.get();
         }
         return null;
     }

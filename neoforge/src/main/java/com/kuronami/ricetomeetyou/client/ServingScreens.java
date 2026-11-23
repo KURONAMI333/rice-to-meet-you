@@ -21,5 +21,9 @@ public final class ServingScreens {
             event.register(ModMenus.menuType(com.kuronami.ricetomeetyou.serving.VesselCatalog.SUSHI_GETA),
                     ServingVesselScreen::new);
         }
+        if (ModMenus.menuType(com.kuronami.ricetomeetyou.serving.VesselCatalog.DONBURI) != null) {
+            event.register(ModMenus.menuType(com.kuronami.ricetomeetyou.serving.VesselCatalog.DONBURI),
+                    ServingVesselScreen::new);
+        }
     }
 }

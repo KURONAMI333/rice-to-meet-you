@@ -19,5 +19,12 @@ public final class NeoForgeMenus {
                 (containerId, inventory, extraData) -> new ServingVesselMenu(
                         holder[0].get(), containerId, inventory, VesselCatalog.SUSHI_GETA)));
         ModMenus.setSushiGeta(holder[0]);
+
+        @SuppressWarnings("unchecked")
+        RegistryHolder<MenuType<ServingVesselMenu>>[] bowl = new RegistryHolder[1];
+        bowl[0] = ModMenus.MENUS.register("donburi", () -> IMenuTypeExtension.create(
+                (containerId, inventory, extraData) -> new ServingVesselMenu(
+                        bowl[0].get(), containerId, inventory, VesselCatalog.DONBURI)));
+        ModMenus.setDonburi(bowl[0]);
     }
 }
