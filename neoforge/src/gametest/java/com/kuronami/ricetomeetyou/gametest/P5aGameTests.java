@@ -106,7 +106,7 @@ public class P5aGameTests {
             check(helper, placed.containsKey(rl(name)), "missing placed feature: " + name);
         }
         var configured = helper.getLevel().registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
-        for (String name : List.of("wakame", "tengusa", "wild_strawberry")) {
+        for (String name : List.of("wakame", "tengusa", "tengusa_patch", "wild_strawberry")) {
             check(helper, configured.containsKey(rl(name)), "missing configured feature: " + name);
         }
         helper.succeed();
@@ -127,10 +127,11 @@ public class P5aGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void kelpRemovalTargetsOnlyAssignedBiomes(GameTestHelper helper) {
-        assertBiomes(helper, "vanilla_kelp_cold_shores", Set.of("minecraft:cold_ocean", "minecraft:deep_cold_ocean",
-                "minecraft:ocean", "minecraft:deep_ocean"));
-        assertBiomes(helper, "vanilla_kelp_warm_shores", Set.of("minecraft:lukewarm_ocean",
-                "minecraft:deep_lukewarm_ocean"));
+        // 深い海（deep_*）はバニラのコンブのまま（DESIGN l.882「深い海の底はコンブのまま」）。浅い海だけ置き換える。
+        assertBiomes(helper, "vanilla_kelp_cold_shores", Set.of("minecraft:cold_ocean", "minecraft:ocean"));
+        assertBiomes(helper, "vanilla_kelp_warm_shores", Set.of("minecraft:lukewarm_ocean"));
+        assertBiomes(helper, "wakame_shores", Set.of("minecraft:cold_ocean", "minecraft:ocean", "minecraft:lukewarm_ocean"));
+        assertBiomes(helper, "tengusa_shores", Set.of("minecraft:ocean", "minecraft:lukewarm_ocean"));
         assertBiomes(helper, "wild_strawberry", Set.of("minecraft:flower_forest"));
         helper.succeed();
     }
