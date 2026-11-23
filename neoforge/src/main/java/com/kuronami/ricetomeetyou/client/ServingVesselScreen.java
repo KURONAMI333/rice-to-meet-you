@@ -24,6 +24,14 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
     private static final int BUTTON_H = 20;
     private static final int STEP = 22;
     private static final int COLUMN_GAP = 4;
+    private static final int LABEL_PAD = 12;
+    private static final int MIN_BUTTON_W = 48;
+    private static final int MIN_IMAGE_W = 120;
+    private static final int SCREEN_MARGIN = 4;
+
+    private static Component label(String choice) {
+        return Component.translatable("item." + choice.replace(':', '.'));
+    }
 
     @Override
     protected void init() {
@@ -33,14 +41,21 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
         int maxRows = Math.max(1, (this.height - TOP - PAD) / STEP);
         int columns = (n + maxRows - 1) / maxRows;
         int rows = (n + columns - 1) / columns;
-        this.imageWidth = PAD * 2 + columns * BUTTON_W + (columns - 1) * COLUMN_GAP;
+        // ボタンの幅は一番長い料理名に合わせ、列を並べて画面の幅を超えるなら縮める（収まらない名前はボタンが流して見せる）。
+        int widest = 0;
+        for (String choice : choices) {
+            widest = Math.max(widest, this.font.width(label(choice)) + LABEL_PAD);
+        }
+        int fit = (this.width - SCREEN_MARGIN * 2 - PAD * 2 - (columns - 1) * COLUMN_GAP) / columns;
+        int buttonW = Math.max(MIN_BUTTON_W, Math.min(Math.min(BUTTON_W, widest), fit));
+        this.imageWidth = Math.max(MIN_IMAGE_W, PAD * 2 + columns * buttonW + (columns - 1) * COLUMN_GAP);
         this.imageHeight = TOP + rows * STEP + PAD - (STEP - BUTTON_H);
         super.init();
         int x = this.leftPos;
         int y = this.topPos;
         for (int i = 0; i < choices.size(); i++) {
             String choice = choices.get(i);
-            Component label = Component.translatable("item." + choice.replace(':', '.'));
+            Component label = label(choice);
             int index = i;
             addRenderableWidget(Button.builder(label, button -> {
                 // 選択はサーバーのメニュー（clickMenuButton）へ送る。クライアント側は影の表示のためだけに持つ。
@@ -57,8 +72,8 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
                             RamenOrderData.of(choice, choice, new int[0])));
                 }
             })
-                    .pos(x + PAD + (i / rows) * (BUTTON_W + COLUMN_GAP), y + TOP + (i % rows) * STEP)
-                    .size(BUTTON_W, BUTTON_H)
+                    .pos(x + PAD + (i / rows) * (buttonW + COLUMN_GAP), y + TOP + (i % rows) * STEP)
+                    .size(buttonW, BUTTON_H)
                     .build());
         }
     }
