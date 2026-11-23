@@ -92,28 +92,28 @@ public final class ModMobEffects {
                     ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "steady_liver_knockback"),
                     EffectRules.STEADY_LIVER_KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE));
     public static final RegistryHolder<MobEffect> MEDETAI =
-            MOB_EFFECTS.register("medetai", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFF9999));
+            MOB_EFFECTS.register("medetai", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFF8E8A));
     public static final RegistryHolder<MobEffect> KYUBAN =
-            MOB_EFFECTS.register("kyuban", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x800080));
+            MOB_EFFECTS.register("kyuban", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x7A2A78));
     public static final RegistryHolder<MobEffect> HOTATE =
-            MOB_EFFECTS.register("hotate", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFA500));
+            MOB_EFFECTS.register("hotate", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xE8E0C0));
 
     public static final RegistryHolder<MobEffect> ZUKE =
-            MOB_EFFECTS.register("zuke", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x8B0000));
+            MOB_EFFECTS.register("zuke", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x8A1C24));
     public static final RegistryHolder<MobEffect> SHUSSE =
-            MOB_EFFECTS.register("shusse", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFD700));
+            MOB_EFFECTS.register("shusse", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xC8B0E8));
     public static final RegistryHolder<MobEffect> SUJIME =
-            MOB_EFFECTS.register("sujime", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xF0FFF0));
+            MOB_EFFECTS.register("sujime", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xA0C4DC));
     public static final RegistryHolder<MobEffect> HATSUMONO =
-            MOB_EFFECTS.register("hatsumono", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFF6347));
+            MOB_EFFECTS.register("hatsumono", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x40B080));
     public static final RegistryHolder<MobEffect> ABURI =
-            MOB_EFFECTS.register("aburi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFA500));
+            MOB_EFFECTS.register("aburi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xF09048));
     public static final RegistryHolder<MobEffect> SHIMOFURI =
-            MOB_EFFECTS.register("shimofuri", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xFFF5EE,
+            MOB_EFFECTS.register("shimofuri", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xE8AAA8,
                     Attributes.MAX_HEALTH, ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "shimofuri_health"),
                     EffectRules.SHIMOFURI_MAX_HEALTH, AttributeModifier.Operation.ADD_VALUE));
     public static final RegistryHolder<MobEffect> YAKUMI =
-            MOB_EFFECTS.register("yakumi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x9ACD32));
+            MOB_EFFECTS.register("yakumi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x5A9A3A));
 
     // P3-C: 0.3 の麺の効果
     public static final RegistryHolder<MobEffect> YONAKI_SOBA =
