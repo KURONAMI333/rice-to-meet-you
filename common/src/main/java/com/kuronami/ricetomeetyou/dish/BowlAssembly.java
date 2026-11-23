@@ -1,7 +1,9 @@
 package com.kuronami.ricetomeetyou.dish;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -18,13 +20,16 @@ import net.minecraft.world.item.ItemStack;
 /** 丼の固定メニューを、載せた部品から組み立てる。替え玉は麺の出来を引き継ぐ。 */
 public final class BowlAssembly {
 
-    public static final Set<String> BOWL_DISH_IDS = Set.of(
-            "rice_to_meet_you:tonkotsu_ramen",
-            "rice_to_meet_you:miso_ramen",
-            "rice_to_meet_you:tempura_don",
-            "rice_to_meet_you:unadon");
+    public static final Set<String> BOWL_DISH_IDS = bowlDishIds();
 
     private BowlAssembly() {
+    }
+
+    private static Set<String> bowlDishIds() {
+        Set<String> ids = new HashSet<>(RamenStyles.IDS);
+        ids.add("rice_to_meet_you:tempura_don");
+        ids.add("rice_to_meet_you:unadon");
+        return Collections.unmodifiableSet(ids);
     }
 
     public static String idOf(ItemStack stack) {
@@ -54,22 +59,19 @@ public final class BowlAssembly {
         if (!isBroth(broth) || !isBoiledNoodles(noodles)) {
             return ItemStack.EMPTY;
         }
-        String dishId = dishIdForNoodles(idOf(noodles));
+        RamenOrderData order = ModDataComponents.getRamenOrder(broth);
+        String dishId = order != null && !order.dishId().isEmpty()
+                ? order.dishId()
+                : dishIdForNoodles(idOf(noodles));
+        if (!RamenStyles.matches(dishId, idOf(noodles))) {
+            return ItemStack.EMPTY;
+        }
         Quality quality = ModDataComponents.peekQuality(noodles);
-        return create(dishId, quality == null ? Quality.REGULAR : quality);
+        return create(dishId, quality == null ? Quality.REGULAR : quality, order);
     }
 
-    /** 替え玉の状態遷移: 細麺なら豚骨、太麺なら味噌の丼へ戻る。文字列だけで決まる純粋な対応。 */
     public static String dishIdForNoodles(String noodleId) {
-        if (noodleId.equals("rice_to_meet_you:boiled_noodles_thin")
-                || noodleId.equals("rice_to_meet_you:boiled_noodles_thin_stretched")) {
-            return "rice_to_meet_you:tonkotsu_ramen";
-        }
-        if (noodleId.equals("rice_to_meet_you:boiled_noodles_thick")
-                || noodleId.equals("rice_to_meet_you:boiled_noodles_thick_stretched")) {
-            return "rice_to_meet_you:miso_ramen";
-        }
-        return "";
+        return RamenStyles.dishIdForNoodles(noodleId);
     }
 
     public static boolean isBowlDish(ItemStack stack) {
@@ -77,8 +79,7 @@ public final class BowlAssembly {
     }
 
     public static boolean isRamen(ItemStack stack) {
-        String id = idOf(stack);
-        return id.equals("rice_to_meet_you:tonkotsu_ramen") || id.equals("rice_to_meet_you:miso_ramen");
+        return RamenStyles.isRamen(idOf(stack));
     }
 
     public static boolean isBroth(ItemStack stack) {
@@ -90,15 +91,16 @@ public final class BowlAssembly {
     }
 
     public static boolean isBoiledNoodles(ItemStack stack) {
-        String id = idOf(stack);
-        return id.equals("rice_to_meet_you:boiled_noodles_thin")
-                || id.equals("rice_to_meet_you:boiled_noodles_thick")
-                || id.equals("rice_to_meet_you:boiled_noodles_thin_stretched")
-                || id.equals("rice_to_meet_you:boiled_noodles_thick_stretched");
+        return !RamenStyles.widthOfNoodle(idOf(stack)).isEmpty();
     }
 
-    public static ItemStack brothRemnant() {
-        return new ItemStack(ModItems.RAMEN_BROTH.get());
+    public static ItemStack brothRemnant(ItemStack ramen) {
+        ItemStack broth = new ItemStack(ModItems.RAMEN_BROTH.get());
+        RamenOrderData order = ModDataComponents.getRamenOrder(ramen);
+        String form = order == null ? "" : order.form();
+        int[] values = order == null ? new int[0] : order.values();
+        ModDataComponents.setRamenOrder(broth, new RamenOrderData(idOf(ramen), form, values));
+        return broth;
     }
 
     /** 部品の一番低い出来。出来を持たない部品は無視する。 */
@@ -121,10 +123,17 @@ public final class BowlAssembly {
     }
 
     private static ItemStack create(String dishId, Quality quality) {
+        return create(dishId, quality, null);
+    }
+
+    private static ItemStack create(String dishId, Quality quality, RamenOrderData order) {
         Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(dishId));
         ItemStack stack = item == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
         if (!stack.isEmpty()) {
             ModDataComponents.setQuality(stack, quality);
+            if (order != null && !order.form().isEmpty()) {
+                ModDataComponents.setRamenOrder(stack, new RamenOrderData(dishId, order.form(), order.values()));
+            }
         }
         return stack;
     }

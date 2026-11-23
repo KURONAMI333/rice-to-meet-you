@@ -35,7 +35,16 @@ class BowlAssemblyTest {
     @Test
     void bowlDishesKeepTheirIdRegardlessOfQuality() {
         assertTrue(BowlAssembly.BOWL_DISH_IDS.contains("rice_to_meet_you:tempura_don"));
-        assertTrue(BowlAssembly.BOWL_DISH_IDS.contains("rice_to_meet_you:tonkotsu_ramen"));
-        assertTrue(BowlAssembly.BOWL_DISH_IDS.contains("rice_to_meet_you:miso_ramen"));
+        for (String id : RamenStyles.ALL) {
+            assertTrue(BowlAssembly.BOWL_DISH_IDS.contains(id));
+        }
+    }
+
+    @Test
+    void ramenIdsAreRecognizedFromStringsWithoutRegistration() {
+        for (String id : RamenStyles.ALL) {
+            assertTrue(RamenStyles.isRamen(id));
+        }
+        org.junit.jupiter.api.Assertions.assertFalse(RamenStyles.isRamen("rice_to_meet_you:tempura_don"));
     }
 }
