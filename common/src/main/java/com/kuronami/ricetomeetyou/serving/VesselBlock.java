@@ -67,7 +67,8 @@ public class VesselBlock extends Block implements EntityBlock {
                     ? ItemInteractionResult.SUCCESS
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (BowlAssembly.isBrothOnly(vessel.contents().placedItems())
+        if (vessel.definition().id().equals(VesselCatalog.DONBURI.id())
+                && BowlAssembly.isBrothOnly(vessel.contents().placedItems())
                 && BowlAssembly.isBoiledNoodles(stack)) {
             ItemStack refilled = BowlAssembly.refill(vessel.contents().placedItems().get(0), stack);
             if (!refilled.isEmpty()) {
@@ -126,16 +127,26 @@ public class VesselBlock extends Block implements EntityBlock {
         }
         stack.consume(1, player);
         var fixed = BowlAssembly.match(vessel.definition().id(), vessel.contents().placedItems());
+        if (fixed != null && !fixed.id().equals(vessel.selectedDish())
+                && BowlAssembly.isPartwayTo(vessel.selectedDish(), vessel.contents().placedItems())) {
+            // メニューで選んだ品の途中。途中の形が別の品と同じでも、まだ盛り付けを終えない。
+            vessel.markChanged();
+            return true;
+        }
         ItemStack assembled = fixed != null
                 ? BowlAssembly.assemble(fixed, vessel.contents().placedItems())
                 : com.kuronami.ricetomeetyou.dish.VariableDishAssembly.assemble(
                         vessel.definition().id(), vessel.contents().placedItems(), vessel.selectedDish());
         if (!assembled.isEmpty()) {
-            if (RamenStyles.isRamen(BowlAssembly.idOf(assembled)) && !vessel.ramenOrder().form().isEmpty()) {
-                var order = vessel.ramenOrder();
+            var order = vessel.ramenOrder();
+            // 用紙はその品のためだけに書いた物。別の料理ができた時は載せず、載せたら器から消す。
+            if (!order.form().isEmpty() && order.form().equals(BowlAssembly.idOf(assembled))) {
                 ModDataComponents.setRamenOrder(assembled,
                         new com.kuronami.ricetomeetyou.dish.RamenOrderData(
                                 BowlAssembly.idOf(assembled), order.form(), order.values()));
+            }
+            if (!order.form().isEmpty()) {
+                vessel.selectOrder(com.kuronami.ricetomeetyou.dish.RamenOrderData.EMPTY);
             }
             vessel.contents().replaceAll(assembled);
         }
@@ -209,13 +220,13 @@ public class VesselBlock extends Block implements EntityBlock {
         if (menuType == null) {
             return;
         }
-        player.openMenu(new SimpleMenuProvider(
+        com.kuronami.ricetomeetyou.platform.Services.PLATFORM.openMenu(player, new SimpleMenuProvider(
                 (containerId, inventory, menuPlayer) -> {
                     ServingVesselMenu menu = menuType.create(containerId, inventory);
                     menu.attachVessel(vessel);
                     return menu;
                 },
-                Component.translatable("block." + RiceToMeetYou.MODID + "." + definition.id())));
+                Component.translatable("block." + RiceToMeetYou.MODID + "." + definition.id())), pos);
     }
 
     private static float[] uv(BlockHitResult hit, BlockPos pos) {

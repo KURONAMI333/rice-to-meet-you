@@ -2,6 +2,8 @@ package com.kuronami.ricetomeetyou.serving;
 
 import java.util.List;
 
+import net.minecraft.core.BlockPos;
+
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -12,6 +14,8 @@ public class ServingVesselMenu extends AbstractContainerMenu {
 
     private final VesselDefinition definition;
     private VesselBlockEntity vessel;
+    /** 器の位置。サーバーは器から、クライアントは画面を開く時の追加データから受け取る。 */
+    private BlockPos pos;
     private final List<String> choices;
     private int selected = -1;
 
@@ -34,6 +38,19 @@ public class ServingVesselMenu extends AbstractContainerMenu {
 
     public void attachVessel(VesselBlockEntity vessel) {
         this.vessel = vessel;
+        if (vessel != null) {
+            this.pos = vessel.getBlockPos();
+        }
+    }
+
+    /** クライアント側のメニューに器の位置を渡す（器の中身はサーバーだけが持つ）。 */
+    public void attachPos(BlockPos pos) {
+        this.pos = pos;
+    }
+
+    /** 器の位置。まだ渡されていなければ null。 */
+    public BlockPos pos() {
+        return this.pos;
     }
 
     public VesselBlockEntity vessel() {
@@ -84,6 +101,12 @@ public class ServingVesselMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        if (this.vessel != null && this.vessel.isRemoved()) {
+            return false;
+        }
+        return this.pos == null || player.distanceToSqr(this.pos.getCenter()) <= MAX_DISTANCE_SQR;
     }
+
+    /** 器から離れて画面が閉じる距離（バニラの箱と同じ 8 ブロック）の2乗。 */
+    public static final double MAX_DISTANCE_SQR = 64.0;
 }

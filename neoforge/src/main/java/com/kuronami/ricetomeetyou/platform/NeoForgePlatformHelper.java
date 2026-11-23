@@ -3,6 +3,9 @@ package com.kuronami.ricetomeetyou.platform;
 import com.kuronami.ricetomeetyou.platform.services.IPlatformHelper;
 import com.kuronami.ricetomeetyou.platform.services.ModBlockEntitySupplier;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -30,5 +33,10 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public boolean isDevelopmentEnvironment() {
         return !FMLLoader.isProduction();
+    }
+
+    @Override
+    public void openMenu(Player player, MenuProvider provider, BlockPos pos) {
+        player.openMenu(provider, pos);
     }
 }

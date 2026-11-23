@@ -54,6 +54,33 @@ public final class BowlAssembly {
         return null;
     }
 
+    /**
+     * 器のメニューで選んだ品 {@code selectedId} を作る途中か。置いた物が選んだ品の部品にすべて含まれ、まだ足りない時に真。
+     * 途中の形がたまたま別の品（釜揚げ⊂かけうどん、ざる⊂天ざる、釜玉⊂月見）と一致しても、選んだ品を待つために使う。
+     */
+    public static boolean isPartwayTo(String selectedId, List<ItemStack> placed) {
+        if (selectedId == null || selectedId.isEmpty()) {
+            return false;
+        }
+        for (FixedDish dish : DishCatalog.FIXED) {
+            if (!dish.id().equals(selectedId) || !BOWL_DISH_IDS.contains(dish.id())) {
+                continue;
+            }
+            Map<String, Integer> need = tally(dish.ingredients());
+            Map<String, Integer> have = tally(ids(placed));
+            if (have.size() == 0 || placed.size() >= dish.ingredients().size()) {
+                return false;
+            }
+            for (Map.Entry<String, Integer> entry : have.entrySet()) {
+                if (need.getOrDefault(entry.getKey(), 0) < entry.getValue()) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
     public static ItemStack assemble(FixedDish dish, List<ItemStack> parts) {
         return create(dish.id(), weakestPartQuality(parts));
     }

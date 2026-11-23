@@ -24,7 +24,27 @@ public final class OrderSheet {
             new Item("negi", 3),
             new Item("secret_sauce", 5));
 
+    /** 用紙を書かずに作った時・用紙を開いた直後の段。二郎系は全部「普通」、一蘭は各項目の「基本」（ねぎは青ねぎ）。 */
+    private static final int[] JIRO_DEFAULTS = {0, 0, 0, 0};
+    private static final int[] ICHIRAN_DEFAULTS = {1, 2, 2, 2, 2};
+
     private OrderSheet() {
+    }
+
+    /** その品の index 番目の項目の既定の段。用紙の無い品・範囲外は 0。 */
+    public static int defaultLevel(String dishId, int index) {
+        int[] defaults = RamenStyles.JIRO.equals(dishId) ? JIRO_DEFAULTS
+                : RamenStyles.ICHIRAN.equals(dishId) ? ICHIRAN_DEFAULTS : new int[0];
+        return index >= 0 && index < defaults.length ? defaults[index] : 0;
+    }
+
+    /** その品の既定の段をすべて並べた配列（呼び出し側で書き換えてよい写し）。 */
+    public static int[] defaults(String dishId) {
+        int[] result = new int[itemsFor(dishId).size()];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = defaultLevel(dishId, i);
+        }
+        return result;
     }
 
     public static List<Item> itemsFor(String dishId) {
@@ -64,7 +84,7 @@ public final class OrderSheet {
         List<Item> items = itemsFor(dishId);
         int[] result = new int[items.size()];
         for (int i = 0; i < result.length; i++) {
-            result[i] = i < raw.length ? clamp(dishId, i, raw[i]) : 0;
+            result[i] = i < raw.length ? clamp(dishId, i, raw[i]) : defaultLevel(dishId, i);
         }
         return result;
     }

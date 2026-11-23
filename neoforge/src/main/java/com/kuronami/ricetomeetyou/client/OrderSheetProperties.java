@@ -50,9 +50,9 @@ public final class OrderSheetProperties {
     private static float level(ItemStack stack, String form, int index) {
         RamenOrderData order = ModDataComponents.getRamenOrder(stack);
         if (order == null || !form.equals(order.form())) {
-            return 0.0F;
+            return OrderSheet.defaultLevel(form, index);
         }
         int[] values = order.values();
-        return index < values.length ? values[index] : 0.0F;
+        return index < values.length ? values[index] : OrderSheet.defaultLevel(form, index);
     }
 }

@@ -1,5 +1,8 @@
 package com.kuronami.ricetomeetyou.platform.services;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.Block;
@@ -13,6 +16,9 @@ public interface IPlatformHelper {
     boolean isModLoaded(String modId);
 
     boolean isDevelopmentEnvironment();
+
+    /** ブロックの画面を開き、クライアント側のメニューにもその位置を渡す。 */
+    void openMenu(Player player, MenuProvider provider, BlockPos pos);
 
     default String getEnvironmentName() {
         return isDevelopmentEnvironment() ? "development" : "production";

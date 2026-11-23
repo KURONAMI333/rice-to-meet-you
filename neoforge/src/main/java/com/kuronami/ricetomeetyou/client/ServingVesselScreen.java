@@ -29,10 +29,17 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
             Component label = Component.translatable("item." + choice.replace(':', '.'));
             int index = i;
             addRenderableWidget(Button.builder(label, button -> {
+                // 選択はサーバーのメニュー（clickMenuButton）へ送る。クライアント側は影の表示のためだけに持つ。
                 this.menu.select(index);
+                if (this.minecraft.gameMode != null) {
+                    this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, index);
+                }
                 if ((RamenStyles.ICHIRAN.equals(choice) || RamenStyles.JIRO.equals(choice))
-                        && this.menu.vessel() != null) {
-                    this.minecraft.setScreen(new OrderSheetScreen(this.menu.vessel().getBlockPos(),
+                        && this.menu.pos() != null && this.minecraft.player != null) {
+                    var pos = this.menu.pos();
+                    // 器の画面をサーバー側でも閉じてから用紙を出す（開いたままだとインベントリ操作が効かなくなる）。
+                    this.minecraft.player.closeContainer();
+                    this.minecraft.setScreen(new OrderSheetScreen(pos,
                             RamenOrderData.of(choice, choice, new int[0])));
                 }
             })

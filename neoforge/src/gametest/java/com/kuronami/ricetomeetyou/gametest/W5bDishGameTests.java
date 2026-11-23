@@ -339,33 +339,90 @@ public class W5bDishGameTests {
         placeAll(helper, List.of(
                 new ItemStack(ModItems.TONKOTSU_BROTH.get()),
                 new ItemStack(ModItems.SOY_SAUCE.get()),
-                quality(ModItems.BOILED_NOODLES_THIN.get(), Quality.SUPERB),
+                quality(ModItems.BOILED_NOODLES_THICK.get(), Quality.SUPERB),
+                new ItemStack(ModItems.BEAN_SPROUTS.get()),
+                new ItemStack(net.minecraft.world.item.Items.PORKCHOP),
+                new ItemStack(ModCrops.produce("garlic").asItem())));
+        ItemStack ramen = vessel(helper).contents().placedItems().get(0);
+        RamenOrderData onDish = ModDataComponents.getRamenOrder(ramen);
+        check(helper, onDish != null && RamenStyles.JIRO.equals(onDish.dishId())
+                && RamenStyles.JIRO.equals(onDish.form())
+                && java.util.Arrays.equals(onDish.values(), new int[]{2, 0, 2, 1}),
+                "the assembled ramen did not carry the order sheet values");
+        check(helper, vessel(helper).ramenOrder().form().isEmpty(), "the used order stayed on the bowl");
+
+        eat(helper);
+        ItemStack broth = vessel(helper).contents().placedItems().get(0);
+        RamenOrderData onBroth = ModDataComponents.getRamenOrder(broth);
+        check(helper, onBroth != null && RamenStyles.JIRO.equals(onBroth.dishId())
+                && RamenStyles.JIRO.equals(onBroth.form())
+                && java.util.Arrays.equals(onBroth.values(), new int[]{2, 0, 2, 1}),
+                "the broth did not carry the original ramen id and order values");
+
+        place(helper, quality(ModItems.BOILED_NOODLES_THICK.get(), Quality.FINE), 0);
+        ItemStack refilled = vessel(helper).contents().placedItems().get(0);
+        RamenOrderData restored = ModDataComponents.getRamenOrder(refilled);
+        check(helper, BowlAssembly.idOf(refilled).equals(RamenStyles.JIRO)
+                && ModDataComponents.getQuality(refilled) == Quality.FINE
+                && restored != null && RamenStyles.JIRO.equals(restored.form())
+                && java.util.Arrays.equals(restored.values(), new int[]{2, 0, 2, 1}),
+                "kaedama did not restore the ramen with its order values");
+        done(helper);
+    }
+
+    private static ItemStack mod(String path) {
+        return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", path)));
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void aChosenDishIsNotCutShortByASmallerDish(GameTestHelper helper) {
+        helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
+        vessel(helper).select("rice_to_meet_you:kake_udon");
+        placeAll(helper, List.of(mod("boiled_udon"), mod("tsuyu"), mod("scallion")));
+        check(helper, "rice_to_meet_you:kake_udon".equals(
+                BowlAssembly.idOf(vessel(helper).contents().placedItems().get(0))),
+                "udon placed first became kamaage before the chosen kake udon");
+
+        helper.setBlock(VESSEL, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
+        vessel(helper).select("rice_to_meet_you:ten_zaru");
+        placeAll(helper, List.of(mod("boiled_soba"), mod("nori"), mod("shrimp_tempura")));
+        check(helper, "rice_to_meet_you:ten_zaru".equals(
+                BowlAssembly.idOf(vessel(helper).contents().placedItems().get(0))),
+                "zaru soba cut the chosen ten zaru short");
+
+        helper.setBlock(VESSEL, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
+        placeAll(helper, List.of(mod("boiled_udon")));
+        check(helper, "rice_to_meet_you:kamaage_udon".equals(
+                BowlAssembly.idOf(vessel(helper).contents().placedItems().get(0))),
+                "udon alone without a choice did not become kamaage");
+        done(helper);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void anOrderSheetForAnotherRamenDoesNotRideOnTheDish(GameTestHelper helper) {
+        helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
+        vessel(helper).select(RamenStyles.JIRO);
+        vessel(helper).selectOrder(new RamenOrderData("", RamenStyles.JIRO, new int[]{2, 2, 2, 2}));
+        vessel(helper).select(RamenStyles.TONKOTSU);
+        check(helper, vessel(helper).ramenOrder().form().isEmpty(),
+                "choosing another dish kept the old order sheet");
+        vessel(helper).selectOrder(new RamenOrderData("", RamenStyles.JIRO, new int[]{2, 2, 2, 2}));
+        placeAll(helper, List.of(
+                new ItemStack(ModItems.TONKOTSU_BROTH.get()),
+                new ItemStack(ModItems.SOY_SAUCE.get()),
+                quality(ModItems.BOILED_NOODLES_THIN.get(), Quality.FINE),
                 new ItemStack(ModItems.CHASHU.get()),
                 new ItemStack(ModCrops.produce("scallion").asItem()),
                 new ItemStack(ModItems.RED_GINGER.get())));
         ItemStack ramen = vessel(helper).contents().placedItems().get(0);
         RamenOrderData onDish = ModDataComponents.getRamenOrder(ramen);
-        check(helper, onDish != null && RamenStyles.TONKOTSU.equals(onDish.dishId())
-                && RamenStyles.JIRO.equals(onDish.form())
-                && java.util.Arrays.equals(onDish.values(), new int[]{2, 0, 2, 1}),
-                "the assembled ramen did not carry the order sheet values");
-
-        eat(helper);
-        ItemStack broth = vessel(helper).contents().placedItems().get(0);
-        RamenOrderData onBroth = ModDataComponents.getRamenOrder(broth);
-        check(helper, onBroth != null && RamenStyles.TONKOTSU.equals(onBroth.dishId())
-                && RamenStyles.JIRO.equals(onBroth.form())
-                && java.util.Arrays.equals(onBroth.values(), new int[]{2, 0, 2, 1}),
-                "the broth did not carry the original ramen id and order values");
-
-        place(helper, quality(ModItems.BOILED_NOODLES_THIN.get(), Quality.FINE), 0);
-        ItemStack refilled = vessel(helper).contents().placedItems().get(0);
-        RamenOrderData restored = ModDataComponents.getRamenOrder(refilled);
-        check(helper, refilled.getItem() == ModItems.TONKOTSU_RAMEN.get()
-                && ModDataComponents.getQuality(refilled) == Quality.FINE
-                && restored != null && RamenStyles.JIRO.equals(restored.form())
-                && java.util.Arrays.equals(restored.values(), new int[]{2, 0, 2, 1}),
-                "kaedama did not restore the ramen with its order values");
+        check(helper, onDish == null || onDish.form().isEmpty(), "a jiro order rode on tonkotsu ramen");
+        check(helper, vessel(helper).ramenOrder().form().isEmpty(), "the stale order stayed on the bowl");
         done(helper);
     }
 

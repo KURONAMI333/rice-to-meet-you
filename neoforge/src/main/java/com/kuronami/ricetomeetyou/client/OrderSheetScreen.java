@@ -19,8 +19,8 @@ public final class OrderSheetScreen extends Screen {
     private static final int WIDTH = 380;
 
     private final BlockPos pos;
-    private final int[] jiroValues = new int[OrderSheet.JIRO_ITEMS.size()];
-    private final int[] ichiranValues = new int[OrderSheet.ICHIRAN_ITEMS.size()];
+    private final int[] jiroValues = OrderSheet.defaults(RamenStyles.JIRO);
+    private final int[] ichiranValues = OrderSheet.defaults(RamenStyles.ICHIRAN);
     private String dishId = RamenStyles.JIRO;
     private int panelX;
     private int panelY;

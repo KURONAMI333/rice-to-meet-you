@@ -46,6 +46,9 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
 
     public void select(String dishId) {
         this.selectedDish = dishId == null ? "" : dishId;
+        if (!this.ramenOrder.form().isEmpty() && !this.ramenOrder.form().equals(this.selectedDish)) {
+            this.ramenOrder = RamenOrderData.EMPTY;
+        }
         markChanged();
     }
 
