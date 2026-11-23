@@ -76,9 +76,13 @@ public class P4dGameTests {
         check(helper, prep(helper, "breaded_pork").needsSecond()
                 && prep(helper, "breaded_beef").needsSecond(),
                 "breaded meat needs panko as the second material");
-        for (String path : FRYER_RECIPES) {
+        Item[] fryerResults = { ModItems.KAKIAGE.get(), ModItems.FRIED_TONKATSU.get(),
+                ModItems.FRIED_GYUKATSU.get(), ModItems.FRIED_AGEDASHI_TOFU.get() };
+        for (int i = 0; i < FRYER_RECIPES.size(); i++) {
+            String path = FRYER_RECIPES.get(i);
             DeviceRecipe recipe = deviceRecipe(helper, "fryer/" + path);
-            check(helper, recipe.result().getItem() != Items.AIR, "fryer recipe has no result: " + path);
+            check(helper, recipe.result().getItem() == fryerResults[i],
+                    path + " did not make " + fryerResults[i]);
             check(helper, recipe.requiresHandWork() && recipe.resultCarriesQuality(),
                     path + " does not carry the lift work quality");
         }
@@ -98,10 +102,13 @@ public class P4dGameTests {
         }
         check(helper, BowlAssembly.BOWL_DISH_IDS.contains(P4dDishes.YUBA_SASHI.id()),
                 "yuba sashi is not assembled from parts on the plate");
-        for (FixedDish dish : List.of(P4dDishes.SQUID_TEMPURA, P4dDishes.PUMPKIN_TEMPURA,
-                P4dDishes.KAKIAGE, P4dDishes.TONKATSU, P4dDishes.GYUKATSU, P4dDishes.AGEDASHI_TOFU)) {
+        for (FixedDish dish : List.of(P4dDishes.SQUID_TEMPURA, P4dDishes.PUMPKIN_TEMPURA, P4dDishes.KAKIAGE)) {
             check(helper, !BowlAssembly.BOWL_DISH_IDS.contains(dish.id()),
                     dish.id() + " should be served as the fried item, not assembled");
+        }
+        for (FixedDish dish : List.of(P4dDishes.TONKATSU, P4dDishes.GYUKATSU, P4dDishes.AGEDASHI_TOFU)) {
+            check(helper, BowlAssembly.BOWL_DISH_IDS.contains(dish.id()),
+                    dish.id() + " is not assembled from the fried intermediate on the vessel");
         }
         helper.succeed();
     }
@@ -136,8 +143,8 @@ public class P4dGameTests {
     public static void fryerMakesFourFriedDishesWithLiftWorkQuality(GameTestHelper helper) {
         Item[] inputs = { ModItems.BATTERED_KAKIAGE.get(), ModItems.BREADED_PORK.get(),
                 ModItems.BREADED_BEEF.get(), ModItems.DUSTED_TOFU.get() };
-        Item[] results = { ModItems.KAKIAGE.get(), ModItems.TONKATSU.get(),
-                ModItems.GYUKATSU.get(), ModItems.AGEDASHI_TOFU.get() };
+        Item[] results = { ModItems.KAKIAGE.get(), ModItems.FRIED_TONKATSU.get(),
+                ModItems.FRIED_GYUKATSU.get(), ModItems.FRIED_AGEDASHI_TOFU.get() };
         boolean[] crumbs = { true, false, false, false };
         for (int i = 0; i < inputs.length; i++) {
             clearDrops(helper);
@@ -188,7 +195,7 @@ public class P4dGameTests {
         helper.getBlockState(POS).useWithoutItem(helper.getLevel(), cook, hit(helper));
         finish(device, cook, CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS);
         ItemStack output = device.stackInSlot(DeviceBlockEntity.OUTPUT);
-        check(helper, output.getItem() == ModItems.TONKATSU.get(), "a poor batch made no tonkatsu");
+        check(helper, output.getItem() == ModItems.FRIED_TONKATSU.get(), "a poor batch made no fried tonkatsu");
         check(helper, ModDataComponents.getQuality(output) == Quality.POOR,
                 "a poor batch did not carry poor quality");
         cleanup(helper);
@@ -255,6 +262,40 @@ public class P4dGameTests {
                         hitFor(helper, VESSEL, 0)) == InteractionResult.SUCCESS,
                 "the plate did not serve yuba sashi");
         check(helper, helper.getBlockState(VESSEL).isAir(), "the plate was not returned");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void friedDishesAreAssembledFromPartsOnTheVessel(GameTestHelper helper) {
+        Item[][] allParts = {
+                { ModItems.FRIED_TONKATSU.get(), ModItems.SHREDDED_CABBAGE.get(), ModItems.OKONOMI_SAUCE.get() },
+                { ModItems.FRIED_GYUKATSU.get(), ModItems.SHREDDED_CABBAGE.get(), ModItems.OKONOMI_SAUCE.get() },
+                { ModItems.FRIED_AGEDASHI_TOFU.get(), ModItems.TSUYU.get(), ModItems.GRATED_DAIKON.get() }
+        };
+        FixedDish[] dishes = { P4dDishes.TONKATSU, P4dDishes.GYUKATSU, P4dDishes.AGEDASHI_TOFU };
+        Block[] vessels = { ModBlocks.PLATE.get(), ModBlocks.PLATE.get(), ModBlocks.CHAWAN.get() };
+        int[][] cells = { { 0, 2, 6 }, { 0, 2, 6 }, { 0, 1, 2 } };
+        for (int d = 0; d < dishes.length; d++) {
+            helper.getLevel().destroyBlock(helper.absolutePos(VESSEL), false);
+            helper.setBlock(VESSEL, vessels[d].defaultBlockState());
+            int columns = vessels[d] == ModBlocks.CHAWAN.get() ? 2 : 3;
+            for (int i = 0; i < allParts[d].length; i++) {
+                Player cook = player(helper);
+                ItemStack part = i == 0 ? quality(allParts[d][i], Quality.FINE) : new ItemStack(allParts[d][i]);
+                cook.setItemInHand(InteractionHand.MAIN_HAND, part.copy());
+                check(helper, helper.getBlockState(VESSEL).useItemOn(part, helper.getLevel(), cook,
+                                InteractionHand.MAIN_HAND, hitForCell(helper, VESSEL, cells[d][i], columns))
+                                == ItemInteractionResult.SUCCESS,
+                        dishes[d].id() + ": the vessel refused " + allParts[d][i]);
+            }
+            VesselBlockEntity vessel = helper.getBlockEntity(VESSEL);
+            check(helper, vessel.contents().count() == 1
+                            && vessel.contents().placedItems().get(0).getItem() == item(dishes[d].id()),
+                    dishes[d].id() + " did not assemble from parts: " + vessel.contents().placedItems());
+            check(helper, ModDataComponents.getQuality(vessel.contents().placedItems().get(0)) == Quality.FINE,
+                    dishes[d].id() + " did not keep the fried part quality");
+        }
         helper.succeed();
     }
 
@@ -370,11 +411,15 @@ public class P4dGameTests {
     }
 
     private static BlockHitResult hitFor(GameTestHelper helper, BlockPos local, int cell) {
+        return hitForCell(helper, local, cell, 3);
+    }
+
+    private static BlockHitResult hitForCell(GameTestHelper helper, BlockPos local, int cell, int columns) {
         BlockPos abs = helper.absolutePos(local);
-        int column = cell % 3;
-        int row = cell / 3;
-        return new BlockHitResult(new Vec3(abs.getX() + (column + 0.5D) / 3.0D,
-                abs.getY() + 1.0D, abs.getZ() + (row + 0.5D) / 3.0D), Direction.UP, abs, false);
+        int column = cell % columns;
+        int row = cell / columns;
+        return new BlockHitResult(new Vec3(abs.getX() + (column + 0.5D) / columns,
+                abs.getY() + 1.0D, abs.getZ() + (row + 0.5D) / columns), Direction.UP, abs, false);
     }
 
     private static void check(GameTestHelper helper, boolean condition, String message) {

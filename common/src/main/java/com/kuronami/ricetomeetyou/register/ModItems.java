@@ -603,9 +603,13 @@ public final class ModItems {
 
     public static final RegistryHolder<Item> SALT_GRILLED_MACKEREL = ITEMS.register("salt_grilled_mackerel",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> GRILLED_MACKEREL = ITEMS.register("grilled_mackerel",
+            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SAIKYO_SALMON = ITEMS.register("saikyo_salmon",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SAIKYO_GRILLED_SALMON = ITEMS.register("saikyo_grilled_salmon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> GRILLED_SAIKYO_SALMON = ITEMS.register("grilled_saikyo_salmon",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> DASHIMAKI_TAMAGO = ITEMS.register("dashimaki_tamago",
             () -> new Item(new Item.Properties()));
@@ -630,13 +634,19 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> TONKATSU = ITEMS.register("tonkatsu",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> FRIED_TONKATSU = ITEMS.register("fried_tonkatsu",
+            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> BREADED_BEEF = ITEMS.register("breaded_beef",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> GYUKATSU = ITEMS.register("gyukatsu",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> FRIED_GYUKATSU = ITEMS.register("fried_gyukatsu",
+            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> DUSTED_TOFU = ITEMS.register("dusted_tofu",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> AGEDASHI_TOFU = ITEMS.register("agedashi_tofu",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> FRIED_AGEDASHI_TOFU = ITEMS.register("fried_agedashi_tofu",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> YUBA_SASHI = ITEMS.register("yuba_sashi",
             () -> new Item(new Item.Properties()));

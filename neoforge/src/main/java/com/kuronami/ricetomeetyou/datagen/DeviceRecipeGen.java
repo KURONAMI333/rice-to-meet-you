@@ -333,7 +333,7 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("grill/salt_grilled_mackerel"), makeOutcome(DeviceKind.GRILL,
                 ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
                 List.of(Ingredient.of(ModItems.MACKEREL_FILLET.get()), Ingredient.of(ModItems.SALT.get())), 0,
-                stack(ModItems.SALT_GRILLED_MACKEREL.get(), 1), ItemStack.EMPTY,
+                stack(ModItems.GRILLED_MACKEREL.get(), 1), ItemStack.EMPTY,
                 ItemStack.EMPTY, 200, true, true), null);
         output.accept(id("fermentation/saikyo_salmon"), make(DeviceKind.SHIKOMI_DARU,
                 ModRecipes.FERMENTATION_SERIALIZER.get(),
@@ -342,7 +342,7 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("grill/saikyo_grilled_salmon"), makeOutcome(DeviceKind.GRILL,
                 ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
                 List.of(Ingredient.of(ModItems.SAIKYO_SALMON.get())), 0,
-                stack(ModItems.SAIKYO_GRILLED_SALMON.get(), 1), ItemStack.EMPTY,
+                stack(ModItems.GRILLED_SAIKYO_SALMON.get(), 1), ItemStack.EMPTY,
                 ItemStack.EMPTY, 200, true, true), null);
         output.accept(id("pan/dashimaki_tamago"), makeOutcome(DeviceKind.PAN,
                 ModRecipes.PAN_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
@@ -375,17 +375,17 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("fryer/tonkatsu"), makeOutcome(DeviceKind.FRYER,
                 ModRecipes.FRYER_SERIALIZER.get(), oilId(),
                 List.of(Ingredient.of(ModItems.BREADED_PORK.get())), 1000,
-                stack(ModItems.TONKATSU.get(), 1), ItemStack.EMPTY,
+                stack(ModItems.FRIED_TONKATSU.get(), 1), ItemStack.EMPTY,
                 ItemStack.EMPTY, 200, true, true), null);
         output.accept(id("fryer/gyukatsu"), makeOutcome(DeviceKind.FRYER,
                 ModRecipes.FRYER_SERIALIZER.get(), oilId(),
                 List.of(Ingredient.of(ModItems.BREADED_BEEF.get())), 1000,
-                stack(ModItems.GYUKATSU.get(), 1), ItemStack.EMPTY,
+                stack(ModItems.FRIED_GYUKATSU.get(), 1), ItemStack.EMPTY,
                 ItemStack.EMPTY, 200, true, true), null);
         output.accept(id("fryer/agedashi_tofu"), makeOutcome(DeviceKind.FRYER,
                 ModRecipes.FRYER_SERIALIZER.get(), oilId(),
                 List.of(Ingredient.of(ModItems.DUSTED_TOFU.get())), 1000,
-                stack(ModItems.AGEDASHI_TOFU.get(), 1), ItemStack.EMPTY,
+                stack(ModItems.FRIED_AGEDASHI_TOFU.get(), 1), ItemStack.EMPTY,
                 ItemStack.EMPTY, 200, true, true), null);
 
         // P4-E: 握る・切る・混ぜるの族の器具レシピ（握る・調理台のレシピは JSON で持つ）
@@ -398,7 +398,7 @@ public final class DeviceRecipeGen extends RecipeProvider {
                         Ingredient.of(ModItems.TSUYU.get())), 0,
                 stack(ModItems.OYAKO_TOJI.get(), 1), 400, true, true), null);
         output.accept(id("pot/katsu_toji"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
-                List.of(Ingredient.of(ModItems.TONKATSU.get()), Ingredient.of(Items.EGG),
+                List.of(Ingredient.of(ModItems.FRIED_TONKATSU.get()), Ingredient.of(Items.EGG),
                         Ingredient.of(ModItems.TSUYU.get())), 0,
                 stack(ModItems.KATSU_TOJI.get(), 1), 400, true, true), null);
         output.accept(id("pot/miso_soup"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),

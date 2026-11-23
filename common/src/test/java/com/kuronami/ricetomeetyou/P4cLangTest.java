@@ -46,8 +46,10 @@ class P4cLangTest {
         JAPANESE.put("yakitori_hatsu", "ハツ（塩）");
         JAPANESE.put("yakitori_hatsu_tare", "ハツ（タレ）");
         JAPANESE.put("salt_grilled_mackerel", "サバの塩焼き");
+        JAPANESE.put("grilled_mackerel", "焼いたサバ");
         JAPANESE.put("saikyo_salmon", "鮭の味噌漬け");
         JAPANESE.put("saikyo_grilled_salmon", "鮭の西京焼き");
+        JAPANESE.put("grilled_saikyo_salmon", "焼いた鮭の味噌漬け");
         JAPANESE.put("dashimaki_tamago", "だし巻き卵");
         JAPANESE.put("tamagoyaki", "玉子焼き");
         JAPANESE.put("grilled_beef_tongue", "牛タン焼き");

@@ -32,9 +32,9 @@ public final class P4cDishes {
     public static final FixedDish YAKITORI_HATSU_TARE = yakitori("yakitori_hatsu_tare", EffectIds.DOKYOU);
 
     public static final FixedDish SALT_GRILLED_MACKEREL = plated("salt_grilled_mackerel", EffectIds.SABA_YOMU,
-            "salt_grilled_mackerel", "grated_daikon");
+            "grilled_mackerel", "grated_daikon");
     public static final FixedDish SAIKYO_GRILLED_SALMON = plated("saikyo_grilled_salmon", EffectIds.UPSTREAM,
-            "saikyo_grilled_salmon", "grated_daikon");
+            "grilled_saikyo_salmon", "grated_daikon");
     public static final FixedDish DASHIMAKI_TAMAGO = plated("dashimaki_tamago", EffectIds.FLUFFY,
             "dashimaki_tamago");
     public static final FixedDish TAMAGOYAKI = plated("tamagoyaki", EffectIds.FLUFFY, "tamagoyaki");

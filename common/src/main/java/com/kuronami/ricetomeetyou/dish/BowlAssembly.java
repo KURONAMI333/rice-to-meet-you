@@ -40,8 +40,14 @@ public final class BowlAssembly {
         // 器具が料理そのもののアイテムを作る品（料理 ID が部品に含まれる）は入れない。
         ids.add(P4cDishes.OKONOMIYAKI.id());
         // 湯葉刺しは ID が部品と異なり、器具が直接作らないので皿の上で部品から組み上がる。
-        // 他の P4-D 料理は揚げた物が料理そのものなので、ここへ入れない（鮭の塩焼きと同じ扱い）。
+        // かつ・揚げ出し豆腐は揚げた中間品を器の上で添えと合わせる。天ぷら・かき揚げは器具が料理そのものを作るので入れない。
         ids.add(P4dDishes.YUBA_SASHI.id());
+        ids.add(P4dDishes.TONKATSU.id());
+        ids.add(P4dDishes.GYUKATSU.id());
+        ids.add(P4dDishes.AGEDASHI_TOFU.id());
+        // 焼き魚2品は焼き網が焼いた中間品を作り、皿の上で大根おろしと合わせる。
+        ids.add(P4cDishes.SALT_GRILLED_MACKEREL.id());
+        ids.add(P4cDishes.SAIKYO_GRILLED_SALMON.id());
         // 器の上で部品から組み上がる P4-E の料理。器具が料理そのものを作る品（おにぎり・太巻き・汁物）は入れない。
         ids.add(P4eDishes.HIAYAYAKKO.id());
         ids.add(P4eDishes.GYUDON.id());

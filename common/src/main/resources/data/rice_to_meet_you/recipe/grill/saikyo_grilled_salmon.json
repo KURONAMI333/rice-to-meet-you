@@ -4,7 +4,7 @@
     { "item": "rice_to_meet_you:saikyo_salmon" }
   ],
   "water": 0,
-  "result": { "id": "rice_to_meet_you:saikyo_grilled_salmon", "count": 1 },
+  "result": { "id": "rice_to_meet_you:grilled_saikyo_salmon", "count": 1 },
   "duration": 200,
   "requires_hand_work": true,
   "result_carries_quality": true

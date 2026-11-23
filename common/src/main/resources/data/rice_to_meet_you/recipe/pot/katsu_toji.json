@@ -1,7 +1,7 @@
 {
   "type": "rice_to_meet_you:pot",
   "ingredients": [
-    { "item": "rice_to_meet_you:tonkatsu" },
+    { "item": "rice_to_meet_you:fried_tonkatsu" },
     { "item": "minecraft:egg" },
     { "item": "rice_to_meet_you:tsuyu" }
   ],

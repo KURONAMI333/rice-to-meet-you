@@ -105,6 +105,10 @@ public class P4cGameTests {
         for (FixedDish dish : P4cDishes.ALL) {
             check(helper, DishCatalog.FIXED.contains(dish), dish.id() + " was not registered");
         }
+        for (FixedDish dish : List.of(P4cDishes.SALT_GRILLED_MACKEREL, P4cDishes.SAIKYO_GRILLED_SALMON)) {
+            check(helper, BowlAssembly.BOWL_DISH_IDS.contains(dish.id()),
+                    dish.id() + " is not assembled from the grilled intermediate on the plate");
+        }
         helper.succeed();
     }
 
@@ -174,9 +178,9 @@ public class P4cGameTests {
     @GameTest(template = "empty3x3x3")
     public static void grillMakesMackerelSaikyoSalmonAndBeefTongue(GameTestHelper helper) {
         turn(helper, new ItemStack(ModItems.MACKEREL_FILLET.get()), ModItems.SALT.get(),
-                ModItems.SALT_GRILLED_MACKEREL.get(), "salt grilled mackerel");
+                ModItems.GRILLED_MACKEREL.get(), "grilled mackerel");
         turn(helper, new ItemStack(ModItems.SAIKYO_SALMON.get()), null,
-                ModItems.SAIKYO_GRILLED_SALMON.get(), "saikyo grilled salmon");
+                ModItems.GRILLED_SAIKYO_SALMON.get(), "grilled saikyo salmon");
         turn(helper, new ItemStack(ModItems.BEEF_TONGUE.get()), ModItems.SALT.get(),
                 ModItems.GRILLED_BEEF_TONGUE.get(), "grilled beef tongue");
         helper.succeed();
@@ -269,6 +273,37 @@ public class P4cGameTests {
                 "the parts on the plate did not become okonomiyaki: " + vessel.contents().placedItems());
         check(helper, ModDataComponents.getQuality(vessel.contents().placedItems().get(0)) == Quality.FINE,
                 "okonomiyaki did not keep the grilled part quality");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void grilledFishAreAssembledFromPartsOnThePlate(GameTestHelper helper) {
+        Item[][] allParts = {
+                { ModItems.GRILLED_MACKEREL.get(), ModItems.GRATED_DAIKON.get() },
+                { ModItems.GRILLED_SAIKYO_SALMON.get(), ModItems.GRATED_DAIKON.get() }
+        };
+        FixedDish[] dishes = { P4cDishes.SALT_GRILLED_MACKEREL, P4cDishes.SAIKYO_GRILLED_SALMON };
+        int[][] cells = { { 0, 2 }, { 0, 2 } };
+        for (int d = 0; d < dishes.length; d++) {
+            helper.getLevel().destroyBlock(helper.absolutePos(VESSEL), false);
+            helper.setBlock(VESSEL, ModBlocks.PLATE.get().defaultBlockState());
+            for (int i = 0; i < allParts[d].length; i++) {
+                Player cook = mockPlayer(helper, ItemStack.EMPTY, false);
+                ItemStack part = i == 0 ? quality(allParts[d][i], Quality.FINE) : new ItemStack(allParts[d][i]);
+                cook.setItemInHand(InteractionHand.MAIN_HAND, part.copy());
+                check(helper, helper.getBlockState(VESSEL).useItemOn(part, helper.getLevel(), cook,
+                                InteractionHand.MAIN_HAND, hitFor(helper, VESSEL, cells[d][i]))
+                                == ItemInteractionResult.SUCCESS,
+                        dishes[d].id() + ": the plate refused " + allParts[d][i]);
+            }
+            VesselBlockEntity vessel = vessel(helper);
+            check(helper, vessel.contents().count() == 1
+                            && vessel.contents().placedItems().get(0).getItem() == item(dishes[d].id()),
+                    dishes[d].id() + " did not assemble from parts: " + vessel.contents().placedItems());
+            check(helper, ModDataComponents.getQuality(vessel.contents().placedItems().get(0)) == Quality.FINE,
+                    dishes[d].id() + " did not keep the grilled part quality");
+        }
         helper.succeed();
     }
 

@@ -12,8 +12,8 @@ import com.kuronami.ricetomeetyou.work.HandWorkType;
  *
  * <p>効果は1品1つ。いか天=墨、かぼちゃ天=冬至、かき揚げ=かき集める、とんかつ・牛カツ=げんだん、
  * 揚げ出し豆腐=ころも、湯葉刺し=膜。
- * 器具が料理そのものを作る物（天ぷら・かき揚げ・かつ・揚げ出し豆腐）は器の上で組み立てず、
- * 揚げた物をそのまま盛る。湯葉刺しだけは ID が部品と異なるので BowlAssembly に登録する。
+ * 揚げ鍋は揚げた中間品（fried_*）を作り、皿・汁椀の上で添えと合わせて料理に組み上がる。
+ * 天ぷら・かき揚げは器具が料理そのものを作るので器の上で組み立てない。
  */
 public final class P4dDishes {
 
@@ -21,11 +21,11 @@ public final class P4dDishes {
     public static final FixedDish PUMPKIN_TEMPURA = plated("pumpkin_tempura", EffectIds.SOLSTICE, "pumpkin_tempura");
     public static final FixedDish KAKIAGE = plated("kakiage", EffectIds.KAKIATSUMERU, "kakiage");
     public static final FixedDish TONKATSU = plated("tonkatsu", EffectIds.GENDAN,
-            "tonkatsu", "shredded_cabbage", "okonomi_sauce");
+            "fried_tonkatsu", "shredded_cabbage", "okonomi_sauce");
     public static final FixedDish GYUKATSU = plated("gyukatsu", EffectIds.GENDAN,
-            "gyukatsu", "shredded_cabbage", "okonomi_sauce");
+            "fried_gyukatsu", "shredded_cabbage", "okonomi_sauce");
     public static final FixedDish AGEDASHI_TOFU = new FixedDish("rice_to_meet_you:agedashi_tofu", "chawan",
-            HandWorkType.LIFT, List.of("rice_to_meet_you:agedashi_tofu", "rice_to_meet_you:tsuyu",
+            HandWorkType.LIFT, List.of("rice_to_meet_you:fried_agedashi_tofu", "rice_to_meet_you:tsuyu",
                     "rice_to_meet_you:grated_daikon"), List.of(EffectIds.KOROMO));
     public static final FixedDish YUBA_SASHI = plated("yuba_sashi", EffectIds.MAKU,
             "yuba", "soy_sauce", "wasabi");

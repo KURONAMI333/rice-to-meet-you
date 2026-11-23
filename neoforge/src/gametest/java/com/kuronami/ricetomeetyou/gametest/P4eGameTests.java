@@ -156,7 +156,7 @@ public class P4eGameTests {
                 ModCrops.produce("ginger").asItem(), null, ModItems.BEEF_SHIGURENI.get());
         device(helper, ModBlocks.POT.get(), true, 0, ModItems.CHICKEN_AND_ONION.get(), Items.EGG,
                 ModItems.TSUYU.get(), ModItems.OYAKO_TOJI.get());
-        device(helper, ModBlocks.POT.get(), true, 0, ModItems.TONKATSU.get(), Items.EGG,
+        device(helper, ModBlocks.POT.get(), true, 0, ModItems.FRIED_TONKATSU.get(), Items.EGG,
                 ModItems.TSUYU.get(), ModItems.KATSU_TOJI.get());
         device(helper, ModBlocks.POT.get(), true, DeviceBlockEntity.BUCKET_AMOUNT,
                 ModItems.TOFU.get(), ModItems.WAKAME.get(), ModItems.MISO.get(), ModItems.MISO_SOUP.get());
