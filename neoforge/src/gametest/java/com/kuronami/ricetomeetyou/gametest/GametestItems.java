@@ -12,6 +12,12 @@ public final class GametestItems {
 
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> RICE =
             ITEMS.register("rice", () -> new Item(new Item.Properties()));
+    /** {@code #c:crops/rice} だけに入る米。共通タグの受け口を確かめる。 */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> CROP_RICE =
+            ITEMS.register("crop_rice", () -> new Item(new Item.Properties()));
+    /** {@code #c:foods/raw_tuna} だけに入る魚。魚種別の共通タグの受け口を確かめる。 */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> TUNA_FISH =
+            ITEMS.register("tuna_fish", () -> new Item(new Item.Properties()));
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> UNKNOWN_FISH =
             ITEMS.register("unknown_fish", () -> new Item(new Item.Properties()));
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> POT_INPUT =

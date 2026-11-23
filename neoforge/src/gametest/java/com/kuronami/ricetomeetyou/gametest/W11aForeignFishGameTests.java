@@ -69,8 +69,11 @@ public class W11aForeignFishGameTests {
         Item fish = BuiltInRegistries.ITEM.get(AQUACULTURE_COD);
         String fishId = AQUACULTURE_COD.toString();
         ItemStack fishStack = new ItemStack(fish);
-        verify(helper, fishStack.is(FishTags.RAW_TUNA),
-                "foreign fish did not enter the sashimi/kaisendon acceptance tag: item=" + fishId
+        verify(helper, fishStack.is(FishTags.COMMON_RAW_FISH),
+                "foreign fish did not enter the common raw fish tag: item=" + fishId
+                        + " tag=" + FishTags.COMMON_RAW_FISH.location());
+        verify(helper, !fishStack.is(FishTags.RAW_TUNA),
+                "foreign fish entered our tuna species tag: item=" + fishId
                         + " tag=" + FishTags.RAW_TUNA.location());
 
         setUpRun(helper);
@@ -107,7 +110,10 @@ public class W11aForeignFishGameTests {
     public static void unknownFishSashimiKeepsTheFishAndIsNotShrimp(GameTestHelper helper) {
         ItemStack fishStack = new ItemStack(GametestItems.UNKNOWN_FISH.get());
         String fishId = BuiltInRegistries.ITEM.getKey(fishStack.getItem()).toString();
-        verify(helper, fishStack.is(FishTags.RAW_TUNA), "test fish is not in the sashimi acceptance tag");
+        verify(helper, fishStack.is(FishTags.COMMON_RAW_FISH),
+                "test fish is not in the common raw fish tag");
+        verify(helper, !fishStack.is(FishTags.RAW_TUNA),
+                "test fish entered our tuna species tag");
         verify(helper, !fishStack.is(FishTags.RAW_SHRIMP), "any raw fish was accepted as shrimp (battered_shrimp)");
         verify(helper, !new ItemStack(net.minecraft.world.item.Items.COD).is(FishTags.RAW_SHRIMP),
                 "cod was accepted as shrimp (battered_shrimp)");
