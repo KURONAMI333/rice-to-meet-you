@@ -28,9 +28,9 @@ public final class P4eDishes {
     public static final FixedDish TONJIRU = dish("tonjiru", "chawan", HandWorkType.MIX,
             "minecraft:porkchop", "tonjiru_vegetables", "miso");
     public static final FixedDish SALMON_CHAZUKE = dish("salmon_chazuke", "chawan", HandWorkType.MIX,
-            "cooked_rice", "grilled_salmon", "tea");
+            "cooked_rice", "grilled_salmon", "tea_leaves");
     public static final FixedDish MENTAIKO_CHAZUKE = dish("mentaiko_chazuke", "chawan", HandWorkType.MIX,
-            "cooked_rice", "mentaiko", "tea");
+            "cooked_rice", "mentaiko", "tea_leaves");
 
     public static final List<FixedDish> ALL = List.of(
             TUNAMAYO_ONIGIRI, MENTAIKO_ONIGIRI, KOMBU_ONIGIRI, OKAKA_ONIGIRI,
