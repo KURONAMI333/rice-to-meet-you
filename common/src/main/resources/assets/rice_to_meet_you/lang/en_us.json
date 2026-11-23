@@ -507,5 +507,19 @@
   "effect.rice_to_meet_you.ushi_no_chikara": "Beef's Strength",
   "effect.rice_to_meet_you.ushi_no_chikara.description": "Your attacks knock enemies back much further.",
   "effect.rice_to_meet_you.chikuwa": "Chikuwa",
-  "effect.rice_to_meet_you.chikuwa.description": "You do not run out of air just below the water surface."
+  "effect.rice_to_meet_you.chikuwa.description": "You do not run out of air just below the water surface.",
+  "item.rice_to_meet_you.sauce_base": "Simmered Vegetables and Fruit",
+  "item.rice_to_meet_you.okonomi_sauce": "Okonomiyaki Sauce",
+  "item.rice_to_meet_you.mentaiko": "Mentaiko",
+  "item.rice_to_meet_you.cheese": "Cheese",
+  "item.rice_to_meet_you.panko": "Panko",
+  "item.rice_to_meet_you.beef_tongue": "Beef Tongue",
+  "item.rice_to_meet_you.chicken_skin": "Chicken Skin",
+  "item.rice_to_meet_you.chicken_liver": "Chicken Liver",
+  "item.rice_to_meet_you.chicken_bonjiri": "Chicken Tail",
+  "item.rice_to_meet_you.chicken_gizzard": "Chicken Gizzard",
+  "item.rice_to_meet_you.chicken_heart": "Chicken Heart",
+  "item.rice_to_meet_you.kombu_tsukudani": "Kombu Tsukudani",
+  "item.rice_to_meet_you.soy_milk": "Soy Milk",
+  "item.rice_to_meet_you.yuba": "Yuba"
 }

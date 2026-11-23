@@ -509,6 +509,36 @@ public final class ModItems {
     public static final RegistryHolder<Item> CHIKUWA_TEN_SOBA = ITEMS.register("chikuwa_ten_soba",
             () -> new Item(new Item.Properties()));
 
+    // P4-A: 0.4 の原材料と中間品
+    public static final RegistryHolder<Item> SAUCE_BASE = ITEMS.register("sauce_base",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> OKONOMI_SAUCE = ITEMS.register("okonomi_sauce",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> MENTAIKO = ITEMS.register("mentaiko",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHEESE = ITEMS.register("cheese",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> PANKO = ITEMS.register("panko",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BEEF_TONGUE = ITEMS.register("beef_tongue",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHICKEN_SKIN = ITEMS.register("chicken_skin",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHICKEN_LIVER = ITEMS.register("chicken_liver",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHICKEN_BONJIRI = ITEMS.register("chicken_bonjiri",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHICKEN_GIZZARD = ITEMS.register("chicken_gizzard",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHICKEN_HEART = ITEMS.register("chicken_heart",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KOMBU_TSUKUDANI = ITEMS.register("kombu_tsukudani",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SOY_MILK = ITEMS.register("soy_milk",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YUBA = ITEMS.register("yuba",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 
