@@ -163,6 +163,27 @@ class AssetReferenceTest {
     }
 
     /** Block atlas = textures/block, textures/item, plus directory sources in assets/minecraft/atlases/blocks.json. */
+    /**
+     * 作物（block/crop）と水草（block/cross）のモデルは透明部分を抜く描き方を指定する。
+     * 指定が無いと NeoForge は不透明として描き、絵の透明部分が黒い四角になる（0.5 のいちごで実画面に出た）。
+     */
+    @Test
+    void cropAndCrossModelsDeclareACutoutRenderType() throws IOException {
+        Path models = commonRoot().resolve("src/main/resources/assets/" + MODID + "/models/block");
+        List<String> missing = new ArrayList<>();
+        try (Stream<Path> files = Files.list(models)) {
+            for (Path f : (Iterable<Path>) files.filter(p -> p.toString().endsWith(".json")).sorted()::iterator) {
+                JsonObject model = parse(f);
+                String parent = model.has("parent") ? model.get("parent").getAsString() : "";
+                boolean plant = parent.endsWith("block/crop") || parent.endsWith("block/cross");
+                if (plant && !model.has("render_type")) {
+                    missing.add(f.getFileName().toString());
+                }
+            }
+        }
+        assertTrue(missing.isEmpty(), "render_type の無い作物・水草のモデル: " + missing);
+    }
+
     private static boolean inBlockAtlas(Path root, String texturePath) throws IOException {
         if (texturePath.startsWith("block/") || texturePath.startsWith("item/")) {
             return true;
