@@ -166,7 +166,7 @@ public class ServingPrepPortGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void prepTablePortFillsAndEmptiesAllThreeSlots(GameTestHelper helper) {
+    public static void prepTablePortFillsAllThreeSlotsAndKeepsUnprocessedItems(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 2, 1);
         helper.setBlock(pos, ModBlocks.PREP_TABLE.get().defaultBlockState());
         PrepTableBlockEntity table = helper.getBlockEntity(pos);
@@ -188,25 +188,13 @@ public class ServingPrepPortGameTests {
 
         check(helper, port.insertItem(0, new ItemStack(Items.APPLE), false).getCount() == 1,
                 "a filled prep slot accepted another item");
-        List<ItemStack> expected = List.of(material, second, tool);
+        // 加工前の材料・2つ目・道具は口から出さない（パイプが入れた物をすぐ抜き返して加工が始まらなくなる）。
         for (int slot = 0; slot < 3; slot++) {
-            ItemStack shown = port.getStackInSlot(slot).copy();
-            check(helper, ItemStack.isSameItemSameComponents(shown, expected.get(slot)),
-                    "slot " + slot + " showed the wrong item");
-            check(helper, ItemStack.isSameItemSameComponents(port.extractItem(slot, 1, true), shown),
-                    "simulate did not see slot " + slot);
+            check(helper, port.getStackInSlot(slot).isEmpty(), "slot " + slot + " showed an unprocessed item");
+            check(helper, port.extractItem(slot, 64, false).isEmpty(), "slot " + slot + " gave out an unprocessed item");
         }
         check(helper, table.material().getCount() == 1 && table.second().getCount() == 1
-                && table.tool().getCount() == 1, "simulate took something off the prep table");
-        for (int slot = 0; slot < 3; slot++) {
-            ItemStack shown = port.getStackInSlot(slot).copy();
-            ItemStack taken = port.extractItem(slot, 64, false);
-            check(helper, !taken.isEmpty() && ItemStack.isSameItemSameComponents(taken, shown),
-                    "emptying slot " + slot + " lost its item");
-            check(helper, port.getStackInSlot(slot).isEmpty(), "slot " + slot + " still shows after taking");
-        }
-        check(helper, table.material().isEmpty() && table.second().isEmpty() && table.tool().isEmpty(),
-                "the prep table was not emptied through the port");
+                && table.tool().getCount() == 1, "the port took an unprocessed item off the prep table");
         helper.succeed();
     }
 

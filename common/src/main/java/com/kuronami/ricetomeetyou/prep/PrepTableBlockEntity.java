@@ -79,23 +79,21 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         }
     }
 
-    /** 口が見せる物。右クリックで取る時と同じ出来（または元の物）を返す。 */
+    /**
+     * 口が見せる物。出来上がった物（右クリックで取る時と同じ出来）だけを返す。加工前の材料・2つ目・道具は
+     * 口から出さない（パイプが入れた物を別のパイプがすぐ抜き返して、加工が始まらなくなるため。器具が出力の欄
+     * からしか出さないのと同じ）。
+     */
     private ItemStack portShown(int slot) {
+        if (this.level == null || (slot != MATERIAL_SLOT && slot != SECOND_SLOT)) {
+            return ItemStack.EMPTY;
+        }
         ItemStack onTable = slotStack(slot);
-        if (onTable.isEmpty()) {
+        if (onTable.isEmpty() || LiveFish.isLiveFish(onTable)) {
             return ItemStack.EMPTY;
         }
-        if (slot == MATERIAL_SLOT && LiveFish.isLiveFish(onTable)) {
-            return ItemStack.EMPTY;
-        }
-        if ((slot == MATERIAL_SLOT || slot == SECOND_SLOT) && this.level != null) {
-            ItemStack prepared = PrepTableBlock.preparedResult(this.level, onTable,
-                    slot == MATERIAL_SLOT ? this.second : ItemStack.EMPTY);
-            if (!prepared.isEmpty()) {
-                return prepared;
-            }
-        }
-        return onTable.copy();
+        return PrepTableBlock.preparedResult(this.level, onTable,
+                slot == MATERIAL_SLOT ? this.second : ItemStack.EMPTY);
     }
 
     private ItemStack insertThroughPort(int slot, ItemStack stack, boolean simulate) {
