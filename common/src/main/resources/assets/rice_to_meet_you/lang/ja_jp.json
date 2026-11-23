@@ -507,5 +507,19 @@
   "effect.rice_to_meet_you.ushi_no_chikara": "牛の力",
   "effect.rice_to_meet_you.ushi_no_chikara.description": "攻擊で敵を大きく吹き飛ばす。",
   "effect.rice_to_meet_you.chikuwa": "ちくわ",
-  "effect.rice_to_meet_you.chikuwa.description": "水面のすぐ下にいる間、息が減らない。"
+  "effect.rice_to_meet_you.chikuwa.description": "水面のすぐ下にいる間、息が減らない。",
+  "item.rice_to_meet_you.sauce_base": "煮込んだ野菜と果物",
+  "item.rice_to_meet_you.okonomi_sauce": "ソース",
+  "item.rice_to_meet_you.mentaiko": "明太子",
+  "item.rice_to_meet_you.cheese": "チーズ",
+  "item.rice_to_meet_you.panko": "パン粉",
+  "item.rice_to_meet_you.beef_tongue": "牛タン",
+  "item.rice_to_meet_you.chicken_skin": "鶏皮",
+  "item.rice_to_meet_you.chicken_liver": "鶏レバー",
+  "item.rice_to_meet_you.chicken_bonjiri": "ぼんじり",
+  "item.rice_to_meet_you.chicken_gizzard": "砂肝",
+  "item.rice_to_meet_you.chicken_heart": "ハツ",
+  "item.rice_to_meet_you.kombu_tsukudani": "昆布の佃煮",
+  "item.rice_to_meet_you.soy_milk": "豆乳",
+  "item.rice_to_meet_you.yuba": "湯葉"
 }
