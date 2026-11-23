@@ -315,8 +315,8 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
         int move = Math.min(limit - current.getCount(), stack.getCount());
         if (!simulate && move > 0) {
+            // 同じ物の継ぎ足しはレシピを変えない（材料は個数を見ない）。済んだ手作業と待ちを消さない。
             current.grow(move);
-            this.onInputChanged(slot);
             this.setChanged();
         }
         return move <= 0 ? stack : stack.copyWithCount(stack.getCount() - move);

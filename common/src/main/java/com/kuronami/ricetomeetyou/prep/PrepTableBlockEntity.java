@@ -36,6 +36,9 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     private ItemStack material = ItemStack.EMPTY;
     private ItemStack second = ItemStack.EMPTY;
     private ItemStack tool = ItemStack.EMPTY;
+    // 口が出来上がりを一部だけ抜いた時、台に残した残りの印（1個分の写し）。台の物がこれと同じ間は、口は残りをそのまま出す。
+    private ItemStack materialLeftover = ItemStack.EMPTY;
+    private ItemStack secondLeftover = ItemStack.EMPTY;
     private final ItemPort port;
 
     public PrepTableBlockEntity(BlockPos pos, BlockState state) {
@@ -92,6 +95,9 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         if (onTable.isEmpty() || LiveFish.isLiveFish(onTable)) {
             return ItemStack.EMPTY;
         }
+        if (isLeftover(slot, onTable)) {
+            return onTable.copy();
+        }
         return PrepTableBlock.preparedResult(this.level, onTable,
                 slot == MATERIAL_SLOT ? this.second : ItemStack.EMPTY);
     }
@@ -121,14 +127,38 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         ItemStack taken = shown.copyWithCount(toTake);
         if (!simulate) {
             ItemStack onTable = slotStack(slot);
-            if (this.level != null && (slot == MATERIAL_SLOT || slot == SECOND_SLOT)) {
+            boolean leftover = isLeftover(slot, onTable);
+            if (!leftover && this.level != null && (slot == MATERIAL_SLOT || slot == SECOND_SLOT)) {
                 // 右クリックと同じ経路で出来を決め、副産物も同じく落とす。
                 PrepTableBlock.prepTake(this.level, this.worldPosition, onTable,
                         slot == MATERIAL_SLOT ? this.second : ItemStack.EMPTY);
             }
-            clearSlot(slot);
+            int rest = shown.getCount() - toTake;
+            if (rest > 0) {
+                // ホッパーは1個ずつ抜く。出来上がりが複数個の時は残りを台に置き、次からはそれを出す。
+                setSlot(slot, shown.copyWithCount(rest));
+                setLeftover(slot, shown.copyWithCount(1));
+            } else {
+                clearSlot(slot);
+                setLeftover(slot, ItemStack.EMPTY);
+            }
         }
         return taken;
+    }
+
+    private boolean isLeftover(int slot, ItemStack onTable) {
+        ItemStack mark = slot == MATERIAL_SLOT ? this.materialLeftover
+                : slot == SECOND_SLOT ? this.secondLeftover : ItemStack.EMPTY;
+        return !mark.isEmpty() && ItemStack.isSameItemSameComponents(onTable, mark);
+    }
+
+    private void setLeftover(int slot, ItemStack mark) {
+        if (slot == MATERIAL_SLOT) {
+            this.materialLeftover = mark;
+        } else if (slot == SECOND_SLOT) {
+            this.secondLeftover = mark;
+        }
+        changed();
     }
 
     public ItemStack material() {
@@ -374,6 +404,12 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         if (!this.tool.isEmpty()) {
             tag.put("tool", this.tool.save(registries));
         }
+        if (!this.materialLeftover.isEmpty()) {
+            tag.put("materialLeftover", this.materialLeftover.save(registries));
+        }
+        if (!this.secondLeftover.isEmpty()) {
+            tag.put("secondLeftover", this.secondLeftover.save(registries));
+        }
     }
 
     @Override
@@ -392,6 +428,10 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         if (tag.contains("tool")) {
             this.tool = ItemStack.parse(registries, tag.get("tool")).orElse(ItemStack.EMPTY);
         }
+        this.materialLeftover = tag.contains("materialLeftover")
+                ? ItemStack.parse(registries, tag.get("materialLeftover")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+        this.secondLeftover = tag.contains("secondLeftover")
+                ? ItemStack.parse(registries, tag.get("secondLeftover")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
     }
 
     @Override

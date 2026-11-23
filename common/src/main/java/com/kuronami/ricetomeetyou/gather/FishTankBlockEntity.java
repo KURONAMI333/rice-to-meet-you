@@ -55,7 +55,8 @@ public class FishTankBlockEntity extends BlockEntity {
         }
         List<FishTankBlockEntity> cluster = cluster(this.level, this.getBlockPos());
         int moved = 0;
-        while (moved < stack.getCount() && canHold(cluster, stack)) {
+        // simulate では魚を足さないので、足したつもりの数を数に含めて実行と同じ残りを返す。
+        while (moved < stack.getCount() && canHold(cluster, stack, simulate ? moved : 0)) {
             moved++;
             if (!simulate) {
                 cluster.get(0).addFish(stack);
@@ -216,12 +217,16 @@ public class FishTankBlockEntity extends BlockEntity {
     }
 
     public static boolean canHold(List<FishTankBlockEntity> cluster, ItemStack stack) {
+        return canHold(cluster, stack, 0);
+    }
+
+    private static boolean canHold(List<FishTankBlockEntity> cluster, ItemStack stack, int pending) {
         FishTankRules.Shape shape = shape(cluster);
         if (!shape.withinLimit()) {
             return false;
         }
         FishSizeData size = FishSizes.data(stack);
-        return fishCount(cluster) < FishTankRules.capacity(waterBlocks(cluster))
+        return fishCount(cluster) + pending < FishTankRules.capacity(waterBlocks(cluster))
                 && FishTankRules.fits(size, shape.width(), shape.height(), shape.depth());
     }
 
