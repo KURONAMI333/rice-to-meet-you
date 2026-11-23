@@ -41,10 +41,17 @@ public class DishEffectBindingGameTests {
 
     private static final BlockPos VESSEL = new BlockPos(1, 2, 1);
 
-    /** 効果が未決定の料理だけ効果なしを許す。P4-B のたこ焼き3品は P4-F で割り当てるまで保留。 */
+    /** 効果が未決定の料理だけ効果なしを許す。P4-B のたこ焼き3品と P4-E の14品は P4-F で割り当てるまで保留。 */
     private static final Set<String> P2_7_PENDING = Set.of(
             "rice_to_meet_you:takoyaki", "rice_to_meet_you:negitako",
-            "rice_to_meet_you:cheese_mentaiko_takoyaki");
+            "rice_to_meet_you:cheese_mentaiko_takoyaki",
+            "rice_to_meet_you:tunamayo_onigiri", "rice_to_meet_you:mentaiko_onigiri",
+            "rice_to_meet_you:kombu_onigiri", "rice_to_meet_you:okaka_onigiri",
+            "rice_to_meet_you:shigure_onigiri", "rice_to_meet_you:yaki_onigiri",
+            "rice_to_meet_you:futomaki", "rice_to_meet_you:hiyayakko",
+            "rice_to_meet_you:gyudon", "rice_to_meet_you:oyakodon",
+            "rice_to_meet_you:miso_soup", "rice_to_meet_you:tonjiru",
+            "rice_to_meet_you:salmon_chazuke", "rice_to_meet_you:mentaiko_chazuke");
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")

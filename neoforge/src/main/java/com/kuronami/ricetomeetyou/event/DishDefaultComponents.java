@@ -51,7 +51,10 @@ public final class DishDefaultComponents {
             "yakitori_sunagimo", "yakitori_sunagimo_tare",
             "yakitori_hatsu", "yakitori_hatsu_tare",
             "salt_grilled_mackerel", "saikyo_grilled_salmon",
-            "dashimaki_tamago", "grilled_beef_tongue", "okonomiyaki"
+            "dashimaki_tamago", "grilled_beef_tongue", "okonomiyaki",
+            "tunamayo_onigiri", "mentaiko_onigiri", "kombu_onigiri", "okaka_onigiri",
+            "shigure_onigiri", "yaki_onigiri", "futomaki", "hiyayakko", "gyudon", "oyakodon",
+            "miso_soup", "tonjiru", "salmon_chazuke", "mentaiko_chazuke"
     );
 
     private DishDefaultComponents() {
