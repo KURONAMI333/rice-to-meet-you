@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.emi;
 
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
@@ -15,6 +16,7 @@ import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.stack.EmiStack;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -29,11 +31,17 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
         RecipeManager recipeManager = registry.getRecipeManager();
 
         for (DeviceView view : RecipeViewCatalog.deviceViews()) {
+            // 器具を足した時に、EMI の登録全体を落とさない。対応するレシピ種別が無い種別だけを飛ばす。
+            RecipeType<DeviceRecipe> type = deviceType(view.typeId());
+            if (type == null) {
+                RiceToMeetYou.LOGGER.warn("No recipe type is registered for {}; skipping its EMI category",
+                        view.typeId());
+                continue;
+            }
             ModEmiCategory category = new ModEmiCategory(
                     view.typeId(), EmiStacks.stack(view.catalystItemId().toString()), view.typeId().getPath());
             registry.addCategory(category);
             registry.addWorkstation(category, EmiStacks.stack(view.catalystItemId().toString()));
-            RecipeType<DeviceRecipe> type = deviceType(view.typeId());
             for (RecipeHolder<DeviceRecipe> holder : recipeManager.getAllRecipesFor(type)) {
                 registry.addRecipe(new DeviceEmiRecipe(category, holder, view));
             }
@@ -66,21 +74,10 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
         }
     }
 
+    /** 器具のレシピ種別を、レシピ種別の ID から登録済みの物で引く（{@code DeviceBlockEntity#recipeType} と同じ）。 */
+    @SuppressWarnings("unchecked")
     private static RecipeType<DeviceRecipe> deviceType(ResourceLocation id) {
-        return switch (id.getPath()) {
-            case "kamado" -> ModRecipes.KAMADO_TYPE.get();
-            case "fermentation" -> ModRecipes.FERMENTATION_TYPE.get();
-            case "sushi_mixing" -> ModRecipes.SUSHI_MIXING_TYPE.get();
-            case "pot" -> ModRecipes.POT_TYPE.get();
-            case "pan" -> ModRecipes.PAN_TYPE.get();
-            case "takoyaki" -> ModRecipes.TAKOYAKI_TYPE.get();
-            case "fryer" -> ModRecipes.FRYER_TYPE.get();
-            case "grill" -> ModRecipes.GRILL_TYPE.get();
-            case "grinding" -> ModRecipes.GRINDING_TYPE.get();
-            case "drying" -> ModRecipes.DRYING_TYPE.get();
-            case "steaming" -> ModRecipes.STEAMING_TYPE.get();
-            case "pounding" -> ModRecipes.POUNDING_TYPE.get();
-            default -> throw new IllegalArgumentException("unknown device recipe type: " + id);
-        };
+        Object raw = BuiltInRegistries.RECIPE_TYPE.get(id);
+        return raw instanceof RecipeType<?> type ? (RecipeType<DeviceRecipe>) type : null;
     }
 }
