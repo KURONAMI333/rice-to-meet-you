@@ -248,6 +248,48 @@ public class VesselGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void plateMenuSelectionMatchesShadow(GameTestHelper helper) {
+        assertVesselMenu(helper, ModBlocks.PLATE.get(), VesselCatalog.PLATE,
+                "rice_to_meet_you:salt_onigiri", ModItems.SALT_ONIGIRI.get());
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void chawanMenuSelectionMatchesShadow(GameTestHelper helper) {
+        assertVesselMenu(helper, ModBlocks.CHAWAN.get(), VesselCatalog.CHAWAN,
+                "rice_to_meet_you:matcha", ModItems.MATCHA.get());
+    }
+
+    private static void assertVesselMenu(GameTestHelper helper, Block block, VesselDefinition definition,
+            String dishId, Item dishItem) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, block.defaultBlockState());
+        VesselBlockEntity vessel = helper.getBlockEntity(pos);
+        var menuType = ModMenus.menuType(definition);
+        check(helper, menuType != null, definition.id() + " MenuType is not registered");
+        Player player = mockPlayer(helper, ItemStack.EMPTY, false);
+        ServingVesselMenu menu = new ServingVesselMenu(menuType, 1, player.getInventory(), definition, vessel);
+        check(helper, !menu.choices().isEmpty(), definition.id() + " menu has no dishes");
+        check(helper, menu.choices().equals(VesselCatalog.menuFor(definition)),
+                definition.id() + " menu does not match its dishes");
+        check(helper, menu.choices().contains(dishId), definition.id() + " menu has no " + dishId);
+        menu.clickMenuButton(player, menu.choices().indexOf(dishId));
+        check(helper, vessel.selectedDish().equals(dishId), "selection did not reach the " + definition.id());
+        check(helper, menu.shadowItems().equals(java.util.List.of(dishId)),
+                "shadow does not show the chosen dish on the " + definition.id());
+        Player serving = mockPlayer(helper, new ItemStack(dishItem), false);
+        BlockState state = helper.getBlockState(pos);
+        check(helper, state.useItemOn(serving.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
+                serving, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos), uv(0, definition)))
+                == ItemInteractionResult.SUCCESS,
+                "the " + definition.id() + " refused the shadowed dish");
+        check(helper, vessel.contents().matchesShadow(menu.shadowItems()),
+                "placed dish does not match the shadow on the " + definition.id());
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void prepTableVesselHitServesAndEats(GameTestHelper helper) {
         BlockPos tablePos = new BlockPos(1, 1, 1);
         BlockPos vesselPos = new BlockPos(1, 2, 1);
