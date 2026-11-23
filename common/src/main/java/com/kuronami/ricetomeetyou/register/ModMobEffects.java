@@ -115,6 +115,40 @@ public final class ModMobEffects {
     public static final RegistryHolder<MobEffect> YAKUMI =
             MOB_EFFECTS.register("yakumi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x9ACD32));
 
+    // P3-C: 0.3 の麺の効果
+    public static final RegistryHolder<MobEffect> YONAKI_SOBA =
+            MOB_EFFECTS.register("yonaki_soba", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x191970));
+    public static final RegistryHolder<MobEffect> OMORI =
+            MOB_EFFECTS.register("omori", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xDAA520));
+    public static final RegistryHolder<MobEffect> AJISHUCHU =
+            MOB_EFFECTS.register("ajishuchu", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x2F4F4F));
+    public static final RegistryHolder<MobEffect> MASHIMASHI =
+            MOB_EFFECTS.register("mashimashi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x8FBC8F));
+    public static final RegistryHolder<MobEffect> TACHIGUI =
+            MOB_EFFECTS.register("tachigui", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFA07A));
+    public static final RegistryHolder<MobEffect> BAKASU =
+            MOB_EFFECTS.register("bakasu", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x9370DB));
+    public static final RegistryHolder<MobEffect> TSUKIMI =
+            MOB_EFFECTS.register("tsukimi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFD700));
+    public static final RegistryHolder<MobEffect> WAKAME =
+            MOB_EFFECTS.register("wakame", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0x2E8B57,
+                    Attributes.OXYGEN_BONUS,
+                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "wakame_oxygen"),
+                    EffectRules.WAKAME_OXYGEN_BONUS, AttributeModifier.Operation.ADD_VALUE));
+    public static final RegistryHolder<MobEffect> IKI =
+            MOB_EFFECTS.register("iki", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x00CED1));
+    public static final RegistryHolder<MobEffect> YUAGARI =
+            MOB_EFFECTS.register("yuagari", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFE4E1));
+    public static final RegistryHolder<MobEffect> BUKKAKE =
+            MOB_EFFECTS.register("bukkake", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xADD8E6));
+    public static final RegistryHolder<MobEffect> USHI_NO_CHIKARA =
+            MOB_EFFECTS.register("ushi_no_chikara", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0x8B4513,
+                    Attributes.ATTACK_KNOCKBACK,
+                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "ushi_knockback"),
+                    EffectRules.USHI_KNOCKBACK, AttributeModifier.Operation.ADD_VALUE));
+    public static final RegistryHolder<MobEffect> CHIKUWA =
+            MOB_EFFECTS.register("chikuwa", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xF5DEB3));
+
     private static Holder<MobEffect> upstreamHolder;
 
     private ModMobEffects() {
@@ -284,5 +318,57 @@ public final class ModMobEffects {
 
     public static Holder<MobEffect> yakumi() {
         return holder(YAKUMI);
+    }
+
+    public static Holder<MobEffect> yonakiSoba() {
+        return holder(YONAKI_SOBA);
+    }
+
+    public static Holder<MobEffect> omori() {
+        return holder(OMORI);
+    }
+
+    public static Holder<MobEffect> ajishuchu() {
+        return holder(AJISHUCHU);
+    }
+
+    public static Holder<MobEffect> mashimashi() {
+        return holder(MASHIMASHI);
+    }
+
+    public static Holder<MobEffect> tachigui() {
+        return holder(TACHIGUI);
+    }
+
+    public static Holder<MobEffect> bakasu() {
+        return holder(BAKASU);
+    }
+
+    public static Holder<MobEffect> tsukimi() {
+        return holder(TSUKIMI);
+    }
+
+    public static Holder<MobEffect> wakame() {
+        return holder(WAKAME);
+    }
+
+    public static Holder<MobEffect> iki() {
+        return holder(IKI);
+    }
+
+    public static Holder<MobEffect> yuagari() {
+        return holder(YUAGARI);
+    }
+
+    public static Holder<MobEffect> bukkake() {
+        return holder(BUKKAKE);
+    }
+
+    public static Holder<MobEffect> ushiNoChikara() {
+        return holder(USHI_NO_CHIKARA);
+    }
+
+    public static Holder<MobEffect> chikuwa() {
+        return holder(CHIKUWA);
     }
 }

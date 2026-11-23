@@ -45,6 +45,20 @@ public final class EffectIds {
     public static final String SHIMOFURI = "rice_to_meet_you:shimofuri";
     public static final String YAKUMI = "rice_to_meet_you:yakumi";
 
+    public static final String YONAKI_SOBA = "rice_to_meet_you:yonaki_soba";
+    public static final String OMORI = "rice_to_meet_you:omori";
+    public static final String AJISHUCHU = "rice_to_meet_you:ajishuchu";
+    public static final String MASHIMASHI = "rice_to_meet_you:mashimashi";
+    public static final String TACHIGUI = "rice_to_meet_you:tachigui";
+    public static final String BAKASU = "rice_to_meet_you:bakasu";
+    public static final String TSUKIMI = "rice_to_meet_you:tsukimi";
+    public static final String WAKAME = "rice_to_meet_you:wakame";
+    public static final String IKI = "rice_to_meet_you:iki";
+    public static final String YUAGARI = "rice_to_meet_you:yuagari";
+    public static final String BUKKAKE = "rice_to_meet_you:bukkake";
+    public static final String USHI_NO_CHIKARA = "rice_to_meet_you:ushi_no_chikara";
+    public static final String CHIKUWA = "rice_to_meet_you:chikuwa";
+
     public static String translationKey(String effectId) {
         int colon = effectId.indexOf(':');
         return "effect." + effectId.substring(0, colon) + "." + effectId.substring(colon + 1);

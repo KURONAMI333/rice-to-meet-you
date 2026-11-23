@@ -44,6 +44,16 @@ public final class EffectRules {
     public static final float ABURI_DAMAGE_MULTIPLIER = 1.5F;
     public static final double SHIMOFURI_MAX_HEALTH = 8.0D;
 
+    public static final double WAKAME_OXYGEN_BONUS = 4.0D;
+    public static final double USHI_KNOCKBACK = 1.5D;
+    public static final int TACHIGUI_USE_DIVISOR = 2;
+    public static final int MASHIMASHI_FOOD_CAP = 30;
+    public static final int BAKASU_HIDE_DISTANCE = 12;
+    public static final int AJISHUCHU_HIDE_DISTANCE = 8;
+    public static final int NIGHT_START = 13000;
+    public static final int NIGHT_END = 23000;
+    public static final int CHIKUWA_SURFACE_DEPTH = 2;
+
     private EffectRules() {
     }
 
