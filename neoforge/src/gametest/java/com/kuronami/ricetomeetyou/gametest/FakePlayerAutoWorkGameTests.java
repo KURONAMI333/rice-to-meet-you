@@ -283,6 +283,11 @@ public class FakePlayerAutoWorkGameTests {
         check(helper, matcha.getItem() == ModItems.MATCHA.get(), "the whisk made the wrong dish");
         check(helper, ModDataComponents.getQuality(matcha) == Quality.REGULAR,
                 "the whisked matcha was not regular");
+        Player emptyHanded = fakePlayer(helper, abs, ItemStack.EMPTY);
+        helper.getBlockState(CHAWAN).useWithoutItem(helper.getLevel(), emptyHanded, vesselHit(abs, 0.5F, 0.5F));
+        check(helper, vessel.contents().count() == 1
+                && vessel.contents().placedItems().get(0).getItem() == ModItems.MATCHA.get(),
+                "an empty-handed fake player ate the matcha from the chawan");
         helper.succeed();
     }
 

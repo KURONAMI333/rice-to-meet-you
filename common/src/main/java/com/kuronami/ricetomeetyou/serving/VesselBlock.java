@@ -247,6 +247,10 @@ public class VesselBlock extends Block implements EntityBlock {
     }
 
     public static boolean eatFrom(Level level, BlockPos pos, VesselBlockEntity vessel, Player player) {
+        // デプロイヤー等の偽プレイヤーは食べない。器の料理は口から取り出す（PENDING #150）。
+        if (Services.PLATFORM.isFakePlayer(player)) {
+            return false;
+        }
         ItemStack eaten = vessel.contents().eatNext();
         if (eaten.isEmpty()) {
             return false;
