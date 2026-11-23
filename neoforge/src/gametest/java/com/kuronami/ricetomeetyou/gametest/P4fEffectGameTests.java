@@ -255,6 +255,14 @@ public class P4fEffectGameTests {
         P4fEffectBehaviors.pullItems(helper.getLevel(), eater);
         check(helper, dropped.getDeltaMovement().equals(droppedBefore),
                 "kakiatsumeru pulled an item another player dropped");
+        ItemEntity deathDrop = new ItemEntity(helper.getLevel(),
+                abs.getX() + 0.5D, abs.getY() + 0.5D, abs.getZ() + 0.5D, new ItemStack(Items.STONE));
+        P4fEffectBehaviors.markDeathDrop(deathDrop, other);
+        helper.getLevel().addFreshEntity(deathDrop);
+        Vec3 deathBefore = deathDrop.getDeltaMovement();
+        P4fEffectBehaviors.pullItems(helper.getLevel(), eater);
+        check(helper, deathDrop.getDeltaMovement().equals(deathBefore),
+                "kakiatsumeru pulled another player's death drop");
         helper.succeed();
     }
 

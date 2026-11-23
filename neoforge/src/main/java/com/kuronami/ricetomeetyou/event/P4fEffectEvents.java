@@ -6,6 +6,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
@@ -69,6 +70,14 @@ public final class P4fEffectEvents {
     public static void onDeath(LivingDeathEvent event) {
         if (event.getSource().getEntity() instanceof ServerPlayer killer) {
             P4fEffectBehaviors.extendStrength(killer);
+        }
+    }
+
+    public static void onLivingDrops(LivingDropsEvent event) {
+        if (event.getEntity() instanceof Player dead && !dead.level().isClientSide()) {
+            for (net.minecraft.world.entity.item.ItemEntity item : event.getDrops()) {
+                P4fEffectBehaviors.markDeathDrop(item, dead);
+            }
         }
     }
 

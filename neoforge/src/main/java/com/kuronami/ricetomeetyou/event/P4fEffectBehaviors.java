@@ -36,6 +36,7 @@ public final class P4fEffectBehaviors {
     private static final ResourceLocation TOUFU_ENTITY_MODIFIER =
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "toufu_entity_range");
     private static final int BUBUZUKE_INTERVAL = 20;
+    private static final String DEATH_DROP_OWNER = "rice_to_meet_you:death_drop_owner";
     private static final int GAKIYASUMERU_INTERVAL = 10;
     private static final double GAKIYASUMERU_PULL = 0.35D;
 
@@ -185,9 +186,13 @@ public final class P4fEffectBehaviors {
         AABB area = new AABB(player.getX() - r, player.getY() - r, player.getZ() - r,
                 player.getX() + r, player.getY() + r, player.getZ() + r);
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, area)) {
-            // 他の人が投げた物・落とした物（死んだ時の持ち物を含む）は引かない
+            // 他の人が投げた物・落とした物と、他の人が死んで落とした持ち物は引かない
             Entity thrower = item.getOwner();
             if (thrower != null && thrower != player) {
+                continue;
+            }
+            java.util.UUID deadOwner = deathDropOwner(item);
+            if (deadOwner != null && !deadOwner.equals(player.getUUID())) {
                 continue;
             }
             Vec3 toward = player.position().add(0.0D, 0.5D, 0.0D).subtract(item.position());
@@ -198,6 +203,16 @@ public final class P4fEffectBehaviors {
     }
 
     /** 膜: バニラの氷渡りと同じく、地面に立っている間、足元の水源（水だけのブロック）を毎 tick 薄氷にする。 */
+    /** プレイヤーが死んで落とした持ち物に印を付ける（バニラは死亡時の持ち物に投げた人を付けない）。 */
+    public static void markDeathDrop(ItemEntity item, Player dead) {
+        item.getPersistentData().putUUID(DEATH_DROP_OWNER, dead.getUUID());
+    }
+
+    static java.util.UUID deathDropOwner(ItemEntity item) {
+        var data = item.getPersistentData();
+        return data.hasUUID(DEATH_DROP_OWNER) ? data.getUUID(DEATH_DROP_OWNER) : null;
+    }
+
     public static void freezeSurface(ServerLevel level, Player player) {
         if (!player.hasEffect(ModMobEffects.maku()) || player.isShiftKeyDown() || !player.onGround()) {
             return;

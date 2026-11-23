@@ -99,6 +99,7 @@ public class RiceToMeetYouNeoForge {
         NeoForge.EVENT_BUS.addListener(P4fEffectEvents::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(P4fEffectEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(P4fEffectEvents::onDeath);
+        NeoForge.EVENT_BUS.addListener(P4fEffectEvents::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(P4fEffectEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(GatherEvents::onBlockDrops);
         NeoForge.EVENT_BUS.addListener(GatherEvents::onPlayerTick);
