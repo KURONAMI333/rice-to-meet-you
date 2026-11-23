@@ -56,7 +56,7 @@ public final class DishDefaultComponents {
             "gyukatsu", "agedashi_tofu", "yuba_sashi",
             "tunamayo_onigiri", "mentaiko_onigiri", "kombu_onigiri", "okaka_onigiri",
             "shigure_onigiri", "yaki_onigiri", "futomaki", "hiyayakko", "gyudon", "oyakodon",
-            "miso_soup", "tonjiru", "salmon_chazuke", "mentaiko_chazuke"
+            "miso_soup", "tonjiru", "salmon_chazuke", "mentaiko_chazuke", "katsudon"
     );
 
     private DishDefaultComponents() {

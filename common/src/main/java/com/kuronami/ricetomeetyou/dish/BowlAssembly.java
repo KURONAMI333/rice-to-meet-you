@@ -48,6 +48,7 @@ public final class BowlAssembly {
         ids.add(P4eDishes.OYAKODON.id());
         ids.add(P4eDishes.SALMON_CHAZUKE.id());
         ids.add(P4eDishes.MENTAIKO_CHAZUKE.id());
+        ids.add(P4eDishes.KATSUDON.id());
         return Collections.unmodifiableSet(ids);
     }
 

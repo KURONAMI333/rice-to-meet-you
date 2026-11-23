@@ -71,7 +71,7 @@ public class P4eGameTests {
             "chicken_and_onion", "tonjiru_vegetables");
 
     private static final List<String> DEVICE_RECIPES = List.of(
-            "pot/beef_shigureni", "pot/oyako_toji", "pot/miso_soup",
+            "pot/beef_shigureni", "pot/oyako_toji", "pot/katsu_toji", "pot/miso_soup",
             "pot/tonjiru", "grill/yaki_onigiri");
 
     @PrefixGameTestTemplate(false)
@@ -97,7 +97,7 @@ public class P4eGameTests {
             check(helper, recipe.resultCarriesQuality(), path + " does not carry quality");
             check(helper, recipe.result().getItem() != Items.AIR, path + " has no result");
         }
-        check(helper, P4eDishes.ALL.size() == 14, "P4-E must register exactly 14 dishes");
+        check(helper, P4eDishes.ALL.size() == 15, "P4-E must register exactly 15 dishes");
         for (FixedDish dish : P4eDishes.ALL) {
             check(helper, DishCatalog.FIXED.contains(dish), dish.id() + " was not registered");
         }
@@ -156,6 +156,8 @@ public class P4eGameTests {
                 ModCrops.produce("ginger").asItem(), null, ModItems.BEEF_SHIGURENI.get());
         device(helper, ModBlocks.POT.get(), true, 0, ModItems.CHICKEN_AND_ONION.get(), Items.EGG,
                 ModItems.TSUYU.get(), ModItems.OYAKO_TOJI.get());
+        device(helper, ModBlocks.POT.get(), true, 0, ModItems.TONKATSU.get(), Items.EGG,
+                ModItems.TSUYU.get(), ModItems.KATSU_TOJI.get());
         device(helper, ModBlocks.POT.get(), true, DeviceBlockEntity.BUCKET_AMOUNT,
                 ModItems.TOFU.get(), ModItems.WAKAME.get(), ModItems.MISO.get(), ModItems.MISO_SOUP.get());
         device(helper, ModBlocks.POT.get(), true, DeviceBlockEntity.BUCKET_AMOUNT,
@@ -191,7 +193,8 @@ public class P4eGameTests {
                 new Item[] { ModItems.SALMON_CHAZUKE.get(), ModItems.COOKED_RICE.get(),
                         ModItems.GRILLED_SALMON.get(), ModCrops.produce("tea").asItem() },
                 new Item[] { ModItems.MENTAIKO_CHAZUKE.get(), ModItems.COOKED_RICE.get(),
-                        ModItems.MENTAIKO.get(), ModCrops.produce("tea").asItem() });
+                        ModItems.MENTAIKO.get(), ModCrops.produce("tea").asItem() },
+                new Item[] { ModItems.KATSUDON.get(), ModItems.COOKED_RICE.get(), ModItems.KATSU_TOJI.get() });
         for (int i = 0; i < menus.size(); i++) {
             Item[] menu = menus.get(i);
             FixedDish definition = P4eDishes.ALL.get(i);
@@ -220,9 +223,10 @@ public class P4eGameTests {
                 new Item[] { ModItems.COOKED_RICE.get(), ModItems.GRILLED_SALMON.get(),
                         ModCrops.produce("tea").asItem() },
                 new Item[] { ModItems.COOKED_RICE.get(), ModItems.MENTAIKO.get(),
-                        ModCrops.produce("tea").asItem() });
+                        ModCrops.produce("tea").asItem() },
+                new Item[] { ModItems.COOKED_RICE.get(), ModItems.KATSU_TOJI.get() });
         List<FixedDish> dishes = List.of(P4eDishes.HIAYAYAKKO, P4eDishes.GYUDON, P4eDishes.OYAKODON,
-                P4eDishes.SALMON_CHAZUKE, P4eDishes.MENTAIKO_CHAZUKE);
+                P4eDishes.SALMON_CHAZUKE, P4eDishes.MENTAIKO_CHAZUKE, P4eDishes.KATSUDON);
         int[] cells = { 0, 2, 6, 8, 1 };
         for (int i = 0; i < dishes.size(); i++) {
             helper.getLevel().destroyBlock(helper.absolutePos(VESSEL), false);

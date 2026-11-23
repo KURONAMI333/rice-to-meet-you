@@ -39,6 +39,8 @@ class P4eLangTest {
         JAPANESE.put("chicken_and_onion", "鶏肉と玉ねぎ");
         JAPANESE.put("oyako_toji", "親子丼の具");
         JAPANESE.put("oyakodon", "親子丼");
+        JAPANESE.put("katsu_toji", "カツ丼の具");
+        JAPANESE.put("katsudon", "カツ丼");
         JAPANESE.put("miso_soup", "味噌汁");
         JAPANESE.put("tonjiru_vegetables", "豚汁の具");
         JAPANESE.put("tonjiru", "豚汁");

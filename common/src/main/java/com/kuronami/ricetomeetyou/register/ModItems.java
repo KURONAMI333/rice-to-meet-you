@@ -674,6 +674,10 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> OYAKODON = ITEMS.register("oyakodon",
             () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KATSU_TOJI = ITEMS.register("katsu_toji",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KATSUDON = ITEMS.register("katsudon",
+            () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> MISO_SOUP = ITEMS.register("miso_soup",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> TONJIRU_VEGETABLES = ITEMS.register("tonjiru_vegetables",

@@ -1,0 +1,13 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "item": "rice_to_meet_you:tonkatsu" },
+    { "item": "minecraft:egg" },
+    { "item": "rice_to_meet_you:tsuyu" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:katsu_toji", "count": 1 },
+  "duration": 400,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

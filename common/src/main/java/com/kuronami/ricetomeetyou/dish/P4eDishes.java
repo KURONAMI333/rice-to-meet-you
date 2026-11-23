@@ -23,6 +23,8 @@ public final class P4eDishes {
             "cooked_rice", "simmered_beef", "red_ginger");
     public static final FixedDish OYAKODON = dish("oyakodon", "donburi", HandWorkType.CUT,
             "cooked_rice", "oyako_toji", "scallion");
+    public static final FixedDish KATSUDON = dish("katsudon", "donburi", HandWorkType.LIFT,
+            "cooked_rice", "katsu_toji");
     public static final FixedDish MISO_SOUP = dish("miso_soup", "chawan", HandWorkType.MIX,
             "tofu", "wakame", "miso");
     public static final FixedDish TONJIRU = dish("tonjiru", "chawan", HandWorkType.MIX,
@@ -35,7 +37,7 @@ public final class P4eDishes {
     public static final List<FixedDish> ALL = List.of(
             TUNAMAYO_ONIGIRI, MENTAIKO_ONIGIRI, KOMBU_ONIGIRI, OKAKA_ONIGIRI,
             SHIGURE_ONIGIRI, YAKI_ONIGIRI, FUTOMAKI, HIAYAYAKKO, GYUDON, OYAKODON,
-            MISO_SOUP, TONJIRU, SALMON_CHAZUKE, MENTAIKO_CHAZUKE);
+            MISO_SOUP, TONJIRU, SALMON_CHAZUKE, MENTAIKO_CHAZUKE, KATSUDON);
 
     private P4eDishes() {
     }
