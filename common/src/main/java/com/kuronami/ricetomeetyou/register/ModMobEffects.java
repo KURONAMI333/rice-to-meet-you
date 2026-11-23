@@ -151,62 +151,62 @@ public final class ModMobEffects {
 
     // P4-F: 0.4 の揚げる・焼く・握るの料理の効果
     public static final RegistryHolder<MobEffect> KUIDAORE =
-            MOB_EFFECTS.register("kuidaore", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFB347));
+            MOB_EFFECTS.register("kuidaore", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xD8742A));
     public static final RegistryHolder<MobEffect> KARAKUCHI =
-            MOB_EFFECTS.register("karakuchi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xB22222));
+            MOB_EFFECTS.register("karakuchi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xEE5A48));
     public static final RegistryHolder<MobEffect> TSUKUNE =
-            MOB_EFFECTS.register("tsukune", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xC8A165));
+            MOB_EFFECTS.register("tsukune", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x7A3A28));
     public static final RegistryHolder<MobEffect> TORIKAWA =
-            MOB_EFFECTS.register("torikawa", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xD2A679,
+            MOB_EFFECTS.register("torikawa", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xF0C878,
                     Attributes.ARMOR,
                     ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "torikawa_armor"),
                     EffectRules.TORIKAWA_ARMOR, AttributeModifier.Operation.ADD_VALUE));
     public static final RegistryHolder<MobEffect> REBA =
-            MOB_EFFECTS.register("reba", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x6B2D2D));
+            MOB_EFFECTS.register("reba", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x5A1E34));
     public static final RegistryHolder<MobEffect> HANERU =
-            MOB_EFFECTS.register("haneru", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x7FFFD4));
+            MOB_EFFECTS.register("haneru", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x6EE0C8));
     public static final RegistryHolder<MobEffect> SUNAGIMO =
-            MOB_EFFECTS.register("sunagimo", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xD9C089));
+            MOB_EFFECTS.register("sunagimo", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xC89AA0));
     public static final RegistryHolder<MobEffect> DOKYOU =
-            MOB_EFFECTS.register("dokyou", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFF4500));
+            MOB_EFFECTS.register("dokyou", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFF3C14));
     public static final RegistryHolder<MobEffect> SABA_YOMU =
-            MOB_EFFECTS.register("saba_yomu", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x5F9EA0));
+            MOB_EFFECTS.register("saba_yomu", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x2E5878));
     public static final RegistryHolder<MobEffect> SHITAGAKAWARU =
-            MOB_EFFECTS.register("shitagakawaru", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFF69B4));
+            MOB_EFFECTS.register("shitagakawaru", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xE88A9A));
     public static final RegistryHolder<MobEffect> TEPPAN =
-            MOB_EFFECTS.register("teppan", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x4F4F4F));
+            MOB_EFFECTS.register("teppan", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x4A4A54));
     public static final RegistryHolder<MobEffect> KAKIATSUMERU =
-            MOB_EFFECTS.register("kakiatsumeru", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xDAA520));
+            MOB_EFFECTS.register("kakiatsumeru", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xBCA02A));
     public static final RegistryHolder<MobEffect> GENDAN =
-            MOB_EFFECTS.register("gendan", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFDAB9));
+            MOB_EFFECTS.register("gendan", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xB84820));
     public static final RegistryHolder<MobEffect> KOROMO =
-            MOB_EFFECTS.register("koromo", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xF5DEB3,
+            MOB_EFFECTS.register("koromo", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xF0D8A0,
                     Attributes.ARMOR,
                     ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "koromo_armor"),
                     EffectRules.KOROMO_ARMOR, AttributeModifier.Operation.ADD_VALUE));
     public static final RegistryHolder<MobEffect> MAKU =
-            MOB_EFFECTS.register("maku", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xB0E0E6));
+            MOB_EFFECTS.register("maku", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xF8F0C0));
     public static final RegistryHolder<MobEffect> UMAMI =
-            MOB_EFFECTS.register("umami", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xE9967A));
+            MOB_EFFECTS.register("umami", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xA07A3A));
     public static final RegistryHolder<MobEffect> KATSUO_BUSHI =
-            MOB_EFFECTS.register("katsuo_bushi", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xCD5C5C,
+            MOB_EFFECTS.register("katsuo_bushi", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0x9E5450,
                     Attributes.ATTACK_DAMAGE,
                     ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "katsuo_bushi_attack"),
                     EffectRules.KATSUO_BUSHI_ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE));
     public static final RegistryHolder<MobEffect> KOUBASHII =
-            MOB_EFFECTS.register("koubashii", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xDEB887));
+            MOB_EFFECTS.register("koubashii", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x6A3A18));
     public static final RegistryHolder<MobEffect> EHOU =
-            MOB_EFFECTS.register("ehou", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFE4B5));
+            MOB_EFFECTS.register("ehou", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x2A4A30));
     public static final RegistryHolder<MobEffect> TOUFU_KENCHIKU =
-            MOB_EFFECTS.register("toufu_kenchiku", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xF0F0F0));
+            MOB_EFFECTS.register("toufu_kenchiku", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xE4E6EC));
     public static final RegistryHolder<MobEffect> OYAKO =
-            MOB_EFFECTS.register("oyako", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFB6C1));
+            MOB_EFFECTS.register("oyako", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xF4C230));
     public static final RegistryHolder<MobEffect> ISHAIRAZU =
-            MOB_EFFECTS.register("ishairazu", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x90EE90));
+            MOB_EFFECTS.register("ishairazu", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xC08A50));
     public static final RegistryHolder<MobEffect> GUDAKUSAN =
-            MOB_EFFECTS.register("gudakusan", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x8FBC8F));
+            MOB_EFFECTS.register("gudakusan", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x7A6A50));
     public static final RegistryHolder<MobEffect> BUBUZUKE =
-            MOB_EFFECTS.register("bubuzuke", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x9ACD32));
+            MOB_EFFECTS.register("bubuzuke", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xA8C070));
 
     private static Holder<MobEffect> upstreamHolder;
 
