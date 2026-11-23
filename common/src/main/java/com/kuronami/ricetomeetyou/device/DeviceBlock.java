@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.device;
 
+import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 
 import net.minecraft.core.BlockPos;
@@ -64,9 +65,12 @@ public class DeviceBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof DeviceBlockEntity device)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (this.kind == DeviceKind.POT && DeviceTags.isNoodleStrainer(stack) && !level.isClientSide
-                && device.startHandWork(player.getUUID())) {
-            return ItemInteractionResult.SUCCESS;
+        if (this.kind == DeviceKind.POT && DeviceTags.isNoodleStrainer(stack) && !level.isClientSide) {
+            boolean started = Services.PLATFORM.isFakePlayer(player)
+                    ? device.autoWork() : device.startHandWork(player.getUUID());
+            if (started) {
+                return ItemInteractionResult.SUCCESS;
+            }
         }
         if (this.kind.holdsWater() && stack.is(Items.WATER_BUCKET) && device.fillFromBucket()) {
             player.setItemInHand(hand, new ItemStack(Items.BUCKET));
@@ -98,9 +102,12 @@ public class DeviceBlock extends Block implements EntityBlock {
         if (this.kind == DeviceKind.POT) {
             return InteractionResult.PASS;
         }
-        if (level.getBlockEntity(pos) instanceof DeviceBlockEntity device
-                && device.startHandWork(player.getUUID())) {
-            return InteractionResult.SUCCESS;
+        if (level.getBlockEntity(pos) instanceof DeviceBlockEntity device) {
+            boolean started = Services.PLATFORM.isFakePlayer(player)
+                    ? device.autoWork() : device.startHandWork(player.getUUID());
+            if (started) {
+                return InteractionResult.SUCCESS;
+            }
         }
         return InteractionResult.PASS;
     }

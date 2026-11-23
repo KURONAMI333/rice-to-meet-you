@@ -20,6 +20,8 @@ public interface IPlatformHelper {
     /** ブロックの画面を開き、クライアント側のメニューにもその位置を渡す。 */
     void openMenu(Player player, MenuProvider provider, BlockPos pos);
 
+    boolean isFakePlayer(Player player);
+
     default String getEnvironmentName() {
         return isDevelopmentEnvironment() ? "development" : "production";
     }

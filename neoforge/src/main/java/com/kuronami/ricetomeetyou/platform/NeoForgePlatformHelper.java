@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.neoforge.common.util.FakePlayer;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
 
@@ -38,5 +39,10 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public void openMenu(Player player, MenuProvider provider, BlockPos pos) {
         player.openMenu(provider, pos);
+    }
+
+    @Override
+    public boolean isFakePlayer(Player player) {
+        return player instanceof FakePlayer;
     }
 }

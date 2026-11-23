@@ -224,7 +224,7 @@ public final class WorkRecordManager {
         if (materials == null || materials.isEmpty() || !sameMaterials(materials, site.currentMaterials())) {
             return Outcome.discarded();
         }
-        site.finish(Quality.REGULAR);
+        QualityRules.runAuto(() -> site.finish(Quality.REGULAR));
         return Outcome.completed(Quality.REGULAR);
     }
 

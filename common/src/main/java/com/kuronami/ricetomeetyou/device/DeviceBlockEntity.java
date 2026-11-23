@@ -54,6 +54,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     private ResourceLocation activeRecipe;
     private boolean handWorkDone;
     private Quality pendingQuality;
+    private boolean pendingAuto;
 
     public DeviceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DEVICE_TYPE.get(), pos, state);
@@ -129,7 +130,8 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         ItemStack result = (quality == Quality.POOR && recipe.hasPoorResult()
                 ? recipe.poorResult() : recipe.result()).copy();
         if (recipe.resultCarriesQuality() && quality != null) {
-            ModDataComponents.setQuality(result, QualityRules.dishQuality(quality, ikejime));
+            ModDataComponents.setQuality(result, this.pendingAuto
+                    ? quality : QualityRules.dishQuality(quality, ikejime));
         } else if (ikejime) {
             result.set(ModDataComponents.IKEJIME, true);
         }
@@ -139,6 +141,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
                     this.worldPosition.getZ(), recipe.byproduct().copy());
         }
         this.pendingQuality = null;
+        this.pendingAuto = false;
         this.handWorkDone = false;
         this.resetProgress();
         this.setChanged();
@@ -273,6 +276,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             return;
         }
         this.pendingQuality = quality;
+        this.pendingAuto = QualityRules.isAutoPath();
         this.handWorkDone = true;
         this.resetProgress();
         if (WaitTime.requiredTicks(recipe.durationTicks()) <= 1L) {
@@ -485,6 +489,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         if (this.pendingQuality != null) {
             tag.putString("pendingQuality", this.pendingQuality.getSerializedName());
         }
+        tag.putBoolean("pendingAuto", this.pendingAuto);
         ListTag list = new ListTag();
         for (int i = 0; i < SLOTS; i++) {
             ItemStack stack = this.items.get(i);
@@ -502,6 +507,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         this.water = tag.getInt("water");
         this.progress = tag.getInt("progress");
         this.handWorkDone = tag.getBoolean("handWorkDone");
+        this.pendingAuto = tag.getBoolean("pendingAuto");
         this.pendingQuality = null;
         String savedQuality = tag.getString("pendingQuality");
         for (Quality quality : Quality.values()) {

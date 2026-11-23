@@ -4,9 +4,13 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.dish.BowlAssembly;
 import com.kuronami.ricetomeetyou.dish.DishEffects;
 import com.kuronami.ricetomeetyou.dish.RamenStyles;
+import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModMenus;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
+import com.kuronami.ricetomeetyou.work.WorkRecordManager;
+import com.kuronami.ricetomeetyou.work.WorkResult;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -63,8 +67,11 @@ public class VesselBlock extends Block implements EntityBlock {
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (MatchaMixing.isChawan(vessel) && MatchaMixing.isWhisk(stack)) {
-            return MatchaMixing.startMix(player, level, pos, vessel)
-                    ? ItemInteractionResult.SUCCESS
+            boolean mixed = Services.PLATFORM.isFakePlayer(player)
+                    ? WorkRecordManager.auto(pos, MatchaMixing.MIX_RECIPE, vessel.currentMaterials(),
+                            HandWorkType.MIX, vessel).result() == WorkResult.COMPLETED
+                    : MatchaMixing.startMix(player, level, pos, vessel);
+            return mixed ? ItemInteractionResult.SUCCESS
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (vessel.definition().id().equals(VesselCatalog.DONBURI.id())

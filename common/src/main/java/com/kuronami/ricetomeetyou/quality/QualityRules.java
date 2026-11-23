@@ -2,7 +2,23 @@ package com.kuronami.ricetomeetyou.quality;
 
 public final class QualityRules {
 
+    private static final ThreadLocal<Boolean> AUTO_PATH = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
     private QualityRules() {
+    }
+
+    public static boolean isAutoPath() {
+        return AUTO_PATH.get();
+    }
+
+    public static void runAuto(Runnable action) {
+        boolean previous = AUTO_PATH.get();
+        AUTO_PATH.set(true);
+        try {
+            action.run();
+        } finally {
+            AUTO_PATH.set(previous);
+        }
     }
 
     public static Quality fromResults(int great, int good, int miss) {
@@ -42,6 +58,6 @@ public final class QualityRules {
         parts[0] = workQuality;
         System.arraycopy(partQualities, 0, parts, 1, partQualities.length);
         Quality base = weakest(parts);
-        return ikejime ? applyIkejime(base) : base;
+        return ikejime && !AUTO_PATH.get() ? applyIkejime(base) : base;
     }
 }

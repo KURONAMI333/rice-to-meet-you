@@ -5,12 +5,14 @@ import java.util.List;
 
 import com.kuronami.ricetomeetyou.fish.FishSizes;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
+import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
+import com.kuronami.ricetomeetyou.work.WorkResult;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -77,6 +79,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
             held = PrepTableActions.Held.MATERIAL;
         }
         PrepTableActions.Action action = PrepTableActions.actionFor(held, player.isCrouching(), hit);
+        boolean auto = Services.PLATFORM.isFakePlayer(player);
         switch (action) {
             case PLACE_MATERIAL -> {
                 if (hit == PrepTableActions.Hit.SECOND) {
@@ -147,15 +150,15 @@ public class PrepTableBlock extends Block implements EntityBlock {
                 return ItemInteractionResult.SUCCESS;
             }
             case START_WORK -> {
-                if (startShave(player, table, pos, stack)
-                        || startCut(player, table, pos, stack)
+                if (startShave(player, table, pos, stack, auto)
+                        || startCut(player, table, pos, stack, auto)
                         || tryPrepStroke(level, table, pos, stack)) {
                     return ItemInteractionResult.SUCCESS;
                 }
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             case START_GRIP -> {
-                if (startGrip(player, level, table, pos, stack)
+                if (startGrip(player, level, table, pos, stack, auto)
                         || tryPrepStroke(level, table, pos, stack)) {
                     return ItemInteractionResult.SUCCESS;
                 }
@@ -207,13 +210,14 @@ public class PrepTableBlock extends Block implements EntityBlock {
             giveToPlayer(player, prepResult.isEmpty() ? onTable : prepResult);
             return InteractionResult.SUCCESS;
         }
+        boolean auto = Services.PLATFORM.isFakePlayer(player);
         if (action == PrepTableActions.Action.START_WORK
-                && (startCut(player, table, pos, ItemStack.EMPTY)
+                && (startCut(player, table, pos, ItemStack.EMPTY, auto)
                 || tryPrepStroke(level, table, pos, ItemStack.EMPTY))) {
             return InteractionResult.SUCCESS;
         }
         if (action == PrepTableActions.Action.START_GRIP
-                && (startGrip(player, level, table, pos, ItemStack.EMPTY)
+                && (startGrip(player, level, table, pos, ItemStack.EMPTY, auto)
                 || tryPrepStroke(level, table, pos, ItemStack.EMPTY))) {
             return InteractionResult.SUCCESS;
         }
@@ -237,8 +241,18 @@ public class PrepTableBlock extends Block implements EntityBlock {
         return InteractionResult.PASS;
     }
 
+    private static boolean autoOrStart(java.util.UUID worker, BlockPos pos, ResourceLocation recipe,
+                                       PrepTableBlockEntity table, HandWorkType type, boolean auto) {
+        if (auto) {
+            return WorkRecordManager.auto(pos, recipe, table.currentMaterials(), type, table).result()
+                    == WorkResult.COMPLETED;
+        }
+        WorkRecordManager.start(worker, pos, recipe, table.currentMaterials(), type);
+        return true;
+    }
+
     private static boolean startGrip(Player player, Level level, PrepTableBlockEntity table, BlockPos pos,
-                                     ItemStack held) {
+                                     ItemStack held, boolean auto) {
         ResourceLocation recipe;
         RecipeHolder<GripRecipe> grip = GripRecipes.find(level, table.material(), table.second(),
                 held, table.tool());
@@ -254,9 +268,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
             }
             recipe = GRIP_RECIPE;
         }
-        WorkRecordManager.start(player.getUUID(), pos, recipe,
-                table.currentMaterials(), HandWorkType.GRIP);
-        return true;
+        return autoOrStart(player.getUUID(), pos, recipe, table, HandWorkType.GRIP, auto);
     }
 
     private static List<PrepTableRecipe> matchingPrepRecipes(Level level, ItemStack material,
@@ -373,18 +385,22 @@ public class PrepTableBlock extends Block implements EntityBlock {
         return null;
     }
 
-    private static boolean startShave(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held) {
+    private static boolean startShave(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held,
+                                      boolean auto) {
         if (!KakigoriShaving.canShave(table.material(), held, table.tool())) {
             return false;
+        }
+        if (auto) {
+            return autoOrStart(player.getUUID(), pos, KakigoriShaving.SHAVE_RECIPE,
+                    table, HandWorkType.SPIN, true);
         }
         return KakigoriShaving.start(player, pos, table.currentMaterials());
     }
 
-    private static boolean startCut(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held) {
+    private static boolean startCut(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held,
+                                    boolean auto) {
         if (table.canCutHere(held)) {
-            WorkRecordManager.start(player.getUUID(), pos, CUT_RECIPE,
-                    table.currentMaterials(), HandWorkType.CUT);
-            return true;
+            return autoOrStart(player.getUUID(), pos, CUT_RECIPE, table, HandWorkType.CUT, auto);
         }
         // 包丁を台に置いて切る甘味（羊羹・寒天）。データの握りレシピを「切る」の型で始め、
         // 出来は仕上げの finish でレシピから付く（台に置いた包丁は finish でも同じレシピを引く）。
@@ -392,9 +408,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
                 ItemStack.EMPTY, table.tool());
         if (sweet != null && sweet.value().needsTool()
                 && sweet.value().toolTag() == PrepTags.KNIVES) {
-            WorkRecordManager.start(player.getUUID(), pos, sweet.id(),
-                    table.currentMaterials(), HandWorkType.CUT);
-            return true;
+            return autoOrStart(player.getUUID(), pos, sweet.id(), table, HandWorkType.CUT, auto);
         }
         return false;
     }
