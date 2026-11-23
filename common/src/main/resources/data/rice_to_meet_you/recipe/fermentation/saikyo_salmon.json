@@ -1,0 +1,10 @@
+{
+  "type": "rice_to_meet_you:fermentation",
+  "ingredients": [
+    { "item": "rice_to_meet_you:salmon_fillet" },
+    { "item": "rice_to_meet_you:miso" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:saikyo_salmon", "count": 1 },
+  "duration": 600
+}

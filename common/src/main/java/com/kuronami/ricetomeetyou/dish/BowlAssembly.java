@@ -36,6 +36,9 @@ public final class BowlAssembly {
         for (FixedDish dish : P4bDishes.ALL) {
             ids.add(dish.id());
         }
+        // 皿の上で部品から組み立てる料理。match は器の種類も見るので皿の料理も同じ集合で扱える。
+        // 器具が料理そのもののアイテムを作る品（料理 ID が部品に含まれる）は入れない。
+        ids.add(P4cDishes.OKONOMIYAKI.id());
         return Collections.unmodifiableSet(ids);
     }
 

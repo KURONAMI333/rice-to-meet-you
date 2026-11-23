@@ -42,7 +42,16 @@ public final class DishDefaultComponents {
             "seared_salmon_nigiri", "seared_wagyu_nigiri", "negitoro_gunkan",
             "eel_nigiri", "unadon", "chirashi", "tessa", "ara_jiru", "chawanmushi",
             "asari_miso", "itawasa", "kimo_sui", "ika_shiozuke",
-            "takoyaki", "negitako", "cheese_mentaiko_takoyaki"
+            "takoyaki", "negitako", "cheese_mentaiko_takoyaki",
+            "yakitori_negima", "yakitori_negima_tare",
+            "yakitori_tsukune", "yakitori_tsukune_tare",
+            "yakitori_kawa", "yakitori_kawa_tare",
+            "yakitori_reba", "yakitori_reba_tare",
+            "yakitori_bonjiri", "yakitori_bonjiri_tare",
+            "yakitori_sunagimo", "yakitori_sunagimo_tare",
+            "yakitori_hatsu", "yakitori_hatsu_tare",
+            "salt_grilled_mackerel", "saikyo_grilled_salmon",
+            "dashimaki_tamago", "grilled_beef_tongue", "okonomiyaki"
     );
 
     private DishDefaultComponents() {
