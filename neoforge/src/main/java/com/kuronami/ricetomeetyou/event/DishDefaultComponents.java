@@ -41,7 +41,9 @@ public final class DishDefaultComponents {
             "squid_nigiri", "octopus_nigiri", "scallop_nigiri",
             "seared_salmon_nigiri", "seared_wagyu_nigiri", "negitoro_gunkan",
             "eel_nigiri", "unadon", "chirashi", "tessa", "ara_jiru", "chawanmushi",
-            "asari_miso", "itawasa", "kimo_sui", "ika_shiozuke"
+            "asari_miso", "itawasa", "kimo_sui", "ika_shiozuke",
+            "squid_tempura", "pumpkin_tempura", "kakiage", "tonkatsu",
+            "gyukatsu", "agedashi_tofu", "yuba_sashi"
     );
 
     private DishDefaultComponents() {

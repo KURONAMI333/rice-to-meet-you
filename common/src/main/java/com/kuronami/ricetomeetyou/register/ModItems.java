@@ -539,6 +539,30 @@ public final class ModItems {
     public static final RegistryHolder<Item> YUBA = ITEMS.register("yuba",
             () -> new Item(new Item.Properties()));
 
+    // P4-D: 0.4 の「上げる」の族（中間品と料理）
+    public static final RegistryHolder<Item> KAKIAGE_VEGETABLES = ITEMS.register("kakiage_vegetables",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BATTERED_KAKIAGE = ITEMS.register("battered_kakiage",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KAKIAGE = ITEMS.register("kakiage",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SHREDDED_CABBAGE = ITEMS.register("shredded_cabbage",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BREADED_PORK = ITEMS.register("breaded_pork",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TONKATSU = ITEMS.register("tonkatsu",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BREADED_BEEF = ITEMS.register("breaded_beef",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> GYUKATSU = ITEMS.register("gyukatsu",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> DUSTED_TOFU = ITEMS.register("dusted_tofu",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> AGEDASHI_TOFU = ITEMS.register("agedashi_tofu",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YUBA_SASHI = ITEMS.register("yuba_sashi",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 

@@ -245,8 +245,8 @@
   "item.rice_to_meet_you.battered_squid": "衣をつけたイカ",
   "item.rice_to_meet_you.battered_pumpkin": "衣をつけたカボチャ",
   "item.rice_to_meet_you.shrimp_tempura": "エビの天ぷら",
-  "item.rice_to_meet_you.squid_tempura": "イカの天ぷら",
-  "item.rice_to_meet_you.pumpkin_tempura": "カボチャの天ぷら",
+  "item.rice_to_meet_you.squid_tempura": "いか天",
+  "item.rice_to_meet_you.pumpkin_tempura": "かぼちゃ天",
   "item.rice_to_meet_you.tempura_crumbs": "天かす",
   "item.rice_to_meet_you.tempura_don": "天丼",
   "item.rice_to_meet_you.yakitori_skewer_raw": "焼き鳥の串",
@@ -521,5 +521,16 @@
   "item.rice_to_meet_you.chicken_heart": "ハツ",
   "item.rice_to_meet_you.kombu_tsukudani": "昆布の佃煮",
   "item.rice_to_meet_you.soy_milk": "豆乳",
-  "item.rice_to_meet_you.yuba": "湯葉"
+  "item.rice_to_meet_you.yuba": "湯葉",
+  "item.rice_to_meet_you.kakiage_vegetables": "かき揚げの具",
+  "item.rice_to_meet_you.battered_kakiage": "衣を付けたかき揚げ",
+  "item.rice_to_meet_you.kakiage": "かき揚げ",
+  "item.rice_to_meet_you.shredded_cabbage": "千切りキャベツ",
+  "item.rice_to_meet_you.breaded_pork": "パン粉を付けた豚肉",
+  "item.rice_to_meet_you.tonkatsu": "とんかつ",
+  "item.rice_to_meet_you.breaded_beef": "パン粉を付けた牛肉",
+  "item.rice_to_meet_you.gyukatsu": "牛カツ",
+  "item.rice_to_meet_you.dusted_tofu": "粉をまぶした豆腐",
+  "item.rice_to_meet_you.agedashi_tofu": "揚げ出し豆腐",
+  "item.rice_to_meet_you.yuba_sashi": "湯葉刺し"
 }
