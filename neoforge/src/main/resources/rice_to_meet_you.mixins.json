@@ -8,6 +8,7 @@
     "DoyoNoUshiExhaustionMixin",
     "EntityWaterCurrentMixin",
     "HotateBoatSpeedMixin",
+    "KuidaoreEatMixin",
     "KyubanClimbMixin",
     "LivingEntityWaterfallMixin",
     "MashimashiFoodCapMixin",

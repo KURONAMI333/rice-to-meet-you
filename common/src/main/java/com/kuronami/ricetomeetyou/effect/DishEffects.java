@@ -5,17 +5,24 @@ import java.util.Optional;
 
 import com.kuronami.ricetomeetyou.dish.EffectApplication;
 import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 
 /**
  * 料理を食べ終えた時に効果を付ける。料理アイテムの食べ終わりから呼ぶ。
  * 不出来は効果なし。特上は料理の効果に加えて舌鼓（待ち時間中は出ない）。
+ * うま味を持っていると料理の効果の時間が伸びて、うま味を1つ消費する。
+ * 親子は自分と近くの飼い慣らした動物、いしゃいらずは悪い効果を消して回復する。
  * レジストリに無い効果の ID は飛ばす（他の段の料理が先に入っても落ちない）。
  */
 public final class DishEffects {
@@ -27,14 +34,55 @@ public final class DishEffects {
         if (eater.level().isClientSide() || quality == Quality.POOR) {
             return;
         }
+        boolean umami = !effects.isEmpty() && eater.hasEffect(ModMobEffects.umami());
         for (EffectApplication effect : effects) {
+            int duration = umami
+                    ? (int) Math.round(effect.durationTicks() * EffectRules.UMAMI_DURATION_MULTIPLIER)
+                    : effect.durationTicks();
             resolve(effect.effectId()).ifPresent(holder ->
-                    eater.addEffect(new MobEffectInstance(holder, effect.durationTicks())));
+                    eater.addEffect(new MobEffectInstance(holder, duration)));
+        }
+        if (umami) {
+            eater.removeEffect(ModMobEffects.umami());
+        }
+        boolean oyako = contains(effects, EffectIds.OYAKO);
+        boolean ishairazu = contains(effects, EffectIds.ISHAIRAZU);
+        if (oyako) {
+            applyOyako(eater);
+        }
+        if (ishairazu) {
+            applyIshairazu(eater);
         }
         if (quality == Quality.SUPERB && ShitatsuzumiCooldown.canTrigger(eater, eater.level())) {
             Shitatsuzumi.apply(eater);
             ShitatsuzumiCooldown.mark(eater, eater.level());
         }
+    }
+
+    private static boolean contains(List<EffectApplication> effects, String effectId) {
+        return effects.stream().anyMatch(effect -> effect.effectId().equals(effectId));
+    }
+
+    private static void applyOyako(LivingEntity eater) {
+        eater.addEffect(new MobEffectInstance(MobEffects.REGENERATION, EffectRules.OYAKO_REGENERATION_TICKS));
+        if (eater.level() instanceof ServerLevel level) {
+            for (TamableAnimal animal : level.getEntitiesOfClass(TamableAnimal.class,
+                    eater.getBoundingBox().inflate(EffectRules.OYAKO_RADIUS), TamableAnimal::isTame)) {
+                animal.addEffect(new MobEffectInstance(MobEffects.REGENERATION,
+                        EffectRules.OYAKO_REGENERATION_TICKS));
+            }
+        }
+    }
+
+    private static void applyIshairazu(LivingEntity eater) {
+        List<Holder<MobEffect>> harmful = eater.getActiveEffects().stream()
+                .map(MobEffectInstance::getEffect)
+                .filter(holder -> holder.value().getCategory() == MobEffectCategory.HARMFUL)
+                .toList();
+        for (Holder<MobEffect> holder : harmful) {
+            eater.removeEffect(holder);
+        }
+        eater.heal(EffectRules.ISHAIRAZU_HEAL);
     }
 
     static Optional<Holder.Reference<MobEffect>> resolve(String effectId) {
