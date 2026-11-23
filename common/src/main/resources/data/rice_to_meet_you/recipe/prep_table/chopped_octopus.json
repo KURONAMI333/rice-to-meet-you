@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "item": "rice_to_meet_you:raw_octopus" },
+  "second": { "item": "rice_to_meet_you:red_ginger" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:chopped_octopus", "count": 1 }
+}

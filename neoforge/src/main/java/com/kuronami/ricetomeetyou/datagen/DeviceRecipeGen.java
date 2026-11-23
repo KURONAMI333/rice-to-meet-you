@@ -298,6 +298,21 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("pot/yuba"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SOY_MILK.get())), 0,
                 stack(ModItems.YUBA.get(), 1), 400, true, false), null);
+
+        // P4-B: たこ焼きの具と仕上げ
+        output.accept(id("fermentation/takoyaki_batter"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.WHEAT_FLOUR.get()), Ingredient.of(Items.EGG),
+                        Ingredient.of(ModItems.DASHI.get())), 0,
+                stack(ModItems.TAKOYAKI_BATTER.get(), 1), 600, false, false), null);
+        output.accept(id("takoyaki/grilled_takoyaki"), makeOutcome(DeviceKind.TAKOYAKI_PLATE,
+                ModRecipes.TAKOYAKI_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(ModItems.TAKOYAKI_BATTER.get()),
+                        Ingredient.of(ModItems.CHOPPED_OCTOPUS.get()),
+                        Ingredient.of(ModItems.TEMPURA_CRUMBS.get())), 0,
+                stack(ModItems.GRILLED_TAKOYAKI.get(), 1),
+                stack(ModItems.GRILLED_TAKOYAKI.get(), 1), ItemStack.EMPTY,
+                200, true, true), null);
     }
 
     private static ItemStack stack(net.minecraft.world.level.ItemLike item, int count) {

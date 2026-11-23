@@ -1,0 +1,14 @@
+{
+  "type": "rice_to_meet_you:takoyaki",
+  "ingredients": [
+    { "item": "rice_to_meet_you:takoyaki_batter" },
+    { "item": "rice_to_meet_you:chopped_octopus" },
+    { "item": "rice_to_meet_you:tempura_crumbs" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:grilled_takoyaki", "count": 1 },
+  "poor_result": { "id": "rice_to_meet_you:grilled_takoyaki", "count": 1 },
+  "duration": 200,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}
