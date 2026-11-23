@@ -20,6 +20,9 @@ public final class GametestItems {
             ITEMS.register("tuna_fish", () -> new Item(new Item.Properties()));
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> UNKNOWN_FISH =
             ITEMS.register("unknown_fish", () -> new Item(new Item.Properties()));
+    /** {@code #c:foods/raw_fish} だけに入り、ID に tuna を含む魚。魚種タグでなく ID の文字で鉄火にならないことを確かめる。 */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> UNKNOWN_TUNA =
+            ITEMS.register("unknown_tuna", () -> new Item(new Item.Properties()));
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> POT_INPUT =
             ITEMS.register("pot_input", () -> new Item(new Item.Properties()));
     public static final net.neoforged.neoforge.registries.DeferredHolder<Item, Item> FRYER_INPUT =
