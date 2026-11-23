@@ -56,15 +56,17 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
             data.putInt(FLUID, device.fluidAmount());
             data.putInt(FLUID_CAPACITY, device.waterCapacity());
         }
-        if (kind.needsHeat() && !device.hasHeatSource()) {
+        int progress = device.progress();
+        DeviceRecipe recipe = device.currentRecipe();
+        // 熱・日光の不足は作業中だけ出す。何も入れていない器具に「熱なし」を出しても直しようがない。
+        boolean working = !device.currentMaterials().isEmpty() || (progress > 0 && recipe != null);
+        if (working && kind.needsHeat() && !device.hasHeatSource()) {
             data.putBoolean(NO_HEAT, true);
         }
-        if (kind.requiresSky() && !device.hasSkyAccess()) {
+        if (working && kind.requiresSky() && !device.hasSkyAccess()) {
             data.putBoolean(NO_SKY, true);
         }
         JadeStacks.put(data, OUTPUT, device.stackInSlot(DeviceBlockEntity.OUTPUT), registries);
-        int progress = device.progress();
-        DeviceRecipe recipe = device.currentRecipe();
         if (progress > 0 && recipe != null) {
             long required = WaitTime.requiredTicks(recipe.durationTicks());
             float fraction = Math.min(1.0F, (float) progress / (float) required);
