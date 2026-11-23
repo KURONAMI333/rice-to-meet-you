@@ -1,0 +1,409 @@
+package com.kuronami.ricetomeetyou.gametest;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.effect.EffectRules;
+import com.kuronami.ricetomeetyou.event.P5EffectBehaviors;
+import com.kuronami.ricetomeetyou.register.ModMobEffects;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** P5-6: 0.5 の甘味と茶で足した効果24の効き目。 */
+@GameTestHolder("rice_to_meet_you")
+public class P5EffectGameTests {
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nigorikoshiBlocksKnockback(GameTestHelper helper) {
+        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        double base = plain.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.addEffect(new MobEffectInstance(ModMobEffects.nigorikoshi(), 200));
+        check(helper, eater.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - base
+                >= EffectRules.NIGORIKOSHI_KNOCKBACK_RESISTANCE - 1.0E-6,
+                "nigorikoshi did not grant full knockback resistance");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void yakimochiStrengthensTamedPets(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        BlockPos playerAbs = helper.absolutePos(new BlockPos(1, 1, 1));
+        eater.setPos(playerAbs.getX() + 0.5D, playerAbs.getY(), playerAbs.getZ() + 0.5D);
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(2, 1, 1));
+        wolf.setTame(true, true);
+        wolf.setOwnerUUID(eater.getUUID());
+        eater.tickCount = 0;
+        P5EffectBehaviors.guardPets(helper.getLevel(), eater);
+        check(helper, !wolf.hasEffect(MobEffects.DAMAGE_BOOST), "a pet got strong without yakimochi");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.yakimochi(), 200));
+        P5EffectBehaviors.guardPets(helper.getLevel(), eater);
+        check(helper, wolf.hasEffect(MobEffects.DAMAGE_BOOST), "yakimochi did not strengthen the tamed wolf");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void otoshidamaBringsVillagerGifts(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.addEffect(new MobEffectInstance(ModMobEffects.otoshidama(), 200));
+        P5EffectBehaviors.mirrorMapped(eater, eater.getEffect(ModMobEffects.otoshidama()));
+        check(helper, eater.hasEffect(MobEffects.HERO_OF_THE_VILLAGE),
+                "otoshidama did not give the hero of the village effect");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void tanabotaDropsExperienceOrbs(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        eater.setPos(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
+        eater.tickCount = 0;
+        int before = orbsNear(helper, eater.position());
+        P5EffectBehaviors.dropExperience(helper.getLevel(), eater);
+        check(helper, orbsNear(helper, eater.position()) == before, "an orb fell without tanabota");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.tanabota(), 200));
+        P5EffectBehaviors.dropExperience(helper.getLevel(), eater);
+        check(helper, orbsNear(helper, eater.position()) > before, "tanabota did not drop an orb");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void mayokenStopsNaturalSpawns(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        Vec3 at = eater.position();
+        check(helper, !P5EffectBehaviors.blocksNaturalSpawn(eater, at, MobSpawnType.NATURAL),
+                "a plain player blocked spawns");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.mayoken(), 200));
+        check(helper, P5EffectBehaviors.blocksNaturalSpawn(eater, at, MobSpawnType.NATURAL),
+                "mayoken did not block a natural spawn");
+        check(helper, P5EffectBehaviors.blocksNaturalSpawn(eater, at, MobSpawnType.CHUNK_GENERATION),
+                "mayoken did not block a chunk generation spawn");
+        check(helper, !P5EffectBehaviors.blocksNaturalSpawn(eater, at, MobSpawnType.SPAWNER),
+                "mayoken blocked a spawner");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void mitarashiHealsInWater(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.setHealth(10.0F);
+        eater.addEffect(new MobEffectInstance(ModMobEffects.mitarashi(), 200));
+        eater.tickCount = 0;
+        P5EffectBehaviors.healInWater(eater, false);
+        check(helper, eater.getHealth() == 10.0F, "mitarashi healed outside water");
+        P5EffectBehaviors.healInWater(eater, true);
+        check(helper, eater.getHealth() > 10.0F, "mitarashi did not heal in water");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void kinakoPacifiesPiglins(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        Piglin piglin = helper.spawnWithNoFreeWill(EntityType.PIGLIN, new BlockPos(2, 1, 1));
+        check(helper, !P5EffectBehaviors.blocksPiglinTarget(piglin, eater), "a plain player pacified a piglin");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.kinako(), 200));
+        check(helper, P5EffectBehaviors.blocksPiglinTarget(piglin, eater), "kinako did not pacify the piglin");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void amatouPacifiesBees(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        Bee bee = helper.spawnWithNoFreeWill(EntityType.BEE, new BlockPos(2, 1, 1));
+        check(helper, !P5EffectBehaviors.blocksBeeAnger(bee, eater), "a plain player pacified a bee");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.amatou(), 200));
+        check(helper, P5EffectBehaviors.blocksBeeAnger(bee, eater), "amatou did not pacify the bee");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nekoNoKobutsuDrawsCats(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        BlockPos eaterAbs = helper.absolutePos(new BlockPos(1, 1, 1));
+        eater.setPos(eaterAbs.getX() + 0.5D, eaterAbs.getY(), eaterAbs.getZ() + 0.5D);
+        eater.tickCount = 0;
+        for (int x = 0; x <= 2; x++) {
+            for (int z = 0; z <= 2; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE.defaultBlockState());
+            }
+        }
+        Cat cat = helper.spawnWithNoFreeWill(EntityType.CAT, new BlockPos(2, 1, 2));
+        check(helper, cat.getNavigation().getPath() == null, "the cat walked over without neko no kobutsu");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.nekoNoKobutsu(), 200));
+        helper.runAfterDelay(2, () -> {
+            eater.tickCount = 0;
+            P5EffectBehaviors.attractCats(helper.getLevel(), eater);
+            check(helper, cat.getNavigation().getPath() != null, "neko no kobutsu did not draw the cat near");
+            helper.succeed();
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void haruNoKaoriGrowsCrops(GameTestHelper helper) {
+        check(helper, P5EffectBehaviors.fasterCropAge(2, 7) == 3, "haru no kaori did not add a growth stage");
+        check(helper, P5EffectBehaviors.fasterCropAge(7, 7) == 7, "haru no kaori grew a mature crop");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void doraMakesMobsGlow(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        eater.setPos(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
+        eater.tickCount = 0;
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(2, 1, 1));
+        P5EffectBehaviors.glowNearbyMobs(helper.getLevel(), eater);
+        check(helper, !zombie.hasEffect(MobEffects.GLOWING), "a mob glowed without dora");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.dora(), 200));
+        P5EffectBehaviors.glowNearbyMobs(helper.getLevel(), eater);
+        check(helper, zombie.hasEffect(MobEffects.GLOWING), "dora did not make the mob glow");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void kiinPutsOutFireAndEasesLava(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.setRemainingFireTicks(100);
+        P5EffectBehaviors.extinguishFire(eater);
+        check(helper, eater.isOnFire(), "fire went out without kiin");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.kiin(), 200));
+        P5EffectBehaviors.mirrorMapped(eater, eater.getEffect(ModMobEffects.kiin()));
+        P5EffectBehaviors.extinguishFire(eater);
+        check(helper, !eater.isOnFire(), "kiin did not put the fire out");
+        check(helper, eater.hasEffect(MobEffects.FIRE_RESISTANCE), "kiin did not grant fire resistance");
+        check(helper, P5EffectBehaviors.lavaDamage(10.0F) == 10.0F * EffectRules.KIIN_LAVA_MULTIPLIER,
+                "kiin did not reduce the lava damage");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void purupuuBouncesAndCancelsFallDamage(GameTestHelper helper) {
+        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        double base = plain.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER);
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.addEffect(new MobEffectInstance(ModMobEffects.purupuu(), 200));
+        check(helper, Math.abs(eater.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER) - base
+                - EffectRules.PURUPUU_FALL_MULTIPLIER) < 1.0E-6, "purupuu did not cancel fall damage");
+        Vec3 bounced = P5EffectBehaviors.bounceMotion(new Vec3(0.0D, -1.0D, 0.0D), true);
+        check(helper, bounced.y > 0.0D, "purupuu did not bounce on landing");
+        check(helper, P5EffectBehaviors.bounceMotion(new Vec3(0.0D, -1.0D, 0.0D), false).y < 0.0D,
+                "purupuu bounced before landing");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void jinjuushokuBlocksStarvation(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        var starve = helper.getLevel().damageSources().starve();
+        check(helper, !P5EffectBehaviors.blocksStarvation(eater, starve), "a plain player blocked starvation");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.jinjuushoku(), 200));
+        check(helper, P5EffectBehaviors.blocksStarvation(eater, starve), "jinjuushoku did not block starvation");
+        check(helper, !P5EffectBehaviors.blocksStarvation(eater, helper.getLevel().damageSources().lava()),
+                "jinjuushoku blocked lava damage");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void hitoyasumiHealsWhileRiding(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        Boat boat = new Boat(helper.getLevel(), abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
+        helper.getLevel().addFreshEntity(boat);
+        eater.setPos(boat.position());
+        eater.startRiding(boat);
+        eater.setHealth(10.0F);
+        eater.tickCount = 0;
+        P5EffectBehaviors.healWhileRiding(eater);
+        check(helper, eater.getHealth() == 10.0F, "hitoyasumi healed without the effect");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.hitoyasumi(), 200));
+        P5EffectBehaviors.healWhileRiding(eater);
+        check(helper, eater.getHealth() > 10.0F, "hitoyasumi did not heal while riding");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void sakuraSlowsFalling(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.addEffect(new MobEffectInstance(ModMobEffects.sakura(), 200));
+        P5EffectBehaviors.mirrorMapped(eater, eater.getEffect(ModMobEffects.sakura()));
+        check(helper, eater.hasEffect(MobEffects.SLOW_FALLING), "sakura did not give slow falling");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void asagaoSpeedsClimbing(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 2, 1));
+        eater.setPos(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.LADDER.defaultBlockState());
+        eater.addEffect(new MobEffectInstance(ModMobEffects.asagao(), 200));
+        P5EffectBehaviors.tickClimbSpeed(eater);
+        check(helper, eater.getAttribute(Attributes.MOVEMENT_SPEED)
+                .getModifier(P5EffectBehaviors.ASAGAO_MODIFIER) != null,
+                "asagao did not speed up climbing");
+        eater.removeEffect(ModMobEffects.asagao());
+        P5EffectBehaviors.tickClimbSpeed(eater);
+        check(helper, eater.getAttribute(Attributes.MOVEMENT_SPEED)
+                .getModifier(P5EffectBehaviors.ASAGAO_MODIFIER) == null,
+                "asagao kept the speed after the effect ended");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void momijigariDoublesAnimalDrops(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(2, 1, 1));
+        BlockPos abs = helper.absolutePos(new BlockPos(2, 1, 1));
+        ItemEntity drop = new ItemEntity(helper.getLevel(), abs.getX() + 0.5D, abs.getY() + 0.5D,
+                abs.getZ() + 0.5D, new ItemStack(Items.LEATHER));
+        List<ItemEntity> drops = new ArrayList<>();
+        drops.add(drop);
+        P5EffectBehaviors.duplicateAnimalDrops(helper.getLevel(), eater, cow, drops);
+        check(helper, drops.size() == 1, "drops doubled without momijigari");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.momijigari(), 200));
+        P5EffectBehaviors.duplicateAnimalDrops(helper.getLevel(), eater, cow, drops);
+        check(helper, drops.size() == 2, "momijigari did not double the animal drops");
+        Zombie monster = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 2));
+        List<ItemEntity> monsterDrops = new ArrayList<>();
+        monsterDrops.add(drop);
+        P5EffectBehaviors.duplicateAnimalDrops(helper.getLevel(), eater, monster, monsterDrops);
+        check(helper, monsterDrops.size() == 1, "momijigari doubled a monster's drops");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void tsubakiFloatsOnPowderSnow(GameTestHelper helper) {
+        Vec3 floating = P5EffectBehaviors.powderSnowMotion(new Vec3(0.0D, -1.0D, 0.0D));
+        check(helper, floating.y >= 0.0D, "tsubaki let the player sink into powder snow");
+        check(helper, floating.x == 0.0D && floating.z == 0.0D, "tsubaki changed the horizontal movement");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nomuTentekiRegenerates(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.addEffect(new MobEffectInstance(ModMobEffects.nomuTenteki(), 200));
+        P5EffectBehaviors.mirrorMapped(eater, eater.getEffect(ModMobEffects.nomuTenteki()));
+        check(helper, eater.hasEffect(MobEffects.REGENERATION), "nomu tenteki did not give regeneration");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void hottoSuruHalvesBadEffects(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.addEffect(new MobEffectInstance(MobEffects.POISON, 400));
+        eater.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400));
+        P5EffectBehaviors.halveBadEffects(eater);
+        check(helper, eater.getEffect(MobEffects.POISON).getDuration() == 200,
+                "hotto suru did not halve the bad effect");
+        check(helper, eater.getEffect(MobEffects.REGENERATION).getDuration() == 400,
+                "hotto suru shortened a good effect");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void haramochiSlowsHunger(GameTestHelper helper) {
+        check(helper, P5EffectBehaviors.foodExhaustion(4.0F) == 4.0F * EffectRules.HARAMOCHI_EXHAUSTION_MULTIPLIER,
+                "haramochi did not slow the exhaustion");
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.getFoodData().setExhaustion(4.0F);
+        eater.tickCount = 0;
+        P5EffectBehaviors.slowFood(eater);
+        check(helper, eater.getFoodData().getExhaustionLevel() == 4.0F, "hunger drained without haramochi");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.haramochi(), 200));
+        P5EffectBehaviors.slowFood(eater);
+        check(helper, eater.getFoodData().getExhaustionLevel() < 4.0F, "haramochi did not slow the hunger");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void meGaSaeruStopsPhantoms(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        check(helper, P5EffectBehaviors.allowsPhantoms(eater), "a plain player stopped phantoms");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.meGaSaeru(), 200));
+        check(helper, !P5EffectBehaviors.allowsPhantoms(eater), "me ga saeru did not stop phantoms");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void isobeMinesAsFastUnderwater(GameTestHelper helper) {
+        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        double base = plain.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.addEffect(new MobEffectInstance(ModMobEffects.isobe(), 200));
+        check(helper, Math.abs(eater.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED) - base
+                - EffectRules.ISOBE_MINING_SPEED) < 1.0E-6, "isobe did not speed up submerged mining");
+        helper.succeed();
+    }
+
+    private static int orbsNear(GameTestHelper helper, Vec3 at) {
+        return helper.getLevel().getEntitiesOfClass(ExperienceOrb.class,
+                new net.minecraft.world.phys.AABB(at.x - 8.0D, at.y - 8.0D, at.z - 8.0D,
+                        at.x + 8.0D, at.y + 8.0D, at.z + 8.0D)).size();
+    }
+
+    private static Holder<MobEffect> effect(GameTestHelper helper, String id) {
+        var holder = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(id));
+        if (holder.isEmpty()) {
+            helper.fail("effect is not registered: " + id);
+        }
+        return holder.get();
+    }
+
+    private static void check(GameTestHelper helper, boolean condition, String message) {
+        if (!condition) {
+            helper.fail(message);
+        }
+    }
+}
