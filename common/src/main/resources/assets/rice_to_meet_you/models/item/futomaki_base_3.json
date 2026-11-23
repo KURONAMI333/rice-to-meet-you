@@ -1,1 +1,6 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "rice_to_meet_you:item/maki_base" } }
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rice_to_meet_you:item/futomaki_base_3"
+  }
+}

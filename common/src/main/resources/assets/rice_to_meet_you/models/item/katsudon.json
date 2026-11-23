@@ -1,1 +1,6 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "rice_to_meet_you:item/tempura_don" } }
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rice_to_meet_you:item/katsudon"
+  }
+}

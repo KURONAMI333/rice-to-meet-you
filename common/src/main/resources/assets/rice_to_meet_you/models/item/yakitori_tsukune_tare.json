@@ -1,1 +1,6 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "rice_to_meet_you:item/yakitori_momo_tare" } }
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rice_to_meet_you:item/yakitori_tsukune_tare"
+  }
+}
