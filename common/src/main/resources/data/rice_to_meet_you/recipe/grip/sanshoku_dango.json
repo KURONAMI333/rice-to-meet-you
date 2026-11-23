@@ -1,7 +1,7 @@
 {
   "type": "rice_to_meet_you:grip",
   "input": { "tag": "rice_to_meet_you:dango" },
-  "second": { "item": "rice_to_meet_you:strawberry" },
+  "second": { "item": "minecraft:stick" },
   "material_count": 3,
   "result": { "id": "rice_to_meet_you:sanshoku_dango", "count": 1 }
 }

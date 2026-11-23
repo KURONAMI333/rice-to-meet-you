@@ -67,8 +67,7 @@ public final class DishCatalog {
             List.of("rice_to_meet_you:upstream"));
 
     public static final FixedDish SANSHOKU_DANGO = new FixedDish("rice_to_meet_you:sanshoku_dango", "plate",
-            HandWorkType.GRIP, List.of("rice_to_meet_you:dango", "rice_to_meet_you:strawberry"),
-            List.of("rice_to_meet_you:hanami"));
+            HandWorkType.GRIP, List.of("rice_to_meet_you:dango", "minecraft:stick"), List.of("rice_to_meet_you:hanami"));
 
     public static final FixedDish DAIFUKU = new FixedDish("rice_to_meet_you:daifuku", "plate",
             HandWorkType.GRIP, List.of("rice_to_meet_you:mochi", "rice_to_meet_you:adzuki_paste"), List.of("rice_to_meet_you:daifuku"));
