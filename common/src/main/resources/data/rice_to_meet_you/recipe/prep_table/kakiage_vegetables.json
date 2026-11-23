@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "item": "rice_to_meet_you:onion" },
+  "second": { "item": "minecraft:carrot" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:kakiage_vegetables", "count": 1 }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "item": "minecraft:porkchop" },
+  "second": { "item": "rice_to_meet_you:panko" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:breaded_pork", "count": 1 }
+}

@@ -298,6 +298,28 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("pot/yuba"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SOY_MILK.get())), 0,
                 stack(ModItems.YUBA.get(), 1), 400, true, false), null);
+
+        // P4-D: 0.4 の「上げる」の族（天かすは天ぷら・かき揚げだけ）
+        output.accept(id("fryer/kakiage"), makeOutcome(DeviceKind.FRYER,
+                ModRecipes.FRYER_SERIALIZER.get(), oilId(),
+                List.of(Ingredient.of(ModItems.BATTERED_KAKIAGE.get())), 1000,
+                stack(ModItems.KAKIAGE.get(), 1), ItemStack.EMPTY,
+                stack(ModItems.TEMPURA_CRUMBS.get(), 1), 200, true, true), null);
+        output.accept(id("fryer/tonkatsu"), makeOutcome(DeviceKind.FRYER,
+                ModRecipes.FRYER_SERIALIZER.get(), oilId(),
+                List.of(Ingredient.of(ModItems.BREADED_PORK.get())), 1000,
+                stack(ModItems.TONKATSU.get(), 1), ItemStack.EMPTY,
+                ItemStack.EMPTY, 200, true, true), null);
+        output.accept(id("fryer/gyukatsu"), makeOutcome(DeviceKind.FRYER,
+                ModRecipes.FRYER_SERIALIZER.get(), oilId(),
+                List.of(Ingredient.of(ModItems.BREADED_BEEF.get())), 1000,
+                stack(ModItems.GYUKATSU.get(), 1), ItemStack.EMPTY,
+                ItemStack.EMPTY, 200, true, true), null);
+        output.accept(id("fryer/agedashi_tofu"), makeOutcome(DeviceKind.FRYER,
+                ModRecipes.FRYER_SERIALIZER.get(), oilId(),
+                List.of(Ingredient.of(ModItems.DUSTED_TOFU.get())), 1000,
+                stack(ModItems.AGEDASHI_TOFU.get(), 1), ItemStack.EMPTY,
+                ItemStack.EMPTY, 200, true, true), null);
     }
 
     private static ItemStack stack(net.minecraft.world.level.ItemLike item, int count) {
