@@ -8,6 +8,7 @@ import com.kuronami.ricetomeetyou.dish.P3cDishes;
 import com.kuronami.ricetomeetyou.dish.P4bDishes;
 import com.kuronami.ricetomeetyou.dish.P4cDishes;
 import com.kuronami.ricetomeetyou.dish.P4dDishes;
+import com.kuronami.ricetomeetyou.dish.P4eDishes;
 import com.kuronami.ricetomeetyou.prep.PrepSetup;
 
 public final class ModRegistries {
@@ -37,5 +38,6 @@ public final class ModRegistries {
         P4bDishes.register();
         P4cDishes.register();
         P4dDishes.register();
+        P4eDishes.register();
     }
 }

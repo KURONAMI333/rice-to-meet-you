@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "item": "rice_to_meet_you:maki_base" },
+  "second": { "item": "rice_to_meet_you:tamagoyaki" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:futomaki_base_1", "count": 1 }
+}

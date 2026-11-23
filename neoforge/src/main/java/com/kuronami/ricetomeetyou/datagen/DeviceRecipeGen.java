@@ -387,6 +387,27 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 List.of(Ingredient.of(ModItems.DUSTED_TOFU.get())), 1000,
                 stack(ModItems.AGEDASHI_TOFU.get(), 1), ItemStack.EMPTY,
                 ItemStack.EMPTY, 200, true, true), null);
+
+        // P4-E: 握る・切る・混ぜるの族の器具レシピ（握る・調理台のレシピは JSON で持つ）
+        output.accept(id("pot/beef_shigureni"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.SIMMERED_BEEF.get()),
+                        Ingredient.of(ModCrops.produce("ginger"))), 0,
+                stack(ModItems.BEEF_SHIGURENI.get(), 1), 600, true, true), null);
+        output.accept(id("pot/oyako_toji"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.CHICKEN_AND_ONION.get()), Ingredient.of(Items.EGG),
+                        Ingredient.of(ModItems.TSUYU.get())), 0,
+                stack(ModItems.OYAKO_TOJI.get(), 1), 400, true, true), null);
+        output.accept(id("pot/miso_soup"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.TOFU.get()), Ingredient.of(ModItems.WAKAME.get()),
+                        Ingredient.of(ModItems.MISO.get())), 500,
+                stack(ModItems.MISO_SOUP.get(), 1), 400, true, true), null);
+        output.accept(id("pot/tonjiru"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(Items.PORKCHOP), Ingredient.of(ModItems.TONJIRU_VEGETABLES.get()),
+                        Ingredient.of(ModItems.MISO.get())), 500,
+                stack(ModItems.TONJIRU.get(), 1), 400, true, true), null);
+        output.accept(id("grill/yaki_onigiri"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.SALT_ONIGIRI.get()), Ingredient.of(ModItems.SOY_SAUCE.get())), 0,
+                stack(ModItems.YAKI_ONIGIRI.get(), 1), 200, true, true), null);
     }
 
     private static void yakitori(RecipeOutput output, String part, Item raw, Item salted, Item tared) {

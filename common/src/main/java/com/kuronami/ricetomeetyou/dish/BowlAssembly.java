@@ -42,6 +42,12 @@ public final class BowlAssembly {
         // 湯葉刺しは ID が部品と異なり、器具が直接作らないので皿の上で部品から組み上がる。
         // 他の P4-D 料理は揚げた物が料理そのものなので、ここへ入れない（鮭の塩焼きと同じ扱い）。
         ids.add(P4dDishes.YUBA_SASHI.id());
+        // 器の上で部品から組み上がる P4-E の料理。器具が料理そのものを作る品（おにぎり・太巻き・汁物）は入れない。
+        ids.add(P4eDishes.HIAYAYAKKO.id());
+        ids.add(P4eDishes.GYUDON.id());
+        ids.add(P4eDishes.OYAKODON.id());
+        ids.add(P4eDishes.SALMON_CHAZUKE.id());
+        ids.add(P4eDishes.MENTAIKO_CHAZUKE.id());
         return Collections.unmodifiableSet(ids);
     }
 
