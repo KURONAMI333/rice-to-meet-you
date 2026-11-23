@@ -329,20 +329,34 @@ public class PrepTableBlock extends Block implements EntityBlock {
         return true;
     }
 
-    private static ItemStack prepTake(Level level, BlockPos pos, ItemStack onTable, ItemStack second) {
+    public static ItemStack prepTake(Level level, BlockPos pos, ItemStack onTable, ItemStack second) {
+        PrepTableRecipe recipe = matchingTakeRecipe(level, onTable, second);
+        if (recipe == null) {
+            return ItemStack.EMPTY;
+        }
+        dropByproduct(level, pos, recipe);
+        return resultOf(recipe, onTable);
+    }
+
+    /** 口が見せる出来上がり。右クリックの取出しと同じレシピを副作用なしで引く。 */
+    public static ItemStack preparedResult(Level level, ItemStack onTable, ItemStack second) {
+        PrepTableRecipe recipe = matchingTakeRecipe(level, onTable, second);
+        return recipe == null ? ItemStack.EMPTY : resultOf(recipe, onTable);
+    }
+
+    private static PrepTableRecipe matchingTakeRecipe(Level level, ItemStack onTable, ItemStack second) {
         int count = strokesOf(onTable);
         if (count < 1) {
-            return ItemStack.EMPTY;
+            return null;
         }
         for (RecipeHolder<PrepTableRecipe> holder
                 : level.getRecipeManager().getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get())) {
             PrepTableRecipe recipe = holder.value();
             if (recipe.strokes() == count && recipe.matchesInput(onTable) && recipe.matchesSecond(second)) {
-                dropByproduct(level, pos, recipe);
-                return resultOf(recipe, onTable);
+                return recipe;
             }
         }
-        return ItemStack.EMPTY;
+        return null;
     }
 
     private static void dropByproduct(Level level, BlockPos pos, PrepTableRecipe recipe) {

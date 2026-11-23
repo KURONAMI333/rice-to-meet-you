@@ -190,5 +190,9 @@ public class RiceToMeetYouNeoForge {
                 (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.ISO_TUB.get(),
                 (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.VESSEL_TYPE.get(),
+                (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.PREP_TABLE.get(),
+                (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
     }
 }

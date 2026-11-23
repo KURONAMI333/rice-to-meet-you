@@ -6,6 +6,7 @@ import java.util.Map;
 import com.kuronami.ricetomeetyou.dish.DishCatalog;
 import com.kuronami.ricetomeetyou.dish.FixedDish;
 import com.kuronami.ricetomeetyou.dish.RamenOrderData;
+import com.kuronami.ricetomeetyou.storage.ItemPort;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -24,12 +25,21 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
     private VesselContents contents;
     private String selectedDish = "";
     private RamenOrderData ramenOrder = RamenOrderData.EMPTY;
+    private final ItemPort port;
 
     protected ServingVesselBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
                                        VesselDefinition definition) {
         super(type, pos, state);
         this.definition = definition;
         this.contents = new VesselContents(definition);
+        this.port = new ItemPort(1, 1, stack -> true,
+                slot -> VesselBlock.portDish(this),
+                (slot, stack, simulate) -> VesselBlock.insertThroughPort(this, slot, stack, simulate),
+                (slot, amount, simulate) -> VesselBlock.extractThroughPort(this, slot, amount, simulate));
+    }
+
+    public ItemPort itemPort() {
+        return this.port;
     }
 
     public VesselContents contents() {

@@ -10,6 +10,7 @@ import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.storage.ItemPort;
 import com.kuronami.ricetomeetyou.work.WorkSite;
 
 import net.minecraft.core.BlockPos;
@@ -27,12 +28,109 @@ import net.minecraft.world.phys.Vec3;
 
 public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
+    public static final int PORT_SLOTS = 3;
+    public static final int MATERIAL_SLOT = 0;
+    public static final int SECOND_SLOT = 1;
+    public static final int TOOL_SLOT = 2;
+
     private ItemStack material = ItemStack.EMPTY;
     private ItemStack second = ItemStack.EMPTY;
     private ItemStack tool = ItemStack.EMPTY;
+    private final ItemPort port;
 
     public PrepTableBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PREP_TABLE.get(), pos, state);
+        this.port = new ItemPort(PORT_SLOTS, 1, stack -> true,
+                this::portShown,
+                this::insertThroughPort,
+                this::extractThroughPort);
+    }
+
+    public ItemPort itemPort() {
+        return this.port;
+    }
+
+    private ItemStack slotStack(int slot) {
+        return switch (slot) {
+            case MATERIAL_SLOT -> this.material;
+            case SECOND_SLOT -> this.second;
+            case TOOL_SLOT -> this.tool;
+            default -> ItemStack.EMPTY;
+        };
+    }
+
+    private void setSlot(int slot, ItemStack stack) {
+        switch (slot) {
+            case MATERIAL_SLOT -> setMaterial(stack);
+            case SECOND_SLOT -> setSecond(stack);
+            case TOOL_SLOT -> setTool(stack);
+            default -> {
+            }
+        }
+    }
+
+    private void clearSlot(int slot) {
+        switch (slot) {
+            case MATERIAL_SLOT -> takeMaterial();
+            case SECOND_SLOT -> takeSecond();
+            case TOOL_SLOT -> takeTool();
+            default -> {
+            }
+        }
+    }
+
+    /** 口が見せる物。右クリックで取る時と同じ出来（または元の物）を返す。 */
+    private ItemStack portShown(int slot) {
+        ItemStack onTable = slotStack(slot);
+        if (onTable.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        if (slot == MATERIAL_SLOT && LiveFish.isLiveFish(onTable)) {
+            return ItemStack.EMPTY;
+        }
+        if ((slot == MATERIAL_SLOT || slot == SECOND_SLOT) && this.level != null) {
+            ItemStack prepared = PrepTableBlock.preparedResult(this.level, onTable,
+                    slot == MATERIAL_SLOT ? this.second : ItemStack.EMPTY);
+            if (!prepared.isEmpty()) {
+                return prepared;
+            }
+        }
+        return onTable.copy();
+    }
+
+    private ItemStack insertThroughPort(int slot, ItemStack stack, boolean simulate) {
+        if (stack.isEmpty() || slot < 0 || slot >= PORT_SLOTS || !slotStack(slot).isEmpty()) {
+            return stack;
+        }
+        ItemStack remainder = stack.getCount() == 1
+                ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - 1);
+        if (simulate) {
+            return remainder;
+        }
+        setSlot(slot, stack.copyWithCount(1));
+        return remainder;
+    }
+
+    private ItemStack extractThroughPort(int slot, int amount, boolean simulate) {
+        if (amount <= 0 || slot < 0 || slot >= PORT_SLOTS) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack shown = portShown(slot);
+        if (shown.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        int toTake = Math.min(Math.min(amount, shown.getMaxStackSize()), shown.getCount());
+        ItemStack taken = shown.copyWithCount(toTake);
+        if (!simulate) {
+            ItemStack onTable = slotStack(slot);
+            if (this.level != null && (slot == MATERIAL_SLOT || slot == SECOND_SLOT)) {
+                // 右クリックと同じ経路で出来を決め、副産物も同じく落とす。
+                PrepTableBlock.prepTake(this.level, this.worldPosition, onTable,
+                        slot == MATERIAL_SLOT ? this.second : ItemStack.EMPTY);
+            }
+            clearSlot(slot);
+        }
+        return taken;
     }
 
     public ItemStack material() {

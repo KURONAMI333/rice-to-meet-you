@@ -40,6 +40,22 @@ public final class VesselContents {
         return true;
     }
 
+    /** 口から部品を1つ入れられるか。置く場所は右クリックと同じ升目なので、空きが無ければ受けない。 */
+    public boolean canPlace(ItemStack stack) {
+        if (!this.definition.acceptsItem(idOf(stack)) || !this.definition.grid().accepts(this.placed.size())) {
+            return false;
+        }
+        if (this.definition.isStacking()) {
+            return true;
+        }
+        for (int cell = 0; cell < this.definition.grid().totalCells(); cell++) {
+            if (!this.placed.containsKey(cell)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static String idOf(ItemStack stack) {
         return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }

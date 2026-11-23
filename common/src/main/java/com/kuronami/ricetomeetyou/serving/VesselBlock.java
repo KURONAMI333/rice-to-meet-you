@@ -121,11 +121,18 @@ public class VesselBlock extends Block implements EntityBlock {
             return false;
         }
         float[] uv = uv(hit, pos);
-        ItemStack portion = stack.copyWithCount(1);
-        if (!vessel.contents().place(uv[0], uv[1], portion)) {
+        if (!placePortion(vessel, stack.copyWithCount(1), uv[0], uv[1])) {
             return false;
         }
         stack.consume(1, player);
+        return true;
+    }
+
+    /** 右クリックと口から共有する盛り付け。1個を置き、選んだ料理も含めて同じ判定で組み立てる。 */
+    public static boolean placePortion(ServingVesselBlockEntity vessel, ItemStack portion, float u, float v) {
+        if (portion.isEmpty() || !vessel.contents().place(u, v, portion.copyWithCount(1))) {
+            return false;
+        }
         var fixed = BowlAssembly.match(vessel.definition().id(), vessel.contents().placedItems());
         if (fixed != null && !fixed.id().equals(vessel.selectedDish())
                 && BowlAssembly.isPartwayTo(vessel.selectedDish(), vessel.contents().placedItems())) {
@@ -152,6 +159,84 @@ public class VesselBlock extends Block implements EntityBlock {
         }
         vessel.markChanged();
         return true;
+    }
+
+    /** 口から1個入れる。升目は右クリックと同じ空きの決め方（先頭の空き）に丸める。 */
+    public static ItemStack insertThroughPort(ServingVesselBlockEntity vessel, int slot, ItemStack stack,
+                                              boolean simulate) {
+        if (slot != 0 || stack.isEmpty() || !vessel.contents().canPlace(stack)) {
+            return stack;
+        }
+        ItemStack remainder = stack.getCount() == 1
+                ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - 1);
+        if (simulate) {
+            return remainder;
+        }
+        float[] uv = firstFreeUv(vessel);
+        if (uv == null || !placePortion(vessel, stack, uv[0], uv[1])) {
+            return stack;
+        }
+        return remainder;
+    }
+
+    /** 口から見せる物。完成した料理だけを返し、途中の部品は見せない。 */
+    public static ItemStack portDish(ServingVesselBlockEntity vessel) {
+        int cell = dishCell(vessel);
+        return cell < 0 ? ItemStack.EMPTY : vessel.contents().cellsForPersistence().get(cell).copy();
+    }
+
+    /** 口から取り出す物。見せる物と同じ物を、減らす前に写して返す。 */
+    public static ItemStack extractThroughPort(ServingVesselBlockEntity vessel, int slot, int amount,
+                                               boolean simulate) {
+        if (slot != 0 || amount <= 0) {
+            return ItemStack.EMPTY;
+        }
+        int cell = dishCell(vessel);
+        if (cell < 0) {
+            return ItemStack.EMPTY;
+        }
+        var cells = vessel.contents().cellsForPersistence();
+        ItemStack dish = cells.get(cell);
+        int toTake = Math.min(Math.min(amount, dish.getMaxStackSize()), dish.getCount());
+        ItemStack taken = dish.copyWithCount(toTake);
+        if (!simulate) {
+            if (toTake >= dish.getCount()) {
+                cells.remove(cell);
+            } else {
+                dish.shrink(toTake);
+            }
+            vessel.markChanged();
+        }
+        return taken;
+    }
+
+    private static int dishCell(ServingVesselBlockEntity vessel) {
+        var cells = vessel.contents().cellsForPersistence();
+        int total = vessel.definition().grid().totalCells();
+        for (int cell = 0; cell < total; cell++) {
+            ItemStack stack = cells.get(cell);
+            if (stack != null && com.kuronami.ricetomeetyou.dish.DishEffects.isCatalogDish(stack)) {
+                return cell;
+            }
+        }
+        return -1;
+    }
+
+    private static float[] firstFreeUv(ServingVesselBlockEntity vessel) {
+        VesselDefinition definition = vessel.definition();
+        PlacementGrid grid = definition.grid();
+        if (definition.isStacking()) {
+            return new float[]{0.5F, 0.5F};
+        }
+        var cells = vessel.contents().cellsForPersistence();
+        for (int cell = 0; cell < grid.totalCells(); cell++) {
+            if (!cells.containsKey(cell)) {
+                int column = cell % grid.columns();
+                int row = cell / grid.columns();
+                return new float[]{(column + 0.5F) / grid.columns(), (row + 0.5F) / grid.rows()};
+            }
+        }
+        return null;
     }
 
     public static boolean eatFrom(Level level, BlockPos pos, VesselBlockEntity vessel, Player player) {
