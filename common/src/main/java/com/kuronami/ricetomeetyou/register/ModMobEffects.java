@@ -208,6 +208,65 @@ public final class ModMobEffects {
     public static final RegistryHolder<MobEffect> BUBUZUKE =
             MOB_EFFECTS.register("bubuzuke", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xA8C070));
 
+    // P5-6: 0.5 の甘味と茶の効果
+    public static final RegistryHolder<MobEffect> NIGORIKOSHI =
+            MOB_EFFECTS.register("nigorikoshi", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xD8D0C0,
+                    Attributes.KNOCKBACK_RESISTANCE,
+                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "nigorikoshi_knockback"),
+                    EffectRules.NIGORIKOSHI_KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE));
+    public static final RegistryHolder<MobEffect> YAKIMOCHI =
+            MOB_EFFECTS.register("yakimochi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xE8748C));
+    public static final RegistryHolder<MobEffect> OTOSHIDAMA =
+            MOB_EFFECTS.register("otoshidama", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFD700));
+    public static final RegistryHolder<MobEffect> TANABOTA =
+            MOB_EFFECTS.register("tanabota", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xC0A0E0));
+    public static final RegistryHolder<MobEffect> MAYOKEN =
+            MOB_EFFECTS.register("mayoken", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xB02020));
+    public static final RegistryHolder<MobEffect> MITARASHI =
+            MOB_EFFECTS.register("mitarashi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xA06030));
+    public static final RegistryHolder<MobEffect> KINAKO =
+            MOB_EFFECTS.register("kinako", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xDAA520));
+    public static final RegistryHolder<MobEffect> AMATOU =
+            MOB_EFFECTS.register("amatou", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xF0A0C0));
+    public static final RegistryHolder<MobEffect> NEKO_NO_KOBUTSU =
+            MOB_EFFECTS.register("neko_no_kobutsu", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xE0A060));
+    public static final RegistryHolder<MobEffect> HARU_NO_KAORI =
+            MOB_EFFECTS.register("haru_no_kaori", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFB0C8));
+    public static final RegistryHolder<MobEffect> DORA =
+            MOB_EFFECTS.register("dora", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xC8A03C));
+    public static final RegistryHolder<MobEffect> KIIN =
+            MOB_EFFECTS.register("kiin", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x90D0F0));
+    public static final RegistryHolder<MobEffect> PURUPUU =
+            MOB_EFFECTS.register("purupuu", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xF0C8E8,
+                    Attributes.FALL_DAMAGE_MULTIPLIER,
+                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "purupuu_fall"),
+                    EffectRules.PURUPUU_FALL_MULTIPLIER, AttributeModifier.Operation.ADD_VALUE));
+    public static final RegistryHolder<MobEffect> JINJUUSHOKU =
+            MOB_EFFECTS.register("jinjuushoku", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x6B4A20));
+    public static final RegistryHolder<MobEffect> HITOYASUMI =
+            MOB_EFFECTS.register("hitoyasumi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xC0D8A0));
+    public static final RegistryHolder<MobEffect> SAKURA =
+            MOB_EFFECTS.register("sakura", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFC0D8));
+    public static final RegistryHolder<MobEffect> ASAGAO =
+            MOB_EFFECTS.register("asagao", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x5AA0D0));
+    public static final RegistryHolder<MobEffect> MOMIJIGARI =
+            MOB_EFFECTS.register("momijigari", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xC04030));
+    public static final RegistryHolder<MobEffect> TSUBAKI =
+            MOB_EFFECTS.register("tsubaki", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xA03050));
+    public static final RegistryHolder<MobEffect> NOMU_TENTEKI =
+            MOB_EFFECTS.register("nomu_tenteki", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xE8D8A0));
+    public static final RegistryHolder<MobEffect> HOTTO_SURU =
+            MOB_EFFECTS.register("hotto_suru", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xA08060));
+    public static final RegistryHolder<MobEffect> HARAMOCHI =
+            MOB_EFFECTS.register("haramochi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xD8C080));
+    public static final RegistryHolder<MobEffect> ME_GA_SAERU =
+            MOB_EFFECTS.register("me_ga_saeru", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x60C0D8));
+    public static final RegistryHolder<MobEffect> ISOBE =
+            MOB_EFFECTS.register("isobe", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0x2F6B4F,
+                    Attributes.SUBMERGED_MINING_SPEED,
+                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "isobe_mining"),
+                    EffectRules.ISOBE_MINING_SPEED, AttributeModifier.Operation.ADD_VALUE));
+
     private static Holder<MobEffect> upstreamHolder;
 
     private ModMobEffects() {
@@ -525,5 +584,101 @@ public final class ModMobEffects {
 
     public static Holder<MobEffect> chikuwa() {
         return holder(CHIKUWA);
+    }
+
+    public static Holder<MobEffect> nigorikoshi() {
+        return holder(NIGORIKOSHI);
+    }
+
+    public static Holder<MobEffect> yakimochi() {
+        return holder(YAKIMOCHI);
+    }
+
+    public static Holder<MobEffect> otoshidama() {
+        return holder(OTOSHIDAMA);
+    }
+
+    public static Holder<MobEffect> tanabota() {
+        return holder(TANABOTA);
+    }
+
+    public static Holder<MobEffect> mayoken() {
+        return holder(MAYOKEN);
+    }
+
+    public static Holder<MobEffect> mitarashi() {
+        return holder(MITARASHI);
+    }
+
+    public static Holder<MobEffect> kinako() {
+        return holder(KINAKO);
+    }
+
+    public static Holder<MobEffect> amatou() {
+        return holder(AMATOU);
+    }
+
+    public static Holder<MobEffect> nekoNoKobutsu() {
+        return holder(NEKO_NO_KOBUTSU);
+    }
+
+    public static Holder<MobEffect> haruNoKaori() {
+        return holder(HARU_NO_KAORI);
+    }
+
+    public static Holder<MobEffect> dora() {
+        return holder(DORA);
+    }
+
+    public static Holder<MobEffect> kiin() {
+        return holder(KIIN);
+    }
+
+    public static Holder<MobEffect> purupuu() {
+        return holder(PURUPUU);
+    }
+
+    public static Holder<MobEffect> jinjuushoku() {
+        return holder(JINJUUSHOKU);
+    }
+
+    public static Holder<MobEffect> hitoyasumi() {
+        return holder(HITOYASUMI);
+    }
+
+    public static Holder<MobEffect> sakura() {
+        return holder(SAKURA);
+    }
+
+    public static Holder<MobEffect> asagao() {
+        return holder(ASAGAO);
+    }
+
+    public static Holder<MobEffect> momijigari() {
+        return holder(MOMIJIGARI);
+    }
+
+    public static Holder<MobEffect> tsubaki() {
+        return holder(TSUBAKI);
+    }
+
+    public static Holder<MobEffect> nomuTenteki() {
+        return holder(NOMU_TENTEKI);
+    }
+
+    public static Holder<MobEffect> hottoSuru() {
+        return holder(HOTTO_SURU);
+    }
+
+    public static Holder<MobEffect> haramochi() {
+        return holder(HARAMOCHI);
+    }
+
+    public static Holder<MobEffect> meGaSaeru() {
+        return holder(ME_GA_SAERU);
+    }
+
+    public static Holder<MobEffect> isobe() {
+        return holder(ISOBE);
     }
 }

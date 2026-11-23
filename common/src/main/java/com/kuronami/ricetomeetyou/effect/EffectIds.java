@@ -85,6 +85,32 @@ public final class EffectIds {
     public static final String GUDAKUSAN = "rice_to_meet_you:gudakusan";
     public static final String BUBUZUKE = "rice_to_meet_you:bubuzuke";
 
+    // P5-6: 0.5 の甘味と茶の効果
+    public static final String NIGORIKOSHI = "rice_to_meet_you:nigorikoshi";
+    public static final String YAKIMOCHI = "rice_to_meet_you:yakimochi";
+    public static final String OTOSHIDAMA = "rice_to_meet_you:otoshidama";
+    public static final String TANABOTA = "rice_to_meet_you:tanabota";
+    public static final String MAYOKEN = "rice_to_meet_you:mayoken";
+    public static final String MITARASHI = "rice_to_meet_you:mitarashi";
+    public static final String KINAKO = "rice_to_meet_you:kinako";
+    public static final String AMATOU = "rice_to_meet_you:amatou";
+    public static final String NEKO_NO_KOBUTSU = "rice_to_meet_you:neko_no_kobutsu";
+    public static final String HARU_NO_KAORI = "rice_to_meet_you:haru_no_kaori";
+    public static final String DORA = "rice_to_meet_you:dora";
+    public static final String KIIN = "rice_to_meet_you:kiin";
+    public static final String PURUPUU = "rice_to_meet_you:purupuu";
+    public static final String JINJUUSHOKU = "rice_to_meet_you:jinjuushoku";
+    public static final String HITOYASUMI = "rice_to_meet_you:hitoyasumi";
+    public static final String SAKURA = "rice_to_meet_you:sakura";
+    public static final String ASAGAO = "rice_to_meet_you:asagao";
+    public static final String MOMIJIGARI = "rice_to_meet_you:momijigari";
+    public static final String TSUBAKI = "rice_to_meet_you:tsubaki";
+    public static final String NOMU_TENTEKI = "rice_to_meet_you:nomu_tenteki";
+    public static final String HOTTO_SURU = "rice_to_meet_you:hotto_suru";
+    public static final String HARAMOCHI = "rice_to_meet_you:haramochi";
+    public static final String ME_GA_SAERU = "rice_to_meet_you:me_ga_saeru";
+    public static final String ISOBE = "rice_to_meet_you:isobe";
+
     public static String translationKey(String effectId) {
         int colon = effectId.indexOf(':');
         return "effect." + effectId.substring(0, colon) + "." + effectId.substring(colon + 1);

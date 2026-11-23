@@ -80,6 +80,30 @@ public final class EffectRules {
     public static final int GUDAKUSAN_FOOD = 20;
     public static final float GUDAKUSAN_SATURATION_MODIFIER = 0.5F;
 
+    // P5-6: 0.5 の甘味と茶の効果
+    public static final double NIGORIKOSHI_KNOCKBACK_RESISTANCE = 1.0D;
+    public static final double ISOBE_MINING_SPEED = 4.0D;
+    public static final double PURUPUU_FALL_MULTIPLIER = -1.0D;
+    public static final double GUARD_RADIUS = 8.0D;
+    public static final int GUARD_SCAN_INTERVAL = 40;
+    public static final int GUARD_STRENGTH_TICKS = 200;
+    public static final int TANABOTA_INTERVAL = 200;
+    public static final double MAYOKEN_RADIUS = 16.0D;
+    public static final float MITARASHI_HEAL = 0.2F;
+    public static final int MITARASHI_INTERVAL = 20;
+    public static final double NEKO_RADIUS = 8.0D;
+    public static final int NEKO_SCAN_INTERVAL = 40;
+    public static final int DORA_GLOW_TICKS = 100;
+    public static final double DORA_RADIUS = 16.0D;
+    public static final int DORA_SCAN_INTERVAL = 40;
+    public static final float KIIN_LAVA_MULTIPLIER = 0.5F;
+    public static final double PURUPUU_BOUNCE = 0.4D;
+    public static final float HITOYASUMI_HEAL = 0.2F;
+    public static final int HITOYASUMI_INTERVAL = 20;
+    public static final double ASAGAO_SPEED_BONUS = 1.0D;
+    public static final float HARAMOCHI_EXHAUSTION_MULTIPLIER = 0.5F;
+    public static final int HARAMOCHI_INTERVAL = 20;
+
     private EffectRules() {
     }
 
