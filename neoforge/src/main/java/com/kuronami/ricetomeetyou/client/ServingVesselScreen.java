@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.client;
 
+import com.kuronami.ricetomeetyou.dish.RamenOrderData;
+import com.kuronami.ricetomeetyou.dish.RamenStyles;
 import com.kuronami.ricetomeetyou.serving.ServingVesselMenu;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -26,19 +28,15 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
             String choice = choices.get(i);
             Component label = Component.translatable("item." + choice.replace(':', '.'));
             int index = i;
-            addRenderableWidget(Button.builder(label, button -> this.menu.select(index))
+            addRenderableWidget(Button.builder(label, button -> {
+                this.menu.select(index);
+                if ((RamenStyles.ICHIRAN.equals(choice) || RamenStyles.JIRO.equals(choice))
+                        && this.menu.vessel() != null) {
+                    this.minecraft.setScreen(new OrderSheetScreen(this.menu.vessel().getBlockPos(),
+                            RamenOrderData.of(choice, choice, new int[0])));
+                }
+            })
                     .pos(x + 12, y + 20 + i * 22)
-                    .size(136, 20)
-                    .build());
-        }
-        if (com.kuronami.ricetomeetyou.serving.VesselCatalog.DONBURI.id()
-                .equals(this.menu.definition().id()) && this.menu.vessel() != null) {
-            var vessel = this.menu.vessel();
-            addRenderableWidget(Button.builder(
-                    Component.translatable(com.kuronami.ricetomeetyou.dish.OrderSheet.LANG_PREFIX),
-                    button -> this.minecraft.setScreen(new OrderSheetScreen(
-                            vessel.getBlockPos(), vessel.ramenOrder())))
-                    .pos(x + 12, y + 22 + choices.size() * 22)
                     .size(136, 20)
                     .build());
         }
