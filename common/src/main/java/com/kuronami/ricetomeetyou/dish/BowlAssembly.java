@@ -67,6 +67,10 @@ public final class BowlAssembly {
                 ids.add(dish.id());
             }
         }
+        // 0.5 P5-3: チェックのある手の作業で作った料理を皿に1つ載せる。
+        for (FixedDish dish : P5dDishes.ALL) {
+            ids.add(dish.id());
+        }
         return Collections.unmodifiableSet(ids);
     }
 

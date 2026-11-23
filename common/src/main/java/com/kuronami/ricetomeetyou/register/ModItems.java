@@ -745,6 +745,46 @@ public final class ModItems {
     public static final RegistryHolder<Item> AMAZAKE = ITEMS.register("amazake",
             () -> new Item(new Item.Properties()));
 
+    // P5-3: 練り切り（木型）・たい焼き・どら焼き・求肥・いちご大福・桜餅
+    public static final RegistryHolder<Item> NERIKIRI_MOLD_SAKURA = ITEMS.register("nerikiri_mold_sakura",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NERIKIRI_MOLD_ASAGAO = ITEMS.register("nerikiri_mold_asagao",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NERIKIRI_MOLD_MOMIJI = ITEMS.register("nerikiri_mold_momiji",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NERIKIRI_MOLD_TSUBAKI = ITEMS.register("nerikiri_mold_tsubaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TAIYAKI_MOLD = ITEMS.register("taiyaki_mold",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SWEET_BATTER = ITEMS.register("sweet_batter",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> GYUHI = ITEMS.register("gyuhi",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_TAIYAKI = ITEMS.register("raw_taiyaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> DORAYAKI_SHELL = ITEMS.register("dorayaki_shell",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ICHIGO_AN = ITEMS.register("ichigo_an",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SAKURA_MOCHI_BASE = ITEMS.register("sakura_mochi_base",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NERIKIRI_SAKURA = ITEMS.register("nerikiri_sakura",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NERIKIRI_ASAGAO = ITEMS.register("nerikiri_asagao",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NERIKIRI_MOMIJI = ITEMS.register("nerikiri_momiji",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NERIKIRI_TSUBAKI = ITEMS.register("nerikiri_tsubaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TAIYAKI = ITEMS.register("taiyaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> DORAYAKI = ITEMS.register("dorayaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ICHIGO_DAIFUKU = ITEMS.register("ichigo_daifuku",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SAKURA_MOCHI = ITEMS.register("sakura_mochi",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 

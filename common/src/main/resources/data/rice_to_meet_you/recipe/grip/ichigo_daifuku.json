@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "item": "rice_to_meet_you:gyuhi" },
+  "second": { "item": "rice_to_meet_you:ichigo_an" },
+  "part_quality": true,
+  "result": { "id": "rice_to_meet_you:ichigo_daifuku", "count": 1 }
+}

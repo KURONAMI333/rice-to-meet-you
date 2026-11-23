@@ -1,0 +1,12 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "tag": "rice_to_meet_you:steamed_glutinous_rice" },
+    { "tag": "rice_to_meet_you:sugar" }
+  ],
+  "water": 300,
+  "result": { "id": "rice_to_meet_you:gyuhi", "count": 1 },
+  "duration": 400,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

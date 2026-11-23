@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "item": "rice_to_meet_you:sakura_mochi_base" },
+  "second": { "item": "minecraft:cherry_leaves" },
+  "part_quality": true,
+  "result": { "id": "rice_to_meet_you:sakura_mochi", "count": 1 }
+}

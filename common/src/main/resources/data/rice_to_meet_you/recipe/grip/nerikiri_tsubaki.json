@@ -1,0 +1,6 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "item": "rice_to_meet_you:white_an" },
+  "tool": "rice_to_meet_you:nerikiri_mold_tsubaki",
+  "result": { "id": "rice_to_meet_you:nerikiri_tsubaki", "count": 1 }
+}

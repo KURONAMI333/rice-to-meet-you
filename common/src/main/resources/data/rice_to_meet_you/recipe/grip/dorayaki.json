@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "item": "rice_to_meet_you:dorayaki_shell" },
+  "second": { "tag": "rice_to_meet_you:adzuki_paste" },
+  "part_quality": true,
+  "result": { "id": "rice_to_meet_you:dorayaki", "count": 1 }
+}

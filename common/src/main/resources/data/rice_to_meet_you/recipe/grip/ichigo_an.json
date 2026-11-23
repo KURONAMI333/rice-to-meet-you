@@ -1,0 +1,6 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "tag": "rice_to_meet_you:adzuki_paste" },
+  "second": { "item": "rice_to_meet_you:strawberry" },
+  "result": { "id": "rice_to_meet_you:ichigo_an", "count": 1 }
+}

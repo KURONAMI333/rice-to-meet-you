@@ -437,6 +437,22 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("grill/yaki_onigiri"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SALT_ONIGIRI.get()), Ingredient.of(ModItems.SOY_SAUCE.get())), 0,
                 stack(ModItems.YAKI_ONIGIRI.get(), 1), 200, true, true), null);
+
+        // P5-3: 甘味の生地・求肥・焼き物（握る・調理台のレシピは JSON で持つ）
+        output.accept(id("fermentation/sweet_batter"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.WHEAT_FLOUR.get()), Ingredient.of(Items.EGG),
+                        Ingredient.of(DeviceTags.SUGAR)), 0,
+                stack(ModItems.SWEET_BATTER.get(), 1), 600, false, false), null);
+        output.accept(id("pot/gyuhi"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(DeviceTags.STEAMED_GLUTINOUS_RICE), Ingredient.of(DeviceTags.SUGAR)), 300,
+                stack(ModItems.GYUHI.get(), 1), 400, true, true), null);
+        output.accept(id("pan/taiyaki"), make(DeviceKind.PAN, ModRecipes.PAN_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.RAW_TAIYAKI.get())), 0,
+                stack(ModItems.TAIYAKI.get(), 1), 200, true, true), null);
+        output.accept(id("pan/dorayaki_shell"), make(DeviceKind.PAN, ModRecipes.PAN_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.SWEET_BATTER.get())), 0,
+                stack(ModItems.DORAYAKI_SHELL.get(), 1), 200, true, true), null);
     }
 
     private static void yakitori(RecipeOutput output, String part, Item raw, Item salted, Item tared) {
