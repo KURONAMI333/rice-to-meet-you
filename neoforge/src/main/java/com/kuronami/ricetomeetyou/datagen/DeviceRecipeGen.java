@@ -16,6 +16,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -298,6 +299,70 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("pot/yuba"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SOY_MILK.get())), 0,
                 stack(ModItems.YUBA.get(), 1), 400, true, false), null);
+
+        // P4-C: 0.4 の「返す」の族（焼き鳥・焼き魚・卵焼き・牛タン焼き・お好み焼き）
+        yakitori(output, "negima", ModItems.NEGIMA_SKEWER_RAW.get(),
+                ModItems.YAKITORI_NEGIMA.get(), ModItems.YAKITORI_NEGIMA_TARE.get());
+        yakitori(output, "tsukune", ModItems.TSUKUNE_SKEWER_RAW.get(),
+                ModItems.YAKITORI_TSUKUNE.get(), ModItems.YAKITORI_TSUKUNE_TARE.get());
+        yakitori(output, "kawa", ModItems.KAWA_SKEWER_RAW.get(),
+                ModItems.YAKITORI_KAWA.get(), ModItems.YAKITORI_KAWA_TARE.get());
+        yakitori(output, "reba", ModItems.REBA_SKEWER_RAW.get(),
+                ModItems.YAKITORI_REBA.get(), ModItems.YAKITORI_REBA_TARE.get());
+        yakitori(output, "bonjiri", ModItems.BONJIRI_SKEWER_RAW.get(),
+                ModItems.YAKITORI_BONJIRI.get(), ModItems.YAKITORI_BONJIRI_TARE.get());
+        yakitori(output, "sunagimo", ModItems.SUNAGIMO_SKEWER_RAW.get(),
+                ModItems.YAKITORI_SUNAGIMO.get(), ModItems.YAKITORI_SUNAGIMO_TARE.get());
+        yakitori(output, "hatsu", ModItems.HATSU_SKEWER_RAW.get(),
+                ModItems.YAKITORI_HATSU.get(), ModItems.YAKITORI_HATSU_TARE.get());
+
+        output.accept(id("grill/salt_grilled_mackerel"), makeOutcome(DeviceKind.GRILL,
+                ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(ModItems.MACKEREL_FILLET.get()), Ingredient.of(ModItems.SALT.get())), 0,
+                stack(ModItems.SALT_GRILLED_MACKEREL.get(), 1), ItemStack.EMPTY,
+                ItemStack.EMPTY, 200, true, true), null);
+        output.accept(id("fermentation/saikyo_salmon"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.SALMON_FILLET.get()), Ingredient.of(ModItems.MISO.get())), 0,
+                stack(ModItems.SAIKYO_SALMON.get(), 1), 600, false, false), null);
+        output.accept(id("grill/saikyo_grilled_salmon"), makeOutcome(DeviceKind.GRILL,
+                ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(ModItems.SAIKYO_SALMON.get())), 0,
+                stack(ModItems.SAIKYO_GRILLED_SALMON.get(), 1), ItemStack.EMPTY,
+                ItemStack.EMPTY, 200, true, true), null);
+        output.accept(id("pan/dashimaki_tamago"), makeOutcome(DeviceKind.PAN,
+                ModRecipes.PAN_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(Items.EGG), Ingredient.of(ModItems.DASHI.get()),
+                        Ingredient.of(ModItems.SOY_SAUCE.get())), 0,
+                stack(ModItems.DASHIMAKI_TAMAGO.get(), 1), ItemStack.EMPTY,
+                ItemStack.EMPTY, 200, true, true), null);
+        output.accept(id("grill/grilled_beef_tongue"), makeOutcome(DeviceKind.GRILL,
+                ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(ModItems.BEEF_TONGUE.get()), Ingredient.of(ModItems.SALT.get())), 0,
+                stack(ModItems.GRILLED_BEEF_TONGUE.get(), 1), ItemStack.EMPTY,
+                ItemStack.EMPTY, 200, true, true), null);
+        output.accept(id("fermentation/okonomiyaki_batter"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.WHEAT_FLOUR.get()), Ingredient.of(Items.EGG),
+                        Ingredient.of(ModCrops.produce("cabbage"))), 0,
+                stack(ModItems.OKONOMIYAKI_BATTER.get(), 1), 600, false, false), null);
+        output.accept(id("pan/grilled_okonomiyaki"), makeOutcome(DeviceKind.PAN,
+                ModRecipes.PAN_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(ModItems.OKONOMIYAKI_BATTER.get()),
+                        Ingredient.of(Items.PORKCHOP), Ingredient.of(ModItems.TEMPURA_CRUMBS.get())), 0,
+                stack(ModItems.GRILLED_OKONOMIYAKI.get(), 1), ItemStack.EMPTY,
+                ItemStack.EMPTY, 200, true, true), null);
+    }
+
+    private static void yakitori(RecipeOutput output, String part, Item raw, Item salted, Item tared) {
+        output.accept(id("grill/yakitori_" + part), makeOutcome(DeviceKind.GRILL,
+                ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(raw), Ingredient.of(ModItems.SALT.get())), 0,
+                stack(salted, 1), ItemStack.EMPTY, ItemStack.EMPTY, 200, true, true), null);
+        output.accept(id("grill/yakitori_" + part + "_tare"), makeOutcome(DeviceKind.GRILL,
+                ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(raw), Ingredient.of(ModItems.SAUCE.get())), 0,
+                stack(tared, 1), ItemStack.EMPTY, ItemStack.EMPTY, 200, true, true), null);
     }
 
     private static ItemStack stack(net.minecraft.world.level.ItemLike item, int count) {

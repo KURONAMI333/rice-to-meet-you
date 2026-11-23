@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:prep_table",
+  "input": { "tag": "rice_to_meet_you:chicken" },
+  "second": { "item": "rice_to_meet_you:scallion" },
+  "strokes": 1,
+  "result": { "id": "rice_to_meet_you:tsukune_mix", "count": 1 }
+}
