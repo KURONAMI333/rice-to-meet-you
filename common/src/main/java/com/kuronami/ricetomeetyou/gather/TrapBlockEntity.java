@@ -12,6 +12,7 @@ import com.kuronami.ricetomeetyou.fish.FishTier;
 import com.kuronami.ricetomeetyou.fish.VanillaFish;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
+import com.kuronami.ricetomeetyou.storage.ItemPort;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -30,9 +31,32 @@ public final class TrapBlockEntity extends BlockEntity {
 
     private final List<ItemStack> catches = new ArrayList<>();
     private int timer;
+    private final ItemPort port;
 
     public TrapBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TRAP.get(), pos, state);
+        this.port = new ItemPort(1, 1, stack -> false,
+                slot -> this.catches.isEmpty() ? ItemStack.EMPTY : this.catches.get(0).copy(),
+                (slot, stack, simulate) -> stack,
+                this::extractThroughPort);
+    }
+
+    public ItemPort itemPort() {
+        return this.port;
+    }
+
+    private ItemStack extractThroughPort(int slot, int amount, boolean simulate) {
+        if (amount <= 0 || this.catches.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack fish = this.catches.get(0);
+        if (!simulate) {
+            this.catches.remove(0);
+            this.timer = 0;
+            this.setChanged();
+            this.updateFilledState();
+        }
+        return fish.copy();
     }
 
     public TrapBlock.TrapKind kind() {

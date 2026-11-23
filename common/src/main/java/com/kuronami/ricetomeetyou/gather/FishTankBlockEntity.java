@@ -8,6 +8,8 @@ import java.util.Set;
 
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
+import com.kuronami.ricetomeetyou.fish.LiveFish;
+import com.kuronami.ricetomeetyou.storage.ItemPort;
 
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -33,9 +35,59 @@ public class FishTankBlockEntity extends BlockEntity {
 
     private boolean water;
     private final List<ItemStack> fish = new ArrayList<>();
+    private final ItemPort port;
 
     public FishTankBlockEntity(BlockPos pos, BlockState state) {
         super(com.kuronami.ricetomeetyou.register.ModBlockEntities.FISH_TANK_TYPE.get(), pos, state);
+        this.port = new ItemPort(1, 1, LiveFish::isLiveFish,
+                slot -> {
+                    List<ItemStack> all = allFish(cluster(this.level, this.getBlockPos()));
+                    return all.isEmpty() ? ItemStack.EMPTY : all.get(0).copy();
+                },
+                this::insertThroughPort,
+                this::extractThroughPort);
+    }
+
+    public ItemPort itemPort() {
+        return this.port;
+    }
+
+    private ItemStack insertThroughPort(int slot, ItemStack stack, boolean simulate) {
+        if (this.level == null || stack.isEmpty() || !LiveFish.isLiveFish(stack)) {
+            return stack;
+        }
+        List<FishTankBlockEntity> cluster = cluster(this.level, this.getBlockPos());
+        int moved = 0;
+        while (moved < stack.getCount() && canHold(cluster, stack)) {
+            moved++;
+            if (!simulate) {
+                cluster.get(0).addFish(stack);
+            }
+        }
+        if (moved > 0 && !simulate) {
+            sync(cluster);
+        }
+        return moved == 0 ? stack : stack.copyWithCount(stack.getCount() - moved);
+    }
+
+    private ItemStack extractThroughPort(int slot, int amount, boolean simulate) {
+        if (amount <= 0 || this.level == null) {
+            return ItemStack.EMPTY;
+        }
+        List<FishTankBlockEntity> cluster = cluster(this.level, this.getBlockPos());
+        for (FishTankBlockEntity tank : cluster) {
+            if (tank.fish.isEmpty()) {
+                continue;
+            }
+            ItemStack fish = tank.fish.get(tank.fish.size() - 1);
+            if (!simulate) {
+                ItemStack taken = tank.takeFish();
+                sync(cluster);
+                return taken;
+            }
+            return fish.copy();
+        }
+        return ItemStack.EMPTY;
     }
 
     public boolean hasWater() {

@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.storage;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
@@ -14,11 +15,28 @@ import net.minecraft.world.item.ItemStack;
 
 public final class ItemPort {
 
+    @FunctionalInterface
+    public interface Inserter {
+        ItemStack insert(int slot, ItemStack stack, boolean simulate);
+    }
+
+    @FunctionalInterface
+    public interface Extractor {
+        ItemStack extract(int slot, int amount, boolean simulate);
+    }
+
     private final int slotLimit;
     private final Predicate<ItemStack> filter;
     private final List<ItemStack> stacks;
     private Runnable onChange = () -> {
     };
+
+    @Nullable
+    private Function<Integer, ItemStack> stackReader;
+    @Nullable
+    private Inserter inserter;
+    @Nullable
+    private Extractor extractor;
 
     public ItemPort(int slots, int slotLimit, Predicate<ItemStack> filter) {
         this.slotLimit = slotLimit;
@@ -27,6 +45,14 @@ public final class ItemPort {
         for (int slot = 0; slot < slots; slot++) {
             this.stacks.add(ItemStack.EMPTY);
         }
+    }
+
+    public ItemPort(int slots, int slotLimit, Predicate<ItemStack> filter,
+            Function<Integer, ItemStack> stackReader, Inserter inserter, Extractor extractor) {
+        this(slots, slotLimit, filter);
+        this.stackReader = stackReader;
+        this.inserter = inserter;
+        this.extractor = extractor;
     }
 
     public void setOnChange(Runnable onChange) {
@@ -38,7 +64,7 @@ public final class ItemPort {
     }
 
     public ItemStack getStackInSlot(int slot) {
-        return this.stacks.get(slot);
+        return this.stackReader != null ? this.stackReader.apply(slot) : this.stacks.get(slot);
     }
 
     public int getSlotLimit(int slot) {
@@ -50,6 +76,9 @@ public final class ItemPort {
     }
 
     public boolean isItemValid(int slot, ItemStack stack) {
+        if (this.inserter != null) {
+            return !stack.isEmpty() && this.inserter.insert(slot, stack, true).getCount() < stack.getCount();
+        }
         if (stack.isEmpty() || !this.filter.test(stack)) {
             return false;
         }
@@ -65,6 +94,9 @@ public final class ItemPort {
     }
 
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+        if (this.inserter != null) {
+            return this.inserter.insert(slot, stack, simulate);
+        }
         if (stack.isEmpty() || !this.isItemValid(slot, stack)) {
             return stack;
         }
@@ -86,6 +118,9 @@ public final class ItemPort {
     }
 
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
+        if (this.extractor != null) {
+            return this.extractor.extract(slot, amount, simulate);
+        }
         if (amount <= 0) {
             return ItemStack.EMPTY;
         }
