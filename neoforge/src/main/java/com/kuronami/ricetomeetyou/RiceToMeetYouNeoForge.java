@@ -103,6 +103,7 @@ public class RiceToMeetYouNeoForge {
         NeoForge.EVENT_BUS.addListener(P4fEffectEvents::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(P4fEffectEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(P5EffectEvents::onEffectAdded);
+        NeoForge.EVENT_BUS.addListener(P5EffectEvents::onEffectRemoved);
         NeoForge.EVENT_BUS.addListener(P5EffectEvents::onMobSpawnPositionCheck);
         NeoForge.EVENT_BUS.addListener(P5EffectEvents::onLivingChangeTarget);
         NeoForge.EVENT_BUS.addListener(P5EffectEvents::onIncomingDamage);

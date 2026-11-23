@@ -15,6 +15,7 @@
     "MashimashiFoodCapMixin",
     "MashimashiFoodOwnerBindMixin",
     "MedetaiBreedingMixin",
+    "PurupuuBounceMixin",
     "SnowlandFrictionMixin",
     "ShimatsuHurtMixin",
     "SolsticeFreezeMixin",

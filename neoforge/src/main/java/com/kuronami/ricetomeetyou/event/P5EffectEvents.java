@@ -33,6 +33,15 @@ public final class P5EffectEvents {
         }
     }
 
+    public static void onEffectRemoved(MobEffectEvent.Remove event) {
+        LivingEntity target = event.getEntity();
+        MobEffectInstance removed = event.getEffectInstance();
+        if (target.level().isClientSide() || removed == null) {
+            return;
+        }
+        P5EffectBehaviors.removeMirrored(target, removed);
+    }
+
     public static void onMobSpawnPositionCheck(MobSpawnEvent.PositionCheck event) {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;

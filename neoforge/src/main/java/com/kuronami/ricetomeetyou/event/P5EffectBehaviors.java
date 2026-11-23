@@ -155,9 +155,20 @@ public final class P5EffectBehaviors {
         return amount * EffectRules.KIIN_LAVA_MULTIPLIER;
     }
 
-    /** ぷるぷる: 着地で跳ねる（落下ダメージは属性で 0 にする）。 */
-    public static Vec3 bounceMotion(Vec3 motion, boolean landing) {
-        return landing ? new Vec3(motion.x, EffectRules.PURUPUU_BOUNCE, motion.z) : motion;
+    /**
+     * ぷるぷる: 着地で跳ねる（落下ダメージは属性で 0 にする）。{@code falling} は着地直前の速さ、
+     * {@code after} はブロックが着地を処理した後の速さ。スライムブロックと同じく、しゃがんでいると跳ねない。
+     */
+    public static Vec3 bounceMotion(Vec3 falling, Vec3 after, boolean bounces) {
+        if (!bounces || falling.y > -EffectRules.PURUPUU_MIN_FALL_SPEED) {
+            return after;
+        }
+        return new Vec3(after.x, -falling.y * EffectRules.PURUPUU_BOUNCE, after.z);
+    }
+
+    public static boolean purupuuBounces(net.minecraft.world.entity.Entity entity) {
+        return entity instanceof LivingEntity living && living.hasEffect(ModMobEffects.purupuu())
+                && !entity.isSuppressingBounce();
     }
 
     /** 陣中食: 空腹ダメージを受けない。 */
@@ -175,15 +186,39 @@ public final class P5EffectBehaviors {
 
     /** バニラ効果にそのまま写す物（お年玉・桜・飲む点滴・キーン）。 */
     public static void mirrorMapped(LivingEntity target, MobEffectInstance instance) {
-        if (instance.is(ModMobEffects.otoshidama())) {
-            add(target, MobEffects.HERO_OF_THE_VILLAGE, instance.getDuration(), instance.getAmplifier());
-        } else if (instance.is(ModMobEffects.sakura())) {
-            add(target, MobEffects.SLOW_FALLING, instance.getDuration(), instance.getAmplifier());
-        } else if (instance.is(ModMobEffects.nomuTenteki())) {
-            add(target, MobEffects.REGENERATION, instance.getDuration(), instance.getAmplifier());
-        } else if (instance.is(ModMobEffects.kiin())) {
-            add(target, MobEffects.FIRE_RESISTANCE, instance.getDuration(), instance.getAmplifier());
+        Holder<MobEffect> mapped = mappedVanilla(instance.getEffect());
+        if (mapped != null) {
+            add(target, mapped, instance.getDuration(), instance.getAmplifier());
         }
+    }
+
+    /**
+     * 写した元の効果だけが消された時（コマンド・他 MOD の除去）に、写し先も消す。写し先の残りが元より
+     * 長い物は、薬など別の出どころの効果なので残す。
+     */
+    public static void removeMirrored(LivingEntity target, MobEffectInstance removed) {
+        Holder<MobEffect> mapped = mappedVanilla(removed.getEffect());
+        if (mapped == null) {
+            return;
+        }
+        MobEffectInstance mirror = target.getEffect(mapped);
+        if (mirror != null && !mirror.isInfiniteDuration()
+                && mirror.getDuration() <= removed.getDuration() + EffectRules.MIRROR_REMOVE_SLACK_TICKS) {
+            target.removeEffect(mapped);
+        }
+    }
+
+    private static Holder<MobEffect> mappedVanilla(Holder<MobEffect> effect) {
+        if (effect.is(ModMobEffects.otoshidama())) {
+            return MobEffects.HERO_OF_THE_VILLAGE;
+        } else if (effect.is(ModMobEffects.sakura())) {
+            return MobEffects.SLOW_FALLING;
+        } else if (effect.is(ModMobEffects.nomuTenteki())) {
+            return MobEffects.REGENERATION;
+        } else if (effect.is(ModMobEffects.kiin())) {
+            return MobEffects.FIRE_RESISTANCE;
+        }
+        return null;
     }
 
     private static void add(LivingEntity target, Holder<MobEffect> effect, int duration, int amplifier) {
@@ -209,8 +244,7 @@ public final class P5EffectBehaviors {
             ItemStack copy = drop.getItem().copy();
             ItemEntity extra = new ItemEntity(level, drop.getX(), drop.getY(), drop.getZ(), copy);
             extra.setDeltaMovement(drop.getDeltaMovement());
-            drops.add(extra);
-            level.addFreshEntity(extra);
+            drops.add(extra); // 世界へ出すのはゲームが drops を処理する時（ここで足すと二重になる）
         }
     }
 
@@ -230,7 +264,8 @@ public final class P5EffectBehaviors {
         for (MobEffectInstance instance : harmful) {
             int duration = Math.max(1, instance.getDuration() / 2);
             target.removeEffect(instance.getEffect());
-            target.addEffect(new MobEffectInstance(instance.getEffect(), duration, instance.getAmplifier()));
+            target.addEffect(new MobEffectInstance(instance.getEffect(), duration, instance.getAmplifier(),
+                    instance.isAmbient(), instance.isVisible(), instance.showIcon()));
         }
     }
 

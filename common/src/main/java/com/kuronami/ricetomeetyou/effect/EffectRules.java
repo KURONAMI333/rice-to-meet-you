@@ -82,7 +82,8 @@ public final class EffectRules {
 
     // P5-6: 0.5 の甘味と茶の効果
     public static final double NIGORIKOSHI_KNOCKBACK_RESISTANCE = 1.0D;
-    public static final double ISOBE_MINING_SPEED = 4.0D;
+    /** 水中の採掘速度の属性（既定 0.2、掘る速さに掛かる）に足す値。0.2+0.8=1.0 で地上と同じ速さ。 */
+    public static final double ISOBE_MINING_SPEED = 0.8D;
     public static final double PURUPUU_FALL_MULTIPLIER = -1.0D;
     public static final double GUARD_RADIUS = 8.0D;
     public static final int GUARD_SCAN_INTERVAL = 40;
@@ -97,7 +98,12 @@ public final class EffectRules {
     public static final double DORA_RADIUS = 16.0D;
     public static final int DORA_SCAN_INTERVAL = 40;
     public static final float KIIN_LAVA_MULTIPLIER = 0.5F;
-    public static final double PURUPUU_BOUNCE = 0.4D;
+    /** 写し先のバニラ効果を、元の効果と一緒に消してよい残り時間の差（tick）。 */
+    public static final int MIRROR_REMOVE_SLACK_TICKS = 20;
+    /** ぷるぷる: 着地の下向きの速さに掛けて上向きに返す割合（スライムブロックは生き物で 1.0）。 */
+    public static final double PURUPUU_BOUNCE = 0.8D;
+    /** これより遅い着地（歩いて段差を降りる程度）では跳ねない。 */
+    public static final double PURUPUU_MIN_FALL_SPEED = 0.3D;
     public static final float HITOYASUMI_HEAL = 0.2F;
     public static final int HITOYASUMI_INTERVAL = 20;
     /** 朝顔: はしご・ツタを登る上向きの速さ（バニラは 0.2）に掛ける倍率。 */

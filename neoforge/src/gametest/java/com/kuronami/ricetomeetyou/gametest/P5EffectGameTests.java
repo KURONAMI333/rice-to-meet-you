@@ -224,10 +224,46 @@ public class P5EffectGameTests {
         eater.addEffect(new MobEffectInstance(ModMobEffects.purupuu(), 200));
         check(helper, Math.abs(eater.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER) - base
                 - EffectRules.PURUPUU_FALL_MULTIPLIER) < 1.0E-6, "purupuu did not cancel fall damage");
-        Vec3 bounced = P5EffectBehaviors.bounceMotion(new Vec3(0.0D, -1.0D, 0.0D), true);
-        check(helper, bounced.y > 0.0D, "purupuu did not bounce on landing");
-        check(helper, P5EffectBehaviors.bounceMotion(new Vec3(0.0D, -1.0D, 0.0D), false).y < 0.0D,
-                "purupuu bounced before landing");
+        helper.succeed();
+    }
+
+    /** ぷるぷるの豚は落ちて着地すると跳ね上がり、効果の無い豚は跳ねない（実際の落下と着地を通す）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3", timeoutTicks = 100)
+    public static void purupuuMobBouncesOnLanding(GameTestHelper helper) {
+        net.minecraft.world.entity.animal.Pig bouncy = helper.spawn(EntityType.PIG, new Vec3(0.5D, 7.0D, 0.5D));
+        net.minecraft.world.entity.animal.Pig plain = helper.spawn(EntityType.PIG, new Vec3(2.5D, 7.0D, 2.5D));
+        bouncy.addEffect(new MobEffectInstance(ModMobEffects.purupuu(), 400));
+        double[] peak = {0.0D, 0.0D, 0.0D};
+        helper.onEachTick(() -> {
+            peak[2] = Math.min(peak[2], bouncy.getDeltaMovement().y);
+            peak[0] = Math.max(peak[0], bouncy.getDeltaMovement().y);
+            peak[1] = Math.max(peak[1], plain.getDeltaMovement().y);
+        });
+        helper.runAfterDelay(60, () -> {
+            // 跳ね返しは着地の速さ×PURUPUU_BOUNCE、観測はその tick の重力と空気抵抗を引いた後。
+            check(helper, peak[2] < -EffectRules.PURUPUU_MIN_FALL_SPEED
+                    && peak[0] >= (-peak[2] * EffectRules.PURUPUU_BOUNCE - 0.08D) * 0.98D - 1.0E-3D, "a purupuu pig did not bounce on landing (peak " + peak[0] + ", fastest fall " + peak[2] + ")");
+            check(helper, peak[1] < 0.2D, "a plain pig bounced on landing (peak " + peak[1] + ")");
+            helper.succeed();
+        });
+    }
+
+    /** 写し元（キーン）だけが消されたら写し先の火炎耐性も消え、薬など長い火炎耐性は残る。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void mirroredVanillaEffectLeavesWithItsSource(GameTestHelper helper) {
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        eater.addEffect(new MobEffectInstance(ModMobEffects.kiin(), 200));
+        check(helper, eater.hasEffect(MobEffects.FIRE_RESISTANCE), "kiin did not grant fire resistance");
+        eater.removeEffect(ModMobEffects.kiin());
+        check(helper, !eater.hasEffect(MobEffects.FIRE_RESISTANCE), "fire resistance outlived kiin");
+
+        ServerPlayer drinker = helper.makeMockServerPlayerInLevel();
+        drinker.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 4000));
+        drinker.addEffect(new MobEffectInstance(ModMobEffects.kiin(), 200));
+        drinker.removeEffect(ModMobEffects.kiin());
+        check(helper, drinker.hasEffect(MobEffects.FIRE_RESISTANCE), "removing kiin took a potion's fire resistance");
         helper.succeed();
     }
 
@@ -388,6 +424,9 @@ public class P5EffectGameTests {
         eater.addEffect(new MobEffectInstance(ModMobEffects.isobe(), 200));
         check(helper, Math.abs(eater.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED) - base
                 - EffectRules.ISOBE_MINING_SPEED) < 1.0E-6, "isobe did not speed up submerged mining");
+        // 水中では掘る速さにこの属性が掛かる（既定 0.2）。1.0 で地上と同じ速さ。
+        check(helper, Math.abs(eater.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED) - 1.0D) < 1.0E-6,
+                "isobe must make underwater mining exactly as fast as on land");
         helper.succeed();
     }
 
