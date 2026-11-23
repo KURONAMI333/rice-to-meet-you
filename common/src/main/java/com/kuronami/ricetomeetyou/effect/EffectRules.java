@@ -54,6 +54,31 @@ public final class EffectRules {
     public static final int NIGHT_END = 23000;
     public static final int CHIKUWA_SURFACE_DEPTH = 2;
 
+    // P4-F: 0.4 の料理の効果
+    public static final int KARAKUCHI_FIRE_SECONDS = 4;
+    public static final double TSUKUNE_RADIUS = 16.0D;
+    public static final double TORIKAWA_ARMOR = 4.0D;
+    public static final float SUNAGIMO_SPEED_MULTIPLIER = 4.0F;
+    public static final double DOKYOU_ATTACK_BONUS = 6.0D;
+    public static final float DOKYOU_HEALTH_THRESHOLD = 8.0F;
+    public static final double SABA_YOMU_DODGE_CHANCE = 0.35D;
+    public static final float TEPPAN_DAMAGE_THRESHOLD = 6.0F;
+    public static final float TEPPAN_DAMAGE_MULTIPLIER = 0.5F;
+    public static final double KAKIATSUMERU_RADIUS = 8.0D;
+    public static final int GENDAN_EXTEND_TICKS = 200;
+    public static final double KOROMO_ARMOR = 3.0D;
+    public static final double KATSUO_BUSHI_ATTACK_DAMAGE = 3.0D;
+    public static final int MAKU_RADIUS = 2;
+    public static final double UMAMI_DURATION_MULTIPLIER = 1.5D;
+    public static final double KOUBASHII_RADIUS = 12.0D;
+    public static final int KOUBASHII_SCAN_INTERVAL = 40;
+    public static final double TOUFU_KENCHIKU_RANGE_BONUS = 3.0D;
+    public static final double OYAKO_RADIUS = 8.0D;
+    public static final int OYAKO_REGENERATION_TICKS = 100;
+    public static final float ISHAIRAZU_HEAL = 6.0F;
+    public static final double BUBUZUKE_RADIUS = 6.0D;
+    public static final double BUBUZUKE_PUSH = 0.6D;
+
     private EffectRules() {
     }
 
