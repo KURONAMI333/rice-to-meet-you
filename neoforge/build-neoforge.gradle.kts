@@ -45,6 +45,8 @@ dependencies {
     compileOnly("mezz.jei:jei-1.21.1-neoforge:19.70.0.469")
     // EMI は任意。API だけをコンパイル時に参照し、配布 JAR には入れない。
     compileOnly("maven.modrinth:emi:1.1.24+1.21.1+neoforge")
+    // Jade も任意。ツールチップの API だけをコンパイル時に参照する。
+    compileOnly("maven.modrinth:jade:15.10.6+neoforge")
 }
 
 sourceSets {
