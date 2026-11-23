@@ -6,22 +6,23 @@ import java.util.List;
 import com.kuronami.ricetomeetyou.effect.EffectIds;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 
-/** 0.3 の料理26品。器は丼、手の型は湯切り（LIFT）。BASE_FIXED は触らず registerFixed で足す。 */
+/**
+ * 0.3 の料理26品。器は丼、手の型は湯切り（LIFT）。BASE_FIXED は触らず registerFixed で足す。
+ * 丼の容量は6（VesselCatalog）なので、部品は既存の豚骨・味噌ラーメンと同じく6つまでにする（PENDING #80）。
+ */
 public final class P3cDishes {
 
     public static final FixedDish SHOYU_RAMEN = dish("shoyu_ramen", EffectIds.YONAKI_SOBA,
-            "chicken_broth", "soy_sauce", "boiled_noodles_medium", "chashu", "menma",
-            "naruto", "scallion", "nori", "ajitama");
+            "chicken_broth", "soy_sauce", "boiled_noodles_medium", "chashu", "naruto", "nori");
     public static final FixedDish SHIO_RAMEN = dish("shio_ramen", EffectIds.CLEANSING,
             "chicken_broth", "salt", "boiled_noodles_medium", "chashu", "menma", "scallion");
     public static final FixedDish TSUKEMEN = dish("tsukemen", EffectIds.OMORI,
-            "tonkotsu_broth", "soy_sauce", "dashi", "boiled_noodles_thick", "chashu",
-            "menma", "ajitama", "nori");
+            "tonkotsu_broth", "soy_sauce", "boiled_noodles_thick", "chashu", "ajitama", "nori");
     public static final FixedDish ICHIRAN_RAMEN = dish("ichiran_ramen", EffectIds.AJISHUCHU,
             "tonkotsu_broth", "ichiran_sauce", "boiled_noodles_thin", "chashu", "scallion");
     public static final FixedDish JIRO_RAMEN = dish("jiro_ramen", EffectIds.MASHIMASHI,
-            "tonkotsu_broth", "soy_sauce", "back_fat", "boiled_noodles_thick", "bean_sprouts",
-            "cabbage", "minecraft:porkchop", "garlic");
+            "tonkotsu_broth", "soy_sauce", "boiled_noodles_thick", "bean_sprouts",
+            "minecraft:porkchop", "garlic");
 
     public static final FixedDish KAKE_SOBA = noodle("kake_soba", "boiled_soba", EffectIds.TACHIGUI, "tsuyu", "scallion");
     public static final FixedDish KITSUNE_SOBA = noodle("kitsune_soba", "boiled_soba", EffectIds.INARI, "tsuyu", "inari_age");
