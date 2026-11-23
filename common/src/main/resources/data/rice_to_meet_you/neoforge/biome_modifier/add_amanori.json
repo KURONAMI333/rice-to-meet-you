@@ -1,6 +1,21 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#rice_to_meet_you:amanori_shores",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#rice_to_meet_you:amanori_shores",
+      {
+        "type": "neoforge:and",
+        "values": [
+          "#c:is_stony_shores",
+          {
+            "type": "neoforge:not",
+            "value": "#rice_to_meet_you:vanilla_overworld"
+          }
+        ]
+      }
+    ]
+  },
   "features": "rice_to_meet_you:amanori",
   "step": "vegetal_decoration"
 }

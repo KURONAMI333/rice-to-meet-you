@@ -1,6 +1,21 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_ocean",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#minecraft:is_ocean",
+      {
+        "type": "neoforge:and",
+        "values": [
+          "#c:is_ocean",
+          {
+            "type": "neoforge:not",
+            "value": "#rice_to_meet_you:vanilla_overworld"
+          }
+        ]
+      }
+    ]
+  },
   "features": "rice_to_meet_you:sea_urchin",
   "step": "vegetal_decoration"
 }

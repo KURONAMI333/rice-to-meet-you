@@ -1,6 +1,27 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#rice_to_meet_you:wild_adzuki",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#rice_to_meet_you:wild_adzuki",
+      {
+        "type": "neoforge:and",
+        "values": [
+          {
+            "type": "neoforge:and",
+            "values": [
+              "#c:is_forest",
+              "#c:is_temperate"
+            ]
+          },
+          {
+            "type": "neoforge:not",
+            "value": "#rice_to_meet_you:vanilla_overworld"
+          }
+        ]
+      }
+    ]
+  },
   "features": "rice_to_meet_you:wild_adzuki",
   "step": "vegetal_decoration"
 }

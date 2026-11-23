@@ -1,6 +1,21 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": "#rice_to_meet_you:spawns_eel",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#rice_to_meet_you:spawns_eel",
+      {
+        "type": "neoforge:and",
+        "values": [
+          "#c:is_river",
+          {
+            "type": "neoforge:not",
+            "value": "#rice_to_meet_you:vanilla_overworld"
+          }
+        ]
+      }
+    ]
+  },
   "spawners": {
     "type": "rice_to_meet_you:eel",
     "weight": 4,

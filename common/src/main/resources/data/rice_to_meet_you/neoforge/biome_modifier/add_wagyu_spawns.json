@@ -1,6 +1,34 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": "#rice_to_meet_you:spawns_wagyu",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#rice_to_meet_you:spawns_wagyu",
+      {
+        "type": "neoforge:and",
+        "values": [
+          {
+            "type": "neoforge:or",
+            "values": [
+              "#c:is_plains",
+              "#c:is_floral",
+              {
+                "type": "neoforge:and",
+                "values": [
+                  "#c:is_forest",
+                  "#c:is_temperate"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "neoforge:not",
+            "value": "#rice_to_meet_you:vanilla_overworld"
+          }
+        ]
+      }
+    ]
+  },
   "spawners": {
     "type": "rice_to_meet_you:wagyu",
     "weight": 1,

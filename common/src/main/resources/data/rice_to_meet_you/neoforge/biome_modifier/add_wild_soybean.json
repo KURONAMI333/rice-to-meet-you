@@ -1,6 +1,21 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#rice_to_meet_you:wild_soybean",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#rice_to_meet_you:wild_soybean",
+      {
+        "type": "neoforge:and",
+        "values": [
+          "#c:is_plains",
+          {
+            "type": "neoforge:not",
+            "value": "#rice_to_meet_you:vanilla_overworld"
+          }
+        ]
+      }
+    ]
+  },
   "features": "rice_to_meet_you:wild_soybean",
   "step": "vegetal_decoration"
 }

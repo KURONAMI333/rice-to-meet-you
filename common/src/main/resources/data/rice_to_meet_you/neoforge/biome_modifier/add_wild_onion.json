@@ -1,6 +1,21 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#rice_to_meet_you:wild_onion",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#rice_to_meet_you:wild_onion",
+      {
+        "type": "neoforge:and",
+        "values": [
+          "#c:is_plains",
+          {
+            "type": "neoforge:not",
+            "value": "#rice_to_meet_you:vanilla_overworld"
+          }
+        ]
+      }
+    ]
+  },
   "features": "rice_to_meet_you:wild_onion",
   "step": "vegetal_decoration"
 }

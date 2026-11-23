@@ -1,6 +1,27 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#rice_to_meet_you:wild_cabbage",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#rice_to_meet_you:wild_cabbage",
+      {
+        "type": "neoforge:and",
+        "values": [
+          {
+            "type": "neoforge:or",
+            "values": [
+              "#c:is_beach",
+              "#c:is_stony_shores"
+            ]
+          },
+          {
+            "type": "neoforge:not",
+            "value": "#rice_to_meet_you:vanilla_overworld"
+          }
+        ]
+      }
+    ]
+  },
   "features": "rice_to_meet_you:wild_cabbage",
   "step": "vegetal_decoration"
 }

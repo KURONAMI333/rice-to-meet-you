@@ -1,6 +1,27 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": "#rice_to_meet_you:spawns_yellowtail",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#rice_to_meet_you:spawns_yellowtail",
+      {
+        "type": "neoforge:and",
+        "values": [
+          {
+            "type": "neoforge:and",
+            "values": [
+              "#c:is_ocean",
+              "#c:is_temperate"
+            ]
+          },
+          {
+            "type": "neoforge:not",
+            "value": "#rice_to_meet_you:vanilla_overworld"
+          }
+        ]
+      }
+    ]
+  },
   "spawners": {
     "type": "rice_to_meet_you:yellowtail",
     "weight": 3,

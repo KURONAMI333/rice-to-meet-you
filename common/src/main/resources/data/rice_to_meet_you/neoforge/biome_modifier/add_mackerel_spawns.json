@@ -1,6 +1,30 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": "#rice_to_meet_you:spawns_mackerel",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#rice_to_meet_you:spawns_mackerel",
+      {
+        "type": "neoforge:and",
+        "values": [
+          {
+            "type": "neoforge:and",
+            "values": [
+              "#c:is_ocean",
+              {
+                "type": "neoforge:not",
+                "value": "#c:is_hot"
+              }
+            ]
+          },
+          {
+            "type": "neoforge:not",
+            "value": "#rice_to_meet_you:vanilla_overworld"
+          }
+        ]
+      }
+    ]
+  },
   "spawners": {
     "type": "rice_to_meet_you:mackerel",
     "weight": 5,
