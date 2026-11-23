@@ -277,19 +277,17 @@ public class P5EffectGameTests {
     @GameTest(template = "empty3x3x3")
     public static void asagaoSpeedsClimbing(GameTestHelper helper) {
         ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.LADDER.defaultBlockState());
         BlockPos abs = helper.absolutePos(new BlockPos(1, 2, 1));
         eater.setPos(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
-        helper.setBlock(new BlockPos(1, 2, 1), Blocks.LADDER.defaultBlockState());
+        eater.setJumping(true);
+        double plain = eater.handleRelativeFrictionAndCalculateMovement(Vec3.ZERO, 0.6F).y;
+        eater.setPos(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
+        eater.setDeltaMovement(Vec3.ZERO);
         eater.addEffect(new MobEffectInstance(ModMobEffects.asagao(), 200));
-        P5EffectBehaviors.tickClimbSpeed(eater);
-        check(helper, eater.getAttribute(Attributes.MOVEMENT_SPEED)
-                .getModifier(P5EffectBehaviors.ASAGAO_MODIFIER) != null,
-                "asagao did not speed up climbing");
-        eater.removeEffect(ModMobEffects.asagao());
-        P5EffectBehaviors.tickClimbSpeed(eater);
-        check(helper, eater.getAttribute(Attributes.MOVEMENT_SPEED)
-                .getModifier(P5EffectBehaviors.ASAGAO_MODIFIER) == null,
-                "asagao kept the speed after the effect ended");
+        double faster = eater.handleRelativeFrictionAndCalculateMovement(Vec3.ZERO, 0.6F).y;
+        check(helper, plain > 0.0D, "the player did not climb the ladder at all: " + plain);
+        check(helper, faster > plain * 1.5D, "asagao did not speed up climbing: " + plain + " -> " + faster);
         helper.succeed();
     }
 
@@ -319,9 +317,15 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void tsubakiFloatsOnPowderSnow(GameTestHelper helper) {
-        Vec3 floating = P5EffectBehaviors.powderSnowMotion(new Vec3(0.0D, -1.0D, 0.0D));
-        check(helper, floating.y >= 0.0D, "tsubaki let the player sink into powder snow");
-        check(helper, floating.x == 0.0D && floating.z == 0.0D, "tsubaki changed the horizontal movement");
+        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        check(helper, !net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(eater),
+                "a bare player already walks on powder snow");
+        eater.addEffect(new MobEffectInstance(ModMobEffects.tsubaki(), 200));
+        check(helper, net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(eater),
+                "tsubaki let the player sink into powder snow");
+        eater.removeEffect(ModMobEffects.tsubaki());
+        check(helper, !net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(eater),
+                "tsubaki kept working after the effect ended");
         helper.succeed();
     }
 

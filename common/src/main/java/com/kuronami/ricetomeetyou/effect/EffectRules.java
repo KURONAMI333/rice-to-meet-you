@@ -100,7 +100,8 @@ public final class EffectRules {
     public static final double PURUPUU_BOUNCE = 0.4D;
     public static final float HITOYASUMI_HEAL = 0.2F;
     public static final int HITOYASUMI_INTERVAL = 20;
-    public static final double ASAGAO_SPEED_BONUS = 1.0D;
+    /** 朝顔: はしご・ツタを登る上向きの速さ（バニラは 0.2）に掛ける倍率。 */
+    public static final double ASAGAO_CLIMB_MULTIPLIER = 1.6D;
     public static final float HARAMOCHI_EXHAUSTION_MULTIPLIER = 0.5F;
     public static final int HARAMOCHI_INTERVAL = 20;
 

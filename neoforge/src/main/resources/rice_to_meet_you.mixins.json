@@ -4,6 +4,7 @@
   "package": "com.kuronami.ricetomeetyou.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AsagaoClimbMixin",
     "DiveGearAirMixin",
     "DoyoNoUshiExhaustionMixin",
     "EntityWaterCurrentMixin",
@@ -18,7 +19,8 @@
     "ShimatsuHurtMixin",
     "SolsticeFreezeMixin",
     "TachiguiEatSpeedMixin",
-    "TeahouseStepSoundMixin"
+    "TeahouseStepSoundMixin",
+    "TsubakiPowderSnowMixin"
   ],
   "client": [
     "LocalPlayerNoSlowMixin",

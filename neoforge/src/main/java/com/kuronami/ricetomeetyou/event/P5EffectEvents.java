@@ -95,9 +95,7 @@ public final class P5EffectEvents {
         P5EffectBehaviors.glowNearbyMobs(level, player);
         P5EffectBehaviors.extinguishFire(player);
         P5EffectBehaviors.healWhileRiding(player);
-        P5EffectBehaviors.tickClimbSpeed(player);
         P5EffectBehaviors.growCrops(level, player);
-        P5EffectBehaviors.floatOnPowderSnow(player);
         P5EffectBehaviors.slowFood(player);
     }
 }

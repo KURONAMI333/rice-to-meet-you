@@ -35,9 +35,6 @@ import net.minecraft.world.phys.Vec3;
 /** P5-6: 0.5 の甘味と茶の効果の判定（イベントと GameTest が同じ関数を通る）。 */
 public final class P5EffectBehaviors {
 
-    public static final ResourceLocation ASAGAO_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "asagao_climb");
-
     private P5EffectBehaviors() {
     }
 
@@ -193,26 +190,12 @@ public final class P5EffectBehaviors {
         target.addEffect(new MobEffectInstance(effect, duration, amplifier));
     }
 
-    /** 朝顔: ツタ・はしごを登っている間だけ登る速さが上がる。 */
-    public static void tickClimbSpeed(Player player) {
-        BlockPos feet = player.blockPosition();
-        boolean climbing = player.level().getBlockState(feet).is(Blocks.LADDER)
-                || player.level().getBlockState(feet).is(Blocks.VINE)
-                || player.level().getBlockState(feet.above()).is(Blocks.LADDER)
-                || player.level().getBlockState(feet.above()).is(Blocks.VINE);
-        var attribute = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-        if (attribute == null) {
-            return;
+    /** 朝顔: はしご・ツタを登っている間、上向きの速さを {@link EffectRules#ASAGAO_CLIMB_MULTIPLIER} 倍にする。 */
+    public static Vec3 asagaoClimb(LivingEntity entity, Vec3 motion) {
+        if (motion.y <= 0.0D || !entity.onClimbable() || !entity.hasEffect(ModMobEffects.asagao())) {
+            return motion;
         }
-        boolean active = player.hasEffect(ModMobEffects.asagao()) && climbing;
-        var current = attribute.getModifier(ASAGAO_MODIFIER);
-        if (active && current == null) {
-            attribute.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                    ASAGAO_MODIFIER, EffectRules.ASAGAO_SPEED_BONUS,
-                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
-        } else if (!active && current != null) {
-            attribute.removeModifier(ASAGAO_MODIFIER);
-        }
+        return new Vec3(motion.x, motion.y * EffectRules.ASAGAO_CLIMB_MULTIPLIER, motion.z);
     }
 
     /** 紅葉狩り: 動物を倒した時のドロップが増える。 */
@@ -231,18 +214,9 @@ public final class P5EffectBehaviors {
         }
     }
 
-    /** 椿: 粉雪の上を沈まずに歩ける（沈む速度を止める）。 */
-    public static Vec3 powderSnowMotion(Vec3 motion) {
-        return new Vec3(motion.x, Math.max(0.0D, motion.y), motion.z);
-    }
-
-    public static void floatOnPowderSnow(Player player) {
-        if (!player.hasEffect(ModMobEffects.tsubaki())
-                || !player.level().getBlockState(player.blockPosition().below()).is(Blocks.POWDER_SNOW)) {
-            return;
-        }
-        player.setDeltaMovement(powderSnowMotion(player.getDeltaMovement()));
-        player.hurtMarked = true;
+    /** 椿: 粉雪の上を沈まずに歩ける（バニラの革のブーツと同じ判定に乗せる）。 */
+    public static boolean tsubakiWalksOnPowderSnow(net.minecraft.world.entity.Entity entity) {
+        return entity instanceof LivingEntity living && living.hasEffect(ModMobEffects.tsubaki());
     }
 
     /** ほっとする: 悪い効果の残り時間が半分になる。 */
