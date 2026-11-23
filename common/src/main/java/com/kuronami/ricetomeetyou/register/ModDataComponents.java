@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.register;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.dish.Ingredient;
 import com.kuronami.ricetomeetyou.dish.IngredientListData;
+import com.kuronami.ricetomeetyou.dish.RamenOrderData;
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.prep.PoisonMark;
@@ -58,6 +59,12 @@ public final class ModDataComponents {
             .networkSynchronized(ByteBufCodecs.VAR_INT)
             .build();
 
+    public static final DataComponentType<RamenOrderData> RAMEN_ORDER =
+            DataComponentType.<RamenOrderData>builder()
+                    .persistent(RamenOrderData.CODEC)
+                    .networkSynchronized(RamenOrderData.STREAM_CODEC)
+                    .build();
+
     private ModDataComponents() {
     }
 
@@ -69,6 +76,7 @@ public final class ModDataComponents {
         DATA_COMPONENTS.register("ikejime", () -> IKEJIME);
         DATA_COMPONENTS.register("live_fish", () -> LIVE_FISH);
         DATA_COMPONENTS.register("prep_strokes", () -> PREP_STROKES);
+        DATA_COMPONENTS.register("ramen_order", () -> RAMEN_ORDER);
     }
 
     public static void setQuality(ItemStack stack, Quality quality) {
@@ -89,5 +97,17 @@ public final class ModDataComponents {
     public static java.util.List<Ingredient> getIngredients(ItemStack stack) {
         IngredientListData data = stack.get(INGREDIENTS);
         return data == null ? IngredientListData.DEFAULT.ingredients() : data.ingredients();
+    }
+
+    public static RamenOrderData getRamenOrder(ItemStack stack) {
+        return stack.get(RAMEN_ORDER);
+    }
+
+    public static void setRamenOrder(ItemStack stack, RamenOrderData order) {
+        if (order == null) {
+            stack.remove(RAMEN_ORDER);
+        } else {
+            stack.set(RAMEN_ORDER, order);
+        }
     }
 }

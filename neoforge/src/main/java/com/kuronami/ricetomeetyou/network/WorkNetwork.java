@@ -58,6 +58,9 @@ public final class WorkNetwork {
                 WorkStartPayload.TYPE, WorkStartPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> clientStartHandler.accept(payload)));
 
+        event.registrar("3").playToServer(
+                RamenOrderPayload.TYPE, RamenOrderPayload.CODEC, RamenOrderNetwork::handle);
+
         WorkRecordManager.setStartListener(info -> {
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
             if (server == null) {

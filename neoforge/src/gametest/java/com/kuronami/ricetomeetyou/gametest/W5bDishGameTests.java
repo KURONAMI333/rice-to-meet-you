@@ -6,7 +6,10 @@ import java.util.UUID;
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
 import com.kuronami.ricetomeetyou.device.WaitTime;
+import com.kuronami.ricetomeetyou.dish.BowlAssembly;
 import com.kuronami.ricetomeetyou.dish.DishTooltip;
+import com.kuronami.ricetomeetyou.dish.RamenOrderData;
+import com.kuronami.ricetomeetyou.dish.RamenStyles;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
@@ -323,6 +326,115 @@ public class W5bDishGameTests {
         } finally {
             WaitTime.setSpeedMultiplierOverride(null);
         }
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void brothComponentMarksTheOriginalRamenAndKaedamaKeepsOrderValues(GameTestHelper helper) {
+        helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
+        vessel(helper).selectOrder(new RamenOrderData("", RamenStyles.JIRO, new int[]{99, -1, 2, 1}));
+        check(helper, java.util.Arrays.equals(vessel(helper).ramenOrder().values(), new int[]{2, 0, 2, 1}),
+                "out of range order values were not clamped");
+
+        placeAll(helper, List.of(
+                new ItemStack(ModItems.TONKOTSU_BROTH.get()),
+                new ItemStack(ModItems.SOY_SAUCE.get()),
+                quality(ModItems.BOILED_NOODLES_THIN.get(), Quality.SUPERB),
+                new ItemStack(ModItems.CHASHU.get()),
+                new ItemStack(ModCrops.produce("scallion").asItem()),
+                new ItemStack(ModItems.RED_GINGER.get())));
+        ItemStack ramen = vessel(helper).contents().placedItems().get(0);
+        RamenOrderData onDish = ModDataComponents.getRamenOrder(ramen);
+        check(helper, onDish != null && RamenStyles.TONKOTSU.equals(onDish.dishId())
+                && RamenStyles.JIRO.equals(onDish.form())
+                && java.util.Arrays.equals(onDish.values(), new int[]{2, 0, 2, 1}),
+                "the assembled ramen did not carry the order sheet values");
+
+        eat(helper);
+        ItemStack broth = vessel(helper).contents().placedItems().get(0);
+        RamenOrderData onBroth = ModDataComponents.getRamenOrder(broth);
+        check(helper, onBroth != null && RamenStyles.TONKOTSU.equals(onBroth.dishId())
+                && RamenStyles.JIRO.equals(onBroth.form())
+                && java.util.Arrays.equals(onBroth.values(), new int[]{2, 0, 2, 1}),
+                "the broth did not carry the original ramen id and order values");
+
+        place(helper, quality(ModItems.BOILED_NOODLES_THIN.get(), Quality.FINE), 0);
+        ItemStack refilled = vessel(helper).contents().placedItems().get(0);
+        RamenOrderData restored = ModDataComponents.getRamenOrder(refilled);
+        check(helper, refilled.getItem() == ModItems.TONKOTSU_RAMEN.get()
+                && ModDataComponents.getQuality(refilled) == Quality.FINE
+                && restored != null && RamenStyles.JIRO.equals(restored.form())
+                && java.util.Arrays.equals(restored.values(), new int[]{2, 0, 2, 1}),
+                "kaedama did not restore the ramen with its order values");
+        done(helper);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void kaedamaRefusesMismatchedWidthAndUnknownDish(GameTestHelper helper) {
+        ItemStack broth = new ItemStack(ModItems.RAMEN_BROTH.get());
+        ModDataComponents.setRamenOrder(broth, RamenOrderData.forDish(RamenStyles.TONKOTSU));
+        check(helper, BowlAssembly.refill(broth,
+                quality(ModItems.BOILED_NOODLES_THICK.get(), Quality.FINE)).isEmpty(),
+                "thick noodles rebuilt a thin ramen");
+
+        ModDataComponents.setRamenOrder(broth, RamenOrderData.forDish("rice_to_meet_you:shoyu_ramen"));
+        check(helper, BowlAssembly.refill(broth,
+                quality(ModItems.BOILED_NOODLES_THIN.get(), Quality.FINE)).isEmpty(),
+                "an unregistered ramen id produced a bowl");
+        check(helper, RamenStyles.matches(RamenStyles.SHOYU, "rice_to_meet_you:boiled_noodles_medium")
+                && !RamenStyles.matches(RamenStyles.SHOYU, "rice_to_meet_you:boiled_noodles_thin"),
+                "medium ramen width is wrong");
+        done(helper);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void legacyBrothWithoutComponentKeepsTheOldNoodleMapping(GameTestHelper helper) {
+        ItemStack broth = new ItemStack(ModItems.RAMEN_BROTH.get());
+        ItemStack thin = BowlAssembly.refill(broth,
+                quality(ModItems.BOILED_NOODLES_THIN.get(), Quality.FINE));
+        check(helper, thin.getItem() == ModItems.TONKOTSU_RAMEN.get(),
+                "old broth did not map thin noodles to tonkotsu");
+        ItemStack thick = BowlAssembly.refill(broth,
+                quality(ModItems.BOILED_NOODLES_THICK.get(), Quality.FINE));
+        check(helper, thick.getItem() == ModItems.MISO_RAMEN.get(),
+                "old broth did not map thick noodles to miso");
+        done(helper);
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void allSevenRamenWidthsAreMarkedByStringId(GameTestHelper helper) {
+        String[] dishes = {RamenStyles.ICHIRAN, RamenStyles.TONKOTSU, RamenStyles.SHOYU,
+                RamenStyles.SHIO, RamenStyles.MISO, RamenStyles.TSUKEMEN, RamenStyles.JIRO};
+        String[] widths = {RamenStyles.THIN, RamenStyles.THIN, RamenStyles.MEDIUM,
+                RamenStyles.MEDIUM, RamenStyles.THICK, RamenStyles.THICK, RamenStyles.THICK};
+        for (int i = 0; i < dishes.length; i++) {
+            String noodleId = "rice_to_meet_you:boiled_noodles_" + widths[i];
+            check(helper, RamenStyles.matches(dishes[i], noodleId), "wrong width for " + dishes[i]);
+            check(helper, !RamenStyles.matches(dishes[i],
+                    widths[i].equals(RamenStyles.THICK) ? "rice_to_meet_you:boiled_noodles_thin"
+                            : "rice_to_meet_you:boiled_noodles_thick"), "width accepted both ways for " + dishes[i]);
+            ItemStack broth = new ItemStack(ModItems.RAMEN_BROTH.get());
+            ModDataComponents.setRamenOrder(broth, RamenOrderData.forDish(dishes[i]));
+            ItemStack noodles = widths[i].equals(RamenStyles.THIN)
+                    ? quality(ModItems.BOILED_NOODLES_THIN.get(), Quality.FINE)
+                    : widths[i].equals(RamenStyles.THICK)
+                            ? quality(ModItems.BOILED_NOODLES_THICK.get(), Quality.FINE)
+                            : ItemStack.EMPTY;
+            if (!noodles.isEmpty()) {
+                ItemStack result = BowlAssembly.refill(broth, noodles);
+                boolean registered = dishes[i].equals(RamenStyles.TONKOTSU) || dishes[i].equals(RamenStyles.MISO);
+                if (registered) {
+                    check(helper, !result.isEmpty() && RamenStyles.isRamen(BowlAssembly.idOf(result)),
+                            "kaedama did not restore the registered dish " + dishes[i]);
+                } else {
+                    check(helper, result.isEmpty(), "an unregistered dish was restored: " + dishes[i]);
+                }
+            }
+        }
+        done(helper);
     }
 
     @PrefixGameTestTemplate(false)

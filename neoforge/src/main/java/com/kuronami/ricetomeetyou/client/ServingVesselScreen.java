@@ -13,7 +13,7 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
     public ServingVesselScreen(ServingVesselMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 160;
-        this.imageHeight = 96;
+        this.imageHeight = 140;
     }
 
     @Override
@@ -28,6 +28,17 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
             int index = i;
             addRenderableWidget(Button.builder(label, button -> this.menu.select(index))
                     .pos(x + 12, y + 20 + i * 22)
+                    .size(136, 20)
+                    .build());
+        }
+        if (com.kuronami.ricetomeetyou.serving.VesselCatalog.DONBURI.id()
+                .equals(this.menu.definition().id()) && this.menu.vessel() != null) {
+            var vessel = this.menu.vessel();
+            addRenderableWidget(Button.builder(
+                    Component.literal("Order Sheet"),
+                    button -> this.minecraft.setScreen(new OrderSheetScreen(
+                            vessel.getBlockPos(), vessel.ramenOrder())))
+                    .pos(x + 12, y + 22 + choices.size() * 22)
                     .size(136, 20)
                     .build());
         }
