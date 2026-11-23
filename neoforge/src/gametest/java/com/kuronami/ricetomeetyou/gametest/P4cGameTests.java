@@ -247,6 +247,39 @@ public class P4cGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void okonomiyakiIsAssembledFromPartsOnThePlate(GameTestHelper helper) {
+        helper.setBlock(VESSEL, ModBlocks.PLATE.get().defaultBlockState());
+        Item[] parts = { ModItems.GRILLED_OKONOMIYAKI.get(), ModItems.OKONOMI_SAUCE.get(),
+                ModItems.MAYONNAISE.get(), ModItems.KATSUOBUSHI.get() };
+        int[] cells = { 0, 2, 6, 8 };
+        for (int i = 0; i < parts.length; i++) {
+            Player cook = mockPlayer(helper, ItemStack.EMPTY, false);
+            ItemStack part = i == 0 ? quality(parts[i], Quality.FINE) : new ItemStack(parts[i]);
+            cook.setItemInHand(InteractionHand.MAIN_HAND, part.copy());
+            check(helper, helper.getBlockState(VESSEL).useItemOn(part, helper.getLevel(), cook,
+                            InteractionHand.MAIN_HAND, hitFor(helper, VESSEL, cells[i]))
+                            == ItemInteractionResult.SUCCESS,
+                    "the plate refused the part " + parts[i]);
+        }
+        VesselBlockEntity vessel = vessel(helper);
+        check(helper, vessel.contents().count() == 1
+                        && vessel.contents().placedItems().get(0).getItem() == ModItems.OKONOMIYAKI.get(),
+                "the parts on the plate did not become okonomiyaki: " + vessel.contents().placedItems());
+        check(helper, ModDataComponents.getQuality(vessel.contents().placedItems().get(0)) == Quality.FINE,
+                "okonomiyaki did not keep the grilled part quality");
+        helper.succeed();
+    }
+
+    private static BlockHitResult hitFor(GameTestHelper helper, BlockPos local, int cell) {
+        BlockPos abs = helper.absolutePos(local);
+        int column = cell % 3;
+        int row = cell / 3;
+        return new BlockHitResult(new Vec3(abs.getX() + (column + 0.5D) / 3.0D,
+                abs.getY() + 1.0D, abs.getZ() + (row + 0.5D) / 3.0D), Direction.UP, abs, false);
+    }
+
     private static void raw(GameTestHelper helper, Item input, Item second, Item expected) {
         helper.setBlock(PREP, ModBlocks.PREP_TABLE.get().defaultBlockState()
                 .setValue(PrepTableBlock.HORIZONTAL_FACING, Direction.SOUTH));
