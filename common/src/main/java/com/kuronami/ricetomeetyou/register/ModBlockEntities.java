@@ -28,7 +28,8 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("device", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new DeviceBlockEntity(pos, state),
                     ModBlocks.KAMA.get(), ModBlocks.SHIKOMI_DARU.get(), ModBlocks.SUSHI_OKE.get(),
-                    ModBlocks.POT.get(), ModBlocks.PAN.get(), ModBlocks.FRYER.get(), ModBlocks.GRILL.get(),
+                    ModBlocks.POT.get(), ModBlocks.PAN.get(), ModBlocks.TAKOYAKI_PLATE.get(),
+                    ModBlocks.FRYER.get(), ModBlocks.GRILL.get(),
                     ModBlocks.STONE_MILL.get(), ModBlocks.DRYING_BASKET.get(),
                     ModBlocks.STEAMER.get(), ModBlocks.MORTAR.get()
             ).build(null));

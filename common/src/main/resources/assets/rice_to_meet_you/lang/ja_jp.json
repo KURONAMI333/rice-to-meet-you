@@ -521,5 +521,13 @@
   "item.rice_to_meet_you.chicken_heart": "ハツ",
   "item.rice_to_meet_you.kombu_tsukudani": "昆布の佃煮",
   "item.rice_to_meet_you.soy_milk": "豆乳",
-  "item.rice_to_meet_you.yuba": "湯葉"
+  "item.rice_to_meet_you.yuba": "湯葉",
+  "block.rice_to_meet_you.takoyaki_plate": "たこ焼き器",
+  "item.rice_to_meet_you.takoyaki_plate": "たこ焼き器",
+  "item.rice_to_meet_you.takoyaki_batter": "たこ焼きの生地",
+  "item.rice_to_meet_you.chopped_octopus": "刻んだたこ",
+  "item.rice_to_meet_you.grilled_takoyaki": "焼いたたこ焼き",
+  "item.rice_to_meet_you.takoyaki": "たこ焼き",
+  "item.rice_to_meet_you.negitako": "ねぎだこ",
+  "item.rice_to_meet_you.cheese_mentaiko_takoyaki": "チーズ明太子"
 }

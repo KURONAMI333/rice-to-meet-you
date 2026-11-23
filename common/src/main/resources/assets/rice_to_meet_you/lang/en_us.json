@@ -521,5 +521,13 @@
   "item.rice_to_meet_you.chicken_heart": "Chicken Heart",
   "item.rice_to_meet_you.kombu_tsukudani": "Kombu Tsukudani",
   "item.rice_to_meet_you.soy_milk": "Soy Milk",
-  "item.rice_to_meet_you.yuba": "Yuba"
+  "item.rice_to_meet_you.yuba": "Yuba",
+  "block.rice_to_meet_you.takoyaki_plate": "Takoyaki Plate",
+  "item.rice_to_meet_you.takoyaki_plate": "Takoyaki Plate",
+  "item.rice_to_meet_you.takoyaki_batter": "Takoyaki Batter",
+  "item.rice_to_meet_you.chopped_octopus": "Chopped Octopus",
+  "item.rice_to_meet_you.grilled_takoyaki": "Grilled Takoyaki",
+  "item.rice_to_meet_you.takoyaki": "Takoyaki",
+  "item.rice_to_meet_you.negitako": "Negitako",
+  "item.rice_to_meet_you.cheese_mentaiko_takoyaki": "Cheese Mentaiko Takoyaki"
 }

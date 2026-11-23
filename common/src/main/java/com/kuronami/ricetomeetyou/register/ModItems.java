@@ -406,6 +406,8 @@ public final class ModItems {
     // P2-5a
     public static final RegistryHolder<Item> PAN = ITEMS.register("pan",
             () -> new BlockItem(ModBlocks.PAN.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> TAKOYAKI_PLATE = ITEMS.register("takoyaki_plate",
+            () -> new BlockItem(ModBlocks.TAKOYAKI_PLATE.get(), new Item.Properties()));
     public static final RegistryHolder<Item> MAKISU = ITEMS.register("makisu",
             () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryHolder<Item> TAMAGOYAKI = ITEMS.register("tamagoyaki",
@@ -537,6 +539,20 @@ public final class ModItems {
     public static final RegistryHolder<Item> SOY_MILK = ITEMS.register("soy_milk",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> YUBA = ITEMS.register("yuba",
+            () -> new Item(new Item.Properties()));
+
+    // P4-B: たこ焼きの中間品と3品
+    public static final RegistryHolder<Item> TAKOYAKI_BATTER = ITEMS.register("takoyaki_batter",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHOPPED_OCTOPUS = ITEMS.register("chopped_octopus",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> GRILLED_TAKOYAKI = ITEMS.register("grilled_takoyaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TAKOYAKI = ITEMS.register("takoyaki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NEGITAKO = ITEMS.register("negitako",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHEESE_MENTAIKO_TAKOYAKI = ITEMS.register("cheese_mentaiko_takoyaki",
             () -> new Item(new Item.Properties()));
 
     private ModItems() {

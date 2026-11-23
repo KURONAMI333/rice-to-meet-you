@@ -24,6 +24,7 @@ public final class RecipeViewCatalog {
             new DeviceView(id("sushi_mixing"), id("sushi_oke"), DeviceKind.SUSHI_OKE),
             new DeviceView(id("pot"), id("pot"), DeviceKind.POT),
             new DeviceView(id("pan"), id("pan"), DeviceKind.PAN),
+            new DeviceView(id("takoyaki"), id("takoyaki_plate"), DeviceKind.TAKOYAKI_PLATE),
             new DeviceView(id("fryer"), id("fryer"), DeviceKind.FRYER),
             new DeviceView(id("grill"), id("grill"), DeviceKind.GRILL),
             new DeviceView(id("grinding"), id("stone_mill"), DeviceKind.STONE_MILL),

@@ -22,6 +22,8 @@ public enum DeviceKind {
             new PlacementShape(1, 0, 3, 15, 7, 13, 7.0D / 16.0D, 3, 5, 13, 11)),
     PAN("pan", false, true, HandWorkType.TURN, null,
             new PlacementShape(3, 0, 3, 16, 3, 13, 2.0D / 16.0D, 5, 5, 14, 11)),
+    TAKOYAKI_PLATE("takoyaki", false, true, HandWorkType.TURN, null,
+            new PlacementShape(3, 0, 3, 16, 3, 13, 2.0D / 16.0D, 5, 5, 14, 11)),
     FRYER("fryer", true, true, HandWorkType.LIFT, null,
             new PlacementShape(2, 0, 2, 14, 8, 14, 8.0D / 16.0D, 4, 4, 12, 12)),
     GRILL("grill", false, true, HandWorkType.TURN, null,

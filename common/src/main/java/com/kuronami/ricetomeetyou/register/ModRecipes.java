@@ -23,6 +23,7 @@ public final class ModRecipes {
     public static final RegistryHolder<RecipeType<DeviceRecipe>> SUSHI_MIXING_TYPE = recipeType("sushi_mixing");
     public static final RegistryHolder<RecipeType<DeviceRecipe>> POT_TYPE = recipeType("pot");
     public static final RegistryHolder<RecipeType<DeviceRecipe>> PAN_TYPE = recipeType("pan");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> TAKOYAKI_TYPE = recipeType("takoyaki");
     public static final RegistryHolder<RecipeType<DeviceRecipe>> FRYER_TYPE = recipeType("fryer");
     public static final RegistryHolder<RecipeType<DeviceRecipe>> GRILL_TYPE = recipeType("grill");
     public static final RegistryHolder<RecipeType<DeviceRecipe>> GRINDING_TYPE = recipeType("grinding");
@@ -46,6 +47,8 @@ public final class ModRecipes {
             serializer("pot", POT_TYPE);
     public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> PAN_SERIALIZER =
             serializer("pan", PAN_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> TAKOYAKI_SERIALIZER =
+            serializer("takoyaki", TAKOYAKI_TYPE);
     public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> FRYER_SERIALIZER =
             serializer("fryer", FRYER_TYPE);
     public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> GRILL_SERIALIZER =
