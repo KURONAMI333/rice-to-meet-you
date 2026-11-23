@@ -1,0 +1,9 @@
+{
+  "type": "rice_to_meet_you:grinding",
+  "ingredients": [
+    { "item": "minecraft:potato" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:katakuriko", "count": 1 },
+  "duration": 200
+}

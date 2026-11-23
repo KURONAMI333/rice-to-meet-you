@@ -23,6 +23,7 @@ class DishVesselCapacityTest {
         dishes.addAll(P5bDishes.ALL);
         dishes.addAll(P5cDishes.ALL);
         dishes.addAll(P5dDishes.ALL);
+        dishes.addAll(P5eDishes.ALL);
         List<String> over = new ArrayList<>();
         for (FixedDish dish : dishes) {
             VesselDefinition vessel = VesselCatalog.ALL.stream()

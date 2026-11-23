@@ -1,0 +1,6 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "item": "rice_to_meet_you:kanten" },
+  "tool": "rice_to_meet_you:knives",
+  "result": { "id": "rice_to_meet_you:kanten_cut", "count": 1 }
+}

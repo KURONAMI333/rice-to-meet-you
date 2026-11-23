@@ -45,10 +45,11 @@ public class DishEffectBindingGameTests {
     public static void everyFixedDishGivesItsEffects(GameTestHelper helper) {
         check(helper, DishCatalog.FIXED.size() >= 16, "the 0.1.0 dishes are not all in the catalog");
         for (FixedDish dish : DishCatalog.FIXED) {
-            // P5-2 の甘味・P5-C の茶と甘酒・P5-3 の甘味は効果の割り当てが P5-6 なので、それまでこの品だけ外す（他の料理の効果抜けは引き続き落とす）。
+            // P5-2 の甘味・P5-C の茶と甘酒・P5-3 と P5-5 の甘味は効果の割り当てが P5-6 なので、それまでこの品だけ外す（他の料理の効果抜けは引き続き落とす）。
             if (com.kuronami.ricetomeetyou.dish.P5bDishes.ALL.contains(dish)
                     || com.kuronami.ricetomeetyou.dish.P5cDishes.ALL.contains(dish)
-                    || com.kuronami.ricetomeetyou.dish.P5dDishes.ALL.contains(dish)) {
+                    || com.kuronami.ricetomeetyou.dish.P5dDishes.ALL.contains(dish)
+                    || com.kuronami.ricetomeetyou.dish.P5eDishes.ALL.contains(dish)) {
                 continue;
             }
             ServerPlayer eater = helper.makeMockServerPlayerInLevel();

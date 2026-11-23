@@ -61,7 +61,8 @@ public final class DishDefaultComponents {
             "an_dango", "matcha_dango", "tsukimi_dango", "ohagi", "zenzai",
             "green_tea", "hojicha", "genmaicha", "amazake",
             "nerikiri_sakura", "nerikiri_asagao", "nerikiri_momiji", "nerikiri_tsubaki",
-            "taiyaki", "dorayaki", "ichigo_daifuku", "sakura_mochi"
+            "taiyaki", "dorayaki", "ichigo_daifuku", "sakura_mochi",
+            "kakigori_matcha", "kakigori_azuki", "kakigori_ichigo", "youkan", "anmitsu", "warabi_mochi"
     );
 
     private DishDefaultComponents() {

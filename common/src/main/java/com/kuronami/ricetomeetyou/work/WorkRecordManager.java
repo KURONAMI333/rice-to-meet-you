@@ -48,10 +48,14 @@ public final class WorkRecordManager {
     }
 
     private static void notifyStarted(UUID worker, long id, BlockPos pos, HandWorkType type) {
+        notifyStarted(worker, id, pos, type, false);
+    }
+
+    private static void notifyStarted(UUID worker, long id, BlockPos pos, HandWorkType type, boolean withCheck) {
         startListener.onWorkStarted(WorkStartPlanner.plan(worker, id, pos, type,
                 WorkProgress.DEFAULT_TOTAL_MILLIS,
                 new Random(System.nanoTime() ^ worker.getLeastSignificantBits()),
-                SkillCheckSpec.DEFAULT));
+                SkillCheckSpec.DEFAULT, withCheck));
     }
 
     private static long nextId() {
@@ -98,6 +102,12 @@ public final class WorkRecordManager {
 
     public static synchronized void start(UUID worker, BlockPos pos, ResourceLocation recipe,
                                           List<ItemStack> materials, HandWorkType type) {
+        start(worker, pos, recipe, materials, type, false);
+    }
+
+    /** 回すの型にスキルチェックを付けて始める（かき氷の削り作業専用）。 */
+    public static synchronized void start(UUID worker, BlockPos pos, ResourceLocation recipe,
+                                          List<ItemStack> materials, HandWorkType type, boolean withCheck) {
         purgeExpired(System.currentTimeMillis());
         List<ItemStack> snapshot = new ArrayList<>();
         for (ItemStack stack : materials) {
@@ -113,7 +123,7 @@ public final class WorkRecordManager {
         RECORDS.put(key,
                 new WorkRecord(worker, pos.immutable(), recipe, snapshot, type, System.currentTimeMillis(),
                         nextId()));
-        notifyStarted(worker, RECORDS.get(key).id(), pos, type);
+        notifyStarted(worker, RECORDS.get(key).id(), pos, type, withCheck);
     }
 
     public static synchronized Outcome complete(UUID worker, Vec3 workerPosition, BlockPos pos,

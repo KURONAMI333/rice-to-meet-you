@@ -71,6 +71,10 @@ public final class BowlAssembly {
         for (FixedDish dish : P5dDishes.ALL) {
             ids.add(dish.id());
         }
+        // 0.5 P5-5: 器の上で部品から組み上がるかき氷3品・羊羹・あんみつ・わらび餅。
+        for (FixedDish dish : P5eDishes.ALL) {
+            ids.add(dish.id());
+        }
         return Collections.unmodifiableSet(ids);
     }
 

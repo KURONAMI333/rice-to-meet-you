@@ -47,6 +47,14 @@ class WorkStartPlannerTest {
     }
 
     @Test
+    void spinWorkWithCheckHasNeedlesForKakigori() {
+        WorkStartInfo spin = WorkStartPlanner.plan(WORKER, 1L, POS, HandWorkType.SPIN,
+                5000L, new Random(1L), SkillCheckSpec.DEFAULT, true);
+        assertTrue(spin.needleFractions().size() >= 1);
+        assertTrue(spin.bandCenters().size() == spin.needleFractions().size());
+    }
+
+    @Test
     void bandCentersStayInsideAllowedRange() {
         SkillCheckSpec spec = SkillCheckSpec.DEFAULT;
         double low = spec.bandMinDegrees() + spec.goodHalfWidthDegrees();
