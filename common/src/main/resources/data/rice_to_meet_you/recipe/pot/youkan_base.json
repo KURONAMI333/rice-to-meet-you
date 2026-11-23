@@ -1,0 +1,11 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "item": "rice_to_meet_you:koshi_an" },
+    { "item": "rice_to_meet_you:kanten" },
+    { "item": "minecraft:sugar" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:youkan_base", "count": 1 },
+  "duration": 600
+}

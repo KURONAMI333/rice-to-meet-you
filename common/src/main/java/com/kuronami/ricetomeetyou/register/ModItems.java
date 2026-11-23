@@ -745,6 +745,36 @@ public final class ModItems {
     public static final RegistryHolder<Item> AMAZAKE = ITEMS.register("amazake",
             () -> new Item(new Item.Properties()));
 
+    // P5-E: 寒天・黒蜜・片栗粉、かき氷削り器と削った氷、甘味6品とその途中の品
+    public static final RegistryHolder<Item> KANTEN = ITEMS.register("kanten",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KUROMITSU = ITEMS.register("kuromitsu",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KATAKURIKO = ITEMS.register("katakuriko",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KAKIGORI_SHAVER = ITEMS.register("kakigori_shaver",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryHolder<Item> SHAVED_ICE = ITEMS.register("shaved_ice",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KANTEN_CUT = ITEMS.register("kanten_cut",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YOUKAN_BASE = ITEMS.register("youkan_base",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> WARABI_MOCHI_BASE = ITEMS.register("warabi_mochi_base",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KAKIGORI_MATCHA = ITEMS.register("kakigori_matcha",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KAKIGORI_AZUKI = ITEMS.register("kakigori_azuki",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KAKIGORI_ICHIGO = ITEMS.register("kakigori_ichigo",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> YOUKAN = ITEMS.register("youkan",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ANMITSU = ITEMS.register("anmitsu",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> WARABI_MOCHI = ITEMS.register("warabi_mochi",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 

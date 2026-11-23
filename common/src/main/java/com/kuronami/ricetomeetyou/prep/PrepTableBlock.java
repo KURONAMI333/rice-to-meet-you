@@ -147,7 +147,8 @@ public class PrepTableBlock extends Block implements EntityBlock {
                 return ItemInteractionResult.SUCCESS;
             }
             case START_WORK -> {
-                if (startCut(player, table, pos, stack)
+                if (startShave(player, table, pos, stack)
+                        || startCut(player, table, pos, stack)
                         || tryPrepStroke(level, table, pos, stack)) {
                     return ItemInteractionResult.SUCCESS;
                 }
@@ -358,13 +359,30 @@ public class PrepTableBlock extends Block implements EntityBlock {
         return null;
     }
 
-    private static boolean startCut(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held) {
-        if (!table.canCutHere(held)) {
+    private static boolean startShave(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held) {
+        if (!KakigoriShaving.canShave(table.material(), held, table.tool())) {
             return false;
         }
-        WorkRecordManager.start(player.getUUID(), pos, CUT_RECIPE,
-                table.currentMaterials(), HandWorkType.CUT);
-        return true;
+        return KakigoriShaving.start(player, pos, table.currentMaterials());
+    }
+
+    private static boolean startCut(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held) {
+        if (table.canCutHere(held)) {
+            WorkRecordManager.start(player.getUUID(), pos, CUT_RECIPE,
+                    table.currentMaterials(), HandWorkType.CUT);
+            return true;
+        }
+        // 包丁を台に置いて切る甘味（羊羹・寒天）。データの握りレシピを「切る」の型で始め、
+        // 出来は仕上げの finish でレシピから付く（台に置いた包丁は finish でも同じレシピを引く）。
+        var sweet = GripRecipes.find(table.getLevel(), table.material(), table.second(),
+                ItemStack.EMPTY, table.tool());
+        if (sweet != null && sweet.value().needsTool()
+                && sweet.value().toolTag() == PrepTags.KNIVES) {
+            WorkRecordManager.start(player.getUUID(), pos, sweet.id(),
+                    table.currentMaterials(), HandWorkType.CUT);
+            return true;
+        }
+        return false;
     }
 
     private static ItemStack oneOf(ItemStack stack) {

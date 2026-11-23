@@ -1,0 +1,6 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "item": "rice_to_meet_you:youkan_base" },
+  "tool": "rice_to_meet_you:knives",
+  "result": { "id": "rice_to_meet_you:youkan", "count": 1 }
+}

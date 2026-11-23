@@ -84,6 +84,10 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("grinding/kinako"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN)), 0,
                 stack(ModItems.KINAKO.get(), 1), 200, false, false), null);
+        // P5-5: バニラのじゃがいもを石臼で挽いて片栗粉にする（材料の工程なのでスキルチェックは出さない）。
+        output.accept(id("grinding/katakuriko"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
+                List.of(Ingredient.of(Items.POTATO)), 0,
+                stack(ModItems.KATAKURIKO.get(), 1), 200, false, false), null);
 
         output.accept(id("drying/dried_soybean"), make(DeviceKind.DRYING_BASKET, ModRecipes.DRYING_SERIALIZER.get(),
                 List.of(Ingredient.of(DeviceTags.EDAMAME)), 0,
@@ -430,6 +434,22 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("pot/amazake"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SAKE_LEES.get()), Ingredient.of(Items.SUGAR)), 500,
                 stack(ModItems.AMAZAKE.get(), 1), 400, true, true), null);
+        // P5-5: 天草を煮て寒天に、サトウキビを煮詰めて黒蜜にする（待つ工程。チェックはこの後切る時だけ）。
+        output.accept(id("pot/kanten"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.TENGUSA.get())), 500,
+                stack(ModItems.KANTEN.get(), 1), 600, false, false), null);
+        output.accept(id("pot/kuromitsu"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(Items.SUGAR_CANE)), 0,
+                stack(ModItems.KUROMITSU.get(), 1), 600, false, false), null);
+        // こしあん・寒天・砂糖を練って固め、包丁で切って羊羹にする（チェックは切る時）。
+        output.accept(id("pot/youkan_base"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.KOSHI_AN.get()), Ingredient.of(ModItems.KANTEN.get()),
+                        Ingredient.of(Items.SUGAR)), 0,
+                stack(ModItems.YOUKAN_BASE.get(), 1), 600, false, false), null);
+        // 片栗粉を砂糖と水で火にかけて練る（混ぜる・チェックあり。きな粉と黒蜜は器の上で掛ける）。
+        output.accept(id("pot/warabi_mochi_base"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.KATAKURIKO.get()), Ingredient.of(Items.SUGAR)), 500,
+                stack(ModItems.WARABI_MOCHI_BASE.get(), 1), 400, true, true), null);
         output.accept(id("pot/tonjiru"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(Items.PORKCHOP), Ingredient.of(ModItems.TONJIRU_VEGETABLES.get()),
                         Ingredient.of(ModItems.MISO.get())), 500,
