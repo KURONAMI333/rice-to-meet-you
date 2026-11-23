@@ -1,6 +1,32 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rice_to_meet_you:item/tonkotsu_ramen"
-  }
+    "layer0": "rice_to_meet_you:item/ichiran_ramen"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "rice_to_meet_you:order_ichiran_secret_sauce": 0.0
+      },
+      "model": "rice_to_meet_you:item/ichiran_ramen_order_sauce0"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_ichiran_secret_sauce": 1.0
+      },
+      "model": "rice_to_meet_you:item/ichiran_ramen_order_sauce1"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_ichiran_secret_sauce": 3.0
+      },
+      "model": "rice_to_meet_you:item/ichiran_ramen_order_sauce3"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_ichiran_secret_sauce": 4.0
+      },
+      "model": "rice_to_meet_you:item/ichiran_ramen_order_sauce4"
+    }
+  ]
 }

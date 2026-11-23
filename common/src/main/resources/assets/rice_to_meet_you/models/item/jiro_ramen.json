@@ -1,6 +1,728 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rice_to_meet_you:item/tonkotsu_ramen"
-  }
+    "layer0": "rice_to_meet_you:item/jiro_ramen"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0001"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0002"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0010"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0011"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0012"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0020"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0021"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0022"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0100"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0101"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0102"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0110"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0111"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0112"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0120"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0121"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0122"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0200"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0201"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0202"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0210"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0211"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0212"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0220"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0221"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 0.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_0222"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1000"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1001"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1002"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1010"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1011"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1012"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1020"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1021"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1022"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1100"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1101"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1102"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1110"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1111"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1112"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1120"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1121"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1122"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1200"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1201"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1202"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1210"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1211"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1212"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1220"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1221"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 1.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_1222"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2000"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2001"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2002"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2010"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2011"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2012"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2020"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2021"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 0.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2022"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2100"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2101"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2102"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2110"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2111"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2112"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2120"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2121"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 1.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2122"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2200"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2201"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 0.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2202"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2210"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2211"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 1.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2212"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 0.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2220"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 1.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2221"
+    },
+    {
+      "predicate": {
+        "rice_to_meet_you:order_jiro_yasai": 2.0,
+        "rice_to_meet_you:order_jiro_garlic": 2.0,
+        "rice_to_meet_you:order_jiro_abura": 2.0,
+        "rice_to_meet_you:order_jiro_karame": 2.0
+      },
+      "model": "rice_to_meet_you:item/jiro_ramen_order_2222"
+    }
+  ]
 }
