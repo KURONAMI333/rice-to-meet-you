@@ -35,10 +35,8 @@ public final class P3cEffectEvents {
             target.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, duration));
         }
         if (target instanceof ServerPlayer player && instance.is(ModMobEffects.mashimashi())) {
-            int cap = P3cEffectBehaviors.mashimashiFoodCap(player);
-            if (player.getFoodData().getFoodLevel() < cap) {
-                player.getFoodData().setFoodLevel(cap);
-            }
+            // 満腹度の上限は FoodData 側（MashimashiFoodCapMixin）で効果中だけ上げる。持ち主を先に渡しておく。
+            MashimashiFoodOwner.bind(player);
         }
     }
 
@@ -52,6 +50,5 @@ public final class P3cEffectEvents {
         P3cEffectBehaviors.clearHiddenTargets(level, player);
         P3cEffectBehaviors.bukkakeExtinguish(player);
         P3cEffectBehaviors.tickChikuwa(player);
-        P3cEffectBehaviors.tickMashimashi(player);
     }
 }

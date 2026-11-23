@@ -10,6 +10,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
 /** 0.3 の麺の効果の効き目。イベントと GameTest から同じ判定を呼ぶ。 */
@@ -27,9 +29,22 @@ public final class P3cEffectBehaviors {
         if (!player.hasEffect(ModMobEffects.yonakiSoba()) || player.level().isClientSide() || !isNight(player.level())) {
             return;
         }
-        int duration = 40;
-        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, duration));
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, duration));
+        refresh(player, MobEffects.NIGHT_VISION, 0);
+        refresh(player, MobEffects.MOVEMENT_SPEED, 0);
+    }
+
+    /** 付け直す長さ。暗視は残り 200 tick 以下で明滅するので、それより長く保つ。 */
+    static final int REFRESH_DURATION = 300;
+    /** 残りがこれを切った時だけ付け直す（毎 tick の付け直しと同期の通信を避ける）。 */
+    static final int REFRESH_BELOW = 220;
+
+    private static void refresh(Player player, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect,
+                                int amplifier) {
+        MobEffectInstance current = player.getEffect(effect);
+        if (current != null && current.getAmplifier() == amplifier && current.getDuration() >= REFRESH_BELOW) {
+            return;
+        }
+        player.addEffect(new MobEffectInstance(effect, REFRESH_DURATION, amplifier));
     }
 
     public static int tsukimiAmplifier(Level level) {
@@ -40,11 +55,12 @@ public final class P3cEffectBehaviors {
         if (!player.hasEffect(ModMobEffects.tsukimi()) || player.level().isClientSide() || !isNight(player.level())) {
             return;
         }
-        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 40, tsukimiAmplifier(player.level())));
+        refresh(player, MobEffects.NIGHT_VISION, tsukimiAmplifier(player.level()));
     }
 
-    public static int tachiguiUseDuration(Player player, int base) {
-        if (!player.hasEffect(ModMobEffects.tachigui())) {
+    public static int tachiguiUseDuration(Player player, ItemStack stack, int base) {
+        var anim = stack.getUseAnimation();
+        if (base <= 0 || (anim != UseAnim.EAT && anim != UseAnim.DRINK) || !player.hasEffect(ModMobEffects.tachigui())) {
             return base;
         }
         return Math.max(1, base / EffectRules.TACHIGUI_USE_DIVISOR);
@@ -65,6 +81,9 @@ public final class P3cEffectBehaviors {
     }
 
     public static void clearHiddenTargets(ServerLevel level, Player player) {
+        if (!player.hasEffect(ModMobEffects.ajishuchu()) && !player.hasEffect(ModMobEffects.bakasu())) {
+            return;
+        }
         double range = EffectRules.BAKASU_HIDE_DISTANCE + 4;
         for (Monster monster : level.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(range))) {
             if (monster.getTarget() == player
@@ -105,13 +124,4 @@ public final class P3cEffectBehaviors {
         }
     }
 
-    public static void tickMashimashi(Player player) {
-        if (!player.hasEffect(ModMobEffects.mashimashi())) {
-            return;
-        }
-        int cap = mashimashiFoodCap(player);
-        if (player.getFoodData().getFoodLevel() < cap) {
-            player.getFoodData().setFoodLevel(cap);
-        }
-    }
 }

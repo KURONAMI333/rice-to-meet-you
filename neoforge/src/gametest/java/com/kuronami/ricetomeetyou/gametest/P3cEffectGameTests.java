@@ -63,12 +63,27 @@ public class P3cEffectGameTests {
     @GameTest(template = "empty3x3x3")
     public static void mashimashiRaisesTheHungerLimit(GameTestHelper helper) {
         ServerPlayer eater = fed(helper, "mashimashi");
-        P3cEffectBehaviors.tickMashimashi(eater);
-        check(helper, eater.getFoodData().getFoodLevel() == EffectRules.MASHIMASHI_FOOD_CAP,
-                "mashimashi did not raise the hunger limit");
         check(helper, P3cEffectBehaviors.mashimashiFoodCap(eater) > 20, "mashimashi food cap is not above 20");
+        // 溜まる: 満腹（20）でも食べられ、食べた分が 20 を超えて積もる。上限で止まる。
+        eater.getFoodData().setFoodLevel(20);
+        check(helper, eater.canEat(false), "a full mashimashi player could not eat");
+        eater.getFoodData().eat(6, 0.5F);
+        check(helper, eater.getFoodData().getFoodLevel() == 26, "mashimashi did not stack food above 20: "
+                + eater.getFoodData().getFoodLevel());
+        eater.getFoodData().eat(20, 0.5F);
+        check(helper, eater.getFoodData().getFoodLevel() == EffectRules.MASHIMASHI_FOOD_CAP,
+                "mashimashi food went past its cap");
+        // 減らないのではない: 効果中も消耗すれば減る。
+        eater.getFoodData().setSaturation(0.0F);
+        eater.getFoodData().setExhaustion(4.1F);
+        eater.getFoodData().tick(eater);
+        check(helper, eater.getFoodData().getFoodLevel() == EffectRules.MASHIMASHI_FOOD_CAP - 1,
+                "mashimashi froze the food level instead of letting it drop");
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
         check(helper, P3cEffectBehaviors.mashimashiFoodCap(plain) == 20, "a plain player has an unusual cap");
+        plain.getFoodData().setFoodLevel(18);
+        plain.getFoodData().eat(6, 0.5F);
+        check(helper, plain.getFoodData().getFoodLevel() == 20, "a plain player stacked food above 20");
         helper.succeed();
     }
 
@@ -76,16 +91,20 @@ public class P3cEffectGameTests {
     @GameTest(template = "empty3x3x3")
     public static void tachiguiHalvesEatingTime(GameTestHelper helper) {
         ServerPlayer eater = fed(helper, "tachigui");
-        check(helper, P3cEffectBehaviors.tachiguiUseDuration(eater, 32) == 16,
+        check(helper, P3cEffectBehaviors.tachiguiUseDuration(eater, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD), 32) == 16,
                 "tachigui did not halve the eating time");
         ServerPlayer plain = helper.makeMockServerPlayerInLevel();
-        check(helper, P3cEffectBehaviors.tachiguiUseDuration(plain, 32) == 32,
+        check(helper, P3cEffectBehaviors.tachiguiUseDuration(plain, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD), 32) == 32,
                 "a plain player ate at a different speed");
         net.minecraft.world.item.ItemStack food = new net.minecraft.world.item.ItemStack(
                 net.minecraft.world.item.Items.BREAD);
         int base = food.getUseDuration(plain);
         check(helper, food.getUseDuration(eater) == Math.max(1, base / 2),
                 "the mixin did not halve the food use duration");
+        net.minecraft.world.item.ItemStack bow = new net.minecraft.world.item.ItemStack(
+                net.minecraft.world.item.Items.BOW);
+        check(helper, bow.getUseDuration(eater) == bow.getUseDuration(plain),
+                "tachigui changed the use time of a non-food item");
         helper.succeed();
     }
 

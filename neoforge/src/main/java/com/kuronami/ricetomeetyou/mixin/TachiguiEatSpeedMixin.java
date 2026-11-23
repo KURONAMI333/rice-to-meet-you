@@ -19,7 +19,8 @@ public abstract class TachiguiEatSpeedMixin {
     private void riceToMeetYou$tachiguiHalvesEatingTime(LivingEntity entity,
                                                         CallbackInfoReturnable<Integer> cir) {
         if (entity instanceof Player player) {
-            cir.setReturnValue(P3cEffectBehaviors.tachiguiUseDuration(player, cir.getReturnValue()));
+            cir.setReturnValue(P3cEffectBehaviors.tachiguiUseDuration(player, (ItemStack) (Object) this,
+                    cir.getReturnValue()));
         }
     }
 }

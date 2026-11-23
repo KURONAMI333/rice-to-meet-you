@@ -10,6 +10,8 @@
     "HotateBoatSpeedMixin",
     "KyubanClimbMixin",
     "LivingEntityWaterfallMixin",
+    "MashimashiFoodCapMixin",
+    "MashimashiFoodOwnerBindMixin",
     "MedetaiBreedingMixin",
     "SnowlandFrictionMixin",
     "ShimatsuHurtMixin",
