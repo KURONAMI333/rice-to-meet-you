@@ -29,6 +29,9 @@ public final class BowlAssembly {
         Set<String> ids = new HashSet<>(RamenStyles.IDS);
         ids.add("rice_to_meet_you:tempura_don");
         ids.add("rice_to_meet_you:unadon");
+        for (FixedDish dish : P3cDishes.ALL) {
+            ids.add(dish.id());
+        }
         return Collections.unmodifiableSet(ids);
     }
 

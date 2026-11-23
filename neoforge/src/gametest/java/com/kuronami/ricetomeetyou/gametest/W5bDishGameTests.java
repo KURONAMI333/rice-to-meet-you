@@ -418,21 +418,16 @@ public class W5bDishGameTests {
                             : "rice_to_meet_you:boiled_noodles_thick"), "width accepted both ways for " + dishes[i]);
             ItemStack broth = new ItemStack(ModItems.RAMEN_BROTH.get());
             ModDataComponents.setRamenOrder(broth, RamenOrderData.forDish(dishes[i]));
-            ItemStack noodles = widths[i].equals(RamenStyles.THIN)
-                    ? quality(ModItems.BOILED_NOODLES_THIN.get(), Quality.FINE)
-                    : widths[i].equals(RamenStyles.THICK)
-                            ? quality(ModItems.BOILED_NOODLES_THICK.get(), Quality.FINE)
-                            : ItemStack.EMPTY;
-            if (!noodles.isEmpty()) {
-                ItemStack result = BowlAssembly.refill(broth, noodles);
-                boolean registered = dishes[i].equals(RamenStyles.TONKOTSU) || dishes[i].equals(RamenStyles.MISO);
-                if (registered) {
-                    check(helper, !result.isEmpty() && RamenStyles.isRamen(BowlAssembly.idOf(result)),
-                            "kaedama did not restore the registered dish " + dishes[i]);
-                } else {
-                    check(helper, result.isEmpty(), "an unregistered dish was restored: " + dishes[i]);
-                }
-            }
+            ItemStack noodles = switch (widths[i]) {
+                case RamenStyles.THIN -> quality(ModItems.BOILED_NOODLES_THIN.get(), Quality.FINE);
+                case RamenStyles.MEDIUM -> quality(ModItems.BOILED_NOODLES_MEDIUM.get(), Quality.FINE);
+                case RamenStyles.THICK -> quality(ModItems.BOILED_NOODLES_THICK.get(), Quality.FINE);
+                default -> ItemStack.EMPTY;
+            };
+            ItemStack result = BowlAssembly.refill(broth, noodles);
+            check(helper, !result.isEmpty() && RamenStyles.isRamen(BowlAssembly.idOf(result))
+                    && BowlAssembly.idOf(result).equals(dishes[i]),
+                    "kaedama did not restore " + dishes[i]);
         }
         done(helper);
     }

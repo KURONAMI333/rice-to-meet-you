@@ -455,6 +455,60 @@ public final class ModItems {
     public static final RegistryHolder<Item> EEL_NIGIRI = ITEMS.register("eel_nigiri",
             () -> new Item(new Item.Properties()));
 
+    // P3-C: 0.3 の料理26品
+    public static final RegistryHolder<Item> SHOYU_RAMEN = ITEMS.register("shoyu_ramen",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SHIO_RAMEN = ITEMS.register("shio_ramen",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TSUKEMEN = ITEMS.register("tsukemen",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ICHIRAN_RAMEN = ITEMS.register("ichiran_ramen",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> JIRO_RAMEN = ITEMS.register("jiro_ramen",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KAKE_SOBA = ITEMS.register("kake_soba",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KITSUNE_SOBA = ITEMS.register("kitsune_soba",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TANUKI_SOBA = ITEMS.register("tanuki_soba",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TEMPURA_SOBA = ITEMS.register("tempura_soba",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TSUKIMI_SOBA = ITEMS.register("tsukimi_soba",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> WAKAME_SOBA = ITEMS.register("wakame_soba",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ZARU_SOBA = ITEMS.register("zaru_soba",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TEN_ZARU = ITEMS.register("ten_zaru",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KAKE_UDON = ITEMS.register("kake_udon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KITSUNE_UDON = ITEMS.register("kitsune_udon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TANUKI_UDON = ITEMS.register("tanuki_udon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TEMPURA_UDON = ITEMS.register("tempura_udon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> TSUKIMI_UDON = ITEMS.register("tsukimi_udon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> WAKAME_UDON = ITEMS.register("wakame_udon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KAMAAGE_UDON = ITEMS.register("kamaage_udon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> KAMATAMA_UDON = ITEMS.register("kamatama_udon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BUKKAKE_UDON = ITEMS.register("bukkake_udon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NIKU_UDON = ITEMS.register("niku_udon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NIKU_SOBA = ITEMS.register("niku_soba",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHIKUWA_TEN_UDON = ITEMS.register("chikuwa_ten_udon",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> CHIKUWA_TEN_SOBA = ITEMS.register("chikuwa_ten_soba",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 
