@@ -7,14 +7,15 @@ import com.kuronami.ricetomeetyou.work.HandWorkType;
 
 /**
  * 0.5 P5-C の茶（緑茶・ほうじ茶・玄米茶）と甘酒。効果は P5-6 で割り当てるので、この単位では空のままにする。
- * 茶碗の上で部品から組み上がり、出来は揉む・炒るのチェックを持つ部品から引き継ぐ。
+ * 茶3品は茶碗の上で部品から組み上がり、出来は揉む・炒るのチェックを持つ部品から引き継ぐ。
+ * 甘酒は味噌汁と同じく鍋で酒粕と砂糖を混ぜて作り（{@code pot/amazake}）、出来は混ぜるチェックから付く。
  */
 public final class P5cDishes {
 
     public static final FixedDish GREEN_TEA = chawan("green_tea", "sencha_leaves", "hot_water");
     public static final FixedDish HOJICHA = chawan("hojicha", "hojicha_leaves", "hot_water");
     public static final FixedDish GENMAICHA = chawan("genmaicha", "sencha_leaves", "roasted_rice", "hot_water");
-    public static final FixedDish AMAZAKE = chawan("amazake", "sake_lees", "hot_water", "minecraft:sugar");
+    public static final FixedDish AMAZAKE = chawan("amazake", "sake_lees", "minecraft:sugar");
 
     public static final List<FixedDish> ALL = List.of(GREEN_TEA, HOJICHA, GENMAICHA, AMAZAKE);
 

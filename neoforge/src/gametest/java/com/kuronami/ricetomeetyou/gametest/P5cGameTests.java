@@ -121,7 +121,7 @@ public class P5cGameTests {
         helper.succeed();
     }
 
-    /** (b) 茶碗の上の組み立てで4品が出来て、チェックの出来を引き継ぐ。 */
+    /** (b) 茶碗の上の組み立てで茶3品が出来て、チェックの出来を引き継ぐ。甘酒は茶碗では組み上がらない。 */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void teaAndAmazakeAssembleOnTheChawan(GameTestHelper helper) {
@@ -132,9 +132,45 @@ public class P5cGameTests {
         assembled(helper, List.of(quality(new ItemStack(ModItems.SENCHA_LEAVES.get()), Quality.SUPERB),
                 quality(new ItemStack(ModItems.ROASTED_RICE.get()), Quality.FINE),
                 new ItemStack(ModItems.HOT_WATER.get())), P5cDishes.GENMAICHA, Quality.FINE);
-        assembled(helper, List.of(quality(new ItemStack(ModItems.SAKE_LEES.get()), Quality.FINE),
-                new ItemStack(ModItems.HOT_WATER.get()), new ItemStack(net.minecraft.world.item.Items.SUGAR)),
-                P5cDishes.AMAZAKE, Quality.FINE);
+        VesselContents amazakeParts = contents(helper, List.of(new ItemStack(ModItems.SAKE_LEES.get()),
+                new ItemStack(net.minecraft.world.item.Items.SUGAR)), "amazake");
+        check(helper, BowlAssembly.match("chawan", amazakeParts.placedItems()) == null,
+                "amazake still assembles on the chawan without a check");
+        helper.succeed();
+    }
+
+    /** 甘酒は味噌汁と同じく鍋で酒粕と砂糖を混ぜて作り、混ぜるチェックの出来が付く。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void amazakeIsMixedInThePot(GameTestHelper helper) {
+        DeviceRecipe recipe = deviceRecipe(helper, "pot/amazake");
+        check(helper, recipe.requiresHandWork() && recipe.resultCarriesQuality(),
+                "amazake must have a mixing check and carry its quality");
+        check(helper, recipe.result().getItem() == ModItems.AMAZAKE.get(), "pot/amazake has the wrong result");
+
+        BlockPos abs = helper.absolutePos(POS);
+        helper.getLevel().destroyBlock(abs, false);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.POT.get());
+        helper.setBlock(POS.below(), Blocks.CAMPFIRE.defaultBlockState());
+        device.fillWater(DeviceBlockEntity.BUCKET_AMOUNT, false);
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ModItems.SAKE_LEES.get()), false);
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_B,
+                new ItemStack(net.minecraft.world.item.Items.SUGAR), false);
+        UUID worker = UUID.randomUUID();
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            check(helper, device.startHandWork(worker), "the pot did not start mixing amazake");
+            WorkRecordManager.complete(worker, Vec3.atCenterOf(abs), abs,
+                    List.of(CheckOutcome.GREAT), device);
+            tick(device, 60);
+            ItemStack made = device.stackInSlot(DeviceBlockEntity.OUTPUT);
+            check(helper, made.getItem() == ModItems.AMAZAKE.get(), "the pot made " + made + " instead of amazake");
+            check(helper, ModDataComponents.getQuality(made) == Quality.SUPERB,
+                    "amazake did not carry the mixing quality: " + ModDataComponents.getQuality(made));
+        } finally {
+            WorkRecordManager.discard(worker, abs);
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
         helper.succeed();
     }
 

@@ -427,6 +427,9 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 List.of(Ingredient.of(ModItems.TOFU.get()), Ingredient.of(ModItems.WAKAME.get()),
                         Ingredient.of(ModItems.MISO.get())), 500,
                 stack(ModItems.MISO_SOUP.get(), 1), 400, true, true), null);
+        output.accept(id("pot/amazake"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.SAKE_LEES.get()), Ingredient.of(Items.SUGAR)), 500,
+                stack(ModItems.AMAZAKE.get(), 1), 400, true, true), null);
         output.accept(id("pot/tonjiru"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(Items.PORKCHOP), Ingredient.of(ModItems.TONJIRU_VEGETABLES.get()),
                         Ingredient.of(ModItems.MISO.get())), 500,

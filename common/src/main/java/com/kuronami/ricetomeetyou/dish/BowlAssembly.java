@@ -61,9 +61,11 @@ public final class BowlAssembly {
                 ids.add(dish.id());
             }
         }
-        // 0.5 P5-C: 茶碗の上で部品から組み上がる茶と甘酒。
+        // 0.5 P5-C: 茶碗の上で部品から組み上がる茶3品。甘酒は鍋が料理そのものを作るので入れない。
         for (FixedDish dish : P5cDishes.ALL) {
-            ids.add(dish.id());
+            if (!dish.id().equals(P5cDishes.AMAZAKE.id())) {
+                ids.add(dish.id());
+            }
         }
         return Collections.unmodifiableSet(ids);
     }
