@@ -428,7 +428,7 @@ public class FakePlayerAutoWorkGameTests {
     }
 
     private static BlockHitResult vesselHit(BlockPos abs, float u, float v) {
-        return new BlockHitResult(new Vec3(abs.getX() + u, abs.getY() + 1.0D, abs.getZ() + v),
+        return new BlockHitResult(new Vec3(abs.getX() + (double) u, abs.getY() + 1.0D, abs.getZ() + (double) v),
                 Direction.UP, abs, false);
     }
 

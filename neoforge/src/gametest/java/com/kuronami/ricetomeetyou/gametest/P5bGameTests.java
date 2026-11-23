@@ -398,7 +398,7 @@ public class P5bGameTests {
     }
 
     private static BlockHitResult hitAt(BlockPos pos, float u, float v) {
-        return new BlockHitResult(new Vec3(pos.getX() + u, pos.getY() + 1.0D, pos.getZ() + v),
+        return new BlockHitResult(new Vec3(pos.getX() + (double) u, pos.getY() + 1.0D, pos.getZ() + (double) v),
                 Direction.UP, pos, false);
     }
 
