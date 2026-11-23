@@ -1,4 +1,6 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "rice_to_meet_you:item/scallion_seeds" }
+  "textures": {
+    "layer0": "rice_to_meet_you:item/garlic_seeds"
+  }
 }

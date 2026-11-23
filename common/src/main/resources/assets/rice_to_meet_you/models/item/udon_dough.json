@@ -1,4 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": { "layer0": "rice_to_meet_you:item/raw_dango" }
+  "parent": "rice_to_meet_you:block/udon_dough_0"
 }

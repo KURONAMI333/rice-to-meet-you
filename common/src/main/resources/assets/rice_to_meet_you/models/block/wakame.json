@@ -1,4 +1,6 @@
 {
   "parent": "minecraft:block/cross",
-  "textures": { "cross": "rice_to_meet_you:block/amanori" }
+  "textures": {
+    "cross": "rice_to_meet_you:block/wakame"
+  }
 }

@@ -1,4 +1,6 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "rice_to_meet_you:item/battered_shrimp" }
+  "textures": {
+    "layer0": "rice_to_meet_you:item/battered_chikuwa"
+  }
 }

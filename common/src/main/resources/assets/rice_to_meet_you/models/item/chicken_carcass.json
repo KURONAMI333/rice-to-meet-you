@@ -1,4 +1,6 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "rice_to_meet_you:item/yakitori_skewer_raw" }
+  "textures": {
+    "layer0": "rice_to_meet_you:item/chicken_carcass"
+  }
 }
