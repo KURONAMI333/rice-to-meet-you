@@ -3,6 +3,8 @@ package com.kuronami.ricetomeetyou.serving;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.dish.BowlAssembly;
 import com.kuronami.ricetomeetyou.dish.DishEffects;
+import com.kuronami.ricetomeetyou.dish.RamenStyles;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModMenus;
 
@@ -129,6 +131,12 @@ public class VesselBlock extends Block implements EntityBlock {
                 : com.kuronami.ricetomeetyou.dish.VariableDishAssembly.assemble(
                         vessel.definition().id(), vessel.contents().placedItems(), vessel.selectedDish());
         if (!assembled.isEmpty()) {
+            if (RamenStyles.isRamen(BowlAssembly.idOf(assembled)) && !vessel.ramenOrder().form().isEmpty()) {
+                var order = vessel.ramenOrder();
+                ModDataComponents.setRamenOrder(assembled,
+                        new com.kuronami.ricetomeetyou.dish.RamenOrderData(
+                                BowlAssembly.idOf(assembled), order.form(), order.values()));
+            }
             vessel.contents().replaceAll(assembled);
         }
         vessel.markChanged();
@@ -164,7 +172,7 @@ public class VesselBlock extends Block implements EntityBlock {
         if (BowlAssembly.isRamen(eaten)) {
             var cells = vessel.contents().cellsForPersistence();
             cells.clear();
-            cells.put(0, BowlAssembly.brothRemnant());
+            cells.put(0, BowlAssembly.brothRemnant(eaten));
             vessel.markChanged();
             return true;
         }

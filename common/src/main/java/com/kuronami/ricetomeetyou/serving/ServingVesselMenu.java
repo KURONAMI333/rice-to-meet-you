@@ -36,6 +36,10 @@ public class ServingVesselMenu extends AbstractContainerMenu {
         this.vessel = vessel;
     }
 
+    public VesselBlockEntity vessel() {
+        return this.vessel;
+    }
+
     public List<String> choices() {
         return this.choices;
     }

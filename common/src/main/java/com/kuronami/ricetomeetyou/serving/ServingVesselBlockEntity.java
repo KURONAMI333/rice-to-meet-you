@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.kuronami.ricetomeetyou.dish.DishCatalog;
 import com.kuronami.ricetomeetyou.dish.FixedDish;
+import com.kuronami.ricetomeetyou.dish.RamenOrderData;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -22,6 +23,7 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
     private final VesselDefinition definition;
     private VesselContents contents;
     private String selectedDish = "";
+    private RamenOrderData ramenOrder = RamenOrderData.EMPTY;
 
     protected ServingVesselBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
                                        VesselDefinition definition) {
@@ -44,6 +46,15 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
 
     public void select(String dishId) {
         this.selectedDish = dishId == null ? "" : dishId;
+        markChanged();
+    }
+
+    public RamenOrderData ramenOrder() {
+        return this.ramenOrder;
+    }
+
+    public void selectOrder(RamenOrderData order) {
+        this.ramenOrder = order == null ? RamenOrderData.EMPTY : order;
         markChanged();
     }
 
@@ -86,6 +97,12 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
         if (!this.selectedDish.isEmpty()) {
             tag.putString("selected", this.selectedDish);
         }
+        if (!this.ramenOrder.form().isEmpty()) {
+            CompoundTag order = new CompoundTag();
+            order.putString("form", this.ramenOrder.form());
+            order.putIntArray("values", this.ramenOrder.values());
+            tag.put("ramen_order", order);
+        }
     }
 
     @Override
@@ -108,5 +125,11 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             }
         }
         this.selectedDish = tag.getString("selected");
+        if (tag.contains("ramen_order")) {
+            CompoundTag order = tag.getCompound("ramen_order");
+            this.ramenOrder = new RamenOrderData("", order.getString("form"), order.getIntArray("values"));
+        } else {
+            this.ramenOrder = RamenOrderData.EMPTY;
+        }
     }
 }
