@@ -17,6 +17,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
@@ -264,6 +265,39 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("pot/boiled_udon"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.UDON_NOODLES.get())), 1000,
                 stack(ModItems.BOILED_UDON.get(), 1), 200, true, true), null);
+
+        // P4-A: 0.4 の原材料と中間品
+        output.accept(id("pot/sauce_base"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModCrops.produce("onion")), Ingredient.of(Items.CARROT),
+                        Ingredient.of(Items.APPLE)), 1000,
+                stack(ModItems.SAUCE_BASE.get(), 1), 600, false, false), null);
+        output.accept(id("pot/okonomi_sauce"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.SAUCE_BASE.get()), Ingredient.of(ModItems.VINEGAR.get()),
+                        Ingredient.of(DeviceTags.SUGAR)), 0,
+                stack(ModItems.OKONOMI_SAUCE.get(), 1), 600, false, false), null);
+        output.accept(id("fermentation/mentaiko"), make(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.TARAKO.get()), Ingredient.of(ModCrops.produce("chili"))), 0,
+                stack(ModItems.MENTAIKO.get(), 1), 1800, false, false), null);
+        output.accept(id("fermentation/cheese"), makeOutcome(DeviceKind.SHIKOMI_DARU,
+                ModRecipes.FERMENTATION_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
+                List.of(Ingredient.of(Items.MILK_BUCKET), Ingredient.of(ModItems.SALT.get())), 0,
+                stack(ModItems.CHEESE.get(), 1), ItemStack.EMPTY, stack(Items.BUCKET, 1),
+                2400, false, false), null);
+        output.accept(id("grinding/panko"), make(DeviceKind.STONE_MILL,
+                ModRecipes.GRINDING_SERIALIZER.get(),
+                List.of(Ingredient.of(Items.BREAD)), 0,
+                stack(ModItems.PANKO.get(), 1), 200, true, false), null);
+        output.accept(id("pot/kombu_tsukudani"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(DeviceTags.DRIED_KELP), Ingredient.of(ModItems.SOY_SAUCE.get()),
+                        Ingredient.of(DeviceTags.SUGAR)), 0,
+                stack(ModItems.KOMBU_TSUKUDANI.get(), 1), 600, false, false), null);
+        output.accept(id("pot/soy_milk"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN)), 1000,
+                stack(ModItems.SOY_MILK.get(), 1), 600, false, false), null);
+        output.accept(id("pot/yuba"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
+                List.of(Ingredient.of(ModItems.SOY_MILK.get())), 0,
+                stack(ModItems.YUBA.get(), 1), 400, true, false), null);
     }
 
     private static ItemStack stack(net.minecraft.world.level.ItemLike item, int count) {

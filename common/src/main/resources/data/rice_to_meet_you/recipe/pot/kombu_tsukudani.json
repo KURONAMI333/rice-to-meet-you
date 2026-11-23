@@ -1,0 +1,11 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "tag": "rice_to_meet_you:dried_kelp" },
+    { "item": "rice_to_meet_you:soy_sauce" },
+    { "tag": "rice_to_meet_you:sugar" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:kombu_tsukudani", "count": 1 },
+  "duration": 600
+}

@@ -1,0 +1,11 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "item": "rice_to_meet_you:onion" },
+    { "item": "minecraft:carrot" },
+    { "item": "minecraft:apple" }
+  ],
+  "water": 1000,
+  "result": { "id": "rice_to_meet_you:sauce_base", "count": 1 },
+  "duration": 600
+}
