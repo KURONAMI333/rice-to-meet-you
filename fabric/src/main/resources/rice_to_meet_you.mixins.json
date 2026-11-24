@@ -22,7 +22,8 @@
     "TachiguiEatSpeedMixin",
     "TeahouseStepSoundMixin",
     "TsubakiPowderSnowMixin",
-    "WaterAmbientCapMixin"
+    "WaterAmbientCapMixin",
+    "FabricEffectEventMixin"
   ],
   "client": [
     "LocalPlayerNoSlowMixin",
