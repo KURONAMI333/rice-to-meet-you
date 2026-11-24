@@ -14,7 +14,8 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 //? if >=1.21.11 {
-/* import net.minecraft.resources.Identifier;
+/*import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
@@ -84,29 +85,54 @@ public final class FishRenderers {
                 context -> new FishRenderer(context, EEL_LAYER, texture("eel")));
     }
 
+    //? if >=1.21.11 {
+    /*static final class FishRenderState extends LivingEntityRenderState {
+        public float renderScale;
+    }
+
+    static final class FishRenderer extends MobRenderer<RiceFish, FishRenderState, CodModel> {
+
+        private final Identifier texture;
+
+        FishRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, Identifier texture) {
+            super(context, new CodModel(context.bakeLayer(layer)), 0.35f);
+            this.texture = texture;
+        }
+
+        @Override
+        public FishRenderState createRenderState() {
+            return new FishRenderState();
+        }
+
+        @Override
+        public void extractRenderState(RiceFish fish, FishRenderState state, float partialTick) {
+            super.extractRenderState(fish, state, partialTick);
+            state.renderScale = fish.renderScale();
+        }
+
+        @Override
+        public Identifier getTextureLocation(FishRenderState state) {
+            return this.texture;
+        }
+
+        @Override
+        protected void scale(FishRenderState state, PoseStack pose) {
+            float renderScale = state.renderScale;
+            pose.scale(renderScale, renderScale, renderScale);
+        }
+    }
+    *///?} else {
     static final class FishRenderer extends MobRenderer<RiceFish, CodModel<RiceFish>> {
 
-        //? if >=1.21.11 {
-        /* private final Identifier texture;
-        *///?} else {
         private final ResourceLocation texture;
-        //?}
 
-        //? if >=1.21.11 {
-        /* FishRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, Identifier texture) {
-        *///?} else {
         FishRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, ResourceLocation texture) {
-        //?}
             super(context, new CodModel<>(context.bakeLayer(layer)), 0.35f);
             this.texture = texture;
         }
 
         @Override
-        //? if >=1.21.11 {
-        /* public Identifier getTextureLocation(RiceFish fish) {
-        *///?} else {
         public ResourceLocation getTextureLocation(RiceFish fish) {
-        //?}
             return this.texture;
         }
 
@@ -116,4 +142,5 @@ public final class FishRenderers {
             pose.scale(renderScale, renderScale, renderScale);
         }
     }
+    //?}
 }

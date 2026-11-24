@@ -46,13 +46,16 @@ public final class WagyuRenderer {
             super(context);
         }
 
-        @Override
         //? if >=1.21.11 {
-        /* public Identifier getTextureLocation(Cow cow) {
-        *///?} else {
-        public ResourceLocation getTextureLocation(Cow cow) {
-        //?}
+        /*@Override
+        public Identifier getTextureLocation(net.minecraft.client.renderer.entity.state.CowRenderState state) {
             return TEXTURE;
         }
+        *///?} else {
+        @Override
+        public ResourceLocation getTextureLocation(Cow cow) {
+            return TEXTURE;
+        }
+        //?}
     }
 }
