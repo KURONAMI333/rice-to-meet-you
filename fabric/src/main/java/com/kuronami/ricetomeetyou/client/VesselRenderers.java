@@ -12,9 +12,13 @@ public final class VesselRenderers {
     }
 
     public static void register() {
+        //? if >=1.21.11 {
+        /*BlockEntityRendererRegistry.register(ModBlockEntities.VESSEL_TYPE.get(), VesselRenderer::new);
+        *///?} else {
         BlockEntityRendererRegistry.register(ModBlockEntities.VESSEL_TYPE.get(),
                 context -> (net.minecraft.client.renderer.blockentity.BlockEntityRenderer<
                         com.kuronami.ricetomeetyou.serving.VesselBlockEntity>) (Object) new VesselRenderer());
+        //?}
     }
 
     public static void registerPlacedModels() {
