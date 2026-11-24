@@ -52,6 +52,9 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.InteractionResult;
+//? if <1.21.11 {
+import net.minecraft.world.InteractionResultHolder;
+//?}
 
 public final class SkillCheckClient {
 
