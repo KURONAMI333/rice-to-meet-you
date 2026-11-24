@@ -1,7 +1,6 @@
 package com.kuronami.ricetomeetyou.client;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
-import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.work.HandWorkMotion;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -22,7 +21,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.client.event.RenderArmEvent;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 /** First-person arm and held-tool motion while a hand-work record is in progress. */
 @Mod.EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
@@ -117,28 +115,24 @@ public final class HandWorkClientRenderer {
         private ToolExtensions() {
         }
 
-        @SubscribeEvent
-        static void register(RegisterClientExtensionsEvent event) {
-            IClientItemExtensions extension = new IClientItemExtensions() {
-                @Override
-                //? if >=1.21.11 {
-                /*public boolean applyForgeHandTransform(PoseStack poseStack, PlayerRenderState player, HumanoidArm arm,
-                                                       ItemStack itemInHand, float partialTick,
-                                                       float equipProcess, float swingProcess) {
-                *///?} else {
-                public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm,
-                                                       ItemStack itemInHand, float partialTick,
-                                                       float equipProcess, float swingProcess) {
-                //?}
-                    if (!SkillCheckClient.isWorking()) {
-                        return false;
-                    }
-                    apply(poseStack);
+        private static final IClientItemExtensions EXTENSION = new IClientItemExtensions() {
+            @Override
+            //? if >=1.21.11 {
+            /*public boolean applyForgeHandTransform(PoseStack poseStack, PlayerRenderState player, HumanoidArm arm,
+                                                   ItemStack itemInHand, float partialTick,
+                                                   float equipProcess, float swingProcess) {
+            *///?} else {
+            public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm,
+                                                   ItemStack itemInHand, float partialTick,
+                                                   float equipProcess, float swingProcess) {
+            //?}
+                if (!SkillCheckClient.isWorking()) {
                     return false;
                 }
-            };
-            event.registerItem(extension,
-                    ModItems.KNIFE.get(), ModItems.NOODLE_STRAINER.get(), ModItems.CHASEN.get());
-        }
+                apply(poseStack);
+                return false;
+            }
+        };
+
     }
 }

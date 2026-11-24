@@ -14,13 +14,13 @@ import net.minecraft.world.entity.player.Player;
 @Mixin(Camera.class)
 public abstract class TipsyCameraMixin {
 
-    @ModifyVariable(method = "setRotation(FFF)V", at = @At("HEAD"), argsOnly = true, ordinal = 2)
-    private float riceToMeetYou$tipsySwaysView(float zRot) {
+    @ModifyVariable(method = "setRotation(FF)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private float riceToMeetYou$tipsySwaysView(float yaw) {
         Player player = Minecraft.getInstance().player;
         if (player != null && player.hasEffect(ModMobEffects.tipsy().get())) {
             double phase = (double) System.nanoTime() / 120_000_000.0D;
-            return zRot + (float) Math.sin(phase) * EffectRules.TIPSY_SHAKE_AMPLITUDE;
+            return yaw + (float) Math.sin(phase) * EffectRules.TIPSY_SHAKE_AMPLITUDE;
         }
-        return zRot;
+        return yaw;
     }
 }

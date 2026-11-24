@@ -133,7 +133,7 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         if (data.contains(PROGRESS)) {
             IElementHelper helper = IElementHelper.get();
             tooltip.add(helper.progress(data.getFloat(PROGRESS), Component.literal(data.getInt(PERCENT) + "%"),
-                    helper.progressStyle(), BoxStyle.getNestedBox(), false));
+                    helper.progressStyle(), BoxStyle.DEFAULT, false));
         }
         //?}
     }

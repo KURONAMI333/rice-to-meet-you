@@ -25,7 +25,7 @@ final class JadeStacks {
             /* data.put(key, (net.minecraft.nbt.Tag) ItemStack.CODEC
                     .encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack).getOrThrow());
             *///?} else {
-            data.put(key, stack.save(registries));
+            data.put(key, stack.save(new CompoundTag()));
             //?}
         }
     }
@@ -41,7 +41,7 @@ final class JadeStacks {
         if (!data.contains(key, Tag.TAG_COMPOUND)) {
             return ItemStack.EMPTY;
         }
-        return ItemStack.parseOptional(registries, data.getCompound(key));
+        return ItemStack.of(data.getCompound(key));
         //?}
     }
 

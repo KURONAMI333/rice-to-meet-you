@@ -11,11 +11,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-//? if >=26.1 {
-/* import net.minecraft.util.TriState;
-*///?} else {
-import net.minecraftforge.common.util.TriState;
-//?}
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
 /**
@@ -42,7 +37,7 @@ public final class TableSurfaceEvents {
             // 器の中身はサーバーだけが持つ。受け付けるかどうかはサーバーが決める。
             return;
         }
-        if (event.getUseBlock() == TriState.FALSE) {
+        if (event.getUseBlock() == net.minecraftforge.eventbus.api.Event.Result.DENY) {
             // 保護プラグインや他MODが「このブロックを使わせない」と決めている時は、器へ渡さない。
             return;
         }
@@ -65,7 +60,7 @@ public final class TableSurfaceEvents {
         boolean handled = stack.isEmpty()
                 ? TableSurface.useWithBareHand(level, event.getPos(), player) == InteractionResult.SUCCESS
                 : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
-                        == net.minecraft.world.ItemInteractionResult.SUCCESS;
+                        == InteractionResult.SUCCESS;
         //?}
         if (handled) {
             event.setCanceled(true);

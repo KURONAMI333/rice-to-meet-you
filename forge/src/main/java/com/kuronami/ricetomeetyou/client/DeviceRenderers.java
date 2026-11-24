@@ -554,9 +554,9 @@ public final class DeviceRenderers {
                                    float x, float y, float z, int red, int green, int blue, int alpha,
                                    float u, float v, int light, int overlay) {
             // entityTranslucent は色と法線が要る。欠けると器具を描いた時点で落ちる。
-            consumer.addVertex(matrix, x, y, z).setColor(red, green, blue, alpha)
-                    .setUv(u, v).setOverlay(overlay).setLight(light)
-                    .setNormal(matrix, 0.0F, 1.0F, 0.0F);
+            consumer.vertex(matrix.pose(), x, y, z).color(red, green, blue, alpha)
+                    .uv(u, v).overlayCoords(overlay).uv2(light)
+                    .normal(matrix.normal(), 0.0F, 1.0F, 0.0F).endVertex();
         }
     }
 }

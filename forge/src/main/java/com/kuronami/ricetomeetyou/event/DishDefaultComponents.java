@@ -2,35 +2,15 @@ package com.kuronami.ricetomeetyou.event;
 
 import java.util.List;
 
-import com.kuronami.ricetomeetyou.RiceToMeetYou;
-import com.kuronami.ricetomeetyou.dish.DishFood;
-
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-//? if >=1.21.11 {
-/* import net.minecraft.resources.Identifier;
-*///?} else {
-import net.minecraft.resources.ResourceLocation;
-//?}
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.event.ModifyDefaultComponentsEvent;
-
 /**
- * 料理アイテムの既定の成分に食物を持たせる。
+ * 料理アイテムの一覧を持つ。1.20.1 では食物は登録時に {@code Item.Properties#food} で与える。
  *
  * <p>手で右クリックした時だけ食物成分を付けると、付いた枠と付いていない枠で成分が違い、
- * 同じ料理がインベントリやチェストで重ならない。既定に持たせれば、どの経路で出来た料理も同じ成分になる。
- * 器に向けた右クリックはブロックの処理が先に走るので、盛る・置く操作は変わらない。
+ * 同じ料理がインベントリやチェストで重ならない。登録時に持たせれば、どの経路で出来た料理も同じ成分になる。
  *
- * <p>既定の成分はタグの読み込みより前に決まるのでタグ {@code rice_to_meet_you:dishes} を引けない。
- * ここに同じ一覧を持ち、タグとの一致は GameTest（DishDefaultFoodGameTests）で確かめる。
+ * <p>タグ {@code rice_to_meet_you:dishes} の読み込みより前に決まるので、ここに同じ一覧を持ち、
+ * タグとの一致は GameTest（DishDefaultFoodGameTests）で確かめる。
  */
-//? if >=26.1 {
-/* @Mod.EventBusSubscriber(modid = RiceToMeetYou.MODID)
-*///?} else {
-@Mod.EventBusSubscriber(modid = RiceToMeetYou.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
-//?}
 public final class DishDefaultComponents {
 
     /** タグ dishes と同じ品を別の順で持つ。並びに依存する処理は無く、縦切り専用の pufferfish_nigiri は登録されている時だけ効く。 */
@@ -74,23 +54,5 @@ public final class DishDefaultComponents {
     );
 
     private DishDefaultComponents() {
-    }
-
-    @SubscribeEvent
-    static void addFood(ModifyDefaultComponentsEvent event) {
-        for (String path : DISH_PATHS) {
-            //? if >=1.21.11 {
-            /* Identifier id = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
-            *///?} else {
-            ResourceLocation id = new ResourceLocation(RiceToMeetYou.MODID, path);
-            //?}
-            //? if >=26.1 {
-            /* BuiltInRegistries.ITEM.getOptional(id).ifPresent(item ->
-                    event.modify(item, (builder, registries, holder) -> builder.set(DataComponents.FOOD, DishFood.PROPERTIES)));
-            *///?} else {
-            BuiltInRegistries.ITEM.getOptional(id).ifPresent(item ->
-                    event.modify(item, builder -> builder.set(DataComponents.FOOD, DishFood.PROPERTIES)));
-            //?}
-        }
     }
 }

@@ -49,7 +49,7 @@ public final class P2_7bEffectEvents {
         MobEffect effect = incoming.getEffect();
         if (P2_7bBehaviors.blocksFoodIllness(target, effect)
                 || P2_7bBehaviors.blocksNextHarmful(target, incoming)) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            event.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
             if (P2_7bBehaviors.blocksNextHarmful(target, incoming)) {
                 target.removeEffect(ModMobEffects.yakumi().get());
             }
@@ -57,10 +57,10 @@ public final class P2_7bEffectEvents {
     }
 
     /** 防具などで減らした後の値で判定する（受ける前の値では、実は死なない一撃でも使い切ってしまう）。 */
-    public static void onDamagePre(LivingDamageEvent.Pre event) {
-        float clamped = P2_7bBehaviors.clampLethalDamage(event.getEntity(), event.getNewDamage());
-        if (clamped != event.getNewDamage()) {
-            event.setNewDamage(clamped);
+    public static void onDamagePre(LivingDamageEvent event) {
+        float clamped = P2_7bBehaviors.clampLethalDamage(event.getEntity(), event.getAmount());
+        if (clamped != event.getAmount()) {
+            event.setAmount(clamped);
             event.getEntity().removeEffect(ModMobEffects.hatsumono().get());
         }
     }

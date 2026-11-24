@@ -351,8 +351,7 @@ public final class SquidRenderers {
         }
 
         @Override
-        protected void setupRotations(T squid, PoseStack pose, float bob, float yBodyRot, float partialTick,
-                float scale) {
+        protected void setupRotations(T squid, PoseStack pose, float bob, float yBodyRot, float partialTick) {
             float xRot = Mth.lerp(partialTick, squid.xBodyRotO, squid.xBodyRot);
             float zRot = Mth.lerp(partialTick, squid.zBodyRotO, squid.zBodyRot);
             pose.translate(0.0F, 0.5F, 0.0F);

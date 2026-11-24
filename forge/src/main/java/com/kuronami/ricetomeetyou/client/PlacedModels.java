@@ -67,9 +67,9 @@ public final class PlacedModels {
         return KEYS.computeIfAbsent(modelId, id -> new StandaloneModelKey<>(id::toString));
     }
     *///?} else {
-    static void registerAll(ResourceManager resources, Consumer<ModelResourceLocation> sink) {
+    static void registerAll(ResourceManager resources, Consumer<ResourceLocation> sink) {
         resources.listResources("models/placed", id -> id.getPath().endsWith(SUFFIX))
-                .keySet().forEach(file -> sink.accept(ModelResourceLocation.standalone(modelIdForFile(file))));
+                .keySet().forEach(file -> sink.accept(modelIdForFile(file)));
     }
     //?}
 
@@ -130,7 +130,7 @@ public final class PlacedModels {
             return null;
         }
         ModelManager manager = Minecraft.getInstance().getModelManager();
-        BakedModel model = manager.getModel(ModelResourceLocation.standalone(modelId));
+        BakedModel model = manager.getModel(new ModelResourceLocation(modelId, "standalone"));
         return model == manager.getMissingModel() ? null : model;
     }
 

@@ -11,7 +11,7 @@ public final class PoisonBinderEvents {
 
     public static void onMobEffectApplicable(MobEffectEvent.Applicable event) {
         if (PoisonBinder.blocks(event.getEntity(), event.getEffectInstance().getEffect())) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            event.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
         }
     }
 }

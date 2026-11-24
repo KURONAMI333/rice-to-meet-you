@@ -1,7 +1,9 @@
 package com.kuronami.ricetomeetyou.event;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.effect.EffectRules;
@@ -20,6 +22,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -28,6 +31,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.ForgeMod;
 
 /** Runtime behaviour behind the 0.1.0 marker effects. */
 public final class EffectBehaviors {
@@ -35,12 +39,12 @@ public final class EffectBehaviors {
     //? if >=1.21.11 {
     /* private static final Identifier MIGRATION_MODIFIER =
     *///?} else {
-    private static final ResourceLocation MIGRATION_MODIFIER =
+    private static final UUID MIGRATION_MODIFIER =
     //?}
             //? if >=1.21.11 {
             /* Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "migration_speed");
             *///?} else {
-            new ResourceLocation(RiceToMeetYou.MODID, "migration_speed");
+            UUID.nameUUIDFromBytes("rice_to_meet_you:migration_speed".getBytes(StandardCharsets.UTF_8));
             //?}
 
     private EffectBehaviors() {
@@ -51,7 +55,7 @@ public final class EffectBehaviors {
                 //? if >=26.1 {
                 /* && victim.getType().getTags().anyMatch(EntityTypeTags.UNDEAD::equals)) {
                 *///?} else {
-                && victim.getType().is(EntityTypeTags.UNDEAD)) {
+                && victim.getMobType() == MobType.UNDEAD) {
                 //?}
             return EffectRules.CLEANSING_MULTIPLIER;
         }
@@ -109,7 +113,7 @@ public final class EffectBehaviors {
     }
 
     public static void tickMigration(ServerLevel level, Player player) {
-        AttributeInstance attribute = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
+        AttributeInstance attribute = player.getAttribute(ForgeMod.SWIM_SPEED.get());
         if (attribute == null) {
             return;
         }
@@ -136,18 +140,19 @@ public final class EffectBehaviors {
         if (modifier == null) {
             return 0;
         }
-        return (int) Math.round(modifier.amount() / EffectRules.MIGRATION_BONUS_PER_STAGE);
+        return (int) Math.round(modifier.getAmount() / EffectRules.MIGRATION_BONUS_PER_STAGE);
     }
 
     public static void applyMigrationStage(Player player, int stage) {
-        AttributeInstance attribute = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
+        AttributeInstance attribute = player.getAttribute(ForgeMod.SWIM_SPEED.get());
         if (attribute == null) {
             return;
         }
         attribute.removeModifier(MIGRATION_MODIFIER);
         if (stage > 0) {
-            attribute.addOrReplacePermanentModifier(new AttributeModifier(MIGRATION_MODIFIER,
-                    EffectRules.migrationSpeedBonus(stage), AttributeModifier.Operation.ADD_VALUE));
+            attribute.addPermanentModifier(new AttributeModifier(MIGRATION_MODIFIER,
+                    "rice_to_meet_you:migration_speed", EffectRules.migrationSpeedBonus(stage),
+                    AttributeModifier.Operation.ADDITION));
         }
     }
 

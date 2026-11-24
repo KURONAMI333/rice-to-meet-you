@@ -222,7 +222,7 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
             }
         }
         if (!material.isEmpty()) {
-            Integer strokes = material.get(ModDataComponents.PREP_STROKES);
+            Integer strokes = ModDataComponents.get(material, ModDataComponents.PREP_STROKES);
             float scale = 0.45F - 0.05F * Math.min(3, strokes == null ? 0 : strokes);
             PrepTableRenderMath.Cell placed = second.isEmpty()
                     ? PrepTableRenderMath.PLACED_CENTER : PrepTableRenderMath.PLACED_MATERIAL;

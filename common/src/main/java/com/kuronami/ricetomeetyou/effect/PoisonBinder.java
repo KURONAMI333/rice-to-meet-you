@@ -13,10 +13,19 @@ public final class PoisonBinder {
     private PoisonBinder() {
     }
 
+    //? if >=1.21 {
     public static boolean blocks(LivingEntity target, Holder<MobEffect> incoming) {
         if (!target.hasEffect(com.kuronami.ricetomeetyou.compat.Effects.effect(com.kuronami.ricetomeetyou.register.ModMobEffects.poisonBinder()))) {
             return false;
         }
         return incoming.equals(MobEffects.POISON) || incoming.equals(MobEffects.WEAKNESS);
     }
+    //?} else {
+    public static boolean blocks(LivingEntity target, MobEffect incoming) {
+        if (!target.hasEffect(com.kuronami.ricetomeetyou.compat.Effects.effect(com.kuronami.ricetomeetyou.register.ModMobEffects.poisonBinder()))) {
+            return false;
+        }
+        return incoming == MobEffects.POISON || incoming == MobEffects.WEAKNESS;
+    }
+    //?}
 }

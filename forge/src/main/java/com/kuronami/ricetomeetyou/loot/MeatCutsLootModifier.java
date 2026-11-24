@@ -59,10 +59,10 @@ public class MeatCutsLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        Entity attacker = param(context, LootContextParams.ATTACKING_ENTITY);
+        Entity attacker = param(context, LootContextParams.KILLER_ENTITY);
         int looting = 0;
         if (attacker instanceof LivingEntity living && context.getLevel() != null) {
-            looting = EnchantmentHelper.getEnchantmentLevel(Enchantments.LOOTING, living);
+            looting = EnchantmentHelper.getEnchantmentLevel(Enchantments.MOB_LOOTING, living);
         }
         addParts(generatedLoot, param(context, LootContextParams.THIS_ENTITY),
                 context.getRandom()::nextFloat, looting);

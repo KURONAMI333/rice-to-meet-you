@@ -5,6 +5,7 @@ import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,7 +51,7 @@ public final class P3cEffectBehaviors {
     /** 残りがこれを切った時だけ付け直す（毎 tick の付け直しと同期の通信を避ける）。 */
     static final int REFRESH_BELOW = 220;
 
-    private static void refresh(Player player, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect,
+    private static void refresh(Player player, MobEffect effect,
                                 int amplifier) {
         MobEffectInstance current = player.getEffect(effect);
         if (current != null && current.getAmplifier() == amplifier && current.getDuration() >= REFRESH_BELOW) {

@@ -131,7 +131,8 @@ public class RiceToMeetYouForge {
         MinecraftForge.EVENT_BUS.addListener(P5EffectEvents::onPlayerSpawnPhantoms);
         MinecraftForge.EVENT_BUS.addListener(P5EffectEvents::onLivingDrops);
         MinecraftForge.EVENT_BUS.addListener(P5EffectEvents::onPlayerTick);
-        MinecraftForge.EVENT_BUS.addListener(GatherEvents::onBlockDrops);
+        MinecraftForge.EVENT_BUS.addListener(GatherEvents::onBlockBreak);
+        MinecraftForge.EVENT_BUS.addListener(GatherEvents::onItemJoinLevel);
         MinecraftForge.EVENT_BUS.addListener(GatherEvents::onPlayerTick);
         //? if >=26.1 {
         /* if (net.minecraftforge.fml.loading.FMLEnvironment.getDist().isClient()) {

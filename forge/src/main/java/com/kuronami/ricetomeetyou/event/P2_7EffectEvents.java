@@ -20,7 +20,7 @@ import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.event.TickEvent.PlayerTickEvent;
+import net.minecraftforge.event.TickEvent;
 
 /** 0.2 の料理の効果を NeoForge のイベントへつなぐ（0.1 の EffectEvents は変更しない）。 */
 public final class P2_7EffectEvents {
@@ -63,7 +63,7 @@ public final class P2_7EffectEvents {
 
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
         if (P2_7Behaviors.guardsAgainst(event.getEntity(), event.getEffectInstance().getEffect())) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            event.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
         }
     }
 
@@ -92,8 +92,11 @@ public final class P2_7EffectEvents {
         }
     }
 
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Player player = event.player;
         if (player.level().isClientSide() || !(player.level() instanceof ServerLevel level)) {
             return;
         }

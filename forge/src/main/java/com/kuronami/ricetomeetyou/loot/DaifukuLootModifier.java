@@ -99,11 +99,11 @@ public class DaifukuLootModifier extends LootModifier {
         if (table == LootTable.EMPTY) {
             return generatedLoot;
         }
-        int level0 = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FORTUNE, tool);
+        int level0 = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
         ItemStack blessedTool = tool.copy();
         java.util.Map<Enchantment, Integer> enchants =
                 new java.util.HashMap<>(EnchantmentHelper.getEnchantments(blessedTool));
-        enchants.put(Enchantments.FORTUNE, level0 + EffectRules.daifukuBonusLevel(effect.getAmplifier()));
+        enchants.put(Enchantments.BLOCK_FORTUNE, level0 + EffectRules.daifukuBonusLevel(effect.getAmplifier()));
         EnchantmentHelper.setEnchantments(enchants, blessedTool);
 
         // getRandomItems は末尾で CommonHooks.modifyLoot を呼ぶ。ここから呼ぶと他MODの修飾子が

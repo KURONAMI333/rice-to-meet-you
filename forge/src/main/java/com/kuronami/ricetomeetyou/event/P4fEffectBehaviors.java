@@ -1,10 +1,14 @@
 package com.kuronami.ricetomeetyou.event;
 
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+
 import com.kuronami.ricetomeetyou.effect.EffectRules;
 import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
 *///?} else {
@@ -36,32 +40,32 @@ public final class P4fEffectBehaviors {
     //? if >=1.21.11 {
     /* private static final Identifier DOKYOU_MODIFIER =
     *///?} else {
-    private static final ResourceLocation DOKYOU_MODIFIER =
+    private static final UUID DOKYOU_MODIFIER =
     //?}
             //? if >=1.21.11 {
             /* Identifier.fromNamespaceAndPath("rice_to_meet_you", "dokyou_attack");
             *///?} else {
-            new ResourceLocation("rice_to_meet_you", "dokyou_attack");
+            UUID.nameUUIDFromBytes("rice_to_meet_you:dokyou_attack".getBytes(StandardCharsets.UTF_8));
             //?}
     //? if >=1.21.11 {
     /* private static final Identifier TOUFU_BLOCK_MODIFIER =
     *///?} else {
-    private static final ResourceLocation TOUFU_BLOCK_MODIFIER =
+    private static final UUID TOUFU_BLOCK_MODIFIER =
     //?}
             //? if >=1.21.11 {
             /* Identifier.fromNamespaceAndPath("rice_to_meet_you", "toufu_block_range");
             *///?} else {
-            new ResourceLocation("rice_to_meet_you", "toufu_block_range");
+            UUID.nameUUIDFromBytes("rice_to_meet_you:toufu_block_range".getBytes(StandardCharsets.UTF_8));
             //?}
     //? if >=1.21.11 {
     /* private static final Identifier TOUFU_ENTITY_MODIFIER =
     *///?} else {
-    private static final ResourceLocation TOUFU_ENTITY_MODIFIER =
+    private static final UUID TOUFU_ENTITY_MODIFIER =
     //?}
             //? if >=1.21.11 {
             /* Identifier.fromNamespaceAndPath("rice_to_meet_you", "toufu_entity_range");
             *///?} else {
-            new ResourceLocation("rice_to_meet_you", "toufu_entity_range");
+            UUID.nameUUIDFromBytes("rice_to_meet_you:toufu_entity_range".getBytes(StandardCharsets.UTF_8));
             //?}
     private static final int BUBUZUKE_INTERVAL = 20;
     private static final String DEATH_DROP_OWNER = "rice_to_meet_you:death_drop_owner";
@@ -139,20 +143,20 @@ public final class P4fEffectBehaviors {
             double bonus = player.hasEffect(ModMobEffects.dokyou().get())
                     ? dokyouBonus(player.getHealth(), player.getMaxHealth()) : 0.0D;
             var current = attack.getModifier(DOKYOU_MODIFIER);
-            if (current != null && current.amount() != bonus) {
+            if (current != null && current.getAmount() != bonus) {
                 attack.removeModifier(DOKYOU_MODIFIER);
                 current = null;
             }
             if (current == null && bonus > 0.0D) {
                 attack.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                        DOKYOU_MODIFIER, bonus,
-                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+                        DOKYOU_MODIFIER, "rice_to_meet_you:dokyou_attack", bonus,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
             }
         }
         boolean reach = player.hasEffect(ModMobEffects.toufuKenchiku().get());
-        applyReach(player, net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE,
+        applyReach(player, net.minecraftforge.common.ForgeMod.BLOCK_REACH.get(),
                 TOUFU_BLOCK_MODIFIER, reach);
-        applyReach(player, net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE,
+        applyReach(player, net.minecraftforge.common.ForgeMod.ENTITY_REACH.get(),
                 TOUFU_ENTITY_MODIFIER, reach);
     }
 
@@ -165,11 +169,11 @@ public final class P4fEffectBehaviors {
         return Math.round(EffectRules.DOKYOU_ATTACK_BONUS * missing * 2.0D) / 2.0D;
     }
 
-    private static void applyReach(Player player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+    private static void applyReach(Player player, Attribute attribute,
             //? if >=1.21.11 {
             /* Identifier id, boolean active) {
             *///?} else {
-            ResourceLocation id, boolean active) {
+            UUID id, boolean active) {
             //?}
         var instance = player.getAttribute(attribute);
         if (instance == null) {
@@ -178,8 +182,8 @@ public final class P4fEffectBehaviors {
         if (active) {
             if (instance.getModifier(id) == null) {
                 instance.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                        id, EffectRules.TOUFU_KENCHIKU_RANGE_BONUS,
-                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+                        id, "rice_to_meet_you:toufu_range", EffectRules.TOUFU_KENCHIKU_RANGE_BONUS,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
             }
         } else if (instance.getModifier(id) != null) {
             instance.removeModifier(id);

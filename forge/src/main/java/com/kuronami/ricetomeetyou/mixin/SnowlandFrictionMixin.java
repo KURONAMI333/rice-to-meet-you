@@ -34,7 +34,7 @@ public abstract class SnowlandFrictionMixin {
     private void riceToMeetYou$snowlandRunsFast(float friction, CallbackInfoReturnable<Float> cir) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.onGround() && EffectBehaviors.snowlandActive(self,
-                self.level().getBlockState(self.getBlockPosBelowThatAffectsMyMovement()))) {
+                self.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()))) {
             cir.setReturnValue(EffectRules.snowlandSpeed(self.getSpeed()));
         }
     }

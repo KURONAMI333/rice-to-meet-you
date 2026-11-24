@@ -87,7 +87,7 @@ public final class P2_7bBehaviors {
         tag.putBoolean("Visible", instance.isVisible());
         return tag;
         *///?} else {
-        return (CompoundTag) instance.save();
+        return instance.save(new CompoundTag());
         //?}
     }
 

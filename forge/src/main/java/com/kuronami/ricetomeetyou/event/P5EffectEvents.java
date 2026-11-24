@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.event;
 
+import com.kuronami.ricetomeetyou.register.ModMobEffects;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -13,7 +15,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.entity.player.PlayerSpawnPhantomsEvent;
-import net.minecraftforge.event.TickEvent.PlayerTickEvent;
+import net.minecraftforge.event.TickEvent;
 
 /** P5-6: 0.5 の甘味と茶の効果を NeoForge のイベントへつなぐ。 */
 public final class P5EffectEvents {
@@ -50,14 +52,14 @@ public final class P5EffectEvents {
             if (P5EffectBehaviors.blocksNaturalSpawn(player,
                     new net.minecraft.world.phys.Vec3(event.getX(), event.getY(), event.getZ()),
                     event.getSpawnType())) {
-                event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+                event.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
                 return;
             }
         }
     }
 
     public static void onLivingChangeTarget(LivingChangeTargetEvent event) {
-        LivingEntity target = event.getNewAboutToBeSetTarget();
+        LivingEntity target = event.getNewTarget();
         if (target == null) {
             return;
         }
@@ -92,8 +94,11 @@ public final class P5EffectEvents {
         }
     }
 
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Player player = event.player;
         if (player.level().isClientSide() || !(player.level() instanceof ServerLevel level)) {
             return;
         }

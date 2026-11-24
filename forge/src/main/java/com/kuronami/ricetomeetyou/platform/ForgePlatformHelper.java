@@ -50,7 +50,7 @@ public class ForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public void openMenu(Player player, MenuProvider provider, BlockPos pos) {
-        player.openMenu(provider, pos);
+        player.openMenu(provider);
     }
 
     @Override

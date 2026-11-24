@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.event;
 
+import com.kuronami.ricetomeetyou.register.ModMobEffects;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -11,7 +13,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.TickEvent.PlayerTickEvent;
+import net.minecraftforge.event.TickEvent;
 
 /** P4-F: 0.4 の料理の効果を NeoForge のイベントへつなぐ。 */
 public final class P4fEffectEvents {
@@ -34,7 +36,7 @@ public final class P4fEffectEvents {
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
         LivingEntity target = event.getEntity();
         if (P4fEffectBehaviors.blocksWeakness(target, event.getEffectInstance().getEffect())) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            event.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
         }
     }
 
@@ -85,8 +87,11 @@ public final class P4fEffectEvents {
         }
     }
 
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Player player = event.player;
         if (player.level().isClientSide() || !(player.level() instanceof ServerLevel level)) {
             return;
         }

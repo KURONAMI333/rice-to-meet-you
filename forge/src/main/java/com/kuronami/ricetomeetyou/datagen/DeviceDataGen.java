@@ -29,8 +29,7 @@ public final class DeviceDataGen {
                 event.getGenerator().getPackOutput(), event.getWorldLookupProvider()));
         *///?} else {
         if (event.includeServer()) {
-            event.addProvider(new DeviceRecipeGen(
-                    event.getGenerator().getPackOutput(), event.getLookupProvider()));
+            event.getGenerator().addProvider(true, new DeviceRecipeGen(event.getGenerator().getPackOutput()));
         }
         //?}
     }

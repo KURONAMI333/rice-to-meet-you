@@ -62,7 +62,12 @@ public final class WandererTrades {
     }
 }
 *///?} else {
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraftforge.event.village.WandererTradesEvent;
 
 public final class WandererTrades {
@@ -73,8 +78,13 @@ public final class WandererTrades {
     public static List<VillagerTrades.ItemListing> seedListings() {
         List<VillagerTrades.ItemListing> listings = new ArrayList<>();
         for (CropData crop : ModCrops.ALL) {
-            listings.add(new VillagerTrades.ItemsForEmeralds(
-                    ModCrops.seed(crop.id()).asItem(), 1, 2, 12, 1));
+            final ItemStack seeds = new ItemStack(ModCrops.seed(crop.id()).asItem(), 2);
+            listings.add(new VillagerTrades.ItemListing() {
+                @Override
+                public MerchantOffer getOffer(Entity trader, RandomSource random) {
+                    return new MerchantOffer(new ItemStack(Items.EMERALD, 1), seeds, 12, 1, 0.05F);
+                }
+            });
         }
         return listings;
     }

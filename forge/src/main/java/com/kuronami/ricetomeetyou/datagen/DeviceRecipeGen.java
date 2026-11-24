@@ -1,7 +1,7 @@
 package com.kuronami.ricetomeetyou.datagen;
 
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
@@ -12,7 +12,7 @@ import com.kuronami.ricetomeetyou.register.ModRecipes;
 import com.kuronami.ricetomeetyou.world.ModCrops;
 
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 //? if >=1.21.11 {
@@ -21,7 +21,7 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 *///?}
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeProvider;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
@@ -50,17 +50,17 @@ public final class DeviceRecipeGen extends RecipeProvider {
         generate(this.output, this.output.lookup(Registries.ITEM));
     }
     *///?} else {
-    public DeviceRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
-        super(output, lookup);
+    public DeviceRecipeGen(PackOutput output) {
+        super(output);
     }
 
     @Override
-    protected void buildRecipes(RecipeOutput output, HolderLookup.Provider registries) {
-        generate(output, registries.lookupOrThrow(Registries.ITEM));
+    protected void buildRecipes(Consumer<FinishedRecipe> consumer) {
+        generate(DeviceRecipeOutput.of(consumer), BuiltInRegistries.ITEM.asLookup());
     }
     //?}
 
-    private void generate(RecipeOutput output, HolderGetter<Item> itemGetter) {
+    private void generate(DeviceRecipeOutput output, HolderGetter<Item> itemGetter) {
         output.accept(id("kamado/cooked_rice"), make(DeviceKind.KAMA, ModRecipes.KAMADO_SERIALIZER.get(),
                 List.of(tagIngredient(itemGetter, DeviceTags.RICE)), 1000,
                 stack(ModItems.COOKED_RICE.get(), 2), 200, false, false), null);
@@ -510,7 +510,7 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 stack(ModItems.DORAYAKI_SHELL.get(), 1), 200, true, true), null);
     }
 
-    private static void yakitori(RecipeOutput output, String part, Item raw, Item salted, Item tared) {
+    private static void yakitori(DeviceRecipeOutput output, String part, Item raw, Item salted, Item tared) {
         output.accept(id("grill/yakitori_" + part), makeOutcome(DeviceKind.GRILL,
                 ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
                 List.of(Ingredient.of(raw), Ingredient.of(ModItems.SALT.get())), 0,

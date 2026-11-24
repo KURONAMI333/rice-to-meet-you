@@ -8,7 +8,7 @@ import com.kuronami.ricetomeetyou.serving.VesselBlock;
 import com.kuronami.ricetomeetyou.serving.VesselShape;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.Tesselator;
 
 //? if >=1.21.11 {
 /*import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -221,7 +221,7 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         }
         VesselShape shape = vessel.definition().shape();
         double shadowY = shape.serveY() + 0.19D;
-        MultiBufferSource.BufferSource ghostBuffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
+        MultiBufferSource.BufferSource ghostBuffer = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
         MultiBufferSource translucent = renderType -> new GhostVertexConsumer(
                 ghostBuffer.getBuffer(RenderType.translucent()));
         for (int index = 0; index < shadow.size(); index++) {
@@ -262,39 +262,54 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         }
 
         @Override
-        public VertexConsumer addVertex(float x, float y, float z) {
-            this.delegate.addVertex(x, y, z);
+        public VertexConsumer vertex(double x, double y, double z) {
+            this.delegate.vertex(x, y, z);
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
-            this.delegate.setColor(red, green, blue, (int) (alpha * 0.35F));
+        public VertexConsumer color(int red, int green, int blue, int alpha) {
+            this.delegate.color(red, green, blue, (int) (alpha * 0.35F));
             return this;
         }
 
         @Override
-        public VertexConsumer setUv(float u, float v) {
-            this.delegate.setUv(u, v);
+        public VertexConsumer uv(float u, float v) {
+            this.delegate.uv(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv1(int u, int v) {
-            this.delegate.setUv1(u, v);
+        public VertexConsumer overlayCoords(int u, int v) {
+            this.delegate.overlayCoords(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv2(int u, int v) {
-            this.delegate.setUv2(u, v);
+        public VertexConsumer uv2(int u, int v) {
+            this.delegate.uv2(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setNormal(float x, float y, float z) {
-            this.delegate.setNormal(x, y, z);
+        public VertexConsumer normal(float x, float y, float z) {
+            this.delegate.normal(x, y, z);
             return this;
+        }
+
+        @Override
+        public void endVertex() {
+            this.delegate.endVertex();
+        }
+
+        @Override
+        public void defaultColor(int red, int green, int blue, int alpha) {
+            this.delegate.defaultColor(red, green, blue, alpha);
+        }
+
+        @Override
+        public void unsetDefaultColor() {
+            this.delegate.unsetDefaultColor();
         }
     }
 }
