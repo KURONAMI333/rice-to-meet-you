@@ -1,6 +1,7 @@
 import java.util.zip.ZipFile
 
 // 26.3 ノード。ModDevGradle 2.0.148 / NeoForge 26.3.0.101 / Java 25。
+apply(from = rootProject.file("gradle/resources-26.gradle.kts"))
 plugins {
     id("java-library")
     id("net.neoforged.moddev") version "2.0.148"
@@ -111,8 +112,9 @@ tasks.named<JavaCompile>("compileJava") {
 }
 
 tasks.named<ProcessResources>("processResources") {
-    dependsOn(commonGenerate)
+    dependsOn(commonGenerate, "generate26Items")
     commonMain.resources.srcDirs.forEach { from(it) }
+    from(layout.buildDirectory.dir("generated-resources-26"))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     val expandProps = mapOf(
