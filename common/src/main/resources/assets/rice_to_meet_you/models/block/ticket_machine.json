@@ -1,55 +1,213 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "body": "minecraft:block/iron_block",
-    "panel": "minecraft:block/white_wool",
-    "slot": "minecraft:block/red_wool",
-    "particle": "minecraft:block/iron_block"
+    "all": "rice_to_meet_you:block/furniture/ticket_machine",
+    "particle": "rice_to_meet_you:block/furniture/mat_cream"
   },
   "elements": [
     {
-      "from": [0, 0, 2],
-      "to": [16, 16, 16],
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
       "faces": {
-        "north": { "texture": "#body" },
-        "south": { "texture": "#body", "cullface": "south" },
-        "west": { "texture": "#body", "cullface": "west" },
-        "east": { "texture": "#body", "cullface": "east" },
-        "down": { "texture": "#body", "cullface": "down" },
-        "up": { "texture": "#body", "cullface": "up" }
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            0.0,
+            12.0,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.5,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.5,
+            4.0,
+            8.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            7.5
+          ],
+          "texture": "#all"
+        }
       }
     },
     {
-      "from": [1, 1, 1],
-      "to": [15, 15, 2],
+      "from": [
+        1,
+        1,
+        1
+      ],
+      "to": [
+        15,
+        15,
+        2
+      ],
       "faces": {
-        "north": { "texture": "#panel" },
-        "west": { "texture": "#panel" },
-        "east": { "texture": "#panel" },
-        "down": { "texture": "#panel" },
-        "up": { "texture": "#panel" }
+        "north": {
+          "uv": [
+            0.25,
+            0.25,
+            3.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.25,
+            7.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.25,
+            8.5,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            15.5,
+            0.25,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            4.25,
+            3.75,
+            4.5
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            7.5,
+            7.75,
+            7.75
+          ],
+          "texture": "#all"
+        }
       }
     },
     {
-      "from": [3, 9, 0],
-      "to": [13, 12, 1],
+      "from": [
+        4,
+        2,
+        0
+      ],
+      "to": [
+        12,
+        4,
+        1
+      ],
       "faces": {
-        "north": { "texture": "#slot", "cullface": "north" },
-        "west": { "texture": "#slot" },
-        "east": { "texture": "#slot" },
-        "down": { "texture": "#slot" },
-        "up": { "texture": "#slot" }
-      }
-    },
-    {
-      "from": [6, 3, 0],
-      "to": [10, 5, 1],
-      "faces": {
-        "north": { "texture": "#slot", "cullface": "north" },
-        "west": { "texture": "#slot" },
-        "east": { "texture": "#slot" },
-        "down": { "texture": "#slot" },
-        "up": { "texture": "#slot" }
+        "north": {
+          "uv": [
+            1.0,
+            3.0,
+            3.0,
+            3.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            3.0,
+            7.0,
+            3.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            3.0,
+            8.25,
+            3.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            3.0,
+            16.0,
+            3.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            4.0,
+            3.0,
+            4.25
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            7.75,
+            7.0,
+            8.0
+          ],
+          "texture": "#all"
+        }
       }
     }
   ]
