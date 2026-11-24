@@ -18,6 +18,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.tags.TagKey;
+//? if >=1.21.11 {
+/*import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+*///?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -57,8 +62,8 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                       //?}
         this.type = type;
         this.serializer = serializer;
-        this.input = input == null ? Ingredient.EMPTY : input;
-        this.second = second == null ? Ingredient.EMPTY : second;
+        this.input = input == null ? Ingredient.of() : input;
+        this.second = second == null ? Ingredient.of() : second;
         this.materialCount = Math.max(1, materialCount);
         this.result = result;
         this.partQuality = partQuality;
@@ -127,6 +132,42 @@ public final class GripRecipe implements Recipe<CraftingInput> {
         return false;
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    public ItemStack assemble(CraftingInput input) {
+        return this.result.copy();
+    }
+
+    @Override
+    public boolean showNotification() {
+        return true;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    @Override
+    public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
+        return registeredSerializer;
+    }
+
+    @Override
+    public RecipeType<? extends Recipe<CraftingInput>> getType() {
+        return this.type;
+    }
+    *///?} else {
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         return this.result.copy();
@@ -151,8 +192,29 @@ public final class GripRecipe implements Recipe<CraftingInput> {
     public RecipeType<?> getType() {
         return this.type;
     }
+    //?}
 
-    public static final class Serializer implements RecipeSerializer<GripRecipe> {
+    //? if >=1.21.11 {
+    /*private static RecipeSerializer<GripRecipe> registeredSerializer;
+
+    static void registerSerializer(RecipeSerializer<GripRecipe> serializer) {
+        registeredSerializer = serializer;
+    }
+
+    public static RecipeSerializer<GripRecipe> createSerializer(RecipeType<GripRecipe> type) {
+        Serializer helper = new Serializer(type);
+        RecipeSerializer<GripRecipe> serializer = new RecipeSerializer<>(helper.codec(), helper.streamCodec());
+        registerSerializer(serializer);
+        return serializer;
+    }
+    *///?}
+
+    public static final class Serializer
+            //? if >=1.21.11 {
+            /* {
+            *///?} else {
+            implements RecipeSerializer<GripRecipe> {
+            //?}
 
         private final RecipeType<GripRecipe> type;
         private final MapCodec<GripRecipe> codec;
@@ -162,7 +224,7 @@ public final class GripRecipe implements Recipe<CraftingInput> {
             this.type = type;
             this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Ingredient.CODEC.fieldOf("input").forGetter(GripRecipe::input),
-                    Ingredient.CODEC.optionalFieldOf("second", Ingredient.EMPTY).forGetter(GripRecipe::second),
+                    Ingredient.CODEC.optionalFieldOf("second", Ingredient.of()).forGetter(GripRecipe::second),
                     Codec.INT.optionalFieldOf("material_count", 1).forGetter(GripRecipe::materialCount),
                     ItemStack.CODEC.fieldOf("result").forGetter(GripRecipe::result),
                     Codec.BOOL.optionalFieldOf("part_quality", false).forGetter(GripRecipe::partQuality),
@@ -173,7 +235,12 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                     //?}
                             recipe.tool() == null ? java.util.Optional.empty() : java.util.Optional.of(recipe.tool()))
             ).apply(instance, (input, second, count, result, partQuality, tool) ->
-                    new GripRecipe(type, this, input, second, count, result, partQuality, tool.orElse(null))));
+                    //? if >=1.21.11 {
+                    /*new GripRecipe(type, registeredSerializer, input, second, count, result, partQuality, tool.orElse(null))
+                    *///?} else {
+                    new GripRecipe(type, this, input, second, count, result, partQuality, tool.orElse(null))
+                    //?}
+                    ));
             this.streamCodec = StreamCodec.composite(
                     Ingredient.CONTENTS_STREAM_CODEC, GripRecipe::input,
                     Ingredient.CONTENTS_STREAM_CODEC, GripRecipe::second,
@@ -223,15 +290,24 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                         }
                     }, GripRecipe::tool,
                     (input, second, count, result, partQuality, tool) ->
-                            new GripRecipe(type, this, input, second, count, result, partQuality, tool));
+                            //? if >=1.21.11 {
+                            /*new GripRecipe(type, registeredSerializer, input, second, count, result, partQuality, tool)
+                            *///?} else {
+                            new GripRecipe(type, this, input, second, count, result, partQuality, tool)
+                            //?}
+                            );
         }
 
+        //? if <1.21.11 {
         @Override
+        //?}
         public MapCodec<GripRecipe> codec() {
             return this.codec;
         }
 
+        //? if <1.21.11 {
         @Override
+        //?}
         public StreamCodec<RegistryFriendlyByteBuf, GripRecipe> streamCodec() {
             return this.streamCodec;
         }

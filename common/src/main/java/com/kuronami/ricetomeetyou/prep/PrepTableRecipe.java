@@ -23,6 +23,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+//? if >=1.21.11 {
+/*import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+*///?}
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -76,9 +81,9 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                            int strokes, ItemStack result, ItemStack byproduct) {
         this.type = type;
         this.serializer = serializer;
-        this.input = input == null ? Ingredient.EMPTY : input;
+        this.input = input == null ? Ingredient.of() : input;
         this.tool = tool;
-        this.second = second == null ? Ingredient.EMPTY : second;
+        this.second = second == null ? Ingredient.of() : second;
         this.strokes = Math.max(1, strokes);
         this.result = result;
         this.byproduct = byproduct == null ? ItemStack.EMPTY : byproduct;
@@ -141,6 +146,32 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                 && (this.second.isEmpty() || (input.size() >= 2 && this.second.test(input.getItem(1))));
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    public ItemStack assemble(CraftingInput input) {
+        return this.result.copy();
+    }
+
+    @Override
+    public boolean showNotification() {
+        return true;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.create(this.input);
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+    *///?} else {
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         return this.result.copy();
@@ -155,7 +186,27 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
     public ItemStack getResultItem(HolderLookup.Provider registries) {
         return this.result;
     }
+    //?}
 
+    //? if >=1.21.11 {
+    /*private static RecipeSerializer<PrepTableRecipe> registeredSerializer;
+
+    static void registerSerializer(RecipeSerializer<PrepTableRecipe> serializer) {
+        registeredSerializer = serializer;
+    }
+    *///?}
+
+    //? if >=1.21.11 {
+    /*@Override
+    public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
+        return registeredSerializer;
+    }
+
+    @Override
+    public RecipeType<? extends Recipe<CraftingInput>> getType() {
+        return this.type;
+    }
+    *///?} else {
     @Override
     public RecipeSerializer<?> getSerializer() {
         return this.serializer;
@@ -165,8 +216,24 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
     public RecipeType<?> getType() {
         return this.type;
     }
+    //?}
 
-    public static final class Serializer implements RecipeSerializer<PrepTableRecipe> {
+    //? if >=1.21.11 {
+    /*public static RecipeSerializer<PrepTableRecipe> createSerializer(RecipeType<PrepTableRecipe> type) {
+        Serializer helper = new Serializer(type);
+        RecipeSerializer<PrepTableRecipe> serializer =
+                new RecipeSerializer<>(helper.codec(), helper.streamCodec());
+        registerSerializer(serializer);
+        return serializer;
+    }
+    *///?}
+
+    public static final class Serializer
+            //? if >=1.21.11 {
+            /* {
+            *///?} else {
+            implements RecipeSerializer<PrepTableRecipe> {
+            //?}
 
         private static final StreamCodec<RegistryFriendlyByteBuf, List<Ingredient>> EMPTY_SECOND_STREAM =
                 new StreamCodec<>() {
@@ -247,13 +314,18 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                     ResourceLocation.CODEC.optionalFieldOf("tool").forGetter(recipe ->
                     //?}
                             recipe.tool() == null ? java.util.Optional.empty() : java.util.Optional.of(recipe.tool())),
-                    Ingredient.CODEC.optionalFieldOf("second", Ingredient.EMPTY).forGetter(PrepTableRecipe::second),
+                    Ingredient.CODEC.optionalFieldOf("second", Ingredient.of()).forGetter(PrepTableRecipe::second),
                     Codec.INT.optionalFieldOf("strokes", 1).forGetter(PrepTableRecipe::strokes),
                     ItemStack.CODEC.fieldOf("result").forGetter(PrepTableRecipe::result),
                     ItemStack.CODEC.optionalFieldOf("byproduct", ItemStack.EMPTY)
                             .forGetter(PrepTableRecipe::byproduct)
             ).apply(instance, (input, tool, second, strokes, result, byproduct) ->
-                    new PrepTableRecipe(type, this, input, tool.orElse(null), second, strokes, result, byproduct)));
+                    //? if >=1.21.11 {
+                    /*new PrepTableRecipe(type, registeredSerializer, input, tool.orElse(null), second, strokes, result, byproduct)
+                    *///?} else {
+                    new PrepTableRecipe(type, this, input, tool.orElse(null), second, strokes, result, byproduct)
+                    //?}
+                    ));
             this.streamCodec = StreamCodec.composite(
                     Ingredient.CONTENTS_STREAM_CODEC, PrepTableRecipe::input,
                     TOOL_STREAM, recipe -> recipe.tool() == null ? NO_TOOL : recipe.tool(),
@@ -261,17 +333,29 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                     ByteBufCodecs.VAR_INT, PrepTableRecipe::strokes,
                     ItemStack.STREAM_CODEC, PrepTableRecipe::result,
                     ItemStack.OPTIONAL_STREAM_CODEC, PrepTableRecipe::byproduct,
-                    (input, tool, second, strokes, result, byproduct) -> new PrepTableRecipe(type, this, input,
-                            tool.equals(NO_TOOL) ? null : tool,
-                            second.isEmpty() ? Ingredient.EMPTY : second.get(0), strokes, result, byproduct));
+                    (input, tool, second, strokes, result, byproduct) ->
+                            //? if >=1.21.11 {
+                            /*new PrepTableRecipe(type, registeredSerializer, input,
+                                    tool.equals(NO_TOOL) ? null : tool,
+                                    second.isEmpty() ? Ingredient.of() : second.get(0), strokes, result, byproduct)
+                            *///?} else {
+                            new PrepTableRecipe(type, this, input,
+                                    tool.equals(NO_TOOL) ? null : tool,
+                                    second.isEmpty() ? Ingredient.of() : second.get(0), strokes, result, byproduct)
+                            //?}
+                            );
         }
 
+        //? if <1.21.11 {
         @Override
+        //?}
         public MapCodec<PrepTableRecipe> codec() {
             return this.codec;
         }
 
+        //? if <1.21.11 {
         @Override
+        //?}
         public StreamCodec<RegistryFriendlyByteBuf, PrepTableRecipe> streamCodec() {
             return this.streamCodec;
         }

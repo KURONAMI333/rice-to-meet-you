@@ -19,6 +19,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
+//? if >=1.21.11 {
+/*import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+*///?}
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -211,6 +216,42 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         return true;
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    public ItemStack assemble(CraftingInput input) {
+        return this.result.copy();
+    }
+
+    @Override
+    public boolean showNotification() {
+        return true;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    @Override
+    public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
+        return registeredSerializer;
+    }
+
+    @Override
+    public RecipeType<? extends Recipe<CraftingInput>> getType() {
+        return this.type;
+    }
+    *///?} else {
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         return this.result.copy();
@@ -235,8 +276,29 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
     public RecipeType<?> getType() {
         return this.type;
     }
+    //?}
 
-    public static final class Serializer implements RecipeSerializer<DeviceRecipe> {
+    //? if >=1.21.11 {
+    /*private static RecipeSerializer<DeviceRecipe> registeredSerializer;
+
+    static void registerSerializer(RecipeSerializer<DeviceRecipe> serializer) {
+        registeredSerializer = serializer;
+    }
+
+    public static RecipeSerializer<DeviceRecipe> createSerializer(RecipeType<DeviceRecipe> type) {
+        Serializer helper = new Serializer(type);
+        RecipeSerializer<DeviceRecipe> serializer = new RecipeSerializer<>(helper.codec(), helper.streamCodec());
+        registerSerializer(serializer);
+        return serializer;
+    }
+    *///?}
+
+    public static final class Serializer
+            //? if >=1.21.11 {
+            /* {
+            *///?} else {
+            implements RecipeSerializer<DeviceRecipe> {
+            //?}
 
         //? if >=1.21.11 {
         /*private static final StreamCodec<RegistryFriendlyByteBuf, Identifier> FLUID_STREAM =
@@ -347,8 +409,14 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                             .forGetter(DeviceRecipe::resultCarriesQuality)
             ).apply(instance, (ingredients, water, fluid, result, poorResult, byproduct,
                                duration, handWork, quality) ->
+                    //? if >=1.21.11 {
+                    /*new DeviceRecipe(type, registeredSerializer, ingredients, water, fluid, result, poorResult, byproduct,
+                            duration, handWork, quality)
+                    *///?} else {
                     new DeviceRecipe(type, this, ingredients, water, fluid, result, poorResult, byproduct,
-                            duration, handWork, quality)));
+                            duration, handWork, quality)
+                    //?}
+                    ));
             this.streamCodec = StreamCodec.composite(
                     INGREDIENTS_STREAM, DeviceRecipe::ingredients,
                     FLUID_SPEC_STREAM, DeviceRecipe::fluidSpec,
@@ -357,18 +425,30 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                     ByteBufCodecs.VAR_INT, DeviceRecipe::durationTicks,
                     ByteBufCodecs.VAR_INT, DeviceRecipe::flags,
                     (ingredients, fluidSpec, outcome, duration, flags) ->
+                            //? if >=1.21.11 {
+                            /*new DeviceRecipe(type, registeredSerializer, ingredients,
+                                    fluidSpec.amount(), fluidSpec.id(), outcome.result(),
+                                    outcome.poorResult(), outcome.byproduct(),
+                                    duration, (flags & 1) != 0, (flags & 2) != 0)
+                            *///?} else {
                             new DeviceRecipe(type, this, ingredients,
                                     fluidSpec.amount(), fluidSpec.id(), outcome.result(),
                                     outcome.poorResult(), outcome.byproduct(),
-                                    duration, (flags & 1) != 0, (flags & 2) != 0));
+                                    duration, (flags & 1) != 0, (flags & 2) != 0)
+                            //?}
+                            );
         }
 
+        //? if <1.21.11 {
         @Override
+        //?}
         public MapCodec<DeviceRecipe> codec() {
             return this.codec;
         }
 
+        //? if <1.21.11 {
         @Override
+        //?}
         public StreamCodec<RegistryFriendlyByteBuf, DeviceRecipe> streamCodec() {
             return this.streamCodec;
         }

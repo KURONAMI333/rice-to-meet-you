@@ -73,14 +73,14 @@ class DeviceRecipeTest {
     /** 空になったタグの材料は捨てずに残し、レシピは成立しない（材料が減って簡単にならない）。 */
     @Test
     void keepsAnEmptiedIngredientAndNeverMatches() {
-        DeviceRecipe recipe = recipe(List.of(Ingredient.EMPTY), 0);
+        DeviceRecipe recipe = recipe(List.of(Ingredient.of()), 0);
         assertEquals(1, recipe.ingredients().size());
         assertFalse(recipe.matches(CraftingInput.of(3, 1,
                 List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)), null));
         assertFalse(recipe.matches(CraftingInput.of(3, 1,
                 List.of(new ItemStack(Items.WHEAT), ItemStack.EMPTY, ItemStack.EMPTY)), null));
 
-        DeviceRecipe withEmptied = recipe(List.of(Ingredient.of(Items.WHEAT), Ingredient.EMPTY), 0);
+        DeviceRecipe withEmptied = recipe(List.of(Ingredient.of(Items.WHEAT), Ingredient.of()), 0);
         assertFalse(withEmptied.matches(CraftingInput.of(3, 1,
                 List.of(new ItemStack(Items.WHEAT), ItemStack.EMPTY, ItemStack.EMPTY)), null),
                 "an emptied ingredient made the recipe need fewer items");

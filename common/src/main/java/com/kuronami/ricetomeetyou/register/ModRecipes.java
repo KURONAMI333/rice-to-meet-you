@@ -62,9 +62,18 @@ public final class ModRecipes {
     public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> POUNDING_SERIALIZER =
             serializer("pounding", POUNDING_TYPE);
     public static final RegistryHolder<RecipeSerializer<PrepTableRecipe>> PREP_TABLE_SERIALIZER =
+            //? if >=1.21.11 {
+            /*RECIPE_SERIALIZERS.register("prep_table",
+                    () -> PrepTableRecipe.createSerializer(PREP_TABLE_TYPE.get()));
+            *///?} else {
             RECIPE_SERIALIZERS.register("prep_table", () -> new PrepTableRecipe.Serializer(PREP_TABLE_TYPE.get()));
+            //?}
     public static final RegistryHolder<RecipeSerializer<GripRecipe>> GRIP_SERIALIZER =
+            //? if >=1.21.11 {
+            /*RECIPE_SERIALIZERS.register("grip", () -> GripRecipe.createSerializer(GRIP_TYPE.get()));
+            *///?} else {
             RECIPE_SERIALIZERS.register("grip", () -> new GripRecipe.Serializer(GRIP_TYPE.get()));
+            //?}
 
     private static RegistryHolder<RecipeType<DeviceRecipe>> recipeType(String name) {
         return RECIPE_TYPES.register(name, () -> new RecipeType<DeviceRecipe>() {
@@ -73,7 +82,11 @@ public final class ModRecipes {
 
     private static RegistryHolder<RecipeSerializer<DeviceRecipe>> serializer(
             String name, RegistryHolder<RecipeType<DeviceRecipe>> type) {
+        //? if >=1.21.11 {
+        /*return RECIPE_SERIALIZERS.register(name, () -> DeviceRecipe.createSerializer(type.get()));
+        *///?} else {
         return RECIPE_SERIALIZERS.register(name, () -> new DeviceRecipe.Serializer(type.get()));
+        //?}
     }
 
     private ModRecipes() {
