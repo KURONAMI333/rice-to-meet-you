@@ -14,6 +14,11 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+//? if >=26.3 {
+/*import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.SquidRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+*///?}
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.GlowSquidRenderer;
@@ -125,7 +130,7 @@ public final class SquidRenderers {
 
         private final Identifier texture;
         private final boolean glow;
-        private final net.minecraft.client.renderer.entity.EntityRenderer<T, ?> previous;
+        private final net.minecraft.client.renderer.entity.EntityRenderer<T, SquidRenderState> previous;
 
         Renderer(EntityRendererProvider.Context context, ModelLayerLocation layer, Identifier texture,
                 boolean glow, EntityRendererProvider<T> previous) {
@@ -133,7 +138,10 @@ public final class SquidRenderers {
                     new SquidModelImpl<>(context.bakeLayer(layer)), 0.5F);
             this.texture = texture;
             this.glow = glow;
-            this.previous = previous.create(context);
+            @SuppressWarnings("unchecked")
+            net.minecraft.client.renderer.entity.EntityRenderer<T, SquidRenderState> delegate =
+                    (net.minecraft.client.renderer.entity.EntityRenderer<T, SquidRenderState>) previous.create(context);
+            this.previous = delegate;
         }
 
         @Override
@@ -142,8 +150,21 @@ public final class SquidRenderers {
         }
 
         @Override
+        public void submit(SquidState state, PoseStack pose, SubmitNodeCollector collector,
+                CameraRenderState camera) {
+            if (!SquidAppearance.replaceVanillaSquid()) {
+                this.previous.submit(state, pose, collector, camera);
+                return;
+            }
+            super.submit(state, pose, collector, camera);
+        }
+
+        @Override
         public void extractRenderState(T squid, SquidState state, float partialTick) {
             super.extractRenderState(squid, state, partialTick);
+            state.tentacleAngle = Mth.lerp(partialTick, squid.oldTentacleAngle, squid.tentacleAngle);
+            state.xBodyRot = Mth.lerp(partialTick, squid.xBodyRotO, squid.xBodyRot);
+            state.zBodyRot = Mth.lerp(partialTick, squid.zBodyRotO, squid.zBodyRot);
             if (this.glow && squid instanceof GlowSquid glowSquid) {
                 int level = (int) Mth.clampedLerp(0.0F, 15.0F,
                         1.0F - (float) glowSquid.getDarkTicksRemaining() / 10.0F);

@@ -23,11 +23,11 @@ public final class WashokuJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(DeviceJadeProvider.INSTANCE, DeviceBlockEntity.class);
-        registration.registerBlockDataProvider(TrapJadeProvider.INSTANCE, TrapBlockEntity.class);
-        registration.registerBlockDataProvider(IsoTubJadeProvider.INSTANCE, IsoTubBlockEntity.class);
-        registration.registerBlockDataProvider(FishTankJadeProvider.INSTANCE, FishTankBlockEntity.class);
-        registration.registerBlockDataProvider(FoodContainerJadeProvider.INSTANCE, FoodContainerBlockEntity.class);
+        registration.registerBlockDataProvider(new JadeDataProvider(DeviceJadeProvider.INSTANCE), DeviceBlockEntity.class);
+        registration.registerBlockDataProvider(new JadeDataProvider(TrapJadeProvider.INSTANCE), TrapBlockEntity.class);
+        registration.registerBlockDataProvider(new JadeDataProvider(IsoTubJadeProvider.INSTANCE), IsoTubBlockEntity.class);
+        registration.registerBlockDataProvider(new JadeDataProvider(FishTankJadeProvider.INSTANCE), FishTankBlockEntity.class);
+        registration.registerBlockDataProvider(new JadeDataProvider(FoodContainerJadeProvider.INSTANCE), FoodContainerBlockEntity.class);
     }
 
     @Override

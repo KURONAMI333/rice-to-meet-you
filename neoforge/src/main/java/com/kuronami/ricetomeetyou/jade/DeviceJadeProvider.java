@@ -22,7 +22,10 @@ import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.ui.BoxStyle;
-//? if <26.1 {
+//? if >=26.1 {
+/*import snownee.jade.api.ui.JadeUI;
+import snownee.jade.api.view.ProgressView;
+*///?} else {
 import snownee.jade.api.ui.IElementHelper;
 //?}
 
@@ -110,7 +113,10 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
             tooltip.add(Component.translatable("jade.rice_to_meet_you.no_sunlight").withStyle(ChatFormatting.GRAY));
         }
         if (data.contains(PROGRESS)) {
-            tooltip.add(Component.literal(data.getIntOr(PERCENT, 0) + "%"));
+            ProgressView view = new ProgressView(ProgressView.Part.of(data.getFloat(PROGRESS).orElse(0F)),
+                    Component.literal(data.getIntOr(PERCENT, 0) + "%"),
+                    JadeUI.progressStyle(), BoxStyle.nestedBox());
+            tooltip.add(JadeUI.progress(view));
         }
         *///?} else {
         if (data.contains(FLUID)) {

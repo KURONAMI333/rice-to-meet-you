@@ -5,11 +5,13 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AsagaoClimbMixin",
+    "BlockPropertiesIdMixin",
     "DiveGearAirMixin",
     "DoyoNoUshiExhaustionMixin",
     "EntityWaterCurrentMixin",
     "FoodDataAccessor",
     "HotateBoatSpeedMixin",
+    "ItemPropertiesIdMixin",
     "KuidaoreEatMixin",
     "KyubanClimbMixin",
     "LivingEntityWaterfallMixin",

@@ -20,7 +20,11 @@ import net.minecraft.world.level.block.state.BlockState;
 @Mixin(LivingEntity.class)
 public abstract class SnowlandFrictionMixin {
 
+    //? if >=26.3 {
+    /*@WrapOperation(method = "travelInAir", at = @At(value = "INVOKE",
+    *///?} else {
     @WrapOperation(method = "travel", at = @At(value = "INVOKE",
+    //?}
             target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"))
     private float riceToMeetYou$snowlandDoesNotSlide(BlockState state, LevelReader level, BlockPos pos, Entity entity,
                                                      Operation<Float> original) {

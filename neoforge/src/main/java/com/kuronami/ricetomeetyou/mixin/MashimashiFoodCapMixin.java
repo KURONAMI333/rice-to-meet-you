@@ -11,6 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.kuronami.ricetomeetyou.event.MashimashiFoodOwner;
 import com.kuronami.ricetomeetyou.event.P3cEffectBehaviors;
 
+//? if >=26.3 {
+/*import net.minecraft.server.level.ServerPlayer;
+*///?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 
@@ -30,7 +33,11 @@ public abstract class MashimashiFoodCapMixin implements MashimashiFoodOwner {
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
+    //? if >=26.3 {
+    /* private void riceToMeetYou$rememberOwner(ServerPlayer player, CallbackInfo ci) {
+    *///?} else {
     private void riceToMeetYou$rememberOwner(Player player, CallbackInfo ci) {
+    //?}
         this.riceToMeetYou$owner = player;
     }
 

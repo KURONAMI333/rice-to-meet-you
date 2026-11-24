@@ -52,7 +52,7 @@ public final class ItemPortHandler extends SnapshotJournal<ItemPortHandler.Pendi
 
     @Override
     public long getCapacityAsLong(int index, ItemResource resource) {
-        return isValid(index, resource) ? this.port.getSlotLimit(index) : 0;
+        return resource.isEmpty() || isValid(index, resource) ? this.port.getSlotLimit(index) : 0;
     }
 
     @Override

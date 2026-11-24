@@ -85,7 +85,7 @@ public final class DeviceCapabilities {
 
         @Override
         public long getCapacityAsLong(int index, ItemResource resource) {
-            return isValid(index, resource) ? 64 : 0;
+            return resource.isEmpty() || isValid(index, resource) ? 64 : 0;
         }
 
         @Override
@@ -169,7 +169,7 @@ public final class DeviceCapabilities {
 
         @Override
         public long getCapacityAsLong(int index, FluidResource resource) {
-            return isValid(index, resource) ? this.be.waterCapacity() : 0;
+            return resource.isEmpty() || isValid(index, resource) ? this.be.waterCapacity() : 0;
         }
 
         @Override

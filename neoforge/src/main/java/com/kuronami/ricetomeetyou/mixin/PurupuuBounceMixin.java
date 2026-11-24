@@ -19,6 +19,19 @@ import net.minecraft.world.phys.Vec3;
 @Mixin(Entity.class)
 public abstract class PurupuuBounceMixin {
 
+    //? if >=26.3 {
+    /*@WrapOperation(method = "restituteMovementAfterCollisions(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;ZZLnet/minecraft/world/phys/Vec3;)V", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/Block;bounceOn(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;D)V"))
+    private void riceToMeetYou$purupuuBounces(Block block, net.minecraft.world.level.Level level,
+            net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos,
+            Entity entity, double fallDistance, Operation<Void> original) {
+        Vec3 falling = entity.getDeltaMovement();
+        original.call(block, level, state, pos, entity, fallDistance);
+        if (P5EffectBehaviors.purupuuBounces(entity)) {
+            entity.setDeltaMovement(P5EffectBehaviors.bounceMotion(falling, entity.getDeltaMovement(), true));
+        }
+    }
+    *///?} else {
     @WrapOperation(method = "move", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/block/Block;updateEntityAfterFallOn(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;)V"))
     private void riceToMeetYou$purupuuBounces(Block block, BlockGetter level, Entity entity, Operation<Void> original) {
@@ -28,4 +41,5 @@ public abstract class PurupuuBounceMixin {
             entity.setDeltaMovement(P5EffectBehaviors.bounceMotion(falling, entity.getDeltaMovement(), true));
         }
     }
+    //?}
 }

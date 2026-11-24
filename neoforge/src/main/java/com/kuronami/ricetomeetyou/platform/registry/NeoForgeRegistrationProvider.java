@@ -22,11 +22,13 @@ public final class NeoForgeRegistrationProvider<T> implements RegistrationProvid
     private static final List<NeoForgeRegistrationProvider<?>> ALL = new ArrayList<>();
 
     private final DeferredRegister<T> deferredRegister;
+    private final ResourceKey<? extends Registry<T>> registryKey;
     private final List<RegistryHolder<T>> entries = new ArrayList<>();
     private final Collection<RegistryHolder<T>> entriesView = Collections.unmodifiableCollection(entries);
 
     private NeoForgeRegistrationProvider(ResourceKey<? extends Registry<T>> registryKey, String modid) {
         this.deferredRegister = DeferredRegister.create(registryKey, modid);
+        this.registryKey = registryKey;
         synchronized (ALL) {
             ALL.add(this);
         }
@@ -34,7 +36,32 @@ public final class NeoForgeRegistrationProvider<T> implements RegistrationProvid
 
     @Override
     public <R extends T> RegistryHolder<R> register(String name, Supplier<R> factory) {
-        final DeferredHolder<T, R> deferred = this.deferredRegister.register(name, factory);
+        final DeferredHolder<T, R> deferred;
+        //? if >=26.3 {
+        /* if (net.minecraft.core.registries.Registries.BLOCK.equals(this.registryKey)) {
+            deferred = this.deferredRegister.register(name, id -> {
+                PendingBlockId.set(id);
+                try {
+                    return factory.get();
+                } finally {
+                    PendingBlockId.clear();
+                }
+            });
+        } else if (net.minecraft.core.registries.Registries.ITEM.equals(this.registryKey)) {
+            deferred = this.deferredRegister.register(name, id -> {
+                PendingItemId.set(id);
+                try {
+                    return factory.get();
+                } finally {
+                    PendingItemId.clear();
+                }
+            });
+        } else {
+            deferred = this.deferredRegister.register(name, factory);
+        }
+        *///?} else {
+        deferred = this.deferredRegister.register(name, factory);
+        //?}
         final RegistryHolder<R> holder = new Holder<>(deferred);
         @SuppressWarnings("unchecked")
         final RegistryHolder<T> upcast = (RegistryHolder<T>) holder;

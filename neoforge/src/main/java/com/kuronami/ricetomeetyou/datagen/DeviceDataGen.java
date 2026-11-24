@@ -17,7 +17,11 @@ public final class DeviceDataGen {
     }
 
     @SubscribeEvent
+    //? if >=26.3 {
+    /* static void gather(GatherDataEvent.Server event) {
+    *///?} else {
     static void gather(GatherDataEvent event) {
+    //?}
         //? if >=26.1 {
         /* event.getDefaultPackGenerator().createWorldRegistryObjects(new net.minecraft.core.RegistrySetBuilder()
                 .add(net.minecraft.data.recipes.RecipeProvider.asBootstrap(DeviceRecipeGen::new)));

@@ -16,6 +16,9 @@ val washoku26Out: File = (project.findProperty("washoku.resources.26.out") as? S
 
 val washoku26ItemModel = Regex("^assets/([^/]+)/models/item/(.+)\\.json$")
 val washoku26Parent = Regex("\"parent\"\\s*:\\s*\"([^\"]+)\"")
+// 1.21.1 の overrides を持つ注文票は、26.x では range select property の
+// range_dispatch に翻訳する（property = predicate の id、threshold = predicate の値）。
+val washoku26OrderSheets = setOf("ichiran_ramen", "jiro_ramen")
 
 val generate26Items = tasks.register("generate26Items") {
     group = "washoku resources"
@@ -28,6 +31,26 @@ val generate26Items = tasks.register("generate26Items") {
         var definitions = 0
         var blockModels = 0
         val slurper = JsonSlurper()
+
+        fun orderDispatch(overrides: List<Map<String, Any>>, keys: List<String>, baseModel: String): Map<String, Any> {
+            if (keys.isEmpty() || overrides.isEmpty()) {
+                val leaf = if (overrides.isNotEmpty()) overrides[0]["model"] as String else baseModel
+                return mapOf("type" to "minecraft:model", "model" to leaf)
+            }
+            val property = keys[0]
+            val byValue = overrides.groupBy {
+                ((it["predicate"] as Map<String, Any>)[property] as Number).toDouble()
+            }
+            val entries = byValue.toSortedMap().map { (threshold, group) ->
+                mapOf("threshold" to threshold, "model" to orderDispatch(group, keys.drop(1), baseModel))
+            }
+            return mapOf(
+                    "type" to "minecraft:range_dispatch",
+                    "property" to property,
+                    "fallback" to orderDispatch(emptyList(), keys.drop(1), baseModel),
+                    "entries" to entries)
+        }
+
         washoku26Src.walkTopDown().filter { it.isFile }.forEach { file ->
             val rel = file.relativeTo(washoku26Src).path.replace('\\', '/')
             val match = washoku26ItemModel.matchEntire(rel) ?: return@forEach
@@ -43,7 +66,17 @@ val generate26Items = tasks.register("generate26Items") {
             } else {
                 "$ns:item/$id"
             }
-            val definition = mapOf("model" to mapOf("type" to "minecraft:model", "model" to model))
+            val root = if (id in washoku26OrderSheets) slurper.parseText(text) as Map<String, Any> else emptyMap()
+            @Suppress("UNCHECKED_CAST")
+            val overrides = root["overrides"] as? List<Map<String, Any>>
+            val modelNode = if (overrides != null) {
+                @Suppress("UNCHECKED_CAST")
+                val keys = (overrides.first()["predicate"] as Map<String, Any>).keys.toList()
+                orderDispatch(overrides, keys, model)
+            } else {
+                mapOf("type" to "minecraft:model", "model" to model)
+            }
+            val definition = mapOf("model" to modelNode)
             val dest = File(washoku26Out, "assets/$ns/items/$id.json")
             dest.parentFile.mkdirs()
             dest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(definition)) + "\n", Charsets.UTF_8)
@@ -75,6 +108,23 @@ val generate26Data = tasks.register("generate26Data") {
         var patchFiles = 0
         var recipeFiles = 0
         val dataSlurper = JsonSlurper()
+        // 26.x の Material/Ingredient は 1.21.1 の {"item": id} / {"tag": id} を
+        // 受け付けず、素の id / "#tag" 文字列を要求する。結果の {"id":..} は同じ。
+        fun convertIngredient(node: Any?): Any? = when (node) {
+            is Map<*, *> -> {
+                @Suppress("UNCHECKED_CAST")
+                val map = node as Map<String, Any?>
+                if (map.size == 1 && map["item"] is String) {
+                    map["item"]
+                } else if (map.size == 1 && map["tag"] is String) {
+                    "#${map["tag"]}"
+                } else {
+                    map.mapValues { (_, value) -> convertIngredient(value) }
+                }
+            }
+            is List<*> -> node.map { convertIngredient(it) }
+            else -> node
+        }
         // 26.x は random_patch が無い。バニラ 26.3 の patch_sugar_cane と同じく、配置側へ
         // count(tries) + offset(台形 ±spread。1.21.1 の nextInt(s+1)-nextInt(s+1) と同じ分布) + 内側の配置
         // を足し、feature 本体は内側の feature にする。
@@ -92,15 +142,6 @@ val generate26Data = tasks.register("generate26Data") {
         }
         fun trapezoid(spread: Int): Map<String, Any> =
             mapOf("type" to "minecraft:trapezoid", "min" to -spread, "max" to spread, "plateau" to 0)
-        fun convertIngredients(node: Any?): Any? = when (node) {
-            is Map<*, *> -> {
-                if (node.size == 1 && node["item"] is String) node["item"]
-                else if (node.size == 1 && node["tag"] is String) "#" + node["tag"]
-                else node.mapValues { (_, v) -> convertIngredients(v) }
-            }
-            is List<*> -> node.map { convertIngredients(it) }
-            else -> node
-        }
         fun flattenFeature(node: Map<String, Any>): Map<String, Any> {
             val out = LinkedHashMap<String, Any>()
             out["type"] = node["type"]!!
@@ -113,6 +154,14 @@ val generate26Data = tasks.register("generate26Data") {
             if (!rel.startsWith("data/")) return@forEach
             val original = file.readText(Charsets.UTF_8)
             var text = original
+            if (rel.contains("/recipe/") && rel.endsWith(".json")) {
+                @Suppress("UNCHECKED_CAST")
+                val root = dataSlurper.parseText(original) as Map<String, Any?>
+                @Suppress("UNCHECKED_CAST")
+                val converted = convertIngredient(root) as Map<String, Any>
+                text = JsonOutput.prettyPrint(JsonOutput.toJson(converted)) + "\n"
+                recipeFiles++
+            }
             if (rel.contains("/biome_modifier/") && rel.endsWith("_spawns.json")) {
                 text = spawn26Re.replace(text) { match ->
                     val (type, weight, minCount, maxCount) = match.destructured
@@ -153,11 +202,6 @@ val generate26Data = tasks.register("generate26Data") {
                     patchFiles++
                 }
             }
-            if (rel.contains("/recipe/") && rel.endsWith(".json")) {
-                val root = dataSlurper.parseText(text)
-                text = JsonOutput.prettyPrint(JsonOutput.toJson(convertIngredients(root))) + "\n"
-                recipeFiles++
-            }
             val destRel = if (rel.contains("/worldgen/configured_feature/")) {
                 @Suppress("UNCHECKED_CAST")
                 var root = dataSlurper.parseText(text) as MutableMap<String, Any>
@@ -180,6 +224,33 @@ val generate26Data = tasks.register("generate26Data") {
                 dest.writeText(text, Charsets.UTF_8)
             }
         }
-        logger.lifecycle("generate26Data: $spawnFiles spawner + $stateFiles worldgen JSON + $patchFiles patch + $recipeFiles recipe -> ${washoku26DataOut}")
+        // 26.x has no WandererTradesEvent: seed trades are VILLAGER_TRADE
+        // datapack entries joined through the vanilla common tag. The Java
+        // registration cannot reach that datapack registry, so emit both from
+        // the same crop list the registration reads.
+        val modCrops = rootProject.file("common/src/main/java/com/kuronami/ricetomeetyou/world/ModCrops.java")
+        val crops = if (modCrops.isFile) {
+            Regex("""new\s+CropData\(\s*"([^"]+)"\s*,\s*"([^"]+)"""")
+                    .findAll(modCrops.readText(Charsets.UTF_8))
+                    .map { it.groupValues[1] to it.groupValues[2] }.toList()
+        } else emptyList()
+        if (crops.isNotEmpty()) {
+            crops.forEach { (crop, seed) ->
+                val trade = mapOf(
+                        "wants" to mapOf("id" to "minecraft:emerald", "count" to 2),
+                        "gives" to mapOf("id" to "rice_to_meet_you:$seed"),
+                        "max_uses" to 12,
+                        "xp" to 1,
+                        "reputation_discount" to 0.0)
+                val dest = File(washoku26DataOut, "data/rice_to_meet_you/villager_trade/seed_$crop.json")
+                dest.parentFile.mkdirs()
+                dest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(trade)) + "\n", Charsets.UTF_8)
+            }
+            val tag = mapOf("values" to crops.map { "rice_to_meet_you:seed_${it.first}" })
+            val dest = File(washoku26DataOut, "data/minecraft/tags/villager_trade/wandering_trader/common.json")
+            dest.parentFile.mkdirs()
+            dest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(tag)) + "\n", Charsets.UTF_8)
+        }
+        logger.lifecycle("generate26Data: $spawnFiles spawner + $stateFiles worldgen JSON + $patchFiles patch + $recipeFiles recipe + ${crops.size} seed trades -> ${washoku26DataOut}")
     }
 }
