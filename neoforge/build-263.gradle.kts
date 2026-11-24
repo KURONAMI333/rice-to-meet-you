@@ -116,9 +116,10 @@ tasks.named<JavaCompile>("compileJava") {
 }
 
 tasks.named<ProcessResources>("processResources") {
-    dependsOn(commonGenerate, "generate26Items")
-    commonMain.resources.srcDirs.forEach { from(it) }
+    dependsOn(commonGenerate, "generate26Items", "generate26Data")
+    from(layout.buildDirectory.dir("generated-resources-26-data"))
     from(layout.buildDirectory.dir("generated-resources-26"))
+    commonMain.resources.srcDirs.forEach { from(it) }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     val expandProps = mapOf(
