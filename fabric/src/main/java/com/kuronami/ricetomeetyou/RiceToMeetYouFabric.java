@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou;
 
+import com.kuronami.ricetomeetyou.device.FabricCapabilities;
 import com.kuronami.ricetomeetyou.dish.PufferfishNigiri;
 import com.kuronami.ricetomeetyou.entity.Wagyu;
 import com.kuronami.ricetomeetyou.fish.RiceFish;
@@ -25,6 +26,7 @@ public class RiceToMeetYouFabric implements ModInitializer {
         ModRegistries.init();
         PufferfishNigiri.register();
         FabricMenus.register();
+        FabricCapabilities.register();
         WorkNetwork.register();
         registerAttributes();
         registerSpawnPlacements();
