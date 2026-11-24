@@ -10,8 +10,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 
+//? if >=1.21.11 {
+/*@EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
+*///?} else {
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT,
         bus = EventBusSubscriber.Bus.MOD)
+//?}
 public final class VesselRenderers {
 
     private VesselRenderers() {
@@ -23,6 +27,15 @@ public final class VesselRenderers {
                 context -> new VesselRenderer());
     }
 
+    //? if >=1.21.11 {
+    /*@SubscribeEvent
+    public static void registerPlacedModels(ModelEvent.RegisterStandalone event) {
+        Minecraft client = Minecraft.getInstance();
+        if (client != null) {
+            PlacedModels.registerAll(client.getResourceManager(), event);
+        }
+    }
+    *///?} else {
     @SubscribeEvent
     public static void registerPlacedModels(ModelEvent.RegisterAdditional event) {
         Minecraft client = Minecraft.getInstance();
@@ -30,4 +43,5 @@ public final class VesselRenderers {
             PlacedModels.registerAll(client.getResourceManager(), event::register);
         }
     }
+    //?}
 }

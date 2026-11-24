@@ -9,11 +9,21 @@ import java.util.List;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+//? if >=1.21.11 {
+/*import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+*///?} else {
+import net.neoforged.neoforge.network.PacketDistributor;
+//?}
 //? if >=26.3 {
 /*import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.util.Util;
 *///?} else {
 import org.lwjgl.glfw.GLFW;
+//?}
+//? if >=26.1 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?} else {
+import net.minecraft.client.gui.GuiGraphics;
 //?}
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
@@ -31,7 +41,6 @@ import com.kuronami.ricetomeetyou.work.WorkMissRules;
 import com.kuronami.ricetomeetyou.work.WorkProgress;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
@@ -48,7 +57,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
 public final class SkillCheckClient {
@@ -148,7 +156,11 @@ public final class SkillCheckClient {
         frozenUntilMillis = 0L;
         OUTCOMES.clear();
         Minecraft minecraft = Minecraft.getInstance();
+        //? if >=1.21.11 {
+        /*selectedSlotAtStart = minecraft.player != null ? minecraft.player.getInventory().getSelectedSlot() : 0;
+        *///?} else {
         selectedSlotAtStart = minecraft.player != null ? minecraft.player.getInventory().selected : 0;
+        //?}
         stopNeedle();
     }
 
@@ -249,7 +261,11 @@ public final class SkillCheckClient {
     /** After a disconnect the next client tick cancels the work; there is no connection to send on then. */
     private static void sendIfConnected(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
         if (Minecraft.getInstance().getConnection() != null) {
+            //? if >=1.21.11 {
+            /*ClientPacketDistributor.sendToServer(payload);
+            *///?} else {
             PacketDistributor.sendToServer(payload);
+            //?}
         }
     }
 
@@ -298,7 +314,15 @@ public final class SkillCheckClient {
     @SubscribeEvent
     static void onMovement(MovementInputUpdateEvent event) {
         if (isActive() || activeWork != null) {
+            //? if >=1.21.11 {
+            /*var input = event.getInput();
+            var keys = input.keyPresses;
+            input.keyPresses = new net.minecraft.world.entity.player.Input(
+                    keys.forward(), keys.backward(), keys.left(), keys.right(),
+                    false, keys.shift(), keys.sprint());
+            *///?} else {
             event.getInput().jumping = false;
+            //?}
         }
     }
 
@@ -319,7 +343,11 @@ public final class SkillCheckClient {
         Player player = minecraft.player;
         boolean lookingAtTarget = minecraft.hitResult instanceof BlockHitResult hit
                 && hit.getBlockPos().equals(activeWork.pos());
+        //? if >=1.21.11 {
+        /*boolean sameSlot = player != null && player.getInventory().getSelectedSlot() == selectedSlotAtStart;
+        *///?} else {
         boolean sameSlot = player != null && player.getInventory().selected == selectedSlotAtStart;
+        //?}
         if (!canOperate() || player == null || !sameSlot || !lookingAtTarget) {
             cancelActive();
             return;
@@ -349,7 +377,11 @@ public final class SkillCheckClient {
         if (activeWork == null && !isActive()) {
             return;
         }
+        //? if >=26.1 {
+        /*GuiGraphicsExtractor graphics = event.getGuiGraphics();
+        *///?} else {
         GuiGraphics graphics = event.getGuiGraphics();
+        //?}
         Minecraft minecraft = Minecraft.getInstance();
         int centerX = minecraft.getWindow().getGuiScaledWidth() / 2;
         int centerY = minecraft.getWindow().getGuiScaledHeight() / 2 + 40;
@@ -380,7 +412,11 @@ public final class SkillCheckClient {
         graphics.fill(gaugeX, gaugeY, gaugeX + filled, gaugeY + 5, gaugeColor);
     }
 
+    //? if >=26.1 {
+    /*private static void drawRing(GuiGraphicsExtractor graphics, int cx, int cy, int radius, int color) {
+    *///?} else {
     private static void drawRing(GuiGraphics graphics, int cx, int cy, int radius, int color) {
+    //?}
         for (double degrees = 0.0; degrees < 360.0; degrees += 6.0) {
             double radians = Math.toRadians(degrees - 90.0);
             int x = cx + (int) Math.round(Math.cos(radians) * radius);
@@ -389,8 +425,13 @@ public final class SkillCheckClient {
         }
     }
 
+    //? if >=26.1 {
+    /*private static void drawArc(GuiGraphicsExtractor graphics, int cx, int cy, int radius,
+                                double fromDegrees, double toDegrees, int color) {
+    *///?} else {
     private static void drawArc(GuiGraphics graphics, int cx, int cy, int radius,
                                 double fromDegrees, double toDegrees, int color) {
+    //?}
         for (double degrees = fromDegrees; degrees <= toDegrees; degrees += 2.0) {
             double radians = Math.toRadians(degrees - 90.0);
             int x = cx + (int) Math.round(Math.cos(radians) * radius);
@@ -399,8 +440,13 @@ public final class SkillCheckClient {
         }
     }
 
+    //? if >=26.1 {
+    /*private static void drawNeedle(GuiGraphicsExtractor graphics, int cx, int cy, int radius,
+                                   double angleDegrees, int color) {
+    *///?} else {
     private static void drawNeedle(GuiGraphics graphics, int cx, int cy, int radius,
                                    double angleDegrees, int color) {
+    //?}
         double radians = Math.toRadians(angleDegrees - 90.0);
         for (int step = 0; step <= radius; step += 2) {
             int x = cx + (int) Math.round(Math.cos(radians) * step);
@@ -413,7 +459,11 @@ public final class SkillCheckClient {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.player != null
                 && !minecraft.isPaused()
+                //? if >=26.2 {
+                /*&& minecraft.gui.screen() == null
+                *///?} else {
                 && minecraft.screen == null
+                //?}
                 && minecraft.isWindowActive();
     }
 
