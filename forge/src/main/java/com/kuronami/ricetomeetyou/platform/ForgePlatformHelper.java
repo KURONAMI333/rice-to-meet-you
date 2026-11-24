@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.platform;
 
 import com.kuronami.ricetomeetyou.platform.services.IPlatformHelper;
+import com.kuronami.ricetomeetyou.client.HandWorkClientRenderer;
 import com.kuronami.ricetomeetyou.platform.services.ModBlockEntitySupplier;
 
 import net.minecraft.core.BlockPos;
@@ -9,6 +10,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+
+import java.util.function.Consumer;
+
+import net.minecraft.world.item.Item;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 import net.minecraftforge.fml.ModList;
 //? if >=26.1 {
@@ -56,5 +62,15 @@ public class ForgePlatformHelper implements IPlatformHelper {
     @Override
     public boolean isFakePlayer(Player player) {
         return player instanceof FakePlayer;
+    }
+
+    @Override
+    public Item createHandWorkItem(Item.Properties properties) {
+        return new Item(properties) {
+            @Override
+            public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+                consumer.accept(HandWorkClientRenderer.ToolExtensions.extension());
+            }
+        };
     }
 }

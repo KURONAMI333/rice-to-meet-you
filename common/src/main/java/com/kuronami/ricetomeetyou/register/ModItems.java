@@ -10,6 +10,7 @@ import com.kuronami.ricetomeetyou.gather.IsoChiselItem;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.gather.IsoGogglesItem;
 import com.kuronami.ricetomeetyou.gather.IsoWetsuitItem;
+import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 import com.kuronami.ricetomeetyou.world.CropData;
@@ -201,11 +202,11 @@ public final class ModItems {
     public static final RegistryHolder<Item> PREP_TABLE_ITEM = ITEMS.register("prep_table",
             () -> new BlockItem(ModBlocks.PREP_TABLE.get(), new Item.Properties()));
     public static final RegistryHolder<Item> KNIFE = ITEMS.register("knife",
-            () -> new Item(new Item.Properties().stacksTo(1)));
+            () -> Services.PLATFORM.createHandWorkItem(new Item.Properties().stacksTo(1)));
     public static final RegistryHolder<Item> NOODLE_STRAINER = ITEMS.register("noodle_strainer",
-            () -> new Item(new Item.Properties().stacksTo(1)));
+            () -> Services.PLATFORM.createHandWorkItem(new Item.Properties().stacksTo(1)));
     public static final RegistryHolder<Item> CHASEN = ITEMS.register("chasen",
-            () -> new Item(new Item.Properties().stacksTo(1)));
+            () -> Services.PLATFORM.createHandWorkItem(new Item.Properties().stacksTo(1)));
     public static final RegistryHolder<Item> MATCHA = ITEMS.register("matcha",
             () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> SALMON_FILLET = ITEMS.register("salmon_fillet",

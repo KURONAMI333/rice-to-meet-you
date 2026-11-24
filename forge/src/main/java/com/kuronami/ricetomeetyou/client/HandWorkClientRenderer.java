@@ -105,14 +105,13 @@ public final class HandWorkClientRenderer {
         rotate(pose,Axis.YP.rotationDegrees(motion.spinDeg()));
     }
 
-    //? if >=1.21.11 {
-    /*@Mod.EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
-    *///?} else {
-    @Mod.EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-    //?}
-    static final class ToolExtensions {
+    public static final class ToolExtensions {
 
         private ToolExtensions() {
+        }
+
+        public static IClientItemExtensions extension() {
+            return EXTENSION;
         }
 
         private static final IClientItemExtensions EXTENSION = new IClientItemExtensions() {
