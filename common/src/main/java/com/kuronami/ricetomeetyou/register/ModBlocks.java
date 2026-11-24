@@ -8,10 +8,15 @@ import com.kuronami.ricetomeetyou.gather.FishTankBlock;
 import com.kuronami.ricetomeetyou.gather.IsoTubBlock;
 import com.kuronami.ricetomeetyou.gather.ShellfishBlock;
 import com.kuronami.ricetomeetyou.gather.TrapBlock;
+import com.kuronami.ricetomeetyou.furniture.EndaiBlock;
+import com.kuronami.ricetomeetyou.furniture.NodateGasaBlock;
 import com.kuronami.ricetomeetyou.furniture.NorenBlock;
+import com.kuronami.ricetomeetyou.furniture.PartitionBlock;
 import com.kuronami.ricetomeetyou.furniture.RedLanternBlock;
 import com.kuronami.ricetomeetyou.furniture.SinkBlock;
 import com.kuronami.ricetomeetyou.furniture.SushiCounterBlock;
+import com.kuronami.ricetomeetyou.furniture.TicketMachineBlock;
+import com.kuronami.ricetomeetyou.furniture.YataiBlock;
 import com.kuronami.ricetomeetyou.furniture.TatamiBlock;
 import com.kuronami.ricetomeetyou.furniture.ZabutonBlock;
 import com.kuronami.ricetomeetyou.furniture.ZatakuBlock;
@@ -117,6 +122,16 @@ public final class ModBlocks {
     public static final RegistryHolder<Block> RED_LANTERN = BLOCKS.register("red_lantern", RedLanternBlock::new);
     public static final RegistryHolder<Block> SUSHI_COUNTER =
             BLOCKS.register("sushi_counter", SushiCounterBlock::new);
+    public static final RegistryHolder<Block> RAMEN_COUNTER =
+            BLOCKS.register("ramen_counter", SushiCounterBlock::new);
+    public static final RegistryHolder<Block> YATAI = BLOCKS.register("yatai", YataiBlock::new);
+    public static final RegistryHolder<Block> TICKET_MACHINE =
+            BLOCKS.register("ticket_machine", TicketMachineBlock::new);
+    public static final RegistryHolder<Block> PARTITION =
+            BLOCKS.register("partition", PartitionBlock::new);
+    public static final RegistryHolder<Block> ENDAI = BLOCKS.register("endai", EndaiBlock::new);
+    public static final RegistryHolder<Block> NODATE_GASA =
+            BLOCKS.register("nodate_gasa", NodateGasaBlock::new);
     public static final RegistryHolder<Block> ZATAKU = BLOCKS.register("zataku", ZatakuBlock::new);
     public static final RegistryHolder<Block> SINK = BLOCKS.register("sink", SinkBlock::new);
     public static final RegistryHolder<Block> ZABUTON = BLOCKS.register("zabuton", ZabutonBlock::new);

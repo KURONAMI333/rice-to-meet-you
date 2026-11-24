@@ -173,6 +173,18 @@ public final class ModItems {
             ITEMS.register("red_lantern", () -> new BlockItem(ModBlocks.RED_LANTERN.get(), new Item.Properties()));
     public static final RegistryHolder<Item> SUSHI_COUNTER = ITEMS.register("sushi_counter",
             () -> new BlockItem(ModBlocks.SUSHI_COUNTER.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> RAMEN_COUNTER = ITEMS.register("ramen_counter",
+            () -> new BlockItem(ModBlocks.RAMEN_COUNTER.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> YATAI =
+            ITEMS.register("yatai", () -> new BlockItem(ModBlocks.YATAI.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> TICKET_MACHINE = ITEMS.register("ticket_machine",
+            () -> new BlockItem(ModBlocks.TICKET_MACHINE.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> PARTITION =
+            ITEMS.register("partition", () -> new BlockItem(ModBlocks.PARTITION.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> ENDAI =
+            ITEMS.register("endai", () -> new BlockItem(ModBlocks.ENDAI.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> NODATE_GASA = ITEMS.register("nodate_gasa",
+            () -> new BlockItem(ModBlocks.NODATE_GASA.get(), new Item.Properties()));
     public static final RegistryHolder<Item> ZATAKU =
             ITEMS.register("zataku", () -> new BlockItem(ModBlocks.ZATAKU.get(), new Item.Properties()));
     public static final RegistryHolder<Item> SINK =

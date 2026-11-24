@@ -26,7 +26,7 @@ public final class SeatEntity extends Entity {
             return;
         }
         if (this.getPassengers().isEmpty()
-                || !(this.level().getBlockState(this.blockPosition()).getBlock() instanceof ZabutonBlock)) {
+                || !(this.level().getBlockState(this.blockPosition()).getBlock() instanceof SeatBlock)) {
             this.ejectPassengers();
             this.discard();
         }
