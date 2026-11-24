@@ -91,7 +91,8 @@ public class TableSurfaceTagGameTests {
     @GameTest(template = "empty3x3x3")
     public static void ownTablesAreLeftToTheirOwnOrder(GameTestHelper helper) {
         Block[] ownTables = {
-                ModBlocks.PREP_TABLE.get(), ModBlocks.SUSHI_COUNTER.get(), ModBlocks.ZATAKU.get()
+                ModBlocks.PREP_TABLE.get(), ModBlocks.SUSHI_COUNTER.get(), ModBlocks.ZATAKU.get(),
+                ModBlocks.RAMEN_COUNTER.get(), ModBlocks.YATAI.get(), ModBlocks.ENDAI.get()
         };
         for (Block table : ownTables) {
             helper.setBlock(TABLE, table);
