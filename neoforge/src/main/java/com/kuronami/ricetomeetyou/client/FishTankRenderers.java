@@ -128,9 +128,9 @@ public final class FishTankRenderers {
                 display.setSizeData(data);
                 BlockPos cell = waterCells.get(i % waterCells.size());
                 float phase = (time * 0.045F) + i * 1.7F;
-                Vec3 position = new Vec3(cell.getX() + 0.5F + Math.sin(phase) * 0.18F,
-                        cell.getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
-                        cell.getZ() + 0.5F + Math.cos(phase) * 0.18F);
+                Vec3 position = new Vec3(cell.getX() - tank.getBlockPos().getX() + 0.5F + Math.sin(phase) * 0.18F,
+                        cell.getY() - tank.getBlockPos().getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
+                        cell.getZ() - tank.getBlockPos().getZ() + 0.5F + Math.cos(phase) * 0.18F);
                 float yaw = (float) Math.cos(phase) * 0.8F;
                 float scale = Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F));
                 Identifier texture = Identifier.fromNamespaceAndPath("rice_to_meet_you",
