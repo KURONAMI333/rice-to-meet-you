@@ -20,28 +20,41 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
+//? if >=1.21.11 {
+/*import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+*///?} else {
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-//? if >=1.21.11 {
-/*import net.minecraft.client.renderer.rendertype.RenderType;
-*///?} else {
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.item.ItemDisplayContext;
 //?}
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 //? if >=1.21.11 {
-/* import net.minecraft.resources.Identifier;
+/*import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
@@ -49,7 +62,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
+//? if >=1.21.11 {
+/*@EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
+*///?} else {
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+//?}
 public final class DeviceRenderers {
 
     private static final String OIL_ID = "rice_to_meet_you:soybean_oil";
@@ -93,13 +110,258 @@ public final class DeviceRenderers {
         event.registerBlockEntityRenderer(ModBlockEntities.DEVICE_TYPE.get(), DeviceItemRenderer::new);
     }
 
+    //? if >=1.21.11 {
+    /*public static final class DeviceItemRenderer
+            implements BlockEntityRenderer<DeviceBlockEntity, DeviceItemRenderer.State> {
+
+        private record Draw(BlockStateModel model, ItemStackRenderState item, float[] at, double y,
+                            float scale, float pitchDeg, boolean hand, boolean centered) {
+        }
+
+        public static class State extends BlockEntityRenderState {
+            public int light;
+            public boolean hasSurface;
+            public boolean outputSurface;
+            public FluidBounds bounds;
+            public double surfaceY;
+            public int surfaceColor;
+            public float[] uv;
+            public java.util.List<Draw> draws = java.util.List.of();
+            public BlockStateModel tool;
+            public HandWorkType working;
+            public float progress;
+        }
+
+        private final Map<Identifier, Integer> outputColors = new HashMap<>();
+        private final ItemModelResolver itemModelResolver;
+
+        public DeviceItemRenderer(BlockEntityRendererProvider.Context context) {
+            this.itemModelResolver = context.itemModelResolver();
+        }
+
+        @Override
+        public State createRenderState() {
+            return new State();
+        }
+
+        @Override
+        public void extractRenderState(DeviceBlockEntity device, State state, float partialTick,
+                Vec3 cameraPosition, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+            BlockEntityRenderer.super.extractRenderState(device, state, partialTick, cameraPosition, breakProgress);
+            state.light = TopLight.of(device, state.lightCoords);
+            Level level = device.getLevel();
+            if (level == null) {
+                return;
+            }
+            int seed = (int) device.getBlockPos().asLong();
+            DeviceKind kind = device.deviceKind();
+            PlacementShape shape = kind == null ? null : kind.placement();
+            FluidBounds bounds = DeviceRenderMath.fluidBounds(kind);
+            boolean pot = kind == DeviceKind.POT;
+            boolean covered = kind == DeviceKind.KAMA || kind == DeviceKind.SHIKOMI_DARU
+                    || kind == DeviceKind.STEAMER;
+            boolean hasFluid = bounds != null && device.fluidAmount() > 0;
+            ItemStack output = device.stackInSlot(DeviceBlockEntity.OUTPUT);
+            boolean showOutput = pot && !output.isEmpty();
+
+            if (bounds != null && (hasFluid || showOutput)) {
+                state.hasSurface = true;
+                state.bounds = bounds;
+                state.outputSurface = showOutput;
+                state.surfaceY = hasFluid
+                        ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
+                        : bounds.bottomYBlock() + (bounds.topYBlock() - bounds.bottomYBlock()) * 0.5D;
+                int color = showOutput
+                        ? outputColor(Minecraft.getInstance().getResourceManager(), output.getItem())
+                        : fluidColor(device, level);
+                state.surfaceColor = color == 0 ? 0xFFFFFF : color;
+                Identifier spriteId = showOutput ? COOKED_SPRITE
+                        : OIL_ID.equals(String.valueOf(device.fluidId())) ? OIL_SPRITE : WATER_SPRITE;
+                TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager()
+                        .getAtlasOrThrow(TextureAtlas.LOCATION_BLOCKS).getSprite(spriteId);
+                state.uv = new float[]{sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1()};
+            }
+
+            long time = level.getGameTime();
+            Set<Identifier> drawnDeviceModels = new HashSet<>();
+            var draws = new java.util.ArrayList<Draw>();
+            for (int slot = 0; slot < device.slotCount(); slot++) {
+                ItemStack stack = device.stackInSlot(slot);
+                if (stack.isEmpty()) {
+                    continue;
+                }
+                if (pot && slot == DeviceBlockEntity.OUTPUT) {
+                    continue;
+                }
+                if (covered) {
+                    float[] at = shape == null
+                            ? new float[]{0.5F + (slot - 1) * 0.28F, 0.5F} : shape.cell(slot, device.slotCount(), 1);
+                    double y = shape == null ? 1.05D : shape.surfaceY() + 0.225D;
+                    draws.add(new Draw(null, itemState(stack, seed + slot, level, device), at, y,
+                            0.45F, 0.0F, true, false));
+                    continue;
+                }
+
+                Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                Identifier deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
+                BlockStateModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
+                if (deviceModel != null) {
+                    // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
+                    // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の壁を抜ける）。作業は道具の動きで見せる。
+                    if (drawnDeviceModels.add(deviceModelId)) {
+                        draws.add(new Draw(deviceModel, null, null, 0.0D, 1.0F, 0.0F, false, false));
+                    }
+                    continue;
+                }
+
+                float[] at = shape == null
+                        ? new float[]{0.5F + (slot - 1) * 0.28F, 0.5F} : shape.cell(slot, device.slotCount(), 1);
+                float bob = hasFluid ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
+                BlockStateModel placed = PlacedModels.baked(itemId);
+                if (placed != null) {
+                    double baseY = hasFluid
+                            ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
+                            : (shape == null ? 0.75D : shape.surfaceY());
+                    draws.add(new Draw(placed, null, at, baseY + bob, 1.0F, 0.0F, true, true));
+                } else {
+                    double itemY = hasFluid
+                            ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
+                            : (shape == null ? 1.05D : shape.surfaceY() + 0.225D);
+                    draws.add(new Draw(null, itemState(stack, seed + slot, level, device), at, itemY,
+                            0.4F, 90.0F, true, false));
+                }
+            }
+            state.draws = draws;
+            HandWorkType working = HandWorkClientRenderer.workingTypeAt(device.getBlockPos());
+            state.working = working;
+            if (working != null) {
+                state.progress = SkillCheckClient.workProgress();
+                Identifier toolId = DeviceRenderMath.toolModelId(kind);
+                state.tool = toolId == null ? null : PlacedModels.bakedAt(toolId);
+            }
+        }
+
+        private ItemStackRenderState itemState(ItemStack stack, int seed, Level level, DeviceBlockEntity device) {
+            ItemStackRenderState item = new ItemStackRenderState();
+            itemModelResolver.updateForTopItem(item, stack, ItemDisplayContext.FIXED,
+                    level, null, seed);
+            return item;
+        }
+
+        @Override
+        public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+            if (state.hasSurface) {
+                renderSurface(state, poseStack, collector);
+            }
+            for (Draw draw : state.draws) {
+                poseStack.pushPose();
+                if (draw.at() != null) {
+                    if (draw.centered()) {
+                        poseStack.translate(draw.at()[0] - 0.5D, draw.y(), draw.at()[1] - 0.5D);
+                    } else {
+                        poseStack.translate(draw.at()[0], draw.y(), draw.at()[1]);
+                    }
+                }
+                if (draw.pitchDeg() != 0.0F) {
+                    poseStack.rotate(Axis.XP.rotationDegrees(draw.pitchDeg()));
+                }
+                if (draw.scale() != 1.0F) {
+                    poseStack.scale(draw.scale(), draw.scale(), draw.scale());
+                }
+                if (draw.hand()) {
+                    HandWorkClientRenderer.applyFor(poseStack, state.blockPos);
+                }
+                if (draw.model() != null) {
+                    PlacedModels.submit(draw.model(), poseStack, collector, state.light, OverlayTexture.NO_OVERLAY);
+                } else {
+                    draw.item().submit(poseStack, collector, state.light, OverlayTexture.NO_OVERLAY, 0);
+                }
+                poseStack.popPose();
+            }
+            if (state.working != null && state.tool != null) {
+                poseStack.pushPose();
+                HandWorkClientRenderer.applyDeviceTool(poseStack, state.working, state.progress);
+                PlacedModels.submit(state.tool, poseStack, collector, state.light, OverlayTexture.NO_OVERLAY);
+                poseStack.popPose();
+            }
+        }
+
+        private static void renderSurface(State state, PoseStack pose, SubmitNodeCollector collector) {
+            FluidBounds bounds = state.bounds;
+            float x0 = bounds.minXBlock();
+            float x1 = bounds.maxXBlock();
+            float z0 = bounds.minZBlock();
+            float z1 = bounds.maxZBlock();
+            float y = (float) state.surfaceY;
+            float u0 = state.uv[0];
+            float u1 = state.uv[1];
+            float v0 = state.uv[2];
+            float v1 = state.uv[3];
+            int red = (state.surfaceColor >>> 16) & 0xFF;
+            int green = (state.surfaceColor >>> 8) & 0xFF;
+            int blue = state.surfaceColor & 0xFF;
+            int alpha = state.outputSurface ? 0xE0 : 0xC0;
+            collector.submitCustomGeometry(pose, RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS),
+                    (p, buffer) -> {
+                        vertex(buffer, p, x0, y, z0, red, green, blue, alpha, u0, v0, state.light);
+                        vertex(buffer, p, x0, y, z1, red, green, blue, alpha, u0, v1, state.light);
+                        vertex(buffer, p, x1, y, z1, red, green, blue, alpha, u1, v1, state.light);
+                        vertex(buffer, p, x1, y, z0, red, green, blue, alpha, u1, v0, state.light);
+                    });
+        }
+
+        private static void vertex(VertexConsumer consumer, PoseStack.Pose matrix,
+                                   float x, float y, float z, int red, int green, int blue, int alpha,
+                                   float u, float v, int light) {
+            // entityTranslucent は色と法線が要る。欠けると器具を描いた時点で落ちる。
+            consumer.addVertex(matrix, x, y, z).setColor(red, green, blue, alpha)
+                    .setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                    .setNormal(matrix, 0.0F, 1.0F, 0.0F);
+        }
+
+        private int outputColor(ResourceManager resources, Item item) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
+            Integer cached = this.outputColors.get(id);
+            if (cached != null) {
+                return cached;
+            }
+            int color = 0;
+            Identifier texture = Identifier.fromNamespaceAndPath(
+                    id.getNamespace(), "textures/item/" + id.getPath() + ".png");
+            try {
+                Optional<Resource> resource = resources.getResource(texture);
+                if (resource.isPresent()) {
+                    try (InputStream in = resource.get().open(); NativeImage image = NativeImage.read(in)) {
+                        int[] pixels = new int[image.getWidth() * image.getHeight()];
+                        int index = 0;
+                        for (int y = 0; y < image.getHeight(); y++) {
+                            for (int x = 0; x < image.getWidth(); x++) {
+                                pixels[index++] = image.getPixel(x, y);
+                            }
+                        }
+                        color = DeviceRenderMath.averageOpaqueColor(pixels);
+                    }
+                }
+            } catch (IOException ignored) {
+                color = 0;
+            }
+            this.outputColors.put(id, color);
+            return color;
+        }
+
+        private static int fluidColor(DeviceBlockEntity device, Level level) {
+            if (OIL_ID.equals(String.valueOf(device.fluidId()))) {
+                return 0xFFFFFF;
+            }
+            int biome = level.getBiome(device.getBlockPos()).value().getWaterColor();
+            return biome == 0 ? 0xFFFFFF : biome | 0xFF000000;
+        }
+    }
+}
+*///?} else {
     public static final class DeviceItemRenderer implements BlockEntityRenderer<DeviceBlockEntity> {
 
-        //? if >=1.21.11 {
-        /* private final Map<Identifier, Integer> outputColors = new HashMap<>();
-        *///?} else {
         private final Map<ResourceLocation, Integer> outputColors = new HashMap<>();
-        //?}
 
         public DeviceItemRenderer(BlockEntityRendererProvider.Context context) {
         }
@@ -137,11 +399,7 @@ public final class DeviceRenderers {
             }
 
             long time = level.getGameTime();
-            //? if >=1.21.11 {
-            /* Set<Identifier> drawnDeviceModels = new HashSet<>();
-            *///?} else {
             Set<ResourceLocation> drawnDeviceModels = new HashSet<>();
-            //?}
             for (int slot = 0; slot < device.slotCount(); slot++) {
                 ItemStack stack = device.stackInSlot(slot);
                 if (stack.isEmpty()) {
@@ -164,16 +422,8 @@ public final class DeviceRenderers {
                     continue;
                 }
 
-                //? if >=1.21.11 {
-                /* Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-                *///?} else {
                 ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-                //?}
-                //? if >=1.21.11 {
-                /* Identifier deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
-                *///?} else {
                 ResourceLocation deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
-                //?}
                 BakedModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
                 if (deviceModel != null) {
                     // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
@@ -224,11 +474,7 @@ public final class DeviceRenderers {
             if (working == null) {
                 return;
             }
-            //? if >=1.21.11 {
-            /* Identifier toolId = DeviceRenderMath.toolModelId(kind);
-            *///?} else {
             ResourceLocation toolId = DeviceRenderMath.toolModelId(kind);
-            //?}
             BakedModel tool = toolId == null ? null : PlacedModels.bakedAt(toolId);
             if (tool == null) {
                 return;
@@ -240,21 +486,13 @@ public final class DeviceRenderers {
         }
 
         private int outputColor(ResourceManager resources, Item item) {
-            //? if >=1.21.11 {
-            /* Identifier id = BuiltInRegistries.ITEM.getKey(item);
-            *///?} else {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-            //?}
             Integer cached = this.outputColors.get(id);
             if (cached != null) {
                 return cached;
             }
             int color = 0;
-            //? if >=1.21.11 {
-            /* Identifier texture = Identifier.fromNamespaceAndPath(
-            *///?} else {
             ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
-            //?}
                     id.getNamespace(), "textures/item/" + id.getPath() + ".png");
             try {
                 Optional<Resource> resource = resources.getResource(texture);
@@ -288,11 +526,7 @@ public final class DeviceRenderers {
         private static void renderSurface(DeviceBlockEntity device, FluidBounds bounds, PoseStack pose,
                                           MultiBufferSource buffer, int light, int overlay,
                                           double y, int rgb, boolean outputSurface) {
-            //? if >=1.21.11 {
-            /* Identifier spriteId = outputSurface ? COOKED_SPRITE
-            *///?} else {
             ResourceLocation spriteId = outputSurface ? COOKED_SPRITE
-            //?}
                     : OIL_ID.equals(String.valueOf(device.fluidId())) ? OIL_SPRITE : WATER_SPRITE;
             TextureAtlas atlas = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS);
             TextureAtlasSprite sprite = atlas.getSprite(spriteId);
@@ -326,3 +560,4 @@ public final class DeviceRenderers {
         }
     }
 }
+//?}
