@@ -18,11 +18,15 @@ public final class VesselRenderers {
     }
 
     public static void registerPlacedModels() {
+        //? if >=1.21.11 {
+        /*ModelLoadingPlugin.register(PlacedModels::registerAll);
+        *///?} else {
         ModelLoadingPlugin.register(context -> {
             Minecraft client = Minecraft.getInstance();
             if (client != null) {
                 PlacedModels.registerAll(client.getResourceManager(), model -> context.addModels(model.id()));
             }
         });
+        //?}
     }
 }
