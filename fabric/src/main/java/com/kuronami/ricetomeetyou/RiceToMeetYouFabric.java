@@ -5,6 +5,8 @@ import com.kuronami.ricetomeetyou.dish.PufferfishNigiri;
 import com.kuronami.ricetomeetyou.entity.Wagyu;
 import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.network.WorkNetwork;
+import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters;
+import com.kuronami.ricetomeetyou.platform.fabric.FabricEventBridge;
 import com.kuronami.ricetomeetyou.register.FabricMenus;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModEntities;
@@ -28,6 +30,10 @@ public class RiceToMeetYouFabric implements ModInitializer {
         FabricMenus.register();
         FabricCapabilities.register();
         WorkNetwork.register();
+        FabricEventBridge.register();
+        FabricDefaultAttributeRegistry.register(net.minecraft.world.entity.EntityType.PLAYER,
+                net.minecraft.world.entity.player.Player.createAttributes()
+                        .add(EventAdapters.SWIM_SPEED, 1.0D).build());
         registerAttributes();
         registerSpawnPlacements();
     }
