@@ -70,6 +70,11 @@ public class RiceToMeetYouFabric implements ModInitializer {
                         .add(EventAdapters.SWIM_SPEED, 1.0D).build());
         registerAttributes();
         registerSpawnPlacements();
+        //? if >=26.1 {
+        /*net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS
+                .build(net.minecraft.data.registries.VanillaRegistries.createWorldLookup())
+                .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
+        *///?}
     }
 
     private static EntityType<?>[] fishTypes() {
