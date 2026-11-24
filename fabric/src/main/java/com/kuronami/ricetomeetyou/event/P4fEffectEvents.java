@@ -3,9 +3,11 @@ package com.kuronami.ricetomeetyou.event;
 import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.LivingDeathEvent;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.LivingDropsEvent;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.LivingIncomingDamageEvent;
@@ -51,6 +53,14 @@ public final class P4fEffectEvents {
             event.setNewSpeed(P4fEffectBehaviors.miningSpeed(
                     event.getEntity(), event.getState(), event.getNewSpeed()));
         }
+        //? if <1.21 {
+        /*// 1.20.1 には水中採掘速度の属性が無いので、バニラが水中で割った後の速さに掛け戻す
+        if (event.getEntity().isEyeInFluid(FluidTags.WATER)
+                && event.getEntity().hasEffect(Fx.isobe())) {
+            float multiplier = EnchantmentHelper.hasAquaAffinity(event.getEntity()) ? 1.8F : 5.0F;
+            event.setNewSpeed(event.getNewSpeed() * multiplier);
+        }
+        *///?}
     }
 
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {

@@ -36,6 +36,9 @@
     "TeahouseStepSoundMixin",
     "TsubakiPowderSnowMixin",
     "WaterAmbientCapMixin",
+    "FallDamageEffectMixin",
+    "SteadyLiverExplosionMixin",
+    "WakameBreathMixin",
     "FabricEffectEventMixin"
   ],
   "client": [
