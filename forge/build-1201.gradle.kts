@@ -40,6 +40,10 @@ repositories {
     maven("https://repo.spongepowered.org/repository/maven-public/") {
         content { includeGroupAndSubgroups("org.spongepowered") }
     }
+    // EMI / Jade の API だけをコンパイル時に参照する (実行時は導入者だけが持つ)。
+    maven("https://api.modrinth.com/maven") {
+        content { includeGroup("maven.modrinth") }
+    }
 }
 
 val commonPath = ":common:${stonecutter.current.project}"
@@ -74,12 +78,18 @@ dependencies {
     annotationProcessor("org.spongepowered:mixin:0.8.5-SNAPSHOT:processor")
     // JEI の API だけをコンパイル時に参照する (実行時は JEI 導入者だけが持つ)。
     compileOnly("mezz.jei:jei-1.20.1-common-api:15.74.0.234") { isTransitive = false }
+    // EMI は任意。API だけをコンパイル時に参照し、配布 JAR には入れない。
+    compileOnly("maven.modrinth:emi:1.1.24+1.20.1+forge")
+    // Jade も任意。ツールチップの API だけをコンパイル時に参照する。
+    compileOnly("maven.modrinth:jade:11.13.3+forge")
 }
 
 tasks.named<JavaCompile>("compileJava") {
     dependsOn(commonGenerate)
     source(commonMain.java.srcDirs)
     options.encoding = "UTF-8"
+    // 移植中のエラーを一度に全部見るため、javac の上限を上げる。
+    options.compilerArgs.addAll(listOf("-Xmaxerrs", "4000"))
 }
 
 tasks.named<ProcessResources>("processResources") {

@@ -1,0 +1,146 @@
+package com.kuronami.ricetomeetyou.client;
+
+import com.kuronami.ricetomeetyou.fish.RiceFish;
+import com.kuronami.ricetomeetyou.register.ModEntities;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+
+//? if >=1.21.11 {
+/*import net.minecraft.client.model.animal.fish.CodModel;
+*///?} else {
+import net.minecraft.client.model.CodModel;
+//?}
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.MobRenderer;
+//? if >=1.21.11 {
+/*import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.resources.Identifier;
+*///?} else {
+import net.minecraft.resources.ResourceLocation;
+//?}
+import net.minecraftforge.client.event.EntityRenderersEvent;
+
+public final class FishRenderers {
+
+    public static final ModelLayerLocation TUNA_LAYER = layer("tuna");
+    public static final ModelLayerLocation SHRIMP_LAYER = layer("shrimp");
+    public static final ModelLayerLocation BONITO_LAYER = layer("bonito");
+    public static final ModelLayerLocation SEA_BREAM_LAYER = layer("sea_bream");
+    public static final ModelLayerLocation MACKEREL_LAYER = layer("mackerel");
+    public static final ModelLayerLocation YELLOWTAIL_LAYER = layer("yellowtail");
+    public static final ModelLayerLocation OCTOPUS_LAYER = layer("octopus");
+    public static final ModelLayerLocation EEL_LAYER = layer("eel");
+
+    private FishRenderers() {
+    }
+
+    private static ModelLayerLocation layer(String name) {
+        //? if >=1.21.11 {
+        /* return new ModelLayerLocation(Identifier.fromNamespaceAndPath("rice_to_meet_you", name), "main");
+        *///?} else {
+        return new ModelLayerLocation(new ResourceLocation("rice_to_meet_you", name), "main");
+        //?}
+    }
+
+    //? if >=1.21.11 {
+    /* private static Identifier texture(String name) {
+    *///?} else {
+    private static ResourceLocation texture(String name) {
+    //?}
+        //? if >=1.21.11 {
+        /* return Identifier.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/fish/" + name + ".png");
+        *///?} else {
+        return new ResourceLocation("rice_to_meet_you", "textures/entity/fish/" + name + ".png");
+        //?}
+    }
+
+    public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(TUNA_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(SHRIMP_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(BONITO_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(SEA_BREAM_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(MACKEREL_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(YELLOWTAIL_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(OCTOPUS_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(EEL_LAYER, CodModel::createBodyLayer);
+    }
+
+    public static void register(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.TUNA.get(),
+                context -> new FishRenderer(context, TUNA_LAYER, texture("tuna")));
+        event.registerEntityRenderer(ModEntities.SHRIMP.get(),
+                context -> new FishRenderer(context, SHRIMP_LAYER, texture("shrimp")));
+        event.registerEntityRenderer(ModEntities.BONITO.get(),
+                context -> new FishRenderer(context, BONITO_LAYER, texture("bonito")));
+        event.registerEntityRenderer(ModEntities.SEA_BREAM.get(),
+                context -> new FishRenderer(context, SEA_BREAM_LAYER, texture("sea_bream")));
+        event.registerEntityRenderer(ModEntities.MACKEREL.get(),
+                context -> new FishRenderer(context, MACKEREL_LAYER, texture("mackerel")));
+        event.registerEntityRenderer(ModEntities.YELLOWTAIL.get(),
+                context -> new FishRenderer(context, YELLOWTAIL_LAYER, texture("yellowtail")));
+        event.registerEntityRenderer(ModEntities.OCTOPUS.get(),
+                context -> new FishRenderer(context, OCTOPUS_LAYER, texture("octopus")));
+        event.registerEntityRenderer(ModEntities.EEL.get(),
+                context -> new FishRenderer(context, EEL_LAYER, texture("eel")));
+    }
+
+    //? if >=1.21.11 {
+    /*static final class FishRenderState extends LivingEntityRenderState {
+        public float renderScale;
+    }
+
+    static final class FishRenderer extends MobRenderer<RiceFish, FishRenderState, CodModel> {
+
+        private final Identifier texture;
+
+        FishRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, Identifier texture) {
+            super(context, new CodModel(context.bakeLayer(layer)), 0.35f);
+            this.texture = texture;
+        }
+
+        @Override
+        public FishRenderState createRenderState() {
+            return new FishRenderState();
+        }
+
+        @Override
+        public void extractRenderState(RiceFish fish, FishRenderState state, float partialTick) {
+            super.extractRenderState(fish, state, partialTick);
+            state.renderScale = fish.renderScale();
+        }
+
+        @Override
+        public Identifier getTextureLocation(FishRenderState state) {
+            return this.texture;
+        }
+
+        @Override
+        protected void scale(FishRenderState state, PoseStack pose) {
+            float renderScale = state.renderScale;
+            pose.scale(renderScale, renderScale, renderScale);
+        }
+    }
+    *///?} else {
+    static final class FishRenderer extends MobRenderer<RiceFish, CodModel<RiceFish>> {
+
+        private final ResourceLocation texture;
+
+        FishRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, ResourceLocation texture) {
+            super(context, new CodModel<>(context.bakeLayer(layer)), 0.35f);
+            this.texture = texture;
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(RiceFish fish) {
+            return this.texture;
+        }
+
+        @Override
+        protected void scale(RiceFish fish, PoseStack pose, float partialTick) {
+            float renderScale = fish.renderScale();
+            pose.scale(renderScale, renderScale, renderScale);
+        }
+    }
+    //?}
+}

@@ -1,0 +1,94 @@
+package com.kuronami.ricetomeetyou.event;
+
+import com.kuronami.ricetomeetyou.gather.DiveGearRules;
+import com.kuronami.ricetomeetyou.register.ModItems;
+
+import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
+import net.minecraft.resources.ResourceLocation;
+//?}
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.NeoForgeMod;
+import net.minecraftforge.event.level.BlockDropsEvent;
+import net.minecraftforge.event.TickEvent.PlayerTickEvent;
+
+import java.util.Iterator;
+
+/** 素潜りの道具のゲームプレイ効果（サーバー側）。 */
+public final class GatherEvents {
+
+    //? if >=1.21.11 {
+    /* private static final Identifier SWIM_SPEED_MODIFIER =
+    *///?} else {
+    private static final ResourceLocation SWIM_SPEED_MODIFIER =
+    //?}
+            //? if >=1.21.11 {
+            /* Identifier.fromNamespaceAndPath("rice_to_meet_you", "dive_gear_swim_speed");
+            *///?} else {
+            new ResourceLocation("rice_to_meet_you", "dive_gear_swim_speed");
+            //?}
+
+    private GatherEvents() {
+    }
+
+    private static boolean eyeInWater(Player player) {
+        return player.level().getFluidState(BlockPos.containing(player.getEyePosition())).is(FluidTags.WATER);
+    }
+
+    public static void onBlockDrops(BlockDropsEvent event) {
+        if (!(event.getBreaker() instanceof Player player) || player.level().isClientSide()) {
+            return;
+        }
+        if (!eyeInWater(player)
+                || !player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ISO_WETSUIT.get())) {
+            return;
+        }
+        Iterator<ItemEntity> iterator = event.getDrops().iterator();
+        while (iterator.hasNext()) {
+            ItemStack stack = iterator.next().getItem();
+            if (!player.getInventory().add(stack)) {
+                //? if >=26.1 {
+                /* player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+                *///?} else {
+                player.drop(stack, false);
+                //?}
+            }
+            iterator.remove();
+        }
+    }
+
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide()) {
+            return;
+        }
+        boolean goggles = player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.ISO_GOGGLES.get());
+        boolean wetsuit = player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ISO_WETSUIT.get());
+        boolean both = DiveGearRules.bothEquipped(goggles, wetsuit);
+        AttributeInstance speed = player.getAttribute(NeoForgeMod.SWIM_SPEED);
+        if (both) {
+            if (speed != null && !speed.hasModifier(SWIM_SPEED_MODIFIER)) {
+                speed.addOrUpdateTransientModifier(new AttributeModifier(SWIM_SPEED_MODIFIER,
+                        DiveGearRules.SWIM_SPEED_MULTIPLIER - 1.0D,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
+            // 陸上での息の回復はバニラ（毎 tick 少しずつ、上限は DiveGearAirMixin の 900）に任せる。
+        } else {
+            if (speed != null) {
+                speed.removeModifier(SWIM_SPEED_MODIFIER);
+            }
+            if (!eyeInWater(player)
+                    && player.getAirSupply() > DiveGearRules.VANILLA_AIR_TICKS) {
+                player.setAirSupply(DiveGearRules.VANILLA_AIR_TICKS);
+            }
+        }
+    }
+}
