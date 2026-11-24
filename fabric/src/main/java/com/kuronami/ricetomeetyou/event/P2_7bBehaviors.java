@@ -9,7 +9,11 @@ import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -36,7 +40,11 @@ public final class P2_7bBehaviors {
         }
         ListTag saved = new ListTag();
         for (MobEffectInstance instance : dying.getActiveEffects()) {
+            //? if >=1.21.11 {
+            /*Identifier id = BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value());
+            *///?} else {
             ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value());
+            //?}
             if (id != null && RiceToMeetYou.MODID.equals(id.getNamespace())) {
                 saved.add(instance.save());
             }

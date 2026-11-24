@@ -9,7 +9,11 @@ import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 /** Fabric 実装: RegistrationProvider を Registry.register の即時登録でラップする。 */
 public final class FabricRegistrationProvider<T> implements RegistrationProvider<T> {
@@ -26,7 +30,11 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
 
     @Override
     public <R extends T> RegistryHolder<R> register(String name, Supplier<R> factory) {
+        //? if >=1.21.11 {
+        /*final Identifier id = Identifier.fromNamespaceAndPath(this.modid, name);
+        *///?} else {
         final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(this.modid, name);
+        //?}
         final R obj = Registry.register(this.registry, id, factory.get());
         final RegistryHolder<R> holder = new Holder<>(id, obj);
         @SuppressWarnings("unchecked")
@@ -40,7 +48,11 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
         return this.entriesView;
     }
 
+    //? if >=1.21.11 {
+    /*private record Holder<T>(Identifier id, T value) implements RegistryHolder<T> {
+    *///?} else {
     private record Holder<T>(ResourceLocation id, T value) implements RegistryHolder<T> {
+    //?}
 
         @Override
         public T get() {
@@ -48,7 +60,11 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
         }
 
         @Override
+        //? if >=1.21.11 {
+        /*public Identifier getId() {
+        *///?} else {
         public ResourceLocation getId() {
+        //?}
             return this.id;
         }
     }

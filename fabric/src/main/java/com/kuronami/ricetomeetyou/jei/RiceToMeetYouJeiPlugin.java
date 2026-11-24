@@ -24,7 +24,11 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -33,13 +37,25 @@ import net.minecraft.world.item.crafting.RecipeManager;
 @JeiPlugin
 public final class RiceToMeetYouJeiPlugin implements IModPlugin {
 
+    //? if >=1.21.11 {
+    /*private static final Identifier UID =
+    *///?} else {
     private static final ResourceLocation UID =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "jei");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "jei");
+            //?}
     private static final RecipeType<ServingDisplay> SERVING_TYPE =
             RecipeType.create(RiceToMeetYou.MODID, "serving", ServingDisplay.class);
 
     @Override
+    //? if >=1.21.11 {
+    /*public Identifier getPluginUid() {
+    *///?} else {
     public ResourceLocation getPluginUid() {
+    //?}
         return UID;
     }
 
@@ -110,7 +126,11 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
         return displays;
     }
 
+    //? if >=1.21.11 {
+    /*private static net.minecraft.world.item.crafting.RecipeType<DeviceRecipe> deviceType(Identifier id) {
+    *///?} else {
     private static net.minecraft.world.item.crafting.RecipeType<DeviceRecipe> deviceType(ResourceLocation id) {
+    //?}
         return switch (id.getPath()) {
             case "kamado" -> ModRecipes.KAMADO_TYPE.get();
             case "fermentation" -> ModRecipes.FERMENTATION_TYPE.get();

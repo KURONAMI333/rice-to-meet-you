@@ -15,7 +15,11 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.ItemStack;
 
 /** NeoForge の capability と同じ面・同じ出し入れ規則を Fabric Transfer API で作る。 */
@@ -230,7 +234,11 @@ public final class FabricCapabilities {
 
         @Override
         public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+            //? if >=1.21.11 {
+            /*Identifier id = BuiltInRegistries.FLUID.getKey(resource.getFluid());
+            *///?} else {
             ResourceLocation id = BuiltInRegistries.FLUID.getKey(resource.getFluid());
+            //?}
             if (!id.equals(this.be.acceptedFluid())) {
                 return 0;
             }
@@ -250,7 +258,11 @@ public final class FabricCapabilities {
 
         @Override
         public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+            //? if >=1.21.11 {
+            /*Identifier id = BuiltInRegistries.FLUID.getKey(resource.getFluid());
+            *///?} else {
             ResourceLocation id = BuiltInRegistries.FLUID.getKey(resource.getFluid());
+            //?}
             if (!id.equals(this.be.fluidId())) {
                 return 0;
             }

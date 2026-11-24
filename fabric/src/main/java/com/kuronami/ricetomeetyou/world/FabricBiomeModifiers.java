@@ -13,7 +13,11 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -84,7 +88,11 @@ public final class FabricBiomeModifiers {
                     : GenerationStep.Decoration.VEGETAL_DECORATION;
             ResourceKey<PlacedFeature> feature = ResourceKey.create(Registries.PLACED_FEATURE,
                     id(modifier.get("features").getAsString()));
+            //? if >=1.21.11 {
+            /*BiomeModifications.create(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "remove_" + feature.location().getPath()))
+            *///?} else {
             BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "remove_" + feature.location().getPath()))
+            //?}
                     .add(ModificationPhase.REMOVALS, selector,
                             context -> context.getGenerationSettings().removeFeature(step, feature));
         } else if (type.equals("neoforge:add_spawns")) {
@@ -113,8 +121,16 @@ public final class FabricBiomeModifiers {
         return List.of(value.getAsString());
     }
 
+    //? if >=1.21.11 {
+    /*private static Identifier id(String value) {
+    *///?} else {
     private static ResourceLocation id(String value) {
+    //?}
+        //? if >=1.21.11 {
+        /*return Identifier.parse(value.startsWith("#") ? value.substring(1) : value);
+        *///?} else {
         return ResourceLocation.parse(value.startsWith("#") ? value.substring(1) : value);
+        //?}
     }
 
     private static java.util.function.Predicate<BiomeSelectionContext> selector(JsonElement value) {

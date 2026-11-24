@@ -4,7 +4,11 @@ import com.kuronami.ricetomeetyou.gather.DiveGearRules;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -21,8 +25,16 @@ import java.util.Iterator;
 /** 素潜りの道具のゲームプレイ効果（サーバー側）。 */
 public final class GatherEvents {
 
+    //? if >=1.21.11 {
+    /*private static final Identifier SWIM_SPEED_MODIFIER =
+    *///?} else {
     private static final ResourceLocation SWIM_SPEED_MODIFIER =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "dive_gear_swim_speed");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "dive_gear_swim_speed");
+            //?}
 
     private GatherEvents() {
     }

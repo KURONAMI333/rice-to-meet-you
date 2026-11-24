@@ -5,7 +5,11 @@ import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,12 +33,36 @@ import net.minecraft.world.phys.Vec3;
 /** P4-F: 0.4 の料理の効果の判定（イベントと GameTest が同じ関数を通る）。 */
 public final class P4fEffectBehaviors {
 
+    //? if >=1.21.11 {
+    /*private static final Identifier DOKYOU_MODIFIER =
+    *///?} else {
     private static final ResourceLocation DOKYOU_MODIFIER =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "dokyou_attack");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "dokyou_attack");
+            //?}
+    //? if >=1.21.11 {
+    /*private static final Identifier TOUFU_BLOCK_MODIFIER =
+    *///?} else {
     private static final ResourceLocation TOUFU_BLOCK_MODIFIER =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "toufu_block_range");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "toufu_block_range");
+            //?}
+    //? if >=1.21.11 {
+    /*private static final Identifier TOUFU_ENTITY_MODIFIER =
+    *///?} else {
     private static final ResourceLocation TOUFU_ENTITY_MODIFIER =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "toufu_entity_range");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "toufu_entity_range");
+            //?}
     private static final int BUBUZUKE_INTERVAL = 20;
     private static final String DEATH_DROP_OWNER = "rice_to_meet_you:death_drop_owner";
     private static final int GAKIYASUMERU_INTERVAL = 10;
@@ -134,7 +162,11 @@ public final class P4fEffectBehaviors {
     }
 
     private static void applyReach(Player player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+            //? if >=1.21.11 {
+            /*Identifier id, boolean active) {
+            *///?} else {
             ResourceLocation id, boolean active) {
+            //?}
         var instance = player.getAttribute(attribute);
         if (instance == null) {
             return;

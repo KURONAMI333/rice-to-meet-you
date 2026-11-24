@@ -1,7 +1,11 @@
 package com.kuronami.ricetomeetyou.jei;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -12,9 +16,21 @@ final class JeiItems {
     }
 
     static Item item(String id) {
+        //? if >=1.21.11 {
+        /*Identifier location = id.contains(":")
+        *///?} else {
         ResourceLocation location = id.contains(":")
+        //?}
+                //? if >=1.21.11 {
+                /* ? Identifier.parse(id)
+                *///?} else {
                 ? ResourceLocation.parse(id)
+                //?}
+                //? if >=1.21.11 {
+                /* : Identifier.fromNamespaceAndPath("rice_to_meet_you", id);
+                *///?} else {
                 : ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", id);
+                //?}
         Item item = BuiltInRegistries.ITEM.get(location);
         return item == null ? Items.AIR : item;
     }

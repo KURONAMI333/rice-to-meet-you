@@ -10,14 +10,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 public record WorkCompletePayload(BlockPos pos, List<CheckOutcome> outcomes) implements CustomPacketPayload {
 
     private static final int MAX_OUTCOMES = 64;
 
     public static final Type<WorkCompletePayload> TYPE =
+            //? if >=1.21.11 {
+            /*new Type<>(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "work_complete"));
+            *///?} else {
             new Type<>(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "work_complete"));
+            //?}
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkCompletePayload> CODEC =
             new StreamCodec<>() {

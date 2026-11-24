@@ -8,7 +8,11 @@ import com.kuronami.ricetomeetyou.effect.EffectRules;
 import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
@@ -28,8 +32,16 @@ import net.minecraft.world.phys.AABB;
 /** Runtime behaviour behind the 0.1.0 marker effects. */
 public final class EffectBehaviors {
 
+    //? if >=1.21.11 {
+    /*private static final Identifier MIGRATION_MODIFIER =
+    *///?} else {
     private static final ResourceLocation MIGRATION_MODIFIER =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "migration_speed");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "migration_speed");
+            //?}
 
     private EffectBehaviors() {
     }

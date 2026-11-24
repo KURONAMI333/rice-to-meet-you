@@ -33,7 +33,11 @@ public final class EventAdapters {
     /** Fabric には NeoForgeMod.SWIM_SPEED が無いので、同じ役割の属性を自前で登録する。 */
     public static final net.minecraft.world.entity.ai.attributes.Attribute SWIM_ATTRIBUTE =
             net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE,
+                    //? if >=1.21.11 {
+                    /*net.minecraft.resources.Identifier.fromNamespaceAndPath("rice_to_meet_you", "swim_speed"),
+                    *///?} else {
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "swim_speed"),
+                    //?}
                     new net.minecraft.world.entity.ai.attributes.RangedAttribute(
                             "attribute.rice_to_meet_you.swim_speed", 1.0D, 0.0D, 1024.0D));
 
