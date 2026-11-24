@@ -4,7 +4,11 @@ import java.util.Optional;
 
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 
+//? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
+//?} else {
+/*// 1.20.1 は setHoverName を使う。
+*///?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -30,17 +34,17 @@ public final class LiveFish {
     }
 
     public static boolean isLiveFish(ItemStack stack) {
-        return !stack.isEmpty() && Boolean.TRUE.equals(stack.get(ModDataComponents.LIVE_FISH));
+        return !stack.isEmpty() && Boolean.TRUE.equals(ModDataComponents.get(stack, ModDataComponents.LIVE_FISH));
     }
 
     public static boolean hasIkejime(ItemStack stack) {
-        return !stack.isEmpty() && Boolean.TRUE.equals(stack.get(ModDataComponents.IKEJIME));
+        return !stack.isEmpty() && Boolean.TRUE.equals(ModDataComponents.get(stack, ModDataComponents.IKEJIME));
     }
 
     /** 締めた魚から作った中間品へ印を渡す。出来は料理を組み立てる時にこの印から決める。 */
     public static void carryIkejime(ItemStack source, ItemStack result) {
         if (!result.isEmpty() && hasIkejime(source)) {
-            result.set(ModDataComponents.IKEJIME, true);
+            ModDataComponents.set(result, ModDataComponents.IKEJIME, true);
         }
     }
 
@@ -57,7 +61,7 @@ public final class LiveFish {
         ItemStack fish = new ItemStack(fishItem);
         FishSizeData size = species.isPresent() ? FishBucket.stored(bucket) : FishSizeData.DEFAULT;
         FishSizes.attach(fish, size);
-        fish.set(ModDataComponents.LIVE_FISH, true);
+        ModDataComponents.set(fish, ModDataComponents.LIVE_FISH, true);
         return fish;
     }
 
@@ -85,12 +89,16 @@ public final class LiveFish {
         }
         ItemStack result = liveFish.copy();
         result.setCount(1);
-        result.remove(ModDataComponents.LIVE_FISH);
+        ModDataComponents.remove(result, ModDataComponents.LIVE_FISH);
+        //? if >=1.21 {
         result.remove(DataComponents.CUSTOM_NAME);
+        //?} else {
+        /*result.setHoverName(null);
+        *///?}
         if (success) {
             name(result);
         } else {
-            result.remove(ModDataComponents.IKEJIME);
+            ModDataComponents.remove(result, ModDataComponents.IKEJIME);
         }
         return result;
     }
@@ -99,15 +107,19 @@ public final class LiveFish {
         if (fillet.isEmpty()) {
             return;
         }
-        fillet.set(ModDataComponents.IKEJIME, true);
+        ModDataComponents.set(fillet, ModDataComponents.IKEJIME, true);
         name(fillet);
     }
 
     private static void name(ItemStack stack) {
-        stack.set(ModDataComponents.IKEJIME, true);
+        ModDataComponents.set(stack, ModDataComponents.IKEJIME, true);
         Component base = stack.getItem().getName(stack);
+        //? if >=1.21 {
         stack.set(DataComponents.CUSTOM_NAME,
                 Component.translatable("item.rice_to_meet_you.ikejime_prefix", base));
+        //?} else {
+        /*stack.setHoverName(Component.translatable("item.rice_to_meet_you.ikejime_prefix", base));
+        *///?}
     }
 
     private static Item fishItemFor(Item bucketItem) {

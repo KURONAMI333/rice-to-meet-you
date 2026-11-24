@@ -174,7 +174,7 @@ public final class TrapBlockEntity extends BlockEntity {
             return ItemStack.EMPTY;
         }
         ItemStack fish = species.fishStack(size);
-        fish.set(ModDataComponents.LIVE_FISH, true);
+        ModDataComponents.set(fish, ModDataComponents.LIVE_FISH, true);
         return fish;
     }
 

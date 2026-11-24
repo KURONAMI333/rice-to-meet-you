@@ -154,7 +154,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             ModDataComponents.setQuality(result, this.pendingAuto
                     ? quality : QualityRules.dishQuality(quality, ikejime));
         } else if (ikejime) {
-            result.set(ModDataComponents.IKEJIME, true);
+            ModDataComponents.set(result, ModDataComponents.IKEJIME, true);
         }
         this.items.set(OUTPUT, result);
         if (!recipe.byproduct().isEmpty() && this.level != null) {

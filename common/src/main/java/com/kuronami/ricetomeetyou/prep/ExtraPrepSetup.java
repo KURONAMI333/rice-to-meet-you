@@ -43,9 +43,9 @@ public final class ExtraPrepSetup {
 
     /** 捌いたフグの切り身が毒を持つ時だけ、てっさにも同じ印を付ける。 */
     public static ItemStack carryPoison(ItemStack source, ItemStack dish) {
-        PoisonMark mark = source.get(ModDataComponents.POISON);
+        PoisonMark mark = ModDataComponents.get(source, ModDataComponents.POISON);
         if (mark != null && mark.poisonous()) {
-            dish.set(ModDataComponents.POISON, new PoisonMark(true));
+            ModDataComponents.set(dish, ModDataComponents.POISON, new PoisonMark(true));
         }
         return dish;
     }

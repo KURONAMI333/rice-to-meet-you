@@ -99,7 +99,7 @@ public final class SashimiRules {
     public static ItemStack create(ItemStack fillet, Quality workQuality) {
         Quality quality = QualityRules.dishQuality(workQuality, LiveFish.hasIkejime(fillet));
         ItemStack piece = new ItemStack(ModItems.SASHIMI_PIECE.get(), fillet.getCount());
-        piece.set(ModDataComponents.INGREDIENTS,
+        ModDataComponents.set(piece, ModDataComponents.INGREDIENTS,
                 new IngredientListData(List.of(new Ingredient(sourceFor(fillet)))));
         ModDataComponents.setQuality(piece, quality);
         return piece;

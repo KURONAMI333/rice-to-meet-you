@@ -47,6 +47,11 @@ configurations {
     }
 }
 
+// Stonecutter が版差を展開する generated ディレクトリを legacyforge も読むため、順序を明示する。
+tasks.named("createMinecraftArtifacts") {
+    mustRunAfter(tasks.named("stonecutterGenerate"))
+}
+
 tasks.named<JavaCompile>("compileJava") {
     // 版差のエラーを1回で全部見るため (1.20.1 ノードだけ。他ノードは既定の 100 のまま)
     options.compilerArgs.add("-Xmaxerrs")

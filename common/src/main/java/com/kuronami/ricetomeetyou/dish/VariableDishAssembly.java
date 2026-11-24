@@ -84,13 +84,18 @@ public final class VariableDishAssembly {
         Quality dishQuality = quality == null ? Quality.REGULAR : quality;
         ItemStack result = new ItemStack(chirashi ? ModItems.CHIRASHI.get()
                 : donburi ? ModItems.KAISENDON.get() : ModItems.SASHIMI.get());
-        result.set(ModDataComponents.INGREDIENTS,
+        ModDataComponents.set(result, ModDataComponents.INGREDIENTS,
                 new IngredientListData(ingredientIds.stream().map(Ingredient::new).toList()));
         DishFood.apply(result);
         if (donburi && !chirashi) {
+            //? if >=1.21 {
             result.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                     Component.translatable(KaisendonNaming.translationKey(
                             KaisendonNaming.nameKey(ingredientIds))));
+            //?} else {
+            /*result.setHoverName(Component.translatable(KaisendonNaming.translationKey(
+                    KaisendonNaming.nameKey(ingredientIds))));
+            *///?}
         }
         ModDataComponents.setQuality(result, dishQuality);
         return result;
@@ -100,7 +105,7 @@ public final class VariableDishAssembly {
         Quality quality = ModDataComponents.getQuality(dish);
         for (Ingredient ingredient : ModDataComponents.getIngredients(dish)) {
             ItemStack virtual = new ItemStack(ModItems.SASHIMI_PIECE.get());
-            virtual.set(ModDataComponents.INGREDIENTS,
+            ModDataComponents.set(virtual, ModDataComponents.INGREDIENTS,
                     new IngredientListData(List.of(ingredient)));
             ModDataComponents.setQuality(virtual, quality);
             pieces.add(virtual);

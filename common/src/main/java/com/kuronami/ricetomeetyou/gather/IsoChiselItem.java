@@ -1,6 +1,10 @@
 package com.kuronami.ricetomeetyou.gather;
 
+//? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
+//?} else {
+/*// 1.20.1 は DiggerItem の Tier が属性を持つ。
+*///?}
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -70,8 +74,13 @@ public final class IsoChiselItem extends DiggerItem {
     };
 
     public IsoChiselItem(Item.Properties properties) {
+        //? if >=1.21 {
         super(TIER, ShellfishTags.SHELLFISH,
                 properties.component(DataComponents.ATTRIBUTE_MODIFIERS, createAttributes(TIER, 1.0F, -2.8F)));
+        //?} else {
+        /*// 1.20.1 の DiggerItem は Tier から属性を組むため、Properties 側の差し替えは不要。
+        super(TIER, ShellfishTags.SHELLFISH, properties);
+        *///?}
     }
 }
 //?}

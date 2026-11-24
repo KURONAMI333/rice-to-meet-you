@@ -378,8 +378,8 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         List<ItemStack> fillets = FilletRegistry.produceAll(this.material.getItem(), result);
         String source = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this.material.getItem()).toString();
         for (ItemStack fillet : fillets) {
-            if (!fillet.has(com.kuronami.ricetomeetyou.register.ModDataComponents.INGREDIENTS)) {
-                fillet.set(com.kuronami.ricetomeetyou.register.ModDataComponents.INGREDIENTS,
+            if (!ModDataComponents.has(fillet, com.kuronami.ricetomeetyou.register.ModDataComponents.INGREDIENTS)) {
+                ModDataComponents.set(fillet, com.kuronami.ricetomeetyou.register.ModDataComponents.INGREDIENTS,
                         new com.kuronami.ricetomeetyou.dish.IngredientListData(
                                 List.of(new com.kuronami.ricetomeetyou.dish.Ingredient(source))));
             }

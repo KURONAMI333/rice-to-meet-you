@@ -30,8 +30,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
+//? if >=1.21 {
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
+//?} else {
+/*// 1.20.1 はバケツの ItemStack タグへ直接書く。
+*///?}
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -125,10 +129,18 @@ public class RiceFish extends AbstractSchoolingFish {
     public void saveToBucketTag(ItemStack bucket) {
         super.saveToBucketTag(bucket);
         FishSizeData data = sizeData();
+        //? if >=1.21 {
         CompoundTag tag = bucket.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY).copyTag();
+        //?} else {
+        /*CompoundTag tag = bucket.getOrCreateTag();
+        *///?}
         tag.putFloat(SIZE_KEY, data.size());
         tag.putString(TIER_KEY, data.tier().id());
+        //? if >=1.21 {
         CustomData.set(DataComponents.BUCKET_ENTITY_DATA, bucket, tag);
+        //?} else {
+        /*bucket.getOrCreateTag().merge(tag);
+        *///?}
         FishBucket.capture(bucket, data);
     }
 

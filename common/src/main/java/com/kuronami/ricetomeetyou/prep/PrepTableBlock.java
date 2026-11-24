@@ -410,7 +410,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
     }
 
     private static int strokesOf(ItemStack stack) {
-        Integer count = stack.get(ModDataComponents.PREP_STROKES);
+        Integer count = ModDataComponents.get(stack, ModDataComponents.PREP_STROKES);
         return count == null ? 0 : count;
     }
 
@@ -442,7 +442,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         }
         int next = current + 1;
         ItemStack advanced = material.copy();
-        advanced.set(ModDataComponents.PREP_STROKES, next);
+        ModDataComponents.set(advanced, ModDataComponents.PREP_STROKES, next);
         table.setMaterial(advanced);
         if (max == 1) {
             ItemStack result = resultOf(recipes.get(0), material);

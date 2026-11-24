@@ -46,7 +46,7 @@ public final class VanillaFish {
         }
         ItemStack stack = new ItemStack(fish);
         FishSizes.attach(stack, size());
-        stack.set(ModDataComponents.LIVE_FISH, true);
+        ModDataComponents.set(stack, ModDataComponents.LIVE_FISH, true);
         return stack;
     }
 }

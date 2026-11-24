@@ -77,9 +77,9 @@ public final class NigiriRecipes {
         }
         ItemStack result = new ItemStack(item);
         ModDataComponents.setQuality(result, quality);
-        PoisonMark poison = fillet.get(ModDataComponents.POISON);
+        PoisonMark poison = ModDataComponents.get(fillet, ModDataComponents.POISON);
         if (poison != null && poison.poisonous()) {
-            result.set(ModDataComponents.POISON, new PoisonMark(true));
+            ModDataComponents.set(result, ModDataComponents.POISON, new PoisonMark(true));
         }
         com.kuronami.ricetomeetyou.dish.DishFood.apply(result);
         return result;

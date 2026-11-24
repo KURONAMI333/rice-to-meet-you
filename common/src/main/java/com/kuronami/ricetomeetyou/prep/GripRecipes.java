@@ -69,7 +69,7 @@ public final class GripRecipes {
         ItemStack base = recipe.result();
         ItemStack result = new ItemStack(base.getItem(), base.getCount());
         if (!ingredients.isEmpty()) {
-            result.set(ModDataComponents.INGREDIENTS, new IngredientListData(ingredients));
+            ModDataComponents.set(result, ModDataComponents.INGREDIENTS, new IngredientListData(ingredients));
         }
         DishFood.apply(result);
         ModDataComponents.setQuality(result, quality);

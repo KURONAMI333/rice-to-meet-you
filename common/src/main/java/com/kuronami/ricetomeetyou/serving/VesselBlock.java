@@ -410,7 +410,11 @@ public class VesselBlock extends Block implements EntityBlock {
         }
         DishEffects.apply(eaten, player);
         // 器から食べた分の満腹度。料理は手に持って食べる時と同じ食物成分（DishFood）、バニラの食べ物はその成分。
+        //? if >=1.21 {
         net.minecraft.world.food.FoodProperties food = eaten.get(net.minecraft.core.component.DataComponents.FOOD);
+        //?} else {
+        /*net.minecraft.world.food.FoodProperties food = eaten.getItem().getFoodProperties();
+        *///?}
         if (food == null && DishEffects.isCatalogDish(eaten)) {
             food = com.kuronami.ricetomeetyou.dish.DishFood.PROPERTIES;
         }
@@ -436,7 +440,11 @@ public class VesselBlock extends Block implements EntityBlock {
     /** 器から「食べる」で口に入る物か。料理・具の記録を持つ物・バニラの食べ物が該当する。 */
     private static boolean isEdible(ItemStack stack) {
         return DishEffects.isCatalogDish(stack)
+                //? if >=1.21 {
                 || stack.has(net.minecraft.core.component.DataComponents.FOOD)
+                //?} else {
+                /*|| stack.isEdible()
+                *///?}
                 || !com.kuronami.ricetomeetyou.register.ModDataComponents.getIngredients(stack).isEmpty();
     }
 
