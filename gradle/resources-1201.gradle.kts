@@ -78,6 +78,46 @@ fun washoku1201ConvertRecipe(json: MutableMap<String, Any?>, where: String) {
     }
 }
 
+// 1.20.1 の configured_feature は IntProvider の引数を value の下に包む (1.21+ は同じ階層に並べる)。
+// 例: 1.21 {"type":"minecraft:uniform","min_inclusive":1,"max_inclusive":2}
+//     1.20 {"type":"minecraft:uniform","value":{"min_inclusive":1,"max_inclusive":2}}
+// 1.20.1 の jar (data/minecraft/worldgen/configured_feature) で包む形を確認できた型だけ変換する。
+// clamped_normal は min/max に名前が変わり、trapezoid は configured_feature に実例が無いので、
+// 出てきた時は黙って 1.21 の形を書かずに止める。
+val washoku1201IntProviderWrapped = setOf("uniform", "biased_to_bottom", "clamped")
+val washoku1201IntProviderUnsupported = setOf("clamped_normal", "trapezoid")
+val washoku1201ConfiguredFeature = Regex("^data/[^/]+/worldgen/configured_feature/.+\\.json$")
+
+fun washoku1201WrapIntProviders(node: Any?, where: String): Boolean {
+    var changed = false
+    when (node) {
+        is MutableMap<*, *> -> {
+            @Suppress("UNCHECKED_CAST")
+            val map = node as MutableMap<String, Any?>
+            val type = map["type"] as? String
+            if (type != null && type.startsWith("minecraft:") && !map.containsKey("value")) {
+                val name = type.removePrefix("minecraft:")
+                if (name in washoku1201IntProviderUnsupported) {
+                    throw GradleException("$where: $type は 1.20.1 の形が 1.21+ と違う。機械変換できない。")
+                }
+                if (name in washoku1201IntProviderWrapped) {
+                    val inner = linkedMapOf<String, Any?>()
+                    map.keys.toList().forEach { key -> if (key != "type") inner[key] = map.remove(key) }
+                    map["value"] = inner
+                    changed = true
+                }
+            }
+            map.values.forEach { child ->
+                if (washoku1201WrapIntProviders(child, where)) changed = true
+            }
+        }
+        is MutableList<*> -> node.forEach { child ->
+            if (washoku1201WrapIntProviders(child, where)) changed = true
+        }
+    }
+    return changed
+}
+
 val generate1201Resources = tasks.register("generate1201Resources") {
     group = "washoku resources"
     description = "Generate 1.20.1 plural-form data resources from the shared singular-form resources."
@@ -108,8 +148,9 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                 }
             }
 
+            val isConfiguredFeature = washoku1201ConfiguredFeature.matches(rel)
             // 形も中身も変わらないものは共有 resources のまま使う（processResources が拾う）。
-            if (outRel == rel) return@forEach
+            if (outRel == rel && !isConfiguredFeature) return@forEach
 
             val text = file.readText()
             val outText = when {
@@ -142,6 +183,12 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                     washoku1201ConvertRecipe(json, rel)
                     JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
                 }
+                isConfiguredFeature -> {
+                    @Suppress("UNCHECKED_CAST")
+                    val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
+                    if (!washoku1201WrapIntProviders(json, rel)) return@forEach
+                    JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
+                }
                 else -> text
             }
 
@@ -151,5 +198,30 @@ val generate1201Resources = tasks.register("generate1201Resources") {
             written++
         }
         logger.lifecycle("generate1201Resources: $written files -> ${washoku1201Out}")
+    }
+}
+
+// processResources は共有 resources を先に取り込み、生成物を後から重ねる (duplicatesStrategy = EXCLUDE)。
+// そのため configured_feature のように「同じパスで中身だけ変える」ものは共有側の 1.21+ の形が残る。
+// 変換が必要なファイルだけ、コピー後の出力先で置き換える (JAR に 1.21+ の形を入れない)。
+tasks.withType<ProcessResources>().configureEach {
+    val copyTask: ProcessResources = this
+    doLast {
+        val destRoot = copyTask.destinationDir
+        var rewritten = 0
+        washoku1201Src.walkTopDown().filter { it.isFile }.forEach { file ->
+            val rel = file.relativeTo(washoku1201Src).path.replace('\\', '/')
+            if (!washoku1201ConfiguredFeature.matches(rel)) return@forEach
+            @Suppress("UNCHECKED_CAST")
+            val json = JsonSlurper().parseText(file.readText()) as MutableMap<String, Any?>
+            if (!washoku1201WrapIntProviders(json, rel)) return@forEach
+            val dest = File(destRoot, rel)
+            dest.parentFile.mkdirs()
+            dest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n")
+            rewritten++
+        }
+        if (rewritten > 0) {
+            logger.lifecycle("generate1201Resources: $rewritten configured_feature files rewritten in $destRoot")
+        }
     }
 }
