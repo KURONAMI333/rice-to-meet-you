@@ -74,7 +74,11 @@ public class DaifukuLootModifier {
         // getRandomItems は末尾で CommonHooks.modifyLoot を呼ぶ。ここから呼ぶと他MODの修飾子が
         // 内側でもう一度走り、外側で足されたドロップが捨てられる。素のテーブルだけを同じシードで
         // 2回引き、増えた分だけを generatedLoot に足す。
+        //? if >=26.1 {
+        /* long seed = level.getRandom().nextLong();
+        *///?} else {
         long seed = level.random.nextLong();
+        //?}
         ObjectArrayList<ItemStack> baseline = rollRaw(table, lootParams(context, tool), seed);
         ObjectArrayList<ItemStack> boosted = rollRaw(table, lootParams(context, blessedTool), seed);
         addBonus(generatedLoot, baseline, boosted);

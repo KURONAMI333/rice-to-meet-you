@@ -15,7 +15,11 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.EntitySpawnReason;
+*///?} else {
 import net.minecraft.world.entity.MobSpawnType;
+//?}
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -545,10 +549,18 @@ public final class EventAdapters {
             private final double x;
             private final double y;
             private final double z;
+            //? if >=1.21.11 {
+            /*private final EntitySpawnReason spawnType;
+            *///?} else {
             private final MobSpawnType spawnType;
+            //?}
             private Result result = Result.DEFAULT;
 
+            //? if >=1.21.11 {
+            /*public PositionCheck(Level level, double x, double y, double z, EntitySpawnReason spawnType) {
+            *///?} else {
             public PositionCheck(Level level, double x, double y, double z, MobSpawnType spawnType) {
+            //?}
                 this.level = level;
                 this.x = x;
                 this.y = y;
@@ -572,7 +584,11 @@ public final class EventAdapters {
                 return this.z;
             }
 
+            //? if >=1.21.11 {
+            /*public EntitySpawnReason getSpawnType() {
+            *///?} else {
             public MobSpawnType getSpawnType() {
+            //?}
                 return this.spawnType;
             }
 

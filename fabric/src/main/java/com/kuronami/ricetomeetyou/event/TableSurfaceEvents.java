@@ -27,7 +27,11 @@ public final class TableSurfaceEvents {
 
     public static void forwardToTheVesselAbove(PlayerInteractEvent.RightClickBlock event) {
         Level level = event.getLevel();
+        //? if >=26.1 {
+        /*if (level.isClientSide()) {
+        *///?} else {
         if (level.isClientSide) {
+        //?}
             // 器の中身はサーバーだけが持つ。受け付けるかどうかはサーバーが決める。
             return;
         }

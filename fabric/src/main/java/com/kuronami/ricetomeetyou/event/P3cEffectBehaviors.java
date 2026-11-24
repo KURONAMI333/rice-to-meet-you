@@ -11,7 +11,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+//? if >=26.1 {
+/* import net.minecraft.world.item.ItemUseAnimation;
+*///?} else {
+//? if >=26.1 {
+/*import net.minecraft.world.item.ItemUseAnimation;
+*///?} else {
 import net.minecraft.world.item.UseAnim;
+//?}
+//?}
 import net.minecraft.world.level.Level;
 
 /** 0.3 の麺の効果の効き目。イベントと GameTest から同じ判定を呼ぶ。 */
@@ -21,7 +29,11 @@ public final class P3cEffectBehaviors {
     }
 
     public static boolean isNight(Level level) {
+        //? if >=26.1 {
+        /* long time = Math.floorMod(level.getOverworldClockTime(), 24000L);
+        *///?} else {
         long time = Math.floorMod(level.getDayTime(), 24000L);
+        //?}
         return time >= EffectRules.NIGHT_START && time < EffectRules.NIGHT_END;
     }
 
@@ -30,7 +42,15 @@ public final class P3cEffectBehaviors {
             return;
         }
         refresh(player, MobEffects.NIGHT_VISION, 0);
+        //? if >=26.1 {
+        /* refresh(player, MobEffects.SPEED, 0);
+        *///?} else {
+        //? if >=26.1 {
+        /*refresh(player, MobEffects.SPEED, 0);
+        *///?} else {
         refresh(player, MobEffects.MOVEMENT_SPEED, 0);
+        //?}
+        //?}
     }
 
     /** 付け直す長さ。暗視は残り 200 tick 以下で明滅するので、それより長く保つ。 */
@@ -48,7 +68,11 @@ public final class P3cEffectBehaviors {
     }
 
     public static int tsukimiAmplifier(Level level) {
+        //? if >=26.1 {
+        /* return Math.floorMod(level.getOverworldClockTime(), 24000L * 8L) / 24000L == 0 ? 1 : 0;
+        *///?} else {
         return level.getMoonPhase() == 0 ? 1 : 0;
+        //?}
     }
 
     public static void tickTsukimi(Player player) {
@@ -59,8 +83,13 @@ public final class P3cEffectBehaviors {
     }
 
     public static int tachiguiUseDuration(Player player, ItemStack stack, int base) {
+        //? if >=26.1 {
+        /* var anim = stack.getUseAnimation();
+        if (base <= 0 || (anim != ItemUseAnimation.EAT && anim != ItemUseAnimation.DRINK) || !player.hasEffect(ModMobEffects.tachigui())) {
+        *///?} else {
         var anim = stack.getUseAnimation();
         if (base <= 0 || (anim != UseAnim.EAT && anim != UseAnim.DRINK) || !player.hasEffect(ModMobEffects.tachigui())) {
+        //?}
             return base;
         }
         return Math.max(1, base / EffectRules.TACHIGUI_USE_DIVISOR);

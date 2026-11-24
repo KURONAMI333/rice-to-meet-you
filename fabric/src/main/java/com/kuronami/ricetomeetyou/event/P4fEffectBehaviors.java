@@ -73,7 +73,11 @@ public final class P4fEffectBehaviors {
 
     public static void mirrorMapped(LivingEntity target, MobEffectInstance instance) {
         if (instance.is(ModMobEffects.haneru())) {
+            //? if >=26.1 {
+            /*add(target, MobEffects.JUMP_BOOST, instance.getDuration(), 1);
+            *///?} else {
             add(target, MobEffects.JUMP, instance.getDuration(), 1);
+            //?}
         } else if (instance.is(ModMobEffects.shitagakawaru())) {
             add(target, MobEffects.HERO_OF_THE_VILLAGE, instance.getDuration(), instance.getAmplifier());
         } else if (instance.is(ModMobEffects.ehou())) {
@@ -204,10 +208,18 @@ public final class P4fEffectBehaviors {
         if (!killer.hasEffect(ModMobEffects.gendan())) {
             return;
         }
+        //? if >=26.1 {
+        /*MobEffectInstance current = killer.getEffect(MobEffects.STRENGTH);
+        *///?} else {
         MobEffectInstance current = killer.getEffect(MobEffects.DAMAGE_BOOST);
+        //?}
         int amplifier = current != null ? current.getAmplifier() : 0;
         int duration = (current != null ? current.getDuration() : 0) + EffectRules.GENDAN_EXTEND_TICKS;
+        //? if >=26.1 {
+        /*killer.addEffect(new MobEffectInstance(MobEffects.STRENGTH, duration, amplifier));
+        *///?} else {
         killer.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, duration, amplifier));
+        //?}
     }
 
     public static void pullItems(ServerLevel level, Player player) {

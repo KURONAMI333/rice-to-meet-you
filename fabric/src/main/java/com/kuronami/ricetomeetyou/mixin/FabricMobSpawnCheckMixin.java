@@ -15,14 +15,22 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.SpawnUtil;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.EntitySpawnReason;
+*///?} else {
 import net.minecraft.world.entity.MobSpawnType;
+//?}
 
 /** NeoForge の MobSpawnEvent.PositionCheck は SpawnUtil#trySpawnMob の前で発火する。 */
 @Mixin(SpawnUtil.class)
 public abstract class FabricMobSpawnCheckMixin {
 
     @Inject(method = "trySpawnMob", at = @At("HEAD"), cancellable = true)
+    //? if >=1.21.11 {
+    /*private static <T extends Mob> void riceToMeetYouSpawnCheck(EntityType<T> type, EntitySpawnReason spawnType,
+    *///?} else {
     private static <T extends Mob> void riceToMeetYouSpawnCheck(EntityType<T> type, MobSpawnType spawnType,
+    //?}
                                                                 ServerLevel level, BlockPos pos,
                                                                 int minCount, int maxCount,
                                                                 int attempts, SpawnUtil.Strategy strategy,

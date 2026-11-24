@@ -16,8 +16,16 @@ import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.chicken.Chicken;
+*///?} else {
 import net.minecraft.world.entity.animal.Chicken;
+//?}
+//? if >=26.1 {
+/*import net.minecraft.world.entity.animal.cow.AbstractCow;
+*///?} else {
 import net.minecraft.world.entity.animal.Cow;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;

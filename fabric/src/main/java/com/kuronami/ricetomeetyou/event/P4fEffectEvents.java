@@ -55,7 +55,11 @@ public final class P4fEffectEvents {
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         // 無敵時間中の被弾はバニラがほぼ無効にするので、鉄板もサバを読むも使わない
+        //? if >=26.1 {
+        /* if (victim.getInvulnerableTime() > 10) {
+        *///?} else {
         if (victim.invulnerableTime > 10) {
+        //?}
             return;
         }
         float softened = P4fEffectBehaviors.softenHit(victim, event.getAmount());

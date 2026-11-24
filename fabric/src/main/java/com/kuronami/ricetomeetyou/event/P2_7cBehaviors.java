@@ -6,7 +6,19 @@ import com.kuronami.ricetomeetyou.register.ModMobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.vehicle.boat.Boat;
+*///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.vehicle.boat.Boat;
+*///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.vehicle.boat.Boat;
+*///?} else {
 import net.minecraft.world.entity.vehicle.Boat;
+//?}
+//?}
+//?}
 
 /** P2-7c: 鯛・タコ・ホタテの握りの効果の中身。Mixin と GameTest の両方から同じ判定を呼ぶ。 */
 public final class P2_7cBehaviors {

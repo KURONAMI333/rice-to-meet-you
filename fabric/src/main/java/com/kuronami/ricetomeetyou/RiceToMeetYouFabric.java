@@ -29,7 +29,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
+//? if >=26.1 {
+/*import net.minecraft.world.entity.animal.cow.AbstractCow;
+*///?} else {
 import net.minecraft.world.entity.animal.Cow;
+//?}
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class RiceToMeetYouFabric implements ModInitializer {

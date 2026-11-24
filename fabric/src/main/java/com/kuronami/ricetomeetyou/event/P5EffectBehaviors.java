@@ -9,7 +9,7 @@ import com.kuronami.ricetomeetyou.register.ModMobEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 //? if >=1.21.11 {
-/*import net.minecraft.resources.Identifier;
+/* import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
@@ -21,12 +21,44 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.EntitySpawnReason;
+*///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.EntitySpawnReason;
+*///?} else {
 import net.minecraft.world.entity.MobSpawnType;
+//?}
+//?}
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.bee.Bee;
+*///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.bee.Bee;
+*///?} else {
 import net.minecraft.world.entity.animal.Bee;
+//?}
+//?}
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.feline.Cat;
+*///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.feline.Cat;
+*///?} else {
 import net.minecraft.world.entity.animal.Cat;
+//?}
+//?}
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.wolf.Wolf;
+*///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.wolf.Wolf;
+*///?} else {
 import net.minecraft.world.entity.animal.Wolf;
+//?}
+//?}
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.piglin.Piglin;
@@ -48,10 +80,21 @@ public final class P5EffectBehaviors {
                 || player.tickCount % EffectRules.GUARD_SCAN_INTERVAL != 0) {
             return;
         }
+        //? if >=26.1 {
+        /* for (TamableAnimal pet : level.getEntitiesOfClass(TamableAnimal.class, area(player, EffectRules.GUARD_RADIUS),
+                a -> a.isTame() && player.getUUID().equals(a.getOwnerReference().getUUID())
+                        && (a instanceof Wolf || a instanceof Cat))) {
+            pet.addEffect(new MobEffectInstance(MobEffects.STRENGTH, EffectRules.GUARD_STRENGTH_TICKS));
+        *///?} else {
         for (TamableAnimal pet : level.getEntitiesOfClass(TamableAnimal.class, area(player, EffectRules.GUARD_RADIUS),
                 a -> a.isTame() && player.getUUID().equals(a.getOwnerUUID())
                         && (a instanceof Wolf || a instanceof Cat))) {
+            //? if >=26.1 {
+            /*pet.addEffect(new MobEffectInstance(MobEffects.STRENGTH, EffectRules.GUARD_STRENGTH_TICKS));
+            *///?} else {
             pet.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, EffectRules.GUARD_STRENGTH_TICKS));
+            //?}
+        //?}
         }
     }
 
@@ -65,8 +108,26 @@ public final class P5EffectBehaviors {
     }
 
     /** 魔除け: 近くに居る間に自然スポーンを止める（イベント側がキャンセルする）。 */
-    public static boolean blocksNaturalSpawn(Player player, Vec3 pos, MobSpawnType type) {
+    public static boolean blocksNaturalSpawn(Player player, Vec3 pos,
+            //? if >=1.21.11 {
+            /*EntitySpawnReason
+            *///?} else {
+            //? if >=1.21.11 {
+            /*EntitySpawnReason
+            *///?} else {
+            MobSpawnType
+            //?}
+            //?}
+            type) {
+        //? if >=1.21.11 {
+        /*if (type != EntitySpawnReason.NATURAL && type != EntitySpawnReason.CHUNK_GENERATION) {
+        *///?} else {
+        //? if >=1.21.11 {
+        /*if (type != EntitySpawnReason.NATURAL && type != EntitySpawnReason.CHUNK_GENERATION) {
+        *///?} else {
         if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION) {
+        //?}
+        //?}
             return false;
         }
         double r = EffectRules.MAYOKEN_RADIUS;
@@ -105,9 +166,15 @@ public final class P5EffectBehaviors {
             return;
         }
         for (Cat cat : level.getEntitiesOfClass(Cat.class, area(player, EffectRules.NEKO_RADIUS))) {
+            //? if >=26.1 {
+            /* if (cat.isTame() && !player.getUUID().equals(cat.getOwnerReference().getUUID())) {
+                continue;
+            }
+            *///?} else {
             if (cat.isTame() && !player.getUUID().equals(cat.getOwnerUUID())) {
                 continue;
             }
+            //?}
             cat.getNavigation().moveTo(player, 1.0D);
         }
     }
@@ -281,7 +348,12 @@ public final class P5EffectBehaviors {
     public static void slowFood(Player player) {
         if (player.hasEffect(ModMobEffects.haramochi())
                 && player.tickCount % EffectRules.HARAMOCHI_INTERVAL == 0) {
+            //? if >=26.1 {
+            /* var food = (com.kuronami.ricetomeetyou.mixin.FoodDataAccessor) player.getFoodData();
+            food.riceToMeetYou$setExhaustionLevel(foodExhaustion(food.riceToMeetYou$exhaustionLevel()));
+            *///?} else {
             player.getFoodData().setExhaustion(foodExhaustion(player.getFoodData().getExhaustionLevel()));
+            //?}
         }
     }
 

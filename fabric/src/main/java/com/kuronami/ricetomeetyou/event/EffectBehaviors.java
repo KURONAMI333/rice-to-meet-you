@@ -9,7 +9,7 @@ import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
 import net.minecraft.core.BlockPos;
 //? if >=1.21.11 {
-/*import net.minecraft.resources.Identifier;
+/* import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
@@ -33,12 +33,12 @@ import net.minecraft.world.phys.AABB;
 public final class EffectBehaviors {
 
     //? if >=1.21.11 {
-    /*private static final Identifier MIGRATION_MODIFIER =
+    /* private static final Identifier MIGRATION_MODIFIER =
     *///?} else {
     private static final ResourceLocation MIGRATION_MODIFIER =
     //?}
             //? if >=1.21.11 {
-            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "migration_speed");
+            /* Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "migration_speed");
             *///?} else {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "migration_speed");
             //?}
@@ -48,7 +48,11 @@ public final class EffectBehaviors {
 
     public static double cleansingMultiplier(LivingEntity attacker, LivingEntity victim) {
         if (attacker instanceof Player player && player.hasEffect(ModMobEffects.cleansing())
+                //? if >=26.1 {
+                /* && victim.getType().getTags().anyMatch(EntityTypeTags.UNDEAD::equals)) {
+                *///?} else {
                 && victim.getType().is(EntityTypeTags.UNDEAD)) {
+                //?}
             return EffectRules.CLEANSING_MULTIPLIER;
         }
         return 1.0D;
