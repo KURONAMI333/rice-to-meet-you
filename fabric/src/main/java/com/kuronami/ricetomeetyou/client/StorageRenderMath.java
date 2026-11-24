@@ -2,7 +2,11 @@ package com.kuronami.ricetomeetyou.client;
 
 import com.kuronami.ricetomeetyou.storage.StorageKind;
 
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 /** 保管ブロックの中身の描画に使う純粋な計算。GameTest から直接確かめられるように副作用を持たせない。 */
 public final class StorageRenderMath {
@@ -22,6 +26,15 @@ public final class StorageRenderMath {
      * 中身を満たすモデルの id。PlacedModels.bakedAt へそのまま渡す。
      * 例: minecraft:salmon を魚箱に入れた状態は minecraft:placed/storage/fish_box/salmon。
      */
+    //? if >=1.21.11 {
+    /*public static Identifier storageModelId(StorageKind kind, Identifier itemId) {
+        if (kind == null || itemId == null) {
+            return null;
+        }
+        return Identifier.fromNamespaceAndPath(itemId.getNamespace(),
+                "placed/storage/" + kind.path() + "/" + itemId.getPath());
+    }
+    *///?} else {
     public static ResourceLocation storageModelId(StorageKind kind, ResourceLocation itemId) {
         if (kind == null || itemId == null) {
             return null;
@@ -29,6 +42,7 @@ public final class StorageRenderMath {
         return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(),
                 "placed/storage/" + kind.path() + "/" + itemId.getPath());
     }
+    //?}
 
     /** 満杯のモデルを、段に合わせて下げる量（ブロック単位、0 以下）。 */
     public static double fillOffsetY(StorageKind kind, int stage) {
