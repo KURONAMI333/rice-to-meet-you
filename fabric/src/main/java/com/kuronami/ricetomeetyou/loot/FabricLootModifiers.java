@@ -13,7 +13,7 @@ public final class FabricLootModifiers {
 
     public static void apply(ObjectArrayList<ItemStack> loot, LootContext context, LootTable table) {
         FishSizeLootModifier.apply(loot, context);
-        FishingCatchLootModifier.apply(loot, context);
+        FishingCatchLootModifier.apply(loot, context, table);
         SquidMeatLootModifier.apply(loot, context);
         DaifukuLootModifier.apply(loot, context, table);
         TakenokoLootModifier.apply(loot, context);

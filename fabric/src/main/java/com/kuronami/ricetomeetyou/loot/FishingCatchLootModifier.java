@@ -1,5 +1,8 @@
 package com.kuronami.ricetomeetyou.loot;
 
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
@@ -38,7 +41,17 @@ public class FishingCatchLootModifier {
     private static final int[] CATCH_WEIGHTS = {6, 3, 1, 4, 2, 2, 2, 1};
 
 
-    public static ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
+    /**
+     * Fabric has no queried-table id on the context, so compare the rolled table with the server's
+     * {@code gameplay/fishing} table by identity. The mixin runs once per top-level roll, like NeoForge.
+     */
+    public static ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context,
+                                                   LootTable table) {
+        LootTable fishing = context.getLevel().getServer().reloadableRegistries()
+                .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, FISHING));
+        if (table != fishing) {
+            return generatedLoot;
+        }
         return replaceCaughtFish(generatedLoot, context.getRandom());
     }
 
