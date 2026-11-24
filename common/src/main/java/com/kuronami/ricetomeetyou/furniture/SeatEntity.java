@@ -36,9 +36,15 @@ public final class SeatEntity extends Entity {
         }
     }
 
+    //? if >=1.21 {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
     }
+    //?} else {
+    /*@Override
+    protected void defineSynchedData() {
+    }
+    *///?}
 
     //? if >=1.21.11 {
     /*@Override

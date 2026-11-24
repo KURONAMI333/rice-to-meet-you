@@ -12,7 +12,11 @@ import com.kuronami.ricetomeetyou.register.ModRecipes;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.RecipeHolder;
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.RecipeHolder;
+*///?}
 import net.minecraft.world.level.Level;
 
 /** 握る型の料理のレシピをデータから引き、出来の付いた料理を作る。 */

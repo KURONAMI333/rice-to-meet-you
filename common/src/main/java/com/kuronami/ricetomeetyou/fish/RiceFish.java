@@ -61,12 +61,21 @@ public class RiceFish extends AbstractSchoolingFish {
         return this.species;
     }
 
+    //? if >=1.21 {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_SIZE, 1.0f);
         builder.define(DATA_TIER, FishTier.NONE.ordinal());
     }
+    //?} else {
+    /*@Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_SIZE, 1.0f);
+        this.entityData.define(DATA_TIER, FishTier.NONE.ordinal());
+    }
+    *///?}
 
     public FishSizeData sizeData() {
         return new FishSizeData(this.entityData.get(DATA_SIZE), tier());

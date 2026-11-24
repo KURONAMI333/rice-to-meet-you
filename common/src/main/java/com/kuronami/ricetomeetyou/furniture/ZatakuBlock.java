@@ -6,11 +6,12 @@ import com.kuronami.ricetomeetyou.serving.TableSurfaceBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-//? if >=1.21.11 {
-/* import net.minecraft.world.InteractionResult;
-*///?} else {
+import net.minecraft.world.InteractionResult;
+//? if >=1.21 && <1.21.11 {
 import net.minecraft.world.ItemInteractionResult;
-//?}
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.ItemInteractionResult;
+*///?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -50,9 +51,16 @@ public final class ZatakuBlock extends Block implements TableSurfaceBlock {
     @Override
     //? if >=1.21.11 {
     /* protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-    *///?} else {
+    *///?} else if >=1.21 {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-    //?}
+    //?} else {
+    /*public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                  InteractionHand hand, BlockHitResult hit) {
+        return useItemOn(player.getItemInHand(hand), state, level, pos, player, hand, hit);
+    }
+
+    private InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    *///?}
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         return TableSurface.useWithItem(level, pos, stack, player, hit);
     }

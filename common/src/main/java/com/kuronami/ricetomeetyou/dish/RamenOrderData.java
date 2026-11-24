@@ -6,9 +6,13 @@ import java.util.List;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+//? if >=1.21 {
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+//?} else {
+/*// 1.20.1 は CODEC (NBT) で保持するため StreamCodec は不要。
+*///?}
 
 public record RamenOrderData(String dishId, String form, int[] values) {
 
@@ -20,8 +24,12 @@ public record RamenOrderData(String dishId, String form, int[] values) {
     ).apply(instance, (dish, sheet, list) -> new RamenOrderData(
             dish, sheet, list.stream().mapToInt(Integer::intValue).toArray())));
 
+    //? if >=1.21 {
     public static final StreamCodec<RegistryFriendlyByteBuf, RamenOrderData> STREAM_CODEC =
             ByteBufCodecs.fromCodecWithRegistries(CODEC);
+    //?} else {
+    /*// 1.20.1 は CODEC (NBT) で保持するため StreamCodec は不要。
+    *///?}
 
     public static final RamenOrderData EMPTY = new RamenOrderData("", "", new int[0]);
 

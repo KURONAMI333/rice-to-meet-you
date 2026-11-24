@@ -37,8 +37,17 @@ import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.CraftingInput;
+//?} else {
+/*import net.minecraft.world.SimpleContainer;
+*///?}
 import net.minecraft.world.item.crafting.RecipeManager;
+//? if >=1.21 {
+import net.minecraft.world.item.crafting.RecipeHolder;
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.RecipeHolder;
+*///?}
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -180,9 +189,16 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         if (type == null) {
             return null;
         }
+        //? if >=1.21 {
         CraftingInput input = CraftingInput.of(3, 1,
                 List.of(this.items.get(INPUT_A), this.items.get(INPUT_B), this.items.get(INPUT_C)));
-        Optional<net.minecraft.world.item.crafting.RecipeHolder<DeviceRecipe>> found;
+        //?} else {
+        /*SimpleContainer input = new SimpleContainer(3);
+        input.setItem(0, this.items.get(INPUT_A));
+        input.setItem(1, this.items.get(INPUT_B));
+        input.setItem(2, this.items.get(INPUT_C));
+        *///?}
+        Optional<RecipeHolder<DeviceRecipe>> found;
         if (input.isEmpty()) {
             found = RecipeQueries.allOf(this.level, type).stream()
                     .filter(holder -> holder.value().matches(input, this.level))
@@ -194,7 +210,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
                             holder -> !holder.value().usesOnlyItemIngredients()))
                     .findFirst();
         }
-        return found.map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
+        return found.map(RecipeHolder::value).orElse(null);
     }
 
     @SuppressWarnings("unchecked")
