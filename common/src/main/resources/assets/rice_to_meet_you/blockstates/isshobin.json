@@ -1,5 +1,10 @@
 {
   "variants": {
-    "": { "model": "rice_to_meet_you:block/isshobin" }
+    "lowered=false": {
+      "model": "rice_to_meet_you:block/isshobin"
+    },
+    "lowered=true": {
+      "model": "rice_to_meet_you:block/isshobin_lowered"
+    }
   }
 }

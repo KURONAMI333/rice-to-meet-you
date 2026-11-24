@@ -1,5 +1,10 @@
 {
   "variants": {
-    "": { "model": "rice_to_meet_you:block/sushi_geta" }
+    "lowered=false": {
+      "model": "rice_to_meet_you:block/sushi_geta"
+    },
+    "lowered=true": {
+      "model": "rice_to_meet_you:block/sushi_geta_lowered"
+    }
   }
 }

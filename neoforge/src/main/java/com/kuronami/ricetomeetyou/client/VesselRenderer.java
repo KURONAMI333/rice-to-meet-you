@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.kuronami.ricetomeetyou.serving.ServingVesselBlockEntity;
+import com.kuronami.ricetomeetyou.serving.VesselBlock;
 import com.kuronami.ricetomeetyou.serving.VesselShape;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -29,6 +30,10 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
                        MultiBufferSource buffer, int light, int overlay) {
         light = TopLight.of(vessel, light);
         Map<Integer, ItemStack> cells = vessel.contents().cellsForPersistence();
+        // 座卓など低い天板の上では、器のブロックモデル（*_lowered）と同じ分だけ中身も下げる。
+        double lowered = VesselBlock.loweredOffset(vessel.getBlockState());
+        pose.pushPose();
+        pose.translate(0.0D, lowered, 0.0D);
         var grid = vessel.definition().grid();
         VesselShape shape = vessel.definition().shape();
         double dishY = shape.serveY() + 0.225D;
@@ -60,6 +65,7 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             pose.popPose();
         }
         renderShadow(vessel, grid.columns(), grid.rows(), cells, itemRenderer, pose, buffer, light, overlay);
+        pose.popPose();
     }
 
     private static void renderShadow(ServingVesselBlockEntity vessel, int columns, int rows,

@@ -1,5 +1,10 @@
 {
   "variants": {
-    "": { "model": "rice_to_meet_you:block/chawan" }
+    "lowered=false": {
+      "model": "rice_to_meet_you:block/chawan"
+    },
+    "lowered=true": {
+      "model": "rice_to_meet_you:block/chawan_lowered"
+    }
   }
 }

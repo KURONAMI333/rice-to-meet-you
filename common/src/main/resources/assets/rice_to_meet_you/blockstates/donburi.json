@@ -1,5 +1,10 @@
 {
   "variants": {
-    "": { "model": "rice_to_meet_you:block/donburi" }
+    "lowered=false": {
+      "model": "rice_to_meet_you:block/donburi"
+    },
+    "lowered=true": {
+      "model": "rice_to_meet_you:block/donburi_lowered"
+    }
   }
 }
