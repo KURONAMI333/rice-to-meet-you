@@ -25,7 +25,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+//? if >=1.21.11 {
+/* import net.minecraft.world.level.block.state.properties.EnumProperty;
+*///?} else {
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+//?}
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -40,7 +44,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public abstract class TableFurnitureBlock extends Block implements TableSurfaceBlock {
 
+    //? if >=1.21.11 {
+    /* public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    *///?} else {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    //?}
     public static final BooleanProperty LEFT = BooleanProperty.create("left");
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
 

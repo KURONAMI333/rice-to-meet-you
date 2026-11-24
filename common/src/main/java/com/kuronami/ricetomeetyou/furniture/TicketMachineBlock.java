@@ -9,7 +9,11 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+//? if >=1.21.11 {
+/* import net.minecraft.world.level.block.state.properties.EnumProperty;
+*///?} else {
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+//?}
 
 /**
  * 券売機。飾りで、向きだけを持つ1マスの箱。右クリックでは何も起きず、画面も開かない。
@@ -18,7 +22,11 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
  */
 public final class TicketMachineBlock extends Block {
 
+    //? if >=1.21.11 {
+    /* public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    *///?} else {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    //?}
 
     public TicketMachineBlock() {
         super(Properties.of().strength(2.5F).sound(SoundType.METAL));

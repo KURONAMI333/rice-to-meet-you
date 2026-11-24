@@ -18,7 +18,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+//? if >=1.21.11 {
+/*// 26.3: BlockItem + useBlockDescriptionPrefix keeps the block-based translation key.
+*///?} else {
 import net.minecraft.world.item.ItemNameBlockItem;
+//?}
 
 public final class ModItems {
 
@@ -856,8 +860,14 @@ public final class ModItems {
     public static void init() {
         for (CropData crop : ModCrops.ALL) {
             RegistryHolder<Item> seed =
+                    //? if >=1.21.11 {
+                    /*ITEMS.register(crop.seedId(), () -> new BlockItem(
+                            ModCrops.BLOCKS.get(crop.id()).get(),
+                            new Item.Properties().useBlockDescriptionPrefix()));
+                    *///?} else {
                     ITEMS.register(crop.seedId(), () -> new ItemNameBlockItem(
                             ModCrops.BLOCKS.get(crop.id()).get(), new Item.Properties()));
+                    //?}
             RegistryHolder<Item> produce = ITEMS.register(crop.produceId(), () -> crop.id().equals("strawberry")
                     ? new Item(new Item.Properties().food(new FoodProperties.Builder()
                             .nutrition(2).saturationModifier(0.1f).build()))

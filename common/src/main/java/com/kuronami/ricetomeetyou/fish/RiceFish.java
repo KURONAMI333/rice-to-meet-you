@@ -12,8 +12,16 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.EntitySpawnReason;
+*///?} else {
 import net.minecraft.world.entity.MobSpawnType;
+//?}
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.animal.fish.AbstractSchoolingFish;
+*///?} else {
 import net.minecraft.world.entity.animal.AbstractSchoolingFish;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
@@ -180,7 +188,11 @@ public class RiceFish extends AbstractSchoolingFish {
     }
 
     public static boolean canSpawnInWater(EntityType<RiceFish> type, ServerLevelAccessor level,
+                                          //? if >=1.21.11 {
+                                          /* EntitySpawnReason reason, net.minecraft.core.BlockPos pos, RandomSource random) {
+                                          *///?} else {
                                           MobSpawnType reason, net.minecraft.core.BlockPos pos, RandomSource random) {
+                                          //?}
         return level.getBlockState(pos).is(Blocks.WATER);
     }
 }

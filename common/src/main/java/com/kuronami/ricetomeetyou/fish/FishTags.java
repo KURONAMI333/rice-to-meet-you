@@ -13,7 +13,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.EntitySpawnReason;
+*///?} else {
 import net.minecraft.world.entity.MobSpawnType;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;

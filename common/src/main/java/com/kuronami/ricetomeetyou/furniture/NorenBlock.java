@@ -14,7 +14,11 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+//? if >=1.21.11 {
+/* import net.minecraft.world.level.block.state.properties.EnumProperty;
+*///?} else {
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+//?}
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -24,7 +28,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public final class NorenBlock extends Block {
 
+    //? if >=1.21.11 {
+    /* public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    *///?} else {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    //?}
 
     private static final VoxelShape SHAPE_NORTH_SOUTH = Block.box(0, 0, 7, 16, 16, 9);
     private static final VoxelShape SHAPE_EAST_WEST = Block.box(7, 0, 0, 9, 16, 16);

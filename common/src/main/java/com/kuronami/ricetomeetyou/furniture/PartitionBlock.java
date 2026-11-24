@@ -11,7 +11,11 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+//? if >=1.21.11 {
+/* import net.minecraft.world.level.block.state.properties.EnumProperty;
+*///?} else {
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+//?}
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -23,7 +27,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public final class PartitionBlock extends Block {
 
+    //? if >=1.21.11 {
+    /* public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    *///?} else {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    //?}
 
     /** 面が北／南を向く板（z 方向に 2/16）。 */
     private static final VoxelShape Z_THIN_BOARD = Block.box(0, 0, 7, 16, 16, 9);

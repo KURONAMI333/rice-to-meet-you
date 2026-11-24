@@ -6,7 +6,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.EntitySpawnReason;
+*///?} else {
 import net.minecraft.world.entity.MobSpawnType;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,7 +43,11 @@ public class FishSpawnEggItem extends Item {
         }
         BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
         RiceFish fish = this.type.get().spawn(server,
+                //? if >=1.21.11 {
+                /* entity -> entity.rollSize(server.getRandom()), pos, EntitySpawnReason.SPAWN_ITEM_USE, true, false);
+                *///?} else {
                 entity -> entity.rollSize(server.getRandom()), pos, MobSpawnType.SPAWN_EGG, true, false);
+                //?}
         if (fish == null) {
             return InteractionResult.PASS;
         }

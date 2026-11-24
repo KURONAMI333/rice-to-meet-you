@@ -15,7 +15,11 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+//? if >=1.21.11 {
+/* import net.minecraft.world.level.block.FarmlandBlock;
+*///?} else {
 import net.minecraft.world.level.block.FarmBlock;
+//?}
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,7 +76,11 @@ public final class ModCropBlock extends CropBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+        //? if >=1.21.11 {
+        /* return state.getBlock() instanceof FarmlandBlock || isNaturalSoil(state);
+        *///?} else {
         return state.getBlock() instanceof FarmBlock || isNaturalSoil(state);
+        //?}
     }
 
     @Override

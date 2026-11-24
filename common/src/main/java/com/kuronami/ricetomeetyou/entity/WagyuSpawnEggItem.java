@@ -7,7 +7,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.EntitySpawnReason;
+*///?} else {
 import net.minecraft.world.entity.MobSpawnType;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +37,11 @@ public class WagyuSpawnEggItem extends Item {
             return InteractionResult.PASS;
         }
         BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
+        //? if >=1.21.11 {
+        /* Mob mob = this.type.get().spawn(server, null, pos, EntitySpawnReason.SPAWN_ITEM_USE, true, false);
+        *///?} else {
         Mob mob = this.type.get().spawn(server, null, pos, MobSpawnType.SPAWN_EGG, true, false);
+        //?}
         if (mob == null) {
             return InteractionResult.PASS;
         }

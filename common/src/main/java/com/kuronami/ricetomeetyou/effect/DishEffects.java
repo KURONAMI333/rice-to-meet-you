@@ -21,7 +21,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.animal.equine.AbstractHorse;
+*///?} else {
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
+//?}
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 

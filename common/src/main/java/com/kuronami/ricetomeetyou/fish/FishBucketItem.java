@@ -6,7 +6,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.EntitySpawnReason;
+*///?} else {
 import net.minecraft.world.entity.MobSpawnType;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -46,7 +50,11 @@ public class FishBucketItem extends Item {
         ItemStack bucket = context.getItemInHand();
         FishSizeData data = FishBucket.stored(bucket);
         RiceFish fish = this.type.get().spawn(server,
+                //? if >=1.21.11 {
+                /* entity -> entity.setSizeData(data), pos, EntitySpawnReason.BUCKET, true, false);
+                *///?} else {
                 entity -> entity.setSizeData(data), pos, MobSpawnType.BUCKET, true, false);
+                //?}
         if (fish == null) {
             return InteractionResult.PASS;
         }

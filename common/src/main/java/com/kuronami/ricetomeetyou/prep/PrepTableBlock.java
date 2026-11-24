@@ -41,7 +41,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+//? if >=1.21.11 {
+/* import net.minecraft.world.level.block.state.properties.EnumProperty;
+*///?} else {
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+//?}
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -68,7 +72,11 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "grip_nigiri");
             //?}
 
+    //? if >=1.21.11 {
+    /* public static final EnumProperty<Direction> HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
+    *///?} else {
     public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
+    //?}
 
     public PrepTableBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f));
