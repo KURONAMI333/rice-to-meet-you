@@ -123,7 +123,11 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         this.contents = new VesselContents(this.definition);
         CompoundTag slots = tag.getCompound("cells");
+        //? if >=1.21.11 {
+        /*for (String key : slots.keySet()) {
+        *///?} else {
         for (String key : slots.getAllKeys()) {
+        //?}
             if (!key.startsWith("cell")) {
                 continue;
             }

@@ -92,10 +92,12 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
         return this.kind;
     }
 
+    //? if <1.21.11 {
     @Override
     protected MapCodec<? extends BushBlock> codec() {
         return CODEC;
     }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -164,10 +166,18 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
 
     public static BlockBehaviour.Properties shellfishProperties() {
         return BlockBehaviour.Properties.of()
+                //? if >=1.21.11 {
+                /*.noCollision()
+                *///?} else {
                 .noCollission()
+                //?}
                 .noOcclusion()
                 .destroyTime(0.3F)
                 .sound(SoundType.WET_GRASS)
+                //? if >=1.21.11 {
+                /*.pushReaction(PushReaction.POPPED);
+                *///?} else {
                 .pushReaction(PushReaction.DESTROY);
+                //?}
     }
 }

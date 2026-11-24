@@ -31,7 +31,11 @@ import net.minecraft.world.level.material.PushReaction;
 
 public final class ModCropBlock extends CropBlock {
 
+    //? if <1.21.11 {
+
     public static final MapCodec<ModCropBlock> CODEC = simpleCodec(ModCropBlock::new);
+
+    //?}
 
     private CropData data;
     private Supplier<ItemLike> seed;
@@ -126,10 +130,18 @@ public final class ModCropBlock extends CropBlock {
 
     public static BlockBehaviour.Properties cropProperties() {
         return BlockBehaviour.Properties.of()
+                //? if >=1.21.11 {
+                /*.noCollision()
+                *///?} else {
                 .noCollission()
+                //?}
                 .randomTicks()
                 .instabreak()
                 .sound(SoundType.CROP)
+                //? if >=1.21.11 {
+                /*.pushReaction(PushReaction.POPPED);
+                *///?} else {
                 .pushReaction(PushReaction.DESTROY);
+                //?}
     }
 }

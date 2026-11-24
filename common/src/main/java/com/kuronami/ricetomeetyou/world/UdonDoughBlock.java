@@ -15,7 +15,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public final class UdonDoughBlock extends Block {
 
+    //? if <1.21.11 {
+
     public static final MapCodec<UdonDoughBlock> CODEC = simpleCodec(UdonDoughBlock::new);
+
+    //?}
 
     /** こね終わるまでに要る足踏みの回数（試作値）。 */
     public static final int REQUIRED_STEPS = 3;
@@ -31,10 +35,12 @@ public final class UdonDoughBlock extends Block {
                 .sound(SoundType.WOOL));
     }
 
+    //? if <1.21.11 {
     @Override
     protected MapCodec<? extends Block> codec() {
         return CODEC;
     }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

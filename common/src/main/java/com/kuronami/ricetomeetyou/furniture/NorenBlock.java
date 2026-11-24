@@ -38,7 +38,11 @@ public final class NorenBlock extends Block {
     private static final VoxelShape SHAPE_EAST_WEST = Block.box(7, 0, 0, 9, 16, 16);
 
     public NorenBlock() {
+        //? if >=1.21.11 {
+        /*super(Properties.of().strength(0.4F).sound(SoundType.WOOL).noCollision().noOcclusion());
+        *///?} else {
         super(Properties.of().strength(0.4F).sound(SoundType.WOOL).noCollission().noOcclusion());
+        //?}
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 

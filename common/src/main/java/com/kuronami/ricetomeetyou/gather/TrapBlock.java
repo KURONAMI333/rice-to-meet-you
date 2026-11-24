@@ -92,10 +92,12 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
         return this.kind;
     }
 
+    //? if <1.21.11 {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
     }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -192,6 +194,10 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
                 .noOcclusion()
                 .destroyTime(0.8F)
                 .sound(SoundType.WOOD)
+                //? if >=1.21.11 {
+                /*.pushReaction(PushReaction.POPPED);
+                *///?} else {
                 .pushReaction(PushReaction.DESTROY);
+                //?}
     }
 }

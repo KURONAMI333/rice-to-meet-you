@@ -20,7 +20,11 @@ import net.minecraft.world.level.material.PushReaction;
 
 public final class AmanoriBlock extends BushBlock {
 
+    //? if <1.21.11 {
+
     public static final MapCodec<AmanoriBlock> CODEC = simpleCodec(AmanoriBlock::new);
+
+    //?}
 
     public AmanoriBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -28,10 +32,12 @@ public final class AmanoriBlock extends BushBlock {
                 .setValue(BlockStateProperties.WATERLOGGED, Boolean.FALSE));
     }
 
+    //? if <1.21.11 {
     @Override
     protected MapCodec<? extends BushBlock> codec() {
         return CODEC;
     }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -60,10 +66,18 @@ public final class AmanoriBlock extends BushBlock {
 
     public static BlockBehaviour.Properties amanoriProperties() {
         return BlockBehaviour.Properties.of()
+                //? if >=1.21.11 {
+                /*.noCollision()
+                *///?} else {
                 .noCollission()
+                //?}
                 .randomTicks()
                 .instabreak()
                 .sound(SoundType.WET_GRASS)
+                //? if >=1.21.11 {
+                /*.pushReaction(PushReaction.POPPED);
+                *///?} else {
                 .pushReaction(PushReaction.DESTROY);
+                //?}
     }
 }

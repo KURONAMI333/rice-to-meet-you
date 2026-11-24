@@ -20,7 +20,11 @@ import net.minecraft.world.level.material.PushReaction;
 
 public final class TengusaBlock extends BushBlock {
 
+    //? if <1.21.11 {
+
     public static final MapCodec<TengusaBlock> CODEC = simpleCodec(TengusaBlock::new);
+
+    //?}
 
     public TengusaBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -28,10 +32,12 @@ public final class TengusaBlock extends BushBlock {
                 .setValue(BlockStateProperties.WATERLOGGED, Boolean.FALSE));
     }
 
+    //? if <1.21.11 {
     @Override
     protected MapCodec<? extends BushBlock> codec() {
         return CODEC;
     }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -68,9 +74,17 @@ public final class TengusaBlock extends BushBlock {
 
     public static BlockBehaviour.Properties tengusaProperties() {
         return BlockBehaviour.Properties.of()
+                //? if >=1.21.11 {
+                /*.noCollision()
+                *///?} else {
                 .noCollission()
+                //?}
                 .instabreak()
                 .sound(SoundType.WET_GRASS)
+                //? if >=1.21.11 {
+                /*.pushReaction(PushReaction.POPPED);
+                *///?} else {
                 .pushReaction(PushReaction.DESTROY);
+                //?}
     }
 }

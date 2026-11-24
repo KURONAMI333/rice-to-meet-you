@@ -80,7 +80,11 @@ public final class DishEffects {
         }
         player.addEffect(new MobEffectInstance(MobEffects.POISON, 1200, 1));
         player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 300, 2));
+        //? if >=1.21.11 {
+        /*player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 300, 0));
+        *///?} else {
         player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 300, 0));
+        //?}
     }
 
     private static FixedDish fixedFor(ItemStack dish) {
