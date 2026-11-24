@@ -21,7 +21,8 @@ val modVersion = rootProject.property("version") as String
 val jeiVersion = "15.74.0.234"
 val emiVersion = "1.1.24+1.20.1+fabric"
 val jadeVersion = "11.13.3+fabric"
-val minecraftVersionRange = "[1.20.1,1.20.2)"
+// Fabric Loader 0.16.9 の区間 [1.20.1,1.20.2) は 1.20.1 を不一致にするため、>=/< の並記にする。
+val minecraftVersionRange = ">=1.20.1 <1.20.2"
 
 group = "com.kuronami.ricetomeetyou"
 version = "$modVersion+$mcVersion"

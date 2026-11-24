@@ -12,6 +12,7 @@ import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -19,12 +20,27 @@ import net.minecraft.world.item.ItemStack;
 @Mixin(ItemStack.class)
 public abstract class ShimatsuHurtMixin {
 
+    //? if >=1.21 {
     @Inject(method = "hurtAndBreak", at = @At("HEAD"), cancellable = true)
     private void riceToMeetYou$shimatsuKeepsLastDurability(int amount, ServerLevel level, ServerPlayer player,
                                                           Consumer<Item> onBreak, CallbackInfo ci) {
         if (player == null || !player.hasEffect(Fx.shimatsu())) {
             return;
         }
+        riceToMeetYou$applyShimatsu(amount, ci);
+    }
+    //?} else {
+    /*@Inject(method = "hurtAndBreak", at = @At("HEAD"), cancellable = true)
+    private void riceToMeetYou$shimatsuKeepsLastDurability(int amount, LivingEntity entity,
+                                                          Consumer<LivingEntity> onBreak, CallbackInfo ci) {
+        if (entity == null || !entity.hasEffect(Fx.shimatsu())) {
+            return;
+        }
+        riceToMeetYou$applyShimatsu(amount, ci);
+    }
+    *///?}
+
+    private void riceToMeetYou$applyShimatsu(int amount, CallbackInfo ci) {
         ItemStack stack = (ItemStack) (Object) this;
         if (!stack.isDamageableItem() || stack.getDamageValue() + amount < stack.getMaxDamage()) {
             return;
