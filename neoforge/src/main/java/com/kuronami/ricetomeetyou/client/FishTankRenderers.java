@@ -190,9 +190,6 @@ public final class FishTankRenderers {
     }
 }
 *///?} else {
-    private static final ResourceLocation WATER_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/water_still.png");
-
     public static final class FishTankRenderer implements BlockEntityRenderer<FishTankBlockEntity> {
 
         private final CodModel<RiceFish> model;
