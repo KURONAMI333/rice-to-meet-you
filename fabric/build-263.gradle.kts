@@ -70,7 +70,8 @@ tasks.named<JavaCompile>("compileJava") {
 }
 
 tasks.named<ProcessResources>("processResources") {
-    dependsOn(commonGenerate, "generate26Items")
+    dependsOn(commonGenerate, "generate26Items", "generate26Data")
+    from(layout.buildDirectory.dir("generated-resources-26-data"))
     commonMain.resources.srcDirs.forEach { from(it) }
     from(layout.buildDirectory.dir("generated-resources-26"))
     // NeoForge 専用のデータは Fabric JAR に入れない (biome modifier / global loot modifier)。
