@@ -2,6 +2,10 @@ package com.kuronami.ricetomeetyou.device;
 
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 
+//? if >=1.21.11 {
+/* import java.util.ArrayList;
+import java.util.List;
+*///?}
 import net.minecraft.core.registries.BuiltInRegistries;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
@@ -13,6 +17,222 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+
+//? if >=1.21.11 {
+/* import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+
+public final class DeviceCapabilities {
+
+    private DeviceCapabilities() {
+    }
+
+    public static void register(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.DEVICE_TYPE.get(),
+                (be, side) -> item(be));
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.DEVICE_TYPE.get(),
+                (be, side) -> be.holdsFluid() ? fluid(be) : null);
+    }
+
+    public static ResourceHandler<ItemResource> item(DeviceBlockEntity be) {
+        return new ItemAdapter(be);
+    }
+
+    public static ResourceHandler<FluidResource> fluid(DeviceBlockEntity be) {
+        return new FluidAdapter(be);
+    }
+
+    private static Identifier idOf(FluidResource resource) {
+        return resource.isEmpty() ? null : BuiltInRegistries.FLUID.getKey(resource.getFluid());
+    }
+
+    private static FluidStack stackOf(Identifier id, int amount) {
+        if (id == null || amount <= 0) {
+            return FluidStack.EMPTY;
+        }
+        Fluid fluid = BuiltInRegistries.FLUID.get(id).map(holder -> holder.value()).orElse(null);
+        if (fluid == null || fluid == Fluids.EMPTY) {
+            return FluidStack.EMPTY;
+        }
+        return new FluidStack(fluid, amount);
+    }
+
+    private static final class ItemAdapter extends SnapshotJournal<ItemAdapter.Snapshot> implements ResourceHandler<ItemResource> {
+        private final DeviceBlockEntity be;
+
+        private ItemAdapter(DeviceBlockEntity be) {
+            this.be = be;
+        }
+
+        @Override
+        public int size() {
+            return this.be.slotCount();
+        }
+
+        @Override
+        public ItemResource getResource(int index) {
+            return ItemResource.of(this.be.stackInSlot(index));
+        }
+
+        @Override
+        public long getAmountAsLong(int index) {
+            return this.be.stackInSlot(index).getCount();
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, ItemResource resource) {
+            return isValid(index, resource) ? 64 : 0;
+        }
+
+        @Override
+        public boolean isValid(int index, ItemResource resource) {
+            return !resource.isEmpty() && index >= 0 && index < DeviceBlockEntity.OUTPUT;
+        }
+
+        @Override
+        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+            if (amount <= 0 || resource.isEmpty() || index < 0 || index >= DeviceBlockEntity.OUTPUT) {
+                return 0;
+            }
+            ItemStack remainder = this.be.insertItem(index, resource.toStack(amount), true);
+            int inserted = amount - remainder.getCount();
+            if (inserted <= 0) {
+                return 0;
+            }
+            updateSnapshots(transaction);
+            this.be.insertItem(index, resource.toStack(amount), false);
+            return inserted;
+        }
+
+        @Override
+        public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+            // 搬入出の口から抜けるのは出来上がりだけ。材料を引き出せるとホッパーが仕込み中の材料を抜く。
+            if (amount <= 0 || resource.isEmpty() || index != DeviceBlockEntity.OUTPUT
+                    || !getResource(index).equals(resource)) {
+                return 0;
+            }
+            ItemStack simulated = this.be.extractItem(index, amount, true);
+            int extracted = simulated.getCount();
+            if (extracted <= 0) {
+                return 0;
+            }
+            updateSnapshots(transaction);
+            this.be.extractItem(index, amount, false);
+            return extracted;
+        }
+
+        @Override
+        protected Snapshot createSnapshot() {
+            List<ItemStack> stacks = new ArrayList<>();
+            for (int slot = 0; slot < this.be.slotCount(); slot++) {
+                stacks.add(this.be.stackInSlot(slot).copy());
+            }
+            return new Snapshot(stacks);
+        }
+
+        @Override
+        protected void revertToSnapshot(Snapshot snapshot) {
+            for (int slot = 0; slot < this.be.slotCount(); slot++) {
+                this.be.setStackInSlot(slot, snapshot.stacks().get(slot).copy());
+            }
+        }
+
+        private record Snapshot(List<ItemStack> stacks) {
+        }
+    }
+
+    private static final class FluidAdapter extends SnapshotJournal<FluidAdapter.Snapshot> implements ResourceHandler<FluidResource> {
+        private final DeviceBlockEntity be;
+
+        private FluidAdapter(DeviceBlockEntity be) {
+            this.be = be;
+        }
+
+        @Override
+        public int size() {
+            return 1;
+        }
+
+        @Override
+        public FluidResource getResource(int index) {
+            return FluidResource.of(stackOf(this.be.fluidId(), this.be.fluidAmount()));
+        }
+
+        @Override
+        public long getAmountAsLong(int index) {
+            return this.be.fluidAmount();
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, FluidResource resource) {
+            return isValid(index, resource) ? this.be.waterCapacity() : 0;
+        }
+
+        @Override
+        public boolean isValid(int index, FluidResource resource) {
+            Identifier id = idOf(resource);
+            if (id == null || !id.equals(this.be.acceptedFluid())) {
+                return false;
+            }
+            return this.be.fluidAmount() <= 0 || id.equals(this.be.fluidId());
+        }
+
+        @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            Identifier id = idOf(resource);
+            if (amount <= 0 || id == null) {
+                return 0;
+            }
+            int inserted = this.be.fillFluid(id, amount, true);
+            if (inserted <= 0) {
+                return 0;
+            }
+            updateSnapshots(transaction);
+            this.be.fillFluid(id, amount, false);
+            return inserted;
+        }
+
+        @Override
+        public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            // 求められた種類と中身が違えば何も抜かない（水を油として渡さない）。
+            if (amount <= 0 || !resource.equals(getResource(0))) {
+                return 0;
+            }
+            int extracted = this.be.drainFluid(amount, true);
+            if (extracted <= 0) {
+                return 0;
+            }
+            updateSnapshots(transaction);
+            this.be.drainFluid(amount, false);
+            return extracted;
+        }
+
+        @Override
+        protected Snapshot createSnapshot() {
+            return new Snapshot(getResource(0), this.be.fluidAmount());
+        }
+
+        @Override
+        protected void revertToSnapshot(Snapshot snapshot) {
+            int current = this.be.fluidAmount();
+            if (current > 0) {
+                this.be.drainFluid(current, false);
+            }
+            if (snapshot.amount() > 0 && !snapshot.resource().isEmpty()) {
+                this.be.fillFluid(BuiltInRegistries.FLUID.getKey(snapshot.resource().getFluid()),
+                        snapshot.amount(), false);
+            }
+        }
+
+        private record Snapshot(FluidResource resource, int amount) {
+        }
+    }
+}
+*///?} else {
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -37,19 +257,11 @@ public final class DeviceCapabilities {
         return new FluidAdapter(be);
     }
 
-    //? if >=1.21.11 {
-    /* private static Identifier fluidId(FluidStack stack) {
-    *///?} else {
     private static ResourceLocation fluidId(FluidStack stack) {
-    //?}
         return stack.isEmpty() ? null : BuiltInRegistries.FLUID.getKey(stack.getFluid());
     }
 
-    //? if >=1.21.11 {
-    /* private static FluidStack fluidStack(Identifier id, int amount) {
-    *///?} else {
     private static FluidStack fluidStack(ResourceLocation id, int amount) {
-    //?}
         if (id == null || amount <= 0) {
             return FluidStack.EMPTY;
         }
@@ -116,11 +328,7 @@ public final class DeviceCapabilities {
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
-            //? if >=1.21.11 {
-            /* Identifier id = fluidId(stack);
-            *///?} else {
             ResourceLocation id = fluidId(stack);
-            //?}
             if (id == null || !id.equals(this.be.acceptedFluid())) {
                 return false;
             }
@@ -149,3 +357,4 @@ public final class DeviceCapabilities {
         }
     }
 }
+//?}

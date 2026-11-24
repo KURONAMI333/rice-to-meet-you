@@ -84,8 +84,13 @@ public final class DishDefaultComponents {
             *///?} else {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
             //?}
+            //? if >=26.1 {
+            /* BuiltInRegistries.ITEM.getOptional(id).ifPresent(item ->
+                    event.modify(item, (builder, registries, holder) -> builder.set(DataComponents.FOOD, DishFood.PROPERTIES)));
+            *///?} else {
             BuiltInRegistries.ITEM.getOptional(id).ifPresent(item ->
                     event.modify(item, builder -> builder.set(DataComponents.FOOD, DishFood.PROPERTIES)));
+            //?}
         }
     }
 }

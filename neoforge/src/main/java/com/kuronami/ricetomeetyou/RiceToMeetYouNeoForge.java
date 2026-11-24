@@ -193,6 +193,22 @@ public class RiceToMeetYouNeoForge {
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        //? if >=1.21.11 {
+        /* event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.FOOD_STORAGE.get(),
+                (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.TOOL_RACK.get(),
+                (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.FISH_TANK_TYPE.get(),
+                (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.TRAP.get(),
+                (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.ISO_TUB.get(),
+                (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.VESSEL_TYPE.get(),
+                (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.PREP_TABLE.get(),
+                (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
+        *///?} else {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FOOD_STORAGE.get(),
                 (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.TOOL_RACK.get(),
@@ -207,5 +223,6 @@ public class RiceToMeetYouNeoForge {
                 (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.PREP_TABLE.get(),
                 (blockEntity, side) -> new ItemPortHandler(blockEntity.itemPort()));
+        //?}
     }
 }
