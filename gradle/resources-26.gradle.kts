@@ -85,3 +85,61 @@ val generate26Items = tasks.register("generate26Items") {
         logger.lifecycle("generate26Items: $definitions definitions ($blockModels block models) -> ${washoku26Out}")
     }
 }
+
+// 26.x の worldgen / spawn JSON は 1.21.1 と codec が異なる。
+// 共有 resources（1.21.1 形）はそのままにして、26.x 用だけ変換して上書きする。
+val washoku26DataOut: File = layout.buildDirectory.dir("generated-resources-26-data").get().asFile
+val spawn26Re = Regex(
+    "\"spawners\"\\s*:\\s*\\{\\s*\"type\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*" +
+        "\"weight\"\\s*:\\s*(\\d+)\\s*,\\s*\"minCount\"\\s*:\\s*(\\d+)\\s*,\\s*" +
+        "\"maxCount\"\\s*:\\s*(\\d+)\\s*\\}"
+)
+
+val generate26Data = tasks.register("generate26Data") {
+    group = "washoku resources"
+    description = "Convert 1.21.1 spawner/BlockState JSON to the 26.x codec format."
+    inputs.dir(washoku26Src)
+    outputs.dir(washoku26DataOut)
+
+    doLast {
+        var spawnFiles = 0
+        var stateFiles = 0
+        val dataSlurper = JsonSlurper()
+        washoku26Src.walkTopDown().filter { it.isFile }.forEach { file ->
+            val rel = file.relativeTo(washoku26Src).path.replace('\\', '/')
+            if (!rel.startsWith("data/")) return@forEach
+            val original = file.readText(Charsets.UTF_8)
+            var text = original
+            if (rel.contains("/biome_modifier/") && rel.endsWith("_spawns.json")) {
+                text = spawn26Re.replace(text) { match ->
+                    val (type, weight, minCount, maxCount) = match.destructured
+                    "\"spawners\": {\"type\": \"$type\", \"weight\": $weight, " +
+                        "\"count\": {\"type\": \"minecraft:uniform\", " +
+                        "\"min_inclusive\": $minCount, \"max_inclusive\": $maxCount}}"
+                }
+                if (text != original) spawnFiles++
+            }
+            val beforeState = text
+            if (rel.contains("/worldgen/")) {
+                text = text.replace("\"Name\":", "\"id\":")
+                    .replace("\"minecraft:simple_state_provider\"", "\"minecraft:simple\"")
+                if (text != beforeState) stateFiles++
+            }
+            // 26.x の configured feature は worldgen/feature レジストリで、config を
+            // ルートへ平坦化した形を取る（1.21.1 の {"type":..,"config":{..}} とは別）。
+            val destRel = if (rel.contains("/worldgen/configured_feature/")) {
+                val root = dataSlurper.parseText(text) as MutableMap<String, Any>
+                val config = root.remove("config") as? Map<String, Any>
+                if (config != null) root.putAll(config)
+                text = JsonOutput.prettyPrint(JsonOutput.toJson(root)) + "\n"
+                rel.replace("/worldgen/configured_feature/", "/worldgen/feature/")
+            } else rel
+            if (text != original || destRel != rel) {
+                val dest = File(washoku26DataOut, destRel)
+                dest.parentFile.mkdirs()
+                dest.writeText(text, Charsets.UTF_8)
+            }
+        }
+        logger.lifecycle("generate26Data: $spawnFiles spawner + $stateFiles worldgen JSON -> ${washoku26DataOut}")
+    }
+}
