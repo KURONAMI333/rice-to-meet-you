@@ -42,8 +42,13 @@ public final class P2_7EffectEvents {
             player.getFoodData().setFoodLevel(20);
             player.getFoodData().setSaturation(20.0F);
         } else if (instance.is(ModMobEffects.steadyLiver())) {
+            //? if >=26.1 {
+            /* player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,
+                    EffectRules.STEADY_LIVER_RESISTANCE_TICKS, 1));
+            *///?} else {
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
                     EffectRules.STEADY_LIVER_RESISTANCE_TICKS, 1));
+            //?}
         } else if (instance.is(ModMobEffects.sakizuke())) {
             SakizukeState.mark(player.getUUID());
         } else if (instance.is(ModMobEffects.temakiParty()) && player.level() instanceof ServerLevel level) {
@@ -72,7 +77,11 @@ public final class P2_7EffectEvents {
     public static void onLivingDrops(LivingDropsEvent event) {
         if (event.getSource().getEntity() instanceof ServerPlayer killer
                 && killer.level() instanceof ServerLevel level) {
+            //? if >=26.1 {
+            /* P2_7Behaviors.applyTekkaba(killer, event.getDrops(), level.getRandom());
+            *///?} else {
             P2_7Behaviors.applyTekkaba(killer, event.getDrops(), level.random);
+            //?}
         }
     }
 

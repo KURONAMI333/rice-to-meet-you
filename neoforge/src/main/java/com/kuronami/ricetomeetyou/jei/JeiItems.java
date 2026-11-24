@@ -31,7 +31,11 @@ final class JeiItems {
                 *///?} else {
                 : ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", id);
                 //?}
+        //? if >=26.1 {
+        /* Item item = BuiltInRegistries.ITEM.get(location).map(holder -> holder.value()).orElse(null);
+        *///?} else {
         Item item = BuiltInRegistries.ITEM.get(location);
+        //?}
         return item == null ? Items.AIR : item;
     }
 

@@ -94,7 +94,7 @@ public final class P2_7bBehaviors {
     private static MobEffectInstance loadEffect(CompoundTag tag) {
         //? if >=26.1 {
         /* String name = tag.getString("Effect").orElse("");
-        var effect = BuiltInRegistries.MOB_EFFECT.getOptional(net.minecraft.resources.Identifier.parse(name));
+        var effect = BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse(name));
         if (effect.isEmpty()) {
             return null;
         }

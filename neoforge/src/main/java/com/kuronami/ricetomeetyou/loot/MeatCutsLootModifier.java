@@ -78,9 +78,18 @@ public class MeatCutsLootModifier extends LootModifier {
         Entity attacker = param(context, LootContextParams.ATTACKING_ENTITY);
         int looting = 0;
         if (attacker instanceof LivingEntity living && context.getLevel() != null) {
+            //? if >=26.1 {
+            /* var enchantments = context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            *///?} else {
             var enchantments = context.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+            //?}
+            //? if >=26.1 {
+            /* looting = EnchantmentHelper.getEnchantmentLevel(
+                    enchantments.getOrThrow(Enchantments.LOOTING), living);
+            *///?} else {
             looting = EnchantmentHelper.getEnchantmentLevel(
                     enchantments.getHolderOrThrow(Enchantments.LOOTING), living);
+            //?}
         }
         addParts(generatedLoot, param(context, LootContextParams.THIS_ENTITY),
                 context.getRandom()::nextFloat, looting);

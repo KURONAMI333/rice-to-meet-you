@@ -347,7 +347,7 @@ public final class P4fEffectBehaviors {
             Vec3 push = away.normalize().scale(EffectRules.BUBUZUKE_PUSH);
             monster.setDeltaMovement(monster.getDeltaMovement().add(push.x, 0.0D, push.z));
             //? if >=26.1 {
-            /* monster.markHurt();
+            /* monster.animateHurt(1.0F);
             *///?} else {
             monster.hurtMarked = true;
             //?}

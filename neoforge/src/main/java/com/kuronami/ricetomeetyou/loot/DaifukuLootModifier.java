@@ -71,7 +71,14 @@ public class DaifukuLootModifier extends LootModifier {
             return generatedLoot;
         }
         Entity breaker = param(context, LootContextParams.THIS_ENTITY);
+        //? if >=26.1 {
+        /* net.minecraft.world.item.ItemInstance toolInstance = param(context, LootContextParams.TOOL);
+        ItemStack tool = toolInstance instanceof net.minecraft.world.item.ItemStackTemplate template
+                ? template.create()
+                : new ItemStack(toolInstance.typeHolder(), toolInstance.count());
+        *///?} else {
         ItemStack tool = param(context, LootContextParams.TOOL);
+        //?}
         if (!(breaker instanceof Player player) || tool == null) {
             return generatedLoot;
         }
@@ -80,8 +87,16 @@ public class DaifukuLootModifier extends LootModifier {
             return generatedLoot;
         }
         ServerLevel level = context.getLevel();
+        //? if >=26.1 {
+        /* var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        *///?} else {
         var enchantments = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        //?}
+        //? if >=26.1 {
+        /* if (EnchantmentHelper.getItemEnchantmentLevel(enchantments.getOrThrow(Enchantments.SILK_TOUCH), tool) > 0) {
+        *///?} else {
         if (EnchantmentHelper.getItemEnchantmentLevel(enchantments.getHolderOrThrow(Enchantments.SILK_TOUCH), tool) > 0) {
+        //?}
             return generatedLoot;
         }
         //? if >=1.21.11 {
@@ -94,7 +109,11 @@ public class DaifukuLootModifier extends LootModifier {
         if (table == LootTable.EMPTY) {
             return generatedLoot;
         }
+        //? if >=26.1 {
+        /* Holder<Enchantment> fortune = enchantments.getOrThrow(Enchantments.FORTUNE);
+        *///?} else {
         Holder<Enchantment> fortune = enchantments.getHolderOrThrow(Enchantments.FORTUNE);
+        //?}
         int level0 = EnchantmentHelper.getItemEnchantmentLevel(fortune, tool);
         ItemStack blessedTool = tool.copy();
         EnchantmentHelper.updateEnchantments(blessedTool, mutable -> mutable.set(fortune,
@@ -103,7 +122,11 @@ public class DaifukuLootModifier extends LootModifier {
         // getRandomItems は末尾で CommonHooks.modifyLoot を呼ぶ。ここから呼ぶと他MODの修飾子が
         // 内側でもう一度走り、外側で足されたドロップが捨てられる。素のテーブルだけを同じシードで
         // 2回引き、増えた分だけを generatedLoot に足す。
+        //? if >=26.1 {
+        /* long seed = level.getRandom().nextLong();
+        *///?} else {
         long seed = level.random.nextLong();
+        //?}
         ObjectArrayList<ItemStack> baseline = rollRaw(table, lootParams(context, tool), seed);
         ObjectArrayList<ItemStack> boosted = rollRaw(table, lootParams(context, blessedTool), seed);
         addBonus(generatedLoot, baseline, boosted);
@@ -114,7 +137,11 @@ public class DaifukuLootModifier extends LootModifier {
         return new LootParams.Builder(context.getLevel())
                 .withParameter(LootContextParams.ORIGIN, java.util.Objects.requireNonNull(param(context, LootContextParams.ORIGIN)))
                 .withParameter(LootContextParams.BLOCK_STATE, java.util.Objects.requireNonNull(param(context, LootContextParams.BLOCK_STATE)))
+                //? if >=26.1 {
+                /* .withParameter(LootContextParams.TOOL, net.minecraft.world.item.ItemStackTemplate.fromStack(tool))
+                *///?} else {
                 .withParameter(LootContextParams.TOOL, tool)
+                //?}
                 .withOptionalParameter(LootContextParams.THIS_ENTITY,
                         param(context, LootContextParams.THIS_ENTITY))
                 .withOptionalParameter(LootContextParams.BLOCK_ENTITY,

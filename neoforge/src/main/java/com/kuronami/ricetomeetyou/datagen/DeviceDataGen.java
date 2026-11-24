@@ -21,6 +21,8 @@ public final class DeviceDataGen {
         //? if >=26.1 {
         /* event.getDefaultPackGenerator().createWorldRegistryObjects(new net.minecraft.core.RegistrySetBuilder()
                 .add(net.minecraft.data.recipes.RecipeProvider.asBootstrap(DeviceRecipeGen::new)));
+        event.addProvider(new com.kuronami.ricetomeetyou.event.WandererTrades.TagGen(
+                event.getGenerator().getPackOutput(), event.getWorldLookupProvider()));
         *///?} else {
         if (event.includeServer()) {
             event.addProvider(new DeviceRecipeGen(

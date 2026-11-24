@@ -75,7 +75,11 @@ public final class IsoTubJadeProvider implements IServerDataProvider<BlockAccess
             }
             tooltip.add(JadeStacks.withCount(JadeStacks.name(stack), stack.getCount()));
         }
+        //? if >=26.1 {
+        /* if (!data.getBooleanOr(HAS_CONTENTS, false)) {
+        *///?} else {
         if (!data.getBoolean(HAS_CONTENTS)) {
+        //?}
             tooltip.add(Component.translatable("jade.rice_to_meet_you.empty"));
         }
     }

@@ -22,7 +22,9 @@ import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.ui.BoxStyle;
+//? if <26.1 {
 import snownee.jade.api.ui.IElementHelper;
+//?}
 
 /** 器具12種。完成品・液体の量・熱と日光の不足・進み具合を出す。 */
 public final class DeviceJadeProvider implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
@@ -95,6 +97,22 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         if (!output.isEmpty()) {
             tooltip.add(JadeStacks.name(output));
         }
+        //? if >=26.1 {
+        /* if (data.contains(FLUID)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.fluid")
+                    .append(Component.literal(": " + data.getIntOr(FLUID, 0) + " / " + data.getIntOr(FLUID_CAPACITY, 0) + " mB")
+                            .withStyle(ChatFormatting.GRAY)));
+        }
+        if (data.getBooleanOr(NO_HEAT, false)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.no_heat").withStyle(ChatFormatting.GRAY));
+        }
+        if (data.getBooleanOr(NO_SKY, false)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.no_sunlight").withStyle(ChatFormatting.GRAY));
+        }
+        if (data.contains(PROGRESS)) {
+            tooltip.add(Component.literal(data.getIntOr(PERCENT, 0) + "%"));
+        }
+        *///?} else {
         if (data.contains(FLUID)) {
             tooltip.add(Component.translatable("jade.rice_to_meet_you.fluid")
                     .append(Component.literal(": " + data.getInt(FLUID) + " / " + data.getInt(FLUID_CAPACITY) + " mB")
@@ -111,5 +129,6 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
             tooltip.add(helper.progress(data.getFloat(PROGRESS), Component.literal(data.getInt(PERCENT) + "%"),
                     helper.progressStyle(), BoxStyle.getNestedBox(), false));
         }
+        //?}
     }
 }

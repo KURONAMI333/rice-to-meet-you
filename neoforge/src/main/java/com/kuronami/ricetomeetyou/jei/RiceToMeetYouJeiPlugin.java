@@ -80,12 +80,37 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
                 guiHelper.createDrawableItemLike(ModItems.PLATE.get()), guiHelper));
     }
 
+    //? if >=26.1 {
+    /* @SuppressWarnings("unchecked")
+    private static <T extends net.minecraft.world.item.crafting.Recipe<?>> List<RecipeHolder<T>> recipes(
+            ClientLevel level, net.minecraft.world.item.crafting.RecipeType<T> type) {
+        var registry = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.RECIPE);
+        List<RecipeHolder<T>> result = new ArrayList<>();
+        for (net.minecraft.world.item.crafting.Recipe<?> recipe : registry) {
+            if (recipe.getType() == type) {
+                result.add(new RecipeHolder<T>(registry.getResourceKey(recipe).orElseThrow(), (T) recipe));
+            }
+        }
+        return result;
+    }
+    *///?}
+
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return;
         }
+        //? if >=26.1 {
+        /* for (DeviceView view : RecipeViewCatalog.deviceViews()) {
+            registration.addRecipes(RecipeType.createRecipeHolderType(view.typeId()),
+                    recipes(level, deviceType(view.typeId())));
+        }
+        registration.addRecipes(RecipeType.createRecipeHolderType(PrepTableRecipe.TYPE_ID),
+                recipes(level, ModRecipes.PREP_TABLE_TYPE.get()));
+        registration.addRecipes(RecipeType.createRecipeHolderType(RecipeViewCatalog.GRIP_TYPE_ID),
+                recipes(level, ModRecipes.GRIP_TYPE.get()));
+        *///?} else {
         RecipeManager recipeManager = level.getRecipeManager();
         for (DeviceView view : RecipeViewCatalog.deviceViews()) {
             registration.addRecipes(RecipeType.createRecipeHolderType(view.typeId()),
@@ -95,6 +120,7 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
                 recipeManager.getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get()));
         registration.addRecipes(RecipeType.createRecipeHolderType(RecipeViewCatalog.GRIP_TYPE_ID),
                 recipeManager.getAllRecipesFor(ModRecipes.GRIP_TYPE.get()));
+        //?}
         registration.addRecipes(SERVING_TYPE, servingDisplays());
     }
 

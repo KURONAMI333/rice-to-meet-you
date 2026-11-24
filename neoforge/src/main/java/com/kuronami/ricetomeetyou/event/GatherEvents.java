@@ -55,7 +55,11 @@ public final class GatherEvents {
         while (iterator.hasNext()) {
             ItemStack stack = iterator.next().getItem();
             if (!player.getInventory().add(stack)) {
+                //? if >=26.1 {
+                /* player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+                *///?} else {
                 player.drop(stack, false);
+                //?}
             }
             iterator.remove();
         }

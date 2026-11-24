@@ -58,8 +58,13 @@ public final class FishTankJadeProvider implements IServerDataProvider<BlockAcce
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
+        //? if >=26.1 {
+        /* int fish = data.getIntOr(FISH, 0);
+        int capacity = data.getIntOr(CAPACITY, 0);
+        *///?} else {
         int fish = data.getInt(FISH);
         int capacity = data.getInt(CAPACITY);
+        //?}
         if (fish == 0 && capacity == 0) {
             return;
         }

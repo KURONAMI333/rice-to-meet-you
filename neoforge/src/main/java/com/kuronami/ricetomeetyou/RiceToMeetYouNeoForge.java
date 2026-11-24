@@ -78,7 +78,11 @@ public class RiceToMeetYouNeoForge {
         modEventBus.addListener(this::registerWagyuAttributes);
         modEventBus.addListener(this::registerWagyuSpawnPlacement);
         modEventBus.addListener(CreativeTabFiller::buildContents);
+        //? if >=26.1 {
+        /* modEventBus.addListener(WandererTrades::register);
+        *///?} else {
         NeoForge.EVENT_BUS.addListener(WandererTrades::onWandererTrades);
+        //?}
         NeoForge.EVENT_BUS.addListener(EffectEvents::onEffectAdded);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onPlayerTick);

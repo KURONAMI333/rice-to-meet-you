@@ -26,9 +26,17 @@ public final class P3cEffectEvents {
         int duration = instance.getDuration();
         int amplifier = instance.getAmplifier();
         if (instance.is(ModMobEffects.omori())) {
+            //? if >=26.1 {
+            /* target.addEffect(new MobEffectInstance(MobEffects.HASTE, duration, amplifier));
+            *///?} else {
             target.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, duration, amplifier));
+            //?}
         } else if (instance.is(ModMobEffects.iki())) {
+            //? if >=26.1 {
+            /* target.addEffect(new MobEffectInstance(MobEffects.SPEED, duration, 2));
+            *///?} else {
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, duration, 2));
+            //?}
         } else if (instance.is(ModMobEffects.yuagari())) {
             target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, duration, 1));
         } else if (instance.is(ModMobEffects.bukkake())) {
