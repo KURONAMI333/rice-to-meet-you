@@ -24,23 +24,19 @@
     ],
     "jei_mod_plugin": [
       "com.kuronami.ricetomeetyou.jei.RiceToMeetYouJeiPlugin"
-    ],
-    "emi": [
-      "com.kuronami.ricetomeetyou.emi.RiceToMeetYouEmiPlugin"
-    ]
+    ]${emi_entrypoint}
   },
   "mixins": [
     "${mod_id}.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.9",
+    "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": "*",
-    "minecraft": "~1.21.1",
-    "java": ">=21"
+    "minecraft": "~${minecraft_version}",
+    "java": ">=${java_version}"
   },
   "suggests": {
     "jei": "*",
-    "emi": "*",
-    "jade": "*"
+    "jade": "*"${emi_suggest}
   }
 }

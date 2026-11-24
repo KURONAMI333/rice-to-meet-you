@@ -86,7 +86,9 @@ tasks.named<ProcessResources>("processResources") {
         "license" to rootProject.property("license"),
         "credits" to rootProject.property("credits"),
         "description" to rootProject.property("mod_description"),
-        "java_version" to javaVersion
+        "java_version" to javaVersion,
+        "emi_entrypoint" to ",\n    \"emi\": [\n      \"com.kuronami.ricetomeetyou.emi.RiceToMeetYouEmiPlugin\"\n    ]",
+        "emi_suggest" to ",\n    \"emi\": \"*\""
     )
     filesMatching(listOf("pack.mcmeta", "fabric.mod.json", "*.mixins.json")) {
         expand(expandProps)

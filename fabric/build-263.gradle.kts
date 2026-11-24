@@ -92,7 +92,9 @@ tasks.named<ProcessResources>("processResources") {
         "license" to rootProject.property("license"),
         "credits" to rootProject.property("credits"),
         "description" to rootProject.property("mod_description"),
-        "java_version" to javaVersion
+        "java_version" to javaVersion,
+        "emi_entrypoint" to "",
+        "emi_suggest" to ""
     )
     filesMatching(listOf("pack.mcmeta", "fabric.mod.json", "*.mixins.json")) {
         expand(expandProps)
