@@ -1,0 +1,66 @@
+package com.kuronami.ricetomeetyou.platform;
+
+import com.kuronami.ricetomeetyou.platform.services.IPlatformHelper;
+import com.kuronami.ricetomeetyou.platform.services.ModBlockEntitySupplier;
+
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+
+public class FabricPlatformHelper implements IPlatformHelper {
+
+    @Override
+    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(ModBlockEntitySupplier<T> supplier, Block... blocks) {
+        return FabricBlockEntityTypeBuilder.<T>create(supplier::create, blocks).build();
+    }
+
+    @Override
+    public String getPlatformName() {
+        return "Fabric";
+    }
+
+    @Override
+    public boolean isModLoaded(String modId) {
+        return FabricLoader.getInstance().isModLoaded(modId);
+    }
+
+    @Override
+    public boolean isDevelopmentEnvironment() {
+        return FabricLoader.getInstance().isDevelopmentEnvironment();
+    }
+
+    @Override
+    public void openMenu(Player player, MenuProvider provider, BlockPos pos) {
+        player.openMenu(new ExtendedScreenHandlerFactory<BlockPos>() {
+            @Override
+            public BlockPos getScreenOpeningData(ServerPlayer serverPlayer) {
+                return pos;
+            }
+
+            @Override
+            public Component getDisplayName() {
+                return provider.getDisplayName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player p) {
+                return provider.createMenu(containerId, inventory, p);
+            }
+        });
+    }
+
+    @Override
+    public boolean isFakePlayer(Player player) {
+        return player.getClass().getName().toLowerCase().contains("fakeplayer");
+    }
+}

@@ -49,6 +49,8 @@ dependencies {
 
     compileOnly("io.github.llamalad7:mixinextras-common:0.3.5")
     annotationProcessor("io.github.llamalad7:mixinextras-common:0.3.5")
+    // common の一部が javax.annotation.Nullable (JSR-305) を使う。Fabric 側の compile classpath には無いので足す。
+    compileOnly("com.google.code.findbugs:jsr305:3.0.2")
 }
 
 val commonPath = ":common:${stonecutter.current.project}"
