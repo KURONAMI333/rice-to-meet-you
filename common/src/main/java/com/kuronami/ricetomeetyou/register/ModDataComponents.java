@@ -37,10 +37,7 @@ public final class ModDataComponents {
     public static final ComponentKey<QualityData> QUALITY = ComponentKey.of(
             RiceToMeetYou.MODID + ":quality", QualityData.CODEC,
             //? if >=1.21 {
-            DataComponentType.<QualityData>builder()
-                    .persistent(QualityData.CODEC)
-                    .networkSynchronized(QualityData.STREAM_CODEC)
-                    .build()
+            QualityData.STREAM_CODEC
             //?} else {
             /*null
             *///?}
@@ -49,10 +46,7 @@ public final class ModDataComponents {
     public static final ComponentKey<IngredientListData> INGREDIENTS = ComponentKey.of(
             RiceToMeetYou.MODID + ":ingredients", IngredientListData.CODEC,
             //? if >=1.21 {
-            DataComponentType.<IngredientListData>builder()
-                    .persistent(IngredientListData.CODEC)
-                    .networkSynchronized(IngredientListData.STREAM_CODEC)
-                    .build()
+            IngredientListData.STREAM_CODEC
             //?} else {
             /*null
             *///?}
@@ -61,10 +55,7 @@ public final class ModDataComponents {
     public static final ComponentKey<FishSizeData> FISH_SIZE = ComponentKey.of(
             RiceToMeetYou.MODID + ":fish_size", FishSizeData.CODEC,
             //? if >=1.21 {
-            DataComponentType.<FishSizeData>builder()
-                    .persistent(FishSizeData.CODEC)
-                    .networkSynchronized(FishSizeData.STREAM_CODEC)
-                    .build()
+            FishSizeData.STREAM_CODEC
             //?} else {
             /*null
             *///?}
@@ -73,10 +64,7 @@ public final class ModDataComponents {
     public static final ComponentKey<PoisonMark> POISON = ComponentKey.of(
             RiceToMeetYou.MODID + ":poison", PoisonMark.CODEC,
             //? if >=1.21 {
-            DataComponentType.<PoisonMark>builder()
-                    .persistent(PoisonMark.CODEC)
-                    .networkSynchronized(PoisonMark.STREAM_CODEC)
-                    .build()
+            PoisonMark.STREAM_CODEC
             //?} else {
             /*null
             *///?}
@@ -85,10 +73,7 @@ public final class ModDataComponents {
     public static final ComponentKey<Boolean> IKEJIME = ComponentKey.of(
             RiceToMeetYou.MODID + ":ikejime", Codec.BOOL,
             //? if >=1.21 {
-            DataComponentType.<Boolean>builder()
-                    .persistent(Codec.BOOL)
-                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(Codec.BOOL))
-                    .build()
+            ByteBufCodecs.fromCodecWithRegistries(Codec.BOOL)
             //?} else {
             /*null
             *///?}
@@ -97,10 +82,7 @@ public final class ModDataComponents {
     public static final ComponentKey<Boolean> LIVE_FISH = ComponentKey.of(
             RiceToMeetYou.MODID + ":live_fish", Codec.BOOL,
             //? if >=1.21 {
-            DataComponentType.<Boolean>builder()
-                    .persistent(Codec.BOOL)
-                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(Codec.BOOL))
-                    .build()
+            ByteBufCodecs.fromCodecWithRegistries(Codec.BOOL)
             //?} else {
             /*null
             *///?}
@@ -109,10 +91,7 @@ public final class ModDataComponents {
     public static final ComponentKey<Integer> PREP_STROKES = ComponentKey.of(
             RiceToMeetYou.MODID + ":prep_strokes", Codec.INT,
             //? if >=1.21 {
-            DataComponentType.<Integer>builder()
-                    .persistent(Codec.INT)
-                    .networkSynchronized(ByteBufCodecs.VAR_INT)
-                    .build()
+            ByteBufCodecs.VAR_INT
             //?} else {
             /*null
             *///?}
@@ -121,10 +100,7 @@ public final class ModDataComponents {
     public static final ComponentKey<RamenOrderData> RAMEN_ORDER = ComponentKey.of(
             RiceToMeetYou.MODID + ":ramen_order", RamenOrderData.CODEC,
             //? if >=1.21 {
-            DataComponentType.<RamenOrderData>builder()
-                    .persistent(RamenOrderData.CODEC)
-                    .networkSynchronized(RamenOrderData.STREAM_CODEC)
-                    .build()
+            RamenOrderData.STREAM_CODEC
             //?} else {
             /*null
             *///?}
@@ -135,14 +111,14 @@ public final class ModDataComponents {
 
     public static void init() {
         //? if >=1.21 {
-        DATA_COMPONENTS.register("quality", () -> QUALITY.type);
-        DATA_COMPONENTS.register("ingredients", () -> INGREDIENTS.type);
-        DATA_COMPONENTS.register("fish_size", () -> FISH_SIZE.type);
-        DATA_COMPONENTS.register("poison", () -> POISON.type);
-        DATA_COMPONENTS.register("ikejime", () -> IKEJIME.type);
-        DATA_COMPONENTS.register("live_fish", () -> LIVE_FISH.type);
-        DATA_COMPONENTS.register("prep_strokes", () -> PREP_STROKES.type);
-        DATA_COMPONENTS.register("ramen_order", () -> RAMEN_ORDER.type);
+        DATA_COMPONENTS.register("quality", () -> QUALITY);
+        DATA_COMPONENTS.register("ingredients", () -> INGREDIENTS);
+        DATA_COMPONENTS.register("fish_size", () -> FISH_SIZE);
+        DATA_COMPONENTS.register("poison", () -> POISON);
+        DATA_COMPONENTS.register("ikejime", () -> IKEJIME);
+        DATA_COMPONENTS.register("live_fish", () -> LIVE_FISH);
+        DATA_COMPONENTS.register("prep_strokes", () -> PREP_STROKES);
+        DATA_COMPONENTS.register("ramen_order", () -> RAMEN_ORDER);
         //?} else {
         /*// 1.20.1 はレジストリが無く、同名の NBT キーへ直接書くため登録は不要。
         *///?}
@@ -151,7 +127,7 @@ public final class ModDataComponents {
     /** 1.21+ の DataComponentType と同じ読み書きの口。1.20.1 は components 複合タグの同名キーを使う。 */
     public static <T> T get(ItemStack stack, ComponentKey<T> key) {
         //? if >=1.21 {
-        return stack.get(key.type);
+        return stack.get(key);
         //?} else {
         /*if (stack.isEmpty()) {
             return null;
@@ -171,7 +147,7 @@ public final class ModDataComponents {
 
     public static <T> void set(ItemStack stack, ComponentKey<T> key, T value) {
         //? if >=1.21 {
-        stack.set(key.type, value);
+        stack.set(key, value);
         //?} else {
         /*if (stack.isEmpty()) {
             return;
@@ -194,7 +170,7 @@ public final class ModDataComponents {
 
     public static <T> void remove(ItemStack stack, ComponentKey<T> key) {
         //? if >=1.21 {
-        stack.remove(key.type);
+        stack.remove(key);
         //?} else {
         /*CompoundTag root = stack.getTag();
         if (root == null) {
@@ -208,7 +184,7 @@ public final class ModDataComponents {
 
     public static <T> boolean has(ItemStack stack, ComponentKey<T> key) {
         //? if >=1.21 {
-        return stack.has(key.type);
+        return stack.has(key);
         //?} else {
         /*CompoundTag root = stack.getTag();
         return root != null && root.getCompound("components").contains(key.id);
@@ -217,7 +193,7 @@ public final class ModDataComponents {
 
     public static <T> T getOrDefault(ItemStack stack, ComponentKey<T> key, T fallback) {
         //? if >=1.21 {
-        return stack.getOrDefault(key.type, fallback);
+        return stack.getOrDefault(key, fallback);
         //?} else {
         /*T value = get(stack, key);
         return value == null ? fallback : value;
