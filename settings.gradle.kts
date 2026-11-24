@@ -33,6 +33,7 @@ stonecutter {
         }
         branch("fabric") {
             version("1.21.1", "1.21.1").buildscript("build-1211.gradle.kts")
+            version("1.20.1", "1.20.1").buildscript("build-1201.gradle.kts")
         }
         // 1.20.1 だけ NeoForge ではなく Forge 47.x なので別ブランチ
         branch("forge") {
