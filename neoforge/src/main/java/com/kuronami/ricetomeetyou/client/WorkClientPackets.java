@@ -8,7 +8,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
+//? if >=1.21.11 {
+/*@EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
+*///?} else {
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+//?}
 public final class WorkClientPackets {
 
     private WorkClientPackets() {

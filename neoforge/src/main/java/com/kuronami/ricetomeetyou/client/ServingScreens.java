@@ -12,8 +12,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
+//? if >=1.21.11 {
+/*@EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
+*///?} else {
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT,
         bus = EventBusSubscriber.Bus.MOD)
+//?}
 public final class ServingScreens {
 
     private ServingScreens() {

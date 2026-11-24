@@ -7,12 +7,20 @@ import com.kuronami.ricetomeetyou.dish.RamenOrderData;
 import com.kuronami.ricetomeetyou.dish.RamenStyles;
 import com.kuronami.ricetomeetyou.network.RamenOrderPayload;
 
+//? if >=26.1 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?} else {
 import net.minecraft.client.gui.GuiGraphics;
+//?}
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.11 {
+/*import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+*///?} else {
 import net.neoforged.neoforge.network.PacketDistributor;
+//?}
 
 public final class OrderSheetScreen extends Screen {
 
@@ -73,6 +81,25 @@ public final class OrderSheetScreen extends Screen {
                 .pos(this.panelX + 8, this.panelY + panelHeight() - 28).size(120, 20).build());
     }
 
+    //? if >=26.1 {
+    /*@Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.text(this.font, this.title, this.panelX + 8, this.panelY + 8, 0xFFFFFFFF, false);
+        List<OrderSheet.Item> items = OrderSheet.itemsFor(this.dishId);
+        for (int i = 0; i < items.size(); i++) {
+            graphics.text(this.font, Component.translatable(OrderSheet.itemKey(this.dishId, i)),
+                    this.panelX + 8, this.panelY + 62 + i * 38, 0xFFFFFFFF, false);
+        }
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        graphics.fill(this.panelX, this.panelY, this.panelX + WIDTH,
+                this.panelY + panelHeight(), 0xE0101010);
+    }
+    *///?} else {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -91,6 +118,7 @@ public final class OrderSheetScreen extends Screen {
         graphics.fill(this.panelX, this.panelY, this.panelX + WIDTH,
                 this.panelY + panelHeight(), 0xE0101010);
     }
+    //?}
 
     private void switchForm(String form) {
         if (form.equals(this.dishId)) {
@@ -110,7 +138,15 @@ public final class OrderSheetScreen extends Screen {
     }
 
     private void send() {
+        //? if >=1.21.11 {
+        /*ClientPacketDistributor.sendToServer(new RamenOrderPayload(this.pos, this.dishId, values()));
+        *///?} else {
         PacketDistributor.sendToServer(new RamenOrderPayload(this.pos, this.dishId, values()));
+        //?}
+        //? if >=26.2 {
+        /*this.minecraft.gui.setScreen(null);
+        *///?} else {
         this.minecraft.setScreen(null);
+        //?}
     }
 }
