@@ -121,7 +121,6 @@ public class RiceToMeetYouForge {
         MinecraftForge.EVENT_BUS.addListener(P4fEffectEvents::onBreakSpeed);
         MinecraftForge.EVENT_BUS.addListener(EffectEvents::onLivingFall);
         MinecraftForge.EVENT_BUS.addListener(EffectEvents::onLivingBreathe);
-        MinecraftForge.EVENT_BUS.addListener(EffectEvents::onLivingKnockBack);
         MinecraftForge.EVENT_BUS.addListener(EffectEvents::onBreakSpeed);
         MinecraftForge.EVENT_BUS.addListener(P4fEffectEvents::onIncomingDamage);
         MinecraftForge.EVENT_BUS.addListener(P4fEffectEvents::onDeath);

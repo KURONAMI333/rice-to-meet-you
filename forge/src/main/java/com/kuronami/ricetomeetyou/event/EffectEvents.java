@@ -9,11 +9,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraftforge.event.VanillaGameEvent;
 import net.minecraftforge.event.entity.living.LivingBreatheEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.TickEvent;
@@ -96,16 +96,11 @@ public final class EffectEvents {
         }
     }
 
-    public static void onLivingKnockBack(LivingKnockBackEvent event) {
-        if (event.getEntity().hasEffect(ModMobEffects.steadyLiver().get())) {
-            event.setCanceled(true);
-        }
-    }
-
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
         if (player.isEyeInFluid(FluidTags.WATER) && player.hasEffect(ModMobEffects.isobe().get())) {
-            event.setNewSpeed(event.getNewSpeed() * 5.0F);
+            float multiplier = EnchantmentHelper.hasAquaAffinity(player) ? 1.8F : 5.0F;
+            event.setNewSpeed(event.getNewSpeed() * multiplier);
         }
     }
 }
