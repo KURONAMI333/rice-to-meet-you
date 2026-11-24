@@ -13,13 +13,13 @@ deps.fabric_loader = "0.16.9"
 deps.fabric_api = "0.109.0+1.21.1"
 # 1.21.1 に Forge は無い。forge の値は 1.20.1 の節で指定する。
 
-# ノード未追加の版。値を埋めるのは P9-2 (26.3) と P9-4a/4b (1.20.1)。
-# ["26.3"]
-# deps.neoform = "26.3-1"
-# deps.java = "25"
-# deps.loom = "1.17.21"
-# deps.fabric_loader = "<P9-2 で実測>"
-# deps.fabric_api = "<P9-2 で実測>"
+["26.3"]
+deps.neoform = "26.3-1"
+deps.neoforge_version = "26.3.0.101"
+deps.java = "25"
+deps.loom = "1.16.3"
+deps.fabric_loader = "0.20.1"
+deps.fabric_api = "0.166.0+26.3"
 
 # ["1.20.1"]
 # deps.java = "17"
