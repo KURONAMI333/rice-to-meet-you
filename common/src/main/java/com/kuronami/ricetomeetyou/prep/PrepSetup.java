@@ -28,7 +28,7 @@ public final class PrepSetup {
         FilletRegistry.register(Items.PUFFERFISH, result -> {
             ItemStack stack = new ItemStack(ModItems.PUFFERFISH_FILLET.get(), result.fillets());
             if (result.poison()) {
-                stack.set(ModDataComponents.POISON, new PoisonMark(true));
+                ModDataComponents.set(stack, ModDataComponents.POISON, new PoisonMark(true));
             }
             return stack;
         });

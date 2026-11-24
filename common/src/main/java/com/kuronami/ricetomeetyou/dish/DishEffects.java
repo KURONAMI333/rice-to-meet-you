@@ -74,7 +74,7 @@ public final class DishEffects {
         if (dish.isEmpty() || player.level().isClientSide()) {
             return;
         }
-        PoisonMark mark = dish.get(ModDataComponents.POISON);
+        PoisonMark mark = ModDataComponents.get(dish, ModDataComponents.POISON);
         if (mark == null || !mark.poisonous()) {
             return;
         }

@@ -9,11 +9,19 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+//? if >=1.21 {
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+//?} else {
+/*import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.FriendlyByteBuf;
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.world.Container;
+*///?}
+import net.minecraft.core.registries.Registries;
 //? if >=1.21.11 {
 /*import net.minecraft.resources.Identifier;
 *///?} else {
@@ -27,7 +35,11 @@ import net.minecraft.world.item.crafting.RecipeBookCategory;
 *///?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.CraftingInput;
+//?} else {
+/*// Container は上の else ブランチで import する。
+*///?}
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -35,7 +47,18 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 /** 握る型の料理をデータで表すレシピ型。出来はスキルチェックと、部品の出来（任意）から付く。 */
+//? if >=1.21 {
 public final class GripRecipe implements Recipe<CraftingInput> {
+//?} else {
+/*public final class GripRecipe implements Recipe<Container> {
+*///?}
+
+    //? if <1.21 {
+    /*@Override
+    public net.minecraft.resources.ResourceLocation getId() {
+        return com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "grip");
+    }
+    *///?}
 
     private final Ingredient input;
     private final Ingredient second;
@@ -129,10 +152,16 @@ public final class GripRecipe implements Recipe<CraftingInput> {
         return (!held.isEmpty() && held.is(tag)) || (!tableTool.isEmpty() && tableTool.is(tag));
     }
 
-    @Override
+    //? if >=1.21 {
     public boolean matches(CraftingInput input, Level level) {
         return false;
     }
+    //?} else {
+    /*@Override
+    public boolean matches(Container input, Level level) {
+        return false;
+    }
+    *///?}
 
     //? if >=1.21.11 {
     /*@Override
@@ -140,57 +169,61 @@ public final class GripRecipe implements Recipe<CraftingInput> {
         return RecipeStackCodec.materialize(this.result);
     }
 
-    @Override
     public boolean showNotification() {
         return true;
     }
 
-    @Override
     public String group() {
         return "";
     }
 
-    @Override
     public PlacementInfo placementInfo() {
         return PlacementInfo.NOT_PLACEABLE;
     }
 
-    @Override
     public RecipeBookCategory recipeBookCategory() {
         return RecipeBookCategories.CRAFTING_MISC;
     }
 
-    @Override
     public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
         return registeredSerializer;
     }
 
-    @Override
     public RecipeType<? extends Recipe<CraftingInput>> getType() {
         return this.type;
     }
     *///?} else {
-    @Override
+    //? if >=1.21 {
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         return RecipeStackCodec.materialize(this.result);
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return false;
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registries) {
         return this.result;
     }
+    //?} else {
+    /*@Override
+    public ItemStack assemble(Container input, RegistryAccess registries) {
+        return RecipeStackCodec.materialize(this.result);
+    }
 
-    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return false;
+    }
+
+    public ItemStack getResultItem(RegistryAccess registries) {
+        return this.result;
+    }
+    *///?}
+
     public RecipeSerializer<?> getSerializer() {
         return this.serializer;
     }
 
-    @Override
     public RecipeType<?> getType() {
         return this.type;
     }
@@ -220,13 +253,17 @@ public final class GripRecipe implements Recipe<CraftingInput> {
 
         private final RecipeType<GripRecipe> type;
         private final MapCodec<GripRecipe> codec;
+        //? if >=1.21 {
         private final StreamCodec<RegistryFriendlyByteBuf, GripRecipe> streamCodec;
+        //?} else {
+        /*// 1.20.1 は streamCodec を持たない。
+        *///?}
 
         public Serializer(RecipeType<GripRecipe> type) {
             this.type = type;
             this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                    Ingredient.CODEC.fieldOf("input").forGetter(GripRecipe::input),
-                    Ingredient.CODEC.optionalFieldOf("second", Ingredients.empty()).forGetter(GripRecipe::second),
+                    com.kuronami.ricetomeetyou.compat.IngredientCodecs.CODEC.fieldOf("input").forGetter(GripRecipe::input),
+                    com.kuronami.ricetomeetyou.compat.IngredientCodecs.CODEC.optionalFieldOf("second", Ingredients.empty()).forGetter(GripRecipe::second),
                     Codec.INT.optionalFieldOf("material_count", 1).forGetter(GripRecipe::materialCount),
                     RecipeStackCodec.CODEC.fieldOf("result").forGetter(GripRecipe::result),
                     Codec.BOOL.optionalFieldOf("part_quality", false).forGetter(GripRecipe::partQuality),
@@ -243,6 +280,7 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                     new GripRecipe(type, this, input, second, count, result, partQuality, tool.orElse(null))
                     //?}
                     ));
+            //? if >=1.21 {
             this.streamCodec = StreamCodec.composite(
                     Ingredient.CONTENTS_STREAM_CODEC, GripRecipe::input,
                     Ingredient.CONTENTS_STREAM_CODEC, GripRecipe::second,
@@ -254,7 +292,6 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                     *///?} else {
                     new StreamCodec<RegistryFriendlyByteBuf, ResourceLocation>() {
                     //?}
-                        @Override
                         //? if >=1.21.11 {
                         /*public Identifier decode(RegistryFriendlyByteBuf buf) {
                         *///?} else {
@@ -268,12 +305,11 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                             //? if >=1.21.11 {
                             /*return id.equals(Identifier.fromNamespaceAndPath("minecraft", "empty"))
                             *///?} else {
-                            return id.equals(ResourceLocation.fromNamespaceAndPath("minecraft", "empty"))
+                            return id.equals(com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "empty"))
                             //?}
                                     ? null : id;
                         }
 
-                        @Override
                         //? if >=1.21.11 {
                         /*public void encode(RegistryFriendlyByteBuf buf, Identifier value) {
                         *///?} else {
@@ -287,7 +323,7 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                                     //? if >=1.21.11 {
                                     /* ? Identifier.fromNamespaceAndPath("minecraft", "empty") : value);
                                     *///?} else {
-                                    ? ResourceLocation.fromNamespaceAndPath("minecraft", "empty") : value);
+                                    ? com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "empty") : value);
                                     //?}
                         }
                     }, GripRecipe::tool,
@@ -298,20 +334,52 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                             new GripRecipe(type, this, input, second, count, result, partQuality, tool)
                             //?}
                             );
+            //?} else {
+            /*// 1.20.1 は下の fromNetwork/toNetwork で同じ順に読み書きする。
+            *///?}
         }
 
         //? if <1.21.11 {
-        @Override
         //?}
         public MapCodec<GripRecipe> codec() {
             return this.codec;
         }
 
+        //? if >=1.21 {
         //? if <1.21.11 {
-        @Override
         //?}
         public StreamCodec<RegistryFriendlyByteBuf, GripRecipe> streamCodec() {
             return this.streamCodec;
         }
+        //?} else {
+        /*@Override
+        public GripRecipe fromJson(ResourceLocation id, JsonObject json) {
+            return this.codec.codec().parse(JsonOps.INSTANCE, json).result()
+                    .orElseThrow(() -> new IllegalArgumentException("Invalid grip recipe: " + id));
+        }
+
+        public GripRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
+            Ingredient input = Ingredient.fromNetwork(buf);
+            Ingredient second = Ingredient.fromNetwork(buf);
+            int count = buf.readVarInt();
+            ItemStack result = buf.readItem();
+            boolean partQuality = buf.readBoolean();
+            boolean hasTool = buf.readBoolean();
+            ResourceLocation tool = hasTool ? buf.readResourceLocation() : null;
+            return new GripRecipe(type, this, input, second, count, result, partQuality, tool);
+        }
+
+        public void toNetwork(FriendlyByteBuf buf, GripRecipe recipe) {
+            recipe.input().toNetwork(buf);
+            recipe.second().toNetwork(buf);
+            buf.writeVarInt(recipe.materialCount());
+            buf.writeItem(recipe.result());
+            buf.writeBoolean(recipe.partQuality());
+            buf.writeBoolean(recipe.tool() != null);
+            if (recipe.tool() != null) {
+                buf.writeResourceLocation(recipe.tool());
+            }
+        }
+        *///?}
     }
 }

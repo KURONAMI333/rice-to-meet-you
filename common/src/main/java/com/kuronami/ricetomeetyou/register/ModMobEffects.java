@@ -21,6 +21,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public final class ModMobEffects {
 
+    //? if >=1.21 {
+    private static final AttributeModifier.Operation ADD = AttributeModifier.Operation.ADD_VALUE;
+    //?} else {
+    /*private static final AttributeModifier.Operation ADD = AttributeModifier.Operation.ADDITION;
+    *///?}
+
     public static final RegistrationProvider<MobEffect> MOB_EFFECTS =
             RegistrationProvider.get(Registries.MOB_EFFECT, RiceToMeetYou.MODID);
 
@@ -34,11 +40,11 @@ public final class ModMobEffects {
     public static final RegistryHolder<MobEffect> STOUT =
             MOB_EFFECTS.register("stout", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0x8B7D6B,
                     //? if >=1.21.11 {
-                    /*Attributes.ARMOR, Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "stout_armor"),
+                    /*com.kuronami.ricetomeetyou.compat.Effects.attr(Attributes.ARMOR), Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "stout_armor"),
                     *///?} else {
-                    Attributes.ARMOR, ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "stout_armor"),
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(Attributes.ARMOR), com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "stout_armor"),
                     //?}
-                    EffectRules.STOUT_ARMOR, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.STOUT_ARMOR, ADD));
     public static final RegistryHolder<MobEffect> BOUNTIFUL =
             MOB_EFFECTS.register("bountiful", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFD700));
     public static final RegistryHolder<MobEffect> AVIAN =
@@ -48,11 +54,11 @@ public final class ModMobEffects {
     public static final RegistryHolder<MobEffect> TIPSY =
             MOB_EFFECTS.register("tipsy", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xCD5C5C,
                     //? if >=1.21.11 {
-                    /*Attributes.ATTACK_DAMAGE, Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "tipsy_attack"),
+                    /*com.kuronami.ricetomeetyou.compat.Effects.attr(Attributes.ATTACK_DAMAGE), Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "tipsy_attack"),
                     *///?} else {
-                    Attributes.ATTACK_DAMAGE, ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "tipsy_attack"),
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(Attributes.ATTACK_DAMAGE), com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "tipsy_attack"),
                     //?}
-                    EffectRules.TIPSY_ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.TIPSY_ATTACK_DAMAGE, ADD));
     public static final RegistryHolder<MobEffect> INK =
             MOB_EFFECTS.register("ink", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x2F4F4F));
     public static final RegistryHolder<MobEffect> CLEANSING =
@@ -85,13 +91,13 @@ public final class ModMobEffects {
             MOB_EFFECTS.register("emergency_ration", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x6B8E23));
     public static final RegistryHolder<MobEffect> FLUFFY =
             MOB_EFFECTS.register("fluffy", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xFFF8DC,
-                    Attributes.FALL_DAMAGE_MULTIPLIER,
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(com.kuronami.ricetomeetyou.compat.AttrIds.FALL_DAMAGE_MULTIPLIER),
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "fluffy_fall"),
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "fluffy_fall"),
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "fluffy_fall"),
                     //?}
-                    EffectRules.FLUFFY_FALL_MULTIPLIER, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.FLUFFY_FALL_MULTIPLIER, ADD));
     public static final RegistryHolder<MobEffect> DOYO_NO_USHI =
             MOB_EFFECTS.register("doyo_no_ushi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x8B4513));
     public static final RegistryHolder<MobEffect> SHIMATSU =
@@ -104,13 +110,13 @@ public final class ModMobEffects {
             MOB_EFFECTS.register("wasabi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x7CFC00));
     public static final RegistryHolder<MobEffect> STEADY_LIVER =
             MOB_EFFECTS.register("steady_liver", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xA0522D,
-                    Attributes.EXPLOSION_KNOCKBACK_RESISTANCE,
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(com.kuronami.ricetomeetyou.compat.AttrIds.EXPLOSION_KNOCKBACK_RESISTANCE),
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "steady_liver_knockback"),
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "steady_liver_knockback"),
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "steady_liver_knockback"),
                     //?}
-                    EffectRules.STEADY_LIVER_KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.STEADY_LIVER_KNOCKBACK_RESISTANCE, ADD));
     public static final RegistryHolder<MobEffect> MEDETAI =
             MOB_EFFECTS.register("medetai", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFF8E8A));
     public static final RegistryHolder<MobEffect> KYUBAN =
@@ -131,11 +137,11 @@ public final class ModMobEffects {
     public static final RegistryHolder<MobEffect> SHIMOFURI =
             MOB_EFFECTS.register("shimofuri", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xE8AAA8,
                     //? if >=1.21.11 {
-                    /*Attributes.MAX_HEALTH, Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "shimofuri_health"),
+                    /*com.kuronami.ricetomeetyou.compat.Effects.attr(Attributes.MAX_HEALTH), Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "shimofuri_health"),
                     *///?} else {
-                    Attributes.MAX_HEALTH, ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "shimofuri_health"),
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(Attributes.MAX_HEALTH), com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "shimofuri_health"),
                     //?}
-                    EffectRules.SHIMOFURI_MAX_HEALTH, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.SHIMOFURI_MAX_HEALTH, ADD));
     public static final RegistryHolder<MobEffect> YAKUMI =
             MOB_EFFECTS.register("yakumi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x5A9A3A));
 
@@ -156,13 +162,13 @@ public final class ModMobEffects {
             MOB_EFFECTS.register("tsukimi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xFFD700));
     public static final RegistryHolder<MobEffect> WAKAME =
             MOB_EFFECTS.register("wakame", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0x2E8B57,
-                    Attributes.OXYGEN_BONUS,
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(com.kuronami.ricetomeetyou.compat.AttrIds.OXYGEN_BONUS),
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "wakame_oxygen"),
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "wakame_oxygen"),
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "wakame_oxygen"),
                     //?}
-                    EffectRules.WAKAME_OXYGEN_BONUS, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.WAKAME_OXYGEN_BONUS, ADD));
     public static final RegistryHolder<MobEffect> IKI =
             MOB_EFFECTS.register("iki", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x00CED1));
     public static final RegistryHolder<MobEffect> YUAGARI =
@@ -171,13 +177,13 @@ public final class ModMobEffects {
             MOB_EFFECTS.register("bukkake", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xADD8E6));
     public static final RegistryHolder<MobEffect> USHI_NO_CHIKARA =
             MOB_EFFECTS.register("ushi_no_chikara", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0x8B4513,
-                    Attributes.ATTACK_KNOCKBACK,
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(Attributes.ATTACK_KNOCKBACK),
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "ushi_knockback"),
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "ushi_knockback"),
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "ushi_knockback"),
                     //?}
-                    EffectRules.USHI_KNOCKBACK, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.USHI_KNOCKBACK, ADD));
     public static final RegistryHolder<MobEffect> CHIKUWA =
             MOB_EFFECTS.register("chikuwa", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xF5DEB3));
 
@@ -190,13 +196,13 @@ public final class ModMobEffects {
             MOB_EFFECTS.register("tsukune", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x7A3A28));
     public static final RegistryHolder<MobEffect> TORIKAWA =
             MOB_EFFECTS.register("torikawa", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xF0C878,
-                    Attributes.ARMOR,
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(Attributes.ARMOR),
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "torikawa_armor"),
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "torikawa_armor"),
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "torikawa_armor"),
                     //?}
-                    EffectRules.TORIKAWA_ARMOR, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.TORIKAWA_ARMOR, ADD));
     public static final RegistryHolder<MobEffect> REBA =
             MOB_EFFECTS.register("reba", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x5A1E34));
     public static final RegistryHolder<MobEffect> HANERU =
@@ -217,26 +223,26 @@ public final class ModMobEffects {
             MOB_EFFECTS.register("gendan", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xB84820));
     public static final RegistryHolder<MobEffect> KOROMO =
             MOB_EFFECTS.register("koromo", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xF0D8A0,
-                    Attributes.ARMOR,
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(Attributes.ARMOR),
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "koromo_armor"),
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "koromo_armor"),
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "koromo_armor"),
                     //?}
-                    EffectRules.KOROMO_ARMOR, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.KOROMO_ARMOR, ADD));
     public static final RegistryHolder<MobEffect> MAKU =
             MOB_EFFECTS.register("maku", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xF8F0C0));
     public static final RegistryHolder<MobEffect> UMAMI =
             MOB_EFFECTS.register("umami", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xA07A3A));
     public static final RegistryHolder<MobEffect> KATSUO_BUSHI =
             MOB_EFFECTS.register("katsuo_bushi", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0x9E5450,
-                    Attributes.ATTACK_DAMAGE,
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(Attributes.ATTACK_DAMAGE),
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "katsuo_bushi_attack"),
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "katsuo_bushi_attack"),
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "katsuo_bushi_attack"),
                     //?}
-                    EffectRules.KATSUO_BUSHI_ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.KATSUO_BUSHI_ATTACK_DAMAGE, ADD));
     public static final RegistryHolder<MobEffect> KOUBASHII =
             MOB_EFFECTS.register("koubashii", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x6A3A18));
     public static final RegistryHolder<MobEffect> EHOU =
@@ -255,13 +261,13 @@ public final class ModMobEffects {
     // P5-6: 0.5 の甘味と茶の効果
     public static final RegistryHolder<MobEffect> NIGORIKOSHI =
             MOB_EFFECTS.register("nigorikoshi", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xD8D4CC,
-                    Attributes.KNOCKBACK_RESISTANCE,
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(Attributes.KNOCKBACK_RESISTANCE),
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "nigorikoshi_knockback"),
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "nigorikoshi_knockback"),
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "nigorikoshi_knockback"),
                     //?}
-                    EffectRules.NIGORIKOSHI_KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.NIGORIKOSHI_KNOCKBACK_RESISTANCE, ADD));
     public static final RegistryHolder<MobEffect> YAKIMOCHI =
             MOB_EFFECTS.register("yakimochi", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xD07A48));
     public static final RegistryHolder<MobEffect> OTOSHIDAMA =
@@ -286,13 +292,13 @@ public final class ModMobEffects {
             MOB_EFFECTS.register("kiin", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0xA5DAFF));
     public static final RegistryHolder<MobEffect> PURUPUU =
             MOB_EFFECTS.register("purupuu", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0xC8B090,
-                    Attributes.FALL_DAMAGE_MULTIPLIER,
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(com.kuronami.ricetomeetyou.compat.AttrIds.FALL_DAMAGE_MULTIPLIER),
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "purupuu_fall"),
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "purupuu_fall"),
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "purupuu_fall"),
                     //?}
-                    EffectRules.PURUPUU_FALL_MULTIPLIER, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.PURUPUU_FALL_MULTIPLIER, ADD));
     public static final RegistryHolder<MobEffect> JINJUUSHOKU =
             MOB_EFFECTS.register("jinjuushoku", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x4A1126));
     public static final RegistryHolder<MobEffect> HITOYASUMI =
@@ -315,13 +321,13 @@ public final class ModMobEffects {
             MOB_EFFECTS.register("me_ga_saeru", () -> new SimpleMobEffect(MobEffectCategory.BENEFICIAL, 0x78B040));
     public static final RegistryHolder<MobEffect> ISOBE =
             MOB_EFFECTS.register("isobe", () -> new AttributeMobEffect(MobEffectCategory.BENEFICIAL, 0x273A22,
-                    Attributes.SUBMERGED_MINING_SPEED,
+                    com.kuronami.ricetomeetyou.compat.Effects.attr(com.kuronami.ricetomeetyou.compat.AttrIds.SUBMERGED_MINING_SPEED),
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "isobe_mining"),
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "isobe_mining"),
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "isobe_mining"),
                     //?}
-                    EffectRules.ISOBE_MINING_SPEED, AttributeModifier.Operation.ADD_VALUE));
+                    EffectRules.ISOBE_MINING_SPEED, ADD));
 
     private static Holder<MobEffect> upstreamHolder;
 
@@ -335,9 +341,12 @@ public final class ModMobEffects {
         if (upstreamHolder == null) {
             //? if >=1.21.11 {
             /*upstreamHolder = BuiltInRegistries.MOB_EFFECT.get(UPSTREAM.getId()).orElseThrow();
-            *///?} else {
+            *///?} else if >=1.21 {
             upstreamHolder = BuiltInRegistries.MOB_EFFECT.getHolder(UPSTREAM.getId()).orElseThrow();
-            //?}
+            //?} else {
+            /*upstreamHolder = net.minecraft.core.Holder.direct(
+                    BuiltInRegistries.MOB_EFFECT.get(UPSTREAM.getId()));
+            *///?}
         }
         return upstreamHolder;
     }
@@ -345,9 +354,11 @@ public final class ModMobEffects {
     public static Holder<MobEffect> holder(RegistryHolder<MobEffect> registered) {
         //? if >=1.21.11 {
         /*return BuiltInRegistries.MOB_EFFECT.get(registered.getId()).orElseThrow();
-        *///?} else {
+        *///?} else if >=1.21 {
         return BuiltInRegistries.MOB_EFFECT.getHolder(registered.getId()).orElseThrow();
-        //?}
+        //?} else {
+        /*return net.minecraft.core.Holder.direct(BuiltInRegistries.MOB_EFFECT.get(registered.getId()));
+        *///?}
     }
 
     public static Holder<MobEffect> kuidaore() {

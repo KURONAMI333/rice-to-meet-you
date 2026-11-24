@@ -14,7 +14,7 @@ public final class PoisonBinder {
     }
 
     public static boolean blocks(LivingEntity target, Holder<MobEffect> incoming) {
-        if (!target.hasEffect(com.kuronami.ricetomeetyou.register.ModMobEffects.poisonBinder())) {
+        if (!target.hasEffect(com.kuronami.ricetomeetyou.compat.Effects.effect(com.kuronami.ricetomeetyou.register.ModMobEffects.poisonBinder()))) {
             return false;
         }
         return incoming.equals(MobEffects.POISON) || incoming.equals(MobEffects.WEAKNESS);

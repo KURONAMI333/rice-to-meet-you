@@ -38,12 +38,10 @@ public final class VesselCatalog {
 
     private static List<String> liveMenu(String vesselId) {
         return new AbstractList<>() {
-            @Override
             public String get(int index) {
                 return menuFor(vesselId, DishCatalog.FIXED, DishCatalog.VARIABLE).get(index);
             }
 
-            @Override
             public int size() {
                 return menuFor(vesselId, DishCatalog.FIXED, DishCatalog.VARIABLE).size();
             }

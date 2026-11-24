@@ -6,11 +6,12 @@ import com.kuronami.ricetomeetyou.serving.TableSurfaceBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-//? if >=1.21.11 {
-/* import net.minecraft.world.InteractionResult;
-*///?} else {
+import net.minecraft.world.InteractionResult;
+//? if >=1.21 && <1.21.11 {
 import net.minecraft.world.ItemInteractionResult;
-//?}
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.ItemInteractionResult;
+*///?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -42,22 +43,26 @@ public final class ZatakuBlock extends Block implements TableSurfaceBlock {
         super(Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion());
     }
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
-    @Override
     //? if >=1.21.11 {
     /* protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-    *///?} else {
+    *///?} else if >=1.21 {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-    //?}
+    //?} else {
+    /*public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                  InteractionHand hand, BlockHitResult hit) {
+        return useItemOn(player.getItemInHand(hand), state, level, pos, player, hand, hit);
+    }
+
+    private InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    *///?}
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         return TableSurface.useWithItem(level, pos, stack, player, hit);
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (!player.getMainHandItem().isEmpty()) {
@@ -76,7 +81,6 @@ public final class ZatakuBlock extends Block implements TableSurfaceBlock {
             super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
         }
     }    *///?} else {
-    @Override
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {

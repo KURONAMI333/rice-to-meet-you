@@ -7,11 +7,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-//? if >=1.21.11 {
-/* import net.minecraft.world.InteractionResult;
-*///?} else {
+import net.minecraft.world.InteractionResult;
+//? if >=1.21 && <1.21.11 {
 import net.minecraft.world.ItemInteractionResult;
-//?}
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.ItemInteractionResult;
+*///?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -65,12 +66,10 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
                 .setValue(RIGHT, false));
     }
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, LEFT, RIGHT);
     }
 
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction facing = context.getHorizontalDirection().getOpposite();
         BlockState state = this.defaultBlockState().setValue(FACING, facing);
@@ -91,7 +90,7 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
 
     //? if >=1.21.11 {
     /*@Override
-    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+    public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
             net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
             BlockPos neighbourPos, BlockState neighbourState, net.minecraft.util.RandomSource random) {
         Direction facing = state.getValue(FACING);
@@ -104,8 +103,7 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
         return state;
     }
     *///?} else {
-    @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState,
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState,
                                      LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
         Direction facing = state.getValue(FACING);
         if (direction == facing.getClockWise()) {
@@ -118,34 +116,36 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
     }
     //?}
 
-    @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    public BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
-    @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
+    public BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)))
                 .setValue(LEFT, state.getValue(RIGHT))
                 .setValue(RIGHT, state.getValue(LEFT));
     }
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.shape;
     }
 
-    @Override
     //? if >=1.21.11 {
     /* protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-    *///?} else {
+    *///?} else if >=1.21 {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-    //?}
+    //?} else {
+    /*public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                  InteractionHand hand, BlockHitResult hit) {
+        return useItemOn(player.getItemInHand(hand), state, level, pos, player, hand, hit);
+    }
+
+    private InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    *///?}
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         return TableSurface.useWithItem(level, pos, stack, player, hit);
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (!player.getMainHandItem().isEmpty()) {
@@ -165,7 +165,6 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
         }
         super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
     }    *///?} else {
-    @Override
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {

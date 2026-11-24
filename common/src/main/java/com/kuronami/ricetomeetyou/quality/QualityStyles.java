@@ -3,7 +3,11 @@ package com.kuronami.ricetomeetyou.quality;
 import java.util.Map;
 
 import net.minecraft.ChatFormatting;
+//? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
+//?} else {
+/*// 1.20.1 は setHoverName で名前を加工する。
+*///?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -32,6 +36,7 @@ public final class QualityStyles {
         if (stack.isEmpty()) {
             return;
         }
+        //? if >=1.21 {
         // 並・上・特上はバニラのレアリティの色の文法で名前に色を付ける（DESIGN 2.x「見分け方は名前の色」）
         stack.set(DataComponents.RARITY, rarityFor(quality));
         if (quality != Quality.POOR) {
@@ -44,5 +49,15 @@ public final class QualityStyles {
         }
         Component name = stack.getOrDefault(DataComponents.ITEM_NAME, stack.getItem().getName(stack));
         stack.set(DataComponents.ITEM_NAME, name.copy().withStyle(ChatFormatting.GRAY));
+        //?} else {
+        /*// 1.20.1 はレアリティがアイテム側の値でスタックごとに変えられないため、不出来の灰色だけ
+        // setHoverName で再現する（斜体を外して ITEM_NAME の表示に寄せる）。
+        if (quality != Quality.POOR) {
+            return;
+        }
+        Component base = stack.hasCustomHoverName() ? stack.getHoverName() : stack.getItem().getName(stack);
+        stack.setHoverName(base.copy().withStyle(ChatFormatting.GRAY)
+                .withStyle(style -> style.withItalic(false)));
+        *///?}
     }
 }

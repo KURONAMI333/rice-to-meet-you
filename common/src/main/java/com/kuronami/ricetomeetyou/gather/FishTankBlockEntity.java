@@ -244,7 +244,6 @@ public class FishTankBlockEntity extends BlockEntity {
         }
     }
 
-    @Override
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
@@ -254,7 +253,7 @@ public class FishTankBlockEntity extends BlockEntity {
             list.add(stack);
         }
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean(WATER_KEY, this.water);
@@ -264,9 +263,18 @@ public class FishTankBlockEntity extends BlockEntity {
         }
         tag.put(FISH_KEY, list);
     }
-    //?}
 
-    @Override
+    //?} else if <1.21 {
+    /*    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putBoolean(WATER_KEY, this.water);
+        ListTag list = new ListTag();
+        for (ItemStack stack : this.fish) {
+            list.add(com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(stack));
+        }
+        tag.put(FISH_KEY, list);
+    }
+    *///?}
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
@@ -278,7 +286,7 @@ public class FishTankBlockEntity extends BlockEntity {
             }
         }
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.water = tag.getBoolean(WATER_KEY);
@@ -291,15 +299,27 @@ public class FishTankBlockEntity extends BlockEntity {
             }
         }
     }
-    //?}
 
+    //?} else if <1.21 {
+    /*    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.water = tag.getBoolean(WATER_KEY);
+        this.fish.clear();
+        ListTag list = tag.getList(FISH_KEY, Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            ItemStack stack = com.kuronami.ricetomeetyou.compat.ItemStacks.parse1201(list.getCompound(i));
+            if (!stack.isEmpty()) {
+                this.fish.add(stack);
+            }
+        }
+    }
+    *///?}
     /** これが無いと sendBlockUpdated が何も送らず、水を入れても魚を放しても入り直すまで見えなかった。 */
-    @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    @Override
+    //? if >=1.21 {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         tag.putBoolean(WATER_KEY, this.water);
@@ -310,4 +330,16 @@ public class FishTankBlockEntity extends BlockEntity {
         tag.put(FISH_KEY, list);
         return tag;
     }
+    //?} else {
+    /*public CompoundTag getUpdateTag() {
+        CompoundTag tag = super.getUpdateTag();
+        tag.putBoolean(WATER_KEY, this.water);
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (ItemStack stack : this.fish) {
+            list.add(com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(stack));
+        }
+        tag.put(FISH_KEY, list);
+        return tag;
+    }
+    *///?}
 }

@@ -91,25 +91,28 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
         }
     }
 
-    @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    @Override
     //? if >=1.21.11 {
     /*public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return this.saveCustomOnly(registries);
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, registries);
         return tag;
     }
-    //?}
 
-    @Override
+    //?} else if <1.21 {
+    /*    public CompoundTag getUpdateTag() {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag);
+        return tag;
+    }
+    *///?}
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
@@ -126,7 +129,7 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             order.putIntArray("values", this.ramenOrder.values());
         }
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         CompoundTag slots = new CompoundTag();
@@ -144,9 +147,26 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             tag.put("ramen_order", order);
         }
     }
-    //?}
 
-    @Override
+    //?} else if <1.21 {
+    /*    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        CompoundTag slots = new CompoundTag();
+        for (Map.Entry<Integer, ItemStack> entry : this.contents.cellsForPersistence().entrySet()) {
+            slots.put("cell" + entry.getKey(), com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(entry.getValue()));
+        }
+        tag.put("cells", slots);
+        if (!this.selectedDish.isEmpty()) {
+            tag.putString("selected", this.selectedDish);
+        }
+        if (!this.ramenOrder.form().isEmpty()) {
+            CompoundTag order = new CompoundTag();
+            order.putString("form", this.ramenOrder.form());
+            order.putIntArray("values", this.ramenOrder.values());
+            tag.put("ramen_order", order);
+        }
+    }
+    *///?}
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
@@ -180,7 +200,7 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             this.ramenOrder = RamenOrderData.EMPTY;
         }
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.contents = new VesselContents(this.definition);
@@ -207,6 +227,33 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             this.ramenOrder = RamenOrderData.EMPTY;
         }
     }
-    //?}
 
+    //?} else if <1.21 {
+    /*    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.contents = new VesselContents(this.definition);
+        CompoundTag slots = tag.getCompound("cells");
+        for (String key : slots.getAllKeys()) {
+            if (!key.startsWith("cell")) {
+                continue;
+            }
+            try {
+                int cell = Integer.parseInt(key.substring(4));
+                com.kuronami.ricetomeetyou.compat.ItemStacks.parseOptional1201(slots.get(key)).ifPresent(stack -> {
+                    if (!stack.isEmpty()) {
+                        this.contents.cellsForPersistence().put(cell, stack);
+                    }
+                });
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        this.selectedDish = tag.getString("selected");
+        if (tag.contains("ramen_order")) {
+            CompoundTag order = tag.getCompound("ramen_order");
+            this.ramenOrder = new RamenOrderData("", order.getString("form"), order.getIntArray("values"));
+        } else {
+            this.ramenOrder = RamenOrderData.EMPTY;
+        }
+    }
+    *///?}
     }

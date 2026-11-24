@@ -70,16 +70,16 @@ public final class NigiriRecipes {
         //? if >=1.21.11 {
         /*Item item = BuiltInRegistries.ITEM.get(Identifier.parse(id)).map(h -> h.value()).orElse(Items.AIR);
         *///?} else {
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        Item item = BuiltInRegistries.ITEM.get(com.kuronami.ricetomeetyou.compat.RL.of(id));
         //?}
         if (item == Items.AIR) {
             return ItemStack.EMPTY;
         }
         ItemStack result = new ItemStack(item);
         ModDataComponents.setQuality(result, quality);
-        PoisonMark poison = fillet.get(ModDataComponents.POISON);
+        PoisonMark poison = ModDataComponents.get(fillet, ModDataComponents.POISON);
         if (poison != null && poison.poisonous()) {
-            result.set(ModDataComponents.POISON, new PoisonMark(true));
+            ModDataComponents.set(result, ModDataComponents.POISON, new PoisonMark(true));
         }
         com.kuronami.ricetomeetyou.dish.DishFood.apply(result);
         return result;

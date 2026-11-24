@@ -3,8 +3,13 @@ package com.kuronami.ricetomeetyou.platform;
 import java.util.List;
 
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
+//?} else {
+/*import net.minecraft.world.Container;
+import com.kuronami.ricetomeetyou.compat.RecipeHolder;
+*///?}
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 //? if >=1.21.11 {
@@ -18,6 +23,7 @@ public final class RecipeQueries {
     private RecipeQueries() {
     }
 
+    //? if >=1.21 {
     @SuppressWarnings("unchecked")
     public static <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> allOf(Level level, RecipeType<T> type) {
         //? if >=1.21.11 {
@@ -30,4 +36,14 @@ public final class RecipeQueries {
         return (List<RecipeHolder<T>>) (List<?>) level.getRecipeManager().getAllRecipesFor(type);
         //?}
     }
+    //?} else {
+    /*@SuppressWarnings("unchecked")
+    public static <I extends Container, T extends Recipe<I>> List<RecipeHolder<T>> allOf(Level level, RecipeType<T> type) {
+        var manager = level.getRecipeManager();
+        return manager.getRecipeIds()
+                .map(id -> new RecipeHolder<T>(id, (T) manager.byKey(id).orElseThrow()))
+                .filter(holder -> holder.value().getType() == type)
+                .toList();
+    }
+    *///?}
 }

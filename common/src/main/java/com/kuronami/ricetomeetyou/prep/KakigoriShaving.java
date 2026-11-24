@@ -34,7 +34,7 @@ public final class KakigoriShaving {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "shave_ice");
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "shave_ice");
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "shave_ice");
             //?}
 
     private KakigoriShaving() {

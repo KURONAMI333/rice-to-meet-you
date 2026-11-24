@@ -31,9 +31,19 @@ import net.minecraft.world.level.material.PushReaction;
 
 public final class ModCropBlock extends CropBlock {
 
-    //? if <1.21.11 {
+    //? if <1.21 {
+    /*// 1.20.1 はブロックの MapCodec を持たない。
+    *///?} else if <1.21.11 {
+
+    //? if >=1.21 {
 
     public static final MapCodec<ModCropBlock> CODEC = simpleCodec(ModCropBlock::new);
+
+    //?} else {
+
+    /*// 1.20.1 はブロックの MapCodec を持たない。
+
+    *///?}
 
     //?}
 
@@ -53,34 +63,30 @@ public final class ModCropBlock extends CropBlock {
         return this.data;
     }
 
-    //? if <1.21.11 {
-    @Override
+    //? if <1.21 {
+    /*// 1.20.1 はブロックの MapCodec を持たない。
+    *///?} else if <1.21.11 {
     public MapCodec<? extends CropBlock> codec() {
         return CODEC;
     }
     //?}
 
-    @Override
     protected IntegerProperty getAgeProperty() {
         return BlockStateProperties.AGE_3;
     }
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(this.getAgeProperty());
     }
 
-    @Override
     public int getMaxAge() {
         return this.data == null ? 3 : this.data.maxAge();
     }
 
-    @Override
     protected ItemLike getBaseSeedId() {
         return this.seed.get();
     }
 
-    @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
         //? if >=1.21.11 {
         /* return state.getBlock() instanceof FarmlandBlock || isNaturalSoil(state);
@@ -89,7 +95,6 @@ public final class ModCropBlock extends CropBlock {
         //?}
     }
 
-    @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         if (!super.canSurvive(state, level, pos)) {
             return false;
@@ -97,15 +102,13 @@ public final class ModCropBlock extends CropBlock {
         return this.data == null || !this.data.needsWater() || hasWaterAround(level, pos);
     }
 
-    @Override
-    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (this.data != null && this.data.needsWater() && !hasWaterAround(level, pos)) {
             return;
         }
         super.randomTick(state, level, pos, random);
     }
 
-    @Override
     public void growCrops(Level level, BlockPos pos, BlockState state) {
         if (this.data != null && this.data.needsWater() && !hasWaterAround(level, pos)) {
             return;

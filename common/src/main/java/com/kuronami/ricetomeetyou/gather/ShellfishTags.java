@@ -16,7 +16,7 @@ public final class ShellfishTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "shellfish"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "shellfish"));
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "shellfish"));
             //?}
 
     private ShellfishTags() {

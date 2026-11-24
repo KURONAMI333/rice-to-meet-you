@@ -4,11 +4,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-//? if >=1.21.11 {
-/* import net.minecraft.world.InteractionResult;
-*///?} else {
+import net.minecraft.world.InteractionResult;
+//? if >=1.21 && <1.21.11 {
 import net.minecraft.world.ItemInteractionResult;
-//?}
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.ItemInteractionResult;
+*///?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -57,17 +58,22 @@ public class KamadoBlock extends Block {
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
     }
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
     }
 
-    @Override
     //? if >=1.21.11 {
     /* public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-    *///?} else {
+    *///?} else if >=1.21 {
     public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-    //?}
+    //?} else {
+    /*public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                  InteractionHand hand, BlockHitResult hitResult) {
+        return useItemOn(player.getItemInHand(hand), state, level, pos, player, hand, hitResult);
+    }
+
+    private InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    *///?}
                                            Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide() || state.getValue(LIT) || stack.isEmpty()
                 || !isFuel(stack)) {
@@ -88,8 +94,7 @@ public class KamadoBlock extends Block {
         //?}
     }
 
-    @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(LIT)) {
             level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
         }

@@ -10,11 +10,11 @@ public final class FishBucket {
     }
 
     public static void capture(ItemStack bucket, FishSizeData data) {
-        bucket.set(ModDataComponents.FISH_SIZE, data);
+        ModDataComponents.set(bucket, ModDataComponents.FISH_SIZE, data);
     }
 
     public static FishSizeData stored(ItemStack bucket) {
-        FishSizeData data = bucket.get(ModDataComponents.FISH_SIZE);
+        FishSizeData data = ModDataComponents.get(bucket, ModDataComponents.FISH_SIZE);
         return data == null ? FishSizeData.DEFAULT : data;
     }
 

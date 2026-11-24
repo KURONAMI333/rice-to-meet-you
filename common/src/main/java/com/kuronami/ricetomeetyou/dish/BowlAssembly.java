@@ -203,7 +203,7 @@ public final class BowlAssembly {
         //? if >=1.21.11 {
         /*Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.parse(dishId)).map(h -> h.value()).orElse(net.minecraft.world.item.Items.AIR);
         *///?} else {
-        Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(dishId));
+        Item item = BuiltInRegistries.ITEM.get(com.kuronami.ricetomeetyou.compat.RL.of(dishId));
         //?}
         ItemStack stack = item == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
         if (!stack.isEmpty()) {

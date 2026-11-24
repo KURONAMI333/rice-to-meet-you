@@ -12,7 +12,7 @@ public final class UpstreamBehavior {
     }
 
     public static boolean isActive(LivingEntity entity) {
-        return entity.hasEffect(ModMobEffects.upstream());
+        return entity.hasEffect(com.kuronami.ricetomeetyou.compat.Effects.effect(ModMobEffects.upstream()));
     }
 
     public static boolean ignoresWaterCurrent(LivingEntity entity) {

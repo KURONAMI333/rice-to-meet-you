@@ -32,7 +32,6 @@ public class FishSpawnEggItem extends Item {
         return this.species;
     }
 
-    @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         if (level.isClientSide()) {
@@ -43,6 +42,9 @@ public class FishSpawnEggItem extends Item {
         }
         BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
         RiceFish fish = this.type.get().spawn(server,
+                //? if <1.21 {
+                /*new net.minecraft.nbt.CompoundTag(),
+                *///?}
                 //? if >=1.21.11 {
                 /* entity -> entity.rollSize(server.getRandom()), pos, EntitySpawnReason.SPAWN_ITEM_USE, true, false);
                 *///?} else {

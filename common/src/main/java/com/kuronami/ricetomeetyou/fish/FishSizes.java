@@ -10,7 +10,7 @@ public final class FishSizes {
     }
 
     public static FishSizeData data(ItemStack stack) {
-        FishSizeData data = stack.get(ModDataComponents.FISH_SIZE);
+        FishSizeData data = ModDataComponents.get(stack, ModDataComponents.FISH_SIZE);
         return data == null ? FishSizeData.DEFAULT : data;
     }
 
@@ -23,7 +23,7 @@ public final class FishSizes {
     }
 
     public static void attach(ItemStack stack, FishSizeData data) {
-        stack.set(ModDataComponents.FISH_SIZE, data);
+        ModDataComponents.set(stack, ModDataComponents.FISH_SIZE, data);
     }
 
     public static void attachFromRoll(ItemStack stack, float roll, FishSizeRules.Params params) {

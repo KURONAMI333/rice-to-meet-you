@@ -46,31 +46,27 @@ public final class NorenBlock extends Block {
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return state.getValue(FACING).getAxis() == Direction.Axis.Z
                 ? SHAPE_NORTH_SOUTH : SHAPE_EAST_WEST;
     }
 
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
-    @Override
-    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos above = pos.above();
         return level.getBlockState(above).isFaceSturdy(level, above, Direction.DOWN);
     }
 
     //? if >=1.21.11 {
     /*@Override
-    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+    public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
             net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
             BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
         if (direction == Direction.UP && !state.canSurvive(level, pos)) {
@@ -79,8 +75,7 @@ public final class NorenBlock extends Block {
         return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
     }
     *///?} else {
-    @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
             LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (direction == Direction.UP && !state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();
@@ -89,13 +84,11 @@ public final class NorenBlock extends Block {
     }
     //?}
 
-    @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    public BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
-    @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
+    public BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 }

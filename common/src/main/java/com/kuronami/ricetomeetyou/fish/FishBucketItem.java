@@ -34,7 +34,6 @@ public class FishBucketItem extends Item {
         return this.species;
     }
 
-    @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
@@ -50,6 +49,9 @@ public class FishBucketItem extends Item {
         ItemStack bucket = context.getItemInHand();
         FishSizeData data = FishBucket.stored(bucket);
         RiceFish fish = this.type.get().spawn(server,
+                //? if <1.21 {
+                /*new net.minecraft.nbt.CompoundTag(),
+                *///?}
                 //? if >=1.21.11 {
                 /* entity -> entity.setSizeData(data), pos, EntitySpawnReason.BUCKET, true, false);
                 *///?} else {

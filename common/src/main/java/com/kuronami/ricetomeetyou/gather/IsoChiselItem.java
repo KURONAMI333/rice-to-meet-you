@@ -1,6 +1,10 @@
 package com.kuronami.ricetomeetyou.gather;
 
+//? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
+//?} else {
+/*// 1.20.1 は DiggerItem の Tier が属性を持つ。
+*///?}
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -38,40 +42,44 @@ import net.minecraft.world.level.block.Block;
 public final class IsoChiselItem extends DiggerItem {
 
     private static final Tier TIER = new Tier() {
-        @Override
         public int getUses() {
             return 250;
         }
 
-        @Override
         public float getSpeed() {
             return 12.0F;
         }
 
-        @Override
         public float getAttackDamageBonus() {
             return 1.0F;
         }
 
-        @Override
         public TagKey<Block> getIncorrectBlocksForDrops() {
-            return BlockTags.INCORRECT_FOR_IRON_TOOL;
+            return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                    com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "incorrect_for_iron_tool"));
         }
 
-        @Override
+        public int getLevel() {
+            return 2;
+        }
+
         public int getEnchantmentValue() {
             return 14;
         }
 
-        @Override
         public Ingredient getRepairIngredient() {
             return Ingredient.of(Items.IRON_INGOT);
         }
     };
 
     public IsoChiselItem(Item.Properties properties) {
+        //? if >=1.21 {
         super(TIER, ShellfishTags.SHELLFISH,
                 properties.component(DataComponents.ATTRIBUTE_MODIFIERS, createAttributes(TIER, 1.0F, -2.8F)));
+        //?} else {
+        /*// 1.20.1 の DiggerItem は属性引数を取る。
+        super(1.0F, 12.0F, TIER, ShellfishTags.SHELLFISH, properties);
+        *///?}
     }
 }
 //?}

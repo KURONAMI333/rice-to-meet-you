@@ -12,7 +12,11 @@ import com.kuronami.ricetomeetyou.register.ModRecipes;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.RecipeHolder;
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.RecipeHolder;
+*///?}
 import net.minecraft.world.level.Level;
 
 /** 握る型の料理のレシピをデータから引き、出来の付いた料理を作る。 */
@@ -69,7 +73,7 @@ public final class GripRecipes {
         ItemStack base = recipe.result();
         ItemStack result = new ItemStack(base.getItem(), base.getCount());
         if (!ingredients.isEmpty()) {
-            result.set(ModDataComponents.INGREDIENTS, new IngredientListData(ingredients));
+            ModDataComponents.set(result, ModDataComponents.INGREDIENTS, new IngredientListData(ingredients));
         }
         DishFood.apply(result);
         ModDataComponents.setQuality(result, quality);

@@ -39,7 +39,7 @@ public final class FishTags {
             //? if >=1.21.11 {
             /*TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "foods/raw_fish"));
             *///?} else {
-            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "foods/raw_fish"));
+            TagKey.create(Registries.ITEM, com.kuronami.ricetomeetyou.compat.RL.of("c", "foods/raw_fish"));
             //?}
 
     public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWNS_TUNA = biome("spawns_tuna");
@@ -60,7 +60,7 @@ public final class FishTags {
         //? if >=1.21.11 {
         /*return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("rice_to_meet_you", path));
         *///?} else {
-        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", path));
+        return TagKey.create(Registries.ITEM, com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", path));
         //?}
     }
 
@@ -68,7 +68,7 @@ public final class FishTags {
         //? if >=1.21.11 {
         /*return TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("rice_to_meet_you", path));
         *///?} else {
-        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", path));
+        return TagKey.create(Registries.BIOME, com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", path));
         //?}
     }
 }

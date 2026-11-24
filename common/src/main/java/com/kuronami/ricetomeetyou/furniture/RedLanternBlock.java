@@ -33,23 +33,19 @@ public final class RedLanternBlock extends Block {
         this.registerDefaultState(this.stateDefinition.any().setValue(HANGING, false));
     }
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(HANGING);
     }
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return state.getValue(HANGING) ? HANGING_SHAPE : STANDING_SHAPE;
     }
 
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState().setValue(HANGING, context.getClickedFace() == Direction.DOWN);
     }
 
-    @Override
-    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return state.getValue(HANGING)
                 ? canSupportCenter(level, pos.above(), Direction.DOWN)
                 : canSupportCenter(level, pos.below(), Direction.UP);
@@ -57,7 +53,7 @@ public final class RedLanternBlock extends Block {
 
     //? if >=1.21.11 {
     /*@Override
-    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+    public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
             net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
             BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
         Direction support = state.getValue(HANGING) ? Direction.UP : Direction.DOWN;
@@ -67,8 +63,7 @@ public final class RedLanternBlock extends Block {
         return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
     }
     *///?} else {
-    @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
             LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         Direction support = state.getValue(HANGING) ? Direction.UP : Direction.DOWN;
         if (direction == support && !state.canSurvive(level, pos)) {

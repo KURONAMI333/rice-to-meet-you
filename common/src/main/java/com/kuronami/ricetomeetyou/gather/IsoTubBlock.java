@@ -35,8 +35,7 @@ public final class IsoTubBlock extends Block implements EntityBlock {
         super(Block.Properties.of().strength(0.8F).sound(SoundType.WOOD).noOcclusion());
     }
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
@@ -45,18 +44,15 @@ public final class IsoTubBlock extends Block implements EntityBlock {
     }
 
     @Nullable
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return canPlaceAt(context.getLevel(), context.getClickedPos()) ? this.defaultBlockState() : null;
     }
 
     @Nullable
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new IsoTubBlockEntity(pos, state);
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             Player player, BlockHitResult hit) {
         if (level.isClientSide()) {
@@ -89,8 +85,7 @@ public final class IsoTubBlock extends Block implements EntityBlock {
             super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
         }
     }    *///?} else {
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             if (level.getBlockEntity(pos) instanceof IsoTubBlockEntity tub) {
                 for (int i = 0; i < tub.contents().getContainerSize(); i++) {

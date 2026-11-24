@@ -17,7 +17,15 @@ public final class UdonDoughBlock extends Block {
 
     //? if <1.21.11 {
 
+    //? if >=1.21 {
+
     public static final MapCodec<UdonDoughBlock> CODEC = simpleCodec(UdonDoughBlock::new);
+
+    //?} else {
+
+    /*// 1.20.1 はブロックの MapCodec を持たない。
+
+    *///?}
 
     //?}
 
@@ -35,19 +43,18 @@ public final class UdonDoughBlock extends Block {
                 .sound(SoundType.WOOL));
     }
 
-    //? if <1.21.11 {
-    @Override
+    //? if <1.21 {
+    /*// 1.20.1 はブロックの MapCodec を持たない。
+    *///?} else if <1.21.11 {
     protected MapCodec<? extends Block> codec() {
         return CODEC;
     }
     //?}
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BlockStateProperties.AGE_3);
     }
 
-    @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         trample(level, pos, state);
     }
@@ -59,7 +66,6 @@ public final class UdonDoughBlock extends Block {
         trample(level, pos, state);
     }
     *///?} else {
-    @Override
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
         super.fallOn(level, state, pos, entity, fallDistance);
         trample(level, pos, state);

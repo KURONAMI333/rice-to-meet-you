@@ -19,14 +19,14 @@ public final class DeviceTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "heat_sources"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "heat_sources"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "heat_sources"));
             //?}
 
     public static final TagKey<Item> RICE = TagKey.create(Registries.ITEM,
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "rice"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "rice"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "rice"));
             //?}
     public static final TagKey<Item> EDAMAME = itemTag("edamame");
     public static final TagKey<Item> DRIED_SOYBEAN = itemTag("dried_soybean");
@@ -45,7 +45,7 @@ public final class DeviceTags {
         //? if >=1.21.11 {
         /*return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path));
         *///?} else {
-        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path));
+        return TagKey.create(Registries.ITEM, com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, path));
         //?}
     }
 
@@ -53,7 +53,7 @@ public final class DeviceTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "noodle_strainers"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "noodle_strainers"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "noodle_strainers"));
             //?}
 
     private DeviceTags() {

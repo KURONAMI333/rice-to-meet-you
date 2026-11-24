@@ -18,7 +18,7 @@ public final class DiveGearRules {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "shellfish"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "shellfish"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "shellfish"));
             //?}
 
     public static final int VANILLA_AIR_TICKS = 300;

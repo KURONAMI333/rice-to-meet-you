@@ -22,7 +22,15 @@ public final class TengusaBlock extends BushBlock {
 
     //? if <1.21.11 {
 
+    //? if >=1.21 {
+
     public static final MapCodec<TengusaBlock> CODEC = simpleCodec(TengusaBlock::new);
+
+    //?} else {
+
+    /*// 1.20.1 はブロックの MapCodec を持たない。
+
+    *///?}
 
     //?}
 
@@ -32,26 +40,24 @@ public final class TengusaBlock extends BushBlock {
                 .setValue(BlockStateProperties.WATERLOGGED, Boolean.FALSE));
     }
 
-    //? if <1.21.11 {
-    @Override
+    //? if <1.21 {
+    /*// 1.20.1 はブロックの MapCodec を持たない。
+    *///?} else if <1.21.11 {
     protected MapCodec<? extends BushBlock> codec() {
         return CODEC;
     }
     //?}
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BlockStateProperties.WATERLOGGED);
     }
 
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         boolean water = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
         return this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, water);
     }
 
-    @Override
-    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         if (!state.getValue(BlockStateProperties.WATERLOGGED)) {
             return false;
         }
@@ -59,14 +65,12 @@ public final class TengusaBlock extends BushBlock {
         return mayPlaceOn(level.getBlockState(below), level, below);
     }
 
-    @Override
     public FluidState getFluidState(BlockState state) {
         return state.getValue(BlockStateProperties.WATERLOGGED)
                 ? Fluids.WATER.getSource(false)
                 : super.getFluidState(state);
     }
 
-    @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
         return state.is(Blocks.STONE) || state.is(Blocks.COBBLESTONE) || state.is(Blocks.ANDESITE)
                 || state.is(Blocks.DIORITE) || state.is(Blocks.GRANITE) || state.is(Blocks.GRAVEL);

@@ -30,8 +30,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
+//? if >=1.21 {
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
+//?} else {
+/*// 1.20.1 はバケツの ItemStack タグへ直接書く。
+*///?}
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -57,12 +61,20 @@ public class RiceFish extends AbstractSchoolingFish {
         return this.species;
     }
 
-    @Override
+    //? if >=1.21 {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_SIZE, 1.0f);
         builder.define(DATA_TIER, FishTier.NONE.ordinal());
     }
+    //?} else {
+    /*@Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_SIZE, 1.0f);
+        this.entityData.define(DATA_TIER, FishTier.NONE.ordinal());
+    }
+    *///?}
 
     public FishSizeData sizeData() {
         return new FishSizeData(this.entityData.get(DATA_SIZE), tier());
@@ -96,14 +108,12 @@ public class RiceFish extends AbstractSchoolingFish {
         output.putString(TIER_KEY, data.tier().id());
     }
 
-    @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         input.read(SIZE_KEY, com.mojang.serialization.Codec.FLOAT).ifPresent(size ->
                 setSizeData(new FishSizeData(size, FishTier.fromId(input.getStringOr(TIER_KEY, "")))));
     }
     *///?} else {
-    @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         FishSizeData data = sizeData();
@@ -111,7 +121,6 @@ public class RiceFish extends AbstractSchoolingFish {
         tag.putString(TIER_KEY, data.tier().id());
     }
 
-    @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains(SIZE_KEY)) {
@@ -121,18 +130,24 @@ public class RiceFish extends AbstractSchoolingFish {
     }
     //?}
 
-    @Override
     public void saveToBucketTag(ItemStack bucket) {
         super.saveToBucketTag(bucket);
         FishSizeData data = sizeData();
+        //? if >=1.21 {
         CompoundTag tag = bucket.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY).copyTag();
+        //?} else {
+        /*CompoundTag tag = bucket.getOrCreateTag();
+        *///?}
         tag.putFloat(SIZE_KEY, data.size());
         tag.putString(TIER_KEY, data.tier().id());
+        //? if >=1.21 {
         CustomData.set(DataComponents.BUCKET_ENTITY_DATA, bucket, tag);
+        //?} else {
+        /*bucket.getOrCreateTag().merge(tag);
+        *///?}
         FishBucket.capture(bucket, data);
     }
 
-    @Override
     public void loadFromBucketTag(CompoundTag tag) {
         super.loadFromBucketTag(tag);
         //? if >=1.21.11 {
@@ -148,12 +163,10 @@ public class RiceFish extends AbstractSchoolingFish {
         //?}
     }
 
-    @Override
     public ItemStack getBucketItemStack() {
         return this.species.bucketStack();
     }
 
-    @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (!held.is(Items.WATER_BUCKET) || !isAlive()) {
@@ -171,7 +184,7 @@ public class RiceFish extends AbstractSchoolingFish {
         //?}
     }
 
-    @Override
+    //? if >=1.21 {
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean causedByPlayer) {
         super.dropCustomDeathLoot(level, source, causedByPlayer);
         //? if >=1.21.11 {
@@ -180,18 +193,21 @@ public class RiceFish extends AbstractSchoolingFish {
         this.spawnAtLocation(this.species.fishStack(sizeData()));
         //?}
     }
+    //?} else {
+    /*protected void dropCustomDeathLoot(DamageSource source, int lootingMultiplier, boolean causedByPlayer) {
+        super.dropCustomDeathLoot(source, lootingMultiplier, causedByPlayer);
+        this.spawnAtLocation(this.species.fishStack(sizeData()));
+    }
+    *///?}
 
-    @Override
     public int getMaxSchoolSize() {
         return this.species.maxSchoolSize();
     }
 
-    @Override
     public int getMaxSpawnClusterSize() {
         return this.species.maxSchoolSize();
     }
 
-    @Override
     protected SoundEvent getFlopSound() {
         return switch (this.species) {
             case SHRIMP -> SoundEvents.SALMON_FLOP;
@@ -199,7 +215,6 @@ public class RiceFish extends AbstractSchoolingFish {
         };
     }
 
-    @Override
     protected SoundEvent getAmbientSound() {
         return switch (this.species) {
             case SHRIMP -> SoundEvents.SALMON_AMBIENT;
@@ -207,7 +222,6 @@ public class RiceFish extends AbstractSchoolingFish {
         };
     }
 
-    @Override
     protected SoundEvent getDeathSound() {
         return switch (this.species) {
             case SHRIMP -> SoundEvents.SALMON_DEATH;
@@ -215,7 +229,6 @@ public class RiceFish extends AbstractSchoolingFish {
         };
     }
 
-    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return switch (this.species) {
             case SHRIMP -> SoundEvents.SALMON_HURT;

@@ -21,6 +21,10 @@ public class AttributeMobEffect extends MobEffect {
                               ResourceLocation modifierId, double amount, AttributeModifier.Operation operation) {
                               //?}
         super(category, color);
-        this.addAttributeModifier(attribute, modifierId, amount, operation);
+        //? if >=1.21 {
+        this.addAttributeModifier(com.kuronami.ricetomeetyou.compat.Effects.attribute(attribute), modifierId, amount, operation);
+        //?} else {
+        /*this.addAttributeModifier(com.kuronami.ricetomeetyou.compat.Effects.attribute(attribute), modifierId.toString(), amount, operation);
+        *///?}
     }
 }

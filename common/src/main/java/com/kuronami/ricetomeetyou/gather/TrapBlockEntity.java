@@ -174,7 +174,7 @@ public final class TrapBlockEntity extends BlockEntity {
             return ItemStack.EMPTY;
         }
         ItemStack fish = species.fishStack(size);
-        fish.set(ModDataComponents.LIVE_FISH, true);
+        ModDataComponents.set(fish, ModDataComponents.LIVE_FISH, true);
         return fish;
     }
 
@@ -200,7 +200,6 @@ public final class TrapBlockEntity extends BlockEntity {
                 state.setValue(TrapBlock.FILLED, !this.catches.isEmpty()), 3);
     }
 
-    @Override
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
@@ -210,7 +209,7 @@ public final class TrapBlockEntity extends BlockEntity {
             list.add(fish);
         }
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("timer", this.timer);
@@ -220,9 +219,18 @@ public final class TrapBlockEntity extends BlockEntity {
         }
         tag.put("Catches", list);
     }
-    //?}
 
-    @Override
+    //?} else if <1.21 {
+    /*    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putInt("timer", this.timer);
+        ListTag list = new ListTag();
+        for (ItemStack fish : this.catches) {
+            list.add(com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(fish));
+        }
+        tag.put("Catches", list);
+    }
+    *///?}
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
@@ -234,7 +242,7 @@ public final class TrapBlockEntity extends BlockEntity {
             }
         }
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.timer = tag.getInt("timer");
@@ -246,5 +254,18 @@ public final class TrapBlockEntity extends BlockEntity {
             }
         }
     }
-    //?}
+
+    //?} else if <1.21 {
+    /*    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.timer = tag.getInt("timer");
+        this.catches.clear();
+        for (Tag entry : tag.getList("Catches", Tag.TAG_COMPOUND)) {
+            ItemStack fish = com.kuronami.ricetomeetyou.compat.ItemStacks.parse1201((CompoundTag) entry);
+            if (!fish.isEmpty()) {
+                this.catches.add(fish);
+            }
+        }
+    }
+    *///?}
 }

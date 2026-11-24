@@ -23,7 +23,6 @@ public final class SeatEntity extends Entity {
         this.noPhysics = true;
     }
 
-    @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
@@ -36,34 +35,34 @@ public final class SeatEntity extends Entity {
         }
     }
 
-    @Override
+    //? if >=1.21 {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
     }
+    //?} else {
+    /*@Override
+    protected void defineSynchedData() {
+    }
+    *///?}
 
     //? if >=1.21.11 {
     /*@Override
     protected void readAdditionalSaveData(ValueInput input) {
     }
 
-    @Override
     protected void addAdditionalSaveData(ValueOutput output) {
     }
     *///?} else {
-    @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
     }
 
-    @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
     }
     //?}
 
-    @Override
     public boolean shouldBeSaved() {
         return false;
     }
 
-    @Override
     public boolean isPushable() {
         return false;
     }

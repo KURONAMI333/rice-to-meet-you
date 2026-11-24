@@ -10,7 +10,7 @@ public enum Quality implements StringRepresentable {
     FINE("fine", 2),
     SUPERB("superb", 3);
 
-    public static final Codec<Quality> CODEC = StringRepresentable.fromValues(Quality::values);
+    public static final Codec<Quality> CODEC = StringRepresentable.fromEnum(Quality::values);
 
     public static final java.util.function.IntFunction<Quality> BY_ID =
             net.minecraft.util.ByIdMap.continuous(q -> q.id, values(), net.minecraft.util.ByIdMap.OutOfBoundsStrategy.ZERO);
@@ -23,7 +23,6 @@ public enum Quality implements StringRepresentable {
         this.id = id;
     }
 
-    @Override
     public String getSerializedName() {
         return this.name;
     }

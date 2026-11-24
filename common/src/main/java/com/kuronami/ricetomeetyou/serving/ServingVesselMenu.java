@@ -88,18 +88,15 @@ public class ServingVesselMenu extends AbstractContainerMenu {
         }
     }
 
-    @Override
     public boolean clickMenuButton(Player player, int id) {
         select(id);
         return true;
     }
 
-    @Override
     public ItemStack quickMoveStack(Player player, int index) {
         return ItemStack.EMPTY;
     }
 
-    @Override
     public boolean stillValid(Player player) {
         if (this.vessel != null && this.vessel.isRemoved()) {
             return false;

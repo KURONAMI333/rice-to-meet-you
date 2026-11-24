@@ -45,17 +45,17 @@ public final class DishEffects {
         if (eater.level().isClientSide() || quality == Quality.POOR) {
             return;
         }
-        boolean umami = !effects.isEmpty() && eater.hasEffect(ModMobEffects.umami());
+        boolean umami = !effects.isEmpty() && eater.hasEffect(com.kuronami.ricetomeetyou.compat.Effects.effect(ModMobEffects.umami()));
         if (umami) {
             // 先に使い切る（昆布おにぎりで付け直したうま味まで消さない）
-            eater.removeEffect(ModMobEffects.umami());
+            eater.removeEffect(com.kuronami.ricetomeetyou.compat.Effects.effect(ModMobEffects.umami()));
         }
         for (EffectApplication effect : effects) {
             int duration = umami
                     ? (int) Math.round(effect.durationTicks() * EffectRules.UMAMI_DURATION_MULTIPLIER)
                     : effect.durationTicks();
             resolve(effect.effectId()).ifPresent(holder ->
-                    eater.addEffect(new MobEffectInstance(holder, duration)));
+                    eater.addEffect(com.kuronami.ricetomeetyou.compat.Effects.instance(holder, duration)));
         }
         if (contains(effects, EffectIds.GUDAKUSAN) && eater instanceof Player player) {
             // 具だくさん: 満腹度と隠れ値を一度に大きく回復する（続けて満腹にはしない）
@@ -95,16 +95,16 @@ public final class DishEffects {
 
     private static void applyIshairazu(LivingEntity eater) {
         List<Holder<MobEffect>> harmful = eater.getActiveEffects().stream()
-                .map(MobEffectInstance::getEffect)
+                .map(com.kuronami.ricetomeetyou.compat.Effects::holderOf)
                 .filter(holder -> holder.value().getCategory() == MobEffectCategory.HARMFUL)
                 .toList();
         for (Holder<MobEffect> holder : harmful) {
-            eater.removeEffect(holder);
+            eater.removeEffect(com.kuronami.ricetomeetyou.compat.Effects.effect(holder));
         }
         eater.heal(EffectRules.ISHAIRAZU_HEAL);
     }
 
-    static Optional<Holder.Reference<MobEffect>> resolve(String effectId) {
+    static Optional<? extends Holder<MobEffect>> resolve(String effectId) {
         //? if >=1.21.11 {
         /*Identifier id = Identifier.tryParse(effectId);
         *///?} else {
@@ -112,8 +112,11 @@ public final class DishEffects {
         //?}
         //? if >=1.21.11 {
         /*return id == null ? Optional.empty() : BuiltInRegistries.MOB_EFFECT.get(id);
-        *///?} else {
+        *///?} else if >=1.21 {
         return id == null ? Optional.empty() : BuiltInRegistries.MOB_EFFECT.getHolder(id);
-        //?}
+        //?} else {
+        /*return id == null ? Optional.empty()
+                : Optional.of(Holder.direct(BuiltInRegistries.MOB_EFFECT.get(id)));
+        *///?}
     }
 }
