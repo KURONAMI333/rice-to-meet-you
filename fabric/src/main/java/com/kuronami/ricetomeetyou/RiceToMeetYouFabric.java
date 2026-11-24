@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou;
 
 import com.kuronami.ricetomeetyou.device.FabricCapabilities;
+import com.kuronami.ricetomeetyou.event.WandererTrades;
 import com.kuronami.ricetomeetyou.config.DevFastForwardConfig;
 import com.kuronami.ricetomeetyou.config.FishConfig;
 import com.kuronami.ricetomeetyou.config.SquidConfig;
@@ -12,6 +13,7 @@ import com.kuronami.ricetomeetyou.entity.Wagyu;
 import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.network.WorkNetwork;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters;
+import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.WandererTradesEvent;
 import com.kuronami.ricetomeetyou.platform.fabric.FabricEventBridge;
 import com.kuronami.ricetomeetyou.platform.fabric.PersistentData;
 import com.kuronami.ricetomeetyou.register.FabricMenus;
@@ -21,6 +23,7 @@ import com.kuronami.ricetomeetyou.register.ModRegistries;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -42,6 +45,8 @@ public class RiceToMeetYouFabric implements ModInitializer {
         FishParams.set(FishConfig::params);
         WorkNetwork.register();
         FabricEventBridge.register();
+        TradeOfferHelper.registerWanderingTraderOffers(1,
+                trades -> WandererTrades.onWandererTrades(new WandererTradesEvent(trades)));
         FabricDefaultAttributeRegistry.register(net.minecraft.world.entity.EntityType.PLAYER,
                 net.minecraft.world.entity.player.Player.createAttributes()
                         .add(EventAdapters.SWIM_SPEED, 1.0D).build());

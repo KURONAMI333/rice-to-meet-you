@@ -116,6 +116,19 @@ public final class EventAdapters {
         }
     }
 
+    /** 同一の hurt 呼び出しの中だけ使う取り消し印（入れ子の hurt に邪魔されないよう呼び出し側で上書きする）。 */
+    private static final ThreadLocal<Boolean> DAMAGE_CANCELED = ThreadLocal.withInitial(() -> false);
+
+    public static void setDamageCanceled(boolean canceled) {
+        DAMAGE_CANCELED.set(canceled);
+    }
+
+    public static boolean consumeDamageCanceled() {
+        boolean value = DAMAGE_CANCELED.get();
+        DAMAGE_CANCELED.set(false);
+        return value;
+    }
+
     public static class LivingIncomingDamageEvent {
         private final LivingEntity entity;
         private final DamageSource source;
