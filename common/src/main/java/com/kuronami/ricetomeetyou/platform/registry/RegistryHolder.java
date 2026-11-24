@@ -16,6 +16,5 @@ public interface RegistryHolder<T> extends Supplier<T> {
     ResourceLocation getId();
     //?}
 
-    @Override
     T get();
 }

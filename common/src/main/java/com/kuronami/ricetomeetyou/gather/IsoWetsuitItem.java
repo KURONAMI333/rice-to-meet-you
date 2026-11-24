@@ -22,8 +22,14 @@ import net.minecraft.world.item.Item;
 public final class IsoWetsuitItem extends ArmorItem {
 
     public IsoWetsuitItem() {
-        super(ModArmorMaterials.isoHolder(), Type.CHESTPLATE,
-                new Item.Properties().durability(Type.CHESTPLATE.getDurability(5)));
+        super(
+                //? if <1.21 {
+                /*ModArmorMaterials.isoHolder().value()
+                *///?} else {
+                ModArmorMaterials.isoHolder()
+                //?}
+                , Type.CHESTPLATE,
+                new Item.Properties().durability(com.kuronami.ricetomeetyou.compat.Numeric.durability(Type.CHESTPLATE, 5)));
     }
 }
 //?}

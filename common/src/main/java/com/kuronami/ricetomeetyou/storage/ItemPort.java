@@ -91,7 +91,7 @@ public final class ItemPort {
         ItemStack current = this.stacks.get(slot);
         // Stack only identical items: quality, size and poison marks live in data components,
         // so matching the id alone would let a poor dish join a superb stack and become superb.
-        if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, stack)) {
+        if (!current.isEmpty() && !com.kuronami.ricetomeetyou.compat.ItemStacks.same(current, stack)) {
             return false;
         }
         @Nullable
@@ -150,7 +150,37 @@ public final class ItemPort {
         return current.copyWithCount(toExtract);
     }
 
-    //? if <1.21.11 {
+    //? if <1.21 {
+    /*public CompoundTag serialize() {
+        ListTag items = new ListTag();
+        for (int slot = 0; slot < this.stacks.size(); slot++) {
+            ItemStack stack = this.stacks.get(slot);
+            if (!stack.isEmpty()) {
+                CompoundTag tag = new CompoundTag();
+                tag.putInt("Slot", slot);
+                items.add(stack.save(tag));
+            }
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.put("Items", items);
+        tag.putInt("Size", this.stacks.size());
+        return tag;
+    }
+
+    public void deserialize(CompoundTag tag) {
+        ListTag items = tag.getList("Items", Tag.TAG_COMPOUND);
+        for (int i = 0; i < this.stacks.size(); i++) {
+            this.stacks.set(i, ItemStack.EMPTY);
+        }
+        for (int i = 0; i < items.size(); i++) {
+            CompoundTag itemTag = items.getCompound(i);
+            int slot = itemTag.getInt("Slot");
+            if (slot >= 0 && slot < this.stacks.size()) {
+                this.stacks.set(slot, ItemStack.of(itemTag));
+            }
+        }
+    }
+    *///?} else if <1.21.11 {
     public CompoundTag serialize(HolderLookup.Provider registries) {
         ListTag items = new ListTag();
         for (int slot = 0; slot < this.stacks.size(); slot++) {

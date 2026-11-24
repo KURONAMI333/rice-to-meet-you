@@ -58,12 +58,10 @@ public class KamadoBlock extends Block {
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
     }
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
     }
 
-    @Override
     //? if >=1.21.11 {
     /* public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?} else if >=1.21 {
@@ -96,8 +94,7 @@ public class KamadoBlock extends Block {
         //?}
     }
 
-    @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(LIT)) {
             level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
         }

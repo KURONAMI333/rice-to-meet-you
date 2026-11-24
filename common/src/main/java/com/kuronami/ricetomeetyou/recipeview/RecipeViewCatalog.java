@@ -127,7 +127,7 @@ public final class RecipeViewCatalog {
         //? if >=1.21.11 {
         /*return Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
         *///?} else {
-        return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+        return com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, path);
         //?}
     }
 }

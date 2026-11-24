@@ -34,19 +34,19 @@ public final class MatchaMixing {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "mix_matcha");
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "mix_matcha");
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "mix_matcha");
             //?}
     public static final TagKey<Item> HOT_WATER = TagKey.create(Registries.ITEM,
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "hot_water"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "hot_water"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "hot_water"));
             //?}
     public static final TagKey<Item> WHISKS = TagKey.create(Registries.ITEM,
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "tools/whisks"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "tools/whisks"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "tools/whisks"));
             //?}
 
     private MatchaMixing() {

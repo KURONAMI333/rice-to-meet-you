@@ -67,7 +67,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "cut_fish");
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "cut_fish");
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "cut_fish");
             //?}
     //? if >=1.21.11 {
     /*public static final Identifier GRIP_RECIPE =
@@ -77,7 +77,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "grip_nigiri");
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "grip_nigiri");
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "grip_nigiri");
             //?}
 
     //? if >=1.21.11 {
@@ -91,23 +91,19 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         registerDefaultState(this.stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH));
     }
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(HORIZONTAL_FACING);
     }
 
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState().setValue(HORIZONTAL_FACING,
                 context.getHorizontalDirection().getOpposite());
     }
 
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return ModBlockEntities.PREP_TABLE.get().create(pos, state);
     }
 
-    @Override
     //? if >=1.21.11 {
     /* protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?} else if >=1.21 {
@@ -160,14 +156,14 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                         placed.setCount(3);
                     }
                     table.setMaterial(placed);
-                    stack.consume(placed.getCount(), player);
+                    com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack,placed.getCount(), player);
                     //? if >=1.21.11 {
                     /* return InteractionResult.SUCCESS;
                     *///?} else {
                     return ItemInteractionResult.SUCCESS;
                     //?}
                 }
-                stack.consume(1, player);
+                com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack,1, player);
                 //? if >=1.21.11 {
                 /* return InteractionResult.SUCCESS;
                 *///?} else {
@@ -250,7 +246,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                     //?}
                 }
                 table.setTool(oneOf(stack));
-                stack.consume(1, player);
+                com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack,1, player);
                 //? if >=1.21.11 {
                 /* return InteractionResult.SUCCESS;
                 *///?} else {
@@ -302,7 +298,6 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         }
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                             Player player, BlockHitResult hitResult) {
         if (!(level.getBlockEntity(pos) instanceof PrepTableBlockEntity table)) {
@@ -565,7 +560,6 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
         }
     }    *///?} else {
-    @Override
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {

@@ -27,7 +27,6 @@ public class WagyuSpawnEggItem extends Item {
         this.type = type;
     }
 
-    @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         if (level.isClientSide()) {
@@ -38,10 +37,13 @@ public class WagyuSpawnEggItem extends Item {
         }
         BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
         //? if >=1.21.11 {
-        /* Mob mob = this.type.get().spawn(server, null, pos, EntitySpawnReason.SPAWN_ITEM_USE, true, false);
-        *///?} else {
+        /*Mob mob = this.type.get().spawn(server, null, pos, EntitySpawnReason.SPAWN_ITEM_USE, true, false);
+        *///?} else if >=1.21 {
         Mob mob = this.type.get().spawn(server, null, pos, MobSpawnType.SPAWN_EGG, true, false);
-        //?}
+        //?} else {
+        /*Mob mob = this.type.get().spawn(server, new net.minecraft.nbt.CompoundTag(), null, pos,
+                MobSpawnType.SPAWN_EGG, true, false);
+        *///?}
         if (mob == null) {
             return InteractionResult.PASS;
         }

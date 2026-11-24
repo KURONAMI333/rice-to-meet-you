@@ -48,6 +48,13 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
 /*public final class DeviceRecipe implements Recipe<Container> {
 *///?}
 
+    //? if <1.21 {
+    /*@Override
+    public net.minecraft.resources.ResourceLocation getId() {
+        return com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "device");
+    }
+    *///?}
+
     private Boolean onlyItemIngredients;
 
     public static final int MAX_INGREDIENTS = 3;
@@ -59,7 +66,7 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath("minecraft", "water");
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath("minecraft", "water");
+            com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "water");
             //?}
 
     private final RecipeType<DeviceRecipe> type;
@@ -213,7 +220,6 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
     *///?}
 
     //? if >=1.21 {
-    @Override
     public boolean matches(CraftingInput input, Level level) {
         List<ItemStack> available = new ArrayList<>();
         for (int i = 0; i < input.size(); i++) {
@@ -278,48 +284,39 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         return RecipeStackCodec.materialize(this.result);
     }
 
-    @Override
     public boolean showNotification() {
         return true;
     }
 
-    @Override
     public String group() {
         return "";
     }
 
-    @Override
     public PlacementInfo placementInfo() {
         return PlacementInfo.NOT_PLACEABLE;
     }
 
-    @Override
     public RecipeBookCategory recipeBookCategory() {
         return RecipeBookCategories.CRAFTING_MISC;
     }
 
-    @Override
     public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
         return registeredSerializer;
     }
 
-    @Override
     public RecipeType<? extends Recipe<CraftingInput>> getType() {
         return this.type;
     }
     *///?} else {
     //? if >=1.21 {
-    @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         return RecipeStackCodec.materialize(this.result);
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width >= 1 && height >= 1;
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registries) {
         return this.result;
     }
@@ -329,23 +326,19 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         return RecipeStackCodec.materialize(this.result);
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width >= 1 && height >= 1;
     }
 
-    @Override
     public ItemStack getResultItem(RegistryAccess registries) {
         return this.result;
     }
     *///?}
 
-    @Override
     public RecipeSerializer<?> getSerializer() {
         return this.serializer;
     }
 
-    @Override
     public RecipeType<?> getType() {
         return this.type;
     }
@@ -380,7 +373,6 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         private static final StreamCodec<RegistryFriendlyByteBuf, ResourceLocation> FLUID_STREAM =
         //?}
                 new StreamCodec<>() {
-                    @Override
                     //? if >=1.21.11 {
                     /*public Identifier decode(RegistryFriendlyByteBuf buf) {
                     *///?} else {
@@ -393,7 +385,6 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                         //?}
                     }
 
-                    @Override
                     //? if >=1.21.11 {
                     /*public void encode(RegistryFriendlyByteBuf buf, Identifier value) {
                     *///?} else {
@@ -409,7 +400,6 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
 
         private static final StreamCodec<RegistryFriendlyByteBuf, List<Ingredient>> INGREDIENTS_STREAM =
                 new StreamCodec<>() {
-                    @Override
                     public List<Ingredient> decode(RegistryFriendlyByteBuf buf) {
                         int count = buf.readVarInt();
                         if (count < 0 || count > MAX_INGREDIENTS) {
@@ -422,7 +412,6 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                         return ingredients;
                     }
 
-                    @Override
                     public void encode(RegistryFriendlyByteBuf buf, List<Ingredient> ingredients) {
                         buf.writeVarInt(ingredients.size());
                         for (Ingredient ingredient : ingredients) {
@@ -470,7 +459,7 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         public Serializer(RecipeType<DeviceRecipe> type) {
             this.type = type;
             this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                    Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(DeviceRecipe::ingredients),
+                    com.kuronami.ricetomeetyou.compat.IngredientCodecs.CODEC.listOf().fieldOf("ingredients").forGetter(DeviceRecipe::ingredients),
                     Codec.INT.fieldOf("water").forGetter(DeviceRecipe::water),
                     //? if >=1.21.11 {
                     /*Identifier.CODEC.optionalFieldOf("fluid", DeviceRecipe.DEFAULT_FLUID)
@@ -525,7 +514,6 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         }
 
         //? if <1.21.11 {
-        @Override
         //?}
         public MapCodec<DeviceRecipe> codec() {
             return this.codec;
@@ -533,7 +521,6 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
 
         //? if >=1.21 {
         //? if <1.21.11 {
-        @Override
         //?}
         public StreamCodec<RegistryFriendlyByteBuf, DeviceRecipe> streamCodec() {
             return this.streamCodec;
@@ -541,11 +528,10 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         //?} else {
         /*@Override
         public DeviceRecipe fromJson(ResourceLocation id, JsonObject json) {
-            return this.codec.parse(JsonOps.INSTANCE, json).result()
+            return this.codec.codec().parse(JsonOps.INSTANCE, json).result()
                     .orElseThrow(() -> new IllegalArgumentException("Invalid device recipe: " + id));
         }
 
-        @Override
         public DeviceRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
             int count = buf.readVarInt();
             if (count < 0 || count > MAX_INGREDIENTS) {
@@ -566,7 +552,6 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                     duration, (flags & 1) != 0, (flags & 2) != 0);
         }
 
-        @Override
         public void toNetwork(FriendlyByteBuf buf, DeviceRecipe recipe) {
             buf.writeVarInt(recipe.ingredients().size());
             for (Ingredient ingredient : recipe.ingredients()) {

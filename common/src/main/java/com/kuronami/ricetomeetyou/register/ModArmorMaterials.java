@@ -19,11 +19,14 @@ import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
-*///?} else {
+*///?} else if >=1.21 {
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
-//?}
+//?} else {
+/*import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+*///?}
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -49,7 +52,7 @@ public final class ModArmorMaterials {
     public static ArmorMaterial isoMaterial() {
         return ISO;
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     public static final RegistrationProvider<ArmorMaterial> ARMOR_MATERIALS =
             RegistrationProvider.get(Registries.ARMOR_MATERIAL, RiceToMeetYou.MODID);
 
@@ -57,7 +60,7 @@ public final class ModArmorMaterials {
             ARMOR_MATERIALS.register("iso", ModArmorMaterials::iso);
 
     private static final ResourceKey<ArmorMaterial> ISO_KEY = ResourceKey.create(
-            Registries.ARMOR_MATERIAL, ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "iso"));
+            Registries.ARMOR_MATERIAL, com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "iso"));
 
     private static ArmorMaterial iso() {
         Map<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
@@ -72,7 +75,7 @@ public final class ModArmorMaterials {
                 SoundEvents.ARMOR_EQUIP_LEATHER,
                 () -> Ingredient.of(Items.LEATHER),
                 List.of(new ArmorMaterial.Layer(
-                        ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "iso"))),
+                        com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "iso"))),
                 0.0F,
                 0.0F);
     }
@@ -80,7 +83,67 @@ public final class ModArmorMaterials {
     public static Holder<ArmorMaterial> isoHolder() {
         return BuiltInRegistries.ARMOR_MATERIAL.getHolderOrThrow(ISO_KEY);
     }
-    //?}
+    //?} else {
+    /*private static final ArmorMaterial ISO = new ArmorMaterial() {
+        private final Map<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+
+        {
+            defense.put(ArmorItem.Type.BOOTS, 1);
+            defense.put(ArmorItem.Type.LEGGINGS, 2);
+            defense.put(ArmorItem.Type.CHESTPLATE, 3);
+            defense.put(ArmorItem.Type.HELMET, 1);
+        }
+
+        @Override
+        public int getDurabilityForType(ArmorItem.Type type) {
+            return switch (type) {
+                case BOOTS -> 13;
+                case LEGGINGS -> 22;
+                case CHESTPLATE -> 25;
+                default -> 11;
+            };
+        }
+
+        @Override
+        public int getDefenseForType(ArmorItem.Type type) {
+            return defense.getOrDefault(type, 1);
+        }
+
+        @Override
+        public int getEnchantmentValue() {
+            return 15;
+        }
+
+        @Override
+        public net.minecraft.sounds.SoundEvent getEquipSound() {
+            return SoundEvents.ARMOR_EQUIP_LEATHER;
+        }
+
+        @Override
+        public Ingredient getRepairIngredient() {
+            return Ingredient.of(Items.LEATHER);
+        }
+
+        @Override
+        public String getName() {
+            return RiceToMeetYou.MODID + ":iso";
+        }
+
+        @Override
+        public float getToughness() {
+            return 0.0F;
+        }
+
+        @Override
+        public float getKnockbackResistance() {
+            return 0.0F;
+        }
+    };
+
+    public static Holder<ArmorMaterial> isoHolder() {
+        return Holder.direct(ISO);
+    }
+    *///?}
 
     private ModArmorMaterials() {
     }

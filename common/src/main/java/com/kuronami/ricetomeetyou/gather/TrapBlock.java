@@ -46,7 +46,9 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty FILLED = BooleanProperty.create("filled");
 
-    //? if <1.21.11 {
+    //? if <1.21 {
+    /*// 1.20.1 はブロックの MapCodec を持たない。
+    *///?} else if <1.21.11 {
     public static final MapCodec<TrapBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             TrapKind.CODEC.fieldOf("kind").forGetter(TrapBlock::kind),
             propertiesCodec())
@@ -71,7 +73,6 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
             this.name = name;
         }
 
-        @Override
         public String getSerializedName() {
             return this.name;
         }
@@ -94,31 +95,28 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
         return this.kind;
     }
 
-    //? if <1.21.11 {
-    @Override
+    //? if <1.21 {
+    /*// 1.20.1 はブロックの MapCodec を持たない。
+    *///?} else if <1.21.11 {
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
     }
     //?}
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(WATERLOGGED, FILLED);
     }
 
     /** BaseEntityBlock の既定は INVISIBLE で、蛸壺と網の model が描かれなかった。 */
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         boolean water = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
         return this.defaultBlockState().setValue(WATERLOGGED, water);
     }
 
-    @Override
     public FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED)
                 ? Fluids.WATER.getSource(false)
@@ -127,7 +125,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
 
     //? if >=1.21.11 {
     /*@Override
-    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+    public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
             net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos currentPos, Direction facing,
             BlockPos facingPos, BlockState facingState, net.minecraft.util.RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
@@ -136,8 +134,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
         return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
     *///?} else {
-    @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState,
+    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState,
                                      LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (state.getValue(WATERLOGGED)) {
             level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
@@ -146,12 +143,10 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
     }
     //?}
 
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TrapBlockEntity(pos, state);
     }
 
-    @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                   BlockEntityType<T> type) {
         if (level.isClientSide() || type != ModBlockEntities.TRAP.get()) {
@@ -160,7 +155,6 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
         return (l, p, s, be) -> TrapBlockEntity.tick(l, p, s, (TrapBlockEntity) be);
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (level.isClientSide() || !state.getValue(FILLED)
@@ -185,8 +179,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }    *///?} else {
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
                             boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TrapBlockEntity trap) {
             for (ItemStack fish : trap.takeCatchesForRemoval()) {
@@ -198,8 +191,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
     //?}
 
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.kind == TrapKind.FISHING_NET ? FISHING_NET_SHAPE : OCTOPUS_POT_SHAPE;
     }
 

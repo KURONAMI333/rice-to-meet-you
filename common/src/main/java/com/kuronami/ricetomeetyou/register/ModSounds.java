@@ -26,7 +26,7 @@ public final class ModSounds {
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "shitatsuzumi")));
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "shitatsuzumi")));
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "shitatsuzumi")));
                     //?}
 
     public static final RegistryHolder<SoundEvent> CHASEN_MIX = SOUNDS.register("chasen_mix",
@@ -34,7 +34,7 @@ public final class ModSounds {
                     //? if >=1.21.11 {
                     /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "chasen_mix")));
                     *///?} else {
-                    ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "chasen_mix")));
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "chasen_mix")));
                     //?}
 
     private static RegistryHolder<SoundEvent> handWork(String id) {
@@ -43,7 +43,7 @@ public final class ModSounds {
                         //? if >=1.21.11 {
                         /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, id)));
                         *///?} else {
-                        ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, id)));
+                        com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, id)));
                         //?}
     }
 
@@ -79,7 +79,7 @@ public final class ModSounds {
                 .map(h -> h.value()).orElseThrow();
         *///?} else {
         return BuiltInRegistries.SOUND_EVENT.get(
-                ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, HandWorkStyle.of(type).soundId(phase)));
+                com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, HandWorkStyle.of(type).soundId(phase)));
         //?}
     }
 

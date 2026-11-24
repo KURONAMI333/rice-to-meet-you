@@ -56,6 +56,13 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
 /*public final class PrepTableRecipe implements Recipe<Container> {
 *///?}
 
+    //? if <1.21 {
+    /*@Override
+    public net.minecraft.resources.ResourceLocation getId() {
+        return TYPE_ID;
+    }
+    *///?}
+
     //? if >=1.21.11 {
     /*public static final Identifier TYPE_ID =
     *///?} else {
@@ -64,7 +71,7 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "prep_table");
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "prep_table");
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "prep_table");
             //?}
 
     private final Ingredient input;
@@ -156,7 +163,6 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
     }
 
     //? if >=1.21 {
-    @Override
     public boolean matches(CraftingInput input, Level level) {
         if (input.size() < 1) {
             return false;
@@ -181,38 +187,31 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
         return RecipeStackCodec.materialize(this.result);
     }
 
-    @Override
     public boolean showNotification() {
         return true;
     }
 
-    @Override
     public String group() {
         return "";
     }
 
-    @Override
     public PlacementInfo placementInfo() {
         return PlacementInfo.create(this.input);
     }
 
-    @Override
     public RecipeBookCategory recipeBookCategory() {
         return RecipeBookCategories.CRAFTING_MISC;
     }
     *///?} else {
     //? if >=1.21 {
-    @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         return RecipeStackCodec.materialize(this.result);
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width >= 1 && height >= 1;
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registries) {
         return this.result;
     }
@@ -222,12 +221,10 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
         return RecipeStackCodec.materialize(this.result);
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width >= 1 && height >= 1;
     }
 
-    @Override
     public ItemStack getResultItem(RegistryAccess registries) {
         return this.result;
     }
@@ -248,17 +245,14 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
         return registeredSerializer;
     }
 
-    @Override
     public RecipeType<? extends Recipe<CraftingInput>> getType() {
         return this.type;
     }
     *///?} else {
-    @Override
     public RecipeSerializer<?> getSerializer() {
         return this.serializer;
     }
 
-    @Override
     public RecipeType<?> getType() {
         return this.type;
     }
@@ -284,7 +278,6 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
         //? if >=1.21 {
         private static final StreamCodec<RegistryFriendlyByteBuf, List<Ingredient>> EMPTY_SECOND_STREAM =
                 new StreamCodec<>() {
-                    @Override
                     public List<Ingredient> decode(RegistryFriendlyByteBuf buf) {
                         int count = buf.readVarInt();
                         List<Ingredient> ingredients = new ArrayList<>();
@@ -294,7 +287,6 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                         return ingredients;
                     }
 
-                    @Override
                     public void encode(RegistryFriendlyByteBuf buf, List<Ingredient> ingredients) {
                         buf.writeVarInt(ingredients.size());
                         for (Ingredient ingredient : ingredients) {
@@ -314,7 +306,7 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                 //? if >=1.21.11 {
                 /*Identifier.fromNamespaceAndPath("minecraft", "empty");
                 *///?} else {
-                ResourceLocation.fromNamespaceAndPath("minecraft", "empty");
+                com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "empty");
                 //?}
 
         //? if >=1.21 {
@@ -324,7 +316,6 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
         private static final StreamCodec<RegistryFriendlyByteBuf, ResourceLocation> TOOL_STREAM =
         //?}
                 new StreamCodec<>() {
-                    @Override
                     //? if >=1.21.11 {
                     /*public Identifier decode(RegistryFriendlyByteBuf buf) {
                     *///?} else {
@@ -337,7 +328,6 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                         //?}
                     }
 
-                    @Override
                     //? if >=1.21.11 {
                     /*public void encode(RegistryFriendlyByteBuf buf, Identifier value) {
                     *///?} else {
@@ -365,14 +355,14 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
         public Serializer(RecipeType<PrepTableRecipe> type) {
             this.type = type;
             this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                    Ingredient.CODEC.fieldOf("input").forGetter(PrepTableRecipe::input),
+                    com.kuronami.ricetomeetyou.compat.IngredientCodecs.CODEC.fieldOf("input").forGetter(PrepTableRecipe::input),
                     //? if >=1.21.11 {
                     /*Identifier.CODEC.optionalFieldOf("tool").forGetter(recipe ->
                     *///?} else {
                     ResourceLocation.CODEC.optionalFieldOf("tool").forGetter(recipe ->
                     //?}
                             recipe.tool() == null ? java.util.Optional.empty() : java.util.Optional.of(recipe.tool())),
-                    Ingredient.CODEC.optionalFieldOf("second", Ingredients.empty()).forGetter(PrepTableRecipe::second),
+                    com.kuronami.ricetomeetyou.compat.IngredientCodecs.CODEC.optionalFieldOf("second", Ingredients.empty()).forGetter(PrepTableRecipe::second),
                     Codec.INT.optionalFieldOf("strokes", 1).forGetter(PrepTableRecipe::strokes),
                     RecipeStackCodec.CODEC.fieldOf("result").forGetter(PrepTableRecipe::result),
                     RecipeStackCodec.CODEC.optionalFieldOf("byproduct", ItemStack.EMPTY)
@@ -409,7 +399,6 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
         }
 
         //? if <1.21.11 {
-        @Override
         //?}
         public MapCodec<PrepTableRecipe> codec() {
             return this.codec;
@@ -417,7 +406,6 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
 
         //? if >=1.21 {
         //? if <1.21.11 {
-        @Override
         //?}
         public StreamCodec<RegistryFriendlyByteBuf, PrepTableRecipe> streamCodec() {
             return this.streamCodec;
@@ -425,11 +413,10 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
         //?} else {
         /*@Override
         public PrepTableRecipe fromJson(ResourceLocation id, JsonObject json) {
-            return this.codec.parse(JsonOps.INSTANCE, json).result()
+            return this.codec.codec().parse(JsonOps.INSTANCE, json).result()
                     .orElseThrow(() -> new IllegalArgumentException("Invalid prep table recipe: " + id));
         }
 
-        @Override
         public PrepTableRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
             Ingredient input = Ingredient.fromNetwork(buf);
             boolean hasTool = buf.readBoolean();
@@ -441,7 +428,6 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
             return new PrepTableRecipe(type, this, input, tool, second, strokes, result, byproduct);
         }
 
-        @Override
         public void toNetwork(FriendlyByteBuf buf, PrepTableRecipe recipe) {
             recipe.input().toNetwork(buf);
             buf.writeBoolean(recipe.tool() != null);

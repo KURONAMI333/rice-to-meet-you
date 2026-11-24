@@ -26,7 +26,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "knives"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "knives"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "knives"));
             //?}
             //?}
     public static final TagKey<Item> MAKISU = TagKey.create(Registries.ITEM,
@@ -36,7 +36,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "makisu"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "makisu"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "makisu"));
             //?}
             //?}
     /** かき氷削り器。氷を調理台で削る「回す」作業にだけ効く手の道具。 */
@@ -47,7 +47,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "tools/shavers"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "tools/shavers"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "tools/shavers"));
             //?}
             //?}
     /** 調理台に道具として置ける物（包丁・茶筅・てぼなど）。切る作業ができるのは KNIVES だけ。 */
@@ -58,7 +58,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "prep_table_tools"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "prep_table_tools"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "prep_table_tools"));
             //?}
             //?}
     public static final TagKey<Item> DISHES = TagKey.create(Registries.ITEM,
@@ -68,7 +68,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "dishes"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "dishes"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "dishes"));
             //?}
             //?}
     /** 料理だが、調理台の2つ目の材料としては置ける物（太巻きのえび天など）。 */
@@ -79,7 +79,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "prep_second_dishes"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "prep_second_dishes"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "prep_second_dishes"));
             //?}
             //?}
     public static final TagKey<Item> FISHES = TagKey.create(Registries.ITEM,
@@ -89,7 +89,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.parse("minecraft:fishes"));
             *///?} else {
-            ResourceLocation.parse("minecraft:fishes"));
+            com.kuronami.ricetomeetyou.compat.RL.of("minecraft:fishes"));
             //?}
             //?}
     public static final TagKey<Item> SUSHI_RICE = TagKey.create(Registries.ITEM,
@@ -99,7 +99,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "sushi_rice"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "sushi_rice"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "sushi_rice"));
             //?}
             //?}
     public static final TagKey<Item> FILLETS = TagKey.create(Registries.ITEM,
@@ -109,7 +109,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "fillets"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "fillets"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "fillets"));
             //?}
             //?}
     public static final TagKey<Item> COOKED_RICE = TagKey.create(Registries.ITEM,
@@ -119,7 +119,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "cooked_rice"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "cooked_rice"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "cooked_rice"));
             //?}
             //?}
     public static final TagKey<Item> GRILLED_SALMON = TagKey.create(Registries.ITEM,
@@ -129,7 +129,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "grilled_salmon"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "grilled_salmon"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "grilled_salmon"));
             //?}
             //?}
     public static final TagKey<Item> ADZUKI_PASTE = TagKey.create(Registries.ITEM,
@@ -139,7 +139,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "adzuki_paste"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "adzuki_paste"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "adzuki_paste"));
             //?}
             //?}
     public static final TagKey<Item> DANGO = TagKey.create(Registries.ITEM,
@@ -149,7 +149,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "dango"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "dango"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "dango"));
             //?}
             //?}
     public static final TagKey<Item> MOCHI = TagKey.create(Registries.ITEM,
@@ -159,7 +159,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "mochi"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "mochi"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "mochi"));
             //?}
             //?}
     public static final TagKey<Item> ONIGIRI = TagKey.create(Registries.ITEM,
@@ -169,7 +169,7 @@ public final class PrepTags {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "onigiri"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "onigiri"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "onigiri"));
             //?}
             //?}
 

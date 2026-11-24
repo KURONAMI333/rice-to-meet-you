@@ -26,12 +26,10 @@ public final class HarpoonItem extends Item {
         super(properties);
     }
 
-    @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return GatherRules.HARPOON_CHARGE_TICKS;
     }
 
-    @Override
     //? if >=1.21.11 {
     /* public InteractionResult use(Level level, Player player, InteractionHand hand) {
     *///?} else {
@@ -46,7 +44,6 @@ public final class HarpoonItem extends Item {
         //?}
     }
 
-    @Override
     //? if >=1.21.11 {
     /*public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
         releaseHarpoon(stack, level, entity, timeLeft);

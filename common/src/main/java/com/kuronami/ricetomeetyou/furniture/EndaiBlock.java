@@ -37,12 +37,10 @@ public final class EndaiBlock extends TableFurnitureBlock implements SeatBlock {
         super(Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion(), SHAPE);
     }
 
-    @Override
     public double seatHeight() {
         return SEAT_HEIGHT;
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (!player.getMainHandItem().isEmpty()) {
@@ -65,7 +63,6 @@ public final class EndaiBlock extends TableFurnitureBlock implements SeatBlock {
         }
         super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
     }    *///?} else {
-    @Override
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {

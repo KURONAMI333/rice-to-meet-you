@@ -21,7 +21,6 @@ public class Wagyu extends Cow {
         super(type, level);
     }
 
-    @Override
     public Wagyu getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         //? if >=1.21.11 {
         /*return ModEntities.WAGYU.get().create(level, EntitySpawnReason.BREEDING);

@@ -56,7 +56,7 @@ public final class ModCrops {
                 //? if >=1.21.11 {
                 /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path));
                 *///?} else {
-                ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path));
+                com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, path));
                 //?}
     }
 
@@ -64,7 +64,7 @@ public final class ModCrops {
         //? if >=1.21.11 {
         /*return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path));
         *///?} else {
-        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
+        return TagKey.create(Registries.ITEM, com.kuronami.ricetomeetyou.compat.RL.of("c", path));
         //?}
     }
 

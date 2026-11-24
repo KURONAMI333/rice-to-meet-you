@@ -18,14 +18,14 @@ public enum DeviceKind {
     //? if >=1.21.11 {
     /*KAMA("kamado", true, true, null, Identifier.fromNamespaceAndPath("minecraft", "water"),
     *///?} else {
-    KAMA("kamado", true, true, null, ResourceLocation.fromNamespaceAndPath("minecraft", "water"),
+    KAMA("kamado", true, true, null, com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "water"),
     //?}
             new PlacementShape(1, 0, 1, 15, 11, 15, 11.0D / 16.0D, 3, 3, 13, 13)),
     SHIKOMI_DARU("fermentation", true, false, HandWorkType.MIX,
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath("minecraft", "water"),
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath("minecraft", "water"),
+            com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "water"),
             //?}
             new PlacementShape(1, 0, 1, 15, 16, 15, 1.0D, 3, 3, 13, 13)),
     SUSHI_OKE("sushi_mixing", false, false, HandWorkType.MIX, null,
@@ -33,7 +33,7 @@ public enum DeviceKind {
     //? if >=1.21.11 {
     /*POT("pot", true, true, HandWorkType.LIFT, Identifier.fromNamespaceAndPath("minecraft", "water"),
     *///?} else {
-    POT("pot", true, true, HandWorkType.LIFT, ResourceLocation.fromNamespaceAndPath("minecraft", "water"),
+    POT("pot", true, true, HandWorkType.LIFT, com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "water"),
     //?}
             new PlacementShape(1, 0, 3, 15, 7, 13, 7.0D / 16.0D, 3, 5, 13, 11)),
     PAN("pan", false, true, HandWorkType.TURN, null,
@@ -51,7 +51,7 @@ public enum DeviceKind {
     //? if >=1.21.11 {
     /*STEAMER("steaming", true, true, null, Identifier.fromNamespaceAndPath("minecraft", "water"),
     *///?} else {
-    STEAMER("steaming", true, true, null, ResourceLocation.fromNamespaceAndPath("minecraft", "water"),
+    STEAMER("steaming", true, true, null, com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "water"),
     //?}
             new PlacementShape(2, 0, 2, 14, 12, 14, 12.0D / 16.0D, 4, 4, 12, 12)),
     MORTAR("pounding", false, false, HandWorkType.POUND, null,
@@ -93,7 +93,7 @@ public enum DeviceKind {
         //? if >=1.21.11 {
         /*return Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, this.recipePath);
         *///?} else {
-        return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, this.recipePath);
+        return com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, this.recipePath);
         //?}
     }
 

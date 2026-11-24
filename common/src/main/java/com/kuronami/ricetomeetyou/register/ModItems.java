@@ -869,8 +869,7 @@ public final class ModItems {
                             ModCrops.BLOCKS.get(crop.id()).get(), new Item.Properties()));
                     //?}
             RegistryHolder<Item> produce = ITEMS.register(crop.produceId(), () -> crop.id().equals("strawberry")
-                    ? new Item(new Item.Properties().food(new FoodProperties.Builder()
-                            .nutrition(2).saturationModifier(0.1f).build()))
+                    ? new Item(new Item.Properties().food(com.kuronami.ricetomeetyou.compat.Numeric.food(2, 0.1f)))
                     : new Item(new Item.Properties()));
             ModCrops.SEEDS.put(crop.id(), seed);
             ModCrops.PRODUCE.put(crop.id(), produce);

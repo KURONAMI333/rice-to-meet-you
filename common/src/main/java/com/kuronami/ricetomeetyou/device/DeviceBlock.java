@@ -44,17 +44,14 @@ public class DeviceBlock extends Block implements EntityBlock {
         return this.kind;
     }
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.kind.placement().box();
     }
 
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new DeviceBlockEntity(pos, state);
     }
 
-    @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                    BlockEntityType<T> type) {
         if (level.isClientSide()) {
@@ -66,7 +63,6 @@ public class DeviceBlock extends Block implements EntityBlock {
         return (level1, pos1, state1, entity) -> ((DeviceBlockEntity) entity).serverTick();
     }
 
-    @Override
     //? if >=1.21.11 {
     /* public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?} else if >=1.21 {
@@ -131,7 +127,6 @@ public class DeviceBlock extends Block implements EntityBlock {
         //?}
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (!this.kind.usesHandWork() || level.isClientSide()) {
@@ -161,8 +156,7 @@ public class DeviceBlock extends Block implements EntityBlock {
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }    *///?} else {
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DeviceBlockEntity device) {
             for (int slot = 0; slot < device.slotCount(); slot++) {
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), device.stackInSlot(slot));

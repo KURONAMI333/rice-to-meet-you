@@ -82,14 +82,12 @@ public final class DishCatalog {
     private static final List<FixedDish> EXTRA_FIXED = new ArrayList<>();
 
     public static final List<FixedDish> FIXED = new AbstractList<>() {
-        @Override
         public FixedDish get(int index) {
             return index < BASE_FIXED.size()
                     ? BASE_FIXED.get(index)
                     : EXTRA_FIXED.get(index - BASE_FIXED.size());
         }
 
-        @Override
         public int size() {
             return BASE_FIXED.size() + EXTRA_FIXED.size();
         }

@@ -153,7 +153,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     private boolean isLeftover(int slot, ItemStack onTable) {
         ItemStack mark = slot == MATERIAL_SLOT ? this.materialLeftover
                 : slot == SECOND_SLOT ? this.secondLeftover : ItemStack.EMPTY;
-        return !mark.isEmpty() && ItemStack.isSameItemSameComponents(onTable, mark);
+        return !mark.isEmpty() && com.kuronami.ricetomeetyou.compat.ItemStacks.same(onTable, mark);
     }
 
     private void setLeftover(int slot, ItemStack mark) {
@@ -284,7 +284,6 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         return PrepTableRun.canCut(length, tier, FishParams.get());
     }
 
-    @Override
     public List<ItemStack> currentMaterials() {
         List<ItemStack> result = new java.util.ArrayList<>(2);
         if (!this.material.isEmpty()) {
@@ -296,12 +295,10 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         return List.copyOf(result);
     }
 
-    @Override
     public boolean isWithinReach(Vec3 workerPosition, BlockPos pos) {
         return WorkSite.withinBlockReach(workerPosition, this.worldPosition);
     }
 
-    @Override
     public void finish(Quality quality) {
         if (KakigoriShaving.isIce(this.material)) {
             ItemStack shaved = KakigoriShaving.result(quality);
@@ -396,7 +393,6 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         }
     }
 
-    @Override
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
@@ -416,7 +412,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             output.store("secondLeftover", ItemStack.CODEC, this.secondLeftover);
         }
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (!this.material.isEmpty()) {
@@ -435,9 +431,27 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             tag.put("secondLeftover", this.secondLeftover.save(registries));
         }
     }
-    //?}
+    //?} else if <1.21 {
+    /*protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        if (!this.material.isEmpty()) {
+            tag.put("material", com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(this.material));
+        }
+        if (!this.second.isEmpty()) {
+            tag.put("second", com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(this.second));
+        }
+        if (!this.tool.isEmpty()) {
+            tag.put("tool", com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(this.tool));
+        }
+        if (!this.materialLeftover.isEmpty()) {
+            tag.put("materialLeftover", com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(this.materialLeftover));
+        }
+        if (!this.secondLeftover.isEmpty()) {
+            tag.put("secondLeftover", com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(this.secondLeftover));
+        }
+    }
+    *///?}
 
-    @Override
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
@@ -448,7 +462,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         this.materialLeftover = input.read("materialLeftover", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         this.secondLeftover = input.read("secondLeftover", ItemStack.CODEC).orElse(ItemStack.EMPTY);
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         // 空の欄は保存されないので、読む前に空へ戻す（更新パケットで取り除いた物がクライアントに残らないように）。
@@ -469,23 +483,41 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         this.secondLeftover = tag.contains("secondLeftover")
                 ? ItemStack.parse(registries, tag.get("secondLeftover")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
     }
-    //?}
+    //?} else if <1.21 {
+    /*public void load(CompoundTag tag) {
+        super.load(tag);
+        this.material = tag.contains("material")
+                ? com.kuronami.ricetomeetyou.compat.ItemStacks.parse1201(tag.get("material")) : ItemStack.EMPTY;
+        this.second = tag.contains("second")
+                ? com.kuronami.ricetomeetyou.compat.ItemStacks.parse1201(tag.get("second")) : ItemStack.EMPTY;
+        this.tool = tag.contains("tool")
+                ? com.kuronami.ricetomeetyou.compat.ItemStacks.parse1201(tag.get("tool")) : ItemStack.EMPTY;
+        this.materialLeftover = tag.contains("materialLeftover")
+                ? com.kuronami.ricetomeetyou.compat.ItemStacks.parse1201(tag.get("materialLeftover")) : ItemStack.EMPTY;
+        this.secondLeftover = tag.contains("secondLeftover")
+                ? com.kuronami.ricetomeetyou.compat.ItemStacks.parse1201(tag.get("secondLeftover")) : ItemStack.EMPTY;
+    }
+    *///?}
 
-    @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    @Override
     //? if >=1.21.11 {
     /*public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return this.saveCustomOnly(registries);
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         this.saveAdditional(tag, registries);
         return tag;
     }
-    //?}
+    //?} else if <1.21 {
+    /*public CompoundTag getUpdateTag() {
+        CompoundTag tag = super.getUpdateTag();
+        this.saveAdditional(tag);
+        return tag;
+    }
+    *///?}
 }

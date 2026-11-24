@@ -44,7 +44,7 @@ public final class TableSurface {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "table_surfaces"));
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "table_surfaces"));
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "table_surfaces"));
             //?}
 
     private TableSurface() {

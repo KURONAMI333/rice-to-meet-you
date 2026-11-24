@@ -284,7 +284,6 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return outcome.result() == WorkResult.COMPLETED;
     }
 
-    @Override
     public List<ItemStack> currentMaterials() {
         List<ItemStack> materials = new ArrayList<>();
         for (int slot = INPUT_A; slot < OUTPUT; slot++) {
@@ -296,12 +295,10 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return materials;
     }
 
-    @Override
     public boolean isWithinReach(Vec3 workerPosition, BlockPos pos) {
         return WorkSite.withinBlockReach(workerPosition, this.worldPosition);
     }
 
-    @Override
     public void finish(Quality quality) {
         DeviceRecipe recipe = this.currentRecipe();
         if (recipe == null || !recipe.requiresHandWork() || !this.items.get(OUTPUT).isEmpty()) {
@@ -346,7 +343,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             }
             return move <= 0 ? stack : stack.copyWithCount(stack.getCount() - move);
         }
-        if (!ItemStack.isSameItemSameComponents(current, stack)) {
+        if (!com.kuronami.ricetomeetyou.compat.ItemStacks.same(current, stack)) {
             return stack;
         }
         int move = Math.min(limit - current.getCount(), stack.getCount());
@@ -511,7 +508,6 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return this.activeRecipe;
     }
 
-    @Override
     public void setChanged() {
         super.setChanged();
         if (this.level != null && !this.level.isClientSide()) {
@@ -519,31 +515,38 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
     }
 
-    @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    @Override
     //? if >=1.21.11 {
     /*public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return this.saveCustomOnly(registries);
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         this.saveAdditional(tag, registries);
         return tag;
     }
-    //?}
 
-    //? if <1.21.11 {
+    //?} else if <1.21 {
+    /*    public CompoundTag getUpdateTag() {
+        CompoundTag tag = new CompoundTag();
+        this.saveAdditional(tag);
+        return tag;
+    }
+    *///?}
+    //? if <1.21 {
+    /*public void readUpdateTag(CompoundTag tag) {
+        this.load(tag);
+    }
+    *///?} else if <1.21.11 {
     public void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
         this.loadAdditional(tag, registries);
     }
     //?}
 
-    @Override
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
@@ -560,7 +563,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             list.add(this.items.get(i));
         }
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("fluid", this.fluidId.toString());
@@ -578,9 +581,26 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
         tag.put("Items", list);
     }
-    //?}
 
-    @Override
+    //?} else if <1.21 {
+    /*    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putString("fluid", this.fluidId.toString());
+        tag.putInt("water", this.water);
+        tag.putInt("progress", this.progress);
+        tag.putBoolean("handWorkDone", this.handWorkDone);
+        if (this.pendingQuality != null) {
+            tag.putString("pendingQuality", this.pendingQuality.getSerializedName());
+        }
+        tag.putBoolean("pendingAuto", this.pendingAuto);
+        ListTag list = new ListTag();
+        for (int i = 0; i < SLOTS; i++) {
+            ItemStack stack = this.items.get(i);
+            list.add(stack.isEmpty() ? new CompoundTag() : (CompoundTag) com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(stack));
+        }
+        tag.put("Items", list);
+    }
+    *///?}
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
@@ -606,11 +626,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             this.items.set(slot++, entry);
         }
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         String savedFluid = tag.getString("fluid");
-        this.fluidId = savedFluid.isEmpty() ? WATER_ID : ResourceLocation.parse(savedFluid);
+        this.fluidId = savedFluid.isEmpty() ? WATER_ID : com.kuronami.ricetomeetyou.compat.RL.of(savedFluid);
         this.water = tag.getInt("water");
         this.progress = tag.getInt("progress");
         this.handWorkDone = tag.getBoolean("handWorkDone");
@@ -629,5 +649,29 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             this.items.set(i, entry.isEmpty() ? ItemStack.EMPTY : ItemStack.parseOptional(registries, entry));
         }
     }
-    //?}
+
+    //?} else if <1.21 {
+    /*    public void load(CompoundTag tag) {
+        super.load(tag);
+        String savedFluid = tag.getString("fluid");
+        this.fluidId = savedFluid.isEmpty() ? WATER_ID : com.kuronami.ricetomeetyou.compat.RL.of(savedFluid);
+        this.water = tag.getInt("water");
+        this.progress = tag.getInt("progress");
+        this.handWorkDone = tag.getBoolean("handWorkDone");
+        this.pendingAuto = tag.getBoolean("pendingAuto");
+        this.pendingQuality = null;
+        String savedQuality = tag.getString("pendingQuality");
+        for (Quality quality : Quality.values()) {
+            if (quality.getSerializedName().equals(savedQuality)) {
+                this.pendingQuality = quality;
+                break;
+            }
+        }
+        ListTag list = tag.getList("Items", Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(SLOTS, list.size()); i++) {
+            CompoundTag entry = list.getCompound(i);
+            this.items.set(i, entry.isEmpty() ? ItemStack.EMPTY : com.kuronami.ricetomeetyou.compat.ItemStacks.parse1201(entry));
+        }
+    }
+    *///?}
 }

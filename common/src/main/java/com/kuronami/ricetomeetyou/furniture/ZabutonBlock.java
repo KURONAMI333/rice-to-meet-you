@@ -31,17 +31,14 @@ public final class ZabutonBlock extends Block implements SeatBlock {
         super(Properties.of().strength(0.5F).sound(SoundType.WOOL).noOcclusion());
     }
 
-    @Override
     public double seatHeight() {
         return SEAT_HEIGHT;
     }
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         return SeatBlock.sit(level, pos, player, SEAT_HEIGHT);
@@ -56,7 +53,6 @@ public final class ZabutonBlock extends Block implements SeatBlock {
         }
         super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
     }    *///?} else {
-    @Override
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {

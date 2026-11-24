@@ -40,18 +40,15 @@ public final class FoodContainerBlock extends Block implements EntityBlock {
         return this.kind;
     }
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.kind.placement().box();
     }
 
     @Nullable
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return FoodContainerBlockEntity.create(pos, state);
     }
 
-    @Override
     //? if >=1.21.11 {
     /* protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?} else if >=1.21 {
@@ -95,7 +92,6 @@ public final class FoodContainerBlock extends Block implements EntityBlock {
         //?}
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         if (level.isClientSide()) {
@@ -130,8 +126,7 @@ public final class FoodContainerBlock extends Block implements EntityBlock {
             super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
         }
     }    *///?} else {
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             if (level.getBlockEntity(pos) instanceof FoodContainerBlockEntity container) {
                 ItemStack contents = container.storedStack().copy();

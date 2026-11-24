@@ -35,7 +35,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public final class ShellfishBlock extends BushBlock implements SimpleWaterloggedBlock {
 
-    //? if <1.21.11 {
+    //? if <1.21 {
+    /*// 1.20.1 はブロックの MapCodec を持たない。
+    *///?} else if <1.21.11 {
     public static final MapCodec<ShellfishBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Kind.CODEC.fieldOf("kind").forGetter(ShellfishBlock::kind),
             propertiesCodec())
@@ -68,7 +70,6 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
             this.maxWaterDepth = maxWaterDepth;
         }
 
-        @Override
         public String getSerializedName() {
             return this.name;
         }
@@ -94,33 +95,30 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
         return this.kind;
     }
 
-    //? if <1.21.11 {
-    @Override
+    //? if <1.21 {
+    /*// 1.20.1 はブロックの MapCodec を持たない。
+    *///?} else if <1.21.11 {
     protected MapCodec<? extends BushBlock> codec() {
         return CODEC;
     }
     //?}
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BlockStateProperties.WATERLOGGED);
     }
 
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         boolean water = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
         return this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, water);
     }
 
-    @Override
     public FluidState getFluidState(BlockState state) {
         return state.getValue(BlockStateProperties.WATERLOGGED)
                 ? Fluids.WATER.getSource(false)
                 : super.getFluidState(state);
     }
 
-    @Override
-    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos below = pos.below();
         if (!this.kind.canSitOn(level.getBlockState(below))) {
             return false;
@@ -145,7 +143,7 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
 
     //? if >=1.21.11 {
     /*@Override
-    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+    public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
             net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos currentPos, Direction facing,
             BlockPos facingPos, BlockState facingState, net.minecraft.util.RandomSource random) {
         if (state.getValue(BlockStateProperties.WATERLOGGED)) {
@@ -154,8 +152,7 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
         return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
     *///?} else {
-    @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState,
+    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState,
                                      LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (state.getValue(BlockStateProperties.WATERLOGGED)) {
             level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
@@ -164,8 +161,7 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
     }
     //?}
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.kind == Kind.SEA_URCHIN ? SEA_URCHIN_SHAPE : SHELLFISH_SHAPE;
     }
 

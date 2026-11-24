@@ -70,7 +70,7 @@ public final class NigiriRecipes {
         //? if >=1.21.11 {
         /*Item item = BuiltInRegistries.ITEM.get(Identifier.parse(id)).map(h -> h.value()).orElse(Items.AIR);
         *///?} else {
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        Item item = BuiltInRegistries.ITEM.get(com.kuronami.ricetomeetyou.compat.RL.of(id));
         //?}
         if (item == Items.AIR) {
             return ItemStack.EMPTY;

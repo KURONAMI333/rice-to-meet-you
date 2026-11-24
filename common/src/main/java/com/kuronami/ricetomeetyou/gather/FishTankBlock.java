@@ -36,12 +36,10 @@ public class FishTankBlock extends Block implements EntityBlock {
         super(Properties.of().strength(0.8F).noOcclusion());
     }
 
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new FishTankBlockEntity(pos, state);
     }
 
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
@@ -55,7 +53,6 @@ public class FishTankBlock extends Block implements EntityBlock {
         return shape.withinLimit() ? this.defaultBlockState() : null;
     }
 
-    @Override
     //? if >=1.21.11 {
     /* public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?} else if >=1.21 {
@@ -140,7 +137,7 @@ public class FishTankBlock extends Block implements EntityBlock {
         }
         target.setWater(true);
         FishTankBlockEntity.sync(cluster);
-        stack.consume(1, player);
+        com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack,1, player);
         give(player, new ItemStack(Items.BUCKET));
         return true;
     }
@@ -174,11 +171,10 @@ public class FishTankBlock extends Block implements EntityBlock {
         FishTankBlockEntity target = cluster.get(0);
         target.addFish(stack);
         FishTankBlockEntity.sync(cluster);
-        stack.consume(1, player);
+        com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack,1, player);
         return true;
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, pos);
@@ -238,8 +234,7 @@ public class FishTankBlock extends Block implements EntityBlock {
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }    *///?} else {
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
                             boolean movedByPiston) {
         if (state.is(newState.getBlock())) {
             return;

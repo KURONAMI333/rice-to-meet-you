@@ -47,12 +47,10 @@ public record RamenOrderData(String dishId, String form, int[] values) {
         return new RamenOrderData(dishId, "", new int[0]);
     }
 
-    @Override
     public int[] values() {
         return values.clone();
     }
 
-    @Override
     public boolean equals(Object other) {
         if (this == other) {
             return true;
@@ -64,7 +62,6 @@ public record RamenOrderData(String dishId, String form, int[] values) {
                 && Arrays.equals(this.values, data.values);
     }
 
-    @Override
     public int hashCode() {
         return 31 * (31 * this.dishId.hashCode() + this.form.hashCode()) + Arrays.hashCode(this.values);
     }

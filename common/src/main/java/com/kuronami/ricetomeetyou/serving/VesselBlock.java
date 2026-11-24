@@ -72,12 +72,10 @@ public class VesselBlock extends Block implements EntityBlock {
         return this.definition;
     }
 
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(SINK);
     }
 
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState().setValue(SINK,
                 sinkFor(context.getLevel(), context.getClickedPos().below()));
@@ -85,7 +83,7 @@ public class VesselBlock extends Block implements EntityBlock {
 
     //? if >=1.21.11 {
     /*@Override
-    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+    public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
             net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
             BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
         if (direction == Direction.DOWN) {
@@ -97,8 +95,7 @@ public class VesselBlock extends Block implements EntityBlock {
         return state;
     }
     *///?} else {
-    @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
                                      LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (direction == Direction.DOWN) {
             int sink = sinkFor(neighborState, level, neighborPos);
@@ -114,8 +111,7 @@ public class VesselBlock extends Block implements EntityBlock {
      * コマンドや構造物で置かれた器も、真下の台に合わせて sink を決め直す。
      * 同じブロックの置き直しでは何もしないので、無限に更新しない。
      */
-    @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         if (!oldState.is(state.getBlock())) {
             int sink = sinkFor(level, pos.below());
             if (sink != state.getValue(SINK)) {
@@ -150,19 +146,16 @@ public class VesselBlock extends Block implements EntityBlock {
         return -state.getValue(SINK) / 16.0D;
     }
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape box = this.definition.shape().box();
         int sink = state.getValue(SINK);
         return sink == 0 ? box : box.move(0.0D, -sink / 16.0D, 0.0D);
     }
 
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new VesselBlockEntity(pos, state, this.definition);
     }
 
-    @Override
     //? if >=1.21.11 {
     /* public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?} else if >=1.21 {
@@ -220,7 +213,7 @@ public class VesselBlock extends Block implements EntityBlock {
                 var cells = vessel.contents().cellsForPersistence();
                 cells.clear();
                 cells.put(0, refilled);
-                stack.consume(1, player);
+                com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack,1, player);
                 vessel.markChanged();
                 //? if >=1.21.11 {
                 /* return InteractionResult.SUCCESS;
@@ -250,13 +243,12 @@ public class VesselBlock extends Block implements EntityBlock {
         if (!vessel.contents().place(uv[0], uv[1], portion)) {
             return false;
         }
-        stack.consume(1, player);
+        com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack,1, player);
         give(player, new ItemStack(Items.GLASS_BOTTLE));
         vessel.markChanged();
         return true;
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
@@ -281,7 +273,7 @@ public class VesselBlock extends Block implements EntityBlock {
         if (!placePortion(vessel, stack.copyWithCount(1), uv[0], uv[1])) {
             return false;
         }
-        stack.consume(1, player);
+        com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack,1, player);
         return true;
     }
 
@@ -427,7 +419,11 @@ public class VesselBlock extends Block implements EntityBlock {
             food = com.kuronami.ricetomeetyou.dish.DishFood.PROPERTIES;
         }
         if (food != null) {
+            //? if >=1.21 {
             player.getFoodData().eat(food);
+            //?} else {
+            /*player.getFoodData().eat(food.getNutrition(), food.getSaturationModifier());
+            *///?}
         }
         vessel.markChanged();
         if (BowlAssembly.isRamen(eaten)) {
@@ -511,8 +507,7 @@ public class VesselBlock extends Block implements EntityBlock {
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }    *///?} else {
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VesselBlockEntity vessel) {
             for (ItemStack stack : vessel.contents().placedItems()) {
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.copy());

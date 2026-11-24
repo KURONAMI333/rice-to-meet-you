@@ -53,6 +53,13 @@ public final class GripRecipe implements Recipe<CraftingInput> {
 /*public final class GripRecipe implements Recipe<Container> {
 *///?}
 
+    //? if <1.21 {
+    /*@Override
+    public net.minecraft.resources.ResourceLocation getId() {
+        return com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "grip");
+    }
+    *///?}
+
     private final Ingredient input;
     private final Ingredient second;
     private final int materialCount;
@@ -146,7 +153,6 @@ public final class GripRecipe implements Recipe<CraftingInput> {
     }
 
     //? if >=1.21 {
-    @Override
     public boolean matches(CraftingInput input, Level level) {
         return false;
     }
@@ -163,48 +169,39 @@ public final class GripRecipe implements Recipe<CraftingInput> {
         return RecipeStackCodec.materialize(this.result);
     }
 
-    @Override
     public boolean showNotification() {
         return true;
     }
 
-    @Override
     public String group() {
         return "";
     }
 
-    @Override
     public PlacementInfo placementInfo() {
         return PlacementInfo.NOT_PLACEABLE;
     }
 
-    @Override
     public RecipeBookCategory recipeBookCategory() {
         return RecipeBookCategories.CRAFTING_MISC;
     }
 
-    @Override
     public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
         return registeredSerializer;
     }
 
-    @Override
     public RecipeType<? extends Recipe<CraftingInput>> getType() {
         return this.type;
     }
     *///?} else {
     //? if >=1.21 {
-    @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         return RecipeStackCodec.materialize(this.result);
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return false;
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registries) {
         return this.result;
     }
@@ -214,23 +211,19 @@ public final class GripRecipe implements Recipe<CraftingInput> {
         return RecipeStackCodec.materialize(this.result);
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return false;
     }
 
-    @Override
     public ItemStack getResultItem(RegistryAccess registries) {
         return this.result;
     }
     *///?}
 
-    @Override
     public RecipeSerializer<?> getSerializer() {
         return this.serializer;
     }
 
-    @Override
     public RecipeType<?> getType() {
         return this.type;
     }
@@ -269,8 +262,8 @@ public final class GripRecipe implements Recipe<CraftingInput> {
         public Serializer(RecipeType<GripRecipe> type) {
             this.type = type;
             this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                    Ingredient.CODEC.fieldOf("input").forGetter(GripRecipe::input),
-                    Ingredient.CODEC.optionalFieldOf("second", Ingredients.empty()).forGetter(GripRecipe::second),
+                    com.kuronami.ricetomeetyou.compat.IngredientCodecs.CODEC.fieldOf("input").forGetter(GripRecipe::input),
+                    com.kuronami.ricetomeetyou.compat.IngredientCodecs.CODEC.optionalFieldOf("second", Ingredients.empty()).forGetter(GripRecipe::second),
                     Codec.INT.optionalFieldOf("material_count", 1).forGetter(GripRecipe::materialCount),
                     RecipeStackCodec.CODEC.fieldOf("result").forGetter(GripRecipe::result),
                     Codec.BOOL.optionalFieldOf("part_quality", false).forGetter(GripRecipe::partQuality),
@@ -299,7 +292,6 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                     *///?} else {
                     new StreamCodec<RegistryFriendlyByteBuf, ResourceLocation>() {
                     //?}
-                        @Override
                         //? if >=1.21.11 {
                         /*public Identifier decode(RegistryFriendlyByteBuf buf) {
                         *///?} else {
@@ -313,12 +305,11 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                             //? if >=1.21.11 {
                             /*return id.equals(Identifier.fromNamespaceAndPath("minecraft", "empty"))
                             *///?} else {
-                            return id.equals(ResourceLocation.fromNamespaceAndPath("minecraft", "empty"))
+                            return id.equals(com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "empty"))
                             //?}
                                     ? null : id;
                         }
 
-                        @Override
                         //? if >=1.21.11 {
                         /*public void encode(RegistryFriendlyByteBuf buf, Identifier value) {
                         *///?} else {
@@ -332,7 +323,7 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                                     //? if >=1.21.11 {
                                     /* ? Identifier.fromNamespaceAndPath("minecraft", "empty") : value);
                                     *///?} else {
-                                    ? ResourceLocation.fromNamespaceAndPath("minecraft", "empty") : value);
+                                    ? com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "empty") : value);
                                     //?}
                         }
                     }, GripRecipe::tool,
@@ -349,7 +340,6 @@ public final class GripRecipe implements Recipe<CraftingInput> {
         }
 
         //? if <1.21.11 {
-        @Override
         //?}
         public MapCodec<GripRecipe> codec() {
             return this.codec;
@@ -357,7 +347,6 @@ public final class GripRecipe implements Recipe<CraftingInput> {
 
         //? if >=1.21 {
         //? if <1.21.11 {
-        @Override
         //?}
         public StreamCodec<RegistryFriendlyByteBuf, GripRecipe> streamCodec() {
             return this.streamCodec;
@@ -365,11 +354,10 @@ public final class GripRecipe implements Recipe<CraftingInput> {
         //?} else {
         /*@Override
         public GripRecipe fromJson(ResourceLocation id, JsonObject json) {
-            return this.codec.parse(JsonOps.INSTANCE, json).result()
+            return this.codec.codec().parse(JsonOps.INSTANCE, json).result()
                     .orElseThrow(() -> new IllegalArgumentException("Invalid grip recipe: " + id));
         }
 
-        @Override
         public GripRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
             Ingredient input = Ingredient.fromNetwork(buf);
             Ingredient second = Ingredient.fromNetwork(buf);
@@ -381,7 +369,6 @@ public final class GripRecipe implements Recipe<CraftingInput> {
             return new GripRecipe(type, this, input, second, count, result, partQuality, tool);
         }
 
-        @Override
         public void toNetwork(FriendlyByteBuf buf, GripRecipe recipe) {
             recipe.input().toNetwork(buf);
             recipe.second().toNetwork(buf);

@@ -42,7 +42,7 @@ public final class IsoTubBlockEntity extends BlockEntity {
             return stack;
         }
         ItemStack current = this.contents.getItem(slot);
-        if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, stack)) {
+        if (!current.isEmpty() && !com.kuronami.ricetomeetyou.compat.ItemStacks.same(current, stack)) {
             return stack;
         }
         int limit = Math.min(64, stack.getMaxStackSize()) - current.getCount();
@@ -87,29 +87,38 @@ public final class IsoTubBlockEntity extends BlockEntity {
         this.setChanged();
     }
 
-    @Override
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         ContainerHelper.saveAllItems(output, this.contents.getItems());
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, this.contents.getItems(), registries);
     }
-    //?}
 
-    @Override
+    //?} else if <1.21 {
+    /*    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        ContainerHelper.saveAllItems(tag, com.kuronami.ricetomeetyou.compat.Containers1201.itemsOf(this.contents));
+    }
+    *///?}
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         ContainerHelper.loadAllItems(input, this.contents.getItems());
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         ContainerHelper.loadAllItems(tag, this.contents.getItems(), registries);
     }
-    //?}
+
+    //?} else if <1.21 {
+    /*    public void load(CompoundTag tag) {
+        super.load(tag);
+        com.kuronami.ricetomeetyou.compat.Containers1201.loadAll(tag, this.contents);
+    }
+    *///?}
 }

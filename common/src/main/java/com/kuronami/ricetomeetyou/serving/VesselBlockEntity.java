@@ -22,11 +22,14 @@ public class VesselBlockEntity extends ServingVesselBlockEntity implements WorkS
      * そのまま使わない。残骸は前の器の capacity と grid を持つため、丼に2つ目を置けないなどの
      * ずれが出る。false を返すと LevelChunk がブロックエンティティを作り直す。
      */
-    @Override
     public boolean isValidBlockState(BlockState state) {
+        //? if >=1.21 {
         if (!super.isValidBlockState(state)) {
             return false;
         }
+        //?} else {
+        /*// 1.20.1 はスーパーに相当メソッドが無い。
+        *///?}
         VesselDefinition definition = this.definition();
         if (definition == null) {
             // 親のコンストラクタから呼ばれる段階では、まだ definition が入っていない。
@@ -36,17 +39,14 @@ public class VesselBlockEntity extends ServingVesselBlockEntity implements WorkS
                 && vessel.definition().id().equals(definition.id());
     }
 
-    @Override
     public List<ItemStack> currentMaterials() {
         return this.contents().placedItems();
     }
 
-    @Override
     public boolean isWithinReach(Vec3 workerPosition, BlockPos pos) {
         return WorkSite.withinBlockReach(workerPosition, this.worldPosition);
     }
 
-    @Override
     public void finish(Quality quality) {
         if (MatchaMixing.hasIngredients(this)) {
             MatchaMixing.finish(this, quality);

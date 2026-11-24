@@ -35,18 +35,15 @@ public final class ToolRackBlock extends Block implements EntityBlock {
         super(Block.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion());
     }
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
     @Nullable
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ToolRackBlockEntity(pos, state);
     }
 
-    @Override
     //? if >=1.21.11 {
     /* protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?} else if >=1.21 {
@@ -90,7 +87,6 @@ public final class ToolRackBlock extends Block implements EntityBlock {
         //?}
     }
 
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         if (level.isClientSide()) {
@@ -138,8 +134,7 @@ public final class ToolRackBlock extends Block implements EntityBlock {
             super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
         }
     }    *///?} else {
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             if (level.getBlockEntity(pos) instanceof ToolRackBlockEntity rack) {
                 for (int slot = 0; slot < rack.itemPort().getSlots(); slot++) {

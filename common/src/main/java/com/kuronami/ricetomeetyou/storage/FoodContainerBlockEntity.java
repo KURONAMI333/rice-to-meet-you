@@ -44,11 +44,14 @@ public final class FoodContainerBlockEntity extends BlockEntity {
      * 5種の食品容器が同じブロックエンティティ型を共有するため、別の容器に入れ替わった残骸を
      * そのまま使わない。false を返すと LevelChunk がブロックエンティティを作り直す。
      */
-    @Override
     public boolean isValidBlockState(BlockState state) {
+        //? if >=1.21 {
         if (!super.isValidBlockState(state)) {
             return false;
         }
+        //?} else {
+        /*// 1.20.1 はスーパーに相当メソッドが無い。
+        *///?}
         if (this.kind == null) {
             // 親のコンストラクタから呼ばれる段階では、まだ kind が入っていない。
             return true;
@@ -90,48 +93,61 @@ public final class FoodContainerBlockEntity extends BlockEntity {
         }
     }
 
-    @Override
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         ValueOutput contents = output.child("contents");
         this.port.serialize(contents);
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("contents", this.port.serialize(registries));
     }
-    //?}
 
-    @Override
+    //?} else if <1.21 {
+    /*    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.put("contents", this.port.serialize());
+    }
+    *///?}
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.port.deserialize(input.childOrEmpty("contents"));
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.port.deserialize(registries, tag.getCompound("contents"));
     }
-    //?}
 
-    @Override
+    //?} else if <1.21 {
+    /*    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.port.deserialize(tag.getCompound("contents"));
+    }
+    *///?}
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    @Override
     //? if >=1.21.11 {
     /*public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return this.saveCustomOnly(registries);
     }
-    *///?} else {
+    *///?} else if >=1.21 {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         this.saveAdditional(tag, registries);
         return tag;
     }
-    //?}
+
+    //?} else if <1.21 {
+    /*    public CompoundTag getUpdateTag() {
+        CompoundTag tag = new CompoundTag();
+        this.saveAdditional(tag);
+        return tag;
+    }
+    *///?}
 }
