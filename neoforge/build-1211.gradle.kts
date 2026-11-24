@@ -128,7 +128,8 @@ tasks.named<ProcessResources>("processResources") {
         "description" to rootProject.property("mod_description"),
         "neoforge_version" to neoforgeVersion,
         "neoforge_loader_version_range" to neoforgeLoaderRange,
-        "java_version" to javaVersion
+        "java_version" to javaVersion,
+        "logo_line" to "logoFile = \"rice_to_meet_you.png\""
     )
     filesMatching(listOf("pack.mcmeta", "META-INF/neoforge.mods.toml", "*.mixins.json")) {
         expand(expandProps)
