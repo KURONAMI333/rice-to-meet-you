@@ -175,6 +175,10 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.SUSHI_COUNTER.get(), new Item.Properties()));
     public static final RegistryHolder<Item> ZATAKU =
             ITEMS.register("zataku", () -> new BlockItem(ModBlocks.ZATAKU.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> SINK =
+            ITEMS.register("sink", () -> new BlockItem(ModBlocks.SINK.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> ZABUTON =
+            ITEMS.register("zabuton", () -> new BlockItem(ModBlocks.ZABUTON.get(), new Item.Properties()));
     public static final RegistryHolder<Item> FISH_TANK =
             ITEMS.register("fish_tank", () -> new BlockItem(ModBlocks.FISH_TANK.get(), new Item.Properties()));
     public static final RegistryHolder<Item> PREP_TABLE_ITEM = ITEMS.register("prep_table",

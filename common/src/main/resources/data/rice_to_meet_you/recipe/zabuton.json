@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WW",
+    "WW"
+  ],
+  "key": {
+    "W": { "item": "minecraft:red_wool" }
+  },
+  "result": { "id": "rice_to_meet_you:zabuton", "count": 1 }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PP",
+    "II"
+  ],
+  "key": {
+    "P": { "item": "minecraft:birch_planks" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": { "id": "rice_to_meet_you:sink", "count": 1 }
+}

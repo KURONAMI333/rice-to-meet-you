@@ -118,6 +118,7 @@ public class RiceToMeetYouNeoForge {
             modEventBus.addListener(FishRenderers::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.FishTankRenderers::register);
             modEventBus.addListener(WagyuRenderer::register);
+            modEventBus.addListener(com.kuronami.ricetomeetyou.client.SeatRenderers::register);
             modEventBus.addListener(SquidRenderers::registerLayers);
         }
         SquidAppearance.setConfigured(SquidConfig::replaceSquid);

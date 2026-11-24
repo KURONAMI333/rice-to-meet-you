@@ -4,11 +4,13 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.entity.Wagyu;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.fish.RiceFish;
+import com.kuronami.ricetomeetyou.furniture.SeatEntity;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 
 public final class ModEntities {
 
@@ -58,6 +60,10 @@ public final class ModEntities {
     public static final RegistryHolder<EntityType<Wagyu>> WAGYU = ENTITY_TYPES.register("wagyu",
             () -> EntityType.Builder.<Wagyu>of(Wagyu::new, net.minecraft.world.entity.MobCategory.CREATURE)
                     .sized(0.9f, 1.4f).build("wagyu"));
+
+    public static final RegistryHolder<EntityType<SeatEntity>> SEAT = ENTITY_TYPES.register("seat",
+            () -> EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC)
+                    .sized(0.001f, 0.001f).noSave().build("seat"));
 
     private ModEntities() {
     }

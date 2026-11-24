@@ -10,8 +10,10 @@ import com.kuronami.ricetomeetyou.gather.ShellfishBlock;
 import com.kuronami.ricetomeetyou.gather.TrapBlock;
 import com.kuronami.ricetomeetyou.furniture.NorenBlock;
 import com.kuronami.ricetomeetyou.furniture.RedLanternBlock;
+import com.kuronami.ricetomeetyou.furniture.SinkBlock;
 import com.kuronami.ricetomeetyou.furniture.SushiCounterBlock;
 import com.kuronami.ricetomeetyou.furniture.TatamiBlock;
+import com.kuronami.ricetomeetyou.furniture.ZabutonBlock;
 import com.kuronami.ricetomeetyou.furniture.ZatakuBlock;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
@@ -116,6 +118,8 @@ public final class ModBlocks {
     public static final RegistryHolder<Block> SUSHI_COUNTER =
             BLOCKS.register("sushi_counter", SushiCounterBlock::new);
     public static final RegistryHolder<Block> ZATAKU = BLOCKS.register("zataku", ZatakuBlock::new);
+    public static final RegistryHolder<Block> SINK = BLOCKS.register("sink", SinkBlock::new);
+    public static final RegistryHolder<Block> ZABUTON = BLOCKS.register("zabuton", ZabutonBlock::new);
     public static final RegistryHolder<Block> PREP_TABLE = BLOCKS.register("prep_table", PrepTableBlock::new);
     public static final RegistryHolder<Block> ISO_TUB = BLOCKS.register("iso_tub", IsoTubBlock::new);
 
