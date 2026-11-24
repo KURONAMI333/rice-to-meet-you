@@ -21,7 +21,8 @@
     "SolsticeFreezeMixin",
     "TachiguiEatSpeedMixin",
     "TeahouseStepSoundMixin",
-    "TsubakiPowderSnowMixin"
+    "TsubakiPowderSnowMixin",
+    "WaterAmbientCapMixin"
   ],
   "client": [
     "LocalPlayerNoSlowMixin",
