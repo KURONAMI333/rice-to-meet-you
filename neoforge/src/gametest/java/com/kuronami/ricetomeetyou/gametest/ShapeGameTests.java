@@ -127,7 +127,7 @@ public class ShapeGameTests {
 
     private static List<Block> storageBlocks() {
         return List.of(ModBlocks.BASKET.get(), ModBlocks.RICE_BIN.get(), ModBlocks.JAR.get(),
-                ModBlocks.FISH_BOX.get(), ModBlocks.HANGING.get());
+                ModBlocks.FISH_BOX.get(), ModBlocks.HANGING.get(), ModBlocks.DISH_CABINET.get());
     }
 
     private static void assertCellsInside(GameTestHelper helper, Block block, PlacementShape shape,
