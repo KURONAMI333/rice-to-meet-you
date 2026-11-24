@@ -91,7 +91,11 @@ public final class WorkNetwork {
         ServerPlayNetworking.send(player, new WorkStartPayload(
                 info.pos(), info.id(), info.type().ordinal(), info.totalMillis(),
                 new ArrayList<>(info.needleFractions()), new ArrayList<>(info.bandCenters())));
-        playStartSound(player.level(), info);
+        //? if >=26.1 {
+        /* playStartSound(player.level(), info);
+        *///?} else {
+        playStartSound(player.serverLevel(), info);
+        //?}
     }
 
     /** Plays the type's start sound at the work site; returns the event that was played. */
@@ -103,7 +107,11 @@ public final class WorkNetwork {
 
     private static void handle(WorkCompletePayload payload, ServerPlayNetworking.Context context) {
         ServerPlayer player = context.player();
-        ServerLevel level = player.level();
+        //? if >=26.1 {
+        /* ServerLevel level = player.level();
+        *///?} else {
+        ServerLevel level = player.serverLevel();
+        //?}
         siteLookup.find(level, payload.pos()).ifPresent(site -> {
             if (site instanceof DeviceBlockEntity device) {
                 DeviceKind kind = device.deviceKind();

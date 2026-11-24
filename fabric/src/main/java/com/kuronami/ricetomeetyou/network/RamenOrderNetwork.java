@@ -21,7 +21,8 @@ public final class RamenOrderNetwork {
         //? if >=26.1 {
         /*var level = serverPlayer.level();
         *///?} else {
-        var level = serverPlayer.serverLevel();        //?}
+        var level = serverPlayer.serverLevel();
+        //?}
 
         var pos = payload.pos();
         // 読み込まれていない場所・手の届かない器（遠くの他人の器）は書き換えない。
@@ -29,7 +30,8 @@ public final class RamenOrderNetwork {
                 //? if >=26.1 {
                 /*|| serverPlayer.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) > ServingVesselMenu.MAX_DISTANCE_SQR) {
                 *///?} else {
-                || serverPlayer.distanceToSqr(pos.getCenter()) > ServingVesselMenu.MAX_DISTANCE_SQR) {                //?}
+                || serverPlayer.distanceToSqr(pos.getCenter()) > ServingVesselMenu.MAX_DISTANCE_SQR) {
+                //?}
 
             return;
         }

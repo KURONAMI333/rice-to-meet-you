@@ -53,11 +53,7 @@ final class JadeStacks {
         MutableComponent name = stack.getHoverName().copy();
         Rarity rarity = stack.getRarity();
         if (rarity != Rarity.COMMON) {
-            //? if >=26.1 {
-            /* name.withStyle(rarity.color());
-            *///?} else {
-            name.withStyle(rarity.getStyleModifier());
-            //?}
+            name.withStyle(rarity.color());
         }
         return name;
     }
