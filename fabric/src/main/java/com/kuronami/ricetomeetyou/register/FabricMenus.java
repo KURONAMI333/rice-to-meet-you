@@ -5,7 +5,11 @@ import com.kuronami.ricetomeetyou.serving.ServingVesselMenu;
 import com.kuronami.ricetomeetyou.serving.VesselCatalog;
 import com.kuronami.ricetomeetyou.serving.VesselDefinition;
 
+//? if >=26.1 {
+/*import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+*///?} else {
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.inventory.MenuType;
 

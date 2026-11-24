@@ -4,7 +4,11 @@ import com.kuronami.ricetomeetyou.platform.services.IPlatformHelper;
 import com.kuronami.ricetomeetyou.platform.services.ModBlockEntitySupplier;
 
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+//? if >=26.1 {
+/*import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+*///?} else {
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+//?}
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;

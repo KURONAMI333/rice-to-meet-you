@@ -1,5 +1,33 @@
 package com.kuronami.ricetomeetyou.event;
 
+//? if >=26.1 {
+/* import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.world.CropData;
+import com.kuronami.ricetomeetyou.world.ModCrops;
+
+public final class WandererTrades {
+
+    private WandererTrades() {
+    }
+
+    // 26.3 は TradeOfferHelper が無く、取引は VILLAGER_TRADE レジストリで与える（1.21.1 と同じ条件）。
+    public static void register() {
+        for (CropData crop : ModCrops.ALL) {
+            net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                    RiceToMeetYou.MODID, "seed_" + crop.id());
+            net.minecraft.world.item.trading.VillagerTrade trade =
+                    net.minecraft.world.item.trading.VillagerTrade.builder(
+                            new net.minecraft.world.item.trading.TradeCost(
+                                    net.minecraft.world.item.Items.EMERALD, 2),
+                            net.minecraft.world.item.ItemStackTemplate.fromStack(
+                                    new net.minecraft.world.item.ItemStack(ModCrops.seed(crop.id()).asItem())),
+                            12, 1, 0.0F).build();
+            net.minecraft.core.Registry.register(
+                    net.minecraft.core.registries.Registries.VILLAGER_TRADE, id, trade);
+        }
+    }
+}
+*///?} else {
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,3 +55,4 @@ public final class WandererTrades {
         event.getGenericTrades().addAll(seedListings());
     }
 }
+//?}

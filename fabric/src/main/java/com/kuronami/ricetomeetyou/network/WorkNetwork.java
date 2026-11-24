@@ -54,10 +54,17 @@ public final class WorkNetwork {
             if (currentServer == server) currentServer = null;
         });
 
+        //? if >=26.1 {
+        /* PayloadTypeRegistry.serverboundPlay().register(WorkCompletePayload.TYPE, WorkCompletePayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(WorkCancelPayload.TYPE, WorkCancelPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(RamenOrderPayload.TYPE, RamenOrderPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(WorkStartPayload.TYPE, WorkStartPayload.CODEC);
+        *///?} else {
         PayloadTypeRegistry.playC2S().register(WorkCompletePayload.TYPE, WorkCompletePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(WorkCancelPayload.TYPE, WorkCancelPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(RamenOrderPayload.TYPE, RamenOrderPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WorkStartPayload.TYPE, WorkStartPayload.CODEC);
+        //?}
 
         ServerPlayNetworking.registerGlobalReceiver(WorkCompletePayload.TYPE, WorkNetwork::handle);
         ServerPlayNetworking.registerGlobalReceiver(WorkCancelPayload.TYPE, WorkNetwork::handleCancel);
