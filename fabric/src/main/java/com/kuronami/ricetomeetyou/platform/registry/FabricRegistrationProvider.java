@@ -74,9 +74,19 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
         @Override
         public <T> RegistrationProvider<T> create(ResourceKey<? extends Registry<T>> registryKey, String modid) {
             @SuppressWarnings("unchecked")
+            //? if >=26.1 {
+            /*final Registry<T> registry = (Registry<T>) (Registry<?>) BuiltInRegistries.REGISTRY
+                    .getOptional(registryKey.identifier()).orElseThrow();
+            *///?} else {
             final Registry<T> registry = (Registry<T>) BuiltInRegistries.REGISTRY.get(registryKey.location());
+            //?}
+
             if (registry == null) {
+                //? if >=26.1 {
+                /* throw new IllegalStateException("Registry " + registryKey.identifier() + " not found in the root registry");
+                *///?} else {
                 throw new IllegalStateException("Registry " + registryKey.location() + " not found in the root registry");
+                //?}
             }
             return new FabricRegistrationProvider<>(registry, modid);
         }

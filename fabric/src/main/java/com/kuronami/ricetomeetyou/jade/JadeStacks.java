@@ -3,7 +3,11 @@ package com.kuronami.ricetomeetyou.jade;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+//? if >=26.1 {
+/* import net.minecraft.nbt.NbtOps;
+*///?} else {
 import net.minecraft.nbt.Tag;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
@@ -17,15 +21,28 @@ final class JadeStacks {
 
     static void put(CompoundTag data, String key, ItemStack stack, HolderLookup.Provider registries) {
         if (!stack.isEmpty()) {
+            //? if >=26.1 {
+            /* data.put(key, (net.minecraft.nbt.Tag) ItemStack.CODEC
+                    .encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack).getOrThrow());
+            *///?} else {
             data.put(key, stack.save(registries));
+            //?}
         }
     }
 
     static ItemStack get(CompoundTag data, String key, HolderLookup.Provider registries) {
+        //? if >=26.1 {
+        /* if (!data.contains(key)) {
+            return ItemStack.EMPTY;
+        }
+        return ItemStack.OPTIONAL_CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE),
+                data.getCompoundOrEmpty(key)).result().orElse(ItemStack.EMPTY);
+        *///?} else {
         if (!data.contains(key, Tag.TAG_COMPOUND)) {
             return ItemStack.EMPTY;
         }
         return ItemStack.parseOptional(registries, data.getCompound(key));
+        //?}
     }
 
     /**
@@ -36,7 +53,11 @@ final class JadeStacks {
         MutableComponent name = stack.getHoverName().copy();
         Rarity rarity = stack.getRarity();
         if (rarity != Rarity.COMMON) {
-            name.withStyle(rarity.color());
+            //? if >=26.1 {
+            /* name.withStyle(rarity.color());
+            *///?} else {
+            name.withStyle(rarity.getStyleModifier());
+            //?}
         }
         return name;
     }

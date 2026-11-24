@@ -52,7 +52,11 @@ public final class FabricEventBridge {
         UseItemCallback.EVENT.register((player, level, hand) -> {
             DishEatingEvents.ensureFoodComponent(
                     new EventAdapters.PlayerInteractEvent.RightClickItem(player.getItemInHand(hand)));
-            return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));
+            //? if >=26.1 {
+            /*return InteractionResult.PASS;
+            *///?} else {
+            return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));            //?}
+
         });
 
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {

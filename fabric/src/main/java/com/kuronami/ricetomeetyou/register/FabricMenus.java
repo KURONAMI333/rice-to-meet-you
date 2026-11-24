@@ -29,7 +29,11 @@ public final class FabricMenus {
     private static RegistryHolder<MenuType<ServingVesselMenu>> register(String id, VesselDefinition definition) {
         @SuppressWarnings("unchecked")
         RegistryHolder<MenuType<ServingVesselMenu>>[] holder = new RegistryHolder[1];
-        holder[0] = ModMenus.MENUS.register(id, () -> new ExtendedScreenHandlerType<>(
+        //? if >=26.1 {
+        /*holder[0] = ModMenus.MENUS.register(id, () -> new ExtendedMenuType<>(
+        *///?} else {
+        holder[0] = ModMenus.MENUS.register(id, () -> new ExtendedScreenHandlerType<>(        //?}
+
                 (containerId, inventory, pos) -> {
                     ServingVesselMenu menu = new ServingVesselMenu(holder[0].get(), containerId, inventory, definition);
                     menu.attachPos(pos);

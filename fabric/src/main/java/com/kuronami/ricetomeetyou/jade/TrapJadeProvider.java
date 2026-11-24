@@ -7,7 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 //? if >=1.21.11 {
-/*import net.minecraft.resources.Identifier;
+/* import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
@@ -23,7 +23,7 @@ public final class TrapJadeProvider implements IServerDataProvider<BlockAccessor
     public static final TrapJadeProvider INSTANCE = new TrapJadeProvider();
 
     //? if >=1.21.11 {
-    /*private static final Identifier UID = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "trap");
+    /* private static final Identifier UID = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "trap");
     *///?} else {
     private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "trap");
     //?}
@@ -35,7 +35,7 @@ public final class TrapJadeProvider implements IServerDataProvider<BlockAccessor
 
     @Override
     //? if >=1.21.11 {
-    /*public Identifier getUid() {
+    /* public Identifier getUid() {
     *///?} else {
     public ResourceLocation getUid() {
     //?}

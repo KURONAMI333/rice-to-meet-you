@@ -89,7 +89,7 @@ public final class FabricBiomeModifiers {
             ResourceKey<PlacedFeature> feature = ResourceKey.create(Registries.PLACED_FEATURE,
                     id(modifier.get("features").getAsString()));
             //? if >=1.21.11 {
-            /*BiomeModifications.create(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "remove_" + feature.location().getPath()))
+            /*BiomeModifications.create(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "remove_" + feature.identifier().getPath()))
             *///?} else {
             BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "remove_" + feature.location().getPath()))
             //?}
@@ -97,8 +97,14 @@ public final class FabricBiomeModifiers {
                             context -> context.getGenerationSettings().removeFeature(step, feature));
         } else if (type.equals("neoforge:add_spawns")) {
             JsonObject spawner = modifier.get("spawners").getAsJsonObject();
+            //? if >=26.1 {
+            /* EntityType<?> entity = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                    .getOptional(id(spawner.get("type").getAsString())).orElse(null);
+            *///?} else {
             EntityType<?> entity = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                     .get(id(spawner.get("type").getAsString()));
+            //?}
+
             MobCategory category = spawner.has("category")
                     ? MobCategory.valueOf(spawner.get("category").getAsString())
                     : entity.getCategory();

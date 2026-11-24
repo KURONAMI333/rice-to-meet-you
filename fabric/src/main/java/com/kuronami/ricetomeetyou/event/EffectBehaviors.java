@@ -49,7 +49,7 @@ public final class EffectBehaviors {
     public static double cleansingMultiplier(LivingEntity attacker, LivingEntity victim) {
         if (attacker instanceof Player player && player.hasEffect(ModMobEffects.cleansing())
                 //? if >=26.1 {
-                /* && victim.getType().getTags().anyMatch(EntityTypeTags.UNDEAD::equals)) {
+                /* && victim.getType().builtInRegistryHolder().tags().anyMatch(EntityTypeTags.UNDEAD::equals)) {
                 *///?} else {
                 && victim.getType().is(EntityTypeTags.UNDEAD)) {
                 //?}

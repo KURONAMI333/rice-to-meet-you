@@ -4,6 +4,7 @@
   "package": "com.kuronami.ricetomeetyou.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "FoodDataAccessor",
     "AsagaoClimbMixin",
     "FabricBabySpawnMixin",
     "FabricBlockDropsMixin",

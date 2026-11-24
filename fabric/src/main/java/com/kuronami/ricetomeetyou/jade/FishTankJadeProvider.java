@@ -10,7 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 //? if >=1.21.11 {
-/*import net.minecraft.resources.Identifier;
+/* import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
@@ -26,7 +26,7 @@ public final class FishTankJadeProvider implements IServerDataProvider<BlockAcce
     public static final FishTankJadeProvider INSTANCE = new FishTankJadeProvider();
 
     //? if >=1.21.11 {
-    /*private static final Identifier UID = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "fish_tank");
+    /* private static final Identifier UID = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "fish_tank");
     *///?} else {
     private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "fish_tank");
     //?}
@@ -38,7 +38,7 @@ public final class FishTankJadeProvider implements IServerDataProvider<BlockAcce
 
     @Override
     //? if >=1.21.11 {
-    /*public Identifier getUid() {
+    /* public Identifier getUid() {
     *///?} else {
     public ResourceLocation getUid() {
     //?}
@@ -58,8 +58,13 @@ public final class FishTankJadeProvider implements IServerDataProvider<BlockAcce
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
+        //? if >=26.1 {
+        /* int fish = data.getIntOr(FISH, 0);
+        int capacity = data.getIntOr(CAPACITY, 0);
+        *///?} else {
         int fish = data.getInt(FISH);
         int capacity = data.getInt(CAPACITY);
+        //?}
         if (fish == 0 && capacity == 0) {
             return;
         }

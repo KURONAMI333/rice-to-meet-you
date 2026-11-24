@@ -45,7 +45,11 @@ public class FabricPlatformHelper implements IPlatformHelper {
 
     @Override
     public void openMenu(Player player, MenuProvider provider, BlockPos pos) {
-        player.openMenu(new ExtendedScreenHandlerFactory<BlockPos>() {
+        //? if >=26.1 {
+        /*player.openMenu(new ExtendedMenuProvider<BlockPos>() {
+        *///?} else {
+        player.openMenu(new ExtendedScreenHandlerFactory<BlockPos>() {        //?}
+
             @Override
             public BlockPos getScreenOpeningData(ServerPlayer serverPlayer) {
                 return pos;

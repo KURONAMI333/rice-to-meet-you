@@ -45,11 +45,26 @@ public class DaifukuLootModifier {
 
     public static ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context,
                                                   LootTable table) {
-        if (context.getParamOrNull(LootContextParams.BLOCK_STATE) == null) {
+        //? if >=26.1 {
+        /*if (param(context, LootContextParams.BLOCK_STATE) == null) {
+        *///?} else {
+        if (context.getParamOrNull(LootContextParams.BLOCK_STATE) == null) {        //?}
+
             return generatedLoot;
         }
-        Entity breaker = context.getParamOrNull(LootContextParams.THIS_ENTITY);
-        ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
+        //? if >=26.1 {
+        /*Entity breaker = param(context, LootContextParams.THIS_ENTITY);
+        *///?} else {
+        Entity breaker = context.getParamOrNull(LootContextParams.THIS_ENTITY);        //?}
+
+        //? if >=26.1 {
+        /*net.minecraft.world.item.ItemInstance toolInstance = param(context, LootContextParams.TOOL);
+        ItemStack tool = toolInstance instanceof net.minecraft.world.item.ItemStackTemplate template
+         ? template.create()
+         : new ItemStack(toolInstance.typeHolder(), toolInstance.count());
+        *///?} else {
+        ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);        //?}
+
         if (!(breaker instanceof Player player) || tool == null) {
             return generatedLoot;
         }
@@ -58,14 +73,26 @@ public class DaifukuLootModifier {
             return generatedLoot;
         }
         ServerLevel level = context.getLevel();
-        var enchantments = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
-        if (EnchantmentHelper.getItemEnchantmentLevel(enchantments.getHolderOrThrow(Enchantments.SILK_TOUCH), tool) > 0) {
+        //? if >=26.1 {
+        /*var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        *///?} else {
+        var enchantments = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);        //?}
+
+        //? if >=26.1 {
+        /*if (EnchantmentHelper.getItemEnchantmentLevel(enchantments.getOrThrow(Enchantments.SILK_TOUCH), tool) > 0) {
+        *///?} else {
+        if (EnchantmentHelper.getItemEnchantmentLevel(enchantments.getHolderOrThrow(Enchantments.SILK_TOUCH), tool) > 0) {        //?}
+
             return generatedLoot;
         }
         if (table == LootTable.EMPTY) {
             return generatedLoot;
         }
-        Holder<Enchantment> fortune = enchantments.getHolderOrThrow(Enchantments.FORTUNE);
+        //? if >=26.1 {
+        /*Holder<Enchantment> fortune = enchantments.getOrThrow(Enchantments.FORTUNE);
+        *///?} else {
+        Holder<Enchantment> fortune = enchantments.getHolderOrThrow(Enchantments.FORTUNE);        //?}
+
         int level0 = EnchantmentHelper.getItemEnchantmentLevel(fortune, tool);
         ItemStack blessedTool = tool.copy();
         EnchantmentHelper.updateEnchantments(blessedTool, mutable -> mutable.set(fortune,
@@ -87,15 +114,39 @@ public class DaifukuLootModifier {
 
     private static LootParams lootParams(LootContext context, ItemStack tool) {
         return new LootParams.Builder(context.getLevel())
-                .withParameter(LootContextParams.ORIGIN, context.getParam(LootContextParams.ORIGIN))
-                .withParameter(LootContextParams.BLOCK_STATE, context.getParam(LootContextParams.BLOCK_STATE))
-                .withParameter(LootContextParams.TOOL, tool)
+                //? if >=26.1 {
+                /*.withParameter(LootContextParams.ORIGIN, java.util.Objects.requireNonNull(param(context, LootContextParams.ORIGIN)))
+                *///?} else {
+                .withParameter(LootContextParams.ORIGIN, context.getParam(LootContextParams.ORIGIN))                //?}
+
+                //? if >=26.1 {
+                /*.withParameter(LootContextParams.BLOCK_STATE, java.util.Objects.requireNonNull(param(context, LootContextParams.BLOCK_STATE)))
+                *///?} else {
+                .withParameter(LootContextParams.BLOCK_STATE, context.getParam(LootContextParams.BLOCK_STATE))                //?}
+
+                //? if >=26.1 {
+                /*.withParameter(LootContextParams.TOOL, net.minecraft.world.item.ItemStackTemplate.fromStack(tool))
+                *///?} else {
+                .withParameter(LootContextParams.TOOL, tool)                //?}
+
                 .withOptionalParameter(LootContextParams.THIS_ENTITY,
-                        context.getParamOrNull(LootContextParams.THIS_ENTITY))
+                        //? if >=26.1 {
+                        /*param(context, LootContextParams.THIS_ENTITY))
+                        *///?} else {
+                        context.getParamOrNull(LootContextParams.THIS_ENTITY))                        //?}
+
                 .withOptionalParameter(LootContextParams.BLOCK_ENTITY,
-                        context.getParamOrNull(LootContextParams.BLOCK_ENTITY))
+                        //? if >=26.1 {
+                        /*param(context, LootContextParams.BLOCK_ENTITY))
+                        *///?} else {
+                        context.getParamOrNull(LootContextParams.BLOCK_ENTITY))                        //?}
+
                 .withOptionalParameter(LootContextParams.EXPLOSION_RADIUS,
-                        context.getParamOrNull(LootContextParams.EXPLOSION_RADIUS))
+                        //? if >=26.1 {
+                        /*param(context, LootContextParams.EXPLOSION_RADIUS))
+                        *///?} else {
+                        context.getParamOrNull(LootContextParams.EXPLOSION_RADIUS))                        //?}
+
                 .create(LootContextParamSets.BLOCK);
     }
 
@@ -130,5 +181,16 @@ public class DaifukuLootModifier {
             }
         }
     }
+
+    //? if >=1.21.11 {
+    /* private static <T> T param(LootContext ctx, net.minecraft.util.context.ContextKey<T> key) {
+        return ctx.getOptional(key);
+    }
+    *///?} else {
+    private static <T> T param(LootContext ctx,
+            net.minecraft.world.level.storage.loot.parameters.LootContextParam<T> key) {
+        return ctx.getParamOrNull(key);
+    }
+    //?}
 
 }

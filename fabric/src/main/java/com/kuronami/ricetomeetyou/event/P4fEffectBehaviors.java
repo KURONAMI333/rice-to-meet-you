@@ -249,12 +249,20 @@ public final class P4fEffectBehaviors {
     /** 膜: バニラの氷渡りと同じく、地面に立っている間、足元の水源（水だけのブロック）を毎 tick 薄氷にする。 */
     /** プレイヤーが死んで落とした持ち物に印を付ける（バニラは死亡時の持ち物に投げた人を付けない）。 */
     public static void markDeathDrop(ItemEntity item, Player dead) {
+        //? if >=26.1 {
+        /* putUuid(com.kuronami.ricetomeetyou.platform.fabric.PersistentData.get(item), DEATH_DROP_OWNER, dead.getUUID());
+        *///?} else {
         com.kuronami.ricetomeetyou.platform.fabric.PersistentData.get(item).putUUID(DEATH_DROP_OWNER, dead.getUUID());
+        //?}
     }
 
     static java.util.UUID deathDropOwner(ItemEntity item) {
         var data = com.kuronami.ricetomeetyou.platform.fabric.PersistentData.get(item);
+        //? if >=26.1 {
+        /* return getUuid(data, DEATH_DROP_OWNER);
+        *///?} else {
         return data.hasUUID(DEATH_DROP_OWNER) ? data.getUUID(DEATH_DROP_OWNER) : null;
+        //?}
     }
 
     public static void freezeSurface(ServerLevel level, Player player) {
@@ -292,8 +300,16 @@ public final class P4fEffectBehaviors {
                 continue;
             }
             // 他の人の飼っている動物（犬猫・馬など）は連れて行かない
-            if (animal instanceof OwnableEntity owned && owned.getOwnerUUID() != null
-                    && !owned.getOwnerUUID().equals(player.getUUID())) {
+            //? if >=26.1 {
+        /*if (animal instanceof OwnableEntity owned && owned.getOwnerReference() != null
+        *///?} else {
+        if (animal instanceof OwnableEntity owned && owned.getOwnerUUID() != null        //?}
+
+                    //? if >=26.1 {
+                /*&& !owned.getOwnerReference().getUUID().equals(player.getUUID())) {
+                *///?} else {
+                && !owned.getOwnerUUID().equals(player.getUUID())) {                //?}
+
                 continue;
             }
             animal.getNavigation().moveTo(player, 1.0D);
@@ -314,7 +330,29 @@ public final class P4fEffectBehaviors {
             }
             Vec3 push = away.normalize().scale(EffectRules.BUBUZUKE_PUSH);
             monster.setDeltaMovement(monster.getDeltaMovement().add(push.x, 0.0D, push.z));
-            monster.hurtMarked = true;
+            //? if >=26.1 {
+            /*monster.animateHurt(1.0F);
+            *///?} else {
+            monster.hurtMarked = true;            //?}
+
         }
     }
+    //? if >=26.1 {
+    /* private static void putUuid(net.minecraft.nbt.CompoundTag tag, String key, java.util.UUID value) {
+        tag.putIntArray(key, new int[] {
+                (int) (value.getMostSignificantBits() >> 32), (int) value.getMostSignificantBits(),
+                (int) (value.getLeastSignificantBits() >> 32), (int) value.getLeastSignificantBits() });
+    }
+
+    private static java.util.UUID getUuid(net.minecraft.nbt.CompoundTag tag, String key) {
+        java.util.Optional<int[]> saved = tag.getIntArray(key);
+        if (saved.isEmpty() || saved.get().length != 4) {
+            return null;
+        }
+        int[] a = saved.get();
+        return new java.util.UUID(((long) a[0] << 32) | (a[1] & 0xFFFFFFFFL),
+                ((long) a[2] << 32) | (a[3] & 0xFFFFFFFFL));
+    }
+    *///?}
+
 }

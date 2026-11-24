@@ -46,7 +46,11 @@ public final class P2_7bBehaviors {
             ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value());
             //?}
             if (id != null && RiceToMeetYou.MODID.equals(id.getNamespace())) {
+                //? if >=26.1 {
+                /* saved.add(saveEffect(instance));
+                *///?} else {
                 saved.add(instance.save());
+                //?}
             }
         }
         com.kuronami.ricetomeetyou.platform.fabric.PersistentData.get(dying).put(ZUKE_SNAPSHOT, saved);
@@ -55,17 +59,54 @@ public final class P2_7bBehaviors {
     /** 漬け: 控えた効果を生き返った側へ戻し、控えを消す。 */
     public static void restoreDishEffects(Player original, Player revived) {
         CompoundTag data = com.kuronami.ricetomeetyou.platform.fabric.PersistentData.get(original);
+        //? if >=26.1 {
+        /* if (!data.contains(ZUKE_SNAPSHOT)) {
+            return;
+        }
+        ListTag saved = data.getListOrEmpty(ZUKE_SNAPSHOT);
+        for (int i = 0; i < saved.size(); i++) {
+            MobEffectInstance instance = loadEffect(saved.getCompound(i).orElseThrow());
+        *///?} else {
         if (!data.contains(ZUKE_SNAPSHOT, Tag.TAG_LIST)) {
             return;
         }
         ListTag saved = data.getList(ZUKE_SNAPSHOT, Tag.TAG_COMPOUND);
         for (int i = 0; i < saved.size(); i++) {
             MobEffectInstance instance = MobEffectInstance.load(saved.getCompound(i));
+        //?}
             if (instance != null) {
                 revived.addEffect(instance);
             }
         }
         data.remove(ZUKE_SNAPSHOT);
+    }
+
+    private static CompoundTag saveEffect(MobEffectInstance instance) {
+        //? if >=26.1 {
+        /* CompoundTag tag = new CompoundTag();
+        tag.putString("Effect", BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value()).toString());
+        tag.putInt("Duration", instance.getDuration());
+        tag.putInt("Amplifier", instance.getAmplifier());
+        tag.putBoolean("Ambient", instance.isAmbient());
+        tag.putBoolean("Visible", instance.isVisible());
+        return tag;
+        *///?} else {
+        return (CompoundTag) instance.save();
+        //?}
+    }
+
+    private static MobEffectInstance loadEffect(CompoundTag tag) {
+        //? if >=26.1 {
+        /* String name = tag.getString("Effect").orElse("");
+        var effect = BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse(name));
+        if (effect.isEmpty()) {
+            return null;
+        }
+        return new MobEffectInstance(effect.get(), tag.getIntOr("Duration", 0), tag.getIntOr("Amplifier", 0),
+                tag.getBoolean("Ambient").orElse(false), tag.getBoolean("Visible").orElse(true));
+        *///?} else {
+        return MobEffectInstance.load(tag);
+        //?}
     }
 
     /** 出世: オーブ1つを拾った時に上乗せする量（倍率から元の分を引いた残り）。元の分はバニラが修繕と合わせて渡す。 */

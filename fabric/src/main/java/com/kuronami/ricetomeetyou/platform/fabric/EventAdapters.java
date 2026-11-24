@@ -9,7 +9,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionResult;
+//? if >=26.1 {
+/* *///?} else {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -627,6 +630,8 @@ public final class EventAdapters {
         }
     }
 
+    //? if >=26.1 {
+    /* *///?} else {
     public static class WandererTradesEvent {
         private final List<net.minecraft.world.entity.npc.VillagerTrades.ItemListing> genericTrades;
 
@@ -638,6 +643,7 @@ public final class EventAdapters {
             return this.genericTrades;
         }
     }
+    //?}
 
     public static class BuildCreativeModeTabContentsEvent {
         private final ResourceKey<net.minecraft.world.item.CreativeModeTab> tabKey;

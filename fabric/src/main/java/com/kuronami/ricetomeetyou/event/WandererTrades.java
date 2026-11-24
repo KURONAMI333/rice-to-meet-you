@@ -22,8 +22,13 @@ public final class WandererTrades {
                             net.minecraft.world.item.ItemStackTemplate.fromStack(
                                     new net.minecraft.world.item.ItemStack(ModCrops.seed(crop.id()).asItem())),
                             12, 1, 0.0F).build();
-            net.minecraft.core.Registry.register(
-                    net.minecraft.core.registries.Registries.VILLAGER_TRADE, id, trade);
+            @SuppressWarnings("unchecked")
+            net.minecraft.core.Registry<net.minecraft.world.item.trading.VillagerTrade> registry =
+                    (net.minecraft.core.Registry<net.minecraft.world.item.trading.VillagerTrade>)
+                    (net.minecraft.core.Registry<?>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY
+                            .getOptional(net.minecraft.core.registries.Registries.VILLAGER_TRADE.identifier())
+                            .orElseThrow();
+            net.minecraft.core.Registry.register(registry, id, trade);
         }
     }
 }

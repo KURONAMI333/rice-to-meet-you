@@ -42,14 +42,34 @@ public class MeatCutsLootModifier {
 
 
     public static ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        Entity attacker = context.getParamOrNull(LootContextParams.ATTACKING_ENTITY);
+        //? if >=26.1 {
+        /*Entity attacker = param(context, LootContextParams.ATTACKING_ENTITY);
+        *///?} else {
+        Entity attacker = context.getParamOrNull(LootContextParams.ATTACKING_ENTITY);        //?}
+
         int looting = 0;
         if (attacker instanceof LivingEntity living && context.getLevel() != null) {
-            var enchantments = context.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+            //? if >=26.1 {
+            /*var enchantments = context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            *///?} else {
+            var enchantments = context.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);            //?}
+
+            //? if >=26.1 {
+            /*looting = EnchantmentHelper.getEnchantmentLevel(
+            *///?} else {
             looting = EnchantmentHelper.getEnchantmentLevel(
-                    enchantments.getHolderOrThrow(Enchantments.LOOTING), living);
+            //?}
+                    //? if >=26.1 {
+                    /*enchantments.getOrThrow(Enchantments.LOOTING), living);
+                    *///?} else {
+                    enchantments.getHolderOrThrow(Enchantments.LOOTING), living);                    //?}
+
         }
-        addParts(generatedLoot, context.getParamOrNull(LootContextParams.THIS_ENTITY),
+        //? if >=26.1 {
+        /*addParts(generatedLoot, param(context, LootContextParams.THIS_ENTITY),
+        *///?} else {
+        addParts(generatedLoot, context.getParamOrNull(LootContextParams.THIS_ENTITY),        //?}
+
                 context.getRandom()::nextFloat, looting);
         return generatedLoot;
     }
@@ -67,7 +87,13 @@ public class MeatCutsLootModifier {
             if (roll.getAsDouble() < RARE_CHICKEN_CHANCE) {
                 loot.add(new ItemStack(ModItems.CHICKEN_HEART.get()));
             }
-        } else if (entity instanceof Cow) {
+        } else if (entity instanceof
+                //? if >=26.1 {
+                /* AbstractCow
+                *///?} else {
+                Cow
+                //?}
+                ) {
             addBeefTongue(loot, roll, looting);
         }
     }
@@ -78,5 +104,16 @@ public class MeatCutsLootModifier {
             loot.add(new ItemStack(ModItems.BEEF_TONGUE.get()));
         }
     }
+
+    //? if >=1.21.11 {
+    /* private static <T> T param(LootContext ctx, net.minecraft.util.context.ContextKey<T> key) {
+        return ctx.getOptional(key);
+    }
+    *///?} else {
+    private static <T> T param(LootContext ctx,
+            net.minecraft.world.level.storage.loot.parameters.LootContextParam<T> key) {
+        return ctx.getParamOrNull(key);
+    }
+    //?}
 
 }

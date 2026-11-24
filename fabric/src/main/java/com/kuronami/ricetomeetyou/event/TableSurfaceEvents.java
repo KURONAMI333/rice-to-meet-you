@@ -5,7 +5,10 @@ import com.kuronami.ricetomeetyou.serving.TableSurface;
 import com.kuronami.ricetomeetyou.serving.TableSurfaceBlock;
 
 import net.minecraft.world.InteractionResult;
+//? if >=26.1 {
+/* *///?} else {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -51,8 +54,13 @@ public final class TableSurfaceEvents {
         }
         boolean handled = stack.isEmpty()
                 ? TableSurface.useWithBareHand(level, event.getPos(), player) == InteractionResult.SUCCESS
+                //? if >=26.1 {
+                 /* : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
+                == InteractionResult.SUCCESS;
+                *///?} else {
                 : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
-                        == ItemInteractionResult.SUCCESS;
+                        == ItemInteractionResult.SUCCESS;                //?}
+
         if (handled) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);

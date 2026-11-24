@@ -7,7 +7,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 //? if >=1.21.11 {
-/*import net.minecraft.resources.Identifier;
+/* import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
@@ -25,7 +25,7 @@ public final class IsoTubJadeProvider implements IServerDataProvider<BlockAccess
     public static final IsoTubJadeProvider INSTANCE = new IsoTubJadeProvider();
 
     //? if >=1.21.11 {
-    /*private static final Identifier UID = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "iso_tub");
+    /* private static final Identifier UID = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "iso_tub");
     *///?} else {
     private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "iso_tub");
     //?}
@@ -37,7 +37,7 @@ public final class IsoTubJadeProvider implements IServerDataProvider<BlockAccess
 
     @Override
     //? if >=1.21.11 {
-    /*public Identifier getUid() {
+    /* public Identifier getUid() {
     *///?} else {
     public ResourceLocation getUid() {
     //?}
@@ -75,7 +75,11 @@ public final class IsoTubJadeProvider implements IServerDataProvider<BlockAccess
             }
             tooltip.add(JadeStacks.withCount(JadeStacks.name(stack), stack.getCount()));
         }
+        //? if >=26.1 {
+        /* if (!data.getBooleanOr(HAS_CONTENTS, false)) {
+        *///?} else {
         if (!data.getBoolean(HAS_CONTENTS)) {
+        //?}
             tooltip.add(Component.translatable("jade.rice_to_meet_you.empty"));
         }
     }

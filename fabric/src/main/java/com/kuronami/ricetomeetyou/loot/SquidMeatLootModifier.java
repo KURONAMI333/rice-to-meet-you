@@ -29,7 +29,11 @@ public class SquidMeatLootModifier {
 
 
     public static ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
+        //? if >=26.1 {
+        /*Entity entity = param(context, LootContextParams.THIS_ENTITY);
+        *///?} else {
+        Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);        //?}
+
         if (!(entity instanceof Squid)) {
             return generatedLoot;
         }
@@ -45,5 +49,16 @@ public class SquidMeatLootModifier {
             loot.add(new ItemStack(ModItems.SQUID_GUTS.get()));
         }
     }
+
+    //? if >=1.21.11 {
+    /* private static <T> T param(LootContext ctx, net.minecraft.util.context.ContextKey<T> key) {
+        return ctx.getOptional(key);
+    }
+    *///?} else {
+    private static <T> T param(LootContext ctx,
+            net.minecraft.world.level.storage.loot.parameters.LootContextParam<T> key) {
+        return ctx.getParamOrNull(key);
+    }
+    //?}
 
 }

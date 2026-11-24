@@ -32,7 +32,11 @@ public abstract class FabricDamageMixin {
             at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private float riceToMeetYouIncomingDamage(float current, DamageSource source, float amount) {
         LivingEntity victim = (LivingEntity) (Object) this;
-        if (victim.isInvulnerableTo(source) || victim.level().isClientSide() || victim.isDeadOrDying()
+        //? if >=26.1 {
+        /*if (victim.isInvulnerableTo((net.minecraft.server.level.ServerLevel) victim.level(), source) || victim.level().isClientSide() || victim.isDeadOrDying()
+        *///?} else {
+        if (victim.isInvulnerableTo(source) || victim.level().isClientSide() || victim.isDeadOrDying()        //?}
+
                 || (source.is(DamageTypeTags.IS_FIRE) && victim.hasEffect(MobEffects.FIRE_RESISTANCE))) {
             EventAdapters.setDamageCanceled(false);
             return current;
