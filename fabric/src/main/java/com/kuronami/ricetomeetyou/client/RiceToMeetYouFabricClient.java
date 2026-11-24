@@ -9,6 +9,7 @@ public class RiceToMeetYouFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        FabricRenderLayers.register();
         WorkNetwork.registerClient();
         WorkNetwork.setClientStartHandler(SkillCheckClient::receiveStart);
         ServingScreens.register();
