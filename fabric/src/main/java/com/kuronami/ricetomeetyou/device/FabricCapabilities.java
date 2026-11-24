@@ -31,7 +31,7 @@ public final class FabricCapabilities {
     public static void register() {
         ItemStorage.SIDED.registerForBlockEntity(
                 (be, side) -> itemStorage(be.slotCount(), be::stackInSlot, be::insertItem, be::extractItem,
-                        (slot, stack) -> be.isItemValid(slot), DeviceBlockEntity.OUTPUT),
+                        (slot, stack) -> be.isItemValid(slot), DeviceBlockEntity.OUTPUT, be::setStackInSlot),
                 ModBlockEntities.DEVICE_TYPE.get());
         FluidStorage.SIDED.registerForBlockEntity((be, side) -> be.holdsFluid() ? new DeviceFluidStorage(be) : null,
                 ModBlockEntities.DEVICE_TYPE.get());
@@ -59,7 +59,13 @@ public final class FabricCapabilities {
 
     private static Storage<ItemVariant> itemStorage(int slots, SlotReader reader, Inserter inserter,
                                                      Extractor extractor, Validator validator, int outputSlot) {
-        return new ItemStorageImpl(slots, reader, inserter, extractor, validator, outputSlot);
+        return itemStorage(slots, reader, inserter, extractor, validator, outputSlot, null);
+    }
+
+    private static Storage<ItemVariant> itemStorage(int slots, SlotReader reader, Inserter inserter,
+                                                     Extractor extractor, Validator validator, int outputSlot,
+                                                     SlotWriter writer) {
+        return new ItemStorageImpl(slots, reader, inserter, extractor, validator, outputSlot, writer);
     }
 
     @FunctionalInterface
@@ -82,6 +88,11 @@ public final class FabricCapabilities {
         boolean valid(int slot, ItemStack stack);
     }
 
+    @FunctionalInterface
+    private interface SlotWriter {
+        void write(int slot, ItemStack stack);
+    }
+
     private record Change(int slot, ItemVariant resource, long amount, boolean insertion) {
     }
 
@@ -93,15 +104,17 @@ public final class FabricCapabilities {
         private final Extractor extractor;
         private final Validator validator;
         private final int outputSlot;
+        private final SlotWriter writer;
 
         private ItemStorageImpl(int slots, SlotReader reader, Inserter inserter, Extractor extractor,
-                                Validator validator, int outputSlot) {
+                                Validator validator, int outputSlot, SlotWriter writer) {
             this.slots = slots;
             this.reader = reader;
             this.inserter = inserter;
             this.extractor = extractor;
             this.validator = validator;
             this.outputSlot = outputSlot;
+            this.writer = writer;
         }
 
         @Override
@@ -162,7 +175,12 @@ public final class FabricCapabilities {
                 transaction.addCloseCallback((context, result) -> {
                     if (result.wasAborted()) {
                         for (Change change : changes) {
-                            this.inserter.insert(change.slot(), change.resource().toStack((int) change.amount()), false);
+                            ItemStack restored = change.resource().toStack((int) change.amount());
+                            if (this.writer != null) {
+                                this.writer.write(change.slot(), restored);
+                            } else {
+                                this.inserter.insert(change.slot(), restored, false);
+                            }
                         }
                     }
                 });
