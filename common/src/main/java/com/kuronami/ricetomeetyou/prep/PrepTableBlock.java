@@ -24,7 +24,11 @@ import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if >=1.21.11 {
+/* import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -88,10 +92,18 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
     }
 
     @Override
+    //? if >=1.21.11 {
+    /* protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    *///?} else {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    //?}
                                            Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!(level.getBlockEntity(pos) instanceof PrepTableBlockEntity table)) {
+            //? if >=1.21.11 {
+            /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+            *///?} else {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            //?}
         }
         PrepTableActions.Held held = heldKind(stack);
         PrepTableActions.Hit hit = hitKind(state, table, level, pos, hitResult);
@@ -105,12 +117,20 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             case PLACE_MATERIAL -> {
                 if (hit == PrepTableActions.Hit.SECOND) {
                     if (!table.second().isEmpty()) {
+                        //? if >=1.21.11 {
+                        /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                        *///?} else {
                         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                        //?}
                     }
                     table.setSecond(oneOf(stack));
                 } else {
                     if (!table.material().isEmpty()) {
+                        //? if >=1.21.11 {
+                        /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                        *///?} else {
                         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                        //?}
                     }
                     ItemStack placed = oneOf(stack);
                     if (PrepTags.isDango(stack) && stack.getCount() >= 3) {
@@ -118,39 +138,71 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                     }
                     table.setMaterial(placed);
                     stack.consume(placed.getCount(), player);
+                    //? if >=1.21.11 {
+                    /* return InteractionResult.SUCCESS;
+                    *///?} else {
                     return ItemInteractionResult.SUCCESS;
+                    //?}
                 }
                 stack.consume(1, player);
+                //? if >=1.21.11 {
+                /* return InteractionResult.SUCCESS;
+                *///?} else {
                 return ItemInteractionResult.SUCCESS;
+                //?}
             }
             case PLACE_LIVE_FISH -> {
                 ItemStack fish = LiveFish.fishFromBucket(stack);
                 if (fish.isEmpty()) {
+                    //? if >=1.21.11 {
+                    /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                    *///?} else {
                     return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    //?}
                 }
                 if (hit == PrepTableActions.Hit.SECOND) {
                     if (!table.second().isEmpty()) {
+                        //? if >=1.21.11 {
+                        /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                        *///?} else {
                         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                        //?}
                     }
                     table.setSecond(fish);
                 } else {
                     if (!table.material().isEmpty()) {
+                        //? if >=1.21.11 {
+                        /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                        *///?} else {
                         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                        //?}
                     }
                     table.setMaterial(fish);
                 }
                 if (!player.getAbilities().instabuild) {
                     player.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.BUCKET));
                 }
+                //? if >=1.21.11 {
+                /* return InteractionResult.SUCCESS;
+                *///?} else {
                 return ItemInteractionResult.SUCCESS;
+                //?}
             }
             case TAKE_LIVE_FISH -> {
                 if (hit != PrepTableActions.Hit.MATERIAL || !LiveFish.isLiveFish(table.material())) {
+                    //? if >=1.21.11 {
+                    /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                    *///?} else {
                     return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    //?}
                 }
                 ItemStack bucket = LiveFish.bucketFromFish(table.material());
                 if (bucket.isEmpty()) {
+                    //? if >=1.21.11 {
+                    /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                    *///?} else {
                     return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    //?}
                 }
                 ItemStack heldBucket = player.getItemInHand(hand);
                 table.clearMaterial();
@@ -160,37 +212,69 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                     heldBucket.shrink(1);
                     giveToPlayer(player, bucket);
                 }
+                //? if >=1.21.11 {
+                /* return InteractionResult.SUCCESS;
+                *///?} else {
                 return ItemInteractionResult.SUCCESS;
+                //?}
             }
             case PLACE_TOOL -> {
                 if (!table.tool().isEmpty() || !PrepTags.isPlaceableTool(stack)) {
+                    //? if >=1.21.11 {
+                    /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                    *///?} else {
                     return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    //?}
                 }
                 table.setTool(oneOf(stack));
                 stack.consume(1, player);
+                //? if >=1.21.11 {
+                /* return InteractionResult.SUCCESS;
+                *///?} else {
                 return ItemInteractionResult.SUCCESS;
+                //?}
             }
             case START_WORK -> {
                 if (startShave(player, table, pos, stack, auto)
                         || startCut(player, table, pos, stack, auto)
                         || tryPrepStroke(level, table, pos, stack)) {
+                    //? if >=1.21.11 {
+                    /* return InteractionResult.SUCCESS;
+                    *///?} else {
                     return ItemInteractionResult.SUCCESS;
+                    //?}
                 }
+                //? if >=1.21.11 {
+                /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                *///?} else {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                //?}
             }
             case START_GRIP -> {
                 if (startGrip(player, level, table, pos, stack, auto)
                         || tryPrepStroke(level, table, pos, stack)) {
+                    //? if >=1.21.11 {
+                    /* return InteractionResult.SUCCESS;
+                    *///?} else {
                     return ItemInteractionResult.SUCCESS;
+                    //?}
                 }
+                //? if >=1.21.11 {
+                /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                *///?} else {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                //?}
             }
             case PLACE_ON_VESSEL, VESSEL_INTERACT -> {
                 return com.kuronami.ricetomeetyou.serving.TableSurface.useWithItem(
                         level, pos, stack, player, hitResult);
             }
             default -> {
+                //? if >=1.21.11 {
+                /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                *///?} else {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                //?}
             }
         }
     }

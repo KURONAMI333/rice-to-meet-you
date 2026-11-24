@@ -9,7 +9,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if >=1.21.11 {
+/* import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -49,27 +53,63 @@ public class FishTankBlock extends Block implements EntityBlock {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /* public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    *///?} else {
     public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    //?}
                                            Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof FishTankBlockEntity)) {
+            //? if >=1.21.11 {
+            /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+            *///?} else {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            //?}
         }
         if (stack.is(Items.WATER_BUCKET)) {
             return pourWater(level, pos, player, hand, stack)
+                    //? if >=1.21.11 {
+                    /* ? InteractionResult.SUCCESS
+                    *///?} else {
                     ? ItemInteractionResult.SUCCESS
+                    //?}
+                    //? if >=1.21.11 {
+                    /* : InteractionResult.TRY_WITH_EMPTY_HAND;
+                    *///?} else {
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    //?}
         }
         if (LiveFish.isLiveFishBucket(stack)) {
             return releaseFish(level, pos, player, hand, stack)
+                    //? if >=1.21.11 {
+                    /* ? InteractionResult.SUCCESS
+                    *///?} else {
                     ? ItemInteractionResult.SUCCESS
+                    //?}
+                    //? if >=1.21.11 {
+                    /* : InteractionResult.TRY_WITH_EMPTY_HAND;
+                    *///?} else {
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    //?}
         }
         if (LiveFish.isLiveFish(stack)) {
             return releaseCaughtFish(level, pos, player, stack)
+                    //? if >=1.21.11 {
+                    /* ? InteractionResult.SUCCESS
+                    *///?} else {
                     ? ItemInteractionResult.SUCCESS
+                    //?}
+                    //? if >=1.21.11 {
+                    /* : InteractionResult.TRY_WITH_EMPTY_HAND;
+                    *///?} else {
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    //?}
         }
+        //? if >=1.21.11 {
+        /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+        *///?} else {
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        //?}
     }
 
     private static boolean pourWater(Level level, BlockPos pos, Player player, InteractionHand hand,

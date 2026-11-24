@@ -2,7 +2,11 @@ package com.kuronami.ricetomeetyou.gather;
 
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
+//? if >=1.21.11 {
+/* import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.InteractionResultHolder;
+//?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -28,10 +32,18 @@ public final class HarpoonItem extends Item {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /* public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    *///?} else {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    //?}
         ItemStack stack = player.getItemInHand(hand);
         player.startUsingItem(hand);
+        //? if >=1.21.11 {
+        /* return InteractionResult.CONSUME;
+        *///?} else {
         return InteractionResultHolder.consume(stack);
+        //?}
     }
 
     @Override

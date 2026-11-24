@@ -12,7 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if >=1.21.11 {
+/* import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -102,11 +106,23 @@ public final class TableSurface {
     }
 
     /** 天板ブロックの右クリック（物を持つ）。上の器が受け付けた時だけ成功にする。 */
+    //? if >=1.21.11 {
+    /* public static InteractionResult useWithItem(Level level, BlockPos pos, ItemStack stack, Player player,
+    *///?} else {
     public static ItemInteractionResult useWithItem(Level level, BlockPos pos, ItemStack stack, Player player,
+    //?}
                                                     BlockHitResult hit) {
         return placeOnAbove(level, pos, stack, player, hit)
+                //? if >=1.21.11 {
+                /* ? InteractionResult.SUCCESS
+                *///?} else {
                 ? ItemInteractionResult.SUCCESS
+                //?}
+                //? if >=1.21.11 {
+                /* : InteractionResult.TRY_WITH_EMPTY_HAND;
+                *///?} else {
                 : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                //?}
     }
 
     /** 天板ブロックの右クリック（素手）。しゃがみで器ごと回収、素手で1つ食べる。 */

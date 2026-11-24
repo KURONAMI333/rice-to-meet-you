@@ -5,7 +5,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+//? if >=1.21.11 {
+/* import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
@@ -83,10 +87,18 @@ public final class SinkBlock extends Block {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /* protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    *///?} else {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    //?}
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (!canPour(level.dimensionType().ultraWarm())) {
+            //? if >=1.21.11 {
+            /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+            *///?} else {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            //?}
         }
         if (stack.is(Items.BUCKET)) {
             if (!level.isClientSide) {
@@ -94,7 +106,11 @@ public final class SinkBlock extends Block {
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, filled));
                 level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
+            //? if >=1.21.11 {
+            /* return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
+            *///?} else {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            //?}
         }
         if (stack.is(Items.GLASS_BOTTLE)) {
             if (!level.isClientSide) {
@@ -102,8 +118,16 @@ public final class SinkBlock extends Block {
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, filled));
                 level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
+            //? if >=1.21.11 {
+            /* return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
+            *///?} else {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            //?}
         }
+        //? if >=1.21.11 {
+        /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+        *///?} else {
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        //?}
     }
 }

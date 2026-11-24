@@ -18,7 +18,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if >=1.21.11 {
+/* import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -141,23 +145,47 @@ public class VesselBlock extends Block implements EntityBlock {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /* public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    *///?} else {
     public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    //?}
                                            Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
+            //? if >=1.21.11 {
+            /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+            *///?} else {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            //?}
         }
         if (MatchaMixing.isChawan(vessel) && MatchaMixing.isHotWater(stack)) {
             return pourHotWater(level, pos, vessel, stack, player, hit)
+                    //? if >=1.21.11 {
+                    /* ? InteractionResult.SUCCESS
+                    *///?} else {
                     ? ItemInteractionResult.SUCCESS
+                    //?}
+                    //? if >=1.21.11 {
+                    /* : InteractionResult.TRY_WITH_EMPTY_HAND;
+                    *///?} else {
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    //?}
         }
         if (MatchaMixing.isChawan(vessel) && MatchaMixing.isWhisk(stack)) {
             boolean mixed = Services.PLATFORM.isFakePlayer(player)
                     ? MatchaMixing.hasIngredients(vessel) && WorkRecordManager.auto(pos, MatchaMixing.MIX_RECIPE, vessel.currentMaterials(),
                             HandWorkType.MIX, vessel).result() == WorkResult.COMPLETED
                     : MatchaMixing.startMix(player, level, pos, vessel);
+            //? if >=1.21.11 {
+            /* return mixed ? InteractionResult.SUCCESS
+            *///?} else {
             return mixed ? ItemInteractionResult.SUCCESS
+            //?}
+                    //? if >=1.21.11 {
+                    /* : InteractionResult.TRY_WITH_EMPTY_HAND;
+                    *///?} else {
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    //?}
         }
         if (vessel.definition().id().equals(VesselCatalog.DONBURI.id())
                 && BowlAssembly.isBrothOnly(vessel.contents().placedItems())
@@ -169,12 +197,24 @@ public class VesselBlock extends Block implements EntityBlock {
                 cells.put(0, refilled);
                 stack.consume(1, player);
                 vessel.markChanged();
+                //? if >=1.21.11 {
+                /* return InteractionResult.SUCCESS;
+                *///?} else {
                 return ItemInteractionResult.SUCCESS;
+                //?}
             }
         }
         return placeOn(level, pos, vessel, stack, player, hit)
+                //? if >=1.21.11 {
+                /* ? InteractionResult.SUCCESS
+                *///?} else {
                 ? ItemInteractionResult.SUCCESS
+                //?}
+                //? if >=1.21.11 {
+                /* : InteractionResult.TRY_WITH_EMPTY_HAND;
+                *///?} else {
                 : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                //?}
     }
 
     private static boolean pourHotWater(Level level, BlockPos pos, VesselBlockEntity vessel, ItemStack stack,

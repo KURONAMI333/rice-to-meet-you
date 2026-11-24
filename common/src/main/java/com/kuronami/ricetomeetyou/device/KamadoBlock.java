@@ -4,7 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+//? if >=1.21.11 {
+/* import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -32,17 +36,29 @@ public class KamadoBlock extends Block {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /* public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    *///?} else {
     public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    //?}
                                            Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide || state.getValue(LIT) || stack.isEmpty()
                 || !AbstractFurnaceBlockEntity.isFuel(stack)) {
+            //? if >=1.21.11 {
+            /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+            *///?} else {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            //?}
         }
         int burnTicks = AbstractFurnaceBlockEntity.getFuel().getOrDefault(stack.getItem(), 200);
         level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
         level.scheduleTick(pos, this, Math.max(20, Math.min(burnTicks, 20 * 60 * 10)));
         stack.shrink(1);
+        //? if >=1.21.11 {
+        /* return InteractionResult.SUCCESS;
+        *///?} else {
         return ItemInteractionResult.SUCCESS;
+        //?}
     }
 
     @Override
