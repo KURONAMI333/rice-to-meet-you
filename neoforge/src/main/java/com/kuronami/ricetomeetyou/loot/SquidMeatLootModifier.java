@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.loot;
 
+import java.util.Optional;
+
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.mojang.serialization.MapCodec;
@@ -38,9 +40,15 @@ public class SquidMeatLootModifier extends LootModifier {
     public static final MapCodec<SquidMeatLootModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             codecStart(instance).apply(instance, SquidMeatLootModifier::new));
 
+    //? if >=1.21.11 {
+    /* public SquidMeatLootModifier(Optional<Holder<LootItemCondition>> condition, int priority) {
+        super(condition, priority);
+    }
+    *///?} else {
     public SquidMeatLootModifier(LootItemCondition[] conditions) {
         super(conditions);
     }
+    //?}
 
     @Override
     public MapCodec<? extends IGlobalLootModifier> codec() {
@@ -49,7 +57,7 @@ public class SquidMeatLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
+        Entity entity = param(context, LootContextParams.THIS_ENTITY);
         if (!(entity instanceof Squid)) {
             return generatedLoot;
         }
@@ -75,4 +83,19 @@ public class SquidMeatLootModifier extends LootModifier {
                 //?}
                 () -> CODEC);
     }
+
+    private static <T> T param(LootContext ctx,
+            //? if >=1.21.11 {
+            /* net.minecraft.util.context.ContextKey<T>
+            *///?} else {
+            net.minecraft.world.level.storage.loot.parameters.LootContextParam<T>
+            //?}
+            key) {
+        //? if >=1.21.11 {
+        /* return ctx.getOptional(key);
+        *///?} else {
+        return ctx.getParamOrNull(key);
+        //?}
+    }
+
 }

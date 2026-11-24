@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.loot;
 
+import java.util.Optional;
+
 import java.util.function.DoubleSupplier;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
@@ -8,6 +10,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
@@ -55,9 +58,15 @@ public class MeatCutsLootModifier extends LootModifier {
     public static final MapCodec<MeatCutsLootModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             codecStart(instance).apply(instance, MeatCutsLootModifier::new));
 
+    //? if >=1.21.11 {
+    /* public MeatCutsLootModifier(Optional<Holder<LootItemCondition>> condition, int priority) {
+        super(condition, priority);
+    }
+    *///?} else {
     public MeatCutsLootModifier(LootItemCondition[] conditions) {
         super(conditions);
     }
+    //?}
 
     @Override
     public MapCodec<? extends IGlobalLootModifier> codec() {
@@ -66,14 +75,14 @@ public class MeatCutsLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        Entity attacker = context.getParamOrNull(LootContextParams.ATTACKING_ENTITY);
+        Entity attacker = param(context, LootContextParams.ATTACKING_ENTITY);
         int looting = 0;
         if (attacker instanceof LivingEntity living && context.getLevel() != null) {
             var enchantments = context.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
             looting = EnchantmentHelper.getEnchantmentLevel(
                     enchantments.getHolderOrThrow(Enchantments.LOOTING), living);
         }
-        addParts(generatedLoot, context.getParamOrNull(LootContextParams.THIS_ENTITY),
+        addParts(generatedLoot, param(context, LootContextParams.THIS_ENTITY),
                 context.getRandom()::nextFloat, looting);
         return generatedLoot;
     }
@@ -112,4 +121,19 @@ public class MeatCutsLootModifier extends LootModifier {
                 //?}
                 () -> CODEC);
     }
+
+    private static <T> T param(LootContext ctx,
+            //? if >=1.21.11 {
+            /* net.minecraft.util.context.ContextKey<T>
+            *///?} else {
+            net.minecraft.world.level.storage.loot.parameters.LootContextParam<T>
+            //?}
+            key) {
+        //? if >=1.21.11 {
+        /* return ctx.getOptional(key);
+        *///?} else {
+        return ctx.getParamOrNull(key);
+        //?}
+    }
+
 }

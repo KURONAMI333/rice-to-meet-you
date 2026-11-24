@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.loot;
 
+import java.util.Optional;
+
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.mojang.serialization.MapCodec;
@@ -27,9 +29,15 @@ public class TakenokoLootModifier extends LootModifier {
     public static final MapCodec<TakenokoLootModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             codecStart(instance).apply(instance, TakenokoLootModifier::new));
 
+    //? if >=1.21.11 {
+    /* public TakenokoLootModifier(Optional<Holder<LootItemCondition>> condition, int priority) {
+        super(condition, priority);
+    }
+    *///?} else {
     public TakenokoLootModifier(LootItemCondition[] conditions) {
         super(conditions);
     }
+    //?}
 
     @Override
     public MapCodec<? extends IGlobalLootModifier> codec() {
@@ -38,7 +46,7 @@ public class TakenokoLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        addTakenoko(generatedLoot, context.getParamOrNull(LootContextParams.BLOCK_STATE));
+        addTakenoko(generatedLoot, param(context, LootContextParams.BLOCK_STATE));
         return generatedLoot;
     }
 
@@ -57,4 +65,19 @@ public class TakenokoLootModifier extends LootModifier {
                 //?}
                 () -> CODEC);
     }
+
+    private static <T> T param(LootContext ctx,
+            //? if >=1.21.11 {
+            /* net.minecraft.util.context.ContextKey<T>
+            *///?} else {
+            net.minecraft.world.level.storage.loot.parameters.LootContextParam<T>
+            //?}
+            key) {
+        //? if >=1.21.11 {
+        /* return ctx.getOptional(key);
+        *///?} else {
+        return ctx.getParamOrNull(key);
+        //?}
+    }
+
 }

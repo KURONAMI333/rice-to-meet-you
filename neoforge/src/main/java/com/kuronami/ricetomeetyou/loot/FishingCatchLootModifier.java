@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.loot;
 
+import java.util.Optional;
+
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
@@ -56,9 +58,15 @@ public class FishingCatchLootModifier extends LootModifier {
     public static final MapCodec<FishingCatchLootModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             codecStart(instance).apply(instance, FishingCatchLootModifier::new));
 
+    //? if >=1.21.11 {
+    /* public FishingCatchLootModifier(Optional<Holder<LootItemCondition>> condition, int priority) {
+        super(condition, priority);
+    }
+    *///?} else {
     public FishingCatchLootModifier(LootItemCondition[] conditions) {
         super(conditions);
     }
+    //?}
 
     @Override
     public MapCodec<? extends IGlobalLootModifier> codec() {

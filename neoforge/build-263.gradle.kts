@@ -47,7 +47,7 @@ dependencies {
     compileOnly("mezz.jei:jei-26.3-common-api:31.17.0.108") { isTransitive = false }
     // EMI は 26.3 に無い（#172）: コンパイル対象から除外する。
     // Jade も任意。ツールチップの API だけをコンパイル時に参照する。
-    compileOnly("maven.modrinth:jade:15.10.6+neoforge")
+    compileOnly("maven.modrinth:jade:26.3.5+neoforge")
 }
 
 // EMI 連携は 1.21.1 専用。26.3 には EMI が無いためソースごと除外する（#172）。

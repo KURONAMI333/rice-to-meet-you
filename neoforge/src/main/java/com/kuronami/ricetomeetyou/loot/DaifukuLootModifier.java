@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.loot;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.effect.EffectRules;
@@ -49,9 +50,15 @@ public class DaifukuLootModifier extends LootModifier {
     public static final MapCodec<DaifukuLootModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             codecStart(instance).apply(instance, DaifukuLootModifier::new));
 
+    //? if >=1.21.11 {
+    /* public DaifukuLootModifier(Optional<Holder<LootItemCondition>> condition, int priority) {
+        super(condition, priority);
+    }
+    *///?} else {
     public DaifukuLootModifier(LootItemCondition[] conditions) {
         super(conditions);
     }
+    //?}
 
     @Override
     public MapCodec<? extends IGlobalLootModifier> codec() {
@@ -60,11 +67,11 @@ public class DaifukuLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        if (context.getParamOrNull(LootContextParams.BLOCK_STATE) == null) {
+        if (param(context, LootContextParams.BLOCK_STATE) == null) {
             return generatedLoot;
         }
-        Entity breaker = context.getParamOrNull(LootContextParams.THIS_ENTITY);
-        ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
+        Entity breaker = param(context, LootContextParams.THIS_ENTITY);
+        ItemStack tool = param(context, LootContextParams.TOOL);
         if (!(breaker instanceof Player player) || tool == null) {
             return generatedLoot;
         }
@@ -105,15 +112,15 @@ public class DaifukuLootModifier extends LootModifier {
 
     private static LootParams lootParams(LootContext context, ItemStack tool) {
         return new LootParams.Builder(context.getLevel())
-                .withParameter(LootContextParams.ORIGIN, context.getParam(LootContextParams.ORIGIN))
-                .withParameter(LootContextParams.BLOCK_STATE, context.getParam(LootContextParams.BLOCK_STATE))
+                .withParameter(LootContextParams.ORIGIN, java.util.Objects.requireNonNull(param(context, LootContextParams.ORIGIN)))
+                .withParameter(LootContextParams.BLOCK_STATE, java.util.Objects.requireNonNull(param(context, LootContextParams.BLOCK_STATE)))
                 .withParameter(LootContextParams.TOOL, tool)
                 .withOptionalParameter(LootContextParams.THIS_ENTITY,
-                        context.getParamOrNull(LootContextParams.THIS_ENTITY))
+                        param(context, LootContextParams.THIS_ENTITY))
                 .withOptionalParameter(LootContextParams.BLOCK_ENTITY,
-                        context.getParamOrNull(LootContextParams.BLOCK_ENTITY))
+                        param(context, LootContextParams.BLOCK_ENTITY))
                 .withOptionalParameter(LootContextParams.EXPLOSION_RADIUS,
-                        context.getParamOrNull(LootContextParams.EXPLOSION_RADIUS))
+                        param(context, LootContextParams.EXPLOSION_RADIUS))
                 .create(LootContextParamSets.BLOCK);
     }
 
@@ -158,4 +165,19 @@ public class DaifukuLootModifier extends LootModifier {
                 //?}
                 () -> CODEC);
     }
+
+    private static <T> T param(LootContext ctx,
+            //? if >=1.21.11 {
+            /* net.minecraft.util.context.ContextKey<T>
+            *///?} else {
+            net.minecraft.world.level.storage.loot.parameters.LootContextParam<T>
+            //?}
+            key) {
+        //? if >=1.21.11 {
+        /* return ctx.getOptional(key);
+        *///?} else {
+        return ctx.getParamOrNull(key);
+        //?}
+    }
+
 }
