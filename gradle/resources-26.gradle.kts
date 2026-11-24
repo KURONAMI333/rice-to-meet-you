@@ -69,9 +69,35 @@ val generate26Data = tasks.register("generate26Data") {
     outputs.dir(washoku26DataOut)
 
     doLast {
+        washoku26DataOut.deleteRecursively()
         var spawnFiles = 0
         var stateFiles = 0
+        var patchFiles = 0
         val dataSlurper = JsonSlurper()
+        // 26.x は random_patch が無い。バニラ 26.3 の patch_sugar_cane と同じく、配置側へ
+        // count(tries) + offset(台形 ±spread。1.21.1 の nextInt(s+1)-nextInt(s+1) と同じ分布) + 内側の配置
+        // を足し、feature 本体は内側の feature にする。
+        val patches = mutableMapOf<String, Map<String, Any>>()
+        washoku26Src.walkTopDown().filter { it.isFile && it.path.replace('\\', '/').contains("/worldgen/configured_feature/") }.forEach { file ->
+            @Suppress("UNCHECKED_CAST")
+            val root = dataSlurper.parseText(file.readText(Charsets.UTF_8)) as Map<String, Any>
+            if (root["type"] == "minecraft:random_patch") {
+                val rel = file.relativeTo(washoku26Src).path.replace('\\', '/')
+                val ns = rel.removePrefix("data/").substringBefore('/')
+                val name = rel.substringAfter("/worldgen/configured_feature/").removeSuffix(".json")
+                @Suppress("UNCHECKED_CAST")
+                patches["$ns:$name"] = root["config"] as Map<String, Any>
+            }
+        }
+        fun trapezoid(spread: Int): Map<String, Any> =
+            mapOf("type" to "minecraft:trapezoid", "min" to -spread, "max" to spread, "plateau" to 0)
+        fun flattenFeature(node: Map<String, Any>): Map<String, Any> {
+            val out = LinkedHashMap<String, Any>()
+            out["type"] = node["type"]!!
+            @Suppress("UNCHECKED_CAST")
+            (node["config"] as? Map<String, Any>)?.let { out.putAll(it) }
+            return out
+        }
         washoku26Src.walkTopDown().filter { it.isFile }.forEach { file ->
             val rel = file.relativeTo(washoku26Src).path.replace('\\', '/')
             if (!rel.startsWith("data/")) return@forEach
@@ -89,15 +115,47 @@ val generate26Data = tasks.register("generate26Data") {
             val beforeState = text
             if (rel.contains("/worldgen/")) {
                 text = text.replace("\"Name\":", "\"id\":")
+                    .replace("\"Properties\":", "\"properties\":")
                     .replace("\"minecraft:simple_state_provider\"", "\"minecraft:simple\"")
                 if (text != beforeState) stateFiles++
             }
             // 26.x の configured feature は worldgen/feature レジストリで、config を
             // ルートへ平坦化した形を取る（1.21.1 の {"type":..,"config":{..}} とは別）。
-            val destRel = if (rel.contains("/worldgen/configured_feature/")) {
+            if (rel.contains("/worldgen/placed_feature/")) {
+                @Suppress("UNCHECKED_CAST")
                 val root = dataSlurper.parseText(text) as MutableMap<String, Any>
-                val config = root.remove("config") as? Map<String, Any>
-                if (config != null) root.putAll(config)
+                val patch = patches[root["feature"] as? String]
+                if (patch != null) {
+                    @Suppress("UNCHECKED_CAST")
+                    val inner = dataSlurper.parseText(JsonOutput.toJson(patch["feature"])
+                        .replace("\"Name\":", "\"id\":").replace("\"Properties\":", "\"properties\":")
+                        .replace("\"minecraft:simple_state_provider\"", "\"minecraft:simple\"")) as Map<String, Any>
+                    val xz = (patch["xz_spread"] as? Number)?.toInt() ?: 7
+                    val y = (patch["y_spread"] as? Number)?.toInt() ?: 3
+                    @Suppress("UNCHECKED_CAST")
+                    val placement = (root["placement"] as? List<Any> ?: emptyList()).toMutableList()
+                    placement += mapOf("type" to "minecraft:count", "count" to ((patch["tries"] as? Number)?.toInt() ?: 128))
+                    placement += mapOf("type" to "minecraft:offset", "x" to trapezoid(xz), "y" to trapezoid(y), "z" to trapezoid(xz))
+                    @Suppress("UNCHECKED_CAST")
+                    placement.addAll(inner["placement"] as? List<Any> ?: emptyList())
+                    root["placement"] = placement
+                    text = JsonOutput.prettyPrint(JsonOutput.toJson(root)) + "\n"
+                    patchFiles++
+                }
+            }
+            val destRel = if (rel.contains("/worldgen/configured_feature/")) {
+                @Suppress("UNCHECKED_CAST")
+                var root = dataSlurper.parseText(text) as MutableMap<String, Any>
+                if (root["type"] == "minecraft:random_patch") {
+                    @Suppress("UNCHECKED_CAST")
+                    val inner = (root["config"] as Map<String, Any>)["feature"] as Map<String, Any>
+                    @Suppress("UNCHECKED_CAST")
+                    root = flattenFeature(inner["feature"] as Map<String, Any>).toMutableMap()
+                    patchFiles++
+                } else {
+                    val config = root.remove("config") as? Map<String, Any>
+                    if (config != null) root.putAll(config)
+                }
                 text = JsonOutput.prettyPrint(JsonOutput.toJson(root)) + "\n"
                 rel.replace("/worldgen/configured_feature/", "/worldgen/feature/")
             } else rel
@@ -107,6 +165,6 @@ val generate26Data = tasks.register("generate26Data") {
                 dest.writeText(text, Charsets.UTF_8)
             }
         }
-        logger.lifecycle("generate26Data: $spawnFiles spawner + $stateFiles worldgen JSON -> ${washoku26DataOut}")
+        logger.lifecycle("generate26Data: $spawnFiles spawner + $stateFiles worldgen JSON + $patchFiles patch -> ${washoku26DataOut}")
     }
 }
