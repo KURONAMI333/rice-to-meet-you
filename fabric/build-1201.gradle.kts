@@ -7,6 +7,10 @@ plugins {
     id("fabric-loom") version "1.14.10"
 }
 
+// 共有 resources (1.21+ の単数形) から 1.20.1 の複数形・forge 名前空間を作る (forge と共通の変換)。
+// Fabric は data/<ns>/forge/** を読まないが、差分パスだけを重ねるので害は無い。
+apply(from = rootProject.file("gradle/resources-1201.gradle.kts"))
+
 val mcVersion = stonecutter.current.version
 val fabricLoaderVersion = stonecutter.properties["deps.fabric_loader"] as String
 val fabricApiVersion = stonecutter.properties["deps.fabric_api"] as String
@@ -74,6 +78,8 @@ tasks.named<JavaCompile>("compileJava") {
 tasks.named<ProcessResources>("processResources") {
     dependsOn(commonGenerate)
     commonMain.resources.srcDirs.forEach { from(it) }
+    // 群 B の変換タスク。差分パスだけを書くので、共有 resources の後に重ねる。
+    from(tasks.named("generate1201Resources"))
     // 1.21+ 専用のデータ形式は 1.20.1 の jar に入れない。1.20.1 の形は群 B の変換タスクが出す。
     exclude("data/*/jukebox_song/**")
     exclude("assets/*/items/**")
