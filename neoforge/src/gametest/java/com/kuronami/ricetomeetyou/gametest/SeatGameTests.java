@@ -1,10 +1,14 @@
 package com.kuronami.ricetomeetyou.gametest;
 
+import java.util.UUID;
+
+import com.kuronami.ricetomeetyou.furniture.SeatBlock;
 import com.kuronami.ricetomeetyou.furniture.SeatEntity;
 import com.kuronami.ricetomeetyou.furniture.ZabutonBlock;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 import com.kuronami.ricetomeetyou.register.ModEntities;
 
+import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -15,6 +19,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -48,6 +53,28 @@ public class SeatGameTests {
                 "a taken zabuton answered a second player");
         check(helper, !second.isPassenger(), "a second player sat on a taken zabuton");
         check(helper, seat.getPassengers().size() == 1, "the seat took more than one passenger");
+        helper.succeed();
+    }
+
+    /** デプロイヤー等の偽プレイヤーは座らない（器から食べる時と同じ扱い）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void aFakePlayerDoesNotSitOnTheZabuton(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModBlocks.ZABUTON.get());
+        BlockState state = helper.getBlockState(pos);
+
+        Player deployer = FakePlayerFactory.get(helper.getLevel(),
+                new GameProfile(UUID.randomUUID(), "[deployer]"));
+        check(helper, sit(helper, state, pos, deployer) == InteractionResult.PASS,
+                "the zabuton answered a fake player");
+        check(helper, !deployer.isPassenger(), "a fake player sat on the zabuton");
+        check(helper, SeatBlock.seatAt(helper.getLevel(), helper.absolutePos(pos)) == null,
+                "a fake player left a seat behind");
+
+        Player sitter = helper.makeMockPlayer(GameType.SURVIVAL);
+        check(helper, sit(helper, state, pos, sitter) == InteractionResult.SUCCESS,
+                "a real player could not sit after a fake player tried");
         helper.succeed();
     }
 

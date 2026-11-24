@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -70,6 +71,29 @@ public class TableSurfaceTagGameTests {
         helper.succeed();
     }
 
+    /** 他MODや保護が「このブロックは使わせない」と決めた時は、器へ渡さない。 */
+    @GameTest(template = "empty3x3x3")
+    public static void aRefusedBlockDoesNotForwardToTheVesselAbove(GameTestHelper helper) {
+        helper.setBlock(TABLE, Blocks.SMOOTH_STONE);
+        helper.setBlock(TABLE.above(), ModBlocks.SUSHI_GETA.get());
+        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()));
+
+        PlayerInteractEvent.RightClickBlock event = rightClick(helper, serving, TABLE, TriState.FALSE);
+        check(helper, event.getUseBlock() == TriState.FALSE, "the event lost the refusal before the forwarding");
+        check(helper, !event.isCanceled(), "the forwarding took a right click that the block refused");
+        VesselBlockEntity vessel = helper.getBlockEntity(TABLE.above());
+        check(helper, vessel != null && vessel.contents().count() == 0,
+                "a dish reached the vessel above a refused block");
+        check(helper, serving.getMainHandItem().getCount() == 1, "the dish was used up on a refused block");
+
+        Player bare = mockPlayer(helper, ItemStack.EMPTY);
+        event = rightClick(helper, bare, TABLE, TriState.FALSE);
+        check(helper, !event.isCanceled(), "the forwarding took a bare hand on a refused block");
+        check(helper, helper.getBlockState(TABLE.above()).is(ModBlocks.SUSHI_GETA.get()),
+                "the vessel above a refused block was taken");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty3x3x3")
     public static void untaggedBlockKeepsItsOwnInteraction(GameTestHelper helper) {
         helper.setBlock(TABLE, Blocks.STONE);
@@ -113,12 +137,20 @@ public class TableSurfaceTagGameTests {
 
     private static PlayerInteractEvent.RightClickBlock rightClick(GameTestHelper helper, Player player,
                                                                   BlockPos localPos) {
+        return rightClick(helper, player, localPos, TriState.DEFAULT);
+    }
+
+    private static PlayerInteractEvent.RightClickBlock rightClick(GameTestHelper helper, Player player,
+                                                                  BlockPos localPos, TriState useBlock) {
         BlockPos absolute = helper.absolutePos(localPos);
         BlockHitResult hit = new BlockHitResult(
                 new Vec3(absolute.getX() + 0.5D, absolute.getY() + 1.0D, absolute.getZ() + 0.5D),
                 Direction.UP, absolute, false);
-        return NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player,
-                InteractionHand.MAIN_HAND, absolute, hit));
+        PlayerInteractEvent.RightClickBlock event = new PlayerInteractEvent.RightClickBlock(player,
+                InteractionHand.MAIN_HAND, absolute, hit);
+        // 他のハンドラが決めた扱いは、post の前に置く（post の後では遅い）。
+        event.setUseBlock(useBlock);
+        return NeoForge.EVENT_BUS.post(event);
     }
 
     private static Player mockPlayer(GameTestHelper helper, ItemStack held) {

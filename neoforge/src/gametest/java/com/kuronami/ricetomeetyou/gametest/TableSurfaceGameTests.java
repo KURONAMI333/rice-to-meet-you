@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -93,6 +94,85 @@ public class TableSurfaceGameTests {
         check(helper, state.useWithoutItem(helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,
                 "the zataku did not forward eating to the vessel above");
         check(helper, hasItem(eater, ModItems.PLATE.get()), "the plate did not return to the hand");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void holdingSomethingDoesNotEatFromTheVesselAbove(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 1, 1);
+        BlockPos vesselPos = tablePos.above();
+        BlockHitResult hit = hitAt(helper.absolutePos(tablePos));
+        Block[] tables = {
+                ModBlocks.SUSHI_COUNTER.get(), ModBlocks.ZATAKU.get(), ModBlocks.ENDAI.get()
+        };
+        for (Block table : tables) {
+            helper.setBlock(tablePos, table);
+            helper.setBlock(vesselPos, ModBlocks.SUSHI_GETA.get());
+            BlockState state = helper.getBlockState(tablePos);
+            Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+            check(helper, state.useItemOn(serving.getItemInHand(InteractionHand.MAIN_HAND),
+                            helper.getLevel(), serving, InteractionHand.MAIN_HAND, hit) == ItemInteractionResult.SUCCESS,
+                    "the table refused the dish that should be on it: " + table);
+
+            Player holding = mockPlayer(helper, new ItemStack(Items.STONE), false);
+            holding.getFoodData().setFoodLevel(6);
+            check(helper, state.useWithoutItem(helper.getLevel(), holding, hit) == InteractionResult.PASS,
+                    "a table with a dish above answered an item-held click: " + table);
+            VesselBlockEntity vessel = helper.getBlockEntity(vesselPos);
+            check(helper, vessel != null && vessel.contents().count() == 1,
+                    "holding something ate the dish from the vessel above: " + table);
+            check(helper, holding.getFoodData().getFoodLevel() == 6,
+                    "holding something changed the player's hunger: " + table);
+            check(helper, holding.getMainHandItem().is(Items.STONE),
+                    "the held item was used up on the table: " + table);
+
+            Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
+            eater.getFoodData().setFoodLevel(6);
+            check(helper, state.useWithoutItem(helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,
+                    "a bare hand could not eat from the vessel above: " + table);
+            check(helper, eater.getFoodData().getFoodLevel() > 6,
+                    "eating from the vessel above did not feed the player: " + table);
+            check(helper, helper.getBlockState(vesselPos).isAir(), "the eaten-out vessel stayed above: " + table);
+            check(helper, hasItem(eater, ModItems.SUSHI_GETA.get()),
+                    "the eaten-out vessel did not return to the hand: " + table);
+        }
+        helper.succeed();
+    }
+
+    /** 調理台の上に器がある時も、物を持ったままでは食べない（素手の時だけ食べる）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void thePrepTableDoesNotEatWhileHoldingSomething(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 1, 1);
+        BlockPos vesselPos = tablePos.above();
+        helper.setBlock(tablePos, ModBlocks.PREP_TABLE.get());
+        helper.setBlock(vesselPos, ModBlocks.SUSHI_GETA.get());
+        BlockState state = helper.getBlockState(tablePos);
+        BlockHitResult hit = hitAt(helper.absolutePos(tablePos));
+
+        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+        check(helper, state.useItemOn(serving.getItemInHand(InteractionHand.MAIN_HAND),
+                        helper.getLevel(), serving, InteractionHand.MAIN_HAND, hit) == ItemInteractionResult.SUCCESS,
+                "the prep table refused the dish that should be on the vessel above");
+
+        Player holding = mockPlayer(helper, new ItemStack(Items.STONE), false);
+        holding.getFoodData().setFoodLevel(6);
+        check(helper, state.useWithoutItem(helper.getLevel(), holding, hit) == InteractionResult.PASS,
+                "the prep table ate the dish above while the hand was full");
+        VesselBlockEntity vessel = helper.getBlockEntity(vesselPos);
+        check(helper, vessel != null && vessel.contents().count() == 1,
+                "holding something ate the dish from the vessel above the prep table");
+        check(helper, holding.getFoodData().getFoodLevel() == 6,
+                "holding something changed the player's hunger at the prep table");
+
+        Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
+        eater.getFoodData().setFoodLevel(6);
+        check(helper, state.useWithoutItem(helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,
+                "a bare hand could not eat from the vessel above the prep table");
+        check(helper, helper.getBlockState(vesselPos).isAir(), "the eaten-out vessel stayed above the prep table");
+        check(helper, hasItem(eater, ModItems.SUSHI_GETA.get()),
+                "the eaten-out vessel did not return to the hand at the prep table");
         helper.succeed();
     }
 
