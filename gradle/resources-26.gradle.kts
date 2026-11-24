@@ -73,6 +73,7 @@ val generate26Data = tasks.register("generate26Data") {
         var spawnFiles = 0
         var stateFiles = 0
         var patchFiles = 0
+        var recipeFiles = 0
         val dataSlurper = JsonSlurper()
         // 26.x は random_patch が無い。バニラ 26.3 の patch_sugar_cane と同じく、配置側へ
         // count(tries) + offset(台形 ±spread。1.21.1 の nextInt(s+1)-nextInt(s+1) と同じ分布) + 内側の配置
@@ -91,6 +92,15 @@ val generate26Data = tasks.register("generate26Data") {
         }
         fun trapezoid(spread: Int): Map<String, Any> =
             mapOf("type" to "minecraft:trapezoid", "min" to -spread, "max" to spread, "plateau" to 0)
+        fun convertIngredients(node: Any?): Any? = when (node) {
+            is Map<*, *> -> {
+                if (node.size == 1 && node["item"] is String) node["item"]
+                else if (node.size == 1 && node["tag"] is String) "#" + node["tag"]
+                else node.mapValues { (_, v) -> convertIngredients(v) }
+            }
+            is List<*> -> node.map { convertIngredients(it) }
+            else -> node
+        }
         fun flattenFeature(node: Map<String, Any>): Map<String, Any> {
             val out = LinkedHashMap<String, Any>()
             out["type"] = node["type"]!!
@@ -143,6 +153,11 @@ val generate26Data = tasks.register("generate26Data") {
                     patchFiles++
                 }
             }
+            if (rel.contains("/recipe/") && rel.endsWith(".json")) {
+                val root = dataSlurper.parseText(text)
+                text = JsonOutput.prettyPrint(JsonOutput.toJson(convertIngredients(root))) + "\n"
+                recipeFiles++
+            }
             val destRel = if (rel.contains("/worldgen/configured_feature/")) {
                 @Suppress("UNCHECKED_CAST")
                 var root = dataSlurper.parseText(text) as MutableMap<String, Any>
@@ -165,6 +180,6 @@ val generate26Data = tasks.register("generate26Data") {
                 dest.writeText(text, Charsets.UTF_8)
             }
         }
-        logger.lifecycle("generate26Data: $spawnFiles spawner + $stateFiles worldgen JSON + $patchFiles patch -> ${washoku26DataOut}")
+        logger.lifecycle("generate26Data: $spawnFiles spawner + $stateFiles worldgen JSON + $patchFiles patch + $recipeFiles recipe -> ${washoku26DataOut}")
     }
 }
