@@ -288,8 +288,8 @@ public final class FabricCapabilities {
             //? if >=26.1 {
             /*FluidVariant resource = FluidVariant.of(fluid.map(h -> h.value()).orElse(net.minecraft.world.level.material.Fluids.EMPTY));
             *///?} else {
-            FluidVariant resource = FluidVariant.of(fluid);            //?}
-
+            FluidVariant resource = FluidVariant.of(fluid);
+            //?}
             long amount = this.be.fluidAmount();
             return List.<StorageView<FluidVariant>>of(new StorageView<>() {
                 @Override
