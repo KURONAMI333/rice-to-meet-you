@@ -170,7 +170,11 @@ public final class DeviceRenderers {
                 Identifier spriteId = showOutput ? COOKED_SPRITE
                         : OIL_ID.equals(String.valueOf(device.fluidId())) ? OIL_SPRITE : WATER_SPRITE;
                 TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager()
+                        //? if >=26.1 {
+                        /*.getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(spriteId);
+                        *///?} else {
                         .getAtlasOrThrow(TextureAtlas.LOCATION_BLOCKS).getSprite(spriteId);
+                        //?}
                 state.uv = new float[]{sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1()};
             }
 
