@@ -21,6 +21,22 @@ public final class ItemStacks {
         *///?}
     }
 
+    public static void setCustomName(ItemStack stack, net.minecraft.network.chat.Component name) {
+        //? if >=1.21 {
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, name);
+        //?} else {
+        /*stack.setHoverName(name);
+        *///?}
+    }
+
+    public static net.minecraft.network.chat.Component customName(ItemStack stack) {
+        //? if >=1.21 {
+        return stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        //?} else {
+        /*return stack.hasCustomHoverName() ? stack.getHoverName() : null;
+        *///?}
+    }
+
     public static void consume(ItemStack stack, int count, Player player) {
         //? if >=1.21 {
         stack.consume(count, player);

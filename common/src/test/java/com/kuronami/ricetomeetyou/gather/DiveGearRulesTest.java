@@ -20,7 +20,7 @@ class DiveGearRulesTest {
             //? if >=1.21.11 {
             /*Registries.BLOCK, Identifier.fromNamespaceAndPath("minecraft", "logs"));
             *///?} else {
-            Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("minecraft", "logs"));
+            Registries.BLOCK, com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "logs"));
             //?}
 
     @Test

@@ -14,7 +14,9 @@ import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.CraftingInput;
+//?}
 import net.minecraft.world.item.crafting.Ingredient;
 
 class DeviceRecipeTest {
@@ -54,9 +56,9 @@ class DeviceRecipeTest {
                 Ingredient.of(Items.COCOA_BEANS)), 0);
         assertEquals(3, recipe.ingredients().size());
 
-        CraftingInput inOrder = CraftingInput.of(3, 1, List.of(
+        var inOrder = com.kuronami.ricetomeetyou.compat.Inputs.of(3, 1, List.of(
                 new ItemStack(Items.WHEAT), new ItemStack(Items.SUGAR), new ItemStack(Items.COCOA_BEANS)));
-        CraftingInput reversed = CraftingInput.of(3, 1, List.of(
+        var reversed = com.kuronami.ricetomeetyou.compat.Inputs.of(3, 1, List.of(
                 new ItemStack(Items.COCOA_BEANS), new ItemStack(Items.SUGAR), new ItemStack(Items.WHEAT)));
         assertTrue(recipe.matches(inOrder, null));
         assertTrue(recipe.matches(reversed, null));
@@ -65,18 +67,18 @@ class DeviceRecipeTest {
     @Test
     void needsEveryIngredientAndRejectsExtraItems() {
         DeviceRecipe recipe = recipe(List.of(Ingredient.of(Items.WHEAT), Ingredient.of(Items.SUGAR)), 0);
-        assertFalse(recipe.matches(CraftingInput.of(3, 1, List.of(
+        assertFalse(recipe.matches(com.kuronami.ricetomeetyou.compat.Inputs.of(3, 1, List.of(
                 new ItemStack(Items.WHEAT), ItemStack.EMPTY, ItemStack.EMPTY)), null));
-        assertFalse(recipe.matches(CraftingInput.of(3, 1, List.of(
+        assertFalse(recipe.matches(com.kuronami.ricetomeetyou.compat.Inputs.of(3, 1, List.of(
                 new ItemStack(Items.WHEAT), new ItemStack(Items.COCOA_BEANS), ItemStack.EMPTY)), null));
     }
 
     @Test
     void liquidOnlyRecipeMatchesEmptyInput() {
         DeviceRecipe recipe = recipe(List.of(), 1000);
-        assertTrue(recipe.matches(CraftingInput.of(3, 1,
+        assertTrue(recipe.matches(com.kuronami.ricetomeetyou.compat.Inputs.of(3, 1,
                 List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)), null));
-        assertFalse(recipe.matches(CraftingInput.of(3, 1,
+        assertFalse(recipe.matches(com.kuronami.ricetomeetyou.compat.Inputs.of(3, 1,
                 List.of(new ItemStack(Items.WHEAT), ItemStack.EMPTY, ItemStack.EMPTY)), null));
     }
 
@@ -93,13 +95,13 @@ class DeviceRecipeTest {
     void keepsAnEmptiedIngredientAndNeverMatches() {
         DeviceRecipe recipe = recipe(List.of(emptyIngredient()), 0);
         assertEquals(1, recipe.ingredients().size());
-        assertFalse(recipe.matches(CraftingInput.of(3, 1,
+        assertFalse(recipe.matches(com.kuronami.ricetomeetyou.compat.Inputs.of(3, 1,
                 List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)), null));
-        assertFalse(recipe.matches(CraftingInput.of(3, 1,
+        assertFalse(recipe.matches(com.kuronami.ricetomeetyou.compat.Inputs.of(3, 1,
                 List.of(new ItemStack(Items.WHEAT), ItemStack.EMPTY, ItemStack.EMPTY)), null));
 
         DeviceRecipe withEmptied = recipe(List.of(Ingredient.of(Items.WHEAT), emptyIngredient()), 0);
-        assertFalse(withEmptied.matches(CraftingInput.of(3, 1,
+        assertFalse(withEmptied.matches(com.kuronami.ricetomeetyou.compat.Inputs.of(3, 1,
                 List.of(new ItemStack(Items.WHEAT), ItemStack.EMPTY, ItemStack.EMPTY)), null),
                 "an emptied ingredient made the recipe need fewer items");
     }

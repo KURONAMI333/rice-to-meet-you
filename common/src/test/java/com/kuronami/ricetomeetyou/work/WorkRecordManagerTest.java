@@ -39,7 +39,7 @@ class WorkRecordManagerTest {
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "test_grip");
             *///?} else {
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "test_grip");
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "test_grip");
             //?}
 
     @BeforeAll
