@@ -136,7 +136,7 @@ public class RiceFish extends AbstractSchoolingFish {
         playSound(getPickupSound(), 1.0f, 1.0f);
         player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, bucket, false));
         discard();
-        return InteractionResult.sidedSuccess(level().isClientSide);
+        return InteractionResult.sidedSuccess(level().isClientSide());
     }
 
     @Override

@@ -77,7 +77,7 @@ public final class ToolRackBlockEntity extends BlockEntity {
     }
 
     public void syncToClients() {
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
         }
     }

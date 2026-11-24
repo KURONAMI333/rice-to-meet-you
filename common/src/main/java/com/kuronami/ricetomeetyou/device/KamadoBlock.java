@@ -42,7 +42,7 @@ public class KamadoBlock extends Block {
     public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     //?}
                                            Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide || state.getValue(LIT) || stack.isEmpty()
+        if (level.isClientSide() || state.getValue(LIT) || stack.isEmpty()
                 || !AbstractFurnaceBlockEntity.isFuel(stack)) {
             //? if >=1.21.11 {
             /* return InteractionResult.TRY_WITH_EMPTY_HAND;

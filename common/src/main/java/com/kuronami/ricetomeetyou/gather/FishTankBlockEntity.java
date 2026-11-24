@@ -234,7 +234,7 @@ public class FishTankBlockEntity extends BlockEntity {
         for (FishTankBlockEntity tank : cluster) {
             tank.setChanged();
             BlockState state = tank.getBlockState();
-            if (tank.getLevel() != null && !tank.getLevel().isClientSide) {
+            if (tank.getLevel() != null && !tank.getLevel().isClientSide()) {
                 tank.getLevel().sendBlockUpdated(tank.getBlockPos(), state, state, 3);
             }
         }

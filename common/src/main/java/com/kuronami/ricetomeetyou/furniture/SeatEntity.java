@@ -22,7 +22,7 @@ public final class SeatEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             return;
         }
         if (this.getPassengers().isEmpty()

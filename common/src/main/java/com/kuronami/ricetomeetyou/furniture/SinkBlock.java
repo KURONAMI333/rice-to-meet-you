@@ -109,27 +109,27 @@ public final class SinkBlock extends Block {
             //?}
         }
         if (stack.is(Items.BUCKET)) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 ItemStack filled = new ItemStack(Items.WATER_BUCKET);
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, filled));
                 level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
             //? if >=1.21.11 {
-            /* return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
+            /* return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
             *///?} else {
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
             //?}
         }
         if (stack.is(Items.GLASS_BOTTLE)) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 ItemStack filled = PotionContents.createItemStack(Items.POTION, Potions.WATER);
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, filled));
                 level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
             //? if >=1.21.11 {
-            /* return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
+            /* return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
             *///?} else {
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
             //?}
         }
         //? if >=1.21.11 {

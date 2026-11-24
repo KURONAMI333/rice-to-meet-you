@@ -92,7 +92,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public void serverTick() {
-        if (this.level == null || this.level.isClientSide) {
+        if (this.level == null || this.level.isClientSide()) {
             return;
         }
         DeviceKind kind = this.deviceKind();
@@ -248,7 +248,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public boolean autoWork() {
-        if (this.level == null || this.level.isClientSide) {
+        if (this.level == null || this.level.isClientSide()) {
             return false;
         }
         DeviceKind kind = this.deviceKind();
@@ -494,7 +494,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     @Override
     public void setChanged() {
         super.setChanged();
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
         }
     }

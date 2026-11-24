@@ -41,7 +41,7 @@ public class FishBucketItem extends Item {
         if (!level.getBlockState(pos).is(Blocks.WATER) && !level.getFluidState(pos).is(net.minecraft.world.level.material.Fluids.WATER)) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (!(level instanceof ServerLevel server)) {

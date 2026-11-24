@@ -82,7 +82,7 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
 
     public void markChanged() {
         setChanged();
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
         }
     }

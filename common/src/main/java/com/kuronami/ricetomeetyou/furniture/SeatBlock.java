@@ -26,7 +26,7 @@ public interface SeatBlock {
         if (Services.PLATFORM.isFakePlayer(player)) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (player.isPassenger()) {
@@ -60,7 +60,7 @@ public interface SeatBlock {
 
     /** 座りエンティティを片付ける（乗り手は降ろされる）。 */
     static void discardSeat(Level level, BlockPos pos) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return;
         }
         SeatEntity seat = seatAt(level, pos);

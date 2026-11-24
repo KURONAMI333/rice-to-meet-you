@@ -136,7 +136,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                   BlockEntityType<T> type) {
-        if (level.isClientSide || type != ModBlockEntities.TRAP.get()) {
+        if (level.isClientSide() || type != ModBlockEntities.TRAP.get()) {
             return null;
         }
         return (l, p, s, be) -> TrapBlockEntity.tick(l, p, s, (TrapBlockEntity) be);
@@ -145,7 +145,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
-        if (level.isClientSide || !state.getValue(FILLED)
+        if (level.isClientSide() || !state.getValue(FILLED)
                 || !(level.getBlockEntity(pos) instanceof TrapBlockEntity trap)) {
             return InteractionResult.PASS;
         }

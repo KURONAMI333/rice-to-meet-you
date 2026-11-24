@@ -54,7 +54,7 @@ public class DeviceBlock extends Block implements EntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                    BlockEntityType<T> type) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return null;
         }
         if (type != ModBlockEntities.DEVICE_TYPE.get()) {
@@ -77,7 +77,7 @@ public class DeviceBlock extends Block implements EntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             //?}
         }
-        if (this.kind == DeviceKind.POT && DeviceTags.isNoodleStrainer(stack) && !level.isClientSide) {
+        if (this.kind == DeviceKind.POT && DeviceTags.isNoodleStrainer(stack) && !level.isClientSide()) {
             boolean started = Services.PLATFORM.isFakePlayer(player)
                     ? device.autoWork() : device.startHandWork(player.getUUID());
             if (started) {
@@ -124,7 +124,7 @@ public class DeviceBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
-        if (!this.kind.usesHandWork() || level.isClientSide) {
+        if (!this.kind.usesHandWork() || level.isClientSide()) {
             return InteractionResult.PASS;
         }
         if (this.kind == DeviceKind.POT) {

@@ -86,7 +86,7 @@ public final class TableSurface {
      * 器のアイテムと中身を落とす（中身は {@link VesselBlock#onRemove} が落とす）。
      */
     public static void dropVesselAbove(Level level, BlockPos pos) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return;
         }
         VesselBlockEntity vessel = vesselAbove(level, pos);

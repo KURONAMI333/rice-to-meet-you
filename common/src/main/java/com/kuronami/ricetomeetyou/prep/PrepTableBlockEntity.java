@@ -232,13 +232,13 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
     private void changed() {
         setChanged();
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
         }
     }
 
     public void dropContents() {
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             if (!this.material.isEmpty()) {
                 ItemStack dropped = LiveFish.isLiveFish(this.material)
                         ? LiveFish.bucketFromFish(this.material) : this.material.copy();
@@ -303,7 +303,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             ItemStack shaved = KakigoriShaving.result(quality);
             this.material = ItemStack.EMPTY;
             changed();
-            if (!shaved.isEmpty() && this.level != null && !this.level.isClientSide) {
+            if (!shaved.isEmpty() && this.level != null && !this.level.isClientSide()) {
                 Block.popResource(this.level, this.worldPosition, shaved);
             }
             return;
@@ -318,7 +318,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             this.material = ItemStack.EMPTY;
             this.second = ItemStack.EMPTY;
             changed();
-            if (!nigiri.isEmpty() && this.level != null && !this.level.isClientSide) {
+            if (!nigiri.isEmpty() && this.level != null && !this.level.isClientSide()) {
                 Block.popResource(this.level, this.worldPosition, nigiri);
             }
             return;
@@ -345,7 +345,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             this.material = ItemStack.EMPTY;
             this.second = ItemStack.EMPTY;
             changed();
-            if (!dish.isEmpty() && this.level != null && !this.level.isClientSide) {
+            if (!dish.isEmpty() && this.level != null && !this.level.isClientSide()) {
                 Block.popResource(this.level, this.worldPosition, dish);
             }
             return;
@@ -363,7 +363,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             }
             this.material = ItemStack.EMPTY;
             changed();
-            if (!piece.isEmpty() && this.level != null && !this.level.isClientSide) {
+            if (!piece.isEmpty() && this.level != null && !this.level.isClientSide()) {
                 Block.popResource(this.level, this.worldPosition, piece);
             }
             return;
@@ -385,7 +385,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         }
         this.material = ItemStack.EMPTY;
         changed();
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             for (ItemStack fillet : fillets) {
                 Block.popResource(this.level, this.worldPosition, fillet);
             }

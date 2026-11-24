@@ -48,7 +48,7 @@ public final class HarpoonItem extends Item {
 
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-        if (level.isClientSide || !(entity instanceof Player player)) {
+        if (level.isClientSide() || !(entity instanceof Player player)) {
             return;
         }
         int charged = getUseDuration(stack, entity) - timeLeft;

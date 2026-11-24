@@ -2,10 +2,10 @@ package com.kuronami.ricetomeetyou.gather;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 //? if >=1.21.11 {
 /*import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemTags;
 import net.minecraft.world.item.ToolMaterial;
 *///?} else {
 import net.minecraft.world.item.DiggerItem;

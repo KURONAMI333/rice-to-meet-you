@@ -53,7 +53,7 @@ public final class UdonDoughBlock extends Block {
     }
 
     private void trample(Level level, BlockPos pos, BlockState state) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return;
         }
         int steps = state.getValue(BlockStateProperties.AGE_3);

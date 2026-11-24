@@ -101,7 +101,7 @@ public final class TrapBlockEntity extends BlockEntity {
     }
 
     public void serverTick() {
-        if (this.level == null || this.level.isClientSide) {
+        if (this.level == null || this.level.isClientSide()) {
             return;
         }
         if (!this.getBlockState().getValue(TrapBlock.WATERLOGGED)

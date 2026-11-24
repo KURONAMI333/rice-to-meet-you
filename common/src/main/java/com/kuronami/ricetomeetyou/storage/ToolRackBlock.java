@@ -50,7 +50,7 @@ public final class ToolRackBlock extends Block implements EntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     //?}
             Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             //? if >=1.21.11 {
             /* return InteractionResult.SUCCESS;
             *///?} else {
@@ -83,7 +83,7 @@ public final class ToolRackBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (!(level.getBlockEntity(pos) instanceof ToolRackBlockEntity rack)) {

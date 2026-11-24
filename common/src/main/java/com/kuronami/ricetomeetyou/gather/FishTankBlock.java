@@ -125,7 +125,7 @@ public class FishTankBlock extends Block implements EntityBlock {
         if (target == null || !FishTankBlockEntity.shape(cluster).withinLimit()) {
             return false;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return true;
         }
         target.setWater(true);
@@ -142,7 +142,7 @@ public class FishTankBlock extends Block implements EntityBlock {
         if (fish.isEmpty() || !FishTankBlockEntity.canHold(cluster, fish)) {
             return false;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return true;
         }
         FishTankBlockEntity target = cluster.get(0);
@@ -158,7 +158,7 @@ public class FishTankBlock extends Block implements EntityBlock {
         if (!FishTankBlockEntity.canHold(cluster, stack)) {
             return false;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return true;
         }
         FishTankBlockEntity target = cluster.get(0);
@@ -182,7 +182,7 @@ public class FishTankBlock extends Block implements EntityBlock {
         if (taken.isEmpty()) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             // 素手で取り出すと生きた魚そのものが手に入る（DESIGN l.838）。バケツを渡すと、放した時に返した空のバケツと合わせて増えてしまう。
             give(player, taken);
             FishTankBlockEntity.sync(cluster);
