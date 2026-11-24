@@ -6,31 +6,167 @@ import java.util.Map;
 import com.kuronami.ricetomeetyou.serving.ServingVesselBlockEntity;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
 import com.kuronami.ricetomeetyou.serving.VesselShape;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 
+//? if >=1.21.11 {
+/*import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.Vec3;
+*///?} else {
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-//? if >=1.21.11 {
-/*import net.minecraft.client.renderer.rendertype.RenderType;
-*///?} else {
 import net.minecraft.client.renderer.RenderType;
-//?}
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.world.item.ItemDisplayContext;
+//?}
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
 //? if >=1.21.11 {
-/* import net.minecraft.resources.Identifier;
+/*import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+//? if >=1.21.11 {
+/*public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEntity, VesselRenderer.State> {
+
+    public static class State extends BlockEntityRenderState {
+        public int light;
+        public double sink;
+        public double serveY;
+        public double dishY;
+        public double shadowY;
+        public List<Cell> cells = List.of();
+        public List<Ghost> ghosts = List.of();
+    }
+
+    private record Cell(float[] position, double raised, BlockStateModel whole, BlockStateModel placed,
+                        ItemStackRenderState item) {
+    }
+
+    private record Ghost(float[] position, BlockStateModel placed, ItemStackRenderState item) {
+    }
+
+    private final ItemModelResolver itemModelResolver;
+
+    public VesselRenderer(BlockEntityRendererProvider.Context context) {
+        this.itemModelResolver = context.itemModelResolver();
+    }
+
+    @Override
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(ServingVesselBlockEntity vessel, State state, float partialTick,
+            Vec3 cameraPosition, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(vessel, state, partialTick, cameraPosition, breakProgress);
+        Map<Integer, ItemStack> cells = vessel.contents().cellsForPersistence();
+        // 座卓など低い天板の上では、器のブロックモデル（*_sink<N>）と同じ分だけ中身も下げる。
+        state.sink = VesselBlock.sinkOffset(vessel.getBlockState());
+        var grid = vessel.definition().grid();
+        VesselShape shape = vessel.definition().shape();
+        state.serveY = shape.serveY();
+        state.dishY = shape.serveY() + 0.225D;
+        state.shadowY = shape.serveY() + 0.19D;
+        state.light = TopLight.of(vessel, state.lightCoords);
+        var prepared = new java.util.ArrayList<Cell>();
+        for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
+            float[] position = vessel.definition().isStacking()
+                    ? vessel.definition().stackCell(entry.getKey())
+                    : shape.cell(entry.getKey(), grid.columns(), grid.rows());
+            double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
+            Identifier itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
+            BlockStateModel whole = PlacedModels.bakedWhole(itemId);
+            BlockStateModel placed = whole == null ? PlacedModels.baked(itemId) : null;
+            ItemStackRenderState item = new ItemStackRenderState();
+            if (whole == null && placed == null) {
+                itemModelResolver.updateForTopItem(item, entry.getValue(), ItemDisplayContext.FIXED,
+                        vessel.getLevel(), null, (int) vessel.getBlockPos().asLong());
+            }
+            prepared.add(new Cell(position, raised, whole, placed, item));
+        }
+        state.cells = prepared;
+        var ghosts = new java.util.ArrayList<Ghost>();
+        List<String> shadow = vessel.shadowItems();
+        for (int index = 0; index < shadow.size(); index++) {
+            if (cells.containsKey(index)) {
+                continue;
+            }
+            Identifier id = Identifier.tryParse(shadow.get(index));
+            if (id == null) {
+                continue;
+            }
+            Item item = BuiltInRegistries.ITEM.getValue(id);
+            if (item == Items.AIR) {
+                continue;
+            }
+            float[] position = shape.cell(index, grid.columns(), grid.rows());
+            BlockStateModel placed = PlacedModels.baked(id);
+            ItemStackRenderState itemState = new ItemStackRenderState();
+            if (placed == null) {
+                itemModelResolver.updateForTopItem(itemState, new ItemStack(item), ItemDisplayContext.FIXED,
+                        vessel.getLevel(), null, (int) vessel.getBlockPos().asLong());
+            }
+            ghosts.add(new Ghost(position, placed, itemState));
+        }
+        state.ghosts = ghosts;
+    }
+
+    @Override
+    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        pose.pushPose();
+        pose.translate(0.0D, state.sink, 0.0D);
+        for (Cell cell : state.cells) {
+            pose.pushPose();
+            if (cell.whole() != null) {
+                // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
+                // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
+                PlacedModels.submit(cell.whole(), pose, collector, state.light, OverlayTexture.NO_OVERLAY);
+            } else if (cell.placed() != null) {
+                pose.translate(cell.position()[0] - 0.5D, state.serveY + cell.raised(), cell.position()[1] - 0.5D);
+                HandWorkClientRenderer.applyForModel(pose, state.blockPos);
+                PlacedModels.submit(cell.placed(), pose, collector, state.light, OverlayTexture.NO_OVERLAY);
+            } else {
+                pose.translate(cell.position()[0], state.dishY + cell.raised(), cell.position()[1]);
+                pose.scale(0.45F, 0.45F, 0.45F);
+                HandWorkClientRenderer.applyFor(pose, state.blockPos);
+                cell.item().submit(pose, collector, state.light, OverlayTexture.NO_OVERLAY, 0);
+            }
+            pose.popPose();
+        }
+        for (Ghost ghost : state.ghosts) {
+            pose.pushPose();
+            if (ghost.placed() != null) {
+                pose.translate(ghost.position()[0] - 0.5D, state.serveY, ghost.position()[1] - 0.5D);
+                PlacedModels.submitGhost(ghost.placed(), pose, collector, state.light, OverlayTexture.NO_OVERLAY);
+            } else {
+                pose.translate(ghost.position()[0], state.shadowY, ghost.position()[1]);
+                pose.scale(0.38F, 0.38F, 0.38F);
+                ghost.item().submit(pose, collector, state.light, OverlayTexture.NO_OVERLAY, 0);
+            }
+            pose.popPose();
+        }
+        pose.popPose();
+    }
+}
+*///?} else {
 public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEntity> {
 
     @Override
@@ -52,11 +188,7 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
                     : shape.cell(entry.getKey(), grid.columns(), grid.rows());
             double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
             pose.pushPose();
-            //? if >=1.21.11 {
-            /* Identifier itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
-            *///?} else {
             ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
-            //?}
             BakedModel whole = PlacedModels.bakedWhole(itemId);
             BakedModel placed = whole == null ? PlacedModels.baked(itemId) : null;
             if (whole != null) {
@@ -96,11 +228,7 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             if (cells.containsKey(index)) {
                 continue;
             }
-            //? if >=1.21.11 {
-            /* Identifier id = Identifier.tryParse(shadow.get(index));
-            *///?} else {
             ResourceLocation id = ResourceLocation.tryParse(shadow.get(index));
-            //?}
             if (id == null) {
                 continue;
             }
@@ -170,3 +298,4 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         }
     }
 }
+//?}

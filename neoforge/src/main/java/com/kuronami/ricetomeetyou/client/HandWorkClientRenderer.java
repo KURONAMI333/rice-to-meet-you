@@ -6,8 +6,14 @@ import com.kuronami.ricetomeetyou.work.HandWorkMotion;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import org.joml.Quaternionf;
 
+//? if >=1.21.11 {
+/*import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+*///?} else {
 import net.minecraft.client.player.LocalPlayer;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
@@ -25,11 +31,26 @@ public final class HandWorkClientRenderer {
     private HandWorkClientRenderer() {
     }
 
+    private static void rotate(PoseStack pose, Quaternionf rotation) {
+        //? if >=1.21.11 {
+        /*pose.rotate(rotation);
+        *///?} else {
+        pose.mulPose(rotation);
+        //?}
+    }
+
     @SubscribeEvent
     static void renderArm(RenderArmEvent event) {
+        //? if >=1.21.11 {
+        /*if (!SkillCheckClient.isWorking() || Minecraft.getInstance().player == null
+                || event.getArm() != Minecraft.getInstance().player.getMainArm()) {
+            return;
+        }
+        *///?} else {
         if (!SkillCheckClient.isWorking() || event.getArm() != event.getPlayer().getMainArm()) {
             return;
         }
+        //?}
         apply(event.getPoseStack());
     }
 
@@ -67,9 +88,9 @@ public final class HandWorkClientRenderer {
         DeviceToolMotion.Pose motion = DeviceToolMotion.pose(type, progress);
         pose.translate(motion.translateX(), motion.translateY(), motion.translateZ());
         pose.translate(motion.pivotX(), motion.pivotY(), motion.pivotZ());
-        pose.mulPose(Axis.XP.rotationDegrees(motion.pitchDeg()));
-        pose.mulPose(Axis.YP.rotationDegrees(motion.yawDeg()));
-        pose.mulPose(Axis.ZP.rotationDegrees(motion.rollDeg()));
+        rotate(pose,Axis.XP.rotationDegrees(motion.pitchDeg()));
+        rotate(pose,Axis.YP.rotationDegrees(motion.yawDeg()));
+        rotate(pose,Axis.ZP.rotationDegrees(motion.rollDeg()));
         pose.translate(-motion.pivotX(), -motion.pivotY(), -motion.pivotZ());
     }
 
@@ -80,13 +101,17 @@ public final class HandWorkClientRenderer {
         }
         HandWorkMotion.Pose motion = HandWorkMotion.pose(type, SkillCheckClient.workProgress());
         pose.translate(0.0D, motion.lift(), motion.slide());
-        pose.mulPose(Axis.XP.rotationDegrees(motion.pitchDeg()));
-        pose.mulPose(Axis.YP.rotationDegrees(motion.yawDeg()));
-        pose.mulPose(Axis.ZP.rotationDegrees(motion.rollDeg()));
-        pose.mulPose(Axis.YP.rotationDegrees(motion.spinDeg()));
+        rotate(pose,Axis.XP.rotationDegrees(motion.pitchDeg()));
+        rotate(pose,Axis.YP.rotationDegrees(motion.yawDeg()));
+        rotate(pose,Axis.ZP.rotationDegrees(motion.rollDeg()));
+        rotate(pose,Axis.YP.rotationDegrees(motion.spinDeg()));
     }
 
+    //? if >=1.21.11 {
+    /*@EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
+    *///?} else {
     @EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    //?}
     static final class ToolExtensions {
 
         private ToolExtensions() {
@@ -96,9 +121,15 @@ public final class HandWorkClientRenderer {
         static void register(RegisterClientExtensionsEvent event) {
             IClientItemExtensions extension = new IClientItemExtensions() {
                 @Override
+                //? if >=1.21.11 {
+                /*public boolean applyForgeHandTransform(PoseStack poseStack, PlayerRenderState player, HumanoidArm arm,
+                                                       ItemStack itemInHand, float partialTick,
+                                                       float equipProcess, float swingProcess) {
+                *///?} else {
                 public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm,
                                                        ItemStack itemInHand, float partialTick,
                                                        float equipProcess, float swingProcess) {
+                //?}
                     if (!SkillCheckClient.isWorking()) {
                         return false;
                     }

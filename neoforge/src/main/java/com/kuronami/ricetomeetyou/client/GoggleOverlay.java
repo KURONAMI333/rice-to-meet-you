@@ -6,8 +6,14 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.gather.DiveGearRules;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+//? if >=1.21.11 {
+/*import net.minecraft.client.Camera;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?} else {
+import net.minecraft.client.Camera;
+import net.minecraft.client.gui.GuiGraphics;
+//?}
 import net.minecraft.core.BlockPos;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
@@ -60,10 +66,17 @@ public final class GoggleOverlay {
         }
 
         var gui = event.getGuiGraphics();
+        //? if >=1.21.11 {
+        /*Camera camera = minecraft.gameRenderer.mainCamera();
+        Vec3 eye = camera.position();
+        Vector3f look = new Vector3f(camera.forwardVector());
+        Vector3f up = new Vector3f(camera.upVector());
+        *///?} else {
         Camera camera = minecraft.gameRenderer.getMainCamera();
         Vec3 eye = camera.getPosition();
         Vector3f look = camera.getLookVector();
         Vector3f up = camera.getUpVector();
+        //?}
         Vector3f right = new Vector3f(look).cross(up).normalize();
         float tanHalf = (float) Math.tan(Math.toRadians(minecraft.options.fov().get()) * 0.5D);
         float aspect = (float) gui.guiWidth() / Math.max(1, gui.guiHeight());
@@ -77,7 +90,7 @@ public final class GoggleOverlay {
             for (int dy = -reach; dy <= reach; dy++) {
                 for (int dz = -reach; dz <= reach; dz++) {
                     BlockPos pos = center.offset(dx, dy, dz);
-                    if (!minecraft.level.getBlockState(pos).getTags().anyMatch(DiveGearRules::isShellfishTag)) {
+                    if (!minecraft.level.getBlockState(pos).is(DiveGearRules.SHELLFISH)) {
                         continue;
                     }
                     Vector3f relative = new Vector3f(
@@ -101,7 +114,11 @@ public final class GoggleOverlay {
         }
     }
 
+    //? if >=26.1 {
+    /*private static void drawOutline(GuiGraphicsExtractor gui, int x, int y) {
+    *///?} else {
     private static void drawOutline(net.minecraft.client.gui.GuiGraphics gui, int x, int y) {
+    //?}
         int c = color;
         int h = halfSize;
         gui.fill(x - h, y - h, x + h, y - h + 1, c);
