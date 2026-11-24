@@ -17,8 +17,13 @@ import net.minecraft.world.level.block.Block;
 @Mixin(LivingEntity.class)
 public abstract class FabricSnowlandFrictionMixin {
 
+    //? if >=26.1 {
+    /*@Redirect(method = "travelInAir", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/Block;getFriction()F"))
+    *///?} else {
     @Redirect(method = "travel", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/block/Block;getFriction()F"))
+    //?}
     private float riceToMeetYouSnowlandFriction(Block block) {
         LivingEntity self = (LivingEntity) (Object) this;
         BlockPos pos = self.getBlockPosBelowThatAffectsMyMovement();

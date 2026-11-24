@@ -23,6 +23,15 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
     private final List<RegistryHolder<T>> entries = new ArrayList<>();
     private final Collection<RegistryHolder<T>> entriesView = Collections.unmodifiableCollection(entries);
 
+    //? if >=26.1 {
+    /*private static final ThreadLocal<ResourceKey<net.minecraft.world.level.block.Block>> PENDING_BLOCK_ID =
+            new ThreadLocal<>();
+
+    public static ResourceKey<net.minecraft.world.level.block.Block> pendingBlockId() {
+        return PENDING_BLOCK_ID.get();
+    }
+    *///?}
+
     private FabricRegistrationProvider(Registry<T> registry, String modid) {
         this.registry = registry;
         this.modid = modid;
@@ -35,7 +44,23 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
         *///?} else {
         final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(this.modid, name);
         //?}
+        //? if >=26.1 {
+        /*R obj;
+        if (this.registry == BuiltInRegistries.BLOCK) {
+            @SuppressWarnings("unchecked")
+            ResourceKey<net.minecraft.world.level.block.Block> blockKey =
+                    (ResourceKey<net.minecraft.world.level.block.Block>) (ResourceKey<?>) ResourceKey.create(
+                            net.minecraft.core.registries.Registries.BLOCK, id);
+            PENDING_BLOCK_ID.set(blockKey);
+        }
+        try {
+            obj = Registry.register(this.registry, id, factory.get());
+        } finally {
+            PENDING_BLOCK_ID.remove();
+        }
+        *///?} else {
         final R obj = Registry.register(this.registry, id, factory.get());
+        //?}
         final RegistryHolder<R> holder = new Holder<>(id, obj);
         @SuppressWarnings("unchecked")
         final RegistryHolder<T> upcast = (RegistryHolder<T>) holder;
