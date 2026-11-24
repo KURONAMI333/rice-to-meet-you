@@ -13,10 +13,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.class)
-public interface RangeSelectPropertiesMixin {
+public abstract class RangeSelectPropertiesMixin {
 
     @Accessor("ID_MAPPER")
-    static ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<? extends RangeSelectItemModelProperty>> idMapper() {
+    private static ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<? extends RangeSelectItemModelProperty>> idMapper() {
         throw new AssertionError();
     }
 
