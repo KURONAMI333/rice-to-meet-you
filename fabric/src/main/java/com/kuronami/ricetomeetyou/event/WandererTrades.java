@@ -12,6 +12,15 @@ public final class WandererTrades {
 
     // 26.3 は TradeOfferHelper が無く、取引は VILLAGER_TRADE レジストリで与える（1.21.1 と同じ条件）。
     public static void register() {
+        @SuppressWarnings("unchecked")
+        net.minecraft.core.Registry<net.minecraft.world.item.trading.VillagerTrade> registry =
+                (net.minecraft.core.Registry<net.minecraft.world.item.trading.VillagerTrade>)
+                (net.minecraft.core.Registry<?>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY
+                        .getOptional(net.minecraft.core.registries.Registries.VILLAGER_TRADE.identifier())
+                        .orElse(null);
+        if (registry == null) {
+            return;
+        }
         for (CropData crop : ModCrops.ALL) {
             net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.fromNamespaceAndPath(
                     RiceToMeetYou.MODID, "seed_" + crop.id());
@@ -22,12 +31,6 @@ public final class WandererTrades {
                             new net.minecraft.world.item.ItemStackTemplate(
                                     ModCrops.seed(crop.id()).asItem()),
                             12, 1, 0.0F).build();
-            @SuppressWarnings("unchecked")
-            net.minecraft.core.Registry<net.minecraft.world.item.trading.VillagerTrade> registry =
-                    (net.minecraft.core.Registry<net.minecraft.world.item.trading.VillagerTrade>)
-                    (net.minecraft.core.Registry<?>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY
-                            .getOptional(net.minecraft.core.registries.Registries.VILLAGER_TRADE.identifier())
-                            .orElseThrow();
             net.minecraft.core.Registry.register(registry, id, trade);
         }
     }
