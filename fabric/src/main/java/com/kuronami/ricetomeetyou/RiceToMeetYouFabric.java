@@ -20,6 +20,7 @@ import com.kuronami.ricetomeetyou.register.FabricMenus;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModEntities;
 import com.kuronami.ricetomeetyou.register.ModRegistries;
+import com.kuronami.ricetomeetyou.world.FabricBiomeModifiers;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -45,6 +46,7 @@ public class RiceToMeetYouFabric implements ModInitializer {
         FishParams.set(FishConfig::params);
         WorkNetwork.register();
         FabricEventBridge.register();
+        FabricBiomeModifiers.register();
         TradeOfferHelper.registerWanderingTraderOffers(1,
                 trades -> WandererTrades.onWandererTrades(new WandererTradesEvent(trades)));
         FabricDefaultAttributeRegistry.register(net.minecraft.world.entity.EntityType.PLAYER,

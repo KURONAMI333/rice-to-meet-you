@@ -12,6 +12,7 @@
     "FabricGameEventMixin",
     "FabricLevelDropMixin",
     "FabricLivingDropsMixin",
+    "FabricLootTableMixin",
     "FabricMobSpawnCheckMixin",
     "FabricMobTargetMixin",
     "FabricPhantomSpawnMixin",
