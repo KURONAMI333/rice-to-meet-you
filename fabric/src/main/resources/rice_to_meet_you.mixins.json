@@ -16,7 +16,6 @@
     "MashimashiFoodOwnerBindMixin",
     "MedetaiBreedingMixin",
     "PurupuuBounceMixin",
-    "SnowlandFrictionMixin",
     "ShimatsuHurtMixin",
     "SolsticeFreezeMixin",
     "TachiguiEatSpeedMixin",
@@ -26,8 +25,7 @@
     "FabricEffectEventMixin"
   ],
   "client": [
-    "LocalPlayerNoSlowMixin",
-    "TipsyCameraMixin"
+    "LocalPlayerNoSlowMixin"
   ],
   "injectors": {
     "defaultRequire": 1
