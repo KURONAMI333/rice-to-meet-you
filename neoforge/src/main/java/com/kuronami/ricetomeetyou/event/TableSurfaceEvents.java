@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
@@ -32,6 +33,10 @@ public final class TableSurfaceEvents {
         Level level = event.getLevel();
         if (level.isClientSide) {
             // 器の中身はサーバーだけが持つ。受け付けるかどうかはサーバーが決める。
+            return;
+        }
+        if (event.getUseBlock() == TriState.FALSE) {
+            // 保護プラグインや他MODが「このブロックを使わせない」と決めている時は、器へ渡さない。
             return;
         }
         BlockState state = level.getBlockState(event.getPos());

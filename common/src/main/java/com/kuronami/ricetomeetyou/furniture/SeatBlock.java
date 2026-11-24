@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.furniture;
 
+import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.register.ModEntities;
 
 import net.minecraft.core.BlockPos;
@@ -21,6 +22,10 @@ public interface SeatBlock {
 
     /** 右クリック1回で座る。誰かが座っている時は {@link InteractionResult#PASS}。 */
     static InteractionResult sit(Level level, BlockPos pos, Player player, double seatHeight) {
+        // デプロイヤー等の偽プレイヤーは座らない（器の VesselBlock.eatFrom と同じ扱い）。
+        if (Services.PLATFORM.isFakePlayer(player)) {
+            return InteractionResult.PASS;
+        }
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
