@@ -23,8 +23,12 @@ public final class VesselRenderers {
 
     @SubscribeEvent
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
+        //? if >=1.21.11 {
+        /*event.registerBlockEntityRenderer(ModBlockEntities.VESSEL_TYPE.get(), VesselRenderer::new);
+        *///?} else {
         event.registerBlockEntityRenderer(ModBlockEntities.VESSEL_TYPE.get(),
                 context -> new VesselRenderer());
+        //?}
     }
 
     //? if >=1.21.11 {
