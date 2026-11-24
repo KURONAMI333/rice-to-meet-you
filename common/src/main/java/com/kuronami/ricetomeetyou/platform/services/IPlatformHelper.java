@@ -5,6 +5,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 public interface IPlatformHelper {
@@ -21,6 +22,10 @@ public interface IPlatformHelper {
     void openMenu(Player player, MenuProvider provider, BlockPos pos);
 
     boolean isFakePlayer(Player player);
+
+    default Item createHandWorkItem(Item.Properties properties) {
+        return new Item(properties);
+    }
 
     default String getEnvironmentName() {
         return isDevelopmentEnvironment() ? "development" : "production";

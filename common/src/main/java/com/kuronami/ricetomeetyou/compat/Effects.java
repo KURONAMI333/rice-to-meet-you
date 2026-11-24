@@ -81,6 +81,9 @@ public final class Effects {
     }
 
     public static Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr(Object value) {
+        if (value == null) {
+            return null;
+        }
         if (value instanceof Holder<?> holder) {
             return (Holder<net.minecraft.world.entity.ai.attributes.Attribute>) holder;
         }
