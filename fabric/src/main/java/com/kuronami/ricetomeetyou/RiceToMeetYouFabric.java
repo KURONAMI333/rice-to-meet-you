@@ -13,6 +13,7 @@ import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.network.WorkNetwork;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters;
 import com.kuronami.ricetomeetyou.platform.fabric.FabricEventBridge;
+import com.kuronami.ricetomeetyou.platform.fabric.PersistentData;
 import com.kuronami.ricetomeetyou.register.FabricMenus;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModEntities;
@@ -35,6 +36,7 @@ public class RiceToMeetYouFabric implements ModInitializer {
         PufferfishNigiri.register();
         FabricMenus.register();
         FabricCapabilities.register();
+        PersistentData.register();
         SquidAppearance.setConfigured(SquidConfig::replaceSquid);
         WaitTime.setConfiguredMultiplier(DevFastForwardConfig::fermentMultiplier);
         FishParams.set(FishConfig::params);
