@@ -214,17 +214,6 @@ public final class StorageRenderers {
     }
 }
 *///?} else {
-public final class StorageRenderers {
-
-    private StorageRenderers() {
-    }
-
-    @SubscribeEvent
-    static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(ModBlockEntities.FOOD_STORAGE.get(), FoodRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.TOOL_RACK.get(), RackRenderer::new);
-    }
-
     public static final class FoodRenderer implements BlockEntityRenderer<FoodContainerBlockEntity> {
 
         public FoodRenderer(BlockEntityRendererProvider.Context context) {
