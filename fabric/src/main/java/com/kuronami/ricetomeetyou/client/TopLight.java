@@ -1,6 +1,10 @@
 package com.kuronami.ricetomeetyou.client;
 
+//? if >=1.21.11 {
+/*import net.minecraft.util.LightCoordsUtil;
+*///?} else {
 import net.minecraft.client.renderer.LevelRenderer;
+//?}
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
@@ -17,6 +21,10 @@ final class TopLight {
         if (blockEntity.getLevel() == null) {
             return fallback;
         }
+        //? if >=1.21.11 {
+        /*return LightCoordsUtil.getLightCoords(blockEntity.getLevel(), blockEntity.getBlockPos().above());
+        *///?} else {
         return LevelRenderer.getLightColor(blockEntity.getLevel(), blockEntity.getBlockPos().above());
+        //?}
     }
 }

@@ -41,7 +41,7 @@
   ],
   "client": [
     "LocalPlayerNoSlowMixin",
-    "FabricTipsyCameraMixin"
+    "FabricTipsyCameraMixin"${range_select_mixin}
   ],
   "injectors": {
     "defaultRequire": 1

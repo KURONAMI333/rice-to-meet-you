@@ -4,19 +4,17 @@ import com.kuronami.ricetomeetyou.dish.RamenOrderData;
 import com.kuronami.ricetomeetyou.dish.RamenStyles;
 import com.kuronami.ricetomeetyou.serving.ServingVesselMenu;
 
+//? if >=26.1 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?} else {
 import net.minecraft.client.gui.GuiGraphics;
+//?}
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 public final class ServingVesselScreen extends AbstractContainerScreen<ServingVesselMenu> {
-
-    public ServingVesselScreen(ServingVesselMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
-        this.imageWidth = 160;
-        this.imageHeight = 96;
-    }
 
     private static final int PAD = 12;
     private static final int TOP = 20;
@@ -29,6 +27,21 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
     private static final int MIN_IMAGE_W = 120;
     private static final int SCREEN_MARGIN = 4;
 
+    private int panelWidth = 160;
+    private int panelHeight = 96;
+    private int buttonW = BUTTON_W;
+    private int rows = 1;
+
+    public ServingVesselScreen(ServingVesselMenu menu, Inventory inventory, Component title) {
+        //? if >=26.1 {
+        /*super(menu, inventory, title, 160, 96);
+        *///?} else {
+        super(menu, inventory, title);
+        this.imageWidth = 160;
+        this.imageHeight = 96;
+        //?}
+    }
+
     private static Component label(String choice) {
         return Component.translatable("item." + choice.replace(':', '.'));
     }
@@ -40,17 +53,25 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
         int n = Math.max(1, choices.size());
         int maxRows = Math.max(1, (this.height - TOP - PAD) / STEP);
         int columns = (n + maxRows - 1) / maxRows;
-        int rows = (n + columns - 1) / columns;
+        this.rows = (n + columns - 1) / columns;
         // ボタンの幅は一番長い料理名に合わせ、列を並べて画面の幅を超えるなら縮める（収まらない名前はボタンが流して見せる）。
         int widest = 0;
         for (String choice : choices) {
             widest = Math.max(widest, this.font.width(label(choice)) + LABEL_PAD);
         }
         int fit = (this.width - SCREEN_MARGIN * 2 - PAD * 2 - (columns - 1) * COLUMN_GAP) / columns;
-        int buttonW = Math.max(MIN_BUTTON_W, Math.min(Math.min(BUTTON_W, widest), fit));
-        this.imageWidth = Math.max(MIN_IMAGE_W, PAD * 2 + columns * buttonW + (columns - 1) * COLUMN_GAP);
-        this.imageHeight = TOP + rows * STEP + PAD - (STEP - BUTTON_H);
+        this.buttonW = Math.max(MIN_BUTTON_W, Math.min(Math.min(BUTTON_W, widest), fit));
+        this.panelWidth = Math.max(MIN_IMAGE_W, PAD * 2 + columns * buttonW + (columns - 1) * COLUMN_GAP);
+        this.panelHeight = TOP + rows * STEP + PAD - (STEP - BUTTON_H);
+        //? if >=26.1 {
+        /*super.init();
+        this.leftPos = (this.width - this.panelWidth) / 2;
+        this.topPos = (this.height - this.panelHeight) / 2;
+        *///?} else {
+        this.imageWidth = this.panelWidth;
+        this.imageHeight = this.panelHeight;
         super.init();
+        //?}
         int x = this.leftPos;
         int y = this.topPos;
         for (int i = 0; i < choices.size(); i++) {
@@ -68,8 +89,13 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
                     var pos = this.menu.pos();
                     // 器の画面をサーバー側でも閉じてから用紙を出す（開いたままだとインベントリ操作が効かなくなる）。
                     this.minecraft.player.closeContainer();
+                    //? if >=26.2 {
+                    /*this.minecraft.gui.setScreen(new OrderSheetScreen(pos,
+                            RamenOrderData.of(choice, choice, new int[0])));
+                    *///?} else {
                     this.minecraft.setScreen(new OrderSheetScreen(pos,
                             RamenOrderData.of(choice, choice, new int[0])));
+                    //?}
                 }
             })
                     .pos(x + PAD + (i / rows) * (buttonW + COLUMN_GAP), y + TOP + (i % rows) * STEP)
@@ -78,6 +104,20 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
         }
     }
 
+    //? if >=26.1 {
+    /*@Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        int x = this.leftPos;
+        int y = this.topPos;
+        graphics.fill(x, y, x + this.panelWidth, y + this.panelHeight, 0xFF373737);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        graphics.text(this.font, this.title, 12, 8, 0xFFFFFFFF, false);
+    }
+    *///?} else {
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = this.leftPos;
@@ -89,4 +129,5 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(this.font, this.title, 12, 8, 0xFFFFFF, false);
     }
+    //?}
 }
