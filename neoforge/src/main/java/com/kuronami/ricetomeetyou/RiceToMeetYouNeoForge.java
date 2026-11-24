@@ -61,7 +61,11 @@ public class RiceToMeetYouNeoForge {
         NeoForgeRegistrationProvider.registerAll(modEventBus);
         modContainer.registerConfig(ModConfig.Type.CLIENT, SkillCheckConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, SquidConfig.SPEC, "rice_to_meet_you-squid-client.toml");
+        //? if >=26.1 {
+        /* modContainer.registerConfig(ModConfig.Type.LOCAL, FishConfig.SPEC, "rice_to_meet_you-fish-server.toml");
+        *///?} else {
         modContainer.registerConfig(ModConfig.Type.SERVER, FishConfig.SPEC, "rice_to_meet_you-fish-server.toml");
+        //?}
         modEventBus.addListener(WorkNetwork::register);
         modEventBus.addListener(FishSizeLootModifier::register);
         modEventBus.addListener(FishingCatchLootModifier::register);
@@ -113,7 +117,11 @@ public class RiceToMeetYouNeoForge {
         NeoForge.EVENT_BUS.addListener(GatherEvents::onBlockDrops);
         NeoForge.EVENT_BUS.addListener(GatherEvents::onPlayerTick);
         modEventBus.addListener(DeviceCapabilities::register);
+        //? if >=26.1 {
+        /* if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
+        *///?} else {
         if (net.neoforged.fml.loading.FMLLoader.getDist().isClient()) {
+        //?}
             modEventBus.addListener(FishRenderers::registerLayers);
             modEventBus.addListener(FishRenderers::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.FishTankRenderers::register);
@@ -169,7 +177,11 @@ public class RiceToMeetYouNeoForge {
     }
 
     private void registerWagyuAttributes(EntityAttributeCreationEvent event) {
+        //? if >=26.1 {
+        /* event.put(ModEntities.WAGYU.get(), net.minecraft.world.entity.animal.cow.AbstractCow.createAttributes().build());
+        *///?} else {
         event.put(ModEntities.WAGYU.get(), net.minecraft.world.entity.animal.Cow.createAttributes().build());
+        //?}
     }
 
     private void registerWagyuSpawnPlacement(RegisterSpawnPlacementsEvent event) {

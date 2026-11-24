@@ -26,7 +26,11 @@ import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
  * <p>既定の成分はタグの読み込みより前に決まるのでタグ {@code rice_to_meet_you:dishes} を引けない。
  * ここに同じ一覧を持ち、タグとの一致は GameTest（DishDefaultFoodGameTests）で確かめる。
  */
+//? if >=26.1 {
+/* @EventBusSubscriber(modid = RiceToMeetYou.MODID)
+*///?} else {
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, bus = EventBusSubscriber.Bus.MOD)
+//?}
 public final class DishDefaultComponents {
 
     /** タグ dishes と同じ品を別の順で持つ。並びに依存する処理は無く、縦切り専用の pufferfish_nigiri は登録されている時だけ効く。 */

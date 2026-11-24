@@ -11,14 +11,22 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import net.neoforged.fml.ModList;
+//? if >=26.1 {
+/* import net.neoforged.fml.loading.FMLEnvironment;
+*///?} else {
 import net.neoforged.fml.loading.FMLLoader;
+//?}
 import net.neoforged.neoforge.common.util.FakePlayer;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(ModBlockEntitySupplier<T> supplier, Block... blocks) {
+        //? if >=26.1 {
+        /* return new BlockEntityType<>(supplier::create, blocks);
+        *///?} else {
         return BlockEntityType.Builder.<T>of(supplier::create, blocks).build(null);
+        //?}
     }
 
     @Override
@@ -33,7 +41,11 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public boolean isDevelopmentEnvironment() {
+        //? if >=26.1 {
+        /* return !FMLEnvironment.isProduction();
+        *///?} else {
         return !FMLLoader.isProduction();
+        //?}
     }
 
     @Override

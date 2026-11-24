@@ -6,7 +6,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
+//? if >=26.1 {
+/* @EventBusSubscriber(modid = RiceToMeetYou.MODID)
+*///?} else {
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, bus = EventBusSubscriber.Bus.MOD)
+//?}
 public final class DeviceDataGen {
 
     private DeviceDataGen() {
@@ -14,9 +18,14 @@ public final class DeviceDataGen {
 
     @SubscribeEvent
     static void gather(GatherDataEvent event) {
+        //? if >=26.1 {
+        /* event.addProvider(new DeviceRecipeGen(
+                event.getGenerator().getPackOutput(), event.getWorldLookupProvider()));
+        *///?} else {
         if (event.includeServer()) {
             event.addProvider(new DeviceRecipeGen(
                     event.getGenerator().getPackOutput(), event.getLookupProvider()));
         }
+        //?}
     }
 }
