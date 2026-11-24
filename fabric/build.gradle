@@ -1,0 +1,2 @@
+// ingame.py looks here for runDir('...'). The real node buildscript is build-1211.gradle.kts.
+// The run directory is passed explicitly with --run-dir, so no runDir declaration is needed.

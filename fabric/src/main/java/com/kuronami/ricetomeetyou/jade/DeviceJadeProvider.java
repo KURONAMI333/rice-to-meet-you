@@ -1,0 +1,103 @@
+package com.kuronami.ricetomeetyou.jade;
+
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
+import com.kuronami.ricetomeetyou.device.DeviceKind;
+import com.kuronami.ricetomeetyou.device.DeviceRecipe;
+import com.kuronami.ricetomeetyou.device.WaitTime;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.IBlockComponentProvider;
+import snownee.jade.api.config.IPluginConfig;
+import snownee.jade.api.IServerDataProvider;
+import snownee.jade.api.ITooltip;
+import snownee.jade.api.ui.BoxStyle;
+import snownee.jade.api.ui.IElementHelper;
+
+/** 器具12種。完成品・液体の量・熱と日光の不足・進み具合を出す。 */
+public final class DeviceJadeProvider implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
+
+    public static final DeviceJadeProvider INSTANCE = new DeviceJadeProvider();
+
+    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "device");
+    private static final String OUTPUT = "washokuOutput";
+    private static final String FLUID = "washokuFluid";
+    private static final String FLUID_CAPACITY = "washokuFluidCapacity";
+    private static final String NO_HEAT = "washokuNoHeat";
+    private static final String NO_SKY = "washokuNoSky";
+    private static final String PROGRESS = "washokuProgress";
+    private static final String PERCENT = "washokuPercent";
+
+    private DeviceJadeProvider() {
+    }
+
+    @Override
+    public ResourceLocation getUid() {
+        return UID;
+    }
+
+    @Override
+    public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+        if (!(accessor.getBlockEntity() instanceof DeviceBlockEntity device)) {
+            return;
+        }
+        DeviceKind kind = device.deviceKind();
+        if (kind == null) {
+            return;
+        }
+        HolderLookup.Provider registries = accessor.getLevel().registryAccess();
+        if (kind.holdsFluid()) {
+            data.putInt(FLUID, device.fluidAmount());
+            data.putInt(FLUID_CAPACITY, device.waterCapacity());
+        }
+        int progress = device.progress();
+        DeviceRecipe recipe = device.currentRecipe();
+        // 熱・日光の不足は作業中だけ出す。何も入れていない器具に「熱なし」を出しても直しようがない。
+        boolean working = !device.currentMaterials().isEmpty() || (progress > 0 && recipe != null);
+        if (working && kind.needsHeat() && !device.hasHeatSource()) {
+            data.putBoolean(NO_HEAT, true);
+        }
+        if (working && kind.requiresSky() && !device.hasSkyAccess()) {
+            data.putBoolean(NO_SKY, true);
+        }
+        JadeStacks.put(data, OUTPUT, device.stackInSlot(DeviceBlockEntity.OUTPUT), registries);
+        if (progress > 0 && recipe != null) {
+            long required = WaitTime.requiredTicks(recipe.durationTicks());
+            float fraction = Math.min(1.0F, (float) progress / (float) required);
+            data.putFloat(PROGRESS, fraction);
+            data.putInt(PERCENT, Math.round(fraction * 100.0F));
+        }
+    }
+
+    @Override
+    public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+        CompoundTag data = accessor.getServerData();
+        HolderLookup.Provider registries = accessor.getLevel().registryAccess();
+        ItemStack output = JadeStacks.get(data, OUTPUT, registries);
+        if (!output.isEmpty()) {
+            tooltip.add(JadeStacks.name(output));
+        }
+        if (data.contains(FLUID)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.fluid")
+                    .append(Component.literal(": " + data.getInt(FLUID) + " / " + data.getInt(FLUID_CAPACITY) + " mB")
+                            .withStyle(ChatFormatting.GRAY)));
+        }
+        if (data.getBoolean(NO_HEAT)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.no_heat").withStyle(ChatFormatting.GRAY));
+        }
+        if (data.getBoolean(NO_SKY)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.no_sunlight").withStyle(ChatFormatting.GRAY));
+        }
+        if (data.contains(PROGRESS)) {
+            IElementHelper helper = IElementHelper.get();
+            tooltip.add(helper.progress(data.getFloat(PROGRESS), Component.literal(data.getInt(PERCENT) + "%"),
+                    helper.progressStyle(), BoxStyle.getNestedBox(), false));
+        }
+    }
+}

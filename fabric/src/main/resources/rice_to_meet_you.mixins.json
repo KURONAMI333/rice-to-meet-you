@@ -1,0 +1,48 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.kuronami.ricetomeetyou.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AsagaoClimbMixin",
+    "FabricBabySpawnMixin",
+    "FabricBlockDropsMixin",
+    "FabricBreakSpeedMixin",
+    "FabricDamageMixin",
+    "FabricGameEventMixin",
+    "FabricLevelDropMixin",
+    "FabricLivingDropsMixin",
+    "FabricLootTableMixin",
+    "FabricMobSpawnCheckMixin",
+    "FabricMobTargetMixin",
+    "FabricPhantomSpawnMixin",
+    "FabricPlayerCloneMixin",
+    "FabricSnowlandFrictionMixin",
+    "FabricXpPickupMixin",
+    "DiveGearAirMixin",
+    "DoyoNoUshiExhaustionMixin",
+    "EntityWaterCurrentMixin",
+    "HotateBoatSpeedMixin",
+    "KuidaoreEatMixin",
+    "KyubanClimbMixin",
+    "LivingEntityWaterfallMixin",
+    "MashimashiFoodCapMixin",
+    "MashimashiFoodOwnerBindMixin",
+    "MedetaiBreedingMixin",
+    "PurupuuBounceMixin",
+    "ShimatsuHurtMixin",
+    "SolsticeFreezeMixin",
+    "TachiguiEatSpeedMixin",
+    "TeahouseStepSoundMixin",
+    "TsubakiPowderSnowMixin",
+    "WaterAmbientCapMixin",
+    "FabricEffectEventMixin"
+  ],
+  "client": [
+    "LocalPlayerNoSlowMixin",
+    "FabricTipsyCameraMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -106,9 +106,9 @@ public final class FishTankRenderers {
                 BlockPos cell = waterCells.get(i % waterCells.size());
                 float phase = (time * 0.045F) + i * 1.7F;
                 poseStack.pushPose();
-                poseStack.translate(cell.getX() + 0.5F + Math.sin(phase) * 0.18F,
-                        cell.getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
-                        cell.getZ() + 0.5F + Math.cos(phase) * 0.18F);
+                poseStack.translate(cell.getX() - tank.getBlockPos().getX() + 0.5F + Math.sin(phase) * 0.18F,
+                        cell.getY() - tank.getBlockPos().getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
+                        cell.getZ() - tank.getBlockPos().getZ() + 0.5F + Math.cos(phase) * 0.18F);
                 poseStack.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.cos(phase) * 0.8F));
                 float scale = Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F));
                 poseStack.scale(scale, scale, scale);

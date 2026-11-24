@@ -28,6 +28,9 @@ stonecutter {
             version("26.3", "26.3").buildscript("build-263.gradle.kts")
             version("1.21.1", "1.21.1").buildscript("build-1211.gradle.kts")
         }
+        branch("fabric") {
+            version("1.21.1", "1.21.1").buildscript("build-1211.gradle.kts")
+        }
 
         vcsVersion = "1.21.1"
     }

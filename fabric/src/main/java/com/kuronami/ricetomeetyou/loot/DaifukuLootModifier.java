@@ -1,0 +1,126 @@
+package com.kuronami.ricetomeetyou.loot;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.effect.EffectRules;
+import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+/**
+ * 大福: 掘ったブロックのドロップを、幸運のエンチャントと同じ働きで増やす。
+ *
+ * <p>個数を掛け算するとブロックそのもの（ダイヤモンドブロック、中身入りのシュルカーボックス）まで増えて
+ * 複製になるため、幸運を足した道具の写しでそのブロックのルートテーブルを引き直す。幸運が効かない
+ * ブロックは引き直しても同じ物しか出ない。シルクタッチの道具では何もしない。
+ */
+public class DaifukuLootModifier {
+
+
+    public static ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context,
+                                                  LootTable table) {
+        if (context.getParamOrNull(LootContextParams.BLOCK_STATE) == null) {
+            return generatedLoot;
+        }
+        Entity breaker = context.getParamOrNull(LootContextParams.THIS_ENTITY);
+        ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
+        if (!(breaker instanceof Player player) || tool == null) {
+            return generatedLoot;
+        }
+        MobEffectInstance effect = player.getEffect(ModMobEffects.daifuku());
+        if (effect == null) {
+            return generatedLoot;
+        }
+        ServerLevel level = context.getLevel();
+        var enchantments = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        if (EnchantmentHelper.getItemEnchantmentLevel(enchantments.getHolderOrThrow(Enchantments.SILK_TOUCH), tool) > 0) {
+            return generatedLoot;
+        }
+        if (table == LootTable.EMPTY) {
+            return generatedLoot;
+        }
+        Holder<Enchantment> fortune = enchantments.getHolderOrThrow(Enchantments.FORTUNE);
+        int level0 = EnchantmentHelper.getItemEnchantmentLevel(fortune, tool);
+        ItemStack blessedTool = tool.copy();
+        EnchantmentHelper.updateEnchantments(blessedTool, mutable -> mutable.set(fortune,
+                level0 + EffectRules.daifukuBonusLevel(effect.getAmplifier())));
+
+        // getRandomItems は末尾で CommonHooks.modifyLoot を呼ぶ。ここから呼ぶと他MODの修飾子が
+        // 内側でもう一度走り、外側で足されたドロップが捨てられる。素のテーブルだけを同じシードで
+        // 2回引き、増えた分だけを generatedLoot に足す。
+        long seed = level.random.nextLong();
+        ObjectArrayList<ItemStack> baseline = rollRaw(table, lootParams(context, tool), seed);
+        ObjectArrayList<ItemStack> boosted = rollRaw(table, lootParams(context, blessedTool), seed);
+        addBonus(generatedLoot, baseline, boosted);
+        return generatedLoot;
+    }
+
+    private static LootParams lootParams(LootContext context, ItemStack tool) {
+        return new LootParams.Builder(context.getLevel())
+                .withParameter(LootContextParams.ORIGIN, context.getParam(LootContextParams.ORIGIN))
+                .withParameter(LootContextParams.BLOCK_STATE, context.getParam(LootContextParams.BLOCK_STATE))
+                .withParameter(LootContextParams.TOOL, tool)
+                .withOptionalParameter(LootContextParams.THIS_ENTITY,
+                        context.getParamOrNull(LootContextParams.THIS_ENTITY))
+                .withOptionalParameter(LootContextParams.BLOCK_ENTITY,
+                        context.getParamOrNull(LootContextParams.BLOCK_ENTITY))
+                .withOptionalParameter(LootContextParams.EXPLOSION_RADIUS,
+                        context.getParamOrNull(LootContextParams.EXPLOSION_RADIUS))
+                .create(LootContextParamSets.BLOCK);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static ObjectArrayList<ItemStack> rollRaw(LootTable table, LootParams params, long seed) {
+        LootContext context = new LootContext.Builder(params)
+                .withOptionalRandomSeed(seed).create(java.util.Optional.empty());
+        ObjectArrayList<ItemStack> loot = new ObjectArrayList<>();
+        table.getRandomItemsRaw(context, loot::add);
+        return loot;
+    }
+
+    private static void addBonus(ObjectArrayList<ItemStack> generatedLoot,
+                                 ObjectArrayList<ItemStack> baseline,
+                                 ObjectArrayList<ItemStack> boosted) {
+        List<ItemStack> base = new ArrayList<>(baseline);
+        for (ItemStack extra : boosted) {
+            int remaining = extra.getCount();
+            for (int i = 0; i < base.size() && remaining > 0; i++) {
+                ItemStack matched = base.get(i);
+                if (matched.isEmpty() || !ItemStack.isSameItemSameComponents(matched, extra)) {
+                    continue;
+                }
+                int take = Math.min(matched.getCount(), remaining);
+                matched.shrink(take);
+                remaining -= take;
+            }
+            while (remaining > 0) {
+                int move = Math.min(remaining, extra.getMaxStackSize());
+                generatedLoot.add(extra.copyWithCount(move));
+                remaining -= move;
+            }
+        }
+    }
+
+}
