@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#rice_to_meet_you:is_hot/overworld",
+    "#rice_to_meet_you:is_hot/nether",
+    "#rice_to_meet_you:is_hot/end",
+    {
+      "id": "#forge:is_hot",
+      "required": false
+    }
+  ]
+}

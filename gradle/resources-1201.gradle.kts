@@ -1,3 +1,6 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 // 1.20.1 用のデータ資源レイアウトを、共有 resources (1.21+ の単数形) からビルド時に作る。
 // まだどのノードからも呼ばない (P9-4a / P9-4b が processResources から呼ぶ)。
 // 呼び出し: apply(from = rootProject.file("gradle/resources-1201.gradle.kts"))
@@ -11,8 +14,8 @@ val washoku1201Out: File = (project.findProperty("washoku.resources.1201.out") a
     ?.let { rootProject.file(it) }
     ?: layout.buildDirectory.dir("generated-resources-1201").get().asFile
 
-// 1.20.1 は複数形、共有側は 1.21+ の単数形。ここでパスだけ置き換え、JSON の中身は触らない。
-// worldgen / loot_modifiers / neoforge は 1.20.1 でも形が変わらないので対象外。
+// 1.20.1 は複数形、共有側は 1.21+ の単数形。ここでパスだけ置き換える。
+// worldgen / loot_modifiers / neoforge / tags/worldgen は 1.20.1 でも形が変わらないので対象外。
 val washoku1201Plural = linkedMapOf(
     "recipe" to "recipes",
     "loot_table" to "loot_tables",
@@ -25,6 +28,56 @@ val washoku1201Plural = linkedMapOf(
     "tags/game_event" to "tags/game_events"
 )
 
+// data/<ns>/neoforge/** は 1.20.1 では data/<ns>/forge/**。
+// 名前空間が neoforge の data/neoforge/** は data/forge/** へ移す。
+val washoku1201NeoforgeNamespace = Regex("^data/([^/]+)/neoforge/(.*)$")
+val washoku1201GlobalLoot = "data/neoforge/loot_modifiers/global_loot_modifiers.json"
+
+// レシピの ItemStack は 1.20.1 の ItemStack.CODEC（id / Count / tag）に合わせる。
+// components は 1.21 のデータコンポーネントで 1.20.1 の NBT と意味が違うため機械変換しない。
+fun washoku1201ConvertRecipe(json: MutableMap<String, Any?>, where: String) {
+    fun stack(key: String): MutableMap<String, Any?>? {
+        @Suppress("UNCHECKED_CAST")
+        return json[key] as? MutableMap<String, Any?>
+    }
+
+    fun convertOwn(stack: MutableMap<String, Any?>, key: String) {
+        if (stack.containsKey("components")) {
+            throw GradleException("$where: $key に components がある。1.20.1 の NBT へは機械変換できない。")
+        }
+        val count = stack.remove("count")
+        if (count != null) stack["Count"] = count
+    }
+
+    fun convertVanilla(stack: MutableMap<String, Any?>) {
+        if (stack.containsKey("components")) {
+            throw GradleException("$where: result に components がある。1.20.1 の NBT へは機械変換できない。")
+        }
+        val id = stack.remove("id")
+        if (id != null) stack["item"] = id
+    }
+
+    val type = json["type"] as? String ?: ""
+    if (type.startsWith("rice_to_meet_you:")) {
+        // 自前 codec は 1.20.1 では ItemStack.CODEC をそのまま使う。
+        listOf("result", "byproduct", "poor_result").forEach { key ->
+            stack(key)?.let { convertOwn(it, key) }
+        }
+    } else {
+        // vanilla 型は result が {"item": ..., "count": N}。
+        when (val result = json["result"]) {
+            is MutableMap<*, *> -> {
+                @Suppress("UNCHECKED_CAST")
+                convertVanilla(result as MutableMap<String, Any?>)
+            }
+            is List<*> -> result.forEach { entry ->
+                @Suppress("UNCHECKED_CAST")
+                (entry as? MutableMap<String, Any?>)?.let { convertVanilla(it) }
+            }
+        }
+    }
+}
+
 val generate1201Resources = tasks.register("generate1201Resources") {
     group = "washoku resources"
     description = "Generate 1.20.1 plural-form data resources from the shared singular-form resources."
@@ -32,23 +85,71 @@ val generate1201Resources = tasks.register("generate1201Resources") {
     outputs.dir(washoku1201Out)
 
     doLast {
+        washoku1201Out.deleteRecursively()
         washoku1201Out.mkdirs()
-        var copied = 0
+        var written = 0
         washoku1201Src.walkTopDown().filter { it.isFile }.forEach { file ->
             val rel = file.relativeTo(washoku1201Src).path.replace('\\', '/')
-            var outRel = rel
-            washoku1201Plural.forEach { (from, to) ->
-                outRel = outRel.replace(Regex("(^|/)${Regex.escape(from)}(/|$)")) {
-                    "${it.groupValues[1]}${to}${it.groupValues[2]}"
+
+            val outRel = when {
+                rel == washoku1201GlobalLoot -> "data/forge/loot_modifiers/global_loot_modifiers.json"
+                washoku1201NeoforgeNamespace.matches(rel) -> {
+                    val m = washoku1201NeoforgeNamespace.find(rel)!!
+                    "data/${m.groupValues[1]}/forge/${m.groupValues[2]}"
+                }
+                else -> {
+                    var p = rel
+                    washoku1201Plural.forEach { (from, to) ->
+                        p = p.replace(Regex("(^|/)${Regex.escape(from)}(/|$)")) {
+                            "${it.groupValues[1]}${to}${it.groupValues[2]}"
+                        }
+                    }
+                    p
                 }
             }
-            if (outRel != rel) {
-                val dest = File(washoku1201Out, outRel)
-                dest.parentFile.mkdirs()
-                file.copyTo(dest, overwrite = true)
-                copied++
+
+            // 形も中身も変わらないものは共有 resources のまま使う（processResources が拾う）。
+            if (outRel == rel) return@forEach
+
+            val text = file.readText()
+            val outText = when {
+                rel == washoku1201GlobalLoot -> {
+                    @Suppress("UNCHECKED_CAST")
+                    val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
+                    json.putIfAbsent("replace", false)
+                    JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
+                }
+                washoku1201NeoforgeNamespace.matches(rel) -> text
+                    .replace("\"neoforge:", "\"forge:")
+                    .replace("\"#c:is_", "\"#rice_to_meet_you:is_")
+                outRel.contains("/tags/") && outRel.endsWith(".json") -> {
+                    // c: の慣習タグは 1.20.1 Forge が供給しないので、無くても error ログを出さない形にする。
+                    @Suppress("UNCHECKED_CAST")
+                    val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
+                    val values = json["values"] as? List<*> ?: emptyList<Any?>()
+                    json["values"] = values.map { entry ->
+                        if (entry is String && entry.startsWith("#c:")) {
+                            linkedMapOf("id" to entry, "required" to false)
+                        } else {
+                            entry
+                        }
+                    }
+                    JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
+                }
+                outRel.contains("/recipes/") -> {
+                    @Suppress("UNCHECKED_CAST")
+                    val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
+                    washoku1201ConvertRecipe(json, rel)
+                    JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
+                }
+                else -> text
             }
+
+            val dest = File(washoku1201Out, outRel)
+            dest.parentFile.mkdirs()
+            dest.writeText(outText)
+            written++
         }
-        logger.lifecycle("generate1201Resources: $copied files -> ${washoku1201Out}")
+        logger.lifecycle("generate1201Resources: $written files -> ${washoku1201Out}")
     }
 }

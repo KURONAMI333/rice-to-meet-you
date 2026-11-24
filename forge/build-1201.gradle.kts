@@ -5,6 +5,10 @@ plugins {
     id("net.neoforged.moddev.legacyforge") version "2.0.142"
 }
 
+// 共有 resources (1.21+ の単数形) から 1.20.1 の複数形・forge 名前空間を作る。
+// 適用先はこのノード (forge/versions/1.20.1) なので、出力は forge/versions/1.20.1/build/ 配下。
+apply(from = rootProject.file("gradle/resources-1201.gradle.kts"))
+
 val mcVersion = "1.20.1"
 val mcVersionRange = "[1.20.1, 1.20.2)"
 val forgeVersion = "47.2.30"
@@ -81,6 +85,8 @@ tasks.named<JavaCompile>("compileJava") {
 tasks.named<ProcessResources>("processResources") {
     dependsOn(commonGenerate)
     commonMain.resources.srcDirs.forEach { from(it) }
+    // 群 B の変換タスク。差分パスだけを書くので、共有 resources の後に重ねる。
+    from(tasks.named("generate1201Resources"))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     // 1.21+ 専用のデータ形式を 1.20.1 の jar に入れない。
@@ -97,6 +103,8 @@ tasks.named<ProcessResources>("processResources") {
     exclude("data/*/tags/fluid/**")     // 1.20.1 は tags/fluids/
     exclude("data/*/tags/entity_type/**")
     exclude("data/*/tags/game_event/**")
+    exclude("data/*/neoforge/**")       // 1.20.1 は forge/biome_modifier/（変換タスクが出す）
+    exclude("data/neoforge/**")         // global_loot_modifiers は forge/ へ移す
 
     val expandProps = mapOf(
         "version" to modVersion,

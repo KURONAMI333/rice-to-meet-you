@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#rice_to_meet_you:is_flower_forest",
+    "minecraft:sunflower_plains",
+    "minecraft:cherry_grove",
+    "minecraft:meadow",
+    {
+      "id": "#forge:is_floral",
+      "required": false
+    }
+  ]
+}
