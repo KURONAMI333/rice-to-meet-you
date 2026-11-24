@@ -461,7 +461,11 @@ public class VesselBlock extends Block implements EntityBlock {
 
     private static void give(Player player, ItemStack stack) {
         if (!player.getInventory().add(stack)) {
+            //? if >=1.21.11 {
+            /*player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            *///?} else {
             player.drop(stack, false);
+            //?}
         }
     }
 

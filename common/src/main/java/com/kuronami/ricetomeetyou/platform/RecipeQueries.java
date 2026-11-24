@@ -21,7 +21,7 @@ public final class RecipeQueries {
     @SuppressWarnings("unchecked")
     public static <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> allOf(Level level, RecipeType<T> type) {
         //? if >=1.21.11 {
-        /*RecipeManager manager = ((ServerLevel) level).getRecipeManager();
+        /*RecipeManager manager = ((ServerLevel) level).recipeAccess();
         return manager.getRecipes().stream()
                 .filter(holder -> holder.value().getType() == type)
                 .map(holder -> (RecipeHolder<T>) holder)
