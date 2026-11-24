@@ -3,21 +3,26 @@ package com.kuronami.ricetomeetyou.platform;
 import com.kuronami.ricetomeetyou.storage.ItemPort;
 
 //? if >=1.21.11 {
-/* import java.util.ArrayList;
-import java.util.List;
-
-import net.minecraft.world.item.ItemStack;
+/* import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-public final class ItemPortHandler extends SnapshotJournal<ItemPortHandler.Snapshot> implements ResourceHandler<ItemResource> {
+// 26.x の transfer API へ ItemPort を見せる。
+// ItemPort の口は器・罠・生け簀などの独自の出し入れ（受け付けない向き・出力だけ抜ける等）を通すので、
+// 中身を直接書き戻す手段が無い。取り消し（ホッパーの試し入れ等で transaction が abort される）で
+// 出し入れを逆向きに通すと、入らない口・抜けない口で品が増えたり消えたりする。
+// そこで transaction の間は口へ触れず、入れた数・抜いた数を枠ごとに積んでおき、
+// root の commit で初めて口へ通す。同じ枠への出し入れの混在は断る。
+public final class ItemPortHandler extends SnapshotJournal<ItemPortHandler.Pending[]> implements ResourceHandler<ItemResource> {
 
     private final ItemPort port;
+    private Pending[] pending;
 
     public ItemPortHandler(ItemPort port) {
         this.port = port;
+        this.pending = new Pending[port.getSlots()];
     }
 
     @Override
@@ -27,12 +32,22 @@ public final class ItemPortHandler extends SnapshotJournal<ItemPortHandler.Snaps
 
     @Override
     public ItemResource getResource(int index) {
-        return ItemResource.of(this.port.getStackInSlot(index));
+        ItemResource real = ItemResource.of(this.port.getStackInSlot(index));
+        Pending p = this.pending[index];
+        if (p != null && p.inserted > 0 && real.isEmpty()) {
+            return p.resource;
+        }
+        if (p != null && p.extracted > 0 && this.port.getStackInSlot(index).getCount() <= p.extracted) {
+            return ItemResource.EMPTY;
+        }
+        return real;
     }
 
     @Override
     public long getAmountAsLong(int index) {
-        return this.port.getStackInSlot(index).getCount();
+        Pending p = this.pending[index];
+        int real = this.port.getStackInSlot(index).getCount();
+        return p == null ? real : Math.max(0, real + p.inserted - p.extracted);
     }
 
     @Override
@@ -50,13 +65,18 @@ public final class ItemPortHandler extends SnapshotJournal<ItemPortHandler.Snaps
         if (amount <= 0 || resource.isEmpty() || index < 0 || index >= size()) {
             return 0;
         }
-        ItemStack remainder = this.port.insertItem(index, resource.toStack(amount), true);
-        int inserted = amount - remainder.getCount();
+        Pending p = this.pending[index];
+        if (p != null && (p.extracted > 0 || (p.inserted > 0 && !p.resource.equals(resource)))) {
+            return 0;
+        }
+        int before = p == null ? 0 : p.inserted;
+        ItemStack remainder = this.port.insertItem(index, resource.toStack(before + amount), true);
+        int inserted = before + amount - remainder.getCount() - before;
         if (inserted <= 0) {
             return 0;
         }
         updateSnapshots(transaction);
-        this.port.insertItem(index, resource.toStack(amount), false);
+        this.pending[index] = new Pending(resource, before + inserted, 0);
         return inserted;
     }
 
@@ -65,57 +85,55 @@ public final class ItemPortHandler extends SnapshotJournal<ItemPortHandler.Snaps
         if (amount <= 0 || resource.isEmpty() || index < 0 || index >= size()) {
             return 0;
         }
-        if (!getResource(index).equals(resource)) {
+        Pending p = this.pending[index];
+        if (p != null && p.inserted > 0) {
             return 0;
         }
-        ItemStack simulated = this.port.extractItem(index, amount, true);
-        int extracted = simulated.getCount();
+        if (!ItemResource.of(this.port.getStackInSlot(index)).equals(resource)) {
+            return 0;
+        }
+        int before = p == null ? 0 : p.extracted;
+        ItemStack simulated = this.port.extractItem(index, before + amount, true);
+        if (simulated.isEmpty() || !resource.matches(simulated)) {
+            return 0;
+        }
+        int extracted = simulated.getCount() - before;
         if (extracted <= 0) {
             return 0;
         }
         updateSnapshots(transaction);
-        this.port.extractItem(index, amount, false);
+        this.pending[index] = new Pending(resource, 0, before + extracted);
         return extracted;
     }
 
     @Override
-    protected Snapshot createSnapshot() {
-        List<ItemStack> stacks = new ArrayList<>();
-        for (int slot = 0; slot < this.port.getSlots(); slot++) {
-            stacks.add(this.port.getStackInSlot(slot).copy());
-        }
-        return new Snapshot(stacks);
+    protected Pending[] createSnapshot() {
+        return this.pending.clone();
     }
 
     @Override
-    protected void revertToSnapshot(Snapshot snapshot) {
-        for (int slot = 0; slot < this.port.getSlots(); slot++) {
-            ItemStack wanted = snapshot.stacks().get(slot);
-            ItemStack current = this.port.getStackInSlot(slot);
-            if (ItemStack.isSameItemSameComponents(current, wanted) && current.getCount() == wanted.getCount()) {
+    protected void revertToSnapshot(Pending[] snapshot) {
+        this.pending = snapshot;
+    }
+
+    @Override
+    protected void onRootCommit(Pending[] originalState) {
+        Pending[] applied = this.pending;
+        this.pending = new Pending[applied.length];
+        for (int slot = 0; slot < applied.length; slot++) {
+            Pending p = applied[slot];
+            if (p == null) {
                 continue;
             }
-            for (int guard = 0; guard < 64 && !this.port.getStackInSlot(slot).isEmpty(); guard++) {
-                if (this.port.extractItem(slot, 64, false).isEmpty()) {
-                    break;
-                }
-            }
-            if (!wanted.isEmpty()) {
-                this.port.insertItem(slot, wanted.copy(), false);
+            if (p.inserted > 0) {
+                this.port.insertItem(slot, p.resource.toStack(p.inserted), false);
+            } else if (p.extracted > 0) {
+                this.port.extractItem(slot, p.extracted, false);
             }
         }
     }
 
-    static final class Snapshot {
-        private final List<ItemStack> stacks;
-
-        private Snapshot(List<ItemStack> stacks) {
-            this.stacks = stacks;
-        }
-
-        private List<ItemStack> stacks() {
-            return this.stacks;
-        }
+    record Pending(ItemResource resource, int inserted, int extracted) {
     }
 }
 *///?} else {
