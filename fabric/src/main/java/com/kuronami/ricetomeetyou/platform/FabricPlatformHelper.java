@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
@@ -41,6 +42,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
 
     @Override
     public void openMenu(Player player, MenuProvider provider, BlockPos pos) {
+        //? if >=1.21 {
         player.openMenu(new ExtendedScreenHandlerFactory<BlockPos>() {
             @Override
             public BlockPos getScreenOpeningData(ServerPlayer serverPlayer) {
@@ -57,6 +59,24 @@ public class FabricPlatformHelper implements IPlatformHelper {
                 return provider.createMenu(containerId, inventory, p);
             }
         });
+        //?} else {
+        /*player.openMenu(new ExtendedScreenHandlerFactory() {
+            @Override
+            public void writeScreenOpeningData(ServerPlayer serverPlayer, FriendlyByteBuf buf) {
+                buf.writeBlockPos(pos);
+            }
+
+            @Override
+            public Component getDisplayName() {
+                return provider.getDisplayName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player p) {
+                return provider.createMenu(containerId, inventory, p);
+            }
+        });
+        *///?}
     }
 
     @Override

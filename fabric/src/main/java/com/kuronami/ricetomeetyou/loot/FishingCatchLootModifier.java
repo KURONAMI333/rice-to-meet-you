@@ -47,8 +47,12 @@ public class FishingCatchLootModifier {
      */
     public static ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context,
                                                    LootTable table) {
+        //? if >=1.21 {
         LootTable fishing = context.getLevel().getServer().reloadableRegistries()
                 .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, FISHING));
+        //?} else {
+        /*LootTable fishing = context.getLevel().getServer().getLootData().getLootTable(FISHING);
+        *///?}
         if (table != fishing) {
             return generatedLoot;
         }

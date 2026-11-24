@@ -53,7 +53,11 @@ public class RiceToMeetYouFabric implements ModInitializer {
                 trades -> WandererTrades.onWandererTrades(new WandererTradesEvent(trades)));
         FabricDefaultAttributeRegistry.register(net.minecraft.world.entity.EntityType.PLAYER,
                 net.minecraft.world.entity.player.Player.createAttributes()
+                        //? if >=1.21 {
                         .add(EventAdapters.SWIM_SPEED, 1.0D).build());
+                        //?} else {
+                        /*.add(EventAdapters.SWIM_ATTRIBUTE, 1.0D).build());
+                        *///?}
         registerAttributes();
         registerSpawnPlacements();
     }

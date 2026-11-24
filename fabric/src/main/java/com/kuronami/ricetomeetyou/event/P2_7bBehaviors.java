@@ -38,7 +38,11 @@ public final class P2_7bBehaviors {
         for (MobEffectInstance instance : dying.getActiveEffects()) {
             ResourceLocation id = Fx.effectId(instance);
             if (id != null && RiceToMeetYou.MODID.equals(id.getNamespace())) {
+                //? if >=1.21 {
                 saved.add(instance.save());
+                //?} else {
+                /*saved.add(instance.save(new CompoundTag()));
+                *///?}
             }
         }
         com.kuronami.ricetomeetyou.platform.fabric.PersistentData.get(dying).put(ZUKE_SNAPSHOT, saved);

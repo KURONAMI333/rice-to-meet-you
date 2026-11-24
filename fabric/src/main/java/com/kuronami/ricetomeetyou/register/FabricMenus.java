@@ -25,13 +25,24 @@ public final class FabricMenus {
     private static RegistryHolder<MenuType<ServingVesselMenu>> register(String id, VesselDefinition definition) {
         @SuppressWarnings("unchecked")
         RegistryHolder<MenuType<ServingVesselMenu>>[] holder = new RegistryHolder[1];
-        holder[0] = ModMenus.MENUS.register(id, () -> new ExtendedScreenHandlerType<>(
-                (containerId, inventory, pos) -> {
-                    ServingVesselMenu menu = new ServingVesselMenu(holder[0].get(), containerId, inventory, definition);
-                    menu.attachPos(pos);
-                    return menu;
-                },
-                BlockPos.STREAM_CODEC));
+        holder[0] = ModMenus.MENUS.register(id, () -> {
+            //? if >=1.21 {
+            return new ExtendedScreenHandlerType<>(
+                    (containerId, inventory, pos) -> {
+                        ServingVesselMenu menu = new ServingVesselMenu(holder[0].get(), containerId, inventory, definition);
+                        menu.attachPos(pos);
+                        return menu;
+                    },
+                    BlockPos.STREAM_CODEC);
+            //?} else {
+            /*return new ExtendedScreenHandlerType<>(
+                    (containerId, inventory, buf) -> {
+                        ServingVesselMenu menu = new ServingVesselMenu(holder[0].get(), containerId, inventory, definition);
+                        menu.attachPos(buf.readBlockPos());
+                        return menu;
+                    });
+            *///?}
+        });
         return holder[0];
     }
 }

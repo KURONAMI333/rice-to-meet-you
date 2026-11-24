@@ -93,9 +93,15 @@ public final class FishTankRenderers {
                 ResourceLocation texture = com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you",
                         "textures/entity/fish/" + species.id() + ".png");
                 this.model.setupAnim(display, 0.0F, 0.0F, (float) time + i, 0.0F, 0.0F);
+                //? if >=1.21 {
                 this.model.renderToBuffer(poseStack,
                         buffer.getBuffer(RenderType.entityCutout(texture)),
                         packedLight, packedOverlay, 0xFFFFFFFF);
+                //?} else {
+                /*this.model.renderToBuffer(poseStack,
+                        buffer.getBuffer(RenderType.entityCutout(texture)),
+                        packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                *///?}
                 poseStack.popPose();
             }
             if (tank.hasWater()) {
@@ -113,9 +119,15 @@ public final class FishTankRenderers {
             float[][] corners = {{0.06F, 0.06F, 0.0F, 0.0F}, {0.06F, 0.94F, 0.0F, frame},
                     {0.94F, 0.94F, 1.0F, frame}, {0.94F, 0.06F, 1.0F, 0.0F}};
             for (float[] c : corners) {
+                //? if >=1.21 {
                 consumer.addVertex(pose, c[0], 0.93F, c[1]).setColor(0x3F, 0x76, 0xE4, 0xC0)
                         .setUv(c[2], c[3]).setOverlay(packedOverlay).setLight(packedLight)
                         .setNormal(pose, 0.0F, 1.0F, 0.0F);
+                //?} else {
+                /*consumer.vertex(pose.pose(), c[0], 0.93F, c[1]).color(0x3F, 0x76, 0xE4, 0xC0)
+                        .uv(c[2], c[3]).overlayCoords(packedOverlay).uv2(packedLight)
+                        .normal(pose.normal(), 0.0F, 1.0F, 0.0F).endVertex();
+                *///?}
             }
         }
 

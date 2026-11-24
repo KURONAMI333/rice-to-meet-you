@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.event;
 
 import com.kuronami.ricetomeetyou.effect.EffectRules;
+import com.kuronami.ricetomeetyou.platform.fabric.AttrMods;
 import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.core.BlockPos;
@@ -103,22 +104,22 @@ public final class P4fEffectBehaviors {
         if (attack != null) {
             double bonus = player.hasEffect(Fx.dokyou())
                     ? dokyouBonus(player.getHealth(), player.getMaxHealth()) : 0.0D;
-            var current = attack.getModifier(DOKYOU_MODIFIER);
-            if (current != null && current.amount() != bonus) {
-                attack.removeModifier(DOKYOU_MODIFIER);
+            var current = AttrMods.get(attack, DOKYOU_MODIFIER);
+            if (current != null && AttrMods.amount(current) != bonus) {
+                AttrMods.remove(attack, DOKYOU_MODIFIER);
                 current = null;
             }
             if (current == null && bonus > 0.0D) {
-                attack.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                        DOKYOU_MODIFIER, bonus,
-                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+                AttrMods.addTransient(attack, DOKYOU_MODIFIER, bonus, AttrMods.ADD_VALUE);
             }
         }
+        //? if >=1.21 {
         boolean reach = player.hasEffect(Fx.toufuKenchiku());
         applyReach(player, net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE,
                 TOUFU_BLOCK_MODIFIER, reach);
         applyReach(player, net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE,
                 TOUFU_ENTITY_MODIFIER, reach);
+        //?}
     }
 
     /** 度胸: 減った体力の割合に比例して攻撃力が上がる（0.5 刻み、満タンで 0、0 に近いほど DOKYOU_ATTACK_BONUS）。 */
@@ -130,6 +131,7 @@ public final class P4fEffectBehaviors {
         return Math.round(EffectRules.DOKYOU_ATTACK_BONUS * missing * 2.0D) / 2.0D;
     }
 
+    //? if >=1.21 {
     private static void applyReach(Player player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
             ResourceLocation id, boolean active) {
         var instance = player.getAttribute(attribute);
@@ -146,6 +148,7 @@ public final class P4fEffectBehaviors {
             instance.removeModifier(id);
         }
     }
+    //?}
 
     public static boolean dodges(double roll) {
         return roll < EffectRules.SABA_YOMU_DODGE_CHANCE;

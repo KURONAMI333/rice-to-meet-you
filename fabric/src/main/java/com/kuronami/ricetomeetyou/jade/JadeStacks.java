@@ -17,7 +17,11 @@ final class JadeStacks {
 
     static void put(CompoundTag data, String key, ItemStack stack, HolderLookup.Provider registries) {
         if (!stack.isEmpty()) {
+            //? if >=1.21 {
             data.put(key, stack.save(registries));
+            //?} else {
+            /*data.put(key, stack.save(new CompoundTag()));
+            *///?}
         }
     }
 
@@ -25,7 +29,11 @@ final class JadeStacks {
         if (!data.contains(key, Tag.TAG_COMPOUND)) {
             return ItemStack.EMPTY;
         }
+        //? if >=1.21 {
         return ItemStack.parseOptional(registries, data.getCompound(key));
+        //?} else {
+        /*return ItemStack.of(data.getCompound(key));
+        *///?}
     }
 
     /**
@@ -36,7 +44,11 @@ final class JadeStacks {
         MutableComponent name = stack.getHoverName().copy();
         Rarity rarity = stack.getRarity();
         if (rarity != Rarity.COMMON) {
+            //? if >=1.21 {
             name.withStyle(rarity.color());
+            //?} else {
+            /*name.withStyle(rarity.color);
+            *///?}
         }
         return name;
     }

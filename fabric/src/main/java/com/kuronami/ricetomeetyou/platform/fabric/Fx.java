@@ -840,4 +840,14 @@ public final class Fx {
         return BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect());
     }
 *///?}
+
+
+    /** 効果の Holder 版（1.20.1 は Holder.direct で包む）。 */
+    public static Holder<MobEffect> effectHolder(MobEffectInstance instance) {
+        //? if >=1.21 {
+        return instance.getEffect();
+        //?} else {
+        /*return Holder.direct(instance.getEffect());
+        *///?}
+    }
 }

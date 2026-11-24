@@ -54,6 +54,8 @@ public class DaifukuLootModifier {
             return generatedLoot;
         }
         ServerLevel level = context.getLevel();
+        ItemStack blessedTool = tool.copy();
+        //? if >=1.21 {
         var enchantments = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
         if (EnchantmentHelper.getItemEnchantmentLevel(enchantments.getHolderOrThrow(Enchantments.SILK_TOUCH), tool) > 0) {
             return generatedLoot;
@@ -63,9 +65,21 @@ public class DaifukuLootModifier {
         }
         Holder<Enchantment> fortune = enchantments.getHolderOrThrow(Enchantments.FORTUNE);
         int level0 = EnchantmentHelper.getItemEnchantmentLevel(fortune, tool);
-        ItemStack blessedTool = tool.copy();
         EnchantmentHelper.updateEnchantments(blessedTool, mutable -> mutable.set(fortune,
                 level0 + EffectRules.daifukuBonusLevel(effect.getAmplifier())));
+        //?} else {
+        /*if (EnchantmentHelper.hasSilkTouch(tool)) {
+            return generatedLoot;
+        }
+        if (table == LootTable.EMPTY) {
+            return generatedLoot;
+        }
+        int level0 = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
+        java.util.Map<Enchantment, Integer> enchants = new java.util.HashMap<>(
+                EnchantmentHelper.getEnchantments(blessedTool));
+        enchants.put(Enchantments.BLOCK_FORTUNE, level0 + EffectRules.daifukuBonusLevel(effect.getAmplifier()));
+        EnchantmentHelper.setEnchantments(enchants, blessedTool);
+        *///?}
 
         // getRandomItems は末尾で CommonHooks.modifyLoot を呼ぶ。ここから呼ぶと他MODの修飾子が
         // 内側でもう一度走り、外側で足されたドロップが捨てられる。素のテーブルだけを同じシードで
@@ -94,7 +108,11 @@ public class DaifukuLootModifier {
     @SuppressWarnings("deprecation")
     private static ObjectArrayList<ItemStack> rollRaw(LootTable table, LootParams params, long seed) {
         LootContext context = new LootContext.Builder(params)
+                //? if >=1.21 {
                 .withOptionalRandomSeed(seed).create(java.util.Optional.empty());
+                //?} else {
+                /*.withOptionalRandomSeed(seed).create((net.minecraft.resources.ResourceLocation) null);
+                *///?}
         ObjectArrayList<ItemStack> loot = new ObjectArrayList<>();
         table.getRandomItemsRaw(context, loot::add);
         return loot;
@@ -108,7 +126,12 @@ public class DaifukuLootModifier {
             int remaining = extra.getCount();
             for (int i = 0; i < base.size() && remaining > 0; i++) {
                 ItemStack matched = base.get(i);
-                if (matched.isEmpty() || !ItemStack.isSameItemSameComponents(matched, extra)) {
+                //? if >=1.21 {
+                boolean same = ItemStack.isSameItemSameComponents(matched, extra);
+                //?} else {
+                /*boolean same = ItemStack.isSameItemSameTags(matched, extra);
+                *///?}
+                if (matched.isEmpty() || !same) {
                     continue;
                 }
                 int take = Math.min(matched.getCount(), remaining);

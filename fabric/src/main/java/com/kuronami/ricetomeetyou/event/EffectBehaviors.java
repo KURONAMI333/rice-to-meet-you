@@ -36,10 +36,18 @@ public final class EffectBehaviors {
 
     public static double cleansingMultiplier(LivingEntity attacker, LivingEntity victim) {
         if (attacker instanceof Player player && player.hasEffect(Fx.cleansing())
-                && victim.getType().is(EntityTypeTags.UNDEAD)) {
+                && isUndead(victim)) {
             return EffectRules.CLEANSING_MULTIPLIER;
         }
         return 1.0D;
+    }
+
+    private static boolean isUndead(LivingEntity entity) {
+        //? if >=1.21 {
+        return entity.getType().is(EntityTypeTags.UNDEAD);
+        //?} else {
+        /*return entity.getMobType() == net.minecraft.world.entity.MobType.UNDEAD;
+        *///?}
     }
 
     public static void blindAttackers(Player victim, LivingEntity attacker) {
@@ -93,6 +101,7 @@ public final class EffectBehaviors {
     }
 
     public static void tickMigration(ServerLevel level, Player player) {
+        //? if >=1.21 {
         AttributeInstance attribute = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
         if (attribute == null) {
             return;
@@ -113,8 +122,12 @@ public final class EffectBehaviors {
         if (next != stage || attribute.getModifier(MIGRATION_MODIFIER) == null) {
             applyMigrationStage(player, next);
         }
+        //?} else {
+        /*// 1.20.1 に WATER_MOVEMENT_EFFICIENCY 属性は無い。移行の泳ぎ加速は 1.20.1 では効かせない。
+        *///?}
     }
 
+    //? if >=1.21 {
     private static int currentStage(AttributeInstance attribute) {
         AttributeModifier modifier = attribute.getModifier(MIGRATION_MODIFIER);
         if (modifier == null) {
@@ -134,6 +147,7 @@ public final class EffectBehaviors {
                     EffectRules.migrationSpeedBonus(stage), AttributeModifier.Operation.ADD_VALUE));
         }
     }
+    //?}
 
     public static boolean teahouseQuiets(Entity entity) {
         if (!(entity instanceof Player player) || !player.isCrouching()

@@ -21,7 +21,11 @@ public final class VesselRenderers {
         ModelLoadingPlugin.register(context -> {
             Minecraft client = Minecraft.getInstance();
             if (client != null) {
+                //? if >=1.21 {
                 PlacedModels.registerAll(client.getResourceManager(), model -> context.addModels(model.id()));
+                //?} else {
+                /*PlacedModels.registerAll(client.getResourceManager(), model -> context.addModels(model));
+                *///?}
             }
         });
     }
