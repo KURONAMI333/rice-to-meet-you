@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.furniture;
 
 import com.kuronami.ricetomeetyou.serving.TableSurface;
+import com.kuronami.ricetomeetyou.serving.TableSurfaceBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,7 +31,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * <p>{@code facing} は客側の向き。置いた時はプレイヤーの方を客側にする。板前側はその反対。
  * 向きに対して左右の隣に同じ向きのカウンターが並ぶと、接続の真偽値が立つ（見た目は後で詰める）。
  */
-public final class SushiCounterBlock extends Block {
+public final class SushiCounterBlock extends Block implements TableSurfaceBlock {
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LEFT = BooleanProperty.create("left");

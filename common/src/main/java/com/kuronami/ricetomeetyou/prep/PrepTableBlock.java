@@ -10,6 +10,7 @@ import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
+import com.kuronami.ricetomeetyou.serving.TableSurfaceBlock;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkResult;
@@ -36,7 +37,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class PrepTableBlock extends Block implements EntityBlock {
+public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBlock {
 
     public static final ResourceLocation CUT_RECIPE =
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "cut_fish");

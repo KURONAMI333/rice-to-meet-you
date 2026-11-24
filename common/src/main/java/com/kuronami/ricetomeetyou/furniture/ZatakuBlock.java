@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.furniture;
 
 import com.kuronami.ricetomeetyou.serving.TableSurface;
+import com.kuronami.ricetomeetyou.serving.TableSurfaceBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -22,7 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 座卓。天板＋4本脚の低い台で、向きは持たない。操作は天板の共通部品 {@link TableSurface} だけ。
  * 天板の高さは実物の座卓の目安として 1マスの半分（8/16）。
  */
-public final class ZatakuBlock extends Block {
+public final class ZatakuBlock extends Block implements TableSurfaceBlock {
 
     private static final VoxelShape TOP = Block.box(0, 6, 0, 16, 8, 16);
     private static final VoxelShape SHAPE = Shapes.or(TOP,

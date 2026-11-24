@@ -1,6 +1,11 @@
 package com.kuronami.ricetomeetyou.serving;
 
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -17,8 +22,17 @@ import net.minecraft.world.phys.BlockHitResult;
  *
  * <p>調理台と家具の天板はどれも、台への右クリックを真上の {@link VesselBlockEntity} へ渡す。
  * 上の器が無い時は何もしない（バニラの設置を妨げない）。
+ *
+ * <p>{@link #TABLE_SURFACES} は天板として扱うブロックの一覧。自前の天板に加えて、他MODの机も入っている。
  */
 public final class TableSurface {
+
+    /**
+     * 天板として扱うブロック。ここに入れたブロックは、右クリックを真上の器へ渡す
+     * （自分の天板は {@link TableSurfaceBlock} で共通の振り分けから外す）。
+     */
+    public static final TagKey<Block> TABLE_SURFACES = TagKey.create(Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "table_surfaces"));
 
     private TableSurface() {
     }
