@@ -5,7 +5,11 @@ import com.kuronami.ricetomeetyou.register.ModEntities;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
+//? if >=1.21.11 {
+/*import net.minecraft.client.model.animal.fish.CodModel;
+*///?} else {
 import net.minecraft.client.model.CodModel;
+//?}
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;

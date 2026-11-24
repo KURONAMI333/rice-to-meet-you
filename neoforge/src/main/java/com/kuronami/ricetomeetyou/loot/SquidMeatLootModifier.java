@@ -16,7 +16,11 @@ import net.minecraft.world.entity.Entity;
 //? if >=1.21.11 {
 /* import net.minecraft.world.entity.animal.squid.Squid;
 *///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.squid.Squid;
+*///?} else {
 import net.minecraft.world.entity.animal.Squid;
+//?}
 //?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;

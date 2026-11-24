@@ -13,9 +13,17 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Minecraft;
+//? if >=1.21.11 {
+/*import net.minecraft.client.model.animal.fish.CodModel;
+*///?} else {
 import net.minecraft.client.model.CodModel;
+//?}
 import net.minecraft.client.renderer.MultiBufferSource;
+//? if >=1.21.11 {
+/*import net.minecraft.client.renderer.rendertype.RenderType;
+*///?} else {
 import net.minecraft.client.renderer.RenderType;
+//?}
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;

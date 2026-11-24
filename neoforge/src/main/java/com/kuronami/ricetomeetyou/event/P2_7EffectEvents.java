@@ -9,7 +9,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.fox.Fox;
+*///?} else {
 import net.minecraft.world.entity.animal.Fox;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;

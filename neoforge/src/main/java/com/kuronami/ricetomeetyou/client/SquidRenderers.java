@@ -33,7 +33,11 @@ import net.minecraft.world.entity.GlowSquid;
 //? if >=1.21.11 {
 /* import net.minecraft.world.entity.animal.squid.Squid;
 *///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.squid.Squid;
+*///?} else {
 import net.minecraft.world.entity.animal.Squid;
+//?}
 //?}
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;

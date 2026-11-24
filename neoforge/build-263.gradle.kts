@@ -112,6 +112,7 @@ tasks.named<JavaCompile>("compileJava") {
     dependsOn(commonGenerate)
     source(commonMain.java.srcDirs)
     options.encoding = "UTF-8"
+    options.compilerArgs.addAll(listOf("-Xmaxerrs", "3000", "-Xmaxwarns", "3000"))
 }
 
 tasks.named<ProcessResources>("processResources") {

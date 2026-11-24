@@ -6,7 +6,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Minecraft;
+//? if >=1.21.11 {
+/*import net.minecraft.client.renderer.rendertype.RenderType;
+*///?} else {
 import net.minecraft.client.renderer.RenderType;
+//?}
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
 //? if >=1.21.11 {
@@ -20,7 +24,11 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.server.packs.resources.ResourceManager;
+//? if >=26.3 {
+/*import net.neoforged.neoforge.model.data.ModelData;
+*///?} else {
 import net.neoforged.neoforge.client.model.data.ModelData;
+//?}
 
 /** Dish models drawn on vessels: assets/&lt;namespace&gt;/models/placed/&lt;dish&gt;.json. */
 public final class PlacedModels {

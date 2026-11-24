@@ -19,12 +19,20 @@ import net.minecraft.world.entity.LivingEntity;
 //? if >=1.21.11 {
 /* import net.minecraft.world.entity.animal.chicken.Chicken;
 *///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.chicken.Chicken;
+*///?} else {
 import net.minecraft.world.entity.animal.Chicken;
+//?}
 //?}
 //? if >=1.21.11 {
 /* import net.minecraft.world.entity.animal.cow.Cow;
 *///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.cow.Cow;
+*///?} else {
 import net.minecraft.world.entity.animal.Cow;
+//?}
 //?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;

@@ -21,12 +21,28 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.EntitySpawnReason;
+*///?} else {
 import net.minecraft.world.entity.MobSpawnType;
+//?}
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.bee.Bee;
+*///?} else {
 import net.minecraft.world.entity.animal.Bee;
+//?}
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.feline.Cat;
+*///?} else {
 import net.minecraft.world.entity.animal.Cat;
+//?}
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.wolf.Wolf;
+*///?} else {
 import net.minecraft.world.entity.animal.Wolf;
+//?}
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.piglin.Piglin;
@@ -65,8 +81,18 @@ public final class P5EffectBehaviors {
     }
 
     /** 魔除け: 近くに居る間に自然スポーンを止める（イベント側がキャンセルする）。 */
-    public static boolean blocksNaturalSpawn(Player player, Vec3 pos, MobSpawnType type) {
+    public static boolean blocksNaturalSpawn(Player player, Vec3 pos,
+            //? if >=1.21.11 {
+            /*EntitySpawnReason
+            *///?} else {
+            MobSpawnType
+            //?}
+            type) {
+        //? if >=1.21.11 {
+        /*if (type != EntitySpawnReason.NATURAL && type != EntitySpawnReason.CHUNK_GENERATION) {
+        *///?} else {
         if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION) {
+        //?}
             return false;
         }
         double r = EffectRules.MAYOKEN_RADIUS;

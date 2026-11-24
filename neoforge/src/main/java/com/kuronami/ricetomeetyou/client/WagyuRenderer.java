@@ -12,7 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 //? if >=1.21.11 {
 /* import net.minecraft.world.entity.animal.cow.Cow;
 *///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.cow.Cow;
+*///?} else {
 import net.minecraft.world.entity.animal.Cow;
+//?}
 //?}
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 

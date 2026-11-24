@@ -9,7 +9,12 @@ import java.util.List;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+//? if >=26.3 {
+/*import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.util.Util;
+*///?} else {
 import org.lwjgl.glfw.GLFW;
+//?}
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
@@ -262,11 +267,20 @@ public final class SkillCheckClient {
 
     @SubscribeEvent
     static void onKey(InputEvent.Key event) {
+        //? if >=26.3 {
+        /*if (event.getAction() != InputConstants.PRESS) {
+        *///?} else {
         if (event.getAction() != GLFW.GLFW_PRESS) {
+        //?}
             return;
         }
+        //? if >=26.3 {
+        /*if (event.getKey() != SkillCheckKeyMappings.SKILL_CHECK.getKey().getValue()
+                && event.getKey() != InputConstants.KEY_SPACE) {
+        *///?} else {
         if (event.getKey() != SkillCheckKeyMappings.SKILL_CHECK.getKey().getValue()
                 && event.getKey() != GLFW.GLFW_KEY_SPACE) {
+        //?}
             return;
         }
         if (!isActive() || !canOperate()) {
@@ -418,6 +432,10 @@ public final class SkillCheckClient {
     }
 
     private static long nowMillis() {
+        //? if >=26.3 {
+        /*return Util.getMillis();
+        *///?} else {
         return (long) (GLFW.glfwGetTime() * 1000.0);
+        //?}
     }
 }
