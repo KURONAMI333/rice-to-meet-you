@@ -3,6 +3,9 @@
   "values": [
     "rice_to_meet_you:prep_table",
     "rice_to_meet_you:sushi_counter",
+    "rice_to_meet_you:ramen_counter",
+    "rice_to_meet_you:yatai",
+    "rice_to_meet_you:endai",
     "rice_to_meet_you:zataku",
     { "id": "furniture:acacia_desk", "required": false },
     { "id": "furniture:aspen_desk", "required": false },

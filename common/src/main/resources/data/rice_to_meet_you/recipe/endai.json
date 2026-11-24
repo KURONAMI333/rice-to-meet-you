@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "S S"
+  ],
+  "key": {
+    "W": { "item": "minecraft:birch_planks" },
+    "S": { "item": "minecraft:stick" }
+  },
+  "result": { "id": "rice_to_meet_you:endai", "count": 1 }
+}

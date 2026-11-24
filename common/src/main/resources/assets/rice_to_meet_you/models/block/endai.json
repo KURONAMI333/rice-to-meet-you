@@ -1,0 +1,70 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "top": "minecraft:block/birch_planks",
+    "side": "minecraft:block/stripped_birch_log",
+    "particle": "minecraft:block/birch_planks"
+  },
+  "elements": [
+    {
+      "from": [1, 6, 1],
+      "to": [15, 8, 15],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "down": { "texture": "#side" },
+        "up": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [2, 6, 2],
+      "faces": {
+        "north": { "texture": "#side", "cullface": "north" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side" },
+        "down": { "texture": "#side", "cullface": "down" },
+        "up": { "texture": "#side" }
+      }
+    },
+    {
+      "from": [14, 0, 0],
+      "to": [16, 6, 2],
+      "faces": {
+        "north": { "texture": "#side", "cullface": "north" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side", "cullface": "east" },
+        "down": { "texture": "#side", "cullface": "down" },
+        "up": { "texture": "#side" }
+      }
+    },
+    {
+      "from": [0, 0, 14],
+      "to": [2, 6, 16],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side", "cullface": "south" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side" },
+        "down": { "texture": "#side", "cullface": "down" },
+        "up": { "texture": "#side" }
+      }
+    },
+    {
+      "from": [14, 0, 14],
+      "to": [16, 6, 16],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side", "cullface": "south" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side", "cullface": "east" },
+        "down": { "texture": "#side", "cullface": "down" },
+        "up": { "texture": "#side" }
+      }
+    }
+  ]
+}

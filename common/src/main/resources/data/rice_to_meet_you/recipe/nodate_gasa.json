@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RRR",
+    " S ",
+    " S "
+  ],
+  "key": {
+    "R": { "item": "minecraft:red_wool" },
+    "S": { "item": "minecraft:stick" }
+  },
+  "result": { "id": "rice_to_meet_you:nodate_gasa", "count": 1 }
+}

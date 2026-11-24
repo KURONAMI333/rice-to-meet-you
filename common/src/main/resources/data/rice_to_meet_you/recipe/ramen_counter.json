@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "WWW",
+    "S S"
+  ],
+  "key": {
+    "W": { "item": "minecraft:birch_planks" },
+    "S": { "item": "minecraft:stick" }
+  },
+  "result": { "id": "rice_to_meet_you:ramen_counter", "count": 1 }
+}

@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "board": "minecraft:block/birch_planks",
+    "frame": "minecraft:block/stripped_birch_log",
+    "particle": "minecraft:block/birch_planks"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 7],
+      "to": [16, 16, 9],
+      "faces": {
+        "north": { "texture": "#board" },
+        "south": { "texture": "#board" },
+        "west": { "texture": "#board" },
+        "east": { "texture": "#board" },
+        "down": { "texture": "#board" },
+        "up": { "texture": "#frame" }
+      }
+    }
+  ]
+}

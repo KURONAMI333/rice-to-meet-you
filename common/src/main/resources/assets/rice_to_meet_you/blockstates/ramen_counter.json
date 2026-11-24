@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north,left=false,right=false": { "model": "rice_to_meet_you:block/ramen_counter" },
+    "facing=north,left=false,right=true": { "model": "rice_to_meet_you:block/ramen_counter" },
+    "facing=north,left=true,right=false": { "model": "rice_to_meet_you:block/ramen_counter" },
+    "facing=north,left=true,right=true": { "model": "rice_to_meet_you:block/ramen_counter" },
+    "facing=east,left=false,right=false": { "model": "rice_to_meet_you:block/ramen_counter", "y": 90 },
+    "facing=east,left=false,right=true": { "model": "rice_to_meet_you:block/ramen_counter", "y": 90 },
+    "facing=east,left=true,right=false": { "model": "rice_to_meet_you:block/ramen_counter", "y": 90 },
+    "facing=east,left=true,right=true": { "model": "rice_to_meet_you:block/ramen_counter", "y": 90 },
+    "facing=south,left=false,right=false": { "model": "rice_to_meet_you:block/ramen_counter", "y": 180 },
+    "facing=south,left=false,right=true": { "model": "rice_to_meet_you:block/ramen_counter", "y": 180 },
+    "facing=south,left=true,right=false": { "model": "rice_to_meet_you:block/ramen_counter", "y": 180 },
+    "facing=south,left=true,right=true": { "model": "rice_to_meet_you:block/ramen_counter", "y": 180 },
+    "facing=west,left=false,right=false": { "model": "rice_to_meet_you:block/ramen_counter", "y": 270 },
+    "facing=west,left=false,right=true": { "model": "rice_to_meet_you:block/ramen_counter", "y": 270 },
+    "facing=west,left=true,right=false": { "model": "rice_to_meet_you:block/ramen_counter", "y": 270 },
+    "facing=west,left=true,right=true": { "model": "rice_to_meet_you:block/ramen_counter", "y": 270 }
+  }
+}

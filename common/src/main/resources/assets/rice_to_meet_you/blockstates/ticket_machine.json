@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "rice_to_meet_you:block/ticket_machine" },
+    "facing=east": { "model": "rice_to_meet_you:block/ticket_machine", "y": 90 },
+    "facing=south": { "model": "rice_to_meet_you:block/ticket_machine", "y": 180 },
+    "facing=west": { "model": "rice_to_meet_you:block/ticket_machine", "y": 270 }
+  }
+}
