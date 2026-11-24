@@ -20,6 +20,12 @@ neoForge {
     if (at.exists()) accessTransformers.from(at.absolutePath)
 }
 
+// MDG の createMinecraftArtifacts は Stonecutter の生成先を走査するため、
+// 生成タスクを先に走らせる（Gradle 9 の暗黙依存チェックを満たす）。
+tasks.named("createMinecraftArtifacts") {
+    mustRunAfter(tasks.named("stonecutterGenerate"))
+}
+
 repositories {
     mavenCentral()
 }
