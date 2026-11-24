@@ -10,7 +10,11 @@ import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,8 +26,16 @@ import net.minecraft.world.level.Level;
  */
 public final class KakigoriShaving {
 
+    //? if >=1.21.11 {
+    /*public static final Identifier SHAVE_RECIPE =
+    *///?} else {
     public static final ResourceLocation SHAVE_RECIPE =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "shave_ice");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "shave_ice");
+            //?}
 
     private KakigoriShaving() {
     }

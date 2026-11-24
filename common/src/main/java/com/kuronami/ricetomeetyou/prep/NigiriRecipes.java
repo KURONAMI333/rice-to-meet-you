@@ -10,7 +10,11 @@ import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -63,7 +67,11 @@ public final class NigiriRecipes {
         if (id.isEmpty()) {
             return ItemStack.EMPTY;
         }
+        //? if >=1.21.11 {
+        /*Item item = BuiltInRegistries.ITEM.get(Identifier.parse(id));
+        *///?} else {
         Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        //?}
         if (item == Items.AIR) {
             return ItemStack.EMPTY;
         }

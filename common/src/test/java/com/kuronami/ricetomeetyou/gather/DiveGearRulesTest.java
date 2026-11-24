@@ -5,7 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.core.registries.Registries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.TagKey;
 
 import org.junit.jupiter.api.Test;
@@ -13,7 +17,11 @@ import org.junit.jupiter.api.Test;
 class DiveGearRulesTest {
 
     private static final TagKey<net.minecraft.world.level.block.Block> OTHER = TagKey.create(
+            //? if >=1.21.11 {
+            /*Registries.BLOCK, Identifier.fromNamespaceAndPath("minecraft", "logs"));
+            *///?} else {
             Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("minecraft", "logs"));
+            //?}
 
     @Test
     void shellfishTagIsRecognizedAndOtherTagsAreNot() {

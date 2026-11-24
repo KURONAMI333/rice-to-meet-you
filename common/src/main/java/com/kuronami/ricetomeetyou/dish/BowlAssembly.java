@@ -200,7 +200,11 @@ public final class BowlAssembly {
     }
 
     private static ItemStack create(String dishId, Quality quality, RamenOrderData order) {
+        //? if >=1.21.11 {
+        /*Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.parse(dishId));
+        *///?} else {
         Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(dishId));
+        //?}
         ItemStack stack = item == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
         if (!stack.isEmpty()) {
             ModDataComponents.setQuality(stack, quality);

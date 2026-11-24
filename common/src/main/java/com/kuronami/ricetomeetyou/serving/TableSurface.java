@@ -4,7 +4,11 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,7 +36,11 @@ public final class TableSurface {
      * （自分の天板は {@link TableSurfaceBlock} で共通の振り分けから外す）。
      */
     public static final TagKey<Block> TABLE_SURFACES = TagKey.create(Registries.BLOCK,
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "table_surfaces"));
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "table_surfaces"));
+            //?}
 
     private TableSurface() {
     }

@@ -12,7 +12,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,11 +33,23 @@ import net.minecraft.world.level.Level;
  */
 public final class PrepTableRecipe implements Recipe<CraftingInput> {
 
+    //? if >=1.21.11 {
+    /*public static final Identifier TYPE_ID =
+    *///?} else {
     public static final ResourceLocation TYPE_ID =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "prep_table");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "prep_table");
+            //?}
 
     private final Ingredient input;
+    //? if >=1.21.11 {
+    /*private final Identifier tool;
+    *///?} else {
     private final ResourceLocation tool;
+    //?}
     private final Ingredient second;
     private final int strokes;
     private final ItemStack result;
@@ -42,13 +58,21 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
     private final RecipeSerializer<?> serializer;
 
     public PrepTableRecipe(RecipeType<PrepTableRecipe> type, RecipeSerializer<?> serializer,
+                           //? if >=1.21.11 {
+                           /*Ingredient input, Identifier tool, Ingredient second,
+                           *///?} else {
                            Ingredient input, ResourceLocation tool, Ingredient second,
+                           //?}
                            int strokes, ItemStack result) {
         this(type, serializer, input, tool, second, strokes, result, ItemStack.EMPTY);
     }
 
     public PrepTableRecipe(RecipeType<PrepTableRecipe> type, RecipeSerializer<?> serializer,
+                           //? if >=1.21.11 {
+                           /*Ingredient input, Identifier tool, Ingredient second,
+                           *///?} else {
                            Ingredient input, ResourceLocation tool, Ingredient second,
+                           //?}
                            int strokes, ItemStack result, ItemStack byproduct) {
         this.type = type;
         this.serializer = serializer;
@@ -64,7 +88,11 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
         return this.input;
     }
 
+    //? if >=1.21.11 {
+    /*public Identifier tool() {
+    *///?} else {
     public ResourceLocation tool() {
+    //?}
         return this.tool;
     }
 
@@ -161,19 +189,47 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                     }
                 };
 
+        //? if >=1.21.11 {
+        /*private static final Identifier NO_TOOL =
+        *///?} else {
         private static final ResourceLocation NO_TOOL =
+        //?}
+                //? if >=1.21.11 {
+                /*Identifier.fromNamespaceAndPath("minecraft", "empty");
+                *///?} else {
                 ResourceLocation.fromNamespaceAndPath("minecraft", "empty");
+                //?}
 
+        //? if >=1.21.11 {
+        /*private static final StreamCodec<RegistryFriendlyByteBuf, Identifier> TOOL_STREAM =
+        *///?} else {
         private static final StreamCodec<RegistryFriendlyByteBuf, ResourceLocation> TOOL_STREAM =
+        //?}
                 new StreamCodec<>() {
                     @Override
+                    //? if >=1.21.11 {
+                    /*public Identifier decode(RegistryFriendlyByteBuf buf) {
+                    *///?} else {
                     public ResourceLocation decode(RegistryFriendlyByteBuf buf) {
+                    //?}
+                        //? if >=1.21.11 {
+                        /*return buf.readIdentifier();
+                        *///?} else {
                         return buf.readResourceLocation();
+                        //?}
                     }
 
                     @Override
+                    //? if >=1.21.11 {
+                    /*public void encode(RegistryFriendlyByteBuf buf, Identifier value) {
+                    *///?} else {
                     public void encode(RegistryFriendlyByteBuf buf, ResourceLocation value) {
+                    //?}
+                        //? if >=1.21.11 {
+                        /*buf.writeIdentifier(value);
+                        *///?} else {
                         buf.writeResourceLocation(value);
+                        //?}
                     }
                 };
 
@@ -185,7 +241,11 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
             this.type = type;
             this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Ingredient.CODEC.fieldOf("input").forGetter(PrepTableRecipe::input),
+                    //? if >=1.21.11 {
+                    /*Identifier.CODEC.optionalFieldOf("tool").forGetter(recipe ->
+                    *///?} else {
                     ResourceLocation.CODEC.optionalFieldOf("tool").forGetter(recipe ->
+                    //?}
                             recipe.tool() == null ? java.util.Optional.empty() : java.util.Optional.of(recipe.tool())),
                     Ingredient.CODEC.optionalFieldOf("second", Ingredient.EMPTY).forGetter(PrepTableRecipe::second),
                     Codec.INT.optionalFieldOf("strokes", 1).forGetter(PrepTableRecipe::strokes),

@@ -16,7 +16,11 @@ import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.skillcheck.SkillCheckSpec;
 
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -81,7 +85,11 @@ public final class WorkRecordManager {
     }
 
     private static final class SharedWork {
+        //? if >=1.21.11 {
+        /*private final Identifier recipe;
+        *///?} else {
         private final ResourceLocation recipe;
+        //?}
         private final List<ItemStack> materials;
         private final HandWorkType type;
         private final Set<UUID> workers = new HashSet<>();
@@ -91,7 +99,11 @@ public final class WorkRecordManager {
         /** The site seen at the last submission, so a record can finish when a remaining worker leaves. */
         private WorkSite lastSite;
 
+        //? if >=1.21.11 {
+        /*private SharedWork(Identifier recipe, List<ItemStack> materials, HandWorkType type) {
+        *///?} else {
         private SharedWork(ResourceLocation recipe, List<ItemStack> materials, HandWorkType type) {
+        //?}
             this.recipe = recipe;
             this.materials = materials;
             this.type = type;
@@ -100,13 +112,21 @@ public final class WorkRecordManager {
         }
     }
 
+    //? if >=1.21.11 {
+    /*public static synchronized void start(UUID worker, BlockPos pos, Identifier recipe,
+    *///?} else {
     public static synchronized void start(UUID worker, BlockPos pos, ResourceLocation recipe,
+    //?}
                                           List<ItemStack> materials, HandWorkType type) {
         start(worker, pos, recipe, materials, type, false);
     }
 
     /** 回すの型にスキルチェックを付けて始める（かき氷の削り作業専用）。 */
+    //? if >=1.21.11 {
+    /*public static synchronized void start(UUID worker, BlockPos pos, Identifier recipe,
+    *///?} else {
     public static synchronized void start(UUID worker, BlockPos pos, ResourceLocation recipe,
+    //?}
                                           List<ItemStack> materials, HandWorkType type, boolean withCheck) {
         purgeExpired(System.currentTimeMillis());
         List<ItemStack> snapshot = new ArrayList<>();
@@ -219,7 +239,11 @@ public final class WorkRecordManager {
         return RECORDS.size();
     }
 
+    //? if >=1.21.11 {
+    /*public static synchronized Outcome auto(BlockPos pos, Identifier recipe,
+    *///?} else {
     public static synchronized Outcome auto(BlockPos pos, ResourceLocation recipe,
+    //?}
                                               List<ItemStack> materials, HandWorkType type, WorkSite site) {
         if (materials == null || materials.isEmpty() || !sameMaterials(materials, site.currentMaterials())) {
             return Outcome.discarded();
@@ -246,7 +270,11 @@ public final class WorkRecordManager {
     }
 
     /** Registers a worker on the shared work record at a position (several workers may share one record). */
+    //? if >=1.21.11 {
+    /*public static synchronized void startShared(UUID worker, BlockPos pos, Identifier recipe,
+    *///?} else {
     public static synchronized void startShared(UUID worker, BlockPos pos, ResourceLocation recipe,
+    //?}
                                                  List<ItemStack> materials, HandWorkType type) {
         purgeSharedExpired(System.currentTimeMillis());
         BlockPos key = pos.immutable();

@@ -2,7 +2,11 @@ package com.kuronami.ricetomeetyou.device;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.TagKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
@@ -12,10 +16,18 @@ import net.minecraft.world.level.block.Block;
 public final class DeviceTags {
 
     public static final TagKey<Block> HEAT_SOURCES = TagKey.create(Registries.BLOCK,
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "heat_sources"));
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "heat_sources"));
+            //?}
 
     public static final TagKey<Item> RICE = TagKey.create(Registries.ITEM,
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "rice"));
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "rice"));
+            //?}
     public static final TagKey<Item> EDAMAME = itemTag("edamame");
     public static final TagKey<Item> DRIED_SOYBEAN = itemTag("dried_soybean");
     public static final TagKey<Item> DRIED_TEA_LEAVES = itemTag("dried_tea_leaves");
@@ -30,11 +42,19 @@ public final class DeviceTags {
     public static final TagKey<Item> FRYER_OILS = itemTag("fryer_oils");
 
     private static TagKey<Item> itemTag(String path) {
+        //? if >=1.21.11 {
+        /*return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path));
+        *///?} else {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path));
+        //?}
     }
 
     public static final TagKey<Item> NOODLE_STRAINERS = TagKey.create(Registries.ITEM,
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "noodle_strainers"));
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "noodle_strainers"));
+            //?}
 
     private DeviceTags() {
     }

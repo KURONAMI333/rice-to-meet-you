@@ -12,7 +12,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +35,11 @@ public final class GripRecipe implements Recipe<CraftingInput> {
     private final int materialCount;
     private final ItemStack result;
     private final boolean partQuality;
+    //? if >=1.21.11 {
+    /*private final Identifier tool;
+    *///?} else {
     private final ResourceLocation tool;
+    //?}
     private final RecipeType<GripRecipe> type;
     private final RecipeSerializer<?> serializer;
 
@@ -42,7 +50,11 @@ public final class GripRecipe implements Recipe<CraftingInput> {
 
     public GripRecipe(RecipeType<GripRecipe> type, RecipeSerializer<?> serializer, Ingredient input,
                       Ingredient second, int materialCount, ItemStack result, boolean partQuality,
+                      //? if >=1.21.11 {
+                      /*Identifier tool) {
+                      *///?} else {
                       ResourceLocation tool) {
+                      //?}
         this.type = type;
         this.serializer = serializer;
         this.input = input == null ? Ingredient.EMPTY : input;
@@ -73,7 +85,11 @@ public final class GripRecipe implements Recipe<CraftingInput> {
         return this.partQuality;
     }
 
+    //? if >=1.21.11 {
+    /*public Identifier tool() {
+    *///?} else {
     public ResourceLocation tool() {
+    //?}
         return this.tool;
     }
 
@@ -150,7 +166,11 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                     Codec.INT.optionalFieldOf("material_count", 1).forGetter(GripRecipe::materialCount),
                     ItemStack.CODEC.fieldOf("result").forGetter(GripRecipe::result),
                     Codec.BOOL.optionalFieldOf("part_quality", false).forGetter(GripRecipe::partQuality),
+                    //? if >=1.21.11 {
+                    /*Identifier.CODEC.optionalFieldOf("tool").forGetter(recipe ->
+                    *///?} else {
                     ResourceLocation.CODEC.optionalFieldOf("tool").forGetter(recipe ->
+                    //?}
                             recipe.tool() == null ? java.util.Optional.empty() : java.util.Optional.of(recipe.tool()))
             ).apply(instance, (input, second, count, result, partQuality, tool) ->
                     new GripRecipe(type, this, input, second, count, result, partQuality, tool.orElse(null))));
@@ -160,18 +180,46 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                     ByteBufCodecs.VAR_INT, GripRecipe::materialCount,
                     ItemStack.STREAM_CODEC, GripRecipe::result,
                     ByteBufCodecs.BOOL, GripRecipe::partQuality,
+                    //? if >=1.21.11 {
+                    /*new StreamCodec<RegistryFriendlyByteBuf, Identifier>() {
+                    *///?} else {
                     new StreamCodec<RegistryFriendlyByteBuf, ResourceLocation>() {
+                    //?}
                         @Override
+                        //? if >=1.21.11 {
+                        /*public Identifier decode(RegistryFriendlyByteBuf buf) {
+                        *///?} else {
                         public ResourceLocation decode(RegistryFriendlyByteBuf buf) {
+                        //?}
+                            //? if >=1.21.11 {
+                            /*Identifier id = buf.readIdentifier();
+                            *///?} else {
                             ResourceLocation id = buf.readResourceLocation();
+                            //?}
+                            //? if >=1.21.11 {
+                            /*return id.equals(Identifier.fromNamespaceAndPath("minecraft", "empty"))
+                            *///?} else {
                             return id.equals(ResourceLocation.fromNamespaceAndPath("minecraft", "empty"))
+                            //?}
                                     ? null : id;
                         }
 
                         @Override
+                        //? if >=1.21.11 {
+                        /*public void encode(RegistryFriendlyByteBuf buf, Identifier value) {
+                        *///?} else {
                         public void encode(RegistryFriendlyByteBuf buf, ResourceLocation value) {
+                        //?}
+                            //? if >=1.21.11 {
+                            /*buf.writeIdentifier(value == null
+                            *///?} else {
                             buf.writeResourceLocation(value == null
+                            //?}
+                                    //? if >=1.21.11 {
+                                    /* ? Identifier.fromNamespaceAndPath("minecraft", "empty") : value);
+                                    *///?} else {
                                     ? ResourceLocation.fromNamespaceAndPath("minecraft", "empty") : value);
+                                    //?}
                         }
                     }, GripRecipe::tool,
                     (input, second, count, result, partQuality, tool) ->

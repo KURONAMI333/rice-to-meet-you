@@ -17,7 +17,11 @@ import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -27,8 +31,16 @@ class WorkRecordManagerTest {
 
     private static final BlockPos POS = new BlockPos(2, 2, 2);
     private static final Vec3 NEAR = new Vec3(2.5, 2.0, 2.5);
+    //? if >=1.21.11 {
+    /*private static final Identifier RECIPE =
+    *///?} else {
     private static final ResourceLocation RECIPE =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "test_grip");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "test_grip");
+            //?}
 
     @BeforeAll
     static void bootstrap() {

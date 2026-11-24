@@ -3,7 +3,11 @@ package com.kuronami.ricetomeetyou.fish;
 import java.util.List;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -52,7 +56,11 @@ public final class FishSpeciesTags {
 
     /** 魚のアイテム ID が入っている魚種。ゲーム外（タグが無い単体テスト）や未登録の ID では null。 */
     public static Species ofId(String itemId) {
+        //? if >=1.21.11 {
+        /*Identifier id = Identifier.tryParse(itemId);
+        *///?} else {
         ResourceLocation id = ResourceLocation.tryParse(itemId);
+        //?}
         if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
             return null;
         }

@@ -9,7 +9,11 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 
 import net.minecraft.core.registries.Registries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -49,11 +53,19 @@ public final class ModCrops {
 
     private static TagKey<Item> tag(String path) {
         return TagKey.create(Registries.ITEM,
+                //? if >=1.21.11 {
+                /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path));
+                *///?} else {
                 ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path));
+                //?}
     }
 
     private static TagKey<Item> commonTag(String path) {
+        //? if >=1.21.11 {
+        /*return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path));
+        *///?} else {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
+        //?}
     }
 
     public static CropData byId(String id) {

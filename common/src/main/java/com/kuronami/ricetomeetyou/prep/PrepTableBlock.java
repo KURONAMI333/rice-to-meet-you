@@ -17,7 +17,11 @@ import com.kuronami.ricetomeetyou.work.WorkResult;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -39,10 +43,26 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBlock {
 
+    //? if >=1.21.11 {
+    /*public static final Identifier CUT_RECIPE =
+    *///?} else {
     public static final ResourceLocation CUT_RECIPE =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "cut_fish");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "cut_fish");
+            //?}
+    //? if >=1.21.11 {
+    /*public static final Identifier GRIP_RECIPE =
+    *///?} else {
     public static final ResourceLocation GRIP_RECIPE =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "grip_nigiri");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "grip_nigiri");
+            //?}
 
     public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -229,7 +249,11 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         return InteractionResult.PASS;
     }
 
+    //? if >=1.21.11 {
+    /*private static boolean autoOrStart(java.util.UUID worker, BlockPos pos, Identifier recipe,
+    *///?} else {
     private static boolean autoOrStart(java.util.UUID worker, BlockPos pos, ResourceLocation recipe,
+    //?}
                                        PrepTableBlockEntity table, HandWorkType type, boolean auto) {
         if (auto) {
             return WorkRecordManager.auto(pos, recipe, table.currentMaterials(), type, table).result()
@@ -241,7 +265,11 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
 
     private static boolean startGrip(Player player, Level level, PrepTableBlockEntity table, BlockPos pos,
                                      ItemStack held, boolean auto) {
+        //? if >=1.21.11 {
+        /*Identifier recipe;
+        *///?} else {
         ResourceLocation recipe;
+        //?}
         RecipeHolder<GripRecipe> grip = GripRecipes.find(level, table.material(), table.second(),
                 held, table.tool());
         if (grip != null) {

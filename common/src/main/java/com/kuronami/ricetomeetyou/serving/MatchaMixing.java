@@ -12,7 +12,11 @@ import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
@@ -22,12 +26,28 @@ import net.minecraft.world.level.Level;
 
 public final class MatchaMixing {
 
+    //? if >=1.21.11 {
+    /*public static final Identifier MIX_RECIPE =
+    *///?} else {
     public static final ResourceLocation MIX_RECIPE =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "mix_matcha");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "mix_matcha");
+            //?}
     public static final TagKey<Item> HOT_WATER = TagKey.create(Registries.ITEM,
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "hot_water"));
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "hot_water"));
+            //?}
     public static final TagKey<Item> WHISKS = TagKey.create(Registries.ITEM,
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "tools/whisks"));
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "tools/whisks"));
+            //?}
 
     private MatchaMixing() {
     }

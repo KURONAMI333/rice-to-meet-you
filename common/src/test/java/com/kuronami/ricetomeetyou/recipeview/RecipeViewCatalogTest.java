@@ -10,7 +10,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.SharedConstants;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.server.Bootstrap;
 
 class RecipeViewCatalogTest {
@@ -23,8 +27,16 @@ class RecipeViewCatalogTest {
 
     @Test
     void everyRegisteredRecipeTypeHasACategory() {
+        //? if >=1.21.11 {
+        /*List<Identifier> registered = RecipeViewCatalog.registeredRecipeTypeIds();
+        *///?} else {
         List<ResourceLocation> registered = RecipeViewCatalog.registeredRecipeTypeIds();
+        //?}
+        //? if >=1.21.11 {
+        /*List<Identifier> categorized = RecipeViewCatalog.categoryRecipeTypeIds();
+        *///?} else {
         List<ResourceLocation> categorized = RecipeViewCatalog.categoryRecipeTypeIds();
+        //?}
         assertEquals(registered.size(), categorized.size());
         assertTrue(categorized.containsAll(registered),
                 "missing categories for " + subtract(registered, categorized));
@@ -32,7 +44,11 @@ class RecipeViewCatalogTest {
 
     @Test
     void deviceViewsCoverEveryDeviceKind() {
+        //? if >=1.21.11 {
+        /*HashSet<Identifier> covered = new HashSet<>();
+        *///?} else {
         HashSet<ResourceLocation> covered = new HashSet<>();
+        //?}
         for (RecipeViewCatalog.DeviceView view : RecipeViewCatalog.deviceViews()) {
             covered.add(view.typeId());
         }
@@ -42,7 +58,11 @@ class RecipeViewCatalogTest {
                 .toList()));
     }
 
+    //? if >=1.21.11 {
+    /*private static List<Identifier> subtract(List<Identifier> from, List<Identifier> remove) {
+    *///?} else {
     private static List<ResourceLocation> subtract(List<ResourceLocation> from, List<ResourceLocation> remove) {
+    //?}
         return from.stream().filter(id -> !remove.contains(id)).toList();
     }
 }

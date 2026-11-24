@@ -1,7 +1,11 @@
 package com.kuronami.ricetomeetyou.effect;
 
 import net.minecraft.core.Holder;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -11,7 +15,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 public class AttributeMobEffect extends MobEffect {
 
     public AttributeMobEffect(MobEffectCategory category, int color, Holder<Attribute> attribute,
+                              //? if >=1.21.11 {
+                              /*Identifier modifierId, double amount, AttributeModifier.Operation operation) {
+                              *///?} else {
                               ResourceLocation modifierId, double amount, AttributeModifier.Operation operation) {
+                              //?}
         super(category, color);
         this.addAttributeModifier(attribute, modifierId, amount, operation);
     }

@@ -1,7 +1,11 @@
 package com.kuronami.ricetomeetyou.gather;
 
 import net.minecraft.core.registries.Registries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 
@@ -9,7 +13,11 @@ import net.minecraft.world.level.block.Block;
 public final class ShellfishTags {
 
     public static final TagKey<Block> SHELLFISH = TagKey.create(Registries.BLOCK,
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "shellfish"));
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "shellfish"));
+            //?}
 
     private ShellfishTags() {
     }

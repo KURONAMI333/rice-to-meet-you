@@ -9,11 +9,19 @@ import com.kuronami.ricetomeetyou.dish.DishCatalog;
 import com.kuronami.ricetomeetyou.dish.FixedDish;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 public final class RecipeViewCatalog {
 
+    //? if >=1.21.11 {
+    /*public record DeviceView(Identifier typeId, Identifier catalystItemId, DeviceKind kind) {
+    *///?} else {
     public record DeviceView(ResourceLocation typeId, ResourceLocation catalystItemId, DeviceKind kind) {
+    //?}
     }
 
     /** 盛り付け画面の1件。料理の定義は DishCatalog を唯一の出所にする。 */
@@ -24,9 +32,21 @@ public final class RecipeViewCatalog {
         }
     }
 
+    //? if >=1.21.11 {
+    /*public static final Identifier SERVING_TYPE_ID = id("serving");
+    *///?} else {
     public static final ResourceLocation SERVING_TYPE_ID = id("serving");
+    //?}
+    //? if >=1.21.11 {
+    /*public static final Identifier PREP_TABLE_TYPE_ID = PrepTableRecipe.TYPE_ID;
+    *///?} else {
     public static final ResourceLocation PREP_TABLE_TYPE_ID = PrepTableRecipe.TYPE_ID;
+    //?}
+    //? if >=1.21.11 {
+    /*public static final Identifier GRIP_TYPE_ID = id("grip");
+    *///?} else {
     public static final ResourceLocation GRIP_TYPE_ID = id("grip");
+    //?}
 
     private static final List<DeviceView> DEVICE_VIEWS = List.of(
             new DeviceView(id("kamado"), id("kama"), DeviceKind.KAMA),
@@ -63,8 +83,16 @@ public final class RecipeViewCatalog {
         return List.copyOf(views);
     }
 
+    //? if >=1.21.11 {
+    /*public static List<Identifier> registeredRecipeTypeIds() {
+    *///?} else {
     public static List<ResourceLocation> registeredRecipeTypeIds() {
+    //?}
+        //? if >=1.21.11 {
+        /*List<Identifier> ids = new ArrayList<>();
+        *///?} else {
         List<ResourceLocation> ids = new ArrayList<>();
+        //?}
         for (DeviceKind kind : DeviceKind.values()) {
             ids.add(kind.recipeTypeId());
         }
@@ -73,8 +101,16 @@ public final class RecipeViewCatalog {
         return List.copyOf(ids);
     }
 
+    //? if >=1.21.11 {
+    /*public static List<Identifier> categoryRecipeTypeIds() {
+    *///?} else {
     public static List<ResourceLocation> categoryRecipeTypeIds() {
+    //?}
+        //? if >=1.21.11 {
+        /*List<Identifier> ids = new ArrayList<>();
+        *///?} else {
         List<ResourceLocation> ids = new ArrayList<>();
+        //?}
         for (DeviceView view : DEVICE_VIEWS) {
             ids.add(view.typeId());
         }
@@ -83,7 +119,15 @@ public final class RecipeViewCatalog {
         return List.copyOf(ids);
     }
 
+    //? if >=1.21.11 {
+    /*private static Identifier id(String path) {
+    *///?} else {
     private static ResourceLocation id(String path) {
+    //?}
+        //? if >=1.21.11 {
+        /*return Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+        *///?} else {
         return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+        //?}
     }
 }

@@ -25,7 +25,11 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -45,13 +49,25 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     public static final int OUTPUT = 3;
     public static final int WATER_CAPACITY = 2000;
     public static final int BUCKET_AMOUNT = 1000;
+    //? if >=1.21.11 {
+    /*public static final Identifier WATER_ID = DeviceRecipe.DEFAULT_FLUID;
+    *///?} else {
     public static final ResourceLocation WATER_ID = DeviceRecipe.DEFAULT_FLUID;
+    //?}
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+    //? if >=1.21.11 {
+    /*private Identifier fluidId = WATER_ID;
+    *///?} else {
     private ResourceLocation fluidId = WATER_ID;
+    //?}
     private int water;
     private int progress;
+    //? if >=1.21.11 {
+    /*private Identifier activeRecipe;
+    *///?} else {
     private ResourceLocation activeRecipe;
+    //?}
     private boolean handWorkDone;
     private Quality pendingQuality;
     private boolean pendingAuto;
@@ -373,11 +389,19 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return this.holdsFluid();
     }
 
+    //? if >=1.21.11 {
+    /*public Identifier fluidId() {
+    *///?} else {
     public ResourceLocation fluidId() {
+    //?}
         return this.fluidId;
     }
 
+    //? if >=1.21.11 {
+    /*public Identifier acceptedFluid() {
+    *///?} else {
     public ResourceLocation acceptedFluid() {
+    //?}
         DeviceKind kind = this.deviceKind();
         if (kind == null || !kind.holdsFluid()) {
             return null;
@@ -413,8 +437,16 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return true;
     }
 
+    //? if >=1.21.11 {
+    /*public int fillFluid(Identifier id, int amount, boolean simulate) {
+    *///?} else {
     public int fillFluid(ResourceLocation id, int amount, boolean simulate) {
+    //?}
+        //? if >=1.21.11 {
+        /*Identifier accepted = this.acceptedFluid();
+        *///?} else {
         ResourceLocation accepted = this.acceptedFluid();
+        //?}
         if (id == null || !this.holdsFluid() || accepted == null || !accepted.equals(id) || amount <= 0) {
             return 0;
         }
@@ -451,7 +483,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return this.progress;
     }
 
+    //? if >=1.21.11 {
+    /*public Identifier activeRecipeId() {
+    *///?} else {
     public ResourceLocation activeRecipeId() {
+    //?}
         return this.activeRecipe;
     }
 
@@ -503,7 +539,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         String savedFluid = tag.getString("fluid");
+        //? if >=1.21.11 {
+        /*this.fluidId = savedFluid.isEmpty() ? WATER_ID : Identifier.parse(savedFluid);
+        *///?} else {
         this.fluidId = savedFluid.isEmpty() ? WATER_ID : ResourceLocation.parse(savedFluid);
+        //?}
         this.water = tag.getInt("water");
         this.progress = tag.getInt("progress");
         this.handWorkDone = tag.getBoolean("handWorkDone");

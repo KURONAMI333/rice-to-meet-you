@@ -11,7 +11,11 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -25,14 +29,26 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
     private Boolean onlyItemIngredients;
 
     public static final int MAX_INGREDIENTS = 3;
+    //? if >=1.21.11 {
+    /*public static final Identifier DEFAULT_FLUID =
+    *///?} else {
     public static final ResourceLocation DEFAULT_FLUID =
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("minecraft", "water");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("minecraft", "water");
+            //?}
 
     private final RecipeType<DeviceRecipe> type;
     private final RecipeSerializer<?> serializer;
     private final List<Ingredient> ingredients;
     private final int water;
+    //? if >=1.21.11 {
+    /*private final Identifier fluid;
+    *///?} else {
     private final ResourceLocation fluid;
+    //?}
     private final ItemStack result;
     private final ItemStack poorResult;
     private final ItemStack byproduct;
@@ -48,7 +64,11 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
     }
 
     public DeviceRecipe(RecipeType<DeviceRecipe> type, RecipeSerializer<?> serializer,
+                        //? if >=1.21.11 {
+                        /*List<Ingredient> ingredients, int water, Identifier fluid,
+                        *///?} else {
                         List<Ingredient> ingredients, int water, ResourceLocation fluid,
+                        //?}
                         ItemStack result, int durationTicks,
                         boolean requiresHandWork, boolean resultCarriesQuality) {
         this(type, serializer, ingredients, water, fluid, result, ItemStack.EMPTY, ItemStack.EMPTY,
@@ -56,7 +76,11 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
     }
 
     public DeviceRecipe(RecipeType<DeviceRecipe> type, RecipeSerializer<?> serializer,
+                        //? if >=1.21.11 {
+                        /*List<Ingredient> ingredients, int water, Identifier fluid,
+                        *///?} else {
                         List<Ingredient> ingredients, int water, ResourceLocation fluid,
+                        //?}
                         ItemStack result, ItemStack poorResult, ItemStack byproduct, int durationTicks,
                         boolean requiresHandWork, boolean resultCarriesQuality) {
         if (ingredients == null) {
@@ -114,7 +138,11 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         return this.water;
     }
 
+    //? if >=1.21.11 {
+    /*public Identifier fluid() {
+    *///?} else {
     public ResourceLocation fluid() {
+    //?}
         return this.fluid;
     }
 
@@ -210,16 +238,36 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
 
     public static final class Serializer implements RecipeSerializer<DeviceRecipe> {
 
+        //? if >=1.21.11 {
+        /*private static final StreamCodec<RegistryFriendlyByteBuf, Identifier> FLUID_STREAM =
+        *///?} else {
         private static final StreamCodec<RegistryFriendlyByteBuf, ResourceLocation> FLUID_STREAM =
+        //?}
                 new StreamCodec<>() {
                     @Override
+                    //? if >=1.21.11 {
+                    /*public Identifier decode(RegistryFriendlyByteBuf buf) {
+                    *///?} else {
                     public ResourceLocation decode(RegistryFriendlyByteBuf buf) {
+                    //?}
+                        //? if >=1.21.11 {
+                        /*return buf.readIdentifier();
+                        *///?} else {
                         return buf.readResourceLocation();
+                        //?}
                     }
 
                     @Override
+                    //? if >=1.21.11 {
+                    /*public void encode(RegistryFriendlyByteBuf buf, Identifier value) {
+                    *///?} else {
                     public void encode(RegistryFriendlyByteBuf buf, ResourceLocation value) {
+                    //?}
+                        //? if >=1.21.11 {
+                        /*buf.writeIdentifier(value);
+                        *///?} else {
                         buf.writeResourceLocation(value);
+                        //?}
                     }
                 };
 
@@ -247,7 +295,11 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                     }
                 };
 
+        //? if >=1.21.11 {
+        /*private record FluidSpec(int amount, Identifier id) {
+        *///?} else {
         private record FluidSpec(int amount, ResourceLocation id) {
+        //?}
         }
 
         private record OutcomeSpec(ItemStack result, ItemStack poorResult, ItemStack byproduct) {
@@ -277,7 +329,11 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
             this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(DeviceRecipe::ingredients),
                     Codec.INT.fieldOf("water").forGetter(DeviceRecipe::water),
+                    //? if >=1.21.11 {
+                    /*Identifier.CODEC.optionalFieldOf("fluid", DeviceRecipe.DEFAULT_FLUID)
+                    *///?} else {
                     ResourceLocation.CODEC.optionalFieldOf("fluid", DeviceRecipe.DEFAULT_FLUID)
+                    //?}
                             .forGetter(DeviceRecipe::fluid),
                     ItemStack.CODEC.fieldOf("result").forGetter(DeviceRecipe::result),
                     ItemStack.CODEC.optionalFieldOf("poor_result", ItemStack.EMPTY)

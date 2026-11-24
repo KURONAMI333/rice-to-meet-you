@@ -9,7 +9,11 @@ import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -97,7 +101,11 @@ public final class DishEffects {
     }
 
     static Optional<Holder.Reference<MobEffect>> resolve(String effectId) {
+        //? if >=1.21.11 {
+        /*Identifier id = Identifier.tryParse(effectId);
+        *///?} else {
         ResourceLocation id = ResourceLocation.tryParse(effectId);
+        //?}
         return id == null ? Optional.empty() : BuiltInRegistries.MOB_EFFECT.getHolder(id);
     }
 }

@@ -9,7 +9,11 @@ import com.kuronami.ricetomeetyou.work.HandWorkType;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.sounds.SoundEvent;
 
 public final class ModSounds {
@@ -19,16 +23,28 @@ public final class ModSounds {
 
     public static final RegistryHolder<SoundEvent> SHITATSUZUMI = SOUNDS.register("shitatsuzumi",
             () -> SoundEvent.createVariableRangeEvent(
+                    //? if >=1.21.11 {
+                    /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "shitatsuzumi")));
+                    *///?} else {
                     ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "shitatsuzumi")));
+                    //?}
 
     public static final RegistryHolder<SoundEvent> CHASEN_MIX = SOUNDS.register("chasen_mix",
             () -> SoundEvent.createVariableRangeEvent(
+                    //? if >=1.21.11 {
+                    /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "chasen_mix")));
+                    *///?} else {
                     ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "chasen_mix")));
+                    //?}
 
     private static RegistryHolder<SoundEvent> handWork(String id) {
         return SOUNDS.register(id,
                 () -> SoundEvent.createVariableRangeEvent(
+                        //? if >=1.21.11 {
+                        /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, id)));
+                        *///?} else {
                         ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, id)));
+                        //?}
     }
 
     public static final RegistryHolder<SoundEvent> HANDWORK_GRIP_START = handWork("handwork_grip_start");
@@ -58,7 +74,11 @@ public final class ModSounds {
 
     public static SoundEvent handWorkSound(HandWorkType type, HandWorkSoundPhase phase) {
         return BuiltInRegistries.SOUND_EVENT.get(
+                //? if >=1.21.11 {
+                /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, HandWorkStyle.of(type).soundId(phase)));
+                *///?} else {
                 ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, HandWorkStyle.of(type).soundId(phase)));
+                //?}
     }
 
     public static void init() {
