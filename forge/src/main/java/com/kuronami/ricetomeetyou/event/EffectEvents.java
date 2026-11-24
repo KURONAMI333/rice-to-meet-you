@@ -1,15 +1,21 @@
 package com.kuronami.ricetomeetyou.event;
 
+import com.kuronami.ricetomeetyou.effect.EffectRules;
 import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.VanillaGameEvent;
+import net.minecraftforge.event.entity.living.LivingBreatheEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.TickEvent;
 
 public final class EffectEvents {
@@ -68,6 +74,38 @@ public final class EffectEvents {
     public static void onVanillaGameEvent(VanillaGameEvent event) {
         if (EffectBehaviors.teahouseQuiets(event.getCause())) {
             event.setCanceled(true);
+        }
+    }
+
+    public static void onLivingFall(LivingFallEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.hasEffect(ModMobEffects.purupuu().get())) {
+            event.setDamageMultiplier(0.0F);
+        } else if (entity.hasEffect(ModMobEffects.fluffy().get())) {
+            event.setDamageMultiplier(event.getDamageMultiplier() * 0.5F);
+        }
+    }
+
+    public static void onLivingBreathe(LivingBreatheEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (event.canBreathe() || !entity.hasEffect(ModMobEffects.wakame().get())) {
+            return;
+        }
+        if (entity.getRandom().nextDouble() >= 1.0D / (EffectRules.WAKAME_OXYGEN_BONUS + 1.0D)) {
+            event.setConsumeAirAmount(0);
+        }
+    }
+
+    public static void onLivingKnockBack(LivingKnockBackEvent event) {
+        if (event.getEntity().hasEffect(ModMobEffects.steadyLiver().get())) {
+            event.setCanceled(true);
+        }
+    }
+
+    public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+        Player player = event.getEntity();
+        if (player.isEyeInFluid(FluidTags.WATER) && player.hasEffect(ModMobEffects.isobe().get())) {
+            event.setNewSpeed(event.getNewSpeed() * 5.0F);
         }
     }
 }

@@ -19,6 +19,7 @@
     "MedetaiBreedingMixin",
     "PurupuuBounceMixin",
     "SnowlandFrictionMixin",
+    "SteadyLiverExplosionMixin",
     "ShimatsuHurtMixin",
     "SolsticeFreezeMixin",
     "TachiguiEatSpeedMixin",

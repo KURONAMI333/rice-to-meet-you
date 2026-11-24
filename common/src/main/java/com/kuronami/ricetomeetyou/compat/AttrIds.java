@@ -39,9 +39,9 @@ public final class AttrIds {
     private AttrIds() {
     }
 
-    public static final Attribute FALL_DAMAGE_MULTIPLIER = Attributes.KNOCKBACK_RESISTANCE;
-    public static final Attribute EXPLOSION_KNOCKBACK_RESISTANCE = Attributes.KNOCKBACK_RESISTANCE;
-    public static final Attribute OXYGEN_BONUS = Attributes.MAX_HEALTH;
-    public static final Attribute SUBMERGED_MINING_SPEED = Attributes.ATTACK_SPEED;
+    public static final Attribute FALL_DAMAGE_MULTIPLIER = null;
+    public static final Attribute EXPLOSION_KNOCKBACK_RESISTANCE = null;
+    public static final Attribute OXYGEN_BONUS = null;
+    public static final Attribute SUBMERGED_MINING_SPEED = null;
 }
 *///?}
