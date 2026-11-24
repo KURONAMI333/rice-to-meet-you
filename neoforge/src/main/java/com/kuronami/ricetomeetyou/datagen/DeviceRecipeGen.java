@@ -11,7 +11,15 @@ import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
 import com.kuronami.ricetomeetyou.world.ModCrops;
 
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+//? if >=1.21.11 {
+/* import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.ResourceKey;
+*///?}
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
@@ -25,17 +33,36 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+//? if >=1.21.11 {
+/* import net.minecraft.world.item.crafting.Recipe;
+*///?}
 
 public final class DeviceRecipeGen extends RecipeProvider {
 
+    //? if >=1.21.11 {
+    /* public DeviceRecipeGen(BootstrapContext<Recipe<?>> recipeOutput,
+            BootstrapContext<Advancement> advancementOutput) {
+        super(recipeOutput, advancementOutput);
+    }
+
+    @Override
+    protected void buildRecipes() {
+        generate(this.output, this.output.lookup(Registries.ITEM));
+    }
+    *///?} else {
     public DeviceRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
         super(output, lookup);
     }
 
     @Override
     protected void buildRecipes(RecipeOutput output, HolderLookup.Provider registries) {
+        generate(output, registries.lookupOrThrow(Registries.ITEM));
+    }
+    //?}
+
+    private void generate(RecipeOutput output, HolderGetter<Item> itemGetter) {
         output.accept(id("kamado/cooked_rice"), make(DeviceKind.KAMA, ModRecipes.KAMADO_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.RICE)), 1000,
+                List.of(tagIngredient(itemGetter, DeviceTags.RICE)), 1000,
                 stack(ModItems.COOKED_RICE.get(), 2), 200, false, false), null);
         output.accept(id("kamado/salt"), makeOutcome(DeviceKind.KAMA, ModRecipes.KAMADO_SERIALIZER.get(),
                 DeviceRecipe.DEFAULT_FLUID, List.of(), 1000,
@@ -44,7 +71,7 @@ public final class DeviceRecipeGen extends RecipeProvider {
 
         output.accept(id("fermentation/sake"), makeOutcome(DeviceKind.SHIKOMI_DARU,
                 ModRecipes.FERMENTATION_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
-                List.of(Ingredient.of(DeviceTags.RICE)), 1000,
+                List.of(tagIngredient(itemGetter, DeviceTags.RICE)), 1000,
                 stack(ModItems.SAKE.get(), 1), ItemStack.EMPTY, stack(ModItems.SAKE_LEES.get(), 1),
                 400, true, true), null);
         output.accept(id("fermentation/vinegar"), make(DeviceKind.SHIKOMI_DARU, ModRecipes.FERMENTATION_SERIALIZER.get(),
@@ -52,16 +79,16 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 stack(ModItems.VINEGAR.get(), 1), 300, false, false), null);
         output.accept(id("fermentation/bean_sprouts"), make(DeviceKind.SHIKOMI_DARU,
                 ModRecipes.FERMENTATION_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN)), 1000,
+                List.of(tagIngredient(itemGetter, DeviceTags.DRIED_SOYBEAN)), 1000,
                 stack(ModItems.BEAN_SPROUTS.get(), 1), 2400, false, false), null);
         output.accept(id("fermentation/soy_sauce"), make(DeviceKind.SHIKOMI_DARU,
                 ModRecipes.FERMENTATION_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN), Ingredient.of(DeviceTags.WHEAT),
+                List.of(tagIngredient(itemGetter, DeviceTags.DRIED_SOYBEAN), tagIngredient(itemGetter, DeviceTags.WHEAT),
                         Ingredient.of(ModItems.SALT.get())), 0,
                 stack(ModItems.SOY_SAUCE.get(), 1), 3600, false, false), null);
         output.accept(id("fermentation/miso"), make(DeviceKind.SHIKOMI_DARU,
                 ModRecipes.FERMENTATION_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN), Ingredient.of(DeviceTags.RICE),
+                List.of(tagIngredient(itemGetter, DeviceTags.DRIED_SOYBEAN), tagIngredient(itemGetter, DeviceTags.RICE),
                         Ingredient.of(ModItems.SALT.get())), 0,
                 stack(ModItems.MISO.get(), 1), 3600, false, false), null);
         output.accept(id("fermentation/red_ginger"), make(DeviceKind.SHIKOMI_DARU,
@@ -74,16 +101,16 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 stack(ModItems.SUSHI_RICE.get(), 1), 1, true, false), null);
 
         output.accept(id("grinding/wheat_flour"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.WHEAT)), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.WHEAT)), 0,
                 stack(ModItems.WHEAT_FLOUR.get(), 1), 200, true, false), null);
         output.accept(id("grinding/rice_flour"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.RICE)), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.RICE)), 0,
                 stack(ModItems.RICE_FLOUR.get(), 1), 200, true, false), null);
         output.accept(id("grinding/matcha_powder"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.DRIED_TEA_LEAVES)), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.DRIED_TEA_LEAVES)), 0,
                 stack(ModItems.MATCHA_POWDER.get(), 1), 200, true, false), null);
         output.accept(id("grinding/soybean_oil"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN)), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.DRIED_SOYBEAN)), 0,
                 stack(ModItems.SOYBEAN_OIL.get(), 1), 200, true, false), null);
         // きな粉は炒った大豆から挽く（乾燥大豆のままだと大豆油と同じ入力になり、片方しか選ばれない）。
         output.accept(id("grinding/kinako"), make(DeviceKind.STONE_MILL, ModRecipes.GRINDING_SERIALIZER.get(),
@@ -95,7 +122,7 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 stack(ModItems.KATAKURIKO.get(), 1), 200, false, false), null);
 
         output.accept(id("drying/dried_soybean"), make(DeviceKind.DRYING_BASKET, ModRecipes.DRYING_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.EDAMAME)), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.EDAMAME)), 0,
                 stack(ModItems.DRIED_SOYBEAN.get(), 1), 600, false, false), null);
         output.accept(id("drying/nori"), make(DeviceKind.DRYING_BASKET, ModRecipes.DRYING_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.AMANORI.get())), 0,
@@ -109,28 +136,28 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 stack(ModItems.SENCHA_LEAVES.get(), 1), 600, false, false), null);
 
         output.accept(id("pot/dashi"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.DRIED_KELP), Ingredient.of(DeviceTags.KATSUOBUSHI)), 1000,
+                List.of(tagIngredient(itemGetter, DeviceTags.DRIED_KELP), tagIngredient(itemGetter, DeviceTags.KATSUOBUSHI)), 1000,
                 stack(ModItems.DASHI.get(), 8), 600, false, false), null);
         output.accept(id("pot/tsuyu"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.DASHI.get()), Ingredient.of(ModItems.SOY_SAUCE.get()),
-                        Ingredient.of(DeviceTags.SUGAR)), 0,
+                        tagIngredient(itemGetter, DeviceTags.SUGAR)), 0,
                 stack(ModItems.TSUYU.get(), 1), 400, false, false), null);
         output.accept(id("pot/sauce"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
-                List.of(Ingredient.of(ModItems.SOY_SAUCE.get()), Ingredient.of(DeviceTags.SUGAR)), 0,
+                List.of(Ingredient.of(ModItems.SOY_SAUCE.get()), tagIngredient(itemGetter, DeviceTags.SUGAR)), 0,
                 stack(ModItems.SAUCE.get(), 1), 400, false, false), null);
         output.accept(id("pot/tonkotsu_broth"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.PORK)), 1000,
+                List.of(tagIngredient(itemGetter, DeviceTags.PORK)), 1000,
                 stack(ModItems.TONKOTSU_BROTH.get(), 1), 4800, false, false), null);
         output.accept(id("pot/chashu"), makeOutcome(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 DeviceRecipe.DEFAULT_FLUID,
-                List.of(Ingredient.of(DeviceTags.PORK), Ingredient.of(ModItems.SOY_SAUCE.get())), 500,
+                List.of(tagIngredient(itemGetter, DeviceTags.PORK), Ingredient.of(ModItems.SOY_SAUCE.get())), 500,
                 stack(ModItems.CHASHU.get(), 1), ItemStack.EMPTY, stack(ModItems.BACK_FAT.get(), 1),
                 1200, false, false), null);
         output.accept(id("pot/adzuki_paste"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
-                List.of(Ingredient.of(ModCrops.produce("adzuki")), Ingredient.of(DeviceTags.SUGAR)), 500,
+                List.of(Ingredient.of(ModCrops.produce("adzuki")), tagIngredient(itemGetter, DeviceTags.SUGAR)), 500,
                 stack(ModItems.ADZUKI_PASTE.get(), 1), 900, false, false), null);
         output.accept(id("pot/white_an"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
-                List.of(Ingredient.of(ModItems.WHITE_ADZUKI.get()), Ingredient.of(DeviceTags.SUGAR)), 500,
+                List.of(Ingredient.of(ModItems.WHITE_ADZUKI.get()), tagIngredient(itemGetter, DeviceTags.SUGAR)), 500,
                 stack(ModItems.WHITE_AN.get(), 1), 900, false, false), null);
 
         output.accept(id("steaming/steamed_glutinous_rice"), make(DeviceKind.STEAMER,
@@ -141,16 +168,16 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 List.of(Ingredient.of(ModCrops.produce("tea"))), 500,
                 stack(ModItems.STEAMED_TEA.get(), 1), 200, false, false), null);
         output.accept(id("pounding/mochi"), make(DeviceKind.MORTAR, ModRecipes.POUNDING_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.STEAMED_GLUTINOUS_RICE)), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.STEAMED_GLUTINOUS_RICE)), 0,
                 stack(ModItems.MOCHI.get(), 1), 300, true, true), null);
         output.accept(id("grill/yaki_mochi"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.MOCHI.get())), 0,
                 stack(ModItems.YAKI_MOCHI.get(), 1), 200, true, true), null);
         output.accept(id("grill/grilled_salmon"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.SALMON)), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.SALMON)), 0,
                 stack(ModItems.GRILLED_SALMON.get(), 1), 300, true, false), null);
         output.accept(id("grill/seared_salmon_fillet"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.SALMON)), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.SALMON)), 0,
                 stack(ModItems.SEARED_SALMON_FILLET.get(), 1), 300, true, false), null);
         output.accept(id("grill/seared_marbled_beef"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.MARBLED_BEEF.get())), 0,
@@ -179,13 +206,13 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 List.of(Ingredient.of(ModItems.SENCHA_LEAVES.get())), 0,
                 stack(ModItems.HOJICHA_LEAVES.get(), 1), 200, true, true), null);
         output.accept(id("pan/roasted_rice"), make(DeviceKind.PAN, ModRecipes.PAN_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.RICE)), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.RICE)), 0,
                 stack(ModItems.ROASTED_RICE.get(), 1), 200, true, true), null);
         output.accept(id("pan/roasted_soybean"), make(DeviceKind.PAN, ModRecipes.PAN_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN)), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.DRIED_SOYBEAN)), 0,
                 stack(ModItems.ROASTED_SOYBEAN.get(), 1), 200, true, true), null);
         output.accept(id("pot/tofu"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN), Ingredient.of(ModItems.NIGARI.get())), 1000,
+                List.of(tagIngredient(itemGetter, DeviceTags.DRIED_SOYBEAN), Ingredient.of(ModItems.NIGARI.get())), 1000,
                 stack(ModItems.TOFU.get(), 1), 600, false, false), null);
         output.accept(id("fryer/fried_tofu"), makeFluid(DeviceKind.FRYER,
                 ModRecipes.FRYER_SERIALIZER.get(), List.of(Ingredient.of(ModItems.TOFU.get())), 1000,
@@ -239,7 +266,7 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 ItemStack.EMPTY, 200, true, true), null);
         output.accept(id("grill/salt_grilled_salmon"), makeOutcome(DeviceKind.GRILL,
                 ModRecipes.GRILL_SERIALIZER.get(), DeviceRecipe.DEFAULT_FLUID,
-                List.of(Ingredient.of(DeviceTags.SALMON), Ingredient.of(ModItems.SALT.get())), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.SALMON), Ingredient.of(ModItems.SALT.get())), 0,
                 stack(ModItems.SALT_GRILLED_SALMON.get(), 1),
                 ItemStack.EMPTY,
                 ItemStack.EMPTY, 200, true, true), null);
@@ -308,7 +335,7 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 stack(ModItems.SAUCE_BASE.get(), 1), 600, false, false), null);
         output.accept(id("pot/okonomi_sauce"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SAUCE_BASE.get()), Ingredient.of(ModItems.VINEGAR.get()),
-                        Ingredient.of(DeviceTags.SUGAR)), 0,
+                        tagIngredient(itemGetter, DeviceTags.SUGAR)), 0,
                 stack(ModItems.OKONOMI_SAUCE.get(), 1), 600, false, false), null);
         output.accept(id("fermentation/mentaiko"), make(DeviceKind.SHIKOMI_DARU,
                 ModRecipes.FERMENTATION_SERIALIZER.get(),
@@ -324,11 +351,11 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 List.of(Ingredient.of(Items.BREAD)), 0,
                 stack(ModItems.PANKO.get(), 1), 200, true, false), null);
         output.accept(id("pot/kombu_tsukudani"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.DRIED_KELP), Ingredient.of(ModItems.SOY_SAUCE.get()),
-                        Ingredient.of(DeviceTags.SUGAR)), 0,
+                List.of(tagIngredient(itemGetter, DeviceTags.DRIED_KELP), Ingredient.of(ModItems.SOY_SAUCE.get()),
+                        tagIngredient(itemGetter, DeviceTags.SUGAR)), 0,
                 stack(ModItems.KOMBU_TSUKUDANI.get(), 1), 600, false, false), null);
         output.accept(id("pot/soy_milk"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.DRIED_SOYBEAN)), 1000,
+                List.of(tagIngredient(itemGetter, DeviceTags.DRIED_SOYBEAN)), 1000,
                 stack(ModItems.SOY_MILK.get(), 1), 600, false, false), null);
         output.accept(id("pot/yuba"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.SOY_MILK.get())), 0,
@@ -470,10 +497,10 @@ public final class DeviceRecipeGen extends RecipeProvider {
         output.accept(id("fermentation/sweet_batter"), make(DeviceKind.SHIKOMI_DARU,
                 ModRecipes.FERMENTATION_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.WHEAT_FLOUR.get()), Ingredient.of(Items.EGG),
-                        Ingredient.of(DeviceTags.SUGAR)), 0,
+                        tagIngredient(itemGetter, DeviceTags.SUGAR)), 0,
                 stack(ModItems.SWEET_BATTER.get(), 1), 600, false, false), null);
         output.accept(id("pot/gyuhi"), make(DeviceKind.POT, ModRecipes.POT_SERIALIZER.get(),
-                List.of(Ingredient.of(DeviceTags.STEAMED_GLUTINOUS_RICE), Ingredient.of(DeviceTags.SUGAR)), 300,
+                List.of(tagIngredient(itemGetter, DeviceTags.STEAMED_GLUTINOUS_RICE), tagIngredient(itemGetter, DeviceTags.SUGAR)), 300,
                 stack(ModItems.GYUHI.get(), 1), 400, true, true), null);
         output.accept(id("pan/taiyaki"), make(DeviceKind.PAN, ModRecipes.PAN_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.RAW_TAIYAKI.get())), 0,
@@ -550,14 +577,21 @@ public final class DeviceRecipeGen extends RecipeProvider {
     }
 
     //? if >=1.21.11 {
-    /* private static Identifier id(String path) {
+    /* private static ResourceKey<Recipe<?>> id(String path) {
+        return ResourceKey.create(Registries.RECIPE,
+                Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path));
+    }
     *///?} else {
     private static ResourceLocation id(String path) {
-    //?}
-        //? if >=1.21.11 {
-        /* return Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
-        *///?} else {
         return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+    }
+    //?}
+
+    private static Ingredient tagIngredient(HolderGetter<Item> getter, TagKey<Item> tag) {
+        //? if >=1.21.11 {
+        /* return Ingredient.of(getter.get(tag).orElseThrow());
+        *///?} else {
+        return Ingredient.of(tag);
         //?}
     }
 }
