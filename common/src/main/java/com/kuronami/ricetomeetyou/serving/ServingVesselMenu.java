@@ -104,7 +104,11 @@ public class ServingVesselMenu extends AbstractContainerMenu {
         if (this.vessel != null && this.vessel.isRemoved()) {
             return false;
         }
+        //? if >=1.21.11 {
+        /*return this.pos == null || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(this.pos)) <= MAX_DISTANCE_SQR;
+        *///?} else {
         return this.pos == null || player.distanceToSqr(this.pos.getCenter()) <= MAX_DISTANCE_SQR;
+        //?}
     }
 
     /** 器から離れて画面が閉じる距離（バニラの箱と同じ 8 ブロック）の2乗。 */

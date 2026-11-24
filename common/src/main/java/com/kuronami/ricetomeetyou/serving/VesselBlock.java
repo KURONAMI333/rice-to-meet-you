@@ -82,6 +82,20 @@ public class VesselBlock extends Block implements EntityBlock {
                 sinkFor(context.getLevel(), context.getClickedPos().below()));
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+            net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+            BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
+        if (direction == Direction.DOWN) {
+            int sink = sinkFor(neighborState, level, neighborPos);
+            if (sink != state.getValue(SINK)) {
+                return state.setValue(SINK, sink);
+            }
+        }
+        return state;
+    }
+    *///?} else {
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
                                      LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
@@ -93,6 +107,7 @@ public class VesselBlock extends Block implements EntityBlock {
         }
         return state;
     }
+    //?}
 
     /**
      * コマンドや構造物で置かれた器も、真下の台に合わせて sink を決め直す。

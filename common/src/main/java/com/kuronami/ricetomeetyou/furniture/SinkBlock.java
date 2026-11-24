@@ -101,7 +101,11 @@ public final class SinkBlock extends Block {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     //?}
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+        //? if >=1.21.11 {
+        /*if (!canPour(level.dimension() == net.minecraft.world.level.Level.NETHER)) {
+        *///?} else {
         if (!canPour(level.dimensionType().ultraWarm())) {
+        //?}
             //? if >=1.21.11 {
             /* return InteractionResult.TRY_WITH_EMPTY_HAND;
             *///?} else {

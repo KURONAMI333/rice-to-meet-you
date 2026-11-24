@@ -129,7 +129,11 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         if (this.onlyItemIngredients == null) {
             boolean only = true;
             for (Ingredient ingredient : this.ingredients) {
+                //? if >=1.21.11 {
+                /*if (ingredient.items().count() > 1) {
+                *///?} else {
                 if (ingredient.getItems().length > 1) {
+                //?}
                     only = false;
                     break;
                 }

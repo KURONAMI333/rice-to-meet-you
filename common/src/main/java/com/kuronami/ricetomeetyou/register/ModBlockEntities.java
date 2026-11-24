@@ -25,6 +25,16 @@ public final class ModBlockEntities {
             RegistrationProvider.get(Registries.BLOCK_ENTITY_TYPE, RiceToMeetYou.MODID);
 
     public static final RegistryHolder<BlockEntityType<DeviceBlockEntity>> DEVICE_TYPE =
+            //? if >=1.21.11 {
+            /*BLOCK_ENTITY_TYPES.register("device", () -> new BlockEntityType<>(
+                    (pos, state) -> new DeviceBlockEntity(pos, state),
+                    java.util.Set.of(
+                            ModBlocks.KAMA.get(), ModBlocks.SHIKOMI_DARU.get(), ModBlocks.SUSHI_OKE.get(),
+                            ModBlocks.POT.get(), ModBlocks.PAN.get(), ModBlocks.TAKOYAKI_PLATE.get(),
+                            ModBlocks.FRYER.get(), ModBlocks.GRILL.get(),
+                            ModBlocks.STONE_MILL.get(), ModBlocks.DRYING_BASKET.get(),
+                            ModBlocks.STEAMER.get(), ModBlocks.MORTAR.get())));
+            *///?} else {
             BLOCK_ENTITY_TYPES.register("device", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new DeviceBlockEntity(pos, state),
                     ModBlocks.KAMA.get(), ModBlocks.SHIKOMI_DARU.get(), ModBlocks.SUSHI_OKE.get(),
@@ -33,8 +43,21 @@ public final class ModBlockEntities {
                     ModBlocks.STONE_MILL.get(), ModBlocks.DRYING_BASKET.get(),
                     ModBlocks.STEAMER.get(), ModBlocks.MORTAR.get()
             ).build(null));
+            //?}
 
     public static final RegistryHolder<BlockEntityType<VesselBlockEntity>> VESSEL_TYPE =
+            //? if >=1.21.11 {
+            /*BLOCK_ENTITY_TYPES.register("vessel", () -> new BlockEntityType<>(
+                    (pos, state) -> {
+                        Block block = state.getBlock();
+                        var definition = block instanceof VesselBlock vessel
+                                ? vessel.definition() : VesselCatalog.PLATE;
+                        return new VesselBlockEntity(pos, state, definition);
+                    },
+                    java.util.Set.of(
+                            ModBlocks.SUSHI_GETA.get(), ModBlocks.PLATE.get(), ModBlocks.DONBURI.get(),
+                            ModBlocks.CHAWAN.get(), ModBlocks.ISSHOBIN.get(), ModBlocks.SANPOU.get())));
+            *///?} else {
             BLOCK_ENTITY_TYPES.register("vessel", () -> BlockEntityType.Builder.of(
                     (pos, state) -> {
                         Block block = state.getBlock();
@@ -45,6 +68,7 @@ public final class ModBlockEntities {
                     ModBlocks.SUSHI_GETA.get(), ModBlocks.PLATE.get(), ModBlocks.DONBURI.get(),
                     ModBlocks.CHAWAN.get(), ModBlocks.ISSHOBIN.get(), ModBlocks.SANPOU.get()
             ).build(null));
+            //?}
 
     public static final RegistryHolder<BlockEntityType<FoodContainerBlockEntity>> FOOD_STORAGE =
             BLOCK_ENTITY_TYPES.register("food_storage", () -> Services.PLATFORM.createBlockEntityType(

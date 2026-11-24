@@ -64,7 +64,11 @@ public final class FishSpeciesTags {
         if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
             return null;
         }
+        //? if >=1.21.11 {
+        /*return of(new ItemStack(BuiltInRegistries.ITEM.get(id).map(h -> h.value()).orElseThrow()));
+        *///?} else {
         return of(new ItemStack(BuiltInRegistries.ITEM.get(id)));
+        //?}
     }
 
     /** 魚のアイテム ID がこちらのマグロの魚種タグに入っているか。 */

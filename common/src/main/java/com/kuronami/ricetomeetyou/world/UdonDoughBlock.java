@@ -52,11 +52,19 @@ public final class UdonDoughBlock extends Block {
         trample(level, pos, state);
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+        super.fallOn(level, state, pos, entity, fallDistance);
+        trample(level, pos, state);
+    }
+    *///?} else {
     @Override
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
         super.fallOn(level, state, pos, entity, fallDistance);
         trample(level, pos, state);
     }
+    //?}
 
     private void trample(Level level, BlockPos pos, BlockState state) {
         if (level.isClientSide()) {

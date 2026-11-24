@@ -20,9 +20,17 @@ public final class ModCreativeTab {
         TABS.register("main", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                 .title(Component.translatable("itemGroup.rice_to_meet_you"))
                 .icon(() -> new ItemStack(ModItems.COOKED_RICE.get()))
-                .displayItems((parameters, output) -> {
+                //? if >=1.21.2 {
+                //?} else {
+                /*.displayItems((parameters, output) -> {
                     ModItems.ITEMS.getEntries().forEach(holder -> output.accept(holder.get()));
                 })
+                *///?}
                 .build());
+    }
+
+    /** 1.21.2+ は CreativeModeTab.Output が protected で common から埋められないため、ローダー側のタブ内容イベントから使う。 */
+    public static void forEachDisplayStack(java.util.function.Consumer<ItemStack> consumer) {
+        ModItems.ITEMS.getEntries().forEach(holder -> consumer.accept(new ItemStack(holder.get())));
     }
 }

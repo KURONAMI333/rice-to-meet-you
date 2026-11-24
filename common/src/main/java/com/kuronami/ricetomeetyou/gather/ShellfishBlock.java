@@ -35,10 +35,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public final class ShellfishBlock extends BushBlock implements SimpleWaterloggedBlock {
 
+    //? if <1.21.11 {
     public static final MapCodec<ShellfishBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Kind.CODEC.fieldOf("kind").forGetter(ShellfishBlock::kind),
             propertiesCodec())
             .apply(instance, ShellfishBlock::new));
+    //?}
 
     private static final VoxelShape SHELLFISH_SHAPE = Block.box(1, 0, 1, 15, 2, 15);
     private static final VoxelShape SEA_URCHIN_SHAPE = Block.box(3, 0, 3, 13, 6, 13);
@@ -141,6 +143,17 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
         return depth <= max;
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+            net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos currentPos, Direction facing,
+            BlockPos facingPos, BlockState facingState, net.minecraft.util.RandomSource random) {
+        if (state.getValue(BlockStateProperties.WATERLOGGED)) {
+            ticks.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
+    }
+    *///?} else {
     @Override
     protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState,
                                      LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -149,6 +162,7 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
         }
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
+    //?}
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {

@@ -68,7 +68,7 @@ public final class NigiriRecipes {
             return ItemStack.EMPTY;
         }
         //? if >=1.21.11 {
-        /*Item item = BuiltInRegistries.ITEM.get(Identifier.parse(id));
+        /*Item item = BuiltInRegistries.ITEM.get(Identifier.parse(id)).map(h -> h.value()).orElse(Items.AIR);
         *///?} else {
         Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
         //?}

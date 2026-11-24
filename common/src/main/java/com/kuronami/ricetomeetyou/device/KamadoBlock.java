@@ -24,6 +24,33 @@ public class KamadoBlock extends Block {
 
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
+    //? if >=1.21.11 {
+    /*private static boolean isFuel(ItemStack stack) {
+        return stack.has(net.minecraft.core.component.DataComponents.COOKING_FUEL);
+    }
+
+    private static int fuelBurnTicks(Level level, ItemStack stack) {
+        net.minecraft.world.item.component.CookingFuel fuel =
+                stack.get(net.minecraft.core.component.DataComponents.COOKING_FUEL);
+        if (fuel == null || !(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
+            return 200;
+        }
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(serverLevel)
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.EMPTY);
+        var context = new net.minecraft.world.level.storage.loot.LootContext.Builder(params)
+                .create(java.util.Optional.empty());
+        return fuel.burnTime().get(context, 200);
+    }
+    *///?} else {
+    private static boolean isFuel(ItemStack stack) {
+        return AbstractFurnaceBlockEntity.isFuel(stack);
+    }
+
+    private static int fuelBurnTicks(Level level, ItemStack stack) {
+        return AbstractFurnaceBlockEntity.getFuel().getOrDefault(stack.getItem(), 200);
+    }
+    //?}
+
     public KamadoBlock() {
         super(Properties.of().strength(3.0F)
                 .lightLevel(state -> state.getValue(LIT) ? 13 : 0));
@@ -43,14 +70,14 @@ public class KamadoBlock extends Block {
     //?}
                                            Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide() || state.getValue(LIT) || stack.isEmpty()
-                || !AbstractFurnaceBlockEntity.isFuel(stack)) {
+                || !isFuel(stack)) {
             //? if >=1.21.11 {
             /* return InteractionResult.TRY_WITH_EMPTY_HAND;
             *///?} else {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             //?}
         }
-        int burnTicks = AbstractFurnaceBlockEntity.getFuel().getOrDefault(stack.getItem(), 200);
+        int burnTicks = fuelBurnTicks(level, stack);
         level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
         level.scheduleTick(pos, this, Math.max(20, Math.min(burnTicks, 20 * 60 * 10)));
         stack.shrink(1);

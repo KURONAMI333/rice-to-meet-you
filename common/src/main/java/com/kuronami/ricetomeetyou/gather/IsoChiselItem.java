@@ -25,7 +25,10 @@ import net.minecraft.world.level.block.Block;
 /*public final class IsoChiselItem extends Item {
 
     private static final ToolMaterial MATERIAL = new ToolMaterial(
-            BlockTags.INCORRECT_FOR_IRON_TOOL, 250, 12.0F, 1.0F, 14, ItemTags.IRON_TOOL_MATERIALS);
+            BlockTags.INCORRECT_FOR_IRON_TOOL, 250, 12.0F, 1.0F, 14,
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                            com.kuronami.ricetomeetyou.RiceToMeetYou.MODID, "repairs_iso_chisel")));
 
     public IsoChiselItem(Item.Properties properties) {
         super(MATERIAL.applyToolProperties(properties, ShellfishTags.SHELLFISH, 1.0F, -2.8F, 0.0F));

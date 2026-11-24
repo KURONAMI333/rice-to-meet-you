@@ -89,6 +89,21 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
         return neighbour.is(this) && neighbour.getValue(FACING) == facing;
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+            net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+            BlockPos neighbourPos, BlockState neighbourState, net.minecraft.util.RandomSource random) {
+        Direction facing = state.getValue(FACING);
+        if (direction == facing.getClockWise()) {
+            return state.setValue(LEFT, this.connects(neighbourState, facing));
+        }
+        if (direction == facing.getCounterClockWise()) {
+            return state.setValue(RIGHT, this.connects(neighbourState, facing));
+        }
+        return state;
+    }
+    *///?} else {
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState,
                                      LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
@@ -101,6 +116,7 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
         }
         return state;
     }
+    //?}
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {

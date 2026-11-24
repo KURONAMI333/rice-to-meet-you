@@ -53,10 +53,12 @@ public final class ModCropBlock extends CropBlock {
         return this.data;
     }
 
+    //? if <1.21.11 {
     @Override
     public MapCodec<? extends CropBlock> codec() {
         return CODEC;
     }
+    //?}
 
     @Override
     protected IntegerProperty getAgeProperty() {

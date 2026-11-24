@@ -201,7 +201,7 @@ public final class BowlAssembly {
 
     private static ItemStack create(String dishId, Quality quality, RamenOrderData order) {
         //? if >=1.21.11 {
-        /*Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.parse(dishId));
+        /*Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.parse(dishId)).map(h -> h.value()).orElse(net.minecraft.world.item.Items.AIR);
         *///?} else {
         Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(dishId));
         //?}

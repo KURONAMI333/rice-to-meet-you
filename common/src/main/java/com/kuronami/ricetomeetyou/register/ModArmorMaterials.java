@@ -42,7 +42,8 @@ public final class ModArmorMaterials {
             SoundEvents.ARMOR_EQUIP_LEATHER,
             0.0F,
             0.0F,
-            ItemTags.REPAIRS_LEATHER_ARMOR,
+            net.minecraft.tags.TagKey.create(Registries.ITEM,
+                    Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "repairs_iso_armor")),
             ISO_ASSET);
 
     public static ArmorMaterial isoMaterial() {

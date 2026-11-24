@@ -55,6 +55,18 @@ public final class RedLanternBlock extends Block {
                 : canSupportCenter(level, pos.below(), Direction.UP);
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+            net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+            BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
+        Direction support = state.getValue(HANGING) ? Direction.UP : Direction.DOWN;
+        if (direction == support && !state.canSurvive(level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
+    }
+    *///?} else {
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
             LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
@@ -64,4 +76,5 @@ public final class RedLanternBlock extends Block {
         }
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
+    //?}
 }

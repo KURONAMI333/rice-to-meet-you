@@ -46,10 +46,12 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty FILLED = BooleanProperty.create("filled");
 
+    //? if <1.21.11 {
     public static final MapCodec<TrapBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             TrapKind.CODEC.fieldOf("kind").forGetter(TrapBlock::kind),
             propertiesCodec())
             .apply(instance, TrapBlock::new));
+    //?}
 
     private static final VoxelShape OCTOPUS_POT_SHAPE = Block.box(2, 0, 2, 14, 9, 14);
     private static final VoxelShape FISHING_NET_SHAPE = Block.box(2, 0, 2, 14, 11, 14);
@@ -123,6 +125,17 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
                 : super.getFluidState(state);
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+            net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos currentPos, Direction facing,
+            BlockPos facingPos, BlockState facingState, net.minecraft.util.RandomSource random) {
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
+    }
+    *///?} else {
     @Override
     protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState,
                                      LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
@@ -131,6 +144,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
         }
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
+    //?}
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

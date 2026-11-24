@@ -47,7 +47,18 @@ public final class HarpoonItem extends Item {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+        releaseHarpoon(stack, level, entity, timeLeft);
+        return false;
+    }
+    *///?} else {
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+        releaseHarpoon(stack, level, entity, timeLeft);
+    }
+    //?}
+
+    private void releaseHarpoon(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
         if (level.isClientSide() || !(entity instanceof Player player)) {
             return;
         }

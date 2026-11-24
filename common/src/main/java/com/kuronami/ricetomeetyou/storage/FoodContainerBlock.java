@@ -101,7 +101,11 @@ public final class FoodContainerBlock extends Block implements EntityBlock {
             return InteractionResult.PASS;
         }
         if (!player.getInventory().add(taken)) {
+            //? if >=1.21.11 {
+            /*player.drop(taken, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            *///?} else {
             player.drop(taken, false);
+            //?}
         }
         return InteractionResult.SUCCESS;
     }

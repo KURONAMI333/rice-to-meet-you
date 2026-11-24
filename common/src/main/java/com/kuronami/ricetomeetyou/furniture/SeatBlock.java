@@ -5,6 +5,9 @@ import com.kuronami.ricetomeetyou.register.ModEntities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.EntitySpawnReason;
+*///?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -34,17 +37,31 @@ public interface SeatBlock {
         }
         SeatEntity seat = seatAt(level, pos);
         if (seat == null) {
+            //? if >=1.21.11 {
+            /*seat = ModEntities.SEAT.get().create(level, EntitySpawnReason.EVENT);
+            *///?} else {
             seat = ModEntities.SEAT.get().create(level);
+            //?}
             if (seat == null) {
                 return InteractionResult.PASS;
             }
+            //? if >=1.21.11 {
+            /*seat.setPos(pos.getX() + 0.5D, pos.getY() + seatHeight, pos.getZ() + 0.5D);
+            seat.setYRot(player.getYRot());
+            seat.setXRot(0.0F);
+            *///?} else {
             seat.moveTo(pos.getX() + 0.5D, pos.getY() + seatHeight, pos.getZ() + 0.5D,
                     player.getYRot(), 0.0F);
+            //?}
             level.addFreshEntity(seat);
         } else if (!seat.getPassengers().isEmpty()) {
             return InteractionResult.PASS;
         }
+        //? if >=1.21.11 {
+        /*player.startRiding(seat, true, true);
+        *///?} else {
         player.startRiding(seat, true);
+        //?}
         return InteractionResult.SUCCESS;
     }
 

@@ -73,12 +73,14 @@ public final class ModSounds {
     }
 
     public static SoundEvent handWorkSound(HandWorkType type, HandWorkSoundPhase phase) {
+        //? if >=1.21.11 {
+        /*return BuiltInRegistries.SOUND_EVENT.get(
+                Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, HandWorkStyle.of(type).soundId(phase)))
+                .map(h -> h.value()).orElseThrow();
+        *///?} else {
         return BuiltInRegistries.SOUND_EVENT.get(
-                //? if >=1.21.11 {
-                /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, HandWorkStyle.of(type).soundId(phase)));
-                *///?} else {
                 ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, HandWorkStyle.of(type).soundId(phase)));
-                //?}
+        //?}
     }
 
     public static void init() {

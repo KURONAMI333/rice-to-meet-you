@@ -68,6 +68,17 @@ public final class NorenBlock extends Block {
         return level.getBlockState(above).isFaceSturdy(level, above, Direction.DOWN);
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+            net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+            BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
+        if (direction == Direction.UP && !state.canSurvive(level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
+    }
+    *///?} else {
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
             LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
@@ -76,6 +87,7 @@ public final class NorenBlock extends Block {
         }
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
+    //?}
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {

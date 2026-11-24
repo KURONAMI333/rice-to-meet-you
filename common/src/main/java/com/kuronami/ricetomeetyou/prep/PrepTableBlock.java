@@ -368,7 +368,11 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         RecipeHolder<GripRecipe> grip = GripRecipes.find(level, table.material(), table.second(),
                 held, table.tool());
         if (grip != null) {
+            //? if >=1.21.11 {
+            /*recipe = grip.id().identifier();
+            *///?} else {
             recipe = grip.id();
+            //?}
         } else {
             RecipeHolder<GripRecipe> any = GripRecipes.findAny(level, table.material(), table.second());
             if (any != null && any.value().needsTool()) {
@@ -511,7 +515,11 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                 ItemStack.EMPTY, table.tool());
         if (sweet != null && sweet.value().needsTool()
                 && sweet.value().toolTag() == PrepTags.KNIVES) {
+            //? if >=1.21.11 {
+            /*return autoOrStart(player.getUUID(), pos, sweet.id().identifier(), table, HandWorkType.CUT, auto);
+            *///?} else {
             return autoOrStart(player.getUUID(), pos, sweet.id(), table, HandWorkType.CUT, auto);
+            //?}
         }
         return false;
     }

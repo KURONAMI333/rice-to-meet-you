@@ -16,8 +16,14 @@ public final class StackView {
     }
 
     public static Set<String> tags(ItemStack stack) {
+        //? if >=1.21.11 {
+        /*return stack.getItem().builtInRegistryHolder().tags()
+                .map(tag -> tag.location().toString())
+                .collect(Collectors.toUnmodifiableSet());
+        *///?} else {
         return stack.getTags()
                 .map(tag -> tag.location().toString())
                 .collect(Collectors.toUnmodifiableSet());
+        //?}
     }
 }

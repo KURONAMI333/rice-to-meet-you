@@ -110,6 +110,10 @@ public final class DishEffects {
         *///?} else {
         ResourceLocation id = ResourceLocation.tryParse(effectId);
         //?}
+        //? if >=1.21.11 {
+        /*return id == null ? Optional.empty() : BuiltInRegistries.MOB_EFFECT.get(id);
+        *///?} else {
         return id == null ? Optional.empty() : BuiltInRegistries.MOB_EFFECT.getHolder(id);
+        //?}
     }
 }

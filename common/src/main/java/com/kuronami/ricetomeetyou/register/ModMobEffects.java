@@ -333,13 +333,21 @@ public final class ModMobEffects {
 
     public static Holder<MobEffect> upstream() {
         if (upstreamHolder == null) {
+            //? if >=1.21.11 {
+            /*upstreamHolder = BuiltInRegistries.MOB_EFFECT.get(UPSTREAM.getId()).orElseThrow();
+            *///?} else {
             upstreamHolder = BuiltInRegistries.MOB_EFFECT.getHolder(UPSTREAM.getId()).orElseThrow();
+            //?}
         }
         return upstreamHolder;
     }
 
     public static Holder<MobEffect> holder(RegistryHolder<MobEffect> registered) {
+        //? if >=1.21.11 {
+        /*return BuiltInRegistries.MOB_EFFECT.get(registered.getId()).orElseThrow();
+        *///?} else {
         return BuiltInRegistries.MOB_EFFECT.getHolder(registered.getId()).orElseThrow();
+        //?}
     }
 
     public static Holder<MobEffect> kuidaore() {
