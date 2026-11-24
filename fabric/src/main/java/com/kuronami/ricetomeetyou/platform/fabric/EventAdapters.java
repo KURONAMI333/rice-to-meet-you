@@ -626,9 +626,15 @@ public final class EventAdapters {
     }
 
     public static class ModifyDefaultComponentsEvent {
+        private final net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.ModifyContext context;
+
+        public ModifyDefaultComponentsEvent(
+                net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.ModifyContext context) {
+            this.context = context;
+        }
+
         public void modify(Item item, Consumer<net.minecraft.core.component.DataComponentMap.Builder> consumer) {
-            // Fabric には同じタイミングのフックが無い。料理の既定成分は ModItems 側で設定済みなので、
-            // ここでは何もしない (DishDefaultComponents の一覧は common の DishFood と同じ)。
+            this.context.modify(item, consumer);
         }
     }
 }

@@ -65,7 +65,7 @@ public final class DishDefaultComponents {
     private DishDefaultComponents() {
     }
 
-    static void addFood(ModifyDefaultComponentsEvent event) {
+    public static void addFood(ModifyDefaultComponentsEvent event) {
         for (String path : DISH_PATHS) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
             BuiltInRegistries.ITEM.getOptional(id).ifPresent(item ->
