@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "top": "minecraft:block/birch_planks",
+    "side": "minecraft:block/stripped_birch_log",
+    "particle": "minecraft:block/birch_planks"
+  },
+  "elements": [
+    {
+      "from": [0, 14, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": { "texture": "#side", "cullface": "north" },
+        "south": { "texture": "#side", "cullface": "south" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side", "cullface": "east" },
+        "down": { "texture": "#side" },
+        "up": { "texture": "#top", "cullface": "up" }
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 14, 2],
+      "faces": {
+        "north": { "texture": "#side", "cullface": "north" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side", "cullface": "east" },
+        "down": { "texture": "#side", "cullface": "down" },
+        "up": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [0, 0, 14],
+      "to": [2, 14, 16],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side", "cullface": "south" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side" },
+        "down": { "texture": "#side", "cullface": "down" },
+        "up": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [14, 0, 14],
+      "to": [16, 14, 16],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side", "cullface": "south" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side", "cullface": "east" },
+        "down": { "texture": "#side", "cullface": "down" },
+        "up": { "texture": "#top" }
+      }
+    }
+  ]
+}

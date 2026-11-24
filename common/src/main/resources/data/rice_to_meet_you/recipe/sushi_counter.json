@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "W W",
+    "W W"
+  ],
+  "key": {
+    "W": { "item": "minecraft:birch_planks" }
+  },
+  "result": { "id": "rice_to_meet_you:sushi_counter", "count": 1 }
+}
