@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.device;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.kuronami.ricetomeetyou.RecipeStackCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -223,7 +224,7 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
     //? if >=1.21.11 {
     /*@Override
     public ItemStack assemble(CraftingInput input) {
-        return this.result.copy();
+        return RecipeStackCodec.materialize(this.result);
     }
 
     @Override
@@ -258,7 +259,7 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
     *///?} else {
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        return this.result.copy();
+        return RecipeStackCodec.materialize(this.result);
     }
 
     @Override
@@ -401,10 +402,10 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                     ResourceLocation.CODEC.optionalFieldOf("fluid", DeviceRecipe.DEFAULT_FLUID)
                     //?}
                             .forGetter(DeviceRecipe::fluid),
-                    ItemStack.CODEC.fieldOf("result").forGetter(DeviceRecipe::result),
-                    ItemStack.CODEC.optionalFieldOf("poor_result", ItemStack.EMPTY)
+                    RecipeStackCodec.CODEC.fieldOf("result").forGetter(DeviceRecipe::result),
+                    RecipeStackCodec.CODEC.optionalFieldOf("poor_result", ItemStack.EMPTY)
                             .forGetter(DeviceRecipe::poorResult),
-                    ItemStack.CODEC.optionalFieldOf("byproduct", ItemStack.EMPTY)
+                    RecipeStackCodec.CODEC.optionalFieldOf("byproduct", ItemStack.EMPTY)
                             .forGetter(DeviceRecipe::byproduct),
                     Codec.INT.fieldOf("duration").forGetter(DeviceRecipe::durationTicks),
                     Codec.BOOL.optionalFieldOf("requires_hand_work", false)

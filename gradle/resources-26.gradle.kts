@@ -106,7 +106,25 @@ val generate26Data = tasks.register("generate26Data") {
         var spawnFiles = 0
         var stateFiles = 0
         var patchFiles = 0
+        var recipeFiles = 0
         val dataSlurper = JsonSlurper()
+        // 26.x の Material/Ingredient は 1.21.1 の {"item": id} / {"tag": id} を
+        // 受け付けず、素の id / "#tag" 文字列を要求する。結果の {"id":..} は同じ。
+        fun convertIngredient(node: Any?): Any? = when (node) {
+            is Map<*, *> -> {
+                @Suppress("UNCHECKED_CAST")
+                val map = node as Map<String, Any?>
+                if (map.size == 1 && map["item"] is String) {
+                    map["item"]
+                } else if (map.size == 1 && map["tag"] is String) {
+                    "#${map["tag"]}"
+                } else {
+                    map.mapValues { (_, value) -> convertIngredient(value) }
+                }
+            }
+            is List<*> -> node.map { convertIngredient(it) }
+            else -> node
+        }
         // 26.x は random_patch が無い。バニラ 26.3 の patch_sugar_cane と同じく、配置側へ
         // count(tries) + offset(台形 ±spread。1.21.1 の nextInt(s+1)-nextInt(s+1) と同じ分布) + 内側の配置
         // を足し、feature 本体は内側の feature にする。
@@ -136,6 +154,14 @@ val generate26Data = tasks.register("generate26Data") {
             if (!rel.startsWith("data/")) return@forEach
             val original = file.readText(Charsets.UTF_8)
             var text = original
+            if (rel.contains("/recipe/") && rel.endsWith(".json")) {
+                @Suppress("UNCHECKED_CAST")
+                val root = dataSlurper.parseText(original) as Map<String, Any?>
+                @Suppress("UNCHECKED_CAST")
+                val converted = convertIngredient(root) as Map<String, Any>
+                text = JsonOutput.prettyPrint(JsonOutput.toJson(converted)) + "\n"
+                recipeFiles++
+            }
             if (rel.contains("/biome_modifier/") && rel.endsWith("_spawns.json")) {
                 text = spawn26Re.replace(text) { match ->
                     val (type, weight, minCount, maxCount) = match.destructured
@@ -198,6 +224,33 @@ val generate26Data = tasks.register("generate26Data") {
                 dest.writeText(text, Charsets.UTF_8)
             }
         }
-        logger.lifecycle("generate26Data: $spawnFiles spawner + $stateFiles worldgen JSON + $patchFiles patch -> ${washoku26DataOut}")
+        // 26.x has no WandererTradesEvent: seed trades are VILLAGER_TRADE
+        // datapack entries joined through the vanilla common tag. The Java
+        // registration cannot reach that datapack registry, so emit both from
+        // the same crop list the registration reads.
+        val modCrops = rootProject.file("common/src/main/java/com/kuronami/ricetomeetyou/world/ModCrops.java")
+        val crops = if (modCrops.isFile) {
+            Regex("""new\s+CropData\(\s*"([^"]+)"\s*,\s*"([^"]+)"""")
+                    .findAll(modCrops.readText(Charsets.UTF_8))
+                    .map { it.groupValues[1] to it.groupValues[2] }.toList()
+        } else emptyList()
+        if (crops.isNotEmpty()) {
+            crops.forEach { (crop, seed) ->
+                val trade = mapOf(
+                        "wants" to mapOf("id" to "minecraft:emerald", "count" to 2),
+                        "gives" to mapOf("id" to "rice_to_meet_you:$seed"),
+                        "max_uses" to 12,
+                        "xp" to 1,
+                        "reputation_discount" to 0.0)
+                val dest = File(washoku26DataOut, "data/rice_to_meet_you/villager_trade/seed_$crop.json")
+                dest.parentFile.mkdirs()
+                dest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(trade)) + "\n", Charsets.UTF_8)
+            }
+            val tag = mapOf("values" to crops.map { "rice_to_meet_you:seed_${it.first}" })
+            val dest = File(washoku26DataOut, "data/minecraft/tags/villager_trade/wandering_trader/common.json")
+            dest.parentFile.mkdirs()
+            dest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(tag)) + "\n", Charsets.UTF_8)
+        }
+        logger.lifecycle("generate26Data: $spawnFiles spawner + $stateFiles worldgen JSON + $patchFiles patch + $recipeFiles recipe + ${crops.size} seed trades -> ${washoku26DataOut}")
     }
 }

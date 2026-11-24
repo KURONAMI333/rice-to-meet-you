@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.kuronami.ricetomeetyou.Ingredients;
+import com.kuronami.ricetomeetyou.RecipeStackCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -150,7 +151,7 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
     //? if >=1.21.11 {
     /*@Override
     public ItemStack assemble(CraftingInput input) {
-        return this.result.copy();
+        return RecipeStackCodec.materialize(this.result);
     }
 
     @Override
@@ -175,7 +176,7 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
     *///?} else {
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        return this.result.copy();
+        return RecipeStackCodec.materialize(this.result);
     }
 
     @Override
@@ -317,8 +318,8 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                             recipe.tool() == null ? java.util.Optional.empty() : java.util.Optional.of(recipe.tool())),
                     Ingredient.CODEC.optionalFieldOf("second", Ingredients.empty()).forGetter(PrepTableRecipe::second),
                     Codec.INT.optionalFieldOf("strokes", 1).forGetter(PrepTableRecipe::strokes),
-                    ItemStack.CODEC.fieldOf("result").forGetter(PrepTableRecipe::result),
-                    ItemStack.CODEC.optionalFieldOf("byproduct", ItemStack.EMPTY)
+                    RecipeStackCodec.CODEC.fieldOf("result").forGetter(PrepTableRecipe::result),
+                    RecipeStackCodec.CODEC.optionalFieldOf("byproduct", ItemStack.EMPTY)
                             .forGetter(PrepTableRecipe::byproduct)
             ).apply(instance, (input, tool, second, strokes, result, byproduct) ->
                     //? if >=1.21.11 {

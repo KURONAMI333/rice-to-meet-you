@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.kuronami.ricetomeetyou.Ingredients;
+import com.kuronami.ricetomeetyou.RecipeStackCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -136,7 +137,7 @@ public final class GripRecipe implements Recipe<CraftingInput> {
     //? if >=1.21.11 {
     /*@Override
     public ItemStack assemble(CraftingInput input) {
-        return this.result.copy();
+        return RecipeStackCodec.materialize(this.result);
     }
 
     @Override
@@ -171,7 +172,7 @@ public final class GripRecipe implements Recipe<CraftingInput> {
     *///?} else {
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        return this.result.copy();
+        return RecipeStackCodec.materialize(this.result);
     }
 
     @Override
@@ -227,7 +228,7 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                     Ingredient.CODEC.fieldOf("input").forGetter(GripRecipe::input),
                     Ingredient.CODEC.optionalFieldOf("second", Ingredients.empty()).forGetter(GripRecipe::second),
                     Codec.INT.optionalFieldOf("material_count", 1).forGetter(GripRecipe::materialCount),
-                    ItemStack.CODEC.fieldOf("result").forGetter(GripRecipe::result),
+                    RecipeStackCodec.CODEC.fieldOf("result").forGetter(GripRecipe::result),
                     Codec.BOOL.optionalFieldOf("part_quality", false).forGetter(GripRecipe::partQuality),
                     //? if >=1.21.11 {
                     /*Identifier.CODEC.optionalFieldOf("tool").forGetter(recipe ->
