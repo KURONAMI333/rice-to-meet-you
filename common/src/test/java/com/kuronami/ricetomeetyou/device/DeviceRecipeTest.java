@@ -23,7 +23,25 @@ class DeviceRecipeTest {
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        //? if >=1.21.11 {
+        /*var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
+        net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries)
+                .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
+        *///?}
     }
+
+    //? if >=1.21.11 {
+    /*private static Ingredient emptyIngredient() {
+        return Ingredient.of(net.minecraft.core.HolderSet.emptyNamed(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM,
+                net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath("rice_to_meet_you", "test_empty"))));
+    }
+    *///?} else {
+    private static Ingredient emptyIngredient() {
+        return Ingredient.of();
+    }
+    //?}
 
     private static DeviceRecipe recipe(List<Ingredient> ingredients, int water) {
         return new DeviceRecipe(null, null, ingredients, water,
@@ -73,14 +91,14 @@ class DeviceRecipeTest {
     /** 空になったタグの材料は捨てずに残し、レシピは成立しない（材料が減って簡単にならない）。 */
     @Test
     void keepsAnEmptiedIngredientAndNeverMatches() {
-        DeviceRecipe recipe = recipe(List.of(Ingredient.of()), 0);
+        DeviceRecipe recipe = recipe(List.of(emptyIngredient()), 0);
         assertEquals(1, recipe.ingredients().size());
         assertFalse(recipe.matches(CraftingInput.of(3, 1,
                 List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)), null));
         assertFalse(recipe.matches(CraftingInput.of(3, 1,
                 List.of(new ItemStack(Items.WHEAT), ItemStack.EMPTY, ItemStack.EMPTY)), null));
 
-        DeviceRecipe withEmptied = recipe(List.of(Ingredient.of(Items.WHEAT), Ingredient.of()), 0);
+        DeviceRecipe withEmptied = recipe(List.of(Ingredient.of(Items.WHEAT), emptyIngredient()), 0);
         assertFalse(withEmptied.matches(CraftingInput.of(3, 1,
                 List.of(new ItemStack(Items.WHEAT), ItemStack.EMPTY, ItemStack.EMPTY)), null),
                 "an emptied ingredient made the recipe need fewer items");

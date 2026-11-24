@@ -203,41 +203,40 @@ public final class TrapBlockEntity extends BlockEntity {
     @Override
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
-        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
-        CompoundTag tag = new CompoundTag();
+        super.saveAdditional(output);
+        output.putInt("timer", this.timer);
+        ValueOutput.TypedOutputList<ItemStack> list = output.list("Catches", ItemStack.OPTIONAL_CODEC);
+        for (ItemStack fish : this.catches) {
+            list.add(fish);
+        }
+    }
     *///?} else {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-    //?}
-        //? if <1.21.11 {
         super.saveAdditional(tag, registries);
-        //?}
         tag.putInt("timer", this.timer);
         ListTag list = new ListTag();
         for (ItemStack fish : this.catches) {
-            //? if >=1.21.11 {
-            /* list.add(((net.minecraft.nbt.CompoundTag) ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, fish).result().orElseGet(net.minecraft.nbt.CompoundTag::new)));
-            *///?} else {
             list.add(fish.save(registries));
-            //?}
         }
         tag.put("Catches", list);
-    
-            //? if >=1.21.11 {
-            /*output.store("legacy", CompoundTag.CODEC, tag);
-            *///?}
     }
+    //?}
 
     @Override
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
-        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
-        CompoundTag tag = input.read("legacy", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        super.loadAdditional(input);
+        this.timer = input.getIntOr("timer", 0);
+        this.catches.clear();
+        for (ItemStack fish : input.listOrEmpty("Catches", ItemStack.OPTIONAL_CODEC)) {
+            if (!fish.isEmpty()) {
+                this.catches.add(fish);
+            }
+        }
+    }
     *///?} else {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-    //?}
-        //? if <1.21.11 {
         super.loadAdditional(tag, registries);
-        //?}
         this.timer = tag.getInt("timer");
         this.catches.clear();
         for (Tag entry : tag.getList("Catches", Tag.TAG_COMPOUND)) {
@@ -246,6 +245,6 @@ public final class TrapBlockEntity extends BlockEntity {
                 this.catches.add(fish);
             }
         }
-    
     }
+    //?}
 }

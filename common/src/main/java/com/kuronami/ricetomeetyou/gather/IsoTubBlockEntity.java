@@ -90,33 +90,26 @@ public final class IsoTubBlockEntity extends BlockEntity {
     @Override
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
-        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
-        CompoundTag tag = new CompoundTag();
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, this.contents.getItems());
+    }
     *///?} else {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-    //?}
-        //? if <1.21.11 {
         super.saveAdditional(tag, registries);
-        //?}
         ContainerHelper.saveAllItems(tag, this.contents.getItems(), registries);
-    
-            //? if >=1.21.11 {
-            /*output.store("legacy", CompoundTag.CODEC, tag);
-            *///?}
     }
+    //?}
 
     @Override
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
-        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
-        CompoundTag tag = input.read("legacy", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        super.loadAdditional(input);
+        ContainerHelper.loadAllItems(input, this.contents.getItems());
+    }
     *///?} else {
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-    //?}
-        //? if <1.21.11 {
         super.loadAdditional(tag, registries);
-        //?}
         ContainerHelper.loadAllItems(tag, this.contents.getItems(), registries);
-    
     }
+    //?}
 }

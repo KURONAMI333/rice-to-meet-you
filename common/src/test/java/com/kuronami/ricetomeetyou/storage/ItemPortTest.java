@@ -22,11 +22,25 @@ class ItemPortTest {
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        //? if >=1.21.11 {
+        /*var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
+        net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries)
+                .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
+        *///?}
     }
 
     /** 更新パケットやチャンクの読み直しで、サーバーで空になった枠がクライアントに残らないこと。 */
     @Test
     void deserializingAnEmptyPortClearsSlotsThatWereFilled() {
+        //? if >=1.21.11 {
+        /*HolderLookup.Provider registries = VanillaRegistries.createWorldLookup();
+        var emptyInput = net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, registries, new CompoundTag());
+
+        ItemPort client = new ItemPort(3, 64, stack -> true);
+        client.insertItem(1, new ItemStack(Items.WHEAT, 5), false);
+        client.deserialize(emptyInput);
+        *///?} else {
         HolderLookup.Provider registries = VanillaRegistries.createLookup();
         ItemPort empty = new ItemPort(3, 64, stack -> true);
         CompoundTag emptyTag = empty.serialize(registries);
@@ -34,6 +48,7 @@ class ItemPortTest {
         ItemPort client = new ItemPort(3, 64, stack -> true);
         client.insertItem(1, new ItemStack(Items.WHEAT, 5), false);
         client.deserialize(registries, emptyTag);
+        //?}
 
         for (int i = 0; i < client.getSlots(); i++) {
             assertTrue(client.getStackInSlot(i).isEmpty(), "slot " + i + " kept a stale stack");

@@ -9,12 +9,27 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
 
 import com.kuronami.ricetomeetyou.effect.EffectIds;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 
 class DishCatalogTest {
+
+    @BeforeAll
+    static void bootstrap() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        //? if >=1.21.11 {
+        /*var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
+        net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries)
+                .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
+        *///?}
+    }
 
     private static final Map<String, String> EFFECTS_FILE = Map.ofEntries(
             Map.entry("rice_to_meet_you:salmon_nigiri", "遡上"),

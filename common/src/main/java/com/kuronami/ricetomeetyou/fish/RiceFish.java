@@ -1,6 +1,10 @@
 package com.kuronami.ricetomeetyou.fish;
 
 import net.minecraft.nbt.CompoundTag;
+//? if >=1.21.11 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?}
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -83,6 +87,22 @@ public class RiceFish extends AbstractSchoolingFish {
         setSizeData(this.species.rollSize(random));
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        FishSizeData data = sizeData();
+        output.putFloat(SIZE_KEY, data.size());
+        output.putString(TIER_KEY, data.tier().id());
+    }
+
+    @Override
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.read(SIZE_KEY, com.mojang.serialization.Codec.FLOAT).ifPresent(size ->
+                setSizeData(new FishSizeData(size, FishTier.fromId(input.getStringOr(TIER_KEY, "")))));
+    }
+    *///?} else {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -99,6 +119,7 @@ public class RiceFish extends AbstractSchoolingFish {
                     FishTier.fromId(tag.getString(TIER_KEY))));
         }
     }
+    //?}
 
     @Override
     public void saveToBucketTag(ItemStack bucket) {
@@ -114,10 +135,17 @@ public class RiceFish extends AbstractSchoolingFish {
     @Override
     public void loadFromBucketTag(CompoundTag tag) {
         super.loadFromBucketTag(tag);
+        //? if >=1.21.11 {
+        /*if (tag.getFloat(SIZE_KEY).isPresent()) {
+            setSizeData(new FishSizeData(tag.getFloatOr(SIZE_KEY, 0.0F),
+                    FishTier.fromId(tag.getStringOr(TIER_KEY, ""))));
+        }
+        *///?} else {
         if (tag.contains(SIZE_KEY)) {
             setSizeData(new FishSizeData(tag.getFloat(SIZE_KEY),
                     FishTier.fromId(tag.getString(TIER_KEY))));
         }
+        //?}
     }
 
     @Override
@@ -136,13 +164,21 @@ public class RiceFish extends AbstractSchoolingFish {
         playSound(getPickupSound(), 1.0f, 1.0f);
         player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, bucket, false));
         discard();
+        //? if >=1.21.2 {
+        /*return InteractionResult.SUCCESS;
+        *///?} else {
         return InteractionResult.sidedSuccess(level().isClientSide());
+        //?}
     }
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean causedByPlayer) {
         super.dropCustomDeathLoot(level, source, causedByPlayer);
-        spawnAtLocation(this.species.fishStack(sizeData()));
+        //? if >=1.21.11 {
+        /*this.spawnAtLocation(level, this.species.fishStack(sizeData()));
+        *///?} else {
+        this.spawnAtLocation(this.species.fishStack(sizeData()));
+        //?}
     }
 
     @Override

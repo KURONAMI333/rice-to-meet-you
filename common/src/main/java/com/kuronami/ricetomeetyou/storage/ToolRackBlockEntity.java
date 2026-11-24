@@ -89,35 +89,29 @@ public final class ToolRackBlockEntity extends BlockEntity {
     @Override
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
-        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
-        CompoundTag tag = new CompoundTag();
+        super.saveAdditional(output);
+        ValueOutput contents = output.child("contents");
+        this.port.serialize(contents);
+    }
     *///?} else {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-    //?}
-        //? if <1.21.11 {
         super.saveAdditional(tag, registries);
-        //?}
         tag.put("contents", this.port.serialize(registries));
-    
-            //? if >=1.21.11 {
-            /*output.store("legacy", CompoundTag.CODEC, tag);
-            *///?}
     }
+    //?}
 
     @Override
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
-        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
-        CompoundTag tag = input.read("legacy", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        super.loadAdditional(input);
+        this.port.deserialize(input.childOrEmpty("contents"));
+    }
     *///?} else {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-    //?}
-        //? if <1.21.11 {
         super.loadAdditional(tag, registries);
-        //?}
         this.port.deserialize(registries, tag.getCompound("contents"));
-    
     }
+    //?}
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
@@ -125,9 +119,15 @@ public final class ToolRackBlockEntity extends BlockEntity {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
+    }
+    *///?} else {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         this.saveAdditional(tag, registries);
         return tag;
     }
+    //?}
 }

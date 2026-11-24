@@ -12,6 +12,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
+//? if >=1.21.11 {
+/*import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?}
 
 public final class ItemPort {
 
@@ -144,6 +150,7 @@ public final class ItemPort {
         return current.copyWithCount(toExtract);
     }
 
+    //? if <1.21.11 {
     public CompoundTag serialize(HolderLookup.Provider registries) {
         ListTag items = new ListTag();
         for (int slot = 0; slot < this.stacks.size(); slot++) {
@@ -174,4 +181,37 @@ public final class ItemPort {
             }
         }
     }
+    //?}
+
+    //? if >=1.21.11 {
+    /*private record SavedStack(int slot, ItemStack stack) {
+    }
+
+    private static final Codec<SavedStack> SAVED_STACK_CODEC = RecordCodecBuilder.create(inst -> inst.group(
+            Codec.INT.fieldOf("Slot").forGetter(SavedStack::slot),
+            ItemStack.MAP_CODEC.forGetter(SavedStack::stack)
+    ).apply(inst, SavedStack::new));
+
+    public void serialize(ValueOutput output) {
+        ValueOutput.TypedOutputList<SavedStack> items = output.list("Items", SAVED_STACK_CODEC);
+        for (int slot = 0; slot < this.stacks.size(); slot++) {
+            ItemStack stack = this.stacks.get(slot);
+            if (!stack.isEmpty()) {
+                items.add(new SavedStack(slot, stack));
+            }
+        }
+        output.putInt("Size", this.stacks.size());
+    }
+
+    public void deserialize(ValueInput input) {
+        for (int i = 0; i < this.stacks.size(); i++) {
+            this.stacks.set(i, ItemStack.EMPTY);
+        }
+        for (SavedStack saved : input.listOrEmpty("Items", SAVED_STACK_CODEC)) {
+            if (saved.slot() >= 0 && saved.slot() < this.stacks.size()) {
+                this.stacks.set(saved.slot(), saved.stack());
+            }
+        }
+    }
+    *///?}
 }

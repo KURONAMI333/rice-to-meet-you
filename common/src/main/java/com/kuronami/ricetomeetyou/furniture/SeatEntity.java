@@ -5,6 +5,10 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+//? if >=1.21.11 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?}
 
 /**
  * 座布団の上にプレイヤーを乗せるための、見えないエンティティ。
@@ -36,6 +40,15 @@ public final class SeatEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    protected void readAdditionalSaveData(ValueInput input) {
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+    }
+    *///?} else {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
     }
@@ -43,6 +56,7 @@ public final class SeatEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
     }
+    //?}
 
     @Override
     public boolean shouldBeSaved() {
@@ -53,4 +67,12 @@ public final class SeatEntity extends Entity {
     public boolean isPushable() {
         return false;
     }
+
+    //? if >=1.21.11 {
+    /*@Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.damagesource.DamageSource source, float damage) {
+        return false;
+    }
+    *///?}
 }

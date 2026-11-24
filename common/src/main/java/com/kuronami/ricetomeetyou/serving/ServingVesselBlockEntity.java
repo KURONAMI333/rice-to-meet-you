@@ -97,23 +97,38 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
+    }
+    *///?} else {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, registries);
         return tag;
     }
+    //?}
 
     @Override
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
-        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
-        CompoundTag tag = new CompoundTag();
+        super.saveAdditional(output);
+        ValueOutput slots = output.child("cells");
+        for (Map.Entry<Integer, ItemStack> entry : this.contents.cellsForPersistence().entrySet()) {
+            slots.store("cell" + entry.getKey(), ItemStack.CODEC, entry.getValue());
+        }
+        if (!this.selectedDish.isEmpty()) {
+            output.putString("selected", this.selectedDish);
+        }
+        if (!this.ramenOrder.form().isEmpty()) {
+            ValueOutput order = output.child("ramen_order");
+            order.putString("form", this.ramenOrder.form());
+            order.putIntArray("values", this.ramenOrder.values());
+        }
+    }
     *///?} else {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-    //?}
-        //? if <1.21.11 {
         super.saveAdditional(tag, registries);
-        //?}
         CompoundTag slots = new CompoundTag();
         for (Map.Entry<Integer, ItemStack> entry : this.contents.cellsForPersistence().entrySet()) {
             slots.put("cell" + entry.getKey(), entry.getValue().save(registries));
@@ -128,30 +143,49 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             order.putIntArray("values", this.ramenOrder.values());
             tag.put("ramen_order", order);
         }
-    
-            //? if >=1.21.11 {
-            /*output.store("legacy", CompoundTag.CODEC, tag);
-            *///?}
     }
+    //?}
 
     @Override
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.contents = new VesselContents(this.definition);
+        CompoundTag slots = input.read("cells", CompoundTag.CODEC).orElseGet(CompoundTag::new);
         HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
-        CompoundTag tag = input.read("legacy", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        com.mojang.serialization.DynamicOps<net.minecraft.nbt.Tag> ops = registries != null
+                ? registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE)
+                : net.minecraft.nbt.NbtOps.INSTANCE;
+        for (String key : slots.keySet()) {
+            if (!key.startsWith("cell")) {
+                continue;
+            }
+            try {
+                int cell = Integer.parseInt(key.substring(4));
+                ItemStack.OPTIONAL_CODEC.parse(ops, slots.get(key)).result().ifPresent(stack -> {
+                    if (!stack.isEmpty()) {
+                        this.contents.cellsForPersistence().put(cell, stack);
+                    }
+                });
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        this.selectedDish = input.getStringOr("selected", "");
+        java.util.Optional<ValueInput> order = input.child("ramen_order");
+        if (order.isPresent()) {
+            ValueInput o = order.get();
+            this.ramenOrder = new RamenOrderData("", o.getStringOr("form", ""),
+                    o.getIntArray("values").orElse(new int[0]));
+        } else {
+            this.ramenOrder = RamenOrderData.EMPTY;
+        }
+    }
     *///?} else {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-    //?}
-        //? if <1.21.11 {
         super.loadAdditional(tag, registries);
-        //?}
         this.contents = new VesselContents(this.definition);
         CompoundTag slots = tag.getCompound("cells");
-        //? if >=1.21.11 {
-        /*for (String key : slots.keySet()) {
-        *///?} else {
         for (String key : slots.getAllKeys()) {
-        //?}
             if (!key.startsWith("cell")) {
                 continue;
             }
@@ -173,5 +207,6 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             this.ramenOrder = RamenOrderData.EMPTY;
         }
     }
+    //?}
 
     }
