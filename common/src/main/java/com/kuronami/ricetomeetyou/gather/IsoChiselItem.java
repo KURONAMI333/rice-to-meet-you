@@ -3,11 +3,17 @@ package com.kuronami.ricetomeetyou.gather;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+//? if >=1.21.11 {
+/*import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemTags;
+import net.minecraft.world.item.ToolMaterial;
+*///?} else {
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
+//?}
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -15,6 +21,17 @@ import net.minecraft.world.level.block.Block;
  * ツルハシ・素手でも獲れるが遅い。耐久は鉄のツルハシ程度（250）。
  * 付くエンチャントは効率強化と耐久力だけ（アイテムタグ enchantable/mining・durability で決まる）。
  */
+//? if >=1.21.11 {
+/*public final class IsoChiselItem extends Item {
+
+    private static final ToolMaterial MATERIAL = new ToolMaterial(
+            BlockTags.INCORRECT_FOR_IRON_TOOL, 250, 12.0F, 1.0F, 14, ItemTags.IRON_TOOL_MATERIALS);
+
+    public IsoChiselItem(Item.Properties properties) {
+        super(MATERIAL.applyToolProperties(properties, ShellfishTags.SHELLFISH, 1.0F, -2.8F, 0.0F));
+    }
+}
+*///?} else {
 public final class IsoChiselItem extends DiggerItem {
 
     private static final Tier TIER = new Tier() {
@@ -54,3 +71,4 @@ public final class IsoChiselItem extends DiggerItem {
                 properties.component(DataComponents.ATTRIBUTE_MODIFIERS, createAttributes(TIER, 1.0F, -2.8F)));
     }
 }
+//?}
