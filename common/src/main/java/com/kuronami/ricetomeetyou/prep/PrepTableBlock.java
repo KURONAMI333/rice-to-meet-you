@@ -165,13 +165,8 @@ public class PrepTableBlock extends Block implements EntityBlock {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             case PLACE_ON_VESSEL, VESSEL_INTERACT -> {
-                if (vesselAbove(level, pos) != null) {
-                    return com.kuronami.ricetomeetyou.serving.VesselBlock.placeOn(
-                            level, pos.above(), vesselAbove(level, pos), stack, player, hitResult)
-                            ? ItemInteractionResult.SUCCESS
-                            : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-                }
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return com.kuronami.ricetomeetyou.serving.TableSurface.useWithItem(
+                        level, pos, stack, player, hitResult);
             }
             default -> {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -222,21 +217,12 @@ public class PrepTableBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (action == PrepTableActions.Action.VESSEL_INTERACT) {
-            var vessel = vesselAbove(level, pos);
-            if (vessel != null && com.kuronami.ricetomeetyou.serving.VesselBlock.eatFrom(
-                    level, pos.above(), vessel, player)) {
-                return InteractionResult.SUCCESS;
-            }
-            return InteractionResult.PASS;
+            return com.kuronami.ricetomeetyou.serving.TableSurface.eatFromAbove(level, pos, player)
+                    ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         if (action == PrepTableActions.Action.TAKE_FROM_VESSEL) {
-            var vessel = vesselAbove(level, pos);
-            if (vessel == null) {
-                return InteractionResult.PASS;
-            }
-            giveToPlayer(player, new ItemStack(vessel.getBlockState().getBlock().asItem()));
-            level.destroyBlock(pos.above(), false);
-            return InteractionResult.SUCCESS;
+            return com.kuronami.ricetomeetyou.serving.TableSurface.takeVesselAbove(level, pos, player)
+                    ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         return InteractionResult.PASS;
     }
@@ -377,14 +363,6 @@ public class PrepTableBlock extends Block implements EntityBlock {
         }
     }
 
-    private static com.kuronami.ricetomeetyou.serving.VesselBlockEntity vesselAbove(Level level, BlockPos pos) {
-        if (level.getBlockEntity(pos.above())
-                instanceof com.kuronami.ricetomeetyou.serving.VesselBlockEntity vessel) {
-            return vessel;
-        }
-        return null;
-    }
-
     private static boolean startShave(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held,
                                       boolean auto) {
         if (!KakigoriShaving.canShave(table.material(), held, table.tool())) {
@@ -460,7 +438,7 @@ public class PrepTableBlock extends Block implements EntityBlock {
 
     private static PrepTableActions.Hit hitKind(BlockState state, PrepTableBlockEntity table,
                                                  Level level, BlockPos pos, BlockHitResult hit) {
-        if (vesselAbove(level, pos) != null) {
+        if (com.kuronami.ricetomeetyou.serving.TableSurface.vesselAbove(level, pos) != null) {
             return PrepTableActions.Hit.VESSEL;
         }
         double localX = hit.getLocation().x - hit.getBlockPos().getX();
