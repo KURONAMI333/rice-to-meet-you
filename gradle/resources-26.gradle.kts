@@ -16,6 +16,9 @@ val washoku26Out: File = (project.findProperty("washoku.resources.26.out") as? S
 
 val washoku26ItemModel = Regex("^assets/([^/]+)/models/item/(.+)\\.json$")
 val washoku26Parent = Regex("\"parent\"\\s*:\\s*\"([^\"]+)\"")
+// 1.21.1 の overrides を持つ注文票は、26.x では range select property の
+// range_dispatch に翻訳する（property = predicate の id、threshold = predicate の値）。
+val washoku26OrderSheets = setOf("ichiran_ramen", "jiro_ramen")
 
 val generate26Items = tasks.register("generate26Items") {
     group = "washoku resources"
@@ -28,6 +31,26 @@ val generate26Items = tasks.register("generate26Items") {
         var definitions = 0
         var blockModels = 0
         val slurper = JsonSlurper()
+
+        fun orderDispatch(overrides: List<Map<String, Any>>, keys: List<String>, baseModel: String): Map<String, Any> {
+            if (keys.isEmpty() || overrides.isEmpty()) {
+                val leaf = if (overrides.isNotEmpty()) overrides[0]["model"] as String else baseModel
+                return mapOf("type" to "minecraft:model", "model" to leaf)
+            }
+            val property = keys[0]
+            val byValue = overrides.groupBy {
+                ((it["predicate"] as Map<String, Any>)[property] as Number).toDouble()
+            }
+            val entries = byValue.toSortedMap().map { (threshold, group) ->
+                mapOf("threshold" to threshold, "model" to orderDispatch(group, keys.drop(1), baseModel))
+            }
+            return mapOf(
+                    "type" to "minecraft:range_dispatch",
+                    "property" to property,
+                    "fallback" to orderDispatch(emptyList(), keys.drop(1), baseModel),
+                    "entries" to entries)
+        }
+
         washoku26Src.walkTopDown().filter { it.isFile }.forEach { file ->
             val rel = file.relativeTo(washoku26Src).path.replace('\\', '/')
             val match = washoku26ItemModel.matchEntire(rel) ?: return@forEach
@@ -43,7 +66,17 @@ val generate26Items = tasks.register("generate26Items") {
             } else {
                 "$ns:item/$id"
             }
-            val definition = mapOf("model" to mapOf("type" to "minecraft:model", "model" to model))
+            val root = if (id in washoku26OrderSheets) slurper.parseText(text) as Map<String, Any> else emptyMap()
+            @Suppress("UNCHECKED_CAST")
+            val overrides = root["overrides"] as? List<Map<String, Any>>
+            val modelNode = if (overrides != null) {
+                @Suppress("UNCHECKED_CAST")
+                val keys = (overrides.first()["predicate"] as Map<String, Any>).keys.toList()
+                orderDispatch(overrides, keys, model)
+            } else {
+                mapOf("type" to "minecraft:model", "model" to model)
+            }
+            val definition = mapOf("model" to modelNode)
             val dest = File(washoku26Out, "assets/$ns/items/$id.json")
             dest.parentFile.mkdirs()
             dest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(definition)) + "\n", Charsets.UTF_8)
