@@ -28,7 +28,11 @@ import com.kuronami.ricetomeetyou.work.WorkProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
@@ -61,7 +65,11 @@ public final class SkillCheckClient {
     private static boolean warningPlayed;
     private static CheckOutcome lastOutcome;
 
+    //? if >=1.21.11 {
+    /* private static final Identifier COLORS = Identifier.fromNamespaceAndPath(
+    *///?} else {
     private static final ResourceLocation COLORS = ResourceLocation.fromNamespaceAndPath(
+    //?}
             RiceToMeetYou.MODID, "skillcheck/colors.json");
 
     private static int needleColor = 0xFFFFFFFF;

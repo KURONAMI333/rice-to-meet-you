@@ -10,7 +10,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 public record WorkStartPayload(BlockPos pos, long workId, int workType, long totalMillis,
                                List<Float> needleFractions, List<Double> bandCenters) implements CustomPacketPayload {
@@ -18,7 +22,11 @@ public record WorkStartPayload(BlockPos pos, long workId, int workType, long tot
     private static final int MAX_NEEDLES = 64;
 
     public static final Type<WorkStartPayload> TYPE =
+            //? if >=1.21.11 {
+            /* new Type<>(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "work_start"));
+            *///?} else {
             new Type<>(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "work_start"));
+            //?}
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkStartPayload> CODEC =
             new StreamCodec<>() {

@@ -12,7 +12,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+//? if >=26.1 {
+/* import net.minecraft.util.TriState;
+*///?} else {
 import net.neoforged.neoforge.common.util.TriState;
+//?}
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**

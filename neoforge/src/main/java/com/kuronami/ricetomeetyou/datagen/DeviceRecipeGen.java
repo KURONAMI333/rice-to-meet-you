@@ -15,7 +15,11 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -502,7 +506,11 @@ public final class DeviceRecipeGen extends RecipeProvider {
     }
 
     private static DeviceRecipe makeFluid(DeviceKind kind, RecipeSerializer<?> serializer,
+                                          //? if >=1.21.11 {
+                                          /* List<Ingredient> ingredients, int water, Identifier fluid,
+                                          *///?} else {
                                           List<Ingredient> ingredients, int water, ResourceLocation fluid,
+                                          //?}
                                           ItemStack result, int duration,
                                           boolean requiresHandWork, boolean resultCarriesQuality) {
         return new DeviceRecipe(type(kind), serializer, ingredients, water, fluid, result, duration,
@@ -510,7 +518,11 @@ public final class DeviceRecipeGen extends RecipeProvider {
     }
 
     private static DeviceRecipe makeOutcome(DeviceKind kind, RecipeSerializer<?> serializer,
+                                            //? if >=1.21.11 {
+                                            /* Identifier fluid, List<Ingredient> ingredients, int water,
+                                            *///?} else {
                                             ResourceLocation fluid, List<Ingredient> ingredients, int water,
+                                            //?}
                                             ItemStack result, ItemStack poorResult, ItemStack byproduct,
                                             int duration, boolean requiresHandWork,
                                             boolean resultCarriesQuality) {
@@ -518,8 +530,16 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 poorResult, byproduct, duration, requiresHandWork, resultCarriesQuality);
     }
 
+    //? if >=1.21.11 {
+    /* static Identifier oilId() {
+    *///?} else {
     static ResourceLocation oilId() {
+    //?}
+        //? if >=1.21.11 {
+        /* return Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "soybean_oil");
+        *///?} else {
         return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "soybean_oil");
+        //?}
     }
 
     @SuppressWarnings("unchecked")
@@ -529,7 +549,15 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 ? (net.minecraft.world.item.crafting.RecipeType<DeviceRecipe>) type : null;
     }
 
+    //? if >=1.21.11 {
+    /* private static Identifier id(String path) {
+    *///?} else {
     private static ResourceLocation id(String path) {
+    //?}
+        //? if >=1.21.11 {
+        /* return Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+        *///?} else {
         return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+        //?}
     }
 }

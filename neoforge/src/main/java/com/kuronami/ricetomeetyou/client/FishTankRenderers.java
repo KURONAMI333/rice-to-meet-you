@@ -19,7 +19,11 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -28,8 +32,16 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 /** 生け簀の窓から見える水面と泳ぐ魚（描画だけ。実体は湧かせない）。 */
 public final class FishTankRenderers {
 
+    //? if >=1.21.11 {
+    /* private static final Identifier WATER_TEXTURE =
+    *///?} else {
     private static final ResourceLocation WATER_TEXTURE =
+    //?}
+            //? if >=1.21.11 {
+            /* Identifier.fromNamespaceAndPath("minecraft", "textures/block/water_still.png");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/water_still.png");
+            //?}
 
     private FishTankRenderers() {
     }
@@ -92,7 +104,11 @@ public final class FishTankRenderers {
                 poseStack.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.cos(phase) * 0.8F));
                 float scale = Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F));
                 poseStack.scale(scale, scale, scale);
+                //? if >=1.21.11 {
+                /* Identifier texture = Identifier.fromNamespaceAndPath("rice_to_meet_you",
+                *///?} else {
                 ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("rice_to_meet_you",
+                //?}
                         "textures/entity/fish/" + species.id() + ".png");
                 this.model.setupAnim(display, 0.0F, 0.0F, (float) time + i, 0.0F, 0.0F);
                 this.model.renderToBuffer(poseStack,

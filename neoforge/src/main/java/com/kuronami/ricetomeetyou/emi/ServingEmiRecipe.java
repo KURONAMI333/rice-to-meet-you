@@ -7,7 +7,11 @@ import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 /** 盛り付けのレシピ。座標と中身は JEI の ServingCategory に合わせる。 */
 final class ServingEmiRecipe extends BasicEmiRecipe {
@@ -58,7 +62,11 @@ final class ServingEmiRecipe extends BasicEmiRecipe {
         }
     }
 
+    //? if >=1.21.11 {
+    /* private static Identifier id(ServingView view) {
+    *///?} else {
     private static ResourceLocation id(ServingView view) {
+    //?}
         // DishCatalog の id は名前空間つき（rice_to_meet_you:salmon_nigiri）なので、
         // レシピ id には path だけを使う。sample は名前空間なしのまま。
         String raw = view.id();
@@ -66,6 +74,10 @@ final class ServingEmiRecipe extends BasicEmiRecipe {
         String path = colon >= 0 ? raw.substring(colon + 1) : raw;
         // 盛り付けはレシピマネージャに無い合成レシピ。EMI は path が / で始まる id を
         // 合成として扱い、開発モードの警告を出さない。
+        //? if >=1.21.11 {
+        /* return Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "/serving/" + path);
+        *///?} else {
         return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "/serving/" + path);
+        //?}
     }
 }

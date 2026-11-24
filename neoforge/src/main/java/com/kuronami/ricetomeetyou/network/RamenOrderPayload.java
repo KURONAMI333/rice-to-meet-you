@@ -6,12 +6,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 public record RamenOrderPayload(BlockPos pos, String form, int[] values) implements CustomPacketPayload {
 
     public static final Type<RamenOrderPayload> TYPE =
+            //? if >=1.21.11 {
+            /* new Type<>(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "ramen_order"));
+            *///?} else {
             new Type<>(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "ramen_order"));
+            //?}
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RamenOrderPayload> CODEC =
             new StreamCodec<>() {

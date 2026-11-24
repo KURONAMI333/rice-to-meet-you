@@ -15,7 +15,11 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -85,7 +89,11 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
                               PrepTableRenderMath.Cell placedCell, float scale, PoseStack pose,
                               MultiBufferSource buffer, int light, int overlay,
                               PrepTableBlockEntity table, int seed) {
+        //? if >=1.21.11 {
+        /* Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        *///?} else {
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        //?}
         BakedModel placed = PlacedModels.baked(itemId);
         if (placed != null) {
             PrepTableRenderMath.Placement at = PrepTableRenderMath.placedOrigin(

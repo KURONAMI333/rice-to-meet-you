@@ -29,7 +29,11 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
@@ -45,13 +49,37 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class DeviceRenderers {
 
     private static final String OIL_ID = "rice_to_meet_you:soybean_oil";
+    //? if >=1.21.11 {
+    /* private static final Identifier OIL_SPRITE =
+    *///?} else {
     private static final ResourceLocation OIL_SPRITE =
+    //?}
+            //? if >=1.21.11 {
+            /* Identifier.fromNamespaceAndPath("rice_to_meet_you", "block/fryer_oil");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "block/fryer_oil");
+            //?}
     /** 鍋の出来上がりの面。白に近い絵に出来上がり品の色を掛ける（灰色の水の絵に掛けると暗く濁る）。 */
+    //? if >=1.21.11 {
+    /* private static final Identifier COOKED_SPRITE =
+    *///?} else {
     private static final ResourceLocation COOKED_SPRITE =
+    //?}
+            //? if >=1.21.11 {
+            /* Identifier.fromNamespaceAndPath("rice_to_meet_you", "block/pot_surface");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "block/pot_surface");
+            //?}
+    //? if >=1.21.11 {
+    /* private static final Identifier WATER_SPRITE =
+    *///?} else {
     private static final ResourceLocation WATER_SPRITE =
+    //?}
+            //? if >=1.21.11 {
+            /* Identifier.fromNamespaceAndPath("minecraft", "block/water_still");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("minecraft", "block/water_still");
+            //?}
 
     private DeviceRenderers() {
     }
@@ -63,7 +91,11 @@ public final class DeviceRenderers {
 
     public static final class DeviceItemRenderer implements BlockEntityRenderer<DeviceBlockEntity> {
 
+        //? if >=1.21.11 {
+        /* private final Map<Identifier, Integer> outputColors = new HashMap<>();
+        *///?} else {
         private final Map<ResourceLocation, Integer> outputColors = new HashMap<>();
+        //?}
 
         public DeviceItemRenderer(BlockEntityRendererProvider.Context context) {
         }
@@ -101,7 +133,11 @@ public final class DeviceRenderers {
             }
 
             long time = level.getGameTime();
+            //? if >=1.21.11 {
+            /* Set<Identifier> drawnDeviceModels = new HashSet<>();
+            *///?} else {
             Set<ResourceLocation> drawnDeviceModels = new HashSet<>();
+            //?}
             for (int slot = 0; slot < device.slotCount(); slot++) {
                 ItemStack stack = device.stackInSlot(slot);
                 if (stack.isEmpty()) {
@@ -124,8 +160,16 @@ public final class DeviceRenderers {
                     continue;
                 }
 
+                //? if >=1.21.11 {
+                /* Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                *///?} else {
                 ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                //?}
+                //? if >=1.21.11 {
+                /* Identifier deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
+                *///?} else {
                 ResourceLocation deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
+                //?}
                 BakedModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
                 if (deviceModel != null) {
                     // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
@@ -176,7 +220,11 @@ public final class DeviceRenderers {
             if (working == null) {
                 return;
             }
+            //? if >=1.21.11 {
+            /* Identifier toolId = DeviceRenderMath.toolModelId(kind);
+            *///?} else {
             ResourceLocation toolId = DeviceRenderMath.toolModelId(kind);
+            //?}
             BakedModel tool = toolId == null ? null : PlacedModels.bakedAt(toolId);
             if (tool == null) {
                 return;
@@ -188,13 +236,21 @@ public final class DeviceRenderers {
         }
 
         private int outputColor(ResourceManager resources, Item item) {
+            //? if >=1.21.11 {
+            /* Identifier id = BuiltInRegistries.ITEM.getKey(item);
+            *///?} else {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            //?}
             Integer cached = this.outputColors.get(id);
             if (cached != null) {
                 return cached;
             }
             int color = 0;
+            //? if >=1.21.11 {
+            /* Identifier texture = Identifier.fromNamespaceAndPath(
+            *///?} else {
             ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
+            //?}
                     id.getNamespace(), "textures/item/" + id.getPath() + ".png");
             try {
                 Optional<Resource> resource = resources.getResource(texture);
@@ -228,7 +284,11 @@ public final class DeviceRenderers {
         private static void renderSurface(DeviceBlockEntity device, FluidBounds bounds, PoseStack pose,
                                           MultiBufferSource buffer, int light, int overlay,
                                           double y, int rgb, boolean outputSurface) {
+            //? if >=1.21.11 {
+            /* Identifier spriteId = outputSurface ? COOKED_SPRITE
+            *///?} else {
             ResourceLocation spriteId = outputSurface ? COOKED_SPRITE
+            //?}
                     : OIL_ID.equals(String.valueOf(device.fluidId())) ? OIL_SPRITE : WATER_SPRITE;
             TextureAtlas atlas = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS);
             TextureAtlasSprite sprite = atlas.getSprite(spriteId);

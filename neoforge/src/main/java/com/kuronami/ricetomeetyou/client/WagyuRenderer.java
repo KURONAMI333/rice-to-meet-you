@@ -4,14 +4,30 @@ import com.kuronami.ricetomeetyou.register.ModEntities;
 
 import net.minecraft.client.renderer.entity.CowRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.animal.cow.Cow;
+*///?} else {
 import net.minecraft.world.entity.animal.Cow;
+//?}
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 public final class WagyuRenderer {
 
+    //? if >=1.21.11 {
+    /* private static final Identifier TEXTURE =
+    *///?} else {
     private static final ResourceLocation TEXTURE =
+    //?}
+            //? if >=1.21.11 {
+            /* Identifier.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/wagyu.png");
+            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/wagyu.png");
+            //?}
 
     private WagyuRenderer() {
     }
@@ -27,7 +43,11 @@ public final class WagyuRenderer {
         }
 
         @Override
+        //? if >=1.21.11 {
+        /* public Identifier getTextureLocation(Cow cow) {
+        *///?} else {
         public ResourceLocation getTextureLocation(Cow cow) {
+        //?}
             return TEXTURE;
         }
     }

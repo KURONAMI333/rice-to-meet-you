@@ -16,7 +16,11 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -53,7 +57,11 @@ public final class StorageRenderers {
             int seed = (int) container.getBlockPos().asLong();
             StorageKind kind = container.kind();
             PlacementShape shape = kind.placement();
+            //? if >=1.21.11 {
+            /* Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            *///?} else {
             ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            //?}
 
             BakedModel filled = PlacedModels.bakedAt(StorageRenderMath.storageModelId(kind, itemId));
             if (filled != null) {

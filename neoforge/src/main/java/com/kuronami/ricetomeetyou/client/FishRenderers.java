@@ -9,7 +9,11 @@ import net.minecraft.client.model.CodModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 public final class FishRenderers {
@@ -27,11 +31,23 @@ public final class FishRenderers {
     }
 
     private static ModelLayerLocation layer(String name) {
+        //? if >=1.21.11 {
+        /* return new ModelLayerLocation(Identifier.fromNamespaceAndPath("rice_to_meet_you", name), "main");
+        *///?} else {
         return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", name), "main");
+        //?}
     }
 
+    //? if >=1.21.11 {
+    /* private static Identifier texture(String name) {
+    *///?} else {
     private static ResourceLocation texture(String name) {
+    //?}
+        //? if >=1.21.11 {
+        /* return Identifier.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/fish/" + name + ".png");
+        *///?} else {
         return ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/fish/" + name + ".png");
+        //?}
     }
 
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -66,15 +82,27 @@ public final class FishRenderers {
 
     static final class FishRenderer extends MobRenderer<RiceFish, CodModel<RiceFish>> {
 
+        //? if >=1.21.11 {
+        /* private final Identifier texture;
+        *///?} else {
         private final ResourceLocation texture;
+        //?}
 
+        //? if >=1.21.11 {
+        /* FishRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, Identifier texture) {
+        *///?} else {
         FishRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, ResourceLocation texture) {
+        //?}
             super(context, new CodModel<>(context.bakeLayer(layer)), 0.35f);
             this.texture = texture;
         }
 
         @Override
+        //? if >=1.21.11 {
+        /* public Identifier getTextureLocation(RiceFish fish) {
+        *///?} else {
         public ResourceLocation getTextureLocation(RiceFish fish) {
+        //?}
             return this.texture;
         }
 

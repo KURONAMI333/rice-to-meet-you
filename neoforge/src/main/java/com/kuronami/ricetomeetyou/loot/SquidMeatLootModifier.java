@@ -6,10 +6,18 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.animal.squid.Squid;
+*///?} else {
 import net.minecraft.world.entity.animal.Squid;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -56,7 +64,11 @@ public class SquidMeatLootModifier extends LootModifier {
 
     public static void register(RegisterEvent event) {
         event.register(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS,
+                //? if >=1.21.11 {
+                /* Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "squid_meat"),
+                *///?} else {
                 ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "squid_meat"),
+                //?}
                 () -> CODEC);
     }
 }

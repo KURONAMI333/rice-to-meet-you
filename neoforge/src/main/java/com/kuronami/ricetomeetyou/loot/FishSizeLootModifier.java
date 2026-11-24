@@ -9,7 +9,11 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -48,7 +52,11 @@ public class FishSizeLootModifier extends LootModifier {
 
     public static void register(RegisterEvent event) {
         event.register(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS,
+                //? if >=1.21.11 {
+                /* Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "fish_size"),
+                *///?} else {
                 ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "fish_size"),
+                //?}
                 () -> CODEC);
     }
 }

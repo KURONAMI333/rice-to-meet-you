@@ -3,7 +3,11 @@ package com.kuronami.ricetomeetyou.device;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -33,11 +37,19 @@ public final class DeviceCapabilities {
         return new FluidAdapter(be);
     }
 
+    //? if >=1.21.11 {
+    /* private static Identifier fluidId(FluidStack stack) {
+    *///?} else {
     private static ResourceLocation fluidId(FluidStack stack) {
+    //?}
         return stack.isEmpty() ? null : BuiltInRegistries.FLUID.getKey(stack.getFluid());
     }
 
+    //? if >=1.21.11 {
+    /* private static FluidStack fluidStack(Identifier id, int amount) {
+    *///?} else {
     private static FluidStack fluidStack(ResourceLocation id, int amount) {
+    //?}
         if (id == null || amount <= 0) {
             return FluidStack.EMPTY;
         }
@@ -104,7 +116,11 @@ public final class DeviceCapabilities {
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
+            //? if >=1.21.11 {
+            /* Identifier id = fluidId(stack);
+            *///?} else {
             ResourceLocation id = fluidId(stack);
+            //?}
             if (id == null || !id.equals(this.be.acceptedFluid())) {
                 return false;
             }

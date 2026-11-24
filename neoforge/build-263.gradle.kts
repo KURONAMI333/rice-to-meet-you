@@ -43,12 +43,15 @@ repositories {
 }
 
 dependencies {
-    compileOnly("mezz.jei:jei-1.21.1-neoforge:19.70.0.469")
-    // EMI は任意。API だけをコンパイル時に参照し、配布 JAR には入れない。
-    compileOnly("maven.modrinth:emi:1.1.24+1.21.1+neoforge")
+    // 26.3 の JEI API（mod-046 の 26.3 セルと同じ座標）。
+    compileOnly("mezz.jei:jei-26.3-common-api:31.17.0.108") { isTransitive = false }
+    // EMI は 26.3 に無い（#172）: コンパイル対象から除外する。
     // Jade も任意。ツールチップの API だけをコンパイル時に参照する。
     compileOnly("maven.modrinth:jade:15.10.6+neoforge")
 }
+
+// EMI 連携は 1.21.1 専用。26.3 には EMI が無いためソースごと除外する（#172）。
+sourceSets.main.get().java.exclude("com/kuronami/ricetomeetyou/emi/**")
 
 sourceSets {
     create("gametest") {

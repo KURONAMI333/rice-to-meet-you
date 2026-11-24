@@ -10,7 +10,11 @@ import com.kuronami.ricetomeetyou.register.ModDataComponents;
 
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -36,7 +40,11 @@ public final class OrderSheetProperties {
                     List<OrderSheet.Item> items = OrderSheet.itemsFor(form);
                     for (int i = 0; i < items.size(); i++) {
                         int index = i;
+                        //? if >=1.21.11 {
+                        /* Identifier property = Identifier.fromNamespaceAndPath(
+                        *///?} else {
                         ResourceLocation property = ResourceLocation.fromNamespaceAndPath(
+                        //?}
                                 RiceToMeetYou.MODID,
                                 "order_" + OrderSheet.formKey(form) + "_" + items.get(i).key());
                         ItemProperties.register(item, property,

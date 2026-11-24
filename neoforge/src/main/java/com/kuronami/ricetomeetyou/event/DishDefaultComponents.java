@@ -7,7 +7,11 @@ import com.kuronami.ricetomeetyou.dish.DishFood;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
@@ -71,7 +75,11 @@ public final class DishDefaultComponents {
     @SubscribeEvent
     static void addFood(ModifyDefaultComponentsEvent event) {
         for (String path : DISH_PATHS) {
+            //? if >=1.21.11 {
+            /* Identifier id = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+            *///?} else {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+            //?}
             BuiltInRegistries.ITEM.getOptional(id).ifPresent(item ->
                     event.modify(item, builder -> builder.set(DataComponents.FOOD, DishFood.PROPERTIES)));
         }

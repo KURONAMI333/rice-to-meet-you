@@ -6,7 +6,11 @@ import java.util.List;
 import com.kuronami.ricetomeetyou.world.CropData;
 import com.kuronami.ricetomeetyou.world.ModCrops;
 
+//? if >=1.21.11 {
+/* import net.minecraft.world.item.trading.VillagerTrades;
+*///?} else {
 import net.minecraft.world.entity.npc.VillagerTrades;
+//?}
 import net.neoforged.neoforge.event.village.WandererTradesEvent;
 
 public final class WandererTrades {

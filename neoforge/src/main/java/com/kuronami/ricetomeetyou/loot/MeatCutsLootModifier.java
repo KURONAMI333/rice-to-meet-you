@@ -9,11 +9,23 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.registries.Registries;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.animal.chicken.Chicken;
+*///?} else {
 import net.minecraft.world.entity.animal.Chicken;
+//?}
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.animal.cow.Cow;
+*///?} else {
 import net.minecraft.world.entity.animal.Cow;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -85,7 +97,11 @@ public class MeatCutsLootModifier extends LootModifier {
 
     public static void register(RegisterEvent event) {
         event.register(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS,
+                //? if >=1.21.11 {
+                /* Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "meat_cuts"),
+                *///?} else {
                 ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "meat_cuts"),
+                //?}
                 () -> CODEC);
     }
 }

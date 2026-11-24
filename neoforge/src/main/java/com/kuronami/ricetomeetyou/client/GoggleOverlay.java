@@ -9,7 +9,11 @@ import com.kuronami.ricetomeetyou.register.ModItems;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -28,7 +32,11 @@ import java.nio.charset.StandardCharsets;
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
 public final class GoggleOverlay {
 
+    //? if >=1.21.11 {
+    /* private static final Identifier STYLE = Identifier.fromNamespaceAndPath(
+    *///?} else {
     private static final ResourceLocation STYLE = ResourceLocation.fromNamespaceAndPath(
+    //?}
             RiceToMeetYou.MODID, "gather/outline.json");
 
     private static Integer color;

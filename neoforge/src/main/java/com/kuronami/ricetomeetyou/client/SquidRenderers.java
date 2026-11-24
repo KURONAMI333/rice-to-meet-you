@@ -22,11 +22,19 @@ import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.GlowSquidRenderer;
 import net.minecraft.client.renderer.entity.SquidRenderer;
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.GlowSquid;
+//? if >=1.21.11 {
+/* import net.minecraft.world.entity.animal.squid.Squid;
+*///?} else {
 import net.minecraft.world.entity.animal.Squid;
+//?}
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -43,18 +51,38 @@ public final class SquidRenderers {
     public static final ModelLayerLocation SQUID_LAYER = layer("squid");
     public static final ModelLayerLocation GLOW_SQUID_LAYER = layer("glow_squid");
 
+    //? if >=1.21.11 {
+    /* private static final Identifier SQUID_TEXTURE = texture("squid.png");
+    *///?} else {
     private static final ResourceLocation SQUID_TEXTURE = texture("squid.png");
+    //?}
+    //? if >=1.21.11 {
+    /* private static final Identifier GLOW_SQUID_TEXTURE = texture("glow_squid.png");
+    *///?} else {
     private static final ResourceLocation GLOW_SQUID_TEXTURE = texture("glow_squid.png");
+    //?}
 
     private SquidRenderers() {
     }
 
     private static ModelLayerLocation layer(String name) {
+        //? if >=1.21.11 {
+        /* return new ModelLayerLocation(Identifier.fromNamespaceAndPath("rice_to_meet_you", name), "main");
+        *///?} else {
         return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", name), "main");
+        //?}
     }
 
+    //? if >=1.21.11 {
+    /* private static Identifier texture(String name) {
+    *///?} else {
     private static ResourceLocation texture(String name) {
+    //?}
+        //? if >=1.21.11 {
+        /* return Identifier.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/" + name);
+        *///?} else {
         return ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/" + name);
+        //?}
     }
 
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -107,11 +135,19 @@ public final class SquidRenderers {
 
     static final class Renderer<T extends Squid> extends MobRenderer<T, SquidModelImpl<T>> {
 
+        //? if >=1.21.11 {
+        /* private final Identifier texture;
+        *///?} else {
         private final ResourceLocation texture;
+        //?}
         private final boolean glow;
         private final EntityRenderer<T> previous;
 
+        //? if >=1.21.11 {
+        /* Renderer(EntityRendererProvider.Context context, ModelLayerLocation layer, Identifier texture,
+        *///?} else {
         Renderer(EntityRendererProvider.Context context, ModelLayerLocation layer, ResourceLocation texture,
+        //?}
                 boolean glow, EntityRendererProvider<T> previous) {
             super(context, new SquidModelImpl<>(context.bakeLayer(layer)), 0.5F);
             this.texture = texture;
@@ -120,7 +156,11 @@ public final class SquidRenderers {
         }
 
         @Override
+        //? if >=1.21.11 {
+        /* public Identifier getTextureLocation(T squid) {
+        *///?} else {
         public ResourceLocation getTextureLocation(T squid) {
+        //?}
             return this.texture;
         }
 

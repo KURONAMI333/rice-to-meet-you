@@ -17,7 +17,11 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +48,11 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
                     : shape.cell(entry.getKey(), grid.columns(), grid.rows());
             double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
             pose.pushPose();
+            //? if >=1.21.11 {
+            /* Identifier itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
+            *///?} else {
             ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
+            //?}
             BakedModel whole = PlacedModels.bakedWhole(itemId);
             BakedModel placed = whole == null ? PlacedModels.baked(itemId) : null;
             if (whole != null) {
@@ -84,7 +92,11 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             if (cells.containsKey(index)) {
                 continue;
             }
+            //? if >=1.21.11 {
+            /* Identifier id = Identifier.tryParse(shadow.get(index));
+            *///?} else {
             ResourceLocation id = ResourceLocation.tryParse(shadow.get(index));
+            //?}
             if (id == null) {
                 continue;
             }

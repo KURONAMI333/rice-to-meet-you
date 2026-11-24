@@ -10,7 +10,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.ItemStack;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -25,7 +29,11 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
 
     public static final DeviceJadeProvider INSTANCE = new DeviceJadeProvider();
 
+    //? if >=1.21.11 {
+    /* private static final Identifier UID = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "device");
+    *///?} else {
     private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "device");
+    //?}
     private static final String OUTPUT = "washokuOutput";
     private static final String FLUID = "washokuFluid";
     private static final String FLUID_CAPACITY = "washokuFluidCapacity";
@@ -38,7 +46,11 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
     }
 
     @Override
+    //? if >=1.21.11 {
+    /* public Identifier getUid() {
+    *///?} else {
     public ResourceLocation getUid() {
+    //?}
         return UID;
     }
 

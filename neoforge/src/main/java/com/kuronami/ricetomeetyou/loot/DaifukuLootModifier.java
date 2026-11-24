@@ -13,7 +13,11 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -73,7 +77,11 @@ public class DaifukuLootModifier extends LootModifier {
         if (EnchantmentHelper.getItemEnchantmentLevel(enchantments.getHolderOrThrow(Enchantments.SILK_TOUCH), tool) > 0) {
             return generatedLoot;
         }
+        //? if >=1.21.11 {
+        /* Identifier tableId = context.getQueriedLootTableId();
+        *///?} else {
         ResourceLocation tableId = context.getQueriedLootTableId();
+        //?}
         LootTable table = level.getServer().reloadableRegistries()
                 .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, tableId));
         if (table == LootTable.EMPTY) {
@@ -143,7 +151,11 @@ public class DaifukuLootModifier extends LootModifier {
 
     public static void register(RegisterEvent event) {
         event.register(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS,
+                //? if >=1.21.11 {
+                /* Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "daifuku"),
+                *///?} else {
                 ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "daifuku"),
+                //?}
                 () -> CODEC);
     }
 }
