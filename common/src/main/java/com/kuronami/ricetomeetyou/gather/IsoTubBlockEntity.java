@@ -6,6 +6,10 @@ import com.kuronami.ricetomeetyou.storage.ItemPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+//? if >=1.21.11 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?}
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleContainer;
@@ -84,14 +88,35 @@ public final class IsoTubBlockEntity extends BlockEntity {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*protected void saveAdditional(ValueOutput output) {
+        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
+        CompoundTag tag = new CompoundTag();
+    *///?} else {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    //?}
+        //? if <1.21.11 {
         super.saveAdditional(tag, registries);
+        //?}
         ContainerHelper.saveAllItems(tag, this.contents.getItems(), registries);
+    
+            //? if >=1.21.11 {
+            /*output.store("legacy", CompoundTag.CODEC, tag);
+            *///?}
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*protected void loadAdditional(ValueInput input) {
+        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
+        CompoundTag tag = input.read("legacy", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+    *///?} else {
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    //?}
+        //? if <1.21.11 {
         super.loadAdditional(tag, registries);
+        //?}
         ContainerHelper.loadAllItems(tag, this.contents.getItems(), registries);
+    
     }
 }

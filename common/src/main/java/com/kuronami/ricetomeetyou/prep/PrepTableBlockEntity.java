@@ -16,6 +16,10 @@ import com.kuronami.ricetomeetyou.work.WorkSite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+//? if >=1.21.11 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?}
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -393,45 +397,106 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*protected void saveAdditional(ValueOutput output) {
+        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
+        CompoundTag tag = new CompoundTag();
+    *///?} else {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    //?}
+        //? if <1.21.11 {
         super.saveAdditional(tag, registries);
+        //?}
         if (!this.material.isEmpty()) {
+            //? if >=1.21.11 {
+            /* tag.put("material", ((net.minecraft.nbt.CompoundTag) ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, this.material).result().orElseGet(net.minecraft.nbt.CompoundTag::new)));
+            *///?} else {
             tag.put("material", this.material.save(registries));
+            //?}
         }
         if (!this.second.isEmpty()) {
+            //? if >=1.21.11 {
+            /* tag.put("second", ((net.minecraft.nbt.CompoundTag) ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, this.second).result().orElseGet(net.minecraft.nbt.CompoundTag::new)));
+            *///?} else {
             tag.put("second", this.second.save(registries));
+            //?}
         }
         if (!this.tool.isEmpty()) {
+            //? if >=1.21.11 {
+            /* tag.put("tool", ((net.minecraft.nbt.CompoundTag) ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, this.tool).result().orElseGet(net.minecraft.nbt.CompoundTag::new)));
+            *///?} else {
             tag.put("tool", this.tool.save(registries));
+            //?}
         }
         if (!this.materialLeftover.isEmpty()) {
+            //? if >=1.21.11 {
+            /* tag.put("materialLeftover", ((net.minecraft.nbt.CompoundTag) ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, this.materialLeftover).result().orElseGet(net.minecraft.nbt.CompoundTag::new)));
+            *///?} else {
             tag.put("materialLeftover", this.materialLeftover.save(registries));
+            //?}
         }
         if (!this.secondLeftover.isEmpty()) {
+            //? if >=1.21.11 {
+            /* tag.put("secondLeftover", ((net.minecraft.nbt.CompoundTag) ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, this.secondLeftover).result().orElseGet(net.minecraft.nbt.CompoundTag::new)));
+            *///?} else {
             tag.put("secondLeftover", this.secondLeftover.save(registries));
+            //?}
         }
+    
+            //? if >=1.21.11 {
+            /*output.store("legacy", CompoundTag.CODEC, tag);
+            *///?}
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*protected void loadAdditional(ValueInput input) {
+        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
+        CompoundTag tag = input.read("legacy", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+    *///?} else {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    //?}
+        //? if <1.21.11 {
         super.loadAdditional(tag, registries);
+        //?}
         // 空の欄は保存されないので、読む前に空へ戻す（更新パケットで取り除いた物がクライアントに残らないように）。
         this.material = ItemStack.EMPTY;
         this.second = ItemStack.EMPTY;
         this.tool = ItemStack.EMPTY;
         if (tag.contains("material")) {
+            //? if >=1.21.11 {
+            /* this.material = ItemStack.OPTIONAL_CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("material")).result().orElse(ItemStack.EMPTY);
+            *///?} else {
             this.material = ItemStack.parse(registries, tag.get("material")).orElse(ItemStack.EMPTY);
+            //?}
         }
         if (tag.contains("second")) {
+            //? if >=1.21.11 {
+            /* this.second = ItemStack.OPTIONAL_CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("second")).result().orElse(ItemStack.EMPTY);
+            *///?} else {
             this.second = ItemStack.parse(registries, tag.get("second")).orElse(ItemStack.EMPTY);
+            //?}
         }
         if (tag.contains("tool")) {
+            //? if >=1.21.11 {
+            /* this.tool = ItemStack.OPTIONAL_CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("tool")).result().orElse(ItemStack.EMPTY);
+            *///?} else {
             this.tool = ItemStack.parse(registries, tag.get("tool")).orElse(ItemStack.EMPTY);
+            //?}
         }
         this.materialLeftover = tag.contains("materialLeftover")
+                //? if >=1.21.11 {
+                /* ? ItemStack.OPTIONAL_CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("materialLeftover")).result().orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+                *///?} else {
                 ? ItemStack.parse(registries, tag.get("materialLeftover")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+                //?}
         this.secondLeftover = tag.contains("secondLeftover")
+                //? if >=1.21.11 {
+                /* ? ItemStack.OPTIONAL_CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("secondLeftover")).result().orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+                *///?} else {
                 ? ItemStack.parse(registries, tag.get("secondLeftover")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+                //?}
+    
     }
 
     @Override

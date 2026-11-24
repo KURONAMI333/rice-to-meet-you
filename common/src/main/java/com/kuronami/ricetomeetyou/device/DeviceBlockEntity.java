@@ -21,6 +21,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+//? if >=1.21.11 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?}
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
@@ -516,8 +520,16 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*protected void saveAdditional(ValueOutput output) {
+        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
+        CompoundTag tag = new CompoundTag();
+    *///?} else {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    //?}
+        //? if <1.21.11 {
         super.saveAdditional(tag, registries);
+        //?}
         tag.putString("fluid", this.fluidId.toString());
         tag.putInt("water", this.water);
         tag.putInt("progress", this.progress);
@@ -529,15 +541,31 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         ListTag list = new ListTag();
         for (int i = 0; i < SLOTS; i++) {
             ItemStack stack = this.items.get(i);
+            //? if >=1.21.11 {
+            /* CompoundTag entry = stack.isEmpty() ? new CompoundTag() : (CompoundTag) ((net.minecraft.nbt.CompoundTag) ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, stack).result().orElseGet(net.minecraft.nbt.CompoundTag::new));
+            *///?} else {
             CompoundTag entry = stack.isEmpty() ? new CompoundTag() : (CompoundTag) stack.save(registries);
+            //?}
             list.add(entry);
         }
         tag.put("Items", list);
+    
+            //? if >=1.21.11 {
+            /*output.store("legacy", CompoundTag.CODEC, tag);
+            *///?}
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*protected void loadAdditional(ValueInput input) {
+        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
+        CompoundTag tag = input.read("legacy", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+    *///?} else {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    //?}
+        //? if <1.21.11 {
         super.loadAdditional(tag, registries);
+        //?}
         String savedFluid = tag.getString("fluid");
         //? if >=1.21.11 {
         /*this.fluidId = savedFluid.isEmpty() ? WATER_ID : Identifier.parse(savedFluid);
@@ -561,5 +589,6 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             CompoundTag entry = list.getCompound(i);
             this.items.set(i, entry.isEmpty() ? ItemStack.EMPTY : ItemStack.parseOptional(registries, entry));
         }
+    
     }
 }

@@ -18,6 +18,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+//? if >=1.21.11 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?}
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
@@ -241,28 +245,53 @@ public class FishTankBlockEntity extends BlockEntity {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*protected void saveAdditional(ValueOutput output) {
+        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
+        CompoundTag tag = new CompoundTag();
+    *///?} else {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    //?}
+        //? if <1.21.11 {
         super.saveAdditional(tag, registries);
+        //?}
         tag.putBoolean(WATER_KEY, this.water);
         ListTag list = new ListTag();
         for (ItemStack stack : this.fish) {
-            list.add(stack.save(registries, new CompoundTag()));
+            list.add(((net.minecraft.nbt.CompoundTag) ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, stack).result().orElseGet(net.minecraft.nbt.CompoundTag::new)));
         }
         tag.put(FISH_KEY, list);
+    
+            //? if >=1.21.11 {
+            /*output.store("legacy", CompoundTag.CODEC, tag);
+            *///?}
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*protected void loadAdditional(ValueInput input) {
+        HolderLookup.Provider registries = this.level == null ? null : this.level.registryAccess();
+        CompoundTag tag = input.read("legacy", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+    *///?} else {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    //?}
+        //? if <1.21.11 {
         super.loadAdditional(tag, registries);
+        //?}
         this.water = tag.getBoolean(WATER_KEY);
         this.fish.clear();
         ListTag list = tag.getList(FISH_KEY, Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
+            //? if >=1.21.11 {
+            /* ItemStack stack = ItemStack.OPTIONAL_CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, list.getCompound(i)).result().orElse(ItemStack.EMPTY);
+            *///?} else {
             ItemStack stack = ItemStack.parse(registries, list.getCompound(i)).orElse(ItemStack.EMPTY);
+            //?}
             if (!stack.isEmpty()) {
                 this.fish.add(stack);
             }
         }
+    
     }
 
     /** これが無いと sendBlockUpdated が何も送らず、水を入れても魚を放しても入り直すまで見えなかった。 */
@@ -277,7 +306,7 @@ public class FishTankBlockEntity extends BlockEntity {
         tag.putBoolean(WATER_KEY, this.water);
         ListTag list = new ListTag();
         for (ItemStack stack : this.fish) {
-            list.add(stack.save(registries, new CompoundTag()));
+            list.add(((net.minecraft.nbt.CompoundTag) ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, stack).result().orElseGet(net.minecraft.nbt.CompoundTag::new)));
         }
         tag.put(FISH_KEY, list);
         return tag;
