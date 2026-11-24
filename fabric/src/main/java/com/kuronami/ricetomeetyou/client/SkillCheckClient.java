@@ -9,7 +9,11 @@ import java.util.List;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+//? if >=26.3 {
+/*import net.minecraft.util.Util;
+*///?} else {
 import org.lwjgl.glfw.GLFW;
+//?}
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
@@ -26,20 +30,28 @@ import com.kuronami.ricetomeetyou.work.WorkMissRules;
 import com.kuronami.ricetomeetyou.work.WorkProgress;
 
 import net.minecraft.client.Minecraft;
+//? if >=26.1 {
+/*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?} else {
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.gui.GuiGraphics;
+//?}
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 
 public final class SkillCheckClient {
 
@@ -60,7 +72,11 @@ public final class SkillCheckClient {
     private static boolean warningPlayed;
     private static CheckOutcome lastOutcome;
 
+    //? if >=1.21.11 {
+    /*private static final Identifier COLORS = Identifier.fromNamespaceAndPath(
+    *///?} else {
     private static final ResourceLocation COLORS = ResourceLocation.fromNamespaceAndPath(
+    //?}
             RiceToMeetYou.MODID, "skillcheck/colors.json");
 
     private static int needleColor = 0xFFFFFFFF;
@@ -123,7 +139,11 @@ public final class SkillCheckClient {
         frozenUntilMillis = 0L;
         OUTCOMES.clear();
         Minecraft minecraft = Minecraft.getInstance();
+        //? if >=1.21.11 {
+        /*selectedSlotAtStart = minecraft.player != null ? minecraft.player.getInventory().getSelectedSlot() : 0;
+        *///?} else {
         selectedSlotAtStart = minecraft.player != null ? minecraft.player.getInventory().selected : 0;
+        //?}
         stopNeedle();
     }
 
@@ -234,7 +254,11 @@ public final class SkillCheckClient {
 
 
 
+    //? if >=26.1 {
+    /*private static void drawRing(GuiGraphicsExtractor graphics, int cx, int cy, int radius, int color) {
+    *///?} else {
     private static void drawRing(GuiGraphics graphics, int cx, int cy, int radius, int color) {
+    //?}
         for (double degrees = 0.0; degrees < 360.0; degrees += 6.0) {
             double radians = Math.toRadians(degrees - 90.0);
             int x = cx + (int) Math.round(Math.cos(radians) * radius);
@@ -243,8 +267,13 @@ public final class SkillCheckClient {
         }
     }
 
+    //? if >=26.1 {
+    /*private static void drawArc(GuiGraphicsExtractor graphics, int cx, int cy, int radius,
+                                double fromDegrees, double toDegrees, int color) {
+    *///?} else {
     private static void drawArc(GuiGraphics graphics, int cx, int cy, int radius,
                                 double fromDegrees, double toDegrees, int color) {
+    //?}
         for (double degrees = fromDegrees; degrees <= toDegrees; degrees += 2.0) {
             double radians = Math.toRadians(degrees - 90.0);
             int x = cx + (int) Math.round(Math.cos(radians) * radius);
@@ -253,8 +282,13 @@ public final class SkillCheckClient {
         }
     }
 
+    //? if >=26.1 {
+    /*private static void drawNeedle(GuiGraphicsExtractor graphics, int cx, int cy, int radius,
+                                   double angleDegrees, int color) {
+    *///?} else {
     private static void drawNeedle(GuiGraphics graphics, int cx, int cy, int radius,
                                    double angleDegrees, int color) {
+    //?}
         double radians = Math.toRadians(angleDegrees - 90.0);
         for (int step = 0; step <= radius; step += 2) {
             int x = cx + (int) Math.round(Math.cos(radians) * step);
@@ -267,7 +301,11 @@ public final class SkillCheckClient {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.player != null
                 && !minecraft.isPaused()
+                //? if >=26.2 {
+                /*&& minecraft.gui.screen() == null
+                *///?} else {
                 && minecraft.screen == null
+                //?}
                 && minecraft.isWindowActive();
     }
 
@@ -286,14 +324,23 @@ public final class SkillCheckClient {
     }
 
     private static long nowMillis() {
+        //? if >=26.3 {
+        /*return Util.getMillis();
+        *///?} else {
         return (long) (GLFW.glfwGetTime() * 1000.0);
+        //?}
     }
 
     private static boolean spaceWasDown;
 
     /** Fabric の入力・HUD・切断のフックを登録する（NeoForge の @EventBusSubscriber と同じ役割）。 */
     public static void registerInput() {
+        //? if >=26.1 {
+        /*HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "skill_check_hud"),
+                SkillCheckClient::onRender);
+        *///?} else {
         HudRenderCallback.EVENT.register((gui, delta) -> onRender(gui, delta));
+        //?}
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             activeWork = null;
             OUTCOMES.clear();
@@ -306,10 +353,14 @@ public final class SkillCheckClient {
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> blocksUseAt(hit.getBlockPos())
                 ? InteractionResult.CONSUME : InteractionResult.PASS);
         UseItemCallback.EVENT.register((player, level, hand) -> {
+            //? if >=1.21.11 {
+            /*return activeWork == null || !isActive() ? InteractionResult.PASS : InteractionResult.CONSUME;
+            *///?} else {
             if (activeWork == null || !isActive()) {
                 return InteractionResultHolder.pass(player.getItemInHand(hand));
             }
             return InteractionResultHolder.consume(player.getItemInHand(hand));
+            //?}
         });
     }
 
@@ -338,7 +389,11 @@ public final class SkillCheckClient {
         Player player = minecraft.player;
         boolean lookingAtTarget = minecraft.hitResult instanceof BlockHitResult hit
                 && hit.getBlockPos().equals(activeWork.pos());
+        //? if >=1.21.11 {
+        /*boolean sameSlot = player != null && player.getInventory().getSelectedSlot() == selectedSlotAtStart;
+        *///?} else {
         boolean sameSlot = player != null && player.getInventory().selected == selectedSlotAtStart;
+        //?}
         if (!canOperate() || player == null || !sameSlot || !lookingAtTarget) {
             cancelActive();
             return;
@@ -370,7 +425,11 @@ public final class SkillCheckClient {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
+        //? if >=26.3 {
+        /*boolean spaceDown = InputConstants.isKeyDown(InputConstants.KEY_SPACE);
+        *///?} else {
         boolean spaceDown = InputConstants.isKeyDown(minecraft.getWindow().getWindow(), GLFW.GLFW_KEY_SPACE);
+        //?}
         boolean pressed = SkillCheckKeyMappings.SKILL_CHECK.consumeClick() || (spaceDown && !spaceWasDown);
         spaceWasDown = spaceDown;
         if (!pressed) {
@@ -385,7 +444,11 @@ public final class SkillCheckClient {
         stopNeedle();
     }
 
+    //? if >=26.1 {
+    /*public static void onRender(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker tickDelta) {
+    *///?} else {
     public static void onRender(GuiGraphics graphics, net.minecraft.client.DeltaTracker tickDelta) {
+    //?}
         if (activeWork == null && !isActive()) {
             return;
         }
