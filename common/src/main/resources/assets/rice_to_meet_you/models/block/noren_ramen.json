@@ -1,0 +1,8 @@
+{
+  "parent": "rice_to_meet_you:block/noren_base",
+  "textures": {
+    "cloth": "minecraft:block/red_wool",
+    "rod": "minecraft:block/stripped_birch_log",
+    "particle": "minecraft:block/red_wool"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "frame": "minecraft:block/stripped_birch_log",
+    "shelf": "minecraft:block/birch_planks",
+    "back": "minecraft:block/stripped_birch_log",
+    "particle": "minecraft:block/stripped_birch_log"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 2],
+      "to": [15, 1, 14],
+      "faces": {
+        "north": { "texture": "#frame" },
+        "south": { "texture": "#frame" },
+        "west": { "texture": "#frame" },
+        "east": { "texture": "#frame" },
+        "down": { "texture": "#frame", "cullface": "down" },
+        "up": { "texture": "#shelf" }
+      }
+    },
+    {
+      "from": [1, 1, 2],
+      "to": [2, 16, 14],
+      "faces": {
+        "north": { "texture": "#frame" },
+        "south": { "texture": "#frame" },
+        "west": { "texture": "#frame" },
+        "east": { "texture": "#shelf" },
+        "up": { "texture": "#frame" }
+      }
+    },
+    {
+      "from": [14, 1, 2],
+      "to": [15, 16, 14],
+      "faces": {
+        "north": { "texture": "#frame" },
+        "south": { "texture": "#frame" },
+        "west": { "texture": "#shelf" },
+        "east": { "texture": "#frame" },
+        "up": { "texture": "#frame" }
+      }
+    },
+    {
+      "from": [1, 1, 2],
+      "to": [15, 16, 3],
+      "faces": {
+        "north": { "texture": "#back" },
+        "south": { "texture": "#shelf" },
+        "west": { "texture": "#back" },
+        "east": { "texture": "#back" },
+        "up": { "texture": "#frame" }
+      }
+    },
+    {
+      "from": [2, 4, 2],
+      "to": [14, 5, 14],
+      "faces": {
+        "north": { "texture": "#shelf" },
+        "south": { "texture": "#shelf" },
+        "west": { "texture": "#shelf" },
+        "east": { "texture": "#shelf" },
+        "up": { "texture": "#shelf" },
+        "down": { "texture": "#shelf" }
+      }
+    },
+    {
+      "from": [2, 13, 2],
+      "to": [14, 14, 14],
+      "faces": {
+        "north": { "texture": "#shelf" },
+        "south": { "texture": "#shelf" },
+        "west": { "texture": "#shelf" },
+        "east": { "texture": "#shelf" },
+        "up": { "texture": "#shelf" },
+        "down": { "texture": "#shelf" }
+      }
+    },
+    {
+      "from": [1, 15, 2],
+      "to": [15, 16, 14],
+      "faces": {
+        "north": { "texture": "#frame" },
+        "south": { "texture": "#frame" },
+        "west": { "texture": "#frame" },
+        "east": { "texture": "#frame" },
+        "up": { "texture": "#frame" }
+      }
+    }
+  ]
+}

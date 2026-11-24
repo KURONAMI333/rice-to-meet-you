@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "top": "minecraft:block/hay_block_top",
+    "side": "minecraft:block/hay_block_side",
+    "heri": "minecraft:block/green_wool",
+    "particle": "minecraft:block/hay_block_top"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 2, 16],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "down": { "texture": "#side", "cullface": "down" },
+        "up": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [0, 2, 0],
+      "to": [16, 2.02, 1],
+      "faces": {
+        "north": { "texture": "#heri" },
+        "south": { "texture": "#heri" },
+        "west": { "texture": "#heri" },
+        "east": { "texture": "#heri" },
+        "up": { "texture": "#heri" }
+      }
+    },
+    {
+      "from": [0, 2, 15],
+      "to": [16, 2.02, 16],
+      "faces": {
+        "north": { "texture": "#heri" },
+        "south": { "texture": "#heri" },
+        "west": { "texture": "#heri" },
+        "east": { "texture": "#heri" },
+        "up": { "texture": "#heri" }
+      }
+    }
+  ]
+}

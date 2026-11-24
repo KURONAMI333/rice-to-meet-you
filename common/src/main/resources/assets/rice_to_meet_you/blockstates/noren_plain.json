@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "rice_to_meet_you:block/noren_plain" },
+    "facing=east": { "model": "rice_to_meet_you:block/noren_plain", "y": 90 },
+    "facing=south": { "model": "rice_to_meet_you:block/noren_plain", "y": 180 },
+    "facing=west": { "model": "rice_to_meet_you:block/noren_plain", "y": 270 }
+  }
+}

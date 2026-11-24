@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "WWW"
+  ],
+  "key": {
+    "S": { "item": "minecraft:stick" },
+    "W": { "item": "minecraft:blue_wool" }
+  },
+  "result": { "id": "rice_to_meet_you:noren_sushi", "count": 1 }
+}

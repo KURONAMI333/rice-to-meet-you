@@ -53,7 +53,8 @@ public final class ModBlockEntities {
                     ModBlocks.RICE_BIN.get(),
                     ModBlocks.JAR.get(),
                     ModBlocks.FISH_BOX.get(),
-                    ModBlocks.HANGING.get()));
+                    ModBlocks.HANGING.get(),
+                    ModBlocks.DISH_CABINET.get()));
 
     public static final RegistryHolder<BlockEntityType<ToolRackBlockEntity>> TOOL_RACK =
             BLOCK_ENTITY_TYPES.register("tool_rack", () -> Services.PLATFORM.createBlockEntityType(

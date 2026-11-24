@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PGP",
+    "PPP"
+  ],
+  "key": {
+    "P": { "item": "minecraft:birch_planks" },
+    "G": { "item": "minecraft:glass_pane" }
+  },
+  "result": { "id": "rice_to_meet_you:dish_cabinet", "count": 1 }
+}

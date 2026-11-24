@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "PTP",
+    " P "
+  ],
+  "key": {
+    "P": { "item": "minecraft:paper" },
+    "T": { "item": "minecraft:torch" }
+  },
+  "result": { "id": "rice_to_meet_you:red_lantern", "count": 1 }
+}

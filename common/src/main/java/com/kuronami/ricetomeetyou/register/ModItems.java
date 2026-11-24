@@ -157,6 +157,20 @@ public final class ModItems {
             ITEMS.register("fish_box", () -> new BlockItem(ModBlocks.FISH_BOX.get(), new Item.Properties()));
     public static final RegistryHolder<Item> HANGING =
             ITEMS.register("hanging", () -> new BlockItem(ModBlocks.HANGING.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> DISH_CABINET =
+            ITEMS.register("dish_cabinet", () -> new BlockItem(ModBlocks.DISH_CABINET.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> TATAMI =
+            ITEMS.register("tatami", () -> new BlockItem(ModBlocks.TATAMI.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> NOREN_SUSHI =
+            ITEMS.register("noren_sushi", () -> new BlockItem(ModBlocks.NOREN_SUSHI.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> NOREN_RAMEN =
+            ITEMS.register("noren_ramen", () -> new BlockItem(ModBlocks.NOREN_RAMEN.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> NOREN_SWEETS =
+            ITEMS.register("noren_sweets", () -> new BlockItem(ModBlocks.NOREN_SWEETS.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> NOREN_PLAIN =
+            ITEMS.register("noren_plain", () -> new BlockItem(ModBlocks.NOREN_PLAIN.get(), new Item.Properties()));
+    public static final RegistryHolder<Item> RED_LANTERN =
+            ITEMS.register("red_lantern", () -> new BlockItem(ModBlocks.RED_LANTERN.get(), new Item.Properties()));
     public static final RegistryHolder<Item> FISH_TANK =
             ITEMS.register("fish_tank", () -> new BlockItem(ModBlocks.FISH_TANK.get(), new Item.Properties()));
     public static final RegistryHolder<Item> PREP_TABLE_ITEM = ITEMS.register("prep_table",

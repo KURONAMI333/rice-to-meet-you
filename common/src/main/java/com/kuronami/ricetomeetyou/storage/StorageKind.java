@@ -12,7 +12,9 @@ public enum StorageKind {
     FISH_BOX("fish_box", 32, 4,
             new PlacementShape(1, 0, 2, 15, 6, 14, 3.0D / 16.0D, 3, 4, 13, 12)),
     HANGING("hanging", 8, 3,
-            new PlacementShape(0, 0, 5, 16, 16, 11, 0.5D, 3, 8, 13, 8));
+            new PlacementShape(0, 0, 5, 16, 16, 11, 0.5D, 3, 8, 13, 8)),
+    DISH_CABINET("dish_cabinet", 16, 5,
+            new PlacementShape(1, 0, 2, 15, 16, 14, 5.0D / 16.0D, 3, 7, 13, 9));
 
     private final String path;
     private final int capacity;

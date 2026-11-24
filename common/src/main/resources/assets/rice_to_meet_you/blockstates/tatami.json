@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "axis=x": { "model": "rice_to_meet_you:block/tatami" },
+    "axis=z": { "model": "rice_to_meet_you:block/tatami", "y": 90 }
+  }
+}

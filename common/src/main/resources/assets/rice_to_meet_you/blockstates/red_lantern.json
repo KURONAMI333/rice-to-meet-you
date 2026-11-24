@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "hanging=false": { "model": "rice_to_meet_you:block/red_lantern" },
+    "hanging=true": { "model": "rice_to_meet_you:block/red_lantern_hanging" }
+  }
+}

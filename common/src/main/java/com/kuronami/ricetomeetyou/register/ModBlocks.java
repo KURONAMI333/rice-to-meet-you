@@ -8,6 +8,9 @@ import com.kuronami.ricetomeetyou.gather.FishTankBlock;
 import com.kuronami.ricetomeetyou.gather.IsoTubBlock;
 import com.kuronami.ricetomeetyou.gather.ShellfishBlock;
 import com.kuronami.ricetomeetyou.gather.TrapBlock;
+import com.kuronami.ricetomeetyou.furniture.NorenBlock;
+import com.kuronami.ricetomeetyou.furniture.RedLanternBlock;
+import com.kuronami.ricetomeetyou.furniture.TatamiBlock;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
@@ -100,6 +103,14 @@ public final class ModBlocks {
             BLOCKS.register("fish_box", () -> new FoodContainerBlock(StorageKind.FISH_BOX));
     public static final RegistryHolder<Block> HANGING =
             BLOCKS.register("hanging", () -> new FoodContainerBlock(StorageKind.HANGING));
+    public static final RegistryHolder<Block> DISH_CABINET =
+            BLOCKS.register("dish_cabinet", () -> new FoodContainerBlock(StorageKind.DISH_CABINET));
+    public static final RegistryHolder<Block> TATAMI = BLOCKS.register("tatami", TatamiBlock::new);
+    public static final RegistryHolder<Block> NOREN_SUSHI = BLOCKS.register("noren_sushi", NorenBlock::new);
+    public static final RegistryHolder<Block> NOREN_RAMEN = BLOCKS.register("noren_ramen", NorenBlock::new);
+    public static final RegistryHolder<Block> NOREN_SWEETS = BLOCKS.register("noren_sweets", NorenBlock::new);
+    public static final RegistryHolder<Block> NOREN_PLAIN = BLOCKS.register("noren_plain", NorenBlock::new);
+    public static final RegistryHolder<Block> RED_LANTERN = BLOCKS.register("red_lantern", RedLanternBlock::new);
     public static final RegistryHolder<Block> PREP_TABLE = BLOCKS.register("prep_table", PrepTableBlock::new);
     public static final RegistryHolder<Block> ISO_TUB = BLOCKS.register("iso_tub", IsoTubBlock::new);
 
