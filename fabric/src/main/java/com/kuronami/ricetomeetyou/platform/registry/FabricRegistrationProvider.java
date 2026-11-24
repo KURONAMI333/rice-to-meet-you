@@ -24,18 +24,18 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
     private final Collection<RegistryHolder<T>> entriesView = Collections.unmodifiableCollection(entries);
 
     //? if >=26.1 {
-    /*private static final ThreadLocal<ResourceKey<net.minecraft.world.level.block.Block>> PENDING_BLOCK_ID =
-            new ThreadLocal<>();
+    /*private static final ThreadLocal<java.util.Deque<ResourceKey<net.minecraft.world.level.block.Block>>>
+            PENDING_BLOCK_IDS = ThreadLocal.withInitial(java.util.ArrayDeque::new);
 
     public static ResourceKey<net.minecraft.world.level.block.Block> pendingBlockId() {
-        return PENDING_BLOCK_ID.get();
+        return PENDING_BLOCK_IDS.get().peek();
     }
 
-    private static final ThreadLocal<ResourceKey<net.minecraft.world.item.Item>> PENDING_ITEM_ID =
-            new ThreadLocal<>();
+    private static final ThreadLocal<java.util.Deque<ResourceKey<net.minecraft.world.item.Item>>>
+            PENDING_ITEM_IDS = ThreadLocal.withInitial(java.util.ArrayDeque::new);
 
     public static ResourceKey<net.minecraft.world.item.Item> pendingItemId() {
-        return PENDING_ITEM_ID.get();
+        return PENDING_ITEM_IDS.get().peek();
     }
     *///?}
 
@@ -53,24 +53,21 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
         //?}
         //? if >=26.1 {
         /*        R obj;
-        if (this.registry == BuiltInRegistries.BLOCK) {
-            @SuppressWarnings("unchecked")
-            ResourceKey<net.minecraft.world.level.block.Block> blockKey =
-                    (ResourceKey<net.minecraft.world.level.block.Block>) (ResourceKey<?>) ResourceKey.create(
-                            net.minecraft.core.registries.Registries.BLOCK, id);
-            PENDING_BLOCK_ID.set(blockKey);
-        } else if (this.registry == BuiltInRegistries.ITEM) {
-            @SuppressWarnings("unchecked")
-            ResourceKey<net.minecraft.world.item.Item> itemKey =
-                    (ResourceKey<net.minecraft.world.item.Item>) (ResourceKey<?>) ResourceKey.create(
-                            net.minecraft.core.registries.Registries.ITEM, id);
-            PENDING_ITEM_ID.set(itemKey);
-        }
+        @SuppressWarnings("unchecked")
+        ResourceKey<net.minecraft.world.level.block.Block> blockKey =
+                (ResourceKey<net.minecraft.world.level.block.Block>) (ResourceKey<?>) ResourceKey.create(
+                        net.minecraft.core.registries.Registries.BLOCK, id);
+        @SuppressWarnings("unchecked")
+        ResourceKey<net.minecraft.world.item.Item> itemKey =
+                (ResourceKey<net.minecraft.world.item.Item>) (ResourceKey<?>) ResourceKey.create(
+                        net.minecraft.core.registries.Registries.ITEM, id);
+        PENDING_BLOCK_IDS.get().push(blockKey);
+        PENDING_ITEM_IDS.get().push(itemKey);
         try {
             obj = Registry.register(this.registry, id, factory.get());
         } finally {
-            PENDING_BLOCK_ID.remove();
-            PENDING_ITEM_ID.remove();
+            PENDING_BLOCK_IDS.get().pop();
+            PENDING_ITEM_IDS.get().pop();
         }
         *///?} else {
         final R obj = Registry.register(this.registry, id, factory.get());

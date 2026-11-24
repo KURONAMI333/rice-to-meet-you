@@ -19,8 +19,8 @@ public final class WandererTrades {
                     net.minecraft.world.item.trading.VillagerTrade.builder(
                             new net.minecraft.world.item.trading.TradeCost(
                                     net.minecraft.world.item.Items.EMERALD, 2),
-                            net.minecraft.world.item.ItemStackTemplate.fromStack(
-                                    new net.minecraft.world.item.ItemStack(ModCrops.seed(crop.id()).asItem())),
+                            new net.minecraft.world.item.ItemStackTemplate(
+                                    ModCrops.seed(crop.id()).asItem()),
                             12, 1, 0.0F).build();
             @SuppressWarnings("unchecked")
             net.minecraft.core.Registry<net.minecraft.world.item.trading.VillagerTrade> registry =

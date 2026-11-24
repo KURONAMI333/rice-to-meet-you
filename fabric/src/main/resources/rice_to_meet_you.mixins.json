@@ -39,7 +39,7 @@
     "TeahouseStepSoundMixin",
     "TsubakiPowderSnowMixin",
     "WaterAmbientCapMixin",
-    "FabricEffectEventMixin"
+    "FabricEffectEventMixin"${empty_ingredient_mixin}
   ],
   "client": [
     "LocalPlayerNoSlowMixin",

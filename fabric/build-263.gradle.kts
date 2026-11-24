@@ -95,7 +95,8 @@ tasks.named<ProcessResources>("processResources") {
         "java_version" to javaVersion,
         "emi_entrypoint" to "",
         "emi_suggest" to "",
-        "range_select_mixin" to ",\n    \"RangeSelectPropertiesMixin\""
+        "range_select_mixin" to ",\n    \"RangeSelectPropertiesMixin\"",
+        "empty_ingredient_mixin" to ",\n    \"EmptyIngredientMixin\""
     )
     filesMatching(listOf("pack.mcmeta", "fabric.mod.json", "*.mixins.json")) {
         expand(expandProps)
