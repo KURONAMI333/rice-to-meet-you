@@ -16,6 +16,7 @@
     "FabricMobTargetMixin",
     "FabricPhantomSpawnMixin",
     "FabricPlayerCloneMixin",
+    "FabricSnowlandFrictionMixin",
     "FabricXpPickupMixin",
     "DiveGearAirMixin",
     "DoyoNoUshiExhaustionMixin",
@@ -37,7 +38,8 @@
     "FabricEffectEventMixin"
   ],
   "client": [
-    "LocalPlayerNoSlowMixin"
+    "LocalPlayerNoSlowMixin",
+    "FabricTipsyCameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1
