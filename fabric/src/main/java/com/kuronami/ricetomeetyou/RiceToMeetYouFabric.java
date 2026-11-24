@@ -1,7 +1,13 @@
 package com.kuronami.ricetomeetyou;
 
 import com.kuronami.ricetomeetyou.device.FabricCapabilities;
+import com.kuronami.ricetomeetyou.config.DevFastForwardConfig;
+import com.kuronami.ricetomeetyou.config.FishConfig;
+import com.kuronami.ricetomeetyou.config.SquidConfig;
+import com.kuronami.ricetomeetyou.device.WaitTime;
 import com.kuronami.ricetomeetyou.dish.PufferfishNigiri;
+import com.kuronami.ricetomeetyou.entity.SquidAppearance;
+import com.kuronami.ricetomeetyou.fish.FishParams;
 import com.kuronami.ricetomeetyou.entity.Wagyu;
 import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.network.WorkNetwork;
@@ -29,6 +35,9 @@ public class RiceToMeetYouFabric implements ModInitializer {
         PufferfishNigiri.register();
         FabricMenus.register();
         FabricCapabilities.register();
+        SquidAppearance.setConfigured(SquidConfig::replaceSquid);
+        WaitTime.setConfiguredMultiplier(DevFastForwardConfig::fermentMultiplier);
+        FishParams.set(FishConfig::params);
         WorkNetwork.register();
         FabricEventBridge.register();
         FabricDefaultAttributeRegistry.register(net.minecraft.world.entity.EntityType.PLAYER,
