@@ -114,6 +114,11 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
+        if (!player.getMainHandItem().isEmpty()) {
+            // 物を持った時は useItemOn 側（TableSurface.useWithItem）だけが器を扱う。
+            // ここへ来ても、天板の上の器を勝手に食べない。
+            return InteractionResult.PASS;
+        }
         return TableSurface.useWithBareHand(level, pos, player);
     }
 

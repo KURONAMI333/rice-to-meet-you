@@ -217,11 +217,12 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                 || tryPrepStroke(level, table, pos, ItemStack.EMPTY))) {
             return InteractionResult.SUCCESS;
         }
-        if (action == PrepTableActions.Action.VESSEL_INTERACT) {
+        boolean bareHand = player.getMainHandItem().isEmpty();
+        if (bareHand && action == PrepTableActions.Action.VESSEL_INTERACT) {
             return com.kuronami.ricetomeetyou.serving.TableSurface.eatFromAbove(level, pos, player)
                     ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
-        if (action == PrepTableActions.Action.TAKE_FROM_VESSEL) {
+        if (bareHand && action == PrepTableActions.Action.TAKE_FROM_VESSEL) {
             return com.kuronami.ricetomeetyou.serving.TableSurface.takeVesselAbove(level, pos, player)
                     ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
