@@ -30,6 +30,13 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
     public static ResourceKey<net.minecraft.world.level.block.Block> pendingBlockId() {
         return PENDING_BLOCK_ID.get();
     }
+
+    private static final ThreadLocal<ResourceKey<net.minecraft.world.item.Item>> PENDING_ITEM_ID =
+            new ThreadLocal<>();
+
+    public static ResourceKey<net.minecraft.world.item.Item> pendingItemId() {
+        return PENDING_ITEM_ID.get();
+    }
     *///?}
 
     private FabricRegistrationProvider(Registry<T> registry, String modid) {
@@ -45,18 +52,25 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
         final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(this.modid, name);
         //?}
         //? if >=26.1 {
-        /*R obj;
+        /*        R obj;
         if (this.registry == BuiltInRegistries.BLOCK) {
             @SuppressWarnings("unchecked")
             ResourceKey<net.minecraft.world.level.block.Block> blockKey =
                     (ResourceKey<net.minecraft.world.level.block.Block>) (ResourceKey<?>) ResourceKey.create(
                             net.minecraft.core.registries.Registries.BLOCK, id);
             PENDING_BLOCK_ID.set(blockKey);
+        } else if (this.registry == BuiltInRegistries.ITEM) {
+            @SuppressWarnings("unchecked")
+            ResourceKey<net.minecraft.world.item.Item> itemKey =
+                    (ResourceKey<net.minecraft.world.item.Item>) (ResourceKey<?>) ResourceKey.create(
+                            net.minecraft.core.registries.Registries.ITEM, id);
+            PENDING_ITEM_ID.set(itemKey);
         }
         try {
             obj = Registry.register(this.registry, id, factory.get());
         } finally {
             PENDING_BLOCK_ID.remove();
+            PENDING_ITEM_ID.remove();
         }
         *///?} else {
         final R obj = Registry.register(this.registry, id, factory.get());
