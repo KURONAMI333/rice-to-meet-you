@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${description}",
+  "authors": [
+    "${mod_author}"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/rice-to-meet-you",
+    "issues": "https://www.curseforge.com/minecraft/mc-mods/rice-to-meet-you",
+    "sources": "https://github.com/KURONAMI333/rice-to-meet-you"
+  },
+  "license": "${license}",
+  "icon": "${mod_id}.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.kuronami.ricetomeetyou.RiceToMeetYouFabric"
+    ],
+    "client": [
+      "com.kuronami.ricetomeetyou.client.RiceToMeetYouFabricClient"
+    ]
+  },
+  "mixins": [
+    "${mod_id}.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "fabric-api": "*",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  },
+  "suggests": {
+    "jei": "*",
+    "emi": "*",
+    "jade": "*"
+  }
+}

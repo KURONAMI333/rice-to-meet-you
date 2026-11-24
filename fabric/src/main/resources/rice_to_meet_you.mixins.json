@@ -1,0 +1,34 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.kuronami.ricetomeetyou.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AsagaoClimbMixin",
+    "DiveGearAirMixin",
+    "DoyoNoUshiExhaustionMixin",
+    "EntityWaterCurrentMixin",
+    "HotateBoatSpeedMixin",
+    "KuidaoreEatMixin",
+    "KyubanClimbMixin",
+    "LivingEntityWaterfallMixin",
+    "MashimashiFoodCapMixin",
+    "MashimashiFoodOwnerBindMixin",
+    "MedetaiBreedingMixin",
+    "PurupuuBounceMixin",
+    "SnowlandFrictionMixin",
+    "ShimatsuHurtMixin",
+    "SolsticeFreezeMixin",
+    "TachiguiEatSpeedMixin",
+    "TeahouseStepSoundMixin",
+    "TsubakiPowderSnowMixin",
+    "WaterAmbientCapMixin"
+  ],
+  "client": [
+    "LocalPlayerNoSlowMixin",
+    "TipsyCameraMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

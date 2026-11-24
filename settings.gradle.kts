@@ -27,6 +27,9 @@ stonecutter {
         branch("neoforge") {
             version("1.21.1", "1.21.1").buildscript("build-1211.gradle.kts")
         }
+        branch("fabric") {
+            version("1.21.1", "1.21.1").buildscript("build-1211.gradle.kts")
+        }
 
         vcsVersion = "1.21.1"
     }
