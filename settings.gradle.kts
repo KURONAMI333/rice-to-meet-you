@@ -18,11 +18,14 @@ stonecutter {
     create(rootProject) {
         version("1.21.1", "1.21.1")
 
+        // モジュール = ブランチ。ノードごとに buildscript を差し替える (mod-046 と同じ形)。
         branch("common") {
+            // 通常版は既定の build.gradle.kts を使う。1.20.1 を足す時に
+            // version("1.20.1", "1.20.1").buildscript("build-1201.gradle.kts") を足せる。
             version("1.21.1", "1.21.1")
         }
         branch("neoforge") {
-            version("1.21.1", "1.21.1").buildscript("build-neoforge.gradle.kts")
+            version("1.21.1", "1.21.1").buildscript("build-1211.gradle.kts")
         }
 
         vcsVersion = "1.21.1"
