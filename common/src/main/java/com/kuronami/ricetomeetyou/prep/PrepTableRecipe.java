@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.prep;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.kuronami.ricetomeetyou.Ingredients;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -81,9 +82,9 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                            int strokes, ItemStack result, ItemStack byproduct) {
         this.type = type;
         this.serializer = serializer;
-        this.input = input == null ? Ingredient.of() : input;
+        this.input = input == null ? Ingredients.empty() : input;
         this.tool = tool;
-        this.second = second == null ? Ingredient.of() : second;
+        this.second = second == null ? Ingredients.empty() : second;
         this.strokes = Math.max(1, strokes);
         this.result = result;
         this.byproduct = byproduct == null ? ItemStack.EMPTY : byproduct;
@@ -314,7 +315,7 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                     ResourceLocation.CODEC.optionalFieldOf("tool").forGetter(recipe ->
                     //?}
                             recipe.tool() == null ? java.util.Optional.empty() : java.util.Optional.of(recipe.tool())),
-                    Ingredient.CODEC.optionalFieldOf("second", Ingredient.of()).forGetter(PrepTableRecipe::second),
+                    Ingredient.CODEC.optionalFieldOf("second", Ingredients.empty()).forGetter(PrepTableRecipe::second),
                     Codec.INT.optionalFieldOf("strokes", 1).forGetter(PrepTableRecipe::strokes),
                     ItemStack.CODEC.fieldOf("result").forGetter(PrepTableRecipe::result),
                     ItemStack.CODEC.optionalFieldOf("byproduct", ItemStack.EMPTY)
@@ -337,11 +338,11 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
                             //? if >=1.21.11 {
                             /*new PrepTableRecipe(type, registeredSerializer, input,
                                     tool.equals(NO_TOOL) ? null : tool,
-                                    second.isEmpty() ? Ingredient.of() : second.get(0), strokes, result, byproduct)
+                                    second.isEmpty() ? Ingredients.empty() : second.get(0), strokes, result, byproduct)
                             *///?} else {
                             new PrepTableRecipe(type, this, input,
                                     tool.equals(NO_TOOL) ? null : tool,
-                                    second.isEmpty() ? Ingredient.of() : second.get(0), strokes, result, byproduct)
+                                    second.isEmpty() ? Ingredients.empty() : second.get(0), strokes, result, byproduct)
                             //?}
                             );
         }

@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.prep;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.kuronami.ricetomeetyou.Ingredients;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -62,8 +63,8 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                       //?}
         this.type = type;
         this.serializer = serializer;
-        this.input = input == null ? Ingredient.of() : input;
-        this.second = second == null ? Ingredient.of() : second;
+        this.input = input == null ? Ingredients.empty() : input;
+        this.second = second == null ? Ingredients.empty() : second;
         this.materialCount = Math.max(1, materialCount);
         this.result = result;
         this.partQuality = partQuality;
@@ -224,7 +225,7 @@ public final class GripRecipe implements Recipe<CraftingInput> {
             this.type = type;
             this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Ingredient.CODEC.fieldOf("input").forGetter(GripRecipe::input),
-                    Ingredient.CODEC.optionalFieldOf("second", Ingredient.of()).forGetter(GripRecipe::second),
+                    Ingredient.CODEC.optionalFieldOf("second", Ingredients.empty()).forGetter(GripRecipe::second),
                     Codec.INT.optionalFieldOf("material_count", 1).forGetter(GripRecipe::materialCount),
                     ItemStack.CODEC.fieldOf("result").forGetter(GripRecipe::result),
                     Codec.BOOL.optionalFieldOf("part_quality", false).forGetter(GripRecipe::partQuality),
