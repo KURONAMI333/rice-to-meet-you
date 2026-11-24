@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import net.fabricmc.fabric.api.client.model.loading.v1.FabricBakedModelManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.model.BakedModel;
@@ -55,8 +56,8 @@ public final class PlacedModels {
             return null;
         }
         ModelManager manager = Minecraft.getInstance().getModelManager();
-        BakedModel model = manager.getModel(new ModelResourceLocation(modelId, "standalone"));
-        return model == manager.getMissingModel() ? null : model;
+        BakedModel model = ((FabricBakedModelManager) manager).getModel(modelId);
+        return model == null || model == manager.getMissingModel() ? null : model;
     }
 
     /** Whole-vessel model (block coordinates of the vessel), or null. */
