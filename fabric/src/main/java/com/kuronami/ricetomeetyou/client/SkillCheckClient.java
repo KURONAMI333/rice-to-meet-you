@@ -32,6 +32,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 
 public final class SkillCheckClient {
 
@@ -280,4 +288,135 @@ public final class SkillCheckClient {
     private static long nowMillis() {
         return (long) (GLFW.glfwGetTime() * 1000.0);
     }
+
+    private static boolean spaceWasDown;
+
+    /** Fabric の入力・HUD・切断のフックを登録する（NeoForge の @EventBusSubscriber と同じ役割）。 */
+    public static void registerInput() {
+        HudRenderCallback.EVENT.register((gui, delta) -> onRender(gui, delta));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            activeWork = null;
+            OUTCOMES.clear();
+            stopNeedle();
+            heldMillis = 0L;
+            nextNeedle = 0;
+            frozenUntilMillis = 0L;
+            lastTickMillis = 0L;
+        });
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> blocksUseAt(hit.getBlockPos())
+                ? InteractionResult.CONSUME : InteractionResult.PASS);
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            if (activeWork == null || !isActive()) {
+                return InteractionResultHolder.pass(player.getItemInHand(hand));
+            }
+            return InteractionResultHolder.consume(player.getItemInHand(hand));
+        });
+    }
+
+    private static boolean blocksUseAt(BlockPos pos) {
+        return activeWork != null && activeWork.pos().equals(pos);
+    }
+
+    public static boolean isJumpingBlocked() {
+        return isActive() || activeWork != null;
+    }
+
+    public static void onClientTick() {
+        if (activeWork == null) {
+            if (!canOperate() && isActive()) {
+                stopNeedle();
+            }
+            pollKey();
+            return;
+        }
+
+        long now = nowMillis();
+        long delta = lastTickMillis == 0L ? 0L : now - lastTickMillis;
+        lastTickMillis = now;
+
+        Minecraft minecraft = Minecraft.getInstance();
+        Player player = minecraft.player;
+        boolean lookingAtTarget = minecraft.hitResult instanceof BlockHitResult hit
+                && hit.getBlockPos().equals(activeWork.pos());
+        boolean sameSlot = player != null && player.getInventory().selected == selectedSlotAtStart;
+        if (!canOperate() || player == null || !sameSlot || !lookingAtTarget) {
+            cancelActive();
+            return;
+        }
+
+        if (!minecraft.options.keyUse.isDown() || isActive()
+                || WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L) {
+            return;
+        }
+
+        heldMillis = Math.min(totalMillis(), heldMillis + delta);
+        if (nextNeedle < activeWork.needleFractions().size()
+                && heldMillis >= activeWork.needleFractions().get(nextNeedle) * totalMillis()) {
+            double center = nextNeedle < activeWork.bandCenters().size()
+                    ? activeWork.bandCenters().get(nextNeedle) : 180.0D;
+            begin(center);
+            nextNeedle++;
+            return;
+        }
+        if (heldMillis >= totalMillis()) {
+            completeActive();
+        }
+        pollKey();
+    }
+
+    private static void pollKey() {
+        if (!isActive() || !canOperate()) {
+            spaceWasDown = false;
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean spaceDown = InputConstants.isKeyDown(minecraft.getWindow().getWindow(), GLFW.GLFW_KEY_SPACE);
+        boolean pressed = SkillCheckKeyMappings.SKILL_CHECK.consumeClick() || (spaceDown && !spaceWasDown);
+        spaceWasDown = spaceDown;
+        if (!pressed) {
+            return;
+        }
+        long elapsed = nowMillis() - SkillCheckConfig.INPUT_DELAY_COMPENSATION_MILLIS.get() - needleStartMillis;
+        if (elapsed < 0) {
+            return;
+        }
+        lastOutcome = SkillCheckJudge.judge(elapsed, bandCenter, SkillCheckSpec.DEFAULT);
+        recordNeedleOutcome(lastOutcome);
+        stopNeedle();
+    }
+
+    public static void onRender(GuiGraphics graphics, net.minecraft.client.DeltaTracker tickDelta) {
+        if (activeWork == null && !isActive()) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        int centerX = minecraft.getWindow().getGuiScaledWidth() / 2;
+        int centerY = minecraft.getWindow().getGuiScaledHeight() / 2 + 40;
+        int radius = 36;
+
+        ensureColors();
+        drawRing(graphics, centerX, centerY, radius, backgroundColor);
+
+        if (isActive()) {
+            double goodHalf = SkillCheckSpec.DEFAULT.goodHalfWidthDegrees();
+            double greatHalf = SkillCheckSpec.DEFAULT.greatHalfWidthDegrees();
+            drawArc(graphics, centerX, centerY, radius, bandCenter - goodHalf, bandCenter + goodHalf, bandColor);
+            drawArc(graphics, centerX, centerY, radius, bandCenter - greatHalf, bandCenter + greatHalf, greatColor);
+            long elapsed = nowMillis() - needleStartMillis;
+            if (elapsed < 0L) {
+                drawRing(graphics, centerX, centerY, radius + 3, needleColor);
+            } else {
+                double angle = SkillCheckJudge.angleAt(elapsed, SkillCheckSpec.DEFAULT);
+                drawNeedle(graphics, centerX, centerY, radius, angle, needleColor);
+            }
+        }
+
+        int gaugeWidth = 120;
+        int gaugeX = centerX - gaugeWidth / 2;
+        int gaugeY = centerY + radius + 16;
+        graphics.fill(gaugeX - 1, gaugeY - 1, gaugeX + gaugeWidth + 1, gaugeY + 7, backgroundColor);
+        int filled = activeWork == null ? 0 : (int) (gaugeWidth * heldMillis / totalMillis());
+        graphics.fill(gaugeX, gaugeY, gaugeX + filled, gaugeY + 5, gaugeColor);
+    }
+
 }
