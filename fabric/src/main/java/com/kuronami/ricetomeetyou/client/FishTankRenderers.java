@@ -53,9 +53,6 @@ public final class FishTankRenderers {
             if (level == null) {
                 return;
             }
-            if (tank.hasWater()) {
-                renderSurface(poseStack, buffer, packedLight, packedOverlay);
-            }
             List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, tank.getBlockPos());
             if (cluster.isEmpty() || cluster.get(0) != tank) {
                 return;
@@ -67,6 +64,7 @@ public final class FishTankRenderers {
             }
             long time = level.getGameTime() + (long) partialTick;
             List<ItemStack> fish = FishTankBlockEntity.allFish(cluster);
+            BlockPos origin = tank.getBlockPos();
             for (int i = 0; i < fish.size(); i++) {
                 ItemStack stack = fish.get(i);
                 FishSpecies species = FishSpecies.forFishItem(stack.getItem()).orElse(null);
@@ -86,9 +84,9 @@ public final class FishTankRenderers {
                 BlockPos cell = waterCells.get(i % waterCells.size());
                 float phase = (time * 0.045F) + i * 1.7F;
                 poseStack.pushPose();
-                poseStack.translate(cell.getX() + 0.5F + Math.sin(phase) * 0.18F,
-                        cell.getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
-                        cell.getZ() + 0.5F + Math.cos(phase) * 0.18F);
+                poseStack.translate(cell.getX() - origin.getX() + 0.5F + Math.sin(phase) * 0.18F,
+                        cell.getY() - origin.getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
+                        cell.getZ() - origin.getZ() + 0.5F + Math.cos(phase) * 0.18F);
                 poseStack.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.cos(phase) * 0.8F));
                 float scale = Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F));
                 poseStack.scale(scale, scale, scale);
@@ -99,6 +97,9 @@ public final class FishTankRenderers {
                         buffer.getBuffer(RenderType.entityCutout(texture)),
                         packedLight, packedOverlay, 0xFFFFFFFF);
                 poseStack.popPose();
+            }
+            if (tank.hasWater()) {
+                renderSurface(poseStack, buffer, packedLight, packedOverlay);
             }
         }
 
