@@ -1,0 +1,33 @@
+package com.kuronami.ricetomeetyou.platform;
+
+import java.util.List;
+
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+//? if >=1.21.11 {
+/*import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.crafting.RecipeManager;
+*///?}
+
+/** Lists every registered recipe of a type, independent of the recipe-manager API change. */
+public final class RecipeQueries {
+
+    private RecipeQueries() {
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> allOf(Level level, RecipeType<T> type) {
+        //? if >=1.21.11 {
+        /*RecipeManager manager = ((ServerLevel) level).getRecipeManager();
+        return manager.getRecipes().stream()
+                .filter(holder -> holder.value().getType() == type)
+                .map(holder -> (RecipeHolder<T>) holder)
+                .toList();
+        *///?} else {
+        return (List<RecipeHolder<T>>) (List<?>) level.getRecipeManager().getAllRecipesFor(type);
+        //?}
+    }
+}

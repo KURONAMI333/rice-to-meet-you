@@ -14,8 +14,10 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -107,6 +109,23 @@ public final class ToolRackBlock extends Block implements EntityBlock {
         return (back ? 2 : 0) + (right ? 1 : 0);
     }
 
+    //? if >=1.21.11 {
+    /*    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
+        BlockState newState = Blocks.AIR.defaultBlockState();
+        if (!state.is(newState.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof ToolRackBlockEntity rack) {
+                for (int slot = 0; slot < rack.itemPort().getSlots(); slot++) {
+                    ItemStack stack = rack.itemPort().getStackInSlot(slot);
+                    if (!stack.isEmpty()) {
+                        Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D,
+                                pos.getZ() + 0.5D, stack.copy());
+                    }
+                }
+            }
+            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
+        }
+    }    *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
@@ -122,4 +141,6 @@ public final class ToolRackBlock extends Block implements EntityBlock {
             super.onRemove(state, level, pos, newState, isMoving);
         }
     }
+    //?}
+
 }

@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.DispenserMenu;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -70,6 +71,24 @@ public final class IsoTubBlock extends Block implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
+    //? if >=1.21.11 {
+    /*    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
+        BlockState newState = Blocks.AIR.defaultBlockState();
+        if (!state.is(newState.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof IsoTubBlockEntity tub) {
+                for (int i = 0; i < tub.contents().getContainerSize(); i++) {
+                    var stack = tub.contents().getItem(i);
+                    if (!stack.isEmpty()) {
+                        Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D,
+                                pos.getZ() + 0.5D, stack);
+                    }
+                }
+                tub.contents().clearContent();
+            }
+            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
+        }
+    }    *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
@@ -86,4 +105,6 @@ public final class IsoTubBlock extends Block implements EntityBlock {
             super.onRemove(state, level, pos, newState, isMoving);
         }
     }
+    //?}
+
 }

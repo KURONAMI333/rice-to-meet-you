@@ -5,6 +5,7 @@ import java.util.List;
 import com.kuronami.ricetomeetyou.dish.DishFood;
 import com.kuronami.ricetomeetyou.dish.Ingredient;
 import com.kuronami.ricetomeetyou.dish.IngredientListData;
+import com.kuronami.ricetomeetyou.platform.RecipeQueries;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
@@ -30,7 +31,7 @@ public final class GripRecipes {
             return null;
         }
         for (RecipeHolder<GripRecipe> holder
-                : level.getRecipeManager().getAllRecipesFor(ModRecipes.GRIP_TYPE.get())) {
+                : RecipeQueries.allOf(level, ModRecipes.GRIP_TYPE.get())) {
             if (holder.value().matches(material, second)) {
                 return holder;
             }
@@ -45,7 +46,7 @@ public final class GripRecipes {
         }
         RecipeHolder<GripRecipe> withoutTool = null;
         for (RecipeHolder<GripRecipe> holder
-                : level.getRecipeManager().getAllRecipesFor(ModRecipes.GRIP_TYPE.get())) {
+                : RecipeQueries.allOf(level, ModRecipes.GRIP_TYPE.get())) {
             if (!holder.value().matches(material, second, held, tableTool)) {
                 continue;
             }

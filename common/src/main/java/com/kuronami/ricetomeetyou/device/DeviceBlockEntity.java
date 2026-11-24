@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.kuronami.ricetomeetyou.fish.LiveFish;
+import com.kuronami.ricetomeetyou.platform.RecipeQueries;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityRules;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
@@ -177,14 +178,13 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
         CraftingInput input = CraftingInput.of(3, 1,
                 List.of(this.items.get(INPUT_A), this.items.get(INPUT_B), this.items.get(INPUT_C)));
-        RecipeManager manager = this.level.getRecipeManager();
         Optional<net.minecraft.world.item.crafting.RecipeHolder<DeviceRecipe>> found;
         if (input.isEmpty()) {
-            found = manager.getAllRecipesFor(type).stream()
+            found = RecipeQueries.allOf(this.level, type).stream()
                     .filter(holder -> holder.value().matches(input, this.level))
                     .findFirst();
         } else {
-            found = manager.getAllRecipesFor(type).stream()
+            found = RecipeQueries.allOf(this.level, type).stream()
                     .filter(holder -> holder.value().matches(input, this.level))
                     .sorted(java.util.Comparator.comparing(
                             holder -> !holder.value().usesOnlyItemIngredients()))

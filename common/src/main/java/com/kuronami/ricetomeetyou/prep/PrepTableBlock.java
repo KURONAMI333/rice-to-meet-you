@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.kuronami.ricetomeetyou.fish.FishSizes;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
+import com.kuronami.ricetomeetyou.platform.RecipeQueries;
 import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
@@ -33,8 +34,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -384,7 +387,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                                                              ItemStack tableTool) {
         List<PrepTableRecipe> found = new ArrayList<>();
         for (RecipeHolder<PrepTableRecipe> holder
-                : level.getRecipeManager().getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get())) {
+                : RecipeQueries.allOf(level, ModRecipes.PREP_TABLE_TYPE.get())) {
             PrepTableRecipe recipe = holder.value();
             if (recipe.matchesInput(material) && recipe.matchesSecond(second)
                     && toolSatisfied(recipe, held, tableTool)) {
@@ -470,7 +473,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             return null;
         }
         for (RecipeHolder<PrepTableRecipe> holder
-                : level.getRecipeManager().getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get())) {
+                : RecipeQueries.allOf(level, ModRecipes.PREP_TABLE_TYPE.get())) {
             PrepTableRecipe recipe = holder.value();
             if (recipe.strokes() == count && recipe.matchesInput(onTable) && recipe.matchesSecond(second)) {
                 return recipe;
@@ -527,6 +530,17 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         }
     }
 
+    //? if >=1.21.11 {
+    /*    @SuppressWarnings("deprecation")
+    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
+        BlockState newState = Blocks.AIR.defaultBlockState();
+        if (!state.is(newState.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof PrepTableBlockEntity table) {
+                table.dropContents();
+            }
+            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
+        }
+    }    *///?} else {
     @Override
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
@@ -537,6 +551,8 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             super.onRemove(state, level, pos, newState, isMoving);
         }
     }
+    //?}
+
 
     private static PrepTableActions.Held heldKind(ItemStack stack) {
         if (stack.isEmpty()) {

@@ -5,8 +5,10 @@ import com.kuronami.ricetomeetyou.serving.TableSurface;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -54,6 +56,15 @@ public final class EndaiBlock extends TableFurnitureBlock implements SeatBlock {
         return SeatBlock.sit(level, pos, player, SEAT_HEIGHT);
     }
 
+    //? if >=1.21.11 {
+    /*    @SuppressWarnings("deprecation")
+    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
+        BlockState newState = Blocks.AIR.defaultBlockState();
+        if (!state.is(newState.getBlock())) {
+            SeatBlock.discardSeat(level, pos);
+        }
+        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
+    }    *///?} else {
     @Override
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
@@ -62,4 +73,6 @@ public final class EndaiBlock extends TableFurnitureBlock implements SeatBlock {
         }
         super.onRemove(state, level, pos, newState, isMoving);
     }
+    //?}
+
 }

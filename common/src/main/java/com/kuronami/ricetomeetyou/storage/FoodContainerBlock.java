@@ -14,8 +14,10 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -104,6 +106,18 @@ public final class FoodContainerBlock extends Block implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
+    //? if >=1.21.11 {
+    /*    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
+        BlockState newState = Blocks.AIR.defaultBlockState();
+        if (!state.is(newState.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof FoodContainerBlockEntity container) {
+                ItemStack contents = container.storedStack().copy();
+                Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, contents);
+            }
+            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
+        }
+    }    *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
@@ -114,4 +128,6 @@ public final class FoodContainerBlock extends Block implements EntityBlock {
             super.onRemove(state, level, pos, newState, isMoving);
         }
     }
+    //?}
+
 }

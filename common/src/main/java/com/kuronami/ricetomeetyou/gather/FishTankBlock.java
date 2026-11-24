@@ -19,8 +19,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -190,6 +192,44 @@ public class FishTankBlock extends Block implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
+    //? if >=1.21.11 {
+    /*    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos,
+                            boolean movedByPiston) {
+        BlockState newState = Blocks.AIR.defaultBlockState();
+        if (state.is(newState.getBlock())) {
+            return;
+        }
+        List<FishTankBlockEntity> oldCluster = FishTankBlockEntity.cluster(level, pos);
+        List<ItemStack> fish = FishTankBlockEntity.allFish(oldCluster);
+        for (FishTankBlockEntity tank : oldCluster) {
+            tank.clearFish();
+        }
+        // 1ブロックを壊すと塊が2つ以上に割れることがある。割れた塊ごとに、容量と体の収まりを確かめて振り分ける。
+        List<List<FishTankBlockEntity>> pieces = FishTankBlockEntity.piecesAfterRemoving(level, pos);
+        List<Integer> counts = new java.util.ArrayList<>();
+        for (int i = 0; i < pieces.size(); i++) {
+            counts.add(0);
+        }
+        for (ItemStack stack : fish) {
+            boolean kept = false;
+            for (int i = 0; i < pieces.size() && !kept; i++) {
+                List<FishTankBlockEntity> piece = pieces.get(i);
+                if (canKeepOneMore(piece, counts.get(i), stack)) {
+                    piece.get(0).addFish(stack);
+                    counts.set(i, counts.get(i) + 1);
+                    kept = true;
+                }
+            }
+            if (!kept) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+            }
+        }
+        for (List<FishTankBlockEntity> piece : pieces) {
+            FishTankBlockEntity.sync(piece);
+        }
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+    }    *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
                             boolean movedByPiston) {
@@ -226,6 +266,8 @@ public class FishTankBlock extends Block implements EntityBlock {
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
+    //?}
+
 
     private static boolean canKeepOneMore(List<FishTankBlockEntity> piece, int alreadyKept, ItemStack stack) {
         FishTankRules.Shape shape = FishTankBlockEntity.shape(piece);
