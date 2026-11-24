@@ -68,6 +68,10 @@ tasks.named<JavaCompile>("compileJava") {
 tasks.named<ProcessResources>("processResources") {
     dependsOn(commonGenerate)
     commonMain.resources.srcDirs.forEach { from(it) }
+    // NeoForge 専用のデータは Fabric JAR に入れない (biome modifier / global loot modifier)。
+    exclude("data/neoforge/**")
+    exclude("data/*/neoforge/**")
+    exclude("META-INF/accesstransformer.cfg")
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     val expandProps = mapOf(
@@ -99,7 +103,7 @@ val verifyNoTestScaffoldingInJar = tasks.register("verifyNoTestScaffoldingInJar"
     description = "Fails if a shipped jar contains GameTest scaffolding or classes of other mods."
     val archiveTasks = tasks.matching { it.name == "jar" || it.name == "remapJar" }
     dependsOn(archiveTasks)
-    inputs.files(project.provider { archiveTasks.map { (it as Jar).archiveFile.get().asFile } })
+    inputs.files(project.provider { archiveTasks.map { it.property("archiveFile") } })
     val stamp = layout.buildDirectory.file("reports/no-test-scaffolding/${project.name}.txt")
     outputs.file(stamp)
 
@@ -145,7 +149,8 @@ val verifyNoTestScaffoldingInJar = tasks.register("verifyNoTestScaffoldingInJar"
         val lines = mutableListOf<String>()
         val failures = mutableListOf<String>()
         archiveTasks.forEach { task ->
-            val archive = (task as Jar).archiveFile.get().asFile
+            @Suppress("UNCHECKED_CAST")
+            val archive = (task.property("archiveFile") as org.gradle.api.provider.Provider<RegularFile>).get().asFile
             val offences = scan(archive)
             if (offences.isEmpty()) {
                 lines.add("OK ${archive.name}: no test scaffolding or other mod classes")
