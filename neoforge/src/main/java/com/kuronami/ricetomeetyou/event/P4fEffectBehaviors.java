@@ -73,7 +73,11 @@ public final class P4fEffectBehaviors {
 
     public static void mirrorMapped(LivingEntity target, MobEffectInstance instance) {
         if (instance.is(ModMobEffects.haneru())) {
+            //? if >=26.1 {
+            /* add(target, MobEffects.JUMP_BOOST, instance.getDuration(), 1);
+            *///?} else {
             add(target, MobEffects.JUMP, instance.getDuration(), 1);
+            //?}
         } else if (instance.is(ModMobEffects.shitagakawaru())) {
             add(target, MobEffects.HERO_OF_THE_VILLAGE, instance.getDuration(), instance.getAmplifier());
         } else if (instance.is(ModMobEffects.ehou())) {
@@ -204,10 +208,17 @@ public final class P4fEffectBehaviors {
         if (!killer.hasEffect(ModMobEffects.gendan())) {
             return;
         }
+        //? if >=26.1 {
+        /* MobEffectInstance current = killer.getEffect(MobEffects.STRENGTH);
+        int amplifier = current != null ? current.getAmplifier() : 0;
+        int duration = (current != null ? current.getDuration() : 0) + EffectRules.GENDAN_EXTEND_TICKS;
+        killer.addEffect(new MobEffectInstance(MobEffects.STRENGTH, duration, amplifier));
+        *///?} else {
         MobEffectInstance current = killer.getEffect(MobEffects.DAMAGE_BOOST);
         int amplifier = current != null ? current.getAmplifier() : 0;
         int duration = (current != null ? current.getDuration() : 0) + EffectRules.GENDAN_EXTEND_TICKS;
         killer.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, duration, amplifier));
+        //?}
     }
 
     public static void pullItems(ServerLevel level, Player player) {
@@ -235,14 +246,40 @@ public final class P4fEffectBehaviors {
     }
 
     /** 膜: バニラの氷渡りと同じく、地面に立っている間、足元の水源（水だけのブロック）を毎 tick 薄氷にする。 */
+    //? if >=26.1 {
+    /* private static void putUuid(net.minecraft.nbt.CompoundTag tag, String key, java.util.UUID value) {
+        tag.putIntArray(key, new int[] {
+                (int) (value.getMostSignificantBits() >> 32), (int) value.getMostSignificantBits(),
+                (int) (value.getLeastSignificantBits() >> 32), (int) value.getLeastSignificantBits() });
+    }
+
+    private static java.util.UUID getUuid(net.minecraft.nbt.CompoundTag tag, String key) {
+        java.util.Optional<int[]> saved = tag.getIntArray(key);
+        if (saved.isEmpty() || saved.get().length != 4) {
+            return null;
+        }
+        int[] a = saved.get();
+        return new java.util.UUID(((long) a[0] << 32) | (a[1] & 0xFFFFFFFFL),
+                ((long) a[2] << 32) | (a[3] & 0xFFFFFFFFL));
+    }
+    *///?}
+
     /** プレイヤーが死んで落とした持ち物に印を付ける（バニラは死亡時の持ち物に投げた人を付けない）。 */
     public static void markDeathDrop(ItemEntity item, Player dead) {
+        //? if >=26.1 {
+        /* putUuid(item.getPersistentData(), DEATH_DROP_OWNER, dead.getUUID());
+        *///?} else {
         item.getPersistentData().putUUID(DEATH_DROP_OWNER, dead.getUUID());
+        //?}
     }
 
     static java.util.UUID deathDropOwner(ItemEntity item) {
         var data = item.getPersistentData();
+        //? if >=26.1 {
+        /* return getUuid(data, DEATH_DROP_OWNER);
+        *///?} else {
         return data.hasUUID(DEATH_DROP_OWNER) ? data.getUUID(DEATH_DROP_OWNER) : null;
+        //?}
     }
 
     public static void freezeSurface(ServerLevel level, Player player) {
@@ -280,10 +317,17 @@ public final class P4fEffectBehaviors {
                 continue;
             }
             // 他の人の飼っている動物（犬猫・馬など）は連れて行かない
+            //? if >=26.1 {
+            /* if (animal instanceof OwnableEntity owned && owned.getOwnerReference() != null
+                    && !owned.getOwnerReference().getUUID().equals(player.getUUID())) {
+                continue;
+            }
+            *///?} else {
             if (animal instanceof OwnableEntity owned && owned.getOwnerUUID() != null
                     && !owned.getOwnerUUID().equals(player.getUUID())) {
                 continue;
             }
+            //?}
             animal.getNavigation().moveTo(player, 1.0D);
         }
     }
@@ -302,7 +346,11 @@ public final class P4fEffectBehaviors {
             }
             Vec3 push = away.normalize().scale(EffectRules.BUBUZUKE_PUSH);
             monster.setDeltaMovement(monster.getDeltaMovement().add(push.x, 0.0D, push.z));
+            //? if >=26.1 {
+            /* monster.markHurt();
+            *///?} else {
             monster.hurtMarked = true;
+            //?}
         }
     }
 }

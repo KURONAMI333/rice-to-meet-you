@@ -8,6 +8,7 @@
     "DiveGearAirMixin",
     "DoyoNoUshiExhaustionMixin",
     "EntityWaterCurrentMixin",
+    "FoodDataAccessor",
     "HotateBoatSpeedMixin",
     "KuidaoreEatMixin",
     "KyubanClimbMixin",

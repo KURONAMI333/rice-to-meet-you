@@ -64,10 +64,17 @@ public final class P5EffectBehaviors {
                 || player.tickCount % EffectRules.GUARD_SCAN_INTERVAL != 0) {
             return;
         }
+        //? if >=26.1 {
+        /* for (TamableAnimal pet : level.getEntitiesOfClass(TamableAnimal.class, area(player, EffectRules.GUARD_RADIUS),
+                a -> a.isTame() && player.getUUID().equals(a.getOwnerReference().getUUID())
+                        && (a instanceof Wolf || a instanceof Cat))) {
+            pet.addEffect(new MobEffectInstance(MobEffects.STRENGTH, EffectRules.GUARD_STRENGTH_TICKS));
+        *///?} else {
         for (TamableAnimal pet : level.getEntitiesOfClass(TamableAnimal.class, area(player, EffectRules.GUARD_RADIUS),
                 a -> a.isTame() && player.getUUID().equals(a.getOwnerUUID())
                         && (a instanceof Wolf || a instanceof Cat))) {
             pet.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, EffectRules.GUARD_STRENGTH_TICKS));
+        //?}
         }
     }
 
@@ -131,9 +138,15 @@ public final class P5EffectBehaviors {
             return;
         }
         for (Cat cat : level.getEntitiesOfClass(Cat.class, area(player, EffectRules.NEKO_RADIUS))) {
+            //? if >=26.1 {
+            /* if (cat.isTame() && !player.getUUID().equals(cat.getOwnerReference().getUUID())) {
+                continue;
+            }
+            *///?} else {
             if (cat.isTame() && !player.getUUID().equals(cat.getOwnerUUID())) {
                 continue;
             }
+            //?}
             cat.getNavigation().moveTo(player, 1.0D);
         }
     }
@@ -307,7 +320,12 @@ public final class P5EffectBehaviors {
     public static void slowFood(Player player) {
         if (player.hasEffect(ModMobEffects.haramochi())
                 && player.tickCount % EffectRules.HARAMOCHI_INTERVAL == 0) {
+            //? if >=26.1 {
+            /* var food = (com.kuronami.ricetomeetyou.mixin.FoodDataAccessor) player.getFoodData();
+            food.riceToMeetYou$setExhaustionLevel(foodExhaustion(food.riceToMeetYou$exhaustionLevel()));
+            *///?} else {
             player.getFoodData().setExhaustion(foodExhaustion(player.getFoodData().getExhaustionLevel()));
+            //?}
         }
     }
 

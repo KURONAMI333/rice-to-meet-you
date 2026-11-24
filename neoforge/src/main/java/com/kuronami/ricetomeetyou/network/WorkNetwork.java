@@ -73,7 +73,11 @@ public final class WorkNetwork {
             PacketDistributor.sendToPlayer(player, new WorkStartPayload(
                     info.pos(), info.id(), info.type().ordinal(), info.totalMillis(),
                     new ArrayList<>(info.needleFractions()), new ArrayList<>(info.bandCenters())));
+            //? if >=26.1 {
+            /* playStartSound(player.level(), info);
+            *///?} else {
             playStartSound(player.serverLevel(), info);
+            //?}
         });
     }
 
@@ -90,7 +94,11 @@ public final class WorkNetwork {
             return;
         }
         context.enqueueWork(() -> {
+            //? if >=26.1 {
+            /* ServerLevel level = serverPlayer.level();
+            *///?} else {
             ServerLevel level = serverPlayer.serverLevel();
+            //?}
             siteLookup.find(level, payload.pos()).ifPresent(site -> {
                 if (site instanceof DeviceBlockEntity device) {
                     DeviceKind kind = device.deviceKind();
