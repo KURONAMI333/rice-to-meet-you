@@ -30,10 +30,10 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
                        MultiBufferSource buffer, int light, int overlay) {
         light = TopLight.of(vessel, light);
         Map<Integer, ItemStack> cells = vessel.contents().cellsForPersistence();
-        // 座卓など低い天板の上では、器のブロックモデル（*_lowered）と同じ分だけ中身も下げる。
-        double lowered = VesselBlock.loweredOffset(vessel.getBlockState());
+        // 座卓など低い天板の上では、器のブロックモデル（*_sink<N>）と同じ分だけ中身も下げる。
+        double sink = VesselBlock.sinkOffset(vessel.getBlockState());
         pose.pushPose();
-        pose.translate(0.0D, lowered, 0.0D);
+        pose.translate(0.0D, sink, 0.0D);
         var grid = vessel.definition().grid();
         VesselShape shape = vessel.definition().shape();
         double dishY = shape.serveY() + 0.225D;

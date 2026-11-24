@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -40,25 +40,25 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * 料理を載せる器。皿・丼・茶碗などがこれ。
  *
- * <p>{@link #LOWERED} は「真下が天板の低い台か」。座卓のように上面が半マス以下の台の上では、
- * 器を置くマスの底に置くと台から浮くので、見た目・当たり・中身を半分下げる。
+ * <p>{@link #SINK} は「真下の台の上面まで、器を何ピクセル下げるか」。座卓のように上面が半マス以下の台の
+ * 上では、器を置くマスの底に置くと台から浮くので、見た目・当たり・中身を台の上面まで下げる。
  */
 public class VesselBlock extends Block implements EntityBlock {
 
-    /** 上面がこの高さ（ブロック単位）以下の台の上では、器を半分下げる。座卓の天板は 8/16。 */
-    public static final double LOW_TOP = 0.5D;
+    /** 上面がこの高さ（1/16）以下の台の上では、器を台の上面まで下げる。座卓の天板は 8/16。 */
+    public static final int LOW_TOP_PIXELS = 8;
 
-    /** 低い台の上で下げる量（ブロック単位）。 */
-    public static final double LOWERED_OFFSET = -0.5D;
+    /** 下げる量の上限（1/16）。上面が 1/16 の敷物の上で 15。 */
+    public static final int MAX_SINK = 15;
 
-    public static final BooleanProperty LOWERED = BooleanProperty.create("lowered");
+    public static final IntegerProperty SINK = IntegerProperty.create("sink", 0, MAX_SINK);
 
     private final VesselDefinition definition;
 
     public VesselBlock(VesselDefinition definition) {
         super(Properties.of().strength(0.8F).noOcclusion());
         this.definition = definition;
-        this.registerDefaultState(this.stateDefinition.any().setValue(LOWERED, false));
+        this.registerDefaultState(this.stateDefinition.any().setValue(SINK, 0));
     }
 
     public VesselDefinition definition() {
@@ -67,50 +67,72 @@ public class VesselBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LOWERED);
+        builder.add(SINK);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(LOWERED,
-                restsOnLowTop(context.getLevel(), context.getClickedPos().below()));
+        return this.defaultBlockState().setValue(SINK,
+                sinkFor(context.getLevel(), context.getClickedPos().below()));
     }
 
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
                                      LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (direction == Direction.DOWN) {
-            boolean lowered = restsOnLowTop(neighborState, level, neighborPos);
-            if (lowered != state.getValue(LOWERED)) {
-                return state.setValue(LOWERED, lowered);
+            int sink = sinkFor(neighborState, level, neighborPos);
+            if (sink != state.getValue(SINK)) {
+                return state.setValue(SINK, sink);
             }
         }
         return state;
     }
 
-    /** 低い台の上に載っているか。台の上面の高さだけで決め、台の種類は見ない。 */
-    public static boolean restsOnLowTop(BlockGetter level, BlockPos below) {
-        return restsOnLowTop(level.getBlockState(below), level, below);
+    /**
+     * コマンドや構造物で置かれた器も、真下の台に合わせて sink を決め直す。
+     * 同じブロックの置き直しでは何もしないので、無限に更新しない。
+     */
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        if (!oldState.is(state.getBlock())) {
+            int sink = sinkFor(level, pos.below());
+            if (sink != state.getValue(SINK)) {
+                level.setBlock(pos, state.setValue(SINK, sink), Block.UPDATE_CLIENTS);
+            }
+        }
     }
 
-    private static boolean restsOnLowTop(BlockState support, BlockGetter level, BlockPos below) {
+    /** 真下の台の上面まで下げる量（1/16）。下げない台なら 0。 */
+    public static int sinkFor(BlockGetter level, BlockPos below) {
+        return sinkFor(level.getBlockState(below), level, below);
+    }
+
+    private static int sinkFor(BlockState support, BlockGetter level, BlockPos below) {
         if (support.isAir()) {
-            return false;
+            return 0;
         }
         VoxelShape top = support.getShape(level, below);
-        // 空気や、上面を持たない物（上端 0）では下げない。
-        return !top.isEmpty() && top.max(Direction.Axis.Y) <= LOW_TOP;
+        // 空気や、上面を持たない物（上端 0）では下げない。半マスより高い台は、器が台に埋まるので下げない。
+        if (top.isEmpty()) {
+            return 0;
+        }
+        int topPixels = (int) Math.round(top.max(Direction.Axis.Y) * 16.0D);
+        if (topPixels <= 0 || topPixels > LOW_TOP_PIXELS) {
+            return 0;
+        }
+        return 16 - topPixels;
     }
 
-    /** 見た目と中身を下げる量。低い台の上でなければ 0。 */
-    public static double loweredOffset(BlockState state) {
-        return state.getValue(LOWERED) ? LOWERED_OFFSET : 0.0D;
+    /** 見た目と中身を下げる量（ブロック単位）。下げない時は 0。 */
+    public static double sinkOffset(BlockState state) {
+        return -state.getValue(SINK) / 16.0D;
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape box = this.definition.shape().box();
-        return state.getValue(LOWERED) ? box.move(0.0D, LOWERED_OFFSET, 0.0D) : box;
+        int sink = state.getValue(SINK);
+        return sink == 0 ? box : box.move(0.0D, -sink / 16.0D, 0.0D);
     }
 
     @Override

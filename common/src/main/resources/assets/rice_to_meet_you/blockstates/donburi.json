@@ -1,10 +1,52 @@
 {
   "variants": {
-    "lowered=false": {
+    "sink=0": {
       "model": "rice_to_meet_you:block/donburi"
     },
-    "lowered=true": {
-      "model": "rice_to_meet_you:block/donburi_lowered"
+    "sink=1": {
+      "model": "rice_to_meet_you:block/donburi"
+    },
+    "sink=2": {
+      "model": "rice_to_meet_you:block/donburi"
+    },
+    "sink=3": {
+      "model": "rice_to_meet_you:block/donburi"
+    },
+    "sink=4": {
+      "model": "rice_to_meet_you:block/donburi"
+    },
+    "sink=5": {
+      "model": "rice_to_meet_you:block/donburi"
+    },
+    "sink=6": {
+      "model": "rice_to_meet_you:block/donburi"
+    },
+    "sink=7": {
+      "model": "rice_to_meet_you:block/donburi"
+    },
+    "sink=8": {
+      "model": "rice_to_meet_you:block/donburi_sink8"
+    },
+    "sink=9": {
+      "model": "rice_to_meet_you:block/donburi_sink9"
+    },
+    "sink=10": {
+      "model": "rice_to_meet_you:block/donburi_sink10"
+    },
+    "sink=11": {
+      "model": "rice_to_meet_you:block/donburi_sink11"
+    },
+    "sink=12": {
+      "model": "rice_to_meet_you:block/donburi_sink12"
+    },
+    "sink=13": {
+      "model": "rice_to_meet_you:block/donburi_sink13"
+    },
+    "sink=14": {
+      "model": "rice_to_meet_you:block/donburi_sink14"
+    },
+    "sink=15": {
+      "model": "rice_to_meet_you:block/donburi_sink15"
     }
   }
 }
