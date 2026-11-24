@@ -25,7 +25,7 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
 
     public static final DeviceJadeProvider INSTANCE = new DeviceJadeProvider();
 
-    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "device");
+    private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "device");
     private static final String OUTPUT = "washokuOutput";
     private static final String FLUID = "washokuFluid";
     private static final String FLUID_CAPACITY = "washokuFluidCapacity";

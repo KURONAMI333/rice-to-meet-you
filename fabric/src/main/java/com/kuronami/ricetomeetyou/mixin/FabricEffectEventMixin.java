@@ -58,15 +58,29 @@ public abstract class FabricEffectEventMixin {
     @Unique
     private MobEffectInstance washokuRemovedEffect;
 
+//? if >=1.21 {
     @Inject(method = "removeEffect(Lnet/minecraft/core/Holder;)Z",
             at = @At("HEAD"))
     private void washokuBeforeRemove(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, CallbackInfoReturnable<Boolean> cir) {
+//?} else {
+/*
+    @Inject(method = "removeEffect(Lnet/minecraft/world/effect/MobEffect;)Z",
+            at = @At("HEAD"))
+    private void washokuBeforeRemove(net.minecraft.world.effect.MobEffect effect, CallbackInfoReturnable<Boolean> cir) {
+*///?}
         this.washokuRemovedEffect = ((LivingEntity) (Object) this).getEffect(effect);
     }
 
+//? if >=1.21 {
     @Inject(method = "removeEffect(Lnet/minecraft/core/Holder;)Z",
             at = @At("RETURN"))
     private void washokuAfterRemove(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, CallbackInfoReturnable<Boolean> cir) {
+//?} else {
+/*
+    @Inject(method = "removeEffect(Lnet/minecraft/world/effect/MobEffect;)Z",
+            at = @At("RETURN"))
+    private void washokuAfterRemove(net.minecraft.world.effect.MobEffect effect, CallbackInfoReturnable<Boolean> cir) {
+*///?}
         if (cir.getReturnValue() && this.washokuRemovedEffect != null) {
             P5EffectEvents.onEffectRemoved(
                     new EventAdapters.MobEffectEvent.Remove((LivingEntity) (Object) this, this.washokuRemovedEffect));

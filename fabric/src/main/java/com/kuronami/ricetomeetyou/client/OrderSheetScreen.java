@@ -109,7 +109,14 @@ public final class OrderSheetScreen extends Screen {
     }
 
     private void send() {
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new RamenOrderPayload(this.pos, this.dishId, values()));
+        //? if >=1.21 {
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                new RamenOrderPayload(this.pos, this.dishId, values()));
+        //?} else {
+        /*net.minecraft.network.FriendlyByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+        new RamenOrderPayload(this.pos, this.dishId, values()).write(buf);
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(RamenOrderPayload.ID, buf);
+        *///?}
         this.minecraft.setScreen(null);
     }
 }

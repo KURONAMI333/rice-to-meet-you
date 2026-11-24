@@ -13,8 +13,8 @@ final class JeiItems {
 
     static Item item(String id) {
         ResourceLocation location = id.contains(":")
-                ? ResourceLocation.parse(id)
-                : ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", id);
+                ? com.kuronami.ricetomeetyou.compat.RL.of(id)
+                : com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", id);
         Item item = BuiltInRegistries.ITEM.get(location);
         return item == null ? Items.AIR : item;
     }

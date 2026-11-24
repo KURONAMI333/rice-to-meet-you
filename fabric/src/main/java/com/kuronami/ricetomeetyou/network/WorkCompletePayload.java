@@ -7,17 +7,28 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 
 import net.minecraft.core.BlockPos;
+//? if >=1.21 {
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+//?} else {
+/*import net.minecraft.network.FriendlyByteBuf;
+*/
+//?}
 import net.minecraft.resources.ResourceLocation;
 
+//? if >=1.21 {
 public record WorkCompletePayload(BlockPos pos, List<CheckOutcome> outcomes) implements CustomPacketPayload {
+//?} else {
+/*public record WorkCompletePayload(BlockPos pos, List<CheckOutcome> outcomes) {
+*/
+//?}
 
     private static final int MAX_OUTCOMES = 64;
 
+    //? if >=1.21 {
     public static final Type<WorkCompletePayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "work_complete"));
+            new Type<>(com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "work_complete"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkCompletePayload> CODEC =
             new StreamCodec<>() {
@@ -43,9 +54,36 @@ public record WorkCompletePayload(BlockPos pos, List<CheckOutcome> outcomes) imp
                     return new WorkCompletePayload(pos, outcomes);
                 }
             };
+    //?} else {
+/*    public static final ResourceLocation ID =
+            new ResourceLocation(RiceToMeetYou.MODID, "work_complete");
 
+    public void write(FriendlyByteBuf buf) {
+        buf.writeBlockPos(this.pos);
+        buf.writeVarInt(this.outcomes.size());
+        for (CheckOutcome outcome : this.outcomes) {
+            buf.writeByte(outcome.ordinal());
+        }
+    }
+
+    public static WorkCompletePayload read(FriendlyByteBuf buf) {
+        BlockPos pos = buf.readBlockPos();
+        int count = Math.min(Math.max(buf.readVarInt(), 0), MAX_OUTCOMES);
+        List<CheckOutcome> outcomes = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            int ordinal = buf.readUnsignedByte();
+            CheckOutcome[] values = CheckOutcome.values();
+            outcomes.add(ordinal < values.length ? values[ordinal] : CheckOutcome.MISS);
+        }
+        return new WorkCompletePayload(pos, outcomes);
+    }
+*/
+    //?}
+
+    //? if >=1.21 {
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
+    //?}
 }

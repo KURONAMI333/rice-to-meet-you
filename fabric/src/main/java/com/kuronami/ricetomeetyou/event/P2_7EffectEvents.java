@@ -2,7 +2,7 @@ package com.kuronami.ricetomeetyou.event;
 
 import com.kuronami.ricetomeetyou.effect.EffectRules;
 import com.kuronami.ricetomeetyou.effect.SakizukeState;
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,15 +34,15 @@ public final class P2_7EffectEvents {
             return;
         }
         MobEffectInstance instance = event.getEffectInstance();
-        if (instance.is(ModMobEffects.tarafuku())) {
+        if (Fx.isEffect(instance.getEffect(), Fx.tarafuku())) {
             player.getFoodData().setFoodLevel(20);
             player.getFoodData().setSaturation(20.0F);
-        } else if (instance.is(ModMobEffects.steadyLiver())) {
+        } else if (Fx.isEffect(instance.getEffect(), Fx.steadyLiver())) {
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
                     EffectRules.STEADY_LIVER_RESISTANCE_TICKS, 1));
-        } else if (instance.is(ModMobEffects.sakizuke())) {
+        } else if (Fx.isEffect(instance.getEffect(), Fx.sakizuke())) {
             SakizukeState.mark(player.getUUID());
-        } else if (instance.is(ModMobEffects.temakiParty()) && player.level() instanceof ServerLevel level) {
+        } else if (Fx.isEffect(instance.getEffect(), Fx.temakiParty()) && player.level() instanceof ServerLevel level) {
             double r = EffectRules.PARTY_RADIUS;
             AABB area = new AABB(player.getX() - r, player.getY() - r, player.getZ() - r,
                     player.getX() + r, player.getY() + r, player.getZ() + r);
@@ -53,7 +53,7 @@ public final class P2_7EffectEvents {
     }
 
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
-        if (P2_7Behaviors.guardsAgainst(event.getEntity(), event.getEffectInstance().getEffect())) {
+        if (P2_7Behaviors.guardsAgainst(event.getEntity(), event.getEffectInstance())) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }
@@ -85,7 +85,7 @@ public final class P2_7EffectEvents {
             return;
         }
         P2_7Behaviors.rationRestores(player);
-        if (player.hasEffect(ModMobEffects.inari()) && player.tickCount % EffectRules.INARI_SCAN_INTERVAL == 0) {
+        if (player.hasEffect(Fx.inari()) && player.tickCount % EffectRules.INARI_SCAN_INTERVAL == 0) {
             double r = EffectRules.INARI_RADIUS;
             AABB area = new AABB(player.getX() - r, player.getY() - r, player.getZ() - r,
                     player.getX() + r, player.getY() + r, player.getZ() + r);

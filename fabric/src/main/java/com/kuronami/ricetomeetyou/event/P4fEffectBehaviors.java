@@ -1,7 +1,7 @@
 package com.kuronami.ricetomeetyou.event;
 
 import com.kuronami.ricetomeetyou.effect.EffectRules;
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -30,11 +30,11 @@ import net.minecraft.world.phys.Vec3;
 public final class P4fEffectBehaviors {
 
     private static final ResourceLocation DOKYOU_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "dokyou_attack");
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "dokyou_attack");
     private static final ResourceLocation TOUFU_BLOCK_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "toufu_block_range");
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "toufu_block_range");
     private static final ResourceLocation TOUFU_ENTITY_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "toufu_entity_range");
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "toufu_entity_range");
     private static final int BUBUZUKE_INTERVAL = 20;
     private static final String DEATH_DROP_OWNER = "rice_to_meet_you:death_drop_owner";
     private static final int GAKIYASUMERU_INTERVAL = 10;
@@ -44,36 +44,33 @@ public final class P4fEffectBehaviors {
     }
 
     public static void mirrorMapped(LivingEntity target, MobEffectInstance instance) {
-        if (instance.is(ModMobEffects.haneru())) {
-            add(target, MobEffects.JUMP, instance.getDuration(), 1);
-        } else if (instance.is(ModMobEffects.shitagakawaru())) {
-            add(target, MobEffects.HERO_OF_THE_VILLAGE, instance.getDuration(), instance.getAmplifier());
-        } else if (instance.is(ModMobEffects.ehou())) {
-            add(target, MobEffects.LUCK, instance.getDuration(), instance.getAmplifier());
+        if (Fx.isEffect(instance.getEffect(), Fx.haneru())) {
+            target.addEffect(new MobEffectInstance(MobEffects.JUMP, instance.getDuration(), 1));
+        } else if (Fx.isEffect(instance.getEffect(), Fx.shitagakawaru())) {
+            target.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE,
+                    instance.getDuration(), instance.getAmplifier()));
+        } else if (Fx.isEffect(instance.getEffect(), Fx.ehou())) {
+            target.addEffect(new MobEffectInstance(MobEffects.LUCK, instance.getDuration(), instance.getAmplifier()));
         }
-    }
-
-    private static void add(LivingEntity target, Holder<MobEffect> effect, int duration, int amplifier) {
-        target.addEffect(new MobEffectInstance(effect, duration, amplifier));
     }
 
     public static void clearWeakness(LivingEntity target) {
         target.removeEffect(MobEffects.WEAKNESS);
     }
 
-    public static boolean blocksWeakness(LivingEntity target, Holder<MobEffect> effect) {
-        return target.hasEffect(ModMobEffects.reba()) && effect.is(MobEffects.WEAKNESS);
+    public static boolean blocksWeakness(LivingEntity target, MobEffectInstance effect) {
+        return target.hasEffect(Fx.reba()) && Fx.isEffect(effect.getEffect(), MobEffects.WEAKNESS);
     }
 
     public static void setAttackerOnFire(Player attacker, LivingEntity victim) {
-        if (attacker.level().isClientSide() || !attacker.hasEffect(ModMobEffects.karakuchi())) {
+        if (attacker.level().isClientSide() || !attacker.hasEffect(Fx.karakuchi())) {
             return;
         }
         victim.setRemainingFireTicks(EffectRules.KARAKUCHI_FIRE_SECONDS * 20);
     }
 
     public static void pullExperience(ServerLevel level, Player player) {
-        if (!player.hasEffect(ModMobEffects.tsukune())) {
+        if (!player.hasEffect(Fx.tsukune())) {
             return;
         }
         if (player.tickCount % GAKIYASUMERU_INTERVAL != 0) {
@@ -92,7 +89,7 @@ public final class P4fEffectBehaviors {
     }
 
     public static float miningSpeed(Player player, BlockState state, float original) {
-        if (!player.hasEffect(ModMobEffects.sunagimo())) {
+        if (!player.hasEffect(Fx.sunagimo())) {
             return original;
         }
         boolean soft = state.is(net.minecraft.tags.BlockTags.SAND)
@@ -104,7 +101,7 @@ public final class P4fEffectBehaviors {
     public static void tickAttributes(Player player) {
         var attack = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
         if (attack != null) {
-            double bonus = player.hasEffect(ModMobEffects.dokyou())
+            double bonus = player.hasEffect(Fx.dokyou())
                     ? dokyouBonus(player.getHealth(), player.getMaxHealth()) : 0.0D;
             var current = attack.getModifier(DOKYOU_MODIFIER);
             if (current != null && current.amount() != bonus) {
@@ -117,7 +114,7 @@ public final class P4fEffectBehaviors {
                         net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
             }
         }
-        boolean reach = player.hasEffect(ModMobEffects.toufuKenchiku());
+        boolean reach = player.hasEffect(Fx.toufuKenchiku());
         applyReach(player, net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE,
                 TOUFU_BLOCK_MODIFIER, reach);
         applyReach(player, net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE,
@@ -156,20 +153,20 @@ public final class P4fEffectBehaviors {
 
     /** サバを読む: この被弾を無かったことにするか（イベント側で取り消す）。 */
     public static boolean dodgesHit(LivingEntity victim, double roll) {
-        return victim.hasEffect(ModMobEffects.sabaYomu()) && dodges(roll);
+        return victim.hasEffect(Fx.sabaYomu()) && dodges(roll);
     }
 
     /** 鉄板: しきい値以上の被弾を1回だけ半分にして効果を使い切る。 */
     public static float softenHit(LivingEntity victim, float amount) {
-        if (amount >= EffectRules.TEPPAN_DAMAGE_THRESHOLD && victim.hasEffect(ModMobEffects.teppan())) {
-            victim.removeEffect(ModMobEffects.teppan());
+        if (amount >= EffectRules.TEPPAN_DAMAGE_THRESHOLD && victim.hasEffect(Fx.teppan())) {
+            victim.removeEffect(Fx.teppan());
             return amount * EffectRules.TEPPAN_DAMAGE_MULTIPLIER;
         }
         return amount;
     }
 
     public static void extendStrength(ServerPlayer killer) {
-        if (!killer.hasEffect(ModMobEffects.gendan())) {
+        if (!killer.hasEffect(Fx.gendan())) {
             return;
         }
         MobEffectInstance current = killer.getEffect(MobEffects.DAMAGE_BOOST);
@@ -179,7 +176,7 @@ public final class P4fEffectBehaviors {
     }
 
     public static void pullItems(ServerLevel level, Player player) {
-        if (!player.hasEffect(ModMobEffects.kakiatsumeru())) {
+        if (!player.hasEffect(Fx.kakiatsumeru())) {
             return;
         }
         double r = EffectRules.KAKIATSUMERU_RADIUS;
@@ -214,7 +211,7 @@ public final class P4fEffectBehaviors {
     }
 
     public static void freezeSurface(ServerLevel level, Player player) {
-        if (!player.hasEffect(ModMobEffects.maku()) || player.isShiftKeyDown() || !player.onGround()) {
+        if (!player.hasEffect(Fx.maku()) || player.isShiftKeyDown() || !player.onGround()) {
             return;
         }
         BlockState ice = Blocks.FROSTED_ICE.defaultBlockState();
@@ -236,7 +233,7 @@ public final class P4fEffectBehaviors {
     }
 
     public static void attractAnimals(ServerLevel level, Player player) {
-        if (!player.hasEffect(ModMobEffects.koubashii())
+        if (!player.hasEffect(Fx.koubashii())
                 || player.tickCount % EffectRules.KOUBASHII_SCAN_INTERVAL != 0) {
             return;
         }
@@ -257,7 +254,7 @@ public final class P4fEffectBehaviors {
     }
 
     public static void pushMonsters(ServerLevel level, Player player) {
-        if (!player.hasEffect(ModMobEffects.bubuzuke()) || player.tickCount % BUBUZUKE_INTERVAL != 0) {
+        if (!player.hasEffect(Fx.bubuzuke()) || player.tickCount % BUBUZUKE_INTERVAL != 0) {
             return;
         }
         double r = EffectRules.BUBUZUKE_RADIUS;

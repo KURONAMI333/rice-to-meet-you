@@ -28,11 +28,11 @@ public final class FishRenderers {
     }
 
     private static ModelLayerLocation layer(String name) {
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", name), "main");
+        return new ModelLayerLocation(com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", name), "main");
     }
 
     private static ResourceLocation texture(String name) {
-        return ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/fish/" + name + ".png");
+        return com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "textures/entity/fish/" + name + ".png");
     }
 
     public static void registerLayers() {

@@ -20,7 +20,7 @@ public final class IsoTubJadeProvider implements IServerDataProvider<BlockAccess
 
     public static final IsoTubJadeProvider INSTANCE = new IsoTubJadeProvider();
 
-    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "iso_tub");
+    private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "iso_tub");
     private static final String SLOT_PREFIX = "washokuSlot";
     private static final String HAS_CONTENTS = "washokuHasContents";
 

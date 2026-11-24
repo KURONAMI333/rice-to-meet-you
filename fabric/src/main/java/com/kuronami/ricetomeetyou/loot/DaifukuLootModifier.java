@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.effect.EffectRules;
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -49,7 +49,7 @@ public class DaifukuLootModifier {
         if (!(breaker instanceof Player player) || tool == null) {
             return generatedLoot;
         }
-        MobEffectInstance effect = player.getEffect(ModMobEffects.daifuku());
+        MobEffectInstance effect = player.getEffect(Fx.daifuku());
         if (effect == null) {
             return generatedLoot;
         }

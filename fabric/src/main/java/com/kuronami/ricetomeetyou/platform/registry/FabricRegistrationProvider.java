@@ -26,7 +26,7 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
 
     @Override
     public <R extends T> RegistryHolder<R> register(String name, Supplier<R> factory) {
-        final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(this.modid, name);
+        final ResourceLocation id = com.kuronami.ricetomeetyou.compat.RL.of(this.modid, name);
         final R obj = Registry.register(this.registry, id, factory.get());
         final RegistryHolder<R> holder = new Holder<>(id, obj);
         @SuppressWarnings("unchecked")

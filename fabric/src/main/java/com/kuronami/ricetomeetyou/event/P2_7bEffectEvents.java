@@ -1,6 +1,6 @@
 package com.kuronami.ricetomeetyou.event;
 
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
@@ -33,7 +33,7 @@ public final class P2_7bEffectEvents {
     }
 
     public static void onPickupXp(PlayerXpEvent.PickupXp event) {
-        if (!event.getEntity().hasEffect(ModMobEffects.shusse())) {
+        if (!event.getEntity().hasEffect(Fx.shusse())) {
             return;
         }
         // 拾うこと自体は取り消さない（修繕・まとまったオーブの残り数をバニラに任せる）。上乗せ分だけ渡す。
@@ -46,12 +46,11 @@ public final class P2_7bEffectEvents {
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
         LivingEntity target = event.getEntity();
         MobEffectInstance incoming = event.getEffectInstance();
-        Holder<MobEffect> effect = incoming.getEffect();
-        if (P2_7bBehaviors.blocksFoodIllness(target, effect)
+        if (P2_7bBehaviors.blocksFoodIllness(target, incoming)
                 || P2_7bBehaviors.blocksNextHarmful(target, incoming)) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
             if (P2_7bBehaviors.blocksNextHarmful(target, incoming)) {
-                target.removeEffect(ModMobEffects.yakumi());
+                target.removeEffect(Fx.yakumi());
             }
         }
     }
@@ -61,7 +60,7 @@ public final class P2_7bEffectEvents {
         float clamped = P2_7bBehaviors.clampLethalDamage(event.getEntity(), event.getNewDamage());
         if (clamped != event.getNewDamage()) {
             event.setNewDamage(clamped);
-            event.getEntity().removeEffect(ModMobEffects.hatsumono());
+            event.getEntity().removeEffect(Fx.hatsumono());
         }
     }
 

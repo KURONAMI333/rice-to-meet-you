@@ -26,7 +26,9 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.minecraft.world.entity.EntityType;
+//? if >=1.21 {
 import net.minecraft.world.entity.SpawnPlacementTypes;
+//?}
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Cow;
@@ -78,10 +80,20 @@ public class RiceToMeetYouFabric implements ModInitializer {
         for (EntityType<?> type : fishTypes()) {
             @SuppressWarnings("unchecked")
             EntityType<RiceFish> riceFish = (EntityType<RiceFish>) type;
+            //? if >=1.21 {
             SpawnPlacements.register(riceFish, SpawnPlacementTypes.IN_WATER,
                     Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, RiceFish::canSpawnInWater);
+            //?} else {
+            /*SpawnPlacements.register(riceFish, SpawnPlacements.Type.IN_WATER,
+                    Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, RiceFish::canSpawnInWater);
+            *///?}
         }
+        //? if >=1.21 {
         SpawnPlacements.register(ModEntities.WAGYU.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkMobSpawnRules);
+        //?} else {
+        /*SpawnPlacements.register(ModEntities.WAGYU.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkMobSpawnRules);
+        *///?}
     }
 }

@@ -15,7 +15,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.world.item.crafting.Ingredient;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.RecipeHolder;
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.RecipeHolder;
+*///?}
 
 public final class PrepTableCategory extends AbstractRecipeCategory<RecipeHolder<PrepTableRecipe>> {
 

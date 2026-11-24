@@ -21,7 +21,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.RecipeHolder;
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.RecipeHolder;
+*///?}
 
 public final class DeviceRecipeCategory extends AbstractRecipeCategory<RecipeHolder<DeviceRecipe>> {
 

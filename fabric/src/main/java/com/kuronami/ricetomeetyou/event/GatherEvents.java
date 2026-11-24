@@ -22,7 +22,7 @@ import java.util.Iterator;
 public final class GatherEvents {
 
     private static final ResourceLocation SWIM_SPEED_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "dive_gear_swim_speed");
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "dive_gear_swim_speed");
 
     private GatherEvents() {
     }

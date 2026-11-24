@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.world.entity.player.Player;
 
@@ -15,7 +15,7 @@ public abstract class KuidaoreEatMixin {
 
     @Inject(method = "canEat", at = @At("HEAD"), cancellable = true)
     private void riceToMeetYou$kuidaoreEats(boolean canAlwaysEat, CallbackInfoReturnable<Boolean> cir) {
-        if (((Player) (Object) this).hasEffect(ModMobEffects.kuidaore())) {
+        if (((Player) (Object) this).hasEffect(Fx.kuidaore())) {
             cir.setReturnValue(true);
         }
     }

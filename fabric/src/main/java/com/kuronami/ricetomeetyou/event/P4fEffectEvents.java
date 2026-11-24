@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.event;
 
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -25,7 +26,7 @@ public final class P4fEffectEvents {
             return;
         }
         MobEffectInstance instance = event.getEffectInstance();
-        if (instance.is(com.kuronami.ricetomeetyou.register.ModMobEffects.reba())) {
+        if (Fx.isEffect(instance.getEffect(), Fx.reba())) {
             P4fEffectBehaviors.clearWeakness(target);
         }
         P4fEffectBehaviors.mirrorMapped(target, instance);
@@ -33,7 +34,7 @@ public final class P4fEffectEvents {
 
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
         LivingEntity target = event.getEntity();
-        if (P4fEffectBehaviors.blocksWeakness(target, event.getEffectInstance().getEffect())) {
+        if (P4fEffectBehaviors.blocksWeakness(target, event.getEffectInstance())) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }
@@ -46,7 +47,7 @@ public final class P4fEffectEvents {
 
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         // 効果がある時だけ、他の MOD の補正を含む今の速さに掛ける
-        if (event.getEntity().hasEffect(com.kuronami.ricetomeetyou.register.ModMobEffects.sunagimo())) {
+        if (event.getEntity().hasEffect(Fx.sunagimo())) {
             event.setNewSpeed(P4fEffectBehaviors.miningSpeed(
                     event.getEntity(), event.getState(), event.getNewSpeed()));
         }

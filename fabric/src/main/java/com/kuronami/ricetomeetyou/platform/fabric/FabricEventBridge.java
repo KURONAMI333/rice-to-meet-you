@@ -13,7 +13,9 @@ import com.kuronami.ricetomeetyou.event.P5EffectEvents;
 import com.kuronami.ricetomeetyou.event.TableSurfaceEvents;
 import com.kuronami.ricetomeetyou.event.WorkEvents;
 
+//? if >=1.21 {
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+//?}
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -31,8 +33,10 @@ public final class FabricEventBridge {
     }
 
     public static void register() {
+        //? if >=1.21 {
         DefaultItemComponentEvents.MODIFY.register(context ->
                 DishDefaultComponents.addFood(new EventAdapters.ModifyDefaultComponentsEvent(context)));
+        //?}
 
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             EventAdapters.PlayerInteractEvent.RightClickBlock event = new EventAdapters.PlayerInteractEvent.RightClickBlock(

@@ -13,7 +13,13 @@ import com.kuronami.ricetomeetyou.work.WorkSite;
 import com.kuronami.ricetomeetyou.work.WorkStartInfo;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+//? if >=1.21 {
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+//?} else {
+/*import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.minecraft.network.FriendlyByteBuf;
+*/
+//?}
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -54,22 +60,54 @@ public final class WorkNetwork {
             if (currentServer == server) currentServer = null;
         });
 
+        //? if >=1.21 {
         PayloadTypeRegistry.playC2S().register(WorkCompletePayload.TYPE, WorkCompletePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(WorkCancelPayload.TYPE, WorkCancelPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(RamenOrderPayload.TYPE, RamenOrderPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WorkStartPayload.TYPE, WorkStartPayload.CODEC);
 
-        ServerPlayNetworking.registerGlobalReceiver(WorkCompletePayload.TYPE, WorkNetwork::handle);
-        ServerPlayNetworking.registerGlobalReceiver(WorkCancelPayload.TYPE, WorkNetwork::handleCancel);
-        ServerPlayNetworking.registerGlobalReceiver(RamenOrderPayload.TYPE, RamenOrderNetwork::handle);
+        ServerPlayNetworking.registerGlobalReceiver(WorkCompletePayload.TYPE,
+                (payload, context) -> handle(payload, context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(WorkCancelPayload.TYPE,
+                (payload, context) -> handleCancel(payload, context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(RamenOrderPayload.TYPE,
+                (payload, context) -> RamenOrderNetwork.handle(payload, context.player()));
+        //?} else {
+/*        ServerPlayNetworking.registerGlobalReceiver(WorkCompletePayload.ID,
+                (server, player, handler, buf, responseSender) -> {
+                    WorkCompletePayload payload = WorkCompletePayload.read(buf);
+                    server.execute(() -> handle(payload, player));
+                });
+        ServerPlayNetworking.registerGlobalReceiver(WorkCancelPayload.ID,
+                (server, player, handler, buf, responseSender) -> {
+                    WorkCancelPayload payload = WorkCancelPayload.read(buf);
+                    server.execute(() -> handleCancel(payload, player));
+                });
+        ServerPlayNetworking.registerGlobalReceiver(RamenOrderPayload.ID,
+                (server, player, handler, buf, responseSender) -> {
+                    RamenOrderPayload payload = RamenOrderPayload.read(buf);
+                    server.execute(() -> RamenOrderNetwork.handle(payload, player));
+                });
+*/
+        //?}
 
         WorkRecordManager.setStartListener(WorkNetwork::onWorkStarted);
     }
 
     public static void registerClient() {
+        //? if >=1.21 {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
                 WorkStartPayload.TYPE,
                 (payload, context) -> context.client().execute(() -> clientStartHandler.accept(payload)));
+        //?} else {
+/*        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
+                WorkStartPayload.ID,
+                (client, handler, buf, responseSender) -> {
+                    WorkStartPayload payload = WorkStartPayload.read(buf);
+                    client.execute(() -> clientStartHandler.accept(payload));
+                });
+*/
+        //?}
     }
 
     private static void onWorkStarted(WorkStartInfo info) {
@@ -81,9 +119,17 @@ public final class WorkNetwork {
         if (player == null) {
             return;
         }
-        ServerPlayNetworking.send(player, new WorkStartPayload(
+        WorkStartPayload payload = new WorkStartPayload(
                 info.pos(), info.id(), info.type().ordinal(), info.totalMillis(),
-                new ArrayList<>(info.needleFractions()), new ArrayList<>(info.bandCenters())));
+                new ArrayList<>(info.needleFractions()), new ArrayList<>(info.bandCenters()));
+        //? if >=1.21 {
+        ServerPlayNetworking.send(player, payload);
+        //?} else {
+/*        FriendlyByteBuf buf = PacketByteBufs.create();
+        payload.write(buf);
+        ServerPlayNetworking.send(player, WorkStartPayload.ID, buf);
+*/
+        //?}
         playStartSound(player.serverLevel(), info);
     }
 
@@ -94,8 +140,7 @@ public final class WorkNetwork {
         return sound;
     }
 
-    private static void handle(WorkCompletePayload payload, ServerPlayNetworking.Context context) {
-        ServerPlayer player = context.player();
+    private static void handle(WorkCompletePayload payload, ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         siteLookup.find(level, payload.pos()).ifPresent(site -> {
             if (site instanceof DeviceBlockEntity device) {
@@ -114,8 +159,8 @@ public final class WorkNetwork {
         });
     }
 
-    private static void handleCancel(WorkCancelPayload payload, ServerPlayNetworking.Context context) {
-        handleCancelFor(context.player().getUUID(), payload.pos(), payload.workId());
+    private static void handleCancel(WorkCancelPayload payload, ServerPlayer player) {
+        handleCancelFor(player.getUUID(), payload.pos(), payload.workId());
     }
 
     public static void handleCancelFor(java.util.UUID worker, BlockPos pos, long workId) {

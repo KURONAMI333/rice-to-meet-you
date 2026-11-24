@@ -29,7 +29,7 @@ import net.minecraft.world.level.Level;
 public final class FishTankRenderers {
 
     private static final ResourceLocation WATER_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/water_still.png");
+            com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "textures/block/water_still.png");
 
     private FishTankRenderers() {
     }
@@ -90,7 +90,7 @@ public final class FishTankRenderers {
                 poseStack.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.cos(phase) * 0.8F));
                 float scale = Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F));
                 poseStack.scale(scale, scale, scale);
-                ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("rice_to_meet_you",
+                ResourceLocation texture = com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you",
                         "textures/entity/fish/" + species.id() + ".png");
                 this.model.setupAnim(display, 0.0F, 0.0F, (float) time + i, 0.0F, 0.0F);
                 this.model.renderToBuffer(poseStack,

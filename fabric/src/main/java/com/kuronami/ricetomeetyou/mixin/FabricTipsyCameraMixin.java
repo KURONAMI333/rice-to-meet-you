@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 import com.kuronami.ricetomeetyou.effect.EffectRules;
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -20,7 +20,7 @@ public abstract class FabricTipsyCameraMixin {
             target = "Lorg/joml/Quaternionf;rotationYXZ(FFF)Lorg/joml/Quaternionf;"))
     private Quaternionf riceToMeetYouTipsySwaysView(Quaternionf rotation, float yRot, float xRot, float zRot) {
         Player player = Minecraft.getInstance().player;
-        if (player != null && player.hasEffect(ModMobEffects.tipsy())) {
+        if (player != null && player.hasEffect(Fx.tipsy())) {
             double phase = (double) System.nanoTime() / 120_000_000.0D;
             zRot += (float) Math.sin(phase) * EffectRules.TIPSY_SHAKE_AMPLITUDE;
         }

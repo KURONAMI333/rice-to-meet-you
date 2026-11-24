@@ -24,7 +24,7 @@ import java.nio.charset.StandardCharsets;
 /** 磯メガネを着けた時、水中の霧越しに貝・ウニのブロックの位置を輪郭で示す。 */
 public final class GoggleOverlay {
 
-    private static final ResourceLocation STYLE = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation STYLE = com.kuronami.ricetomeetyou.compat.RL.of(
             RiceToMeetYou.MODID, "gather/outline.json");
 
     private static Integer color;
@@ -38,7 +38,11 @@ public final class GoggleOverlay {
         HudRenderCallback.EVENT.register((gui, tickDelta) -> onRender(gui, tickDelta));
     }
 
+    //? if >=1.21 {
     public static void onRender(net.minecraft.client.gui.GuiGraphics gui, net.minecraft.client.DeltaTracker tickDelta) {
+    //?} else {
+    /*public static void onRender(net.minecraft.client.gui.GuiGraphics gui, float tickDelta) {
+    *///?}
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         if (player == null || minecraft.level == null

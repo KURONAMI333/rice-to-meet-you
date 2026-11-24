@@ -1,7 +1,7 @@
 package com.kuronami.ricetomeetyou.event;
 
 import com.kuronami.ricetomeetyou.effect.EffectRules;
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -26,7 +26,7 @@ public final class P3cEffectBehaviors {
     }
 
     public static void tickYonakiSoba(Player player) {
-        if (!player.hasEffect(ModMobEffects.yonakiSoba()) || player.level().isClientSide() || !isNight(player.level())) {
+        if (!player.hasEffect(Fx.yonakiSoba()) || player.level().isClientSide() || !isNight(player.level())) {
             return;
         }
         refresh(player, MobEffects.NIGHT_VISION, 0);
@@ -38,8 +38,13 @@ public final class P3cEffectBehaviors {
     /** 残りがこれを切った時だけ付け直す（毎 tick の付け直しと同期の通信を避ける）。 */
     static final int REFRESH_BELOW = 220;
 
+//? if >=1.21 {
     private static void refresh(Player player, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect,
                                 int amplifier) {
+//?} else {
+/*
+    private static void refresh(Player player, net.minecraft.world.effect.MobEffect effect, int amplifier) {
+*///?}
         MobEffectInstance current = player.getEffect(effect);
         if (current != null && current.getAmplifier() == amplifier && current.getDuration() >= REFRESH_BELOW) {
             return;
@@ -52,7 +57,7 @@ public final class P3cEffectBehaviors {
     }
 
     public static void tickTsukimi(Player player) {
-        if (!player.hasEffect(ModMobEffects.tsukimi()) || player.level().isClientSide() || !isNight(player.level())) {
+        if (!player.hasEffect(Fx.tsukimi()) || player.level().isClientSide() || !isNight(player.level())) {
             return;
         }
         refresh(player, MobEffects.NIGHT_VISION, tsukimiAmplifier(player.level()));
@@ -60,28 +65,28 @@ public final class P3cEffectBehaviors {
 
     public static int tachiguiUseDuration(Player player, ItemStack stack, int base) {
         var anim = stack.getUseAnimation();
-        if (base <= 0 || (anim != UseAnim.EAT && anim != UseAnim.DRINK) || !player.hasEffect(ModMobEffects.tachigui())) {
+        if (base <= 0 || (anim != UseAnim.EAT && anim != UseAnim.DRINK) || !player.hasEffect(Fx.tachigui())) {
             return base;
         }
         return Math.max(1, base / EffectRules.TACHIGUI_USE_DIVISOR);
     }
 
     public static int mashimashiFoodCap(Player player) {
-        return player.hasEffect(ModMobEffects.mashimashi()) ? EffectRules.MASHIMASHI_FOOD_CAP : 20;
+        return player.hasEffect(Fx.mashimashi()) ? EffectRules.MASHIMASHI_FOOD_CAP : 20;
     }
 
     public static boolean ajishuchuHides(Player player, LivingEntity observer) {
-        return player.hasEffect(ModMobEffects.ajishuchu()) && player.isCrouching()
+        return player.hasEffect(Fx.ajishuchu()) && player.isCrouching()
                 && observer.distanceTo(player) <= EffectRules.AJISHUCHU_HIDE_DISTANCE;
     }
 
     public static boolean bakasuHides(Player player, LivingEntity observer) {
-        return player.hasEffect(ModMobEffects.bakasu())
+        return player.hasEffect(Fx.bakasu())
                 && observer.distanceTo(player) > EffectRules.BAKASU_HIDE_DISTANCE;
     }
 
     public static void clearHiddenTargets(ServerLevel level, Player player) {
-        if (!player.hasEffect(ModMobEffects.ajishuchu()) && !player.hasEffect(ModMobEffects.bakasu())) {
+        if (!player.hasEffect(Fx.ajishuchu()) && !player.hasEffect(Fx.bakasu())) {
             return;
         }
         double range = EffectRules.BAKASU_HIDE_DISTANCE + 4;
@@ -94,7 +99,7 @@ public final class P3cEffectBehaviors {
     }
 
     public static boolean bukkakeExtinguish(Player player) {
-        boolean active = player.hasEffect(ModMobEffects.bukkake()) && player.isOnFire();
+        boolean active = player.hasEffect(Fx.bukkake()) && player.isOnFire();
         if (active) {
             player.clearFire();
         }
@@ -102,7 +107,7 @@ public final class P3cEffectBehaviors {
     }
 
     public static boolean chikuwaBreathes(Player player) {
-        if (!player.hasEffect(ModMobEffects.chikuwa())
+        if (!player.hasEffect(Fx.chikuwa())
                 || !player.level().getFluidState(player.blockPosition()).is(FluidTags.WATER)) {
             return false;
         }

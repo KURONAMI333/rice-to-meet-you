@@ -9,7 +9,11 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.Ingredient;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.RecipeHolder;
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.RecipeHolder;
+*///?}
 
 /** 調理台のレシピ。座標と中身は JEI の PrepTableCategory に合わせる。 */
 final class PrepTableEmiRecipe extends BasicEmiRecipe {

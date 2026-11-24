@@ -84,7 +84,7 @@ public final class FabricBiomeModifiers {
                     : GenerationStep.Decoration.VEGETAL_DECORATION;
             ResourceKey<PlacedFeature> feature = ResourceKey.create(Registries.PLACED_FEATURE,
                     id(modifier.get("features").getAsString()));
-            BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "remove_" + feature.location().getPath()))
+            BiomeModifications.create(com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "remove_" + feature.location().getPath()))
                     .add(ModificationPhase.REMOVALS, selector,
                             context -> context.getGenerationSettings().removeFeature(step, feature));
         } else if (type.equals("neoforge:add_spawns")) {
@@ -114,7 +114,7 @@ public final class FabricBiomeModifiers {
     }
 
     private static ResourceLocation id(String value) {
-        return ResourceLocation.parse(value.startsWith("#") ? value.substring(1) : value);
+        return com.kuronami.ricetomeetyou.compat.RL.of(value.startsWith("#") ? value.substring(1) : value);
     }
 
     private static java.util.function.Predicate<BiomeSelectionContext> selector(JsonElement value) {

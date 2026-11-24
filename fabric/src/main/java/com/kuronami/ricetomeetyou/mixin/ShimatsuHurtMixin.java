@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.kuronami.ricetomeetyou.effect.EffectRules;
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,7 +22,7 @@ public abstract class ShimatsuHurtMixin {
     @Inject(method = "hurtAndBreak", at = @At("HEAD"), cancellable = true)
     private void riceToMeetYou$shimatsuKeepsLastDurability(int amount, ServerLevel level, ServerPlayer player,
                                                           Consumer<Item> onBreak, CallbackInfo ci) {
-        if (player == null || !player.hasEffect(ModMobEffects.shimatsu())) {
+        if (player == null || !player.hasEffect(Fx.shimatsu())) {
             return;
         }
         ItemStack stack = (ItemStack) (Object) this;

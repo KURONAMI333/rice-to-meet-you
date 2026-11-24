@@ -21,7 +21,7 @@ public final class FishTankJadeProvider implements IServerDataProvider<BlockAcce
 
     public static final FishTankJadeProvider INSTANCE = new FishTankJadeProvider();
 
-    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "fish_tank");
+    private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "fish_tank");
     private static final String FISH = "washokuFish";
     private static final String CAPACITY = "washokuTankCapacity";
 

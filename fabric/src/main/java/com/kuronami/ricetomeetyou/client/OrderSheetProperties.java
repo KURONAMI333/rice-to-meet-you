@@ -29,7 +29,7 @@ public final class OrderSheetProperties {
                     List<OrderSheet.Item> items = OrderSheet.itemsFor(form);
                     for (int i = 0; i < items.size(); i++) {
                         int index = i;
-                        ResourceLocation property = ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation property = com.kuronami.ricetomeetyou.compat.RL.of(
                                 RiceToMeetYou.MODID,
                                 "order_" + OrderSheet.formKey(form) + "_" + items.get(i).key());
                         ItemProperties.register(item, property,

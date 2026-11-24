@@ -16,7 +16,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.RecipeHolder;
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.RecipeHolder;
+*///?}
 
 /** 器具12種のレシピ。座標と中身は JEI の DeviceRecipeCategory に合わせる。 */
 final class DeviceEmiRecipe extends BasicEmiRecipe {
