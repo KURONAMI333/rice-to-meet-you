@@ -137,7 +137,7 @@ public class RecipeRoundTripGameTests {
         JsonObject json = new JsonObject();
         json.add("ingredients", JsonParser.parseString("[[]]"));
         json.addProperty("water", 0);
-        json.add("result", JsonParser.parseString("{\"id\":\"minecraft:bread\"}"));
+        json.add("result", JsonParser.parseString("{\"id\":\"minecraft:bread\",\"Count\":1}"));
         json.addProperty("duration", 100);
 
         ResourceLocation id = new ResourceLocation("rice_to_meet_you", "test/emptied_tag_no_water");
