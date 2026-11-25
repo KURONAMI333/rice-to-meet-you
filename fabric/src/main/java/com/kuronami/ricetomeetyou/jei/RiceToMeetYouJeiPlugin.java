@@ -65,6 +65,8 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
     /* public RiceToMeetYouJeiPlugin() {
         ClientRecipeSynchronizedEvent.EVENT.register(
                 (client, synced) -> ClientRecipeSync.set(synced.recipes()));
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
+                (handler, client) -> ClientRecipeSync.clear());
     }
     *///?}
 

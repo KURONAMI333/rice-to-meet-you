@@ -12,6 +12,10 @@ public final class RecipeSyncEvents {
         ClientRecipeSync.set(event.getRecipeMap().values());
     }
 
+    public static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        ClientRecipeSync.clear();
+    }
+
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         event.sendRecipes(
                 ModRecipes.KAMADO_TYPE.get(),

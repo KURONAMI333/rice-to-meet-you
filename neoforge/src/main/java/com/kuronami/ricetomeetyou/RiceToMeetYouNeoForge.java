@@ -127,6 +127,7 @@ public class RiceToMeetYouNeoForge {
         //? if >=26.1 {
         /* if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             NeoForge.EVENT_BUS.addListener(com.kuronami.ricetomeetyou.jei.RecipeSyncEvents::onRecipesReceived);
+            NeoForge.EVENT_BUS.addListener(com.kuronami.ricetomeetyou.jei.RecipeSyncEvents::onLoggingOut);
         *///?} else {
         if (net.neoforged.fml.loading.FMLLoader.getDist().isClient()) {
         //?}

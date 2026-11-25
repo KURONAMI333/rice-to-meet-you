@@ -11,7 +11,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 
 public final class ClientRecipeSync {
 
-    private static List<RecipeHolder<?>> recipes = List.of();
+    // 同期はクライアントスレッドで受け、JEI の登録時に読む。切断で消し、別のサーバーへ前のレシピを持ち越さない
+    private static volatile List<RecipeHolder<?>> recipes = List.of();
 
     public static void set(Collection<RecipeHolder<?>> synced) {
         recipes = List.copyOf(synced);
