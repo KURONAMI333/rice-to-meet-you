@@ -188,7 +188,7 @@ public final class ForgeTestSupport {
     }
     public static java.util.List<ItemEntity> items(GameTestHelper helper) {
         java.util.List<BlockPos> blocks = new java.util.ArrayList<>();
-        helper.forEveryBlockInStructure(blocks::add);
+        helper.forEveryBlockInStructure(pos -> blocks.add(pos.immutable()));
         if (blocks.isEmpty()) {
             return java.util.List.of();
         }
