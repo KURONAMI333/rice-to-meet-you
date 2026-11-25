@@ -203,4 +203,9 @@ public final class ForgeTestSupport {
         AABB box = new AABB(minX, minY - 1, minZ, maxX + 1, maxY + 2, maxZ + 1);
         return new java.util.ArrayList<>(helper.getLevel().getEntitiesOfClass(ItemEntity.class, box));
     }
+    public static void clearDroppedItems(GameTestHelper helper) {
+        for (ItemEntity entity : items(helper)) {
+            entity.discard();
+        }
+    }
 }

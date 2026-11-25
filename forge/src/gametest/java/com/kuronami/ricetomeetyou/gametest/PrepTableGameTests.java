@@ -112,6 +112,7 @@ public class PrepTableGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void largeFishGivesThreeFillets(GameTestHelper helper) {
+        ForgeTestSupport.clearDroppedItems(helper);
         BlockPos pos = new BlockPos(1, 1, 1);
         for (int x = 0; x < 4; x++) {
             helper.setBlock(new BlockPos(x, 1, 1), ModBlocks.PREP_TABLE.get());

@@ -178,6 +178,7 @@ public class P5cGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void sakeStillComesOutAndLeavesSakeLees(GameTestHelper helper) {
+        ForgeTestSupport.clearDroppedItems(helper);
         DeviceRecipe recipe = deviceRecipe(helper, "fermentation/sake");
         check(helper, recipe.result().getItem() == ModItems.SAKE.get(), "sake output was changed");
         check(helper, recipe.byproduct().getItem() == ModItems.SAKE_LEES.get(), "sake has no sake lees byproduct");

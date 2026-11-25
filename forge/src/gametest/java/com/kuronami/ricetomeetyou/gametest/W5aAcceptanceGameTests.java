@@ -40,6 +40,7 @@ public class W5aAcceptanceGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void cuttingTunaGivesAkamiAndToro(GameTestHelper helper) {
+        ForgeTestSupport.clearDroppedItems(helper);
         for (int x = 0; x <= 2; x++) {
             helper.setBlock(new BlockPos(x, 1, 1), ModBlocks.PREP_TABLE.get().defaultBlockState()
                     .setValue(PrepTableBlock.HORIZONTAL_FACING, Direction.SOUTH));
