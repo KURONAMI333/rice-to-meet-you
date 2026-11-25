@@ -436,6 +436,7 @@ public class P5EffectGameTests {
         helper.setBlock(pos.above(), Blocks.WATER.defaultBlockState());
         ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.moveTo(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
+        eater.baseTick();
         check(helper, eater.isEyeInFluid(FluidTags.WATER), "the miner is not underwater");
         eater.addEffect(Effects.instance(ModMobEffects.isobe(), 200));
         PlayerEvent.BreakSpeed bare = new PlayerEvent.BreakSpeed(eater,
