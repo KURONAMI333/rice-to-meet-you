@@ -80,6 +80,7 @@ tasks.named<ProcessResources>("processResources") {
         "group" to project.group,
         "minecraft_version" to mcVersion,
         "minecraft_version_range" to minecraftVersionRange,
+        "minecraft_version_constraint" to "~" + mcVersion,
         "fabric_version" to fabricApiVersion,
         "fabric_loader_version" to fabricLoaderVersion,
         "mod_name" to rootProject.property("mod_name"),

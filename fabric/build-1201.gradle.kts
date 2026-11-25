@@ -103,6 +103,7 @@ tasks.named<ProcessResources>("processResources") {
         "group" to project.group,
         "minecraft_version" to mcVersion,
         "minecraft_version_range" to minecraftVersionRange,
+        "minecraft_version_constraint" to minecraftVersionRange,
         "p9_mixins_1201" to ",\n    \"FallDamageEffectMixin\",\n    \"SteadyLiverExplosionMixin\",\n    \"WakameBreathMixin\"",
         "fabric_version" to fabricApiVersion,
         "fabric_loader_version" to fabricLoaderVersion,

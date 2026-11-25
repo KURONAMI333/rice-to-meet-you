@@ -85,6 +85,7 @@ tasks.named<ProcessResources>("processResources") {
         "group" to project.group,
         "minecraft_version" to mcVersion,
         "minecraft_version_range" to mcVersionRange,
+        "minecraft_version_constraint" to "~" + mcVersion,
         "p9_mixins_1201" to "",
         "fabric_version" to fabricApiVersion,
         "fabric_loader_version" to fabricLoaderVersion,

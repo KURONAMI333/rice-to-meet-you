@@ -84,7 +84,12 @@ public final class DishDefaultComponents {
             /*ResourceLocation id = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, path);
             *///?}
             BuiltInRegistries.ITEM.getOptional(id).ifPresent(item ->
-                    event.modify(item, builder -> builder.set(DataComponents.FOOD, DishFood.PROPERTIES)));
+                    event.modify(item, builder -> {
+                        builder.set(DataComponents.FOOD, DishFood.PROPERTIES);
+                        //? if >=26.1 {
+                        /*DishFood.setConsumable(builder);
+                        *///?}
+                    }));
         }
     }
     //?} else {

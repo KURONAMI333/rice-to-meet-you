@@ -29,10 +29,31 @@ public final class DishFood {
         if (!stack.isEmpty()) {
             //? if >=1.21 {
             stack.set(DataComponents.FOOD, PROPERTIES);
+            //? if >=26.1 {
+            /*setConsumable(stack);
+            *///?}
             //?} else {
             /*// 1.20.1 は食物成分をスタックではなくアイテム側で持つ。動的な料理は VesselBlock が
             // DishEffects.isCatalogDish を見て同じ PROPERTIES で食べさせる（P9-4a の差として記録）。
             *///?}
         }
     }
+
+    //? if >=26.1 {
+    /*public static void setConsumable(net.minecraft.core.component.DataComponentMap.Builder builder) {
+        builder.set(DataComponents.CONSUMABLE, consumable());
+    }
+
+    public static void setConsumable(ItemStack stack) {
+        stack.set(DataComponents.CONSUMABLE, consumable());
+    }
+
+    private static net.minecraft.world.item.component.Consumable consumable() {
+        return net.minecraft.world.item.component.Consumable.builder()
+                .consumeSeconds(0.8F)
+                .animation(net.minecraft.world.item.ItemUseAnimation.EAT)
+                .sound(net.minecraft.sounds.SoundEvents.GENERIC_EAT)
+                .hasConsumeParticles(true).build();
+    }
+    *///?}
 }
