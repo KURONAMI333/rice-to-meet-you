@@ -117,13 +117,8 @@ public final class ForgeTestSupport {
 
     public static InteractionResult useItemOn(BlockState state, ItemStack stack, Level level, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        ItemStack saved = player.getItemInHand(hand);
         player.setItemInHand(hand, stack);
-        try {
-            return state.use(level, player, hand, hit);
-        } finally {
-            player.setItemInHand(hand, saved);
-        }
+        return state.use(level, player, hand, hit);
     }
 
     private static final Map<Class<?>, Method> USE_ITEM_ON = new HashMap<>();
@@ -134,14 +129,11 @@ public final class ForgeTestSupport {
         if (method == null) {
             throw new IllegalStateException("no useItemOn on " + state.getBlock().getClass().getName());
         }
-        ItemStack saved = player.getItemInHand(hand);
         player.setItemInHand(hand, stack);
         try {
             return (InteractionResult) method.invoke(state.getBlock(), stack, state, level, pos, player, hand, hit);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("useItemOn failed on " + state.getBlock().getClass().getName(), e);
-        } finally {
-            player.setItemInHand(hand, saved);
         }
     }
 
@@ -175,12 +167,18 @@ public final class ForgeTestSupport {
         try {
             return state.use(level, player, InteractionHand.MAIN_HAND, hit);
         } finally {
-            player.setItemInHand(InteractionHand.MAIN_HAND, main);
+            if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, main);
+            }
         }
     }
     public static net.minecraft.world.inventory.TransientCraftingContainer grid(java.util.List<ItemStack> stacks) {
         net.minecraft.world.inventory.TransientCraftingContainer container =
-                new net.minecraft.world.inventory.TransientCraftingContainer(null, 3, 1);
+                new net.minecraft.world.inventory.TransientCraftingContainer(null, 3, 1) {
+                    @Override
+                    public void setChanged() {
+                    }
+                };
         for (int i = 0; i < stacks.size() && i < 3; i++) {
             container.setItem(i, stacks.get(i));
         }
