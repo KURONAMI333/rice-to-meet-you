@@ -309,6 +309,7 @@ public class VesselGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void breakingSushiGetaDropsVesselAndDishes(GameTestHelper helper) {
+        ForgeTestSupport.clearDroppedItems(helper);
         BlockPos pos = new BlockPos(1, 2, 1);
         helper.setBlock(pos, ModBlocks.SUSHI_GETA.get().defaultBlockState());
         BlockState state = helper.getBlockState(pos);

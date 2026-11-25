@@ -160,6 +160,7 @@ public class P8cShopFurnitureGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void breakingEveryShopTableDropsTheVesselAbove(GameTestHelper helper) {
+        ForgeTestSupport.clearDroppedItems(helper);
         for (Block block : shopTables()) {
             BlockPos vesselPos = TABLE.above();
             helper.setBlock(TABLE, block);

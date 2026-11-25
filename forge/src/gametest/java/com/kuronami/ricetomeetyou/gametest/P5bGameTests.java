@@ -285,11 +285,11 @@ public class P5bGameTests {
         check(helper, vessel.contents().cellsForPersistence().containsKey(14), "the top tier was not filled");
 
         Player extra = mockPlayer(helper, new ItemStack(ModItems.TSUKIMI_DANGO.get()));
-        check(helper, ForgeTestSupport.useItemOn(state, extra.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), extra, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(POS), 0.5F, 0.5F))
+        check(helper, ForgeTestSupport.useItemOnOnly(state, helper.absolutePos(POS), extra.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), extra, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(POS), 0.5F, 0.5F))
                 == InteractionResult.PASS, "sanpou accepted a sixteenth dango");
 
         Player foreign = mockPlayer(helper, new ItemStack(ModItems.DANGO.get()));
-        check(helper, ForgeTestSupport.useItemOn(state, foreign.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), foreign, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(POS), 0.5F, 0.5F))
+        check(helper, ForgeTestSupport.useItemOnOnly(state, helper.absolutePos(POS), foreign.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), foreign, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(POS), 0.5F, 0.5F))
                 == InteractionResult.PASS, "sanpou accepted a plain dango");
         check(helper, vessel.contents().count() == 15, "a refused placement changed the contents");
 

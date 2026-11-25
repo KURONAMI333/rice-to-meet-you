@@ -57,9 +57,15 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
 *///?}
 
     //? if <1.21 {
-    /*@Override
+    /*private net.minecraft.resources.ResourceLocation id = TYPE_ID;
+
+    @Override
     public net.minecraft.resources.ResourceLocation getId() {
-        return TYPE_ID;
+        return this.id;
+    }
+
+    void setId(net.minecraft.resources.ResourceLocation id) {
+        this.id = id;
     }
     *///?}
 
@@ -413,8 +419,10 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
         //?} else {
         /*@Override
         public PrepTableRecipe fromJson(ResourceLocation id, JsonObject json) {
-            return this.codec.codec().parse(JsonOps.INSTANCE, json).result()
+            PrepTableRecipe recipe = this.codec.codec().parse(JsonOps.INSTANCE, json).result()
                     .orElseThrow(() -> new IllegalArgumentException("Invalid prep table recipe: " + id));
+            recipe.setId(id);
+            return recipe;
         }
 
         public PrepTableRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
@@ -425,7 +433,9 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
             int strokes = buf.readVarInt();
             ItemStack result = buf.readItem();
             ItemStack byproduct = buf.readItem();
-            return new PrepTableRecipe(type, this, input, tool, second, strokes, result, byproduct);
+            PrepTableRecipe recipe = new PrepTableRecipe(type, this, input, tool, second, strokes, result, byproduct);
+            recipe.setId(id);
+            return recipe;
         }
 
         public void toNetwork(FriendlyByteBuf buf, PrepTableRecipe recipe) {

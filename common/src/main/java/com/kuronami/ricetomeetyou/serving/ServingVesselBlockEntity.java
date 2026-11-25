@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public abstract class ServingVesselBlockEntity extends BlockEntity {
 
-    private final VesselDefinition definition;
+    private VesselDefinition definition;
     private VesselContents contents;
     private String selectedDish = "";
     private RamenOrderData ramenOrder = RamenOrderData.EMPTY;
@@ -253,6 +253,20 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             this.ramenOrder = new RamenOrderData("", order.getString("form"), order.getIntArray("values"));
         } else {
             this.ramenOrder = RamenOrderData.EMPTY;
+        }
+    }
+    *///?}
+
+    //? if <1.21 {
+    /*@Override
+    public void setBlockState(BlockState state) {
+        super.setBlockState(state);
+        if (state.getBlock() instanceof VesselBlock vessel) {
+            VesselDefinition next = vessel.definition();
+            if (next != null && (this.definition == null || !next.id().equals(this.definition.id()))) {
+                this.definition = next;
+                this.contents = new VesselContents(next);
+            }
         }
     }
     *///?}

@@ -173,8 +173,9 @@ public class BiomeModifierGameTests {
     }
 
     /**
-     * 共通タグ（c:）にだけ入っているバイオームは拾い、そのバイオームがバニラの一覧にも入っている場合は拾わないこと。
-     * 検証用に {@code rice_to_meet_you_gametest:deep_ocean_probe}（deep_ocean の写し）を c:is_deep_ocean へ足してある。
+     * 共通タグにだけ入っているバイオームは拾い、そのバイオームがバニラの一覧にも入っている場合は拾わないこと。
+     * 1.20.1 は c: の慣習タグを供給しないため、慣習タグは rice_to_meet_you:is_* へ展開してある。
+     * 検証用に {@code rice_to_meet_you_gametest:deep_ocean_probe}（deep_ocean の写し）を rice_to_meet_you:is_deep_ocean へ足してある。
      */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
@@ -194,14 +195,14 @@ public class BiomeModifierGameTests {
 
         HolderSet<Biome> vanillaOverworld = tagSet(biomes, TagKey.create(Registries.BIOME, VANILLA_OVERWORLD_ID));
         HolderSet<Biome> deepOcean = tagSet(biomes, TagKey.create(Registries.BIOME,
-                new ResourceLocation("c", "is_deep_ocean")));
+                new ResourceLocation("rice_to_meet_you", "is_deep_ocean")));
         if (vanillaOverworld == null || deepOcean == null) {
-            helper.fail("vanilla_overworld or c:is_deep_ocean is not loaded");
+            helper.fail("vanilla_overworld or rice_to_meet_you:is_deep_ocean is not loaded");
             return;
         }
         helper.assertTrue(!vanillaOverworld.contains(probe), "the probe biome must not count as a vanilla biome");
-        helper.assertTrue(deepOcean.contains(probe), "c:is_deep_ocean should hold the probe biome");
-        helper.assertTrue(deepOcean.contains(deepFrozenOcean), "c:is_deep_ocean should still hold minecraft:deep_frozen_ocean");
+        helper.assertTrue(deepOcean.contains(probe), "rice_to_meet_you:is_deep_ocean should hold the probe biome");
+        helper.assertTrue(deepOcean.contains(deepFrozenOcean), "rice_to_meet_you:is_deep_ocean should still hold minecraft:deep_frozen_ocean");
 
         var modifier = modifiers.get(new ResourceLocation("rice_to_meet_you", "add_tuna_spawns"));
         HolderSet<Biome> tuna = modifier == null ? null : biomesOf(modifier);
@@ -209,7 +210,7 @@ public class BiomeModifierGameTests {
             helper.fail("add_tuna_spawns has no readable biomes holder set");
             return;
         }
-        helper.assertTrue(tuna.contains(probe), "a biome claimed only by c:is_deep_ocean should get tuna");
+        helper.assertTrue(tuna.contains(probe), "a biome claimed only by rice_to_meet_you:is_deep_ocean should get tuna");
         helper.assertTrue(!tuna.contains(deepFrozenOcean), "a vanilla deep ocean biome should not get tuna");
         helper.succeed();
     }

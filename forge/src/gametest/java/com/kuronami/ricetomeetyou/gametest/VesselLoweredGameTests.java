@@ -128,6 +128,7 @@ public class VesselLoweredGameTests {
 
     @GameTest(template = "empty3x3x3")
     public static void breakingTheZatakuDropsTheSunkPlateAndItsDishes(GameTestHelper helper) {
+        ForgeTestSupport.clearDroppedItems(helper);
         helper.setBlock(TABLE, ModBlocks.ZATAKU.get());
         helper.setBlock(VESSEL, place(helper, helper.absolutePos(TABLE), ModBlocks.PLATE.get()));
         check(helper, sink(helper) == 8, "the plate on the zataku was not sunk");

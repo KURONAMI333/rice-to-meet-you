@@ -141,6 +141,7 @@ public class W4bPrepTableGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void ikejimeBonitoGivesTheSameCount(GameTestHelper helper) {
+        ForgeTestSupport.clearDroppedItems(helper);
         ItemStack bonito = new ItemStack(ModItems.RAW_BONITO.get());
         FishSizes.attach(bonito, new FishSizeData(1.9f, FishTier.LARGE));
         ModDataComponents.set(bonito, ModDataComponents.IKEJIME, true);
@@ -178,6 +179,7 @@ public class W4bPrepTableGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void bareHandRollsRiceFlourIntoRawDango(GameTestHelper helper) {
+        ForgeTestSupport.clearDroppedItems(helper);
         face(helper);
         place(helper, new ItemStack(ModItems.RICE_FLOUR.get()));
         takeBare(helper, false);

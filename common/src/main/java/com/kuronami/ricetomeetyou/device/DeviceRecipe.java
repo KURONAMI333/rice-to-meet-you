@@ -49,9 +49,16 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
 *///?}
 
     //? if <1.21 {
-    /*@Override
+    /*private net.minecraft.resources.ResourceLocation id =
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "device");
+
+    @Override
     public net.minecraft.resources.ResourceLocation getId() {
-        return com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "device");
+        return this.id;
+    }
+
+    void setId(net.minecraft.resources.ResourceLocation id) {
+        this.id = id;
     }
     *///?}
 
@@ -528,8 +535,10 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         //?} else {
         /*@Override
         public DeviceRecipe fromJson(ResourceLocation id, JsonObject json) {
-            return this.codec.codec().parse(JsonOps.INSTANCE, json).result()
+            DeviceRecipe recipe = this.codec.codec().parse(JsonOps.INSTANCE, json).result()
                     .orElseThrow(() -> new IllegalArgumentException("Invalid device recipe: " + id));
+            recipe.setId(id);
+            return recipe;
         }
 
         public DeviceRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
@@ -548,8 +557,10 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
             ItemStack byproduct = buf.readItem();
             int duration = buf.readVarInt();
             int flags = buf.readVarInt();
-            return new DeviceRecipe(type, this, ingredients, water, fluid, result, poorResult, byproduct,
+            DeviceRecipe recipe = new DeviceRecipe(type, this, ingredients, water, fluid, result, poorResult, byproduct,
                     duration, (flags & 1) != 0, (flags & 2) != 0);
+            recipe.setId(id);
+            return recipe;
         }
 
         public void toNetwork(FriendlyByteBuf buf, DeviceRecipe recipe) {

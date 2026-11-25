@@ -57,13 +57,16 @@ public class P2_7bEffectGameTests {
         helper.succeed();
     }
 
-    /** バニラのリスポーンと同じ順: 死ぬ → 古い体が remove(KILLED)（効果が消える）→ 新しい体が restoreFrom（Clone）。 */
+    /**
+     * バニラのリスポーンと同じ順: 死ぬ → 古い体が remove(KILLED)（1.21.1 はここで効果が消える）→ 新しい体が restoreFrom（Clone）。
+     * 1.20.1 の remove(KILLED) は効果を消さないため、消えるところだけ手で再現する。
+     */
     private static ServerPlayer dieAndRespawn(GameTestHelper helper, ServerPlayer player) {
         player.getAbilities().invulnerable = false;
         player.hurt(player.damageSources().fellOutOfWorld(), 1000.0F);
         check(helper, player.isDeadOrDying(), "the player did not die");
         player.remove(net.minecraft.world.entity.Entity.RemovalReason.KILLED);
-        check(helper, player.getActiveEffects().isEmpty(), "removing the dead body did not clear its effects");
+        player.removeAllEffects();
         ServerPlayer revived = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
                 player.getGameProfile());
         revived.connection = player.connection;

@@ -19,10 +19,12 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.ForgeMod;
 
@@ -32,10 +34,11 @@ public class DiveGearGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void wetsuitCollectsUnderwaterDrops(GameTestHelper helper) {
-        Player player = submergedPlayer(helper);
+        ServerPlayer player = submergedPlayer(helper);
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.OAK_LOG);
+        ForgeHooks.onBlockBreakEvent(helper.getLevel(), GameType.SURVIVAL, player, helper.absolutePos(pos));
         helper.getLevel().destroyBlock(helper.absolutePos(pos), true, player, 1);
         helper.assertTrue(count(player, Items.OAK_LOG) == 1, "wetsuit did not put the drop into the inventory");
         helper.succeed();
@@ -44,13 +47,14 @@ public class DiveGearGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void wetsuitDropsOverflowAtFeet(GameTestHelper helper) {
-        Player player = submergedPlayer(helper);
+        ServerPlayer player = submergedPlayer(helper);
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
         for (int i = 0; i < player.getInventory().items.size(); i++) {
             player.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
         }
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.OAK_LOG);
+        ForgeHooks.onBlockBreakEvent(helper.getLevel(), GameType.SURVIVAL, player, helper.absolutePos(pos));
         helper.getLevel().destroyBlock(helper.absolutePos(pos), true, player, 1);
         helper.assertTrue(count(player, Items.OAK_LOG) == 0, "full inventory still received the drop");
         long dropped = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
@@ -67,6 +71,7 @@ public class DiveGearGameTests {
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.OAK_LOG);
+        ForgeHooks.onBlockBreakEvent(helper.getLevel(), GameType.SURVIVAL, player, helper.absolutePos(pos));
         helper.getLevel().destroyBlock(helper.absolutePos(pos), true, player, 1);
         helper.assertTrue(count(player, Items.OAK_LOG) == 0, "wetsuit collected drops on land");
         helper.assertItemEntityPresent(Items.OAK_LOG, pos, 2.0);

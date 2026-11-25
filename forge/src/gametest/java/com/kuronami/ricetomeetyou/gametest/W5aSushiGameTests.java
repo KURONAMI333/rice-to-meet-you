@@ -328,8 +328,8 @@ public class W5aSushiGameTests {
         }
         BlockPos abs = helper.absolutePos(TABLE);
         BlockState state = helper.getBlockState(TABLE);
-        ForgeTestSupport.useItemOn(state, new ItemStack(ModItems.KNIFE.get()), helper.getLevel(), sneaking(helper, TABLE), InteractionHand.MAIN_HAND, hit(abs, 0.125D));
-        ForgeTestSupport.useItemOn(state, new ItemStack(fish), helper.getLevel(), sneaking(helper, TABLE), InteractionHand.MAIN_HAND, hit(abs, 0.625D));
+        ForgeTestSupport.useItemOnOnly(state, abs, new ItemStack(ModItems.KNIFE.get()), helper.getLevel(), sneaking(helper, TABLE), InteractionHand.MAIN_HAND, hit(abs, 0.125D));
+        ForgeTestSupport.useItemOnOnly(state, abs, new ItemStack(fish), helper.getLevel(), sneaking(helper, TABLE), InteractionHand.MAIN_HAND, hit(abs, 0.625D));
         Player bare = player(helper, TABLE);
         check(helper, ForgeTestSupport.noItemUse(state, helper.getLevel(), bare, hit(abs, 0.625D))
                 == InteractionResult.SUCCESS, "cutting did not start");
