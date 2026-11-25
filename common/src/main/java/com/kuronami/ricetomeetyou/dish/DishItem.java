@@ -14,7 +14,7 @@ import net.minecraft.world.item.Rarity;
 public class DishItem extends Item {
 
     public DishItem(Item.Properties properties) {
-        super(properties);
+        super(DishFood.properties(properties));
     }
 
     //? if <1.21 {

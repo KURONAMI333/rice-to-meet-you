@@ -6,6 +6,7 @@ import net.minecraft.core.component.DataComponents;
 /*// 1.20.1 は食物成分をスタックではなくアイテム側で持つ。
 *///?}
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** 料理を手に持って食べるための共通の食物成分。満腹の時は食べられない。 */
@@ -14,6 +15,14 @@ public final class DishFood {
     public static final FoodProperties PROPERTIES = com.kuronami.ricetomeetyou.compat.Numeric.food(6, 0.4F);
 
     private DishFood() {
+    }
+
+    public static Item.Properties properties(Item.Properties properties) {
+        //? if <1.21 {
+        /*return properties.food(PROPERTIES);
+        *///?} else {
+        return properties;
+        //?}
     }
 
     public static void apply(ItemStack stack) {
