@@ -22,6 +22,7 @@
     "DiveGearAirMixin",
     "DoyoNoUshiExhaustionMixin",
     "EntityWaterCurrentMixin",
+    "HeldDishEatMixin",
     "HotateBoatSpeedMixin",
     "KuidaoreEatMixin",
     "KyubanClimbMixin",
