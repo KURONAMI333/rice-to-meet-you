@@ -146,6 +146,7 @@ public class IkejimeGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void ikejimeDoesNotChangeSuperbOrPoorGrip(GameTestHelper helper) {
+        clearDrops(helper);
         ItemStack superbFillet = new ItemStack(ModItems.SALMON_FILLET.get());
         LiveFish.markFillet(superbFillet);
         ItemStack superb = grip(helper, superbFillet,
