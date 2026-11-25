@@ -9,7 +9,11 @@ import com.kuronami.ricetomeetyou.dish.DishFood;
 import net.minecraft.core.component.DataComponents;
 //?}
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 //? if >=1.21 {
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.ModifyDefaultComponentsEvent;
 //?}
@@ -72,7 +76,13 @@ public final class DishDefaultComponents {
     //? if >=1.21 {
     public static void addFood(ModifyDefaultComponentsEvent event) {
         for (String path : DISH_PATHS) {
-            ResourceLocation id = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, path);
+            //? if >=1.21.11 {
+            /*Identifier id = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+            *///?} else if >=1.21 {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+            //?} else {
+            /*ResourceLocation id = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, path);
+            *///?}
             BuiltInRegistries.ITEM.getOptional(id).ifPresent(item ->
                     event.modify(item, builder -> builder.set(DataComponents.FOOD, DishFood.PROPERTIES)));
         }

@@ -9,7 +9,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.fox.Fox;
+*///?} else {
 import net.minecraft.world.entity.animal.Fox;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.BabyEntitySpawnEvent;
@@ -38,7 +42,11 @@ public final class P2_7EffectEvents {
             player.getFoodData().setFoodLevel(20);
             player.getFoodData().setSaturation(20.0F);
         } else if (Fx.isEffect(instance.getEffect(), Fx.steadyLiver())) {
+            //? if >=26.1 {
+            /*player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,
+            *///?} else {
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
+            //?}
                     EffectRules.STEADY_LIVER_RESISTANCE_TICKS, 1));
         } else if (Fx.isEffect(instance.getEffect(), Fx.sakizuke())) {
             SakizukeState.mark(player.getUUID());
@@ -68,7 +76,11 @@ public final class P2_7EffectEvents {
     public static void onLivingDrops(LivingDropsEvent event) {
         if (event.getSource().getEntity() instanceof ServerPlayer killer
                 && killer.level() instanceof ServerLevel level) {
+            //? if >=26.1 {
+            /* P2_7Behaviors.applyTekkaba(killer, event.getDrops(), level.getRandom());
+            *///?} else {
             P2_7Behaviors.applyTekkaba(killer, event.getDrops(), level.random);
+            //?}
         }
     }
 

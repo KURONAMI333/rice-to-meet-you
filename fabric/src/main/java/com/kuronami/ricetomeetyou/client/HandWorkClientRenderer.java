@@ -6,6 +6,7 @@ import com.kuronami.ricetomeetyou.work.HandWorkMotion;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import org.joml.Quaternionf;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,13 @@ public final class HandWorkClientRenderer {
     private HandWorkClientRenderer() {
     }
 
+    private static void rotate(PoseStack pose, Quaternionf rotation) {
+        //? if >=1.21.11 {
+        /*pose.rotate(rotation);
+        *///?} else {
+        pose.mulPose(rotation);
+        //?}
+    }
 
     static void applyFor(PoseStack pose, BlockPos pos) {
         if (!SkillCheckClient.isWorking() || !pos.equals(SkillCheckClient.workingPos())) {
@@ -53,9 +61,9 @@ public final class HandWorkClientRenderer {
         DeviceToolMotion.Pose motion = DeviceToolMotion.pose(type, progress);
         pose.translate(motion.translateX(), motion.translateY(), motion.translateZ());
         pose.translate(motion.pivotX(), motion.pivotY(), motion.pivotZ());
-        pose.mulPose(Axis.XP.rotationDegrees(motion.pitchDeg()));
-        pose.mulPose(Axis.YP.rotationDegrees(motion.yawDeg()));
-        pose.mulPose(Axis.ZP.rotationDegrees(motion.rollDeg()));
+        rotate(pose, Axis.XP.rotationDegrees(motion.pitchDeg()));
+        rotate(pose, Axis.YP.rotationDegrees(motion.yawDeg()));
+        rotate(pose, Axis.ZP.rotationDegrees(motion.rollDeg()));
         pose.translate(-motion.pivotX(), -motion.pivotY(), -motion.pivotZ());
     }
 
@@ -66,10 +74,10 @@ public final class HandWorkClientRenderer {
         }
         HandWorkMotion.Pose motion = HandWorkMotion.pose(type, SkillCheckClient.workProgress());
         pose.translate(0.0D, motion.lift(), motion.slide());
-        pose.mulPose(Axis.XP.rotationDegrees(motion.pitchDeg()));
-        pose.mulPose(Axis.YP.rotationDegrees(motion.yawDeg()));
-        pose.mulPose(Axis.ZP.rotationDegrees(motion.rollDeg()));
-        pose.mulPose(Axis.YP.rotationDegrees(motion.spinDeg()));
+        rotate(pose, Axis.XP.rotationDegrees(motion.pitchDeg()));
+        rotate(pose, Axis.YP.rotationDegrees(motion.yawDeg()));
+        rotate(pose, Axis.ZP.rotationDegrees(motion.rollDeg()));
+        rotate(pose, Axis.YP.rotationDegrees(motion.spinDeg()));
     }
 
     static final class ToolExtensions {

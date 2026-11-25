@@ -16,7 +16,11 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
+//? if >=26.1 {
+/* import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?} else {
 import net.minecraft.client.gui.GuiGraphics;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -67,7 +71,11 @@ public final class DeviceRecipeCategory extends AbstractRecipeCategory<RecipeHol
 
     @Override
     public void draw(RecipeHolder<DeviceRecipe> holder, IRecipeSlotsView slotsView,
+                     //? if >=26.1 {
+                     /* GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
+                     *///?} else {
                      GuiGraphics guiGraphics, double mouseX, double mouseY) {
+                     //?}
         IDrawableStatic arrow = this.guiHelper.getRecipeArrow();
         arrow.draw(guiGraphics, 94, 28);
         DeviceRecipe recipe = holder.value();
@@ -84,7 +92,12 @@ public final class DeviceRecipeCategory extends AbstractRecipeCategory<RecipeHol
             parts.add(JeiText.handWork(kind.handWorkType().id()));
         }
         parts.add(Component.literal(recipe.durationTicks() / 20 + "s"));
+        //? if >=26.1 {
+        /* guiGraphics.text(Minecraft.getInstance().font, JeiText.join(parts),
+                6, 68, 0x404040, false);
+        *///?} else {
         guiGraphics.drawString(Minecraft.getInstance().font, JeiText.join(parts),
                 6, 68, 0x404040, false);
+        //?}
     }
 }

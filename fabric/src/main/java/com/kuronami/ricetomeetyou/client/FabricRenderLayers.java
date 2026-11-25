@@ -4,12 +4,15 @@ import java.util.Set;
 
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 
+//? if <1.21.11 {
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.minecraft.client.renderer.RenderType;
+//?}
 
 /** Fabric はモデル JSON の render_type を読まないので、ブロックをレンダーレイヤへ登録する。 */
 public final class FabricRenderLayers {
 
+    //? if <1.21.11 {
     /** common の models/block/*.json の render_type と blockstates/*.json から生成した一覧。 */
     private static final Set<String> CUTOUT = Set.of(
             "adzuki_crop", "amanori", "buckwheat_crop", "cabbage_crop", "chili_crop",
@@ -22,11 +25,13 @@ public final class FabricRenderLayers {
             "wasabi_crop", "yatai", "zabuton", "zataku");
 
     private static final Set<String> TRANSLUCENT = Set.of("fish_tank");
+    //?}
 
     private FabricRenderLayers() {
     }
 
     public static void register() {
+        //? if <1.21.11 {
         for (var holder : ModBlocks.BLOCKS.getEntries()) {
             String path = holder.getId().getPath();
             if (CUTOUT.contains(path)) {
@@ -35,5 +40,6 @@ public final class FabricRenderLayers {
                 BlockRenderLayerMap.INSTANCE.putBlock(holder.get(), RenderType.translucent());
             }
         }
+        //?}
     }
 }

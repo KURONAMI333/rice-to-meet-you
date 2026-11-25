@@ -17,9 +17,22 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
+//? if >=26.1 {
+/* import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+*///?} else {
 import net.minecraft.world.entity.FlyingMob;
+//?}
 import net.minecraft.world.entity.LivingEntity;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.fox.Fox;
+*///?} else {
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.fox.Fox;
+*///?} else {
 import net.minecraft.world.entity.animal.Fox;
+//?}
+//?}
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -73,12 +86,22 @@ public final class P2_7Behaviors {
         if (parent == null || !parent.hasEffect(Fx.kodakara())) {
             return null;
         }
+        //? if >=26.1 {
+        /* if (child.getType().create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL) instanceof AgeableMob twin) {
+            twin.setPos(child.getX() + 0.5D, child.getY(), child.getZ() + 0.5D);
+            twin.setYRot(child.getYRot());
+            twin.setXRot(child.getXRot());
+            level.addFreshEntity(twin);
+            return twin;
+        }
+        *///?} else {
         if (child.getType().create(level) instanceof AgeableMob twin) {
             twin.moveTo(child.getX() + 0.5D, child.getY(), child.getZ() + 0.5D,
                     child.getYRot(), child.getXRot());
             level.addFreshEntity(twin);
             return twin;
         }
+        //?}
         return null;
     }
 
@@ -121,8 +144,17 @@ public final class P2_7Behaviors {
         if (!player.hasEffect(Fx.steadyLiver())) {
             return false;
         }
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
+        //? if >=26.1 {
+        /* player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,
                 EffectRules.STEADY_LIVER_RESISTANCE_TICKS, 1));
+        *///?} else {
+        //? if >=26.1 {
+        /*player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,
+        *///?} else {
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
+        //?}
+                EffectRules.STEADY_LIVER_RESISTANCE_TICKS, 1));
+        //?}
         return true;
     }
 
@@ -133,7 +165,13 @@ public final class P2_7Behaviors {
             return true;
         }
         return target.hasEffect(Fx.soberUp())
-                && Fx.isEffect(incoming.getEffect(), MobEffects.CONFUSION);
+                && Fx.isEffect(incoming.getEffect(),
+                //? if >=26.1 {
+                /*MobEffects.NAUSEA
+                *///?} else {
+                MobEffects.CONFUSION
+                //?}
+                );
     }
 
     public static void clearGuardedEffects(LivingEntity target) {
@@ -142,7 +180,11 @@ public final class P2_7Behaviors {
             target.removeEffect(MobEffects.BLINDNESS);
         }
         if (target.hasEffect(Fx.soberUp())) {
+            //? if >=26.1 {
+            /*target.removeEffect(MobEffects.NAUSEA);
+            *///?} else {
             target.removeEffect(MobEffects.CONFUSION);
+            //?}
         }
     }
 
@@ -166,6 +208,10 @@ public final class P2_7Behaviors {
     }
 
     public static boolean isFlyer(LivingEntity entity) {
+        //? if >=26.1 {
+        /* return entity instanceof Mob mob && mob.getMoveControl() instanceof FlyingMoveControl;
+        *///?} else {
         return entity instanceof FlyingMob;
+        //?}
     }
 }

@@ -8,6 +8,33 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+//? if >=26.1 {
+/* import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityFluidInteraction;
+import net.minecraft.world.entity.LivingEntity;
+
+@Mixin(Entity.class)
+public abstract class EntityWaterCurrentMixin {
+
+    @Redirect(
+            method = "updateFluidInteraction",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityFluidInteraction;update(Lnet/minecraft/world/entity/Entity;Z)Z")
+    )
+    private boolean riceToMeetYou$upstreamIgnoresCurrent(EntityFluidInteraction instance, Entity entity, boolean push) {
+        if (entity instanceof LivingEntity living && UpstreamBehavior.ignoresWaterCurrent(living)) {
+            return instance.update(entity, false);
+        }
+        return instance.update(entity, push);
+    }
+
+    @Inject(method = "isPushedByFluid", at = @At("HEAD"), cancellable = true)
+    private void riceToMeetYou$upstreamIsNotPushed(CallbackInfoReturnable<Boolean> cir) {
+        if ((Object) this instanceof LivingEntity living && UpstreamBehavior.ignoresWaterCurrent(living)) {
+            cir.setReturnValue(false);
+        }
+    }
+}
+*///?} else {
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,3 +61,4 @@ public abstract class EntityWaterCurrentMixin {
         }
     }
 }
+//?}

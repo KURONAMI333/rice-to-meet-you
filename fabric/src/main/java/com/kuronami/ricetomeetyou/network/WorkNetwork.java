@@ -60,7 +60,12 @@ public final class WorkNetwork {
             if (currentServer == server) currentServer = null;
         });
 
-        //? if >=1.21 {
+        //? if >=26.1 {
+        /* PayloadTypeRegistry.serverboundPlay().register(WorkCompletePayload.TYPE, WorkCompletePayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(WorkCancelPayload.TYPE, WorkCancelPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(RamenOrderPayload.TYPE, RamenOrderPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(WorkStartPayload.TYPE, WorkStartPayload.CODEC);
+        *///?} else if >=1.21 {
         PayloadTypeRegistry.playC2S().register(WorkCompletePayload.TYPE, WorkCompletePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(WorkCancelPayload.TYPE, WorkCancelPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(RamenOrderPayload.TYPE, RamenOrderPayload.CODEC);
@@ -130,7 +135,12 @@ public final class WorkNetwork {
         ServerPlayNetworking.send(player, WorkStartPayload.ID, buf);
 */
         //?}
+        //? if >=26.1 {
+        /* playStartSound(player.level(), info);
+        *///?} else {
+
         playStartSound(player.serverLevel(), info);
+        //?}
     }
 
     /** Plays the type's start sound at the work site; returns the event that was played. */
@@ -140,8 +150,14 @@ public final class WorkNetwork {
         return sound;
     }
 
+    //? if >=26.1 {
+    /*private static void handle(WorkCompletePayload payload, ServerPlayNetworking.Context context) {
+        ServerPlayer player = context.player();
+        ServerLevel level = player.level();
+    *///?} else {
     private static void handle(WorkCompletePayload payload, ServerPlayer player) {
         ServerLevel level = player.serverLevel();
+    //?}
         siteLookup.find(level, payload.pos()).ifPresent(site -> {
             if (site instanceof DeviceBlockEntity device) {
                 DeviceKind kind = device.deviceKind();

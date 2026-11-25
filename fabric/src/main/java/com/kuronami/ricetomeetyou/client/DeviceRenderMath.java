@@ -7,7 +7,11 @@ import java.util.Set;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
 
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 /** 器具の描画に使う純粋な計算。GameTest から直接確かめられるように副作用を持たせない。 */
 public final class DeviceRenderMath {
@@ -49,8 +53,17 @@ public final class DeviceRenderMath {
             DeviceKind.GRILL, DeviceKind.POT, DeviceKind.FRYER);
 
     /** まな板の CUT 用。器具ではなくブロックなので、器具の種類からは引かない。 */
+    //? if >=1.21.11 {
+    /*public static final Identifier PREP_TABLE_TOOL_MODEL =
+            Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "placed/tool/prep_table");
+    *///?} else {
     public static final ResourceLocation PREP_TABLE_TOOL_MODEL =
-            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "placed/tool/prep_table");
+            //? if >=1.21 {
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "placed/tool/prep_table");
+            //?} else {
+            /* com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "placed/tool/prep_table");
+            *///?}
+    //?}
 
     private static final float BOB_AMPLITUDE = 0.02F;
 
@@ -88,6 +101,15 @@ public final class DeviceRenderMath {
      * PlacedModels.baked へ渡す id を組み立てる。placed/ は baked 側が付けるので、
      * ここでは device/&lt;器具&gt;/&lt;材料&gt; までを作る。
      */
+    //? if >=1.21.11 {
+    /*public static Identifier deviceModelId(DeviceKind kind, Identifier itemId) {
+        if (kind == null || itemId == null) {
+            return null;
+        }
+        return Identifier.fromNamespaceAndPath(itemId.getNamespace(),
+                "device/" + kind.name().toLowerCase(Locale.ROOT) + "/" + itemId.getPath());
+    }
+    *///?} else {
     public static ResourceLocation deviceModelId(DeviceKind kind, ResourceLocation itemId) {
         if (kind == null || itemId == null) {
             return null;
@@ -95,8 +117,18 @@ public final class DeviceRenderMath {
         return com.kuronami.ricetomeetyou.compat.RL.of(itemId.getNamespace(),
                 "device/" + kind.name().toLowerCase(Locale.ROOT) + "/" + itemId.getPath());
     }
+    //?}
 
     /** 手の作業中に器具の中で動かす道具のモデル。持たない器具は null。 */
+    //? if >=1.21.11 {
+    /*public static Identifier toolModelId(DeviceKind kind) {
+        if (kind == null || !TOOL_MODEL_KINDS.contains(kind)) {
+            return null;
+        }
+        return Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID,
+                "placed/tool/" + kind.name().toLowerCase(Locale.ROOT));
+    }
+    *///?} else {
     public static ResourceLocation toolModelId(DeviceKind kind) {
         if (kind == null || !TOOL_MODEL_KINDS.contains(kind)) {
             return null;
@@ -104,6 +136,7 @@ public final class DeviceRenderMath {
         return com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID,
                 "placed/tool/" + kind.name().toLowerCase(Locale.ROOT));
     }
+    //?}
 
     /** NativeImage#getPixelRGBA は名前に反して ABGR で返す。ARGB に並べ替える。 */
     public static int abgrToArgb(int abgr) {

@@ -10,7 +10,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.ItemStack;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -18,14 +22,25 @@ import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.ui.BoxStyle;
+//? if >=26.1 {
+/*import snownee.jade.api.ui.JadeUI;
+import snownee.jade.api.view.ProgressView;
+*///?} else {
 import snownee.jade.api.ui.IElementHelper;
+//?}
 
 /** 器具12種。完成品・液体の量・熱と日光の不足・進み具合を出す。 */
 public final class DeviceJadeProvider implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
 
     public static final DeviceJadeProvider INSTANCE = new DeviceJadeProvider();
 
-    private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "device");
+    //? if >=1.21.11 {
+    /* private static final Identifier UID = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "device");
+    *///?} else if >=1.21 {
+    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "device");
+    //?} else {
+    /*private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "device");
+    *///?}
     private static final String OUTPUT = "washokuOutput";
     private static final String FLUID = "washokuFluid";
     private static final String FLUID_CAPACITY = "washokuFluidCapacity";
@@ -38,7 +53,11 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
     }
 
     @Override
+    //? if >=1.21.11 {
+    /* public Identifier getUid() {
+    *///?} else {
     public ResourceLocation getUid() {
+    //?}
         return UID;
     }
 
@@ -83,6 +102,25 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         if (!output.isEmpty()) {
             tooltip.add(JadeStacks.name(output));
         }
+        //? if >=26.1 {
+        /* if (data.contains(FLUID)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.fluid")
+                    .append(Component.literal(": " + data.getIntOr(FLUID, 0) + " / " + data.getIntOr(FLUID_CAPACITY, 0) + " mB")
+                            .withStyle(ChatFormatting.GRAY)));
+        }
+        if (data.getBooleanOr(NO_HEAT, false)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.no_heat").withStyle(ChatFormatting.GRAY));
+        }
+        if (data.getBooleanOr(NO_SKY, false)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.no_sunlight").withStyle(ChatFormatting.GRAY));
+        }
+        if (data.contains(PROGRESS)) {
+            ProgressView view = new ProgressView(ProgressView.Part.of(data.getFloat(PROGRESS).orElse(0F)),
+                    Component.literal(data.getIntOr(PERCENT, 0) + "%"),
+                    JadeUI.progressStyle(), BoxStyle.nestedBox());
+            tooltip.add(JadeUI.progress(view));
+        }
+        *///?} else {
         if (data.contains(FLUID)) {
             tooltip.add(Component.translatable("jade.rice_to_meet_you.fluid")
                     .append(Component.literal(": " + data.getInt(FLUID) + " / " + data.getInt(FLUID_CAPACITY) + " mB")
@@ -104,5 +142,6 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
                     helper.progressStyle(), BoxStyle.DEFAULT, false));
             *///?}
         }
+        //?}
     }
 }

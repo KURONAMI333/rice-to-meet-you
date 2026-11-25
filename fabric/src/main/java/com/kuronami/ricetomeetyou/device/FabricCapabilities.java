@@ -15,7 +15,11 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.ItemStack;
 
 /** NeoForge の capability と同じ面・同じ出し入れ規則を Fabric Transfer API で作る。 */
@@ -54,9 +58,14 @@ public final class FabricCapabilities {
     }
 
     private static Storage<ItemVariant> itemStorage(int slots, SlotReader reader, Inserter inserter,
+                                                     Extractor extractor, Validator validator, int outputSlot) {
+        return itemStorage(slots, reader, inserter, extractor, validator, outputSlot, null);
+    }
+
+    private static Storage<ItemVariant> itemStorage(int slots, SlotReader reader, Inserter inserter,
                                                      Extractor extractor, Validator validator, int outputSlot,
-                                                     Restorer restorer) {
-        return new ItemStorageImpl(slots, reader, inserter, extractor, validator, outputSlot, restorer);
+                                                     SlotWriter writer) {
+        return new ItemStorageImpl(slots, reader, inserter, extractor, validator, outputSlot, writer);
     }
 
     @FunctionalInterface
@@ -80,11 +89,12 @@ public final class FabricCapabilities {
     }
 
     @FunctionalInterface
-    private interface Restorer {
-        void restore(int slot, ItemStack stack);
+    private interface SlotWriter {
+        void write(int slot, ItemStack stack);
     }
 
     private record Change(int slot, ItemVariant resource, long amount, boolean insertion, ItemStack previous) {
+
     }
 
     private static final class ItemStorageImpl implements Storage<ItemVariant> {
@@ -95,17 +105,19 @@ public final class FabricCapabilities {
         private final Extractor extractor;
         private final Validator validator;
         private final int outputSlot;
-        private final Restorer restorer;
+        private final SlotWriter writer;
 
         private ItemStorageImpl(int slots, SlotReader reader, Inserter inserter, Extractor extractor,
-                                Validator validator, int outputSlot, Restorer restorer) {
+                                Validator validator, int outputSlot, SlotWriter writer) {
+
             this.slots = slots;
             this.reader = reader;
             this.inserter = inserter;
             this.extractor = extractor;
             this.validator = validator;
             this.outputSlot = outputSlot;
-            this.restorer = restorer;
+            this.writer = writer;
+
         }
 
         @Override
@@ -166,16 +178,27 @@ public final class FabricCapabilities {
             if (!changes.isEmpty()) {
                 transaction.addCloseCallback((context, result) -> {
                     if (result.wasAborted()) {
-                        if (this.restorer != null) {
+                        //? if >=26.1 {
+                        /*for (Change change : changes) {
+                            ItemStack restored = change.resource().toStack((int) change.amount());
+                            if (this.writer != null) {
+                                this.writer.write(change.slot(), restored);
+                            } else {
+                                this.inserter.insert(change.slot(), restored, false);
+                            }
+                        }
+                        *///?} else {
+                        if (this.writer != null) {
                             for (int i = changes.size() - 1; i >= 0; i--) {
                                 Change change = changes.get(i);
-                                this.restorer.restore(change.slot(), change.previous().copy());
+                                this.writer.write(change.slot(), change.previous().copy());
                             }
                         } else {
                             for (Change change : changes) {
                                 this.inserter.insert(change.slot(), change.resource().toStack((int) change.amount()), false);
                             }
                         }
+                        //?}
                     }
                 });
             }
@@ -246,7 +269,11 @@ public final class FabricCapabilities {
 
         @Override
         public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+            //? if >=1.21.11 {
+            /*Identifier id = BuiltInRegistries.FLUID.getKey(resource.getFluid());
+            *///?} else {
             ResourceLocation id = BuiltInRegistries.FLUID.getKey(resource.getFluid());
+            //?}
             if (!id.equals(this.be.acceptedFluid())) {
                 return 0;
             }
@@ -266,7 +293,11 @@ public final class FabricCapabilities {
 
         @Override
         public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+            //? if >=1.21.11 {
+            /*Identifier id = BuiltInRegistries.FLUID.getKey(resource.getFluid());
+            *///?} else {
             ResourceLocation id = BuiltInRegistries.FLUID.getKey(resource.getFluid());
+            //?}
             if (!id.equals(this.be.fluidId())) {
                 return 0;
             }
@@ -289,7 +320,11 @@ public final class FabricCapabilities {
                 return List.<StorageView<FluidVariant>>of().iterator();
             }
             var fluid = BuiltInRegistries.FLUID.get(this.be.fluidId());
+            //? if >=26.1 {
+            /*FluidVariant resource = FluidVariant.of(fluid.map(h -> h.value()).orElse(net.minecraft.world.level.material.Fluids.EMPTY));
+            *///?} else {
             FluidVariant resource = FluidVariant.of(fluid);
+            //?}
             long amount = this.be.fluidAmount();
             return List.<StorageView<FluidVariant>>of(new StorageView<>() {
                 @Override

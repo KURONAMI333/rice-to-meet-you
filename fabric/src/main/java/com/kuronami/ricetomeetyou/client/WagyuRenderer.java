@@ -5,13 +5,27 @@ import com.kuronami.ricetomeetyou.register.ModEntities;
 
 import net.minecraft.client.renderer.entity.CowRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.cow.Cow;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.Cow;
+//?}
 
 public final class WagyuRenderer {
 
+    //? if >=1.21.11 {
+    /*private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/wagyu.png");
+    *///?} else {
     private static final ResourceLocation TEXTURE =
-            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "textures/entity/wagyu.png");
+            //? if >=1.21 {
+            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/wagyu.png");
+            //?} else {
+            /* com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "textures/entity/wagyu.png");
+            *///?}
+    //?}
 
     private WagyuRenderer() {
     }
@@ -26,9 +40,16 @@ public final class WagyuRenderer {
             super(context);
         }
 
+        //? if >=1.21.11 {
+        /*@Override
+        public Identifier getTextureLocation(net.minecraft.client.renderer.entity.state.CowRenderState state) {
+            return TEXTURE;
+        }
+        *///?} else {
         @Override
         public ResourceLocation getTextureLocation(Cow cow) {
             return TEXTURE;
         }
+        //?}
     }
 }

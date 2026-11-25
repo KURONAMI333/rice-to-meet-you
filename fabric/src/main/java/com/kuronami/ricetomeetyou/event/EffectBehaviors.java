@@ -8,7 +8,11 @@ import com.kuronami.ricetomeetyou.effect.EffectRules;
 import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
@@ -28,22 +32,38 @@ import net.minecraft.world.phys.AABB;
 /** Runtime behaviour behind the 0.1.0 marker effects. */
 public final class EffectBehaviors {
 
+    //? if >=1.21.11 {
+    /* private static final Identifier MIGRATION_MODIFIER =
+    *///?} else {
     private static final ResourceLocation MIGRATION_MODIFIER =
-            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "migration_speed");
+    //?}
+            //? if >=1.21.11 {
+            /* Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "migration_speed");
+            *///?} else if >=1.21 {
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "migration_speed");
+            //?} else {
+            /*com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "migration_speed");
+            *///?}
 
     private EffectBehaviors() {
     }
 
     public static double cleansingMultiplier(LivingEntity attacker, LivingEntity victim) {
         if (attacker instanceof Player player && player.hasEffect(Fx.cleansing())
+                //? if >=26.1 {
+                /* && victim.getType().builtInRegistryHolder().tags().anyMatch(EntityTypeTags.UNDEAD::equals)) {
+                *///?} else {
                 && isUndead(victim)) {
+                //?}
             return EffectRules.CLEANSING_MULTIPLIER;
         }
         return 1.0D;
     }
 
     private static boolean isUndead(LivingEntity entity) {
-        //? if >=1.21 {
+        //? if >=26.1 {
+        /*return entity.getType().builtInRegistryHolder().tags().anyMatch(EntityTypeTags.UNDEAD::equals);
+        *///?} else if >=1.21 {
         return entity.getType().is(EntityTypeTags.UNDEAD);
         //?} else {
         /*return entity.getMobType() == net.minecraft.world.entity.MobType.UNDEAD;

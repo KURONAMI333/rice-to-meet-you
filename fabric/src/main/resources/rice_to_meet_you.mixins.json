@@ -4,6 +4,9 @@
   "package": "com.kuronami.ricetomeetyou.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
+    "BlockIdMixin",
+    "ItemIdMixin",
+    "FoodDataAccessor",
     "AsagaoClimbMixin",
     "FabricBabySpawnMixin",
     "FabricBlockDropsMixin",
@@ -37,14 +40,11 @@
     "TeahouseStepSoundMixin",
     "TsubakiPowderSnowMixin",
     "WaterAmbientCapMixin",
-    "FallDamageEffectMixin",
-    "SteadyLiverExplosionMixin",
-    "WakameBreathMixin",
-    "FabricEffectEventMixin"
+    "FabricEffectEventMixin"${p9_mixins_1201}${empty_ingredient_mixin}
   ],
   "client": [
     "LocalPlayerNoSlowMixin",
-    "FabricTipsyCameraMixin"
+    "FabricTipsyCameraMixin"${range_select_mixin}
   ],
   "injectors": {
     "defaultRequire": 1

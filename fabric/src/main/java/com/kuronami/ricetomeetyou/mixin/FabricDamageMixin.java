@@ -28,11 +28,48 @@ import net.minecraft.world.entity.LivingEntity;
 @Mixin(LivingEntity.class)
 public abstract class FabricDamageMixin {
 
+    //? if >=26.1 {
+    /*@ModifyVariable(method = "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+            at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private float riceToMeetYouIncomingDamage(float current, net.minecraft.server.level.ServerLevel level,
+            DamageSource source, float amount) {
+        return applyIncomingDamage(source, current);
+    }
+
+    @Inject(method = "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+            at = @At("HEAD"), cancellable = true)
+    private void riceToMeetYouCancelDamage(net.minecraft.server.level.ServerLevel level, DamageSource source,
+            float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (EventAdapters.consumeDamageCanceled()) {
+            cir.setReturnValue(false);
+        }
+    }
+    *///?} else {
     @ModifyVariable(method = "hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
             at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private float riceToMeetYouIncomingDamage(float current, DamageSource source, float amount) {
+        return applyIncomingDamage(source, current);
+    }
+
+    @Inject(method = "hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+            at = @At("HEAD"), cancellable = true)
+    private void riceToMeetYouCancelDamage(DamageSource source, float amount,
+                                           CallbackInfoReturnable<Boolean> cir) {
+        if (EventAdapters.consumeDamageCanceled()) {
+            cir.setReturnValue(false);
+        }
+    }
+    //?}
+
+    private float applyIncomingDamage(DamageSource source, float current) {
         LivingEntity victim = (LivingEntity) (Object) this;
+        //? if >=26.1 {
+        /*if (victim.isInvulnerableTo((net.minecraft.server.level.ServerLevel) victim.level(), source)
+                || victim.level().isClientSide() || victim.isDeadOrDying()
+        *///?} else {
         if (victim.isInvulnerableTo(source) || victim.level().isClientSide() || victim.isDeadOrDying()
+        //?}
+
                 || (source.is(DamageTypeTags.IS_FIRE) && victim.hasEffect(MobEffects.FIRE_RESISTANCE))) {
             EventAdapters.setDamageCanceled(false);
             return current;
@@ -46,15 +83,6 @@ public abstract class FabricDamageMixin {
         P5EffectEvents.onIncomingDamage(event);
         EventAdapters.setDamageCanceled(event.isCanceled());
         return event.getAmount();
-    }
-
-    @Inject(method = "hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
-            at = @At("HEAD"), cancellable = true)
-    private void riceToMeetYouCancelDamage(DamageSource source, float amount,
-                                           CallbackInfoReturnable<Boolean> cir) {
-        if (EventAdapters.consumeDamageCanceled()) {
-            cir.setReturnValue(false);
-        }
     }
 
     @Redirect(method = "actuallyHurt",

@@ -15,7 +15,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 /*import net.minecraft.network.FriendlyByteBuf;
 */
 //?}
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 //? if >=1.21 {
 public record WorkCompletePayload(BlockPos pos, List<CheckOutcome> outcomes) implements CustomPacketPayload {
@@ -28,7 +32,13 @@ public record WorkCompletePayload(BlockPos pos, List<CheckOutcome> outcomes) imp
 
     //? if >=1.21 {
     public static final Type<WorkCompletePayload> TYPE =
-            new Type<>(com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "work_complete"));
+            //? if >=1.21.11 {
+            /*new Type<>(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "work_complete"));
+            *///?} else if >=1.21 {
+            new Type<>(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "work_complete"));
+            //?} else {
+            /*new Type<>(com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "work_complete"));
+            *///?}
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkCompletePayload> CODEC =
             new StreamCodec<>() {

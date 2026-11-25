@@ -15,7 +15,12 @@ public final class RecipeHolders {
 
     @SuppressWarnings("unchecked")
     public static <T extends Recipe<?>> List<RecipeHolder<T>> all(RecipeManager manager, RecipeType<T> type) {
+        //? if >=26.1 {
+        /*return (List<RecipeHolder<T>>) (List<?>) manager.getRecipes().stream()
+                .filter(holder -> holder.value().getType() == type).toList();
+        *///?} else {
         return (List<RecipeHolder<T>>) (List<?>) manager.getAllRecipesFor((RecipeType) type);
+        //?}
     }
 }
 //?} else {

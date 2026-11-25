@@ -6,7 +6,11 @@ import com.kuronami.ricetomeetyou.gather.IsoTubBlockEntity;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import snownee.jade.api.BlockAccessor;
@@ -20,7 +24,13 @@ public final class IsoTubJadeProvider implements IServerDataProvider<BlockAccess
 
     public static final IsoTubJadeProvider INSTANCE = new IsoTubJadeProvider();
 
-    private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "iso_tub");
+    //? if >=1.21.11 {
+    /* private static final Identifier UID = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "iso_tub");
+    *///?} else if >=1.21 {
+    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "iso_tub");
+    //?} else {
+    /*private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "iso_tub");
+    *///?}
     private static final String SLOT_PREFIX = "washokuSlot";
     private static final String HAS_CONTENTS = "washokuHasContents";
 
@@ -28,7 +38,11 @@ public final class IsoTubJadeProvider implements IServerDataProvider<BlockAccess
     }
 
     @Override
+    //? if >=1.21.11 {
+    /* public Identifier getUid() {
+    *///?} else {
     public ResourceLocation getUid() {
+    //?}
         return UID;
     }
 
@@ -63,7 +77,11 @@ public final class IsoTubJadeProvider implements IServerDataProvider<BlockAccess
             }
             tooltip.add(JadeStacks.withCount(JadeStacks.name(stack), stack.getCount()));
         }
+        //? if >=26.1 {
+        /* if (!data.getBooleanOr(HAS_CONTENTS, false)) {
+        *///?} else {
         if (!data.getBoolean(HAS_CONTENTS)) {
+        //?}
             tooltip.add(Component.translatable("jade.rice_to_meet_you.empty"));
         }
     }

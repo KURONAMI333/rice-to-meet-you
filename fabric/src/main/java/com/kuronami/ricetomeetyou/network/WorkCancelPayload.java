@@ -11,7 +11,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 /*import net.minecraft.network.FriendlyByteBuf;
 */
 //?}
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 /** Cancels one started work. The id keeps a late cancel from removing a newer work at the same block. */
 //? if >=1.21 {
@@ -23,7 +27,13 @@ public record WorkCancelPayload(BlockPos pos, long workId) implements CustomPack
 
     //? if >=1.21 {
     public static final Type<WorkCancelPayload> TYPE =
-            new Type<>(com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "work_cancel"));
+            //? if >=1.21.11 {
+            /*new Type<>(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "work_cancel"));
+            *///?} else if >=1.21 {
+            new Type<>(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "work_cancel"));
+            //?} else {
+            /*new Type<>(com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "work_cancel"));
+            *///?}
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkCancelPayload> CODEC =
             StreamCodec.of(

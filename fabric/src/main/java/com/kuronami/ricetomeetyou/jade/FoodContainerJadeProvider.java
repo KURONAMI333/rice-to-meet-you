@@ -7,7 +7,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.ItemStack;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -20,7 +24,13 @@ public final class FoodContainerJadeProvider implements IServerDataProvider<Bloc
 
     public static final FoodContainerJadeProvider INSTANCE = new FoodContainerJadeProvider();
 
-    private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "food_container");
+    //? if >=1.21.11 {
+    /* private static final Identifier UID = Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "food_container");
+    *///?} else if >=1.21 {
+    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "food_container");
+    //?} else {
+    /*private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "food_container");
+    *///?}
     private static final String STORED = "washokuStored";
     private static final String CAPACITY = "washokuStorageCapacity";
 
@@ -28,7 +38,11 @@ public final class FoodContainerJadeProvider implements IServerDataProvider<Bloc
     }
 
     @Override
+    //? if >=1.21.11 {
+    /* public Identifier getUid() {
+    *///?} else {
     public ResourceLocation getUid() {
+    //?}
         return UID;
     }
 

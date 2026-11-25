@@ -5,7 +5,8 @@ import com.kuronami.ricetomeetyou.serving.TableSurface;
 import com.kuronami.ricetomeetyou.serving.TableSurfaceBlock;
 
 import net.minecraft.world.InteractionResult;
-//? if >=1.21 && <1.21.11 {
+//? if >=26.1 {
+/* *///?} else if >=1.21 {
 import net.minecraft.world.ItemInteractionResult;
 //?}
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +30,11 @@ public final class TableSurfaceEvents {
 
     public static void forwardToTheVesselAbove(PlayerInteractEvent.RightClickBlock event) {
         Level level = event.getLevel();
+        //? if >=26.1 {
+        /*if (level.isClientSide()) {
+        *///?} else {
         if (level.isClientSide) {
+        //?}
             // 器の中身はサーバーだけが持つ。受け付けるかどうかはサーバーが決める。
             return;
         }
@@ -49,13 +54,17 @@ public final class TableSurfaceEvents {
         }
         boolean handled = stack.isEmpty()
                 ? TableSurface.useWithBareHand(level, event.getPos(), player) == InteractionResult.SUCCESS
-                //? if >=1.21 && <1.21.11 {
+                //? if >=26.1 {
+                 /* : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
+                == InteractionResult.SUCCESS;
+                *///?} else if >=1.21 {
                 : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
                         == ItemInteractionResult.SUCCESS;
                 //?} else {
                 /*: TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
                         == InteractionResult.SUCCESS;
                 *///?}
+
         if (handled) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);

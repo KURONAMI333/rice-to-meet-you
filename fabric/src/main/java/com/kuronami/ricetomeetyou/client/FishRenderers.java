@@ -1,17 +1,30 @@
 package com.kuronami.ricetomeetyou.client;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+//? if >=1.21.11 {
+/*import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+*///?} else {
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+//?}
 
 import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.register.ModEntities;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
+//? if >=1.21.11 {
+/*import net.minecraft.client.model.animal.fish.CodModel;
+*///?} else {
 import net.minecraft.client.model.CodModel;
+//?}
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+//? if >=1.21.11 {
+/*import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 public final class FishRenderers {
 
@@ -28,14 +41,36 @@ public final class FishRenderers {
     }
 
     private static ModelLayerLocation layer(String name) {
-        return new ModelLayerLocation(com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", name), "main");
+        //? if >=1.21.11 {
+        /*return new ModelLayerLocation(Identifier.fromNamespaceAndPath("rice_to_meet_you", name), "main");
+        *///?} else if >=1.21 {
+        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", name), "main");
+        //?} else {
+        /*return new ModelLayerLocation(com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", name), "main");
+        *///?}
     }
 
+    //? if >=1.21.11 {
+    /*private static Identifier texture(String name) {
+        return Identifier.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/fish/" + name + ".png");
+    }
+    *///?} else {
     private static ResourceLocation texture(String name) {
         return com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "textures/entity/fish/" + name + ".png");
     }
+    //?}
 
     public static void registerLayers() {
+        //? if >=1.21.11 {
+        /*ModelLayerRegistry.registerModelLayer(TUNA_LAYER, CodModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(SHRIMP_LAYER, CodModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(BONITO_LAYER, CodModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(SEA_BREAM_LAYER, CodModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(MACKEREL_LAYER, CodModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(YELLOWTAIL_LAYER, CodModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(OCTOPUS_LAYER, CodModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(EEL_LAYER, CodModel::createBodyLayer);
+        *///?} else {
         EntityModelLayerRegistry.registerModelLayer(TUNA_LAYER, CodModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(SHRIMP_LAYER, CodModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(BONITO_LAYER, CodModel::createBodyLayer);
@@ -44,6 +79,7 @@ public final class FishRenderers {
         EntityModelLayerRegistry.registerModelLayer(YELLOWTAIL_LAYER, CodModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(OCTOPUS_LAYER, CodModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(EEL_LAYER, CodModel::createBodyLayer);
+        //?}
     }
 
     public static void register() {
@@ -65,6 +101,43 @@ public final class FishRenderers {
                 context -> new FishRenderer(context, EEL_LAYER, texture("eel")));
     }
 
+    //? if >=1.21.11 {
+    /*static final class FishRenderState extends LivingEntityRenderState {
+        public float renderScale;
+    }
+
+    static final class FishRenderer extends MobRenderer<RiceFish, FishRenderState, CodModel> {
+
+        private final Identifier texture;
+
+        FishRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, Identifier texture) {
+            super(context, new CodModel(context.bakeLayer(layer)), 0.35f);
+            this.texture = texture;
+        }
+
+        @Override
+        public FishRenderState createRenderState() {
+            return new FishRenderState();
+        }
+
+        @Override
+        public void extractRenderState(RiceFish fish, FishRenderState state, float partialTick) {
+            super.extractRenderState(fish, state, partialTick);
+            state.renderScale = fish.renderScale();
+        }
+
+        @Override
+        public Identifier getTextureLocation(FishRenderState state) {
+            return this.texture;
+        }
+
+        @Override
+        protected void scale(FishRenderState state, PoseStack pose) {
+            float renderScale = state.renderScale;
+            pose.scale(renderScale, renderScale, renderScale);
+        }
+    }
+    *///?} else {
     static final class FishRenderer extends MobRenderer<RiceFish, CodModel<RiceFish>> {
 
         private final ResourceLocation texture;
@@ -85,4 +158,5 @@ public final class FishRenderers {
             pose.scale(renderScale, renderScale, renderScale);
         }
     }
+    //?}
 }

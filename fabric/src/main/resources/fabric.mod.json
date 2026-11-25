@@ -24,10 +24,7 @@
     ],
     "jei_mod_plugin": [
       "com.kuronami.ricetomeetyou.jei.RiceToMeetYouJeiPlugin"
-    ],
-    "emi": [
-      "com.kuronami.ricetomeetyou.emi.RiceToMeetYouEmiPlugin"
-    ]
+    ]${emi_entrypoint}
   },
   "mixins": [
     "${mod_id}.mixins.json"
@@ -40,7 +37,6 @@
   },
   "suggests": {
     "jei": "*",
-    "emi": "*",
-    "jade": "*"
+    "jade": "*"${emi_suggest}
   }
 }

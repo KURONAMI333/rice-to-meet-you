@@ -9,11 +9,23 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.registries.Registries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.chicken.Chicken;
+*///?} else {
 import net.minecraft.world.entity.animal.Chicken;
+//?}
+//? if >=26.1 {
+/*import net.minecraft.world.entity.animal.cow.AbstractCow;
+*///?} else {
 import net.minecraft.world.entity.animal.Cow;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -30,14 +42,21 @@ public class MeatCutsLootModifier {
 
 
     public static ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        //? if >=1.21 {
+        //? if >=26.1 {
+        /*Entity attacker = param(context, LootContextParams.ATTACKING_ENTITY);
+        *///?} else if >=1.21 {
         Entity attacker = context.getParamOrNull(LootContextParams.ATTACKING_ENTITY);
         //?} else {
         /*Entity attacker = context.getParamOrNull(LootContextParams.KILLER_ENTITY);
         *///?}
+
         int looting = 0;
         if (attacker instanceof LivingEntity living && context.getLevel() != null) {
-            //? if >=1.21 {
+            //? if >=26.1 {
+            /*var enchantments = context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            looting = EnchantmentHelper.getEnchantmentLevel(
+                    enchantments.getOrThrow(Enchantments.LOOTING), living);
+            *///?} else if >=1.21 {
             var enchantments = context.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
             looting = EnchantmentHelper.getEnchantmentLevel(
                     enchantments.getHolderOrThrow(Enchantments.LOOTING), living);
@@ -45,7 +64,11 @@ public class MeatCutsLootModifier {
             /*looting = EnchantmentHelper.getMobLooting(living);
             *///?}
         }
-        addParts(generatedLoot, context.getParamOrNull(LootContextParams.THIS_ENTITY),
+        //? if >=26.1 {
+        /*addParts(generatedLoot, param(context, LootContextParams.THIS_ENTITY),
+        *///?} else {
+        addParts(generatedLoot, context.getParamOrNull(LootContextParams.THIS_ENTITY),        //?}
+
                 context.getRandom()::nextFloat, looting);
         return generatedLoot;
     }
@@ -63,7 +86,13 @@ public class MeatCutsLootModifier {
             if (roll.getAsDouble() < RARE_CHICKEN_CHANCE) {
                 loot.add(new ItemStack(ModItems.CHICKEN_HEART.get()));
             }
-        } else if (entity instanceof Cow) {
+        } else if (entity instanceof
+                //? if >=26.1 {
+                /* AbstractCow
+                *///?} else {
+                Cow
+                //?}
+                ) {
             addBeefTongue(loot, roll, looting);
         }
     }
@@ -74,5 +103,16 @@ public class MeatCutsLootModifier {
             loot.add(new ItemStack(ModItems.BEEF_TONGUE.get()));
         }
     }
+
+    //? if >=1.21.11 {
+    /* private static <T> T param(LootContext ctx, net.minecraft.util.context.ContextKey<T> key) {
+        return ctx.getOptional(key);
+    }
+    *///?} else {
+    private static <T> T param(LootContext ctx,
+            net.minecraft.world.level.storage.loot.parameters.LootContextParam<T> key) {
+        return ctx.getParamOrNull(key);
+    }
+    //?}
 
 }

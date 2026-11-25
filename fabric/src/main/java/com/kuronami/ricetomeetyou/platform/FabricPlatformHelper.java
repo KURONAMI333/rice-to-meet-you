@@ -4,7 +4,11 @@ import com.kuronami.ricetomeetyou.platform.services.IPlatformHelper;
 import com.kuronami.ricetomeetyou.platform.services.ModBlockEntitySupplier;
 
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+//? if >=26.1 {
+/*import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+*///?} else {
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+//?}
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -42,7 +46,24 @@ public class FabricPlatformHelper implements IPlatformHelper {
 
     @Override
     public void openMenu(Player player, MenuProvider provider, BlockPos pos) {
-        //? if >=1.21 {
+        //? if >=26.1 {
+        /*player.openMenu(new ExtendedMenuProvider<BlockPos>() {
+            @Override
+            public BlockPos getScreenOpeningData(ServerPlayer serverPlayer) {
+                return pos;
+            }
+
+            @Override
+            public Component getDisplayName() {
+                return provider.getDisplayName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player p) {
+                return provider.createMenu(containerId, inventory, p);
+            }
+        });
+        *///?} else if >=1.21 {
         player.openMenu(new ExtendedScreenHandlerFactory<BlockPos>() {
             @Override
             public BlockPos getScreenOpeningData(ServerPlayer serverPlayer) {

@@ -4,7 +4,11 @@ import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -426,9 +430,15 @@ public final class Fx {
     }
 
     // 効果の登録 ID。写した元の効果を控える時に使う。
+    //? if >=1.21.11 {
+    /*public static Identifier effectId(MobEffectInstance instance) {
+        return BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value());
+    }
+    *///?} else {
     public static ResourceLocation effectId(MobEffectInstance instance) {
         return BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value());
     }
+    //?}
 
     //?} else {
 /*    public static MobEffect kuidaore() {

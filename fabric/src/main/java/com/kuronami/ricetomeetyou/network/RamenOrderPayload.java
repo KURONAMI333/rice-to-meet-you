@@ -11,7 +11,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 /*import net.minecraft.network.FriendlyByteBuf;
 */
 //?}
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 
 //? if >=1.21 {
 public record RamenOrderPayload(BlockPos pos, String form, int[] values) implements CustomPacketPayload {
@@ -22,7 +26,13 @@ public record RamenOrderPayload(BlockPos pos, String form, int[] values) impleme
 
     //? if >=1.21 {
     public static final Type<RamenOrderPayload> TYPE =
-            new Type<>(com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "ramen_order"));
+            //? if >=1.21.11 {
+            /*new Type<>(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "ramen_order"));
+            *///?} else if >=1.21 {
+            new Type<>(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "ramen_order"));
+            //?} else {
+            /*new Type<>(com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "ramen_order"));
+            *///?}
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RamenOrderPayload> CODEC =
             new StreamCodec<>() {

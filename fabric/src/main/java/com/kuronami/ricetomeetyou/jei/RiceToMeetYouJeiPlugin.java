@@ -25,7 +25,11 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if >=1.21.11 {
+/* import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 //? if >=1.21 {
@@ -38,13 +42,27 @@ import net.minecraft.world.item.crafting.RecipeManager;
 @JeiPlugin
 public final class RiceToMeetYouJeiPlugin implements IModPlugin {
 
+    //? if >=1.21.11 {
+    /* private static final Identifier UID =
+    *///?} else {
     private static final ResourceLocation UID =
-            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "jei");
+    //?}
+            //? if >=1.21.11 {
+            /* Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "jei");
+            *///?} else if >=1.21 {
+            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "jei");
+            //?} else {
+            /*com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "jei");
+            *///?}
     private static final RecipeType<ServingDisplay> SERVING_TYPE =
             RecipeType.create(RiceToMeetYou.MODID, "serving", ServingDisplay.class);
 
     @Override
+    //? if >=1.21.11 {
+    /* public Identifier getPluginUid() {
+    *///?} else {
     public ResourceLocation getPluginUid() {
+    //?}
         return UID;
     }
 
@@ -69,12 +87,37 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
                 guiHelper.createDrawableItemLike(ModItems.PLATE.get()), guiHelper));
     }
 
+    //? if >=26.1 {
+    /* @SuppressWarnings("unchecked")
+    private static <T extends net.minecraft.world.item.crafting.Recipe<?>> List<RecipeHolder<T>> recipes(
+            ClientLevel level, net.minecraft.world.item.crafting.RecipeType<T> type) {
+        var registry = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.RECIPE);
+        List<RecipeHolder<T>> result = new ArrayList<>();
+        for (net.minecraft.world.item.crafting.Recipe<?> recipe : registry) {
+            if (recipe.getType() == type) {
+                result.add(new RecipeHolder<T>(registry.getResourceKey(recipe).orElseThrow(), (T) recipe));
+            }
+        }
+        return result;
+    }
+    *///?}
+
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return;
         }
+        //? if >=26.1 {
+        /* for (DeviceView view : RecipeViewCatalog.deviceViews()) {
+            registration.addRecipes(RecipeType.createRecipeHolderType(view.typeId()),
+                    recipes(level, deviceType(view.typeId())));
+        }
+        registration.addRecipes(RecipeType.createRecipeHolderType(PrepTableRecipe.TYPE_ID),
+                recipes(level, ModRecipes.PREP_TABLE_TYPE.get()));
+        registration.addRecipes(RecipeType.createRecipeHolderType(RecipeViewCatalog.GRIP_TYPE_ID),
+                recipes(level, ModRecipes.GRIP_TYPE.get()));
+        *///?} else {
         RecipeManager recipeManager = level.getRecipeManager();
         for (DeviceView view : RecipeViewCatalog.deviceViews()) {
             registration.addRecipes(holderType(view.typeId()),
@@ -84,6 +127,8 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
                 RecipeHolders.all(recipeManager, ModRecipes.PREP_TABLE_TYPE.get()));
         registration.addRecipes(holderType(RecipeViewCatalog.GRIP_TYPE_ID),
                 RecipeHolders.all(recipeManager, ModRecipes.GRIP_TYPE.get()));
+        //?}
+
         registration.addRecipes(SERVING_TYPE, servingDisplays());
     }
 
@@ -119,8 +164,13 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
      * JEI 側のレシピ種別を作る。1.21 以降はレシピを包む型、1.20.1 はレシピそのものの型で登録する。
      */
     @SuppressWarnings("unchecked")
+    //? if >=1.21.11 {
+    /*private static <T extends net.minecraft.world.item.crafting.Recipe<?>> RecipeType<RecipeHolder<T>> holderType(
+            Identifier id) {
+    *///?} else {
     private static <T extends net.minecraft.world.item.crafting.Recipe<?>> RecipeType<RecipeHolder<T>> holderType(
             ResourceLocation id) {
+    //?}
         //? if >=1.21 {
         return RecipeType.createRecipeHolderType(id);
         //?} else {
@@ -128,7 +178,12 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
         *///?}
     }
 
+    //? if >=1.21.11 {
+    /* private static net.minecraft.world.item.crafting.RecipeType<DeviceRecipe> deviceType(Identifier id) {
+    *///?} else {
+
     private static net.minecraft.world.item.crafting.RecipeType<DeviceRecipe> deviceType(ResourceLocation id) {
+    //?}
         return switch (id.getPath()) {
             case "kamado" -> ModRecipes.KAMADO_TYPE.get();
             case "fermentation" -> ModRecipes.FERMENTATION_TYPE.get();

@@ -13,7 +13,11 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -84,13 +88,25 @@ public final class FabricBiomeModifiers {
                     : GenerationStep.Decoration.VEGETAL_DECORATION;
             ResourceKey<PlacedFeature> feature = ResourceKey.create(Registries.PLACED_FEATURE,
                     id(modifier.get("features").getAsString()));
-            BiomeModifications.create(com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "remove_" + feature.location().getPath()))
+            //? if >=1.21.11 {
+            /*BiomeModifications.create(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "remove_" + feature.identifier().getPath()))
+            *///?} else if >=1.21 {
+            BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "remove_" + feature.location().getPath()))
+            //?} else {
+            /*BiomeModifications.create(com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "remove_" + feature.location().getPath()))
+            *///?}
                     .add(ModificationPhase.REMOVALS, selector,
                             context -> context.getGenerationSettings().removeFeature(step, feature));
         } else if (type.equals("neoforge:add_spawns")) {
             JsonObject spawner = modifier.get("spawners").getAsJsonObject();
+            //? if >=26.1 {
+            /* EntityType<?> entity = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                    .getOptional(id(spawner.get("type").getAsString())).orElse(null);
+            *///?} else {
             EntityType<?> entity = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                     .get(id(spawner.get("type").getAsString()));
+            //?}
+
             MobCategory category = spawner.has("category")
                     ? MobCategory.valueOf(spawner.get("category").getAsString())
                     : entity.getCategory();
@@ -113,8 +129,18 @@ public final class FabricBiomeModifiers {
         return List.of(value.getAsString());
     }
 
+    //? if >=1.21.11 {
+    /*private static Identifier id(String value) {
+    *///?} else {
     private static ResourceLocation id(String value) {
-        return com.kuronami.ricetomeetyou.compat.RL.of(value.startsWith("#") ? value.substring(1) : value);
+    //?}
+        //? if >=1.21.11 {
+        /*return Identifier.parse(value.startsWith("#") ? value.substring(1) : value);
+        *///?} else if >=1.21 {
+        return ResourceLocation.parse(value.startsWith("#") ? value.substring(1) : value);
+        //?} else {
+        /*return com.kuronami.ricetomeetyou.compat.RL.of(value.startsWith("#") ? value.substring(1) : value);
+        *///?}
     }
 
     private static java.util.function.Predicate<BiomeSelectionContext> selector(JsonElement value) {

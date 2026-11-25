@@ -22,7 +22,15 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+//? if >=26.1 {
+/* import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.CreativeModeTab;
+*///?} else {
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+//?}
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.CreativeModeTabs;
 
@@ -48,7 +56,11 @@ public final class FabricEventBridge {
         UseItemCallback.EVENT.register((player, level, hand) -> {
             DishEatingEvents.ensureFoodComponent(
                     new EventAdapters.PlayerInteractEvent.RightClickItem(player.getItemInHand(hand)));
-            return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));
+            //? if >=26.1 {
+            /*return InteractionResult.PASS;
+            *///?} else {
+            return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));            //?}
+
         });
 
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -78,22 +90,57 @@ public final class FabricEventBridge {
             P4fEffectEvents.onDeath(event);
         });
 
+//? if >=26.1 {
+        /* CreativeModeTabEvents.modifyOutputEvent(tabKey("natural_blocks")).register(output ->
+                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
+                        tabKey("natural_blocks"),
+                        stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS))));
+        *///?} else {
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.NATURAL_BLOCKS).register(entries ->
                 CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
                         CreativeModeTabs.NATURAL_BLOCKS,
                         stack -> entries.accept(stack))));
+        //?}
+//? if >=26.1 {
+        /* CreativeModeTabEvents.modifyOutputEvent(tabKey("tools_and_utilities")).register(output ->
+                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
+                        tabKey("tools_and_utilities"),
+                        stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS))));
+        *///?} else {
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries ->
                 CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
                         CreativeModeTabs.TOOLS_AND_UTILITIES,
                         stack -> entries.accept(stack))));
+        //?}
+//? if >=26.1 {
+        /* CreativeModeTabEvents.modifyOutputEvent(tabKey("ingredients")).register(output ->
+                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
+                        tabKey("ingredients"),
+                        stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS))));
+        *///?} else {
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries ->
                 CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
                         CreativeModeTabs.INGREDIENTS,
                         stack -> entries.accept(stack))));
+        //?}
+//? if >=26.1 {
+        /* CreativeModeTabEvents.modifyOutputEvent(tabKey("food_and_drinks")).register(output ->
+                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
+                        tabKey("food_and_drinks"),
+                        stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS))));
+        *///?} else {
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries ->
                 CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
                         CreativeModeTabs.FOOD_AND_DRINKS,
                         stack -> entries.accept(stack))));
+        //?}
 
     }
+    //? if >=26.1 {
+    /* private static ResourceKey<CreativeModeTab> tabKey(String path) {
+        return ResourceKey.create(Registries.CREATIVE_MODE_TAB,
+                Identifier.fromNamespaceAndPath("minecraft", path));
+    }
+    *///?}
+
 }

@@ -6,7 +6,11 @@ import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,12 +34,43 @@ import net.minecraft.world.phys.Vec3;
 /** P4-F: 0.4 の料理の効果の判定（イベントと GameTest が同じ関数を通る）。 */
 public final class P4fEffectBehaviors {
 
+    //? if >=1.21.11 {
+    /*private static final Identifier DOKYOU_MODIFIER =
+    *///?} else {
     private static final ResourceLocation DOKYOU_MODIFIER =
-            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "dokyou_attack");
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "dokyou_attack");
+            *///?} else if >=1.21 {
+            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "dokyou_attack");
+            //?} else {
+            /*com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "dokyou_attack");
+            *///?}
+    //? if >=1.21.11 {
+    /*private static final Identifier TOUFU_BLOCK_MODIFIER =
+    *///?} else {
     private static final ResourceLocation TOUFU_BLOCK_MODIFIER =
-            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "toufu_block_range");
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "toufu_block_range");
+            *///?} else if >=1.21 {
+            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "toufu_block_range");
+            //?} else {
+            /*com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "toufu_block_range");
+            *///?}
+    //? if >=1.21.11 {
+    /*private static final Identifier TOUFU_ENTITY_MODIFIER =
+    *///?} else {
     private static final ResourceLocation TOUFU_ENTITY_MODIFIER =
-            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "toufu_entity_range");
+    //?}
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath("rice_to_meet_you", "toufu_entity_range");
+            *///?} else if >=1.21 {
+            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "toufu_entity_range");
+            //?} else {
+            /*com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "toufu_entity_range");
+            *///?}
+
     private static final int BUBUZUKE_INTERVAL = 20;
     private static final String DEATH_DROP_OWNER = "rice_to_meet_you:death_drop_owner";
     private static final int GAKIYASUMERU_INTERVAL = 10;
@@ -46,12 +81,17 @@ public final class P4fEffectBehaviors {
 
     public static void mirrorMapped(LivingEntity target, MobEffectInstance instance) {
         if (Fx.isEffect(instance.getEffect(), Fx.haneru())) {
+            //? if >=26.1 {
+            /*target.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, instance.getDuration(), 1));
+            *///?} else {
             target.addEffect(new MobEffectInstance(MobEffects.JUMP, instance.getDuration(), 1));
+            //?}
         } else if (Fx.isEffect(instance.getEffect(), Fx.shitagakawaru())) {
             target.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE,
                     instance.getDuration(), instance.getAmplifier()));
         } else if (Fx.isEffect(instance.getEffect(), Fx.ehou())) {
             target.addEffect(new MobEffectInstance(MobEffects.LUCK, instance.getDuration(), instance.getAmplifier()));
+
         }
     }
 
@@ -133,7 +173,11 @@ public final class P4fEffectBehaviors {
 
     //? if >=1.21 {
     private static void applyReach(Player player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+            //? if >=1.21.11 {
+            /*Identifier id, boolean active) {
+            *///?} else {
             ResourceLocation id, boolean active) {
+            //?}
         var instance = player.getAttribute(attribute);
         if (instance == null) {
             return;
@@ -172,10 +216,18 @@ public final class P4fEffectBehaviors {
         if (!killer.hasEffect(Fx.gendan())) {
             return;
         }
+        //? if >=26.1 {
+        /*MobEffectInstance current = killer.getEffect(MobEffects.STRENGTH);
+        *///?} else {
         MobEffectInstance current = killer.getEffect(MobEffects.DAMAGE_BOOST);
+        //?}
         int amplifier = current != null ? current.getAmplifier() : 0;
         int duration = (current != null ? current.getDuration() : 0) + EffectRules.GENDAN_EXTEND_TICKS;
+        //? if >=26.1 {
+        /*killer.addEffect(new MobEffectInstance(MobEffects.STRENGTH, duration, amplifier));
+        *///?} else {
         killer.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, duration, amplifier));
+        //?}
     }
 
     public static void pullItems(ServerLevel level, Player player) {
@@ -205,12 +257,20 @@ public final class P4fEffectBehaviors {
     /** 膜: バニラの氷渡りと同じく、地面に立っている間、足元の水源（水だけのブロック）を毎 tick 薄氷にする。 */
     /** プレイヤーが死んで落とした持ち物に印を付ける（バニラは死亡時の持ち物に投げた人を付けない）。 */
     public static void markDeathDrop(ItemEntity item, Player dead) {
+        //? if >=26.1 {
+        /* putUuid(com.kuronami.ricetomeetyou.platform.fabric.PersistentData.get(item), DEATH_DROP_OWNER, dead.getUUID());
+        *///?} else {
         com.kuronami.ricetomeetyou.platform.fabric.PersistentData.get(item).putUUID(DEATH_DROP_OWNER, dead.getUUID());
+        //?}
     }
 
     static java.util.UUID deathDropOwner(ItemEntity item) {
         var data = com.kuronami.ricetomeetyou.platform.fabric.PersistentData.get(item);
+        //? if >=26.1 {
+        /* return getUuid(data, DEATH_DROP_OWNER);
+        *///?} else {
         return data.hasUUID(DEATH_DROP_OWNER) ? data.getUUID(DEATH_DROP_OWNER) : null;
+        //?}
     }
 
     public static void freezeSurface(ServerLevel level, Player player) {
@@ -248,8 +308,16 @@ public final class P4fEffectBehaviors {
                 continue;
             }
             // 他の人の飼っている動物（犬猫・馬など）は連れて行かない
-            if (animal instanceof OwnableEntity owned && owned.getOwnerUUID() != null
-                    && !owned.getOwnerUUID().equals(player.getUUID())) {
+            //? if >=26.1 {
+        /*if (animal instanceof OwnableEntity owned && owned.getOwnerReference() != null
+        *///?} else {
+        if (animal instanceof OwnableEntity owned && owned.getOwnerUUID() != null        //?}
+
+                    //? if >=26.1 {
+                /*&& !owned.getOwnerReference().getUUID().equals(player.getUUID())) {
+                *///?} else {
+                && !owned.getOwnerUUID().equals(player.getUUID())) {                //?}
+
                 continue;
             }
             animal.getNavigation().moveTo(player, 1.0D);
@@ -270,7 +338,29 @@ public final class P4fEffectBehaviors {
             }
             Vec3 push = away.normalize().scale(EffectRules.BUBUZUKE_PUSH);
             monster.setDeltaMovement(monster.getDeltaMovement().add(push.x, 0.0D, push.z));
-            monster.hurtMarked = true;
+            //? if >=26.1 {
+            /*monster.animateHurt(1.0F);
+            *///?} else {
+            monster.hurtMarked = true;            //?}
+
         }
     }
+    //? if >=26.1 {
+    /* private static void putUuid(net.minecraft.nbt.CompoundTag tag, String key, java.util.UUID value) {
+        tag.putIntArray(key, new int[] {
+                (int) (value.getMostSignificantBits() >> 32), (int) value.getMostSignificantBits(),
+                (int) (value.getLeastSignificantBits() >> 32), (int) value.getLeastSignificantBits() });
+    }
+
+    private static java.util.UUID getUuid(net.minecraft.nbt.CompoundTag tag, String key) {
+        java.util.Optional<int[]> saved = tag.getIntArray(key);
+        if (saved.isEmpty() || saved.get().length != 4) {
+            return null;
+        }
+        int[] a = saved.get();
+        return new java.util.UUID(((long) a[0] << 32) | (a[1] & 0xFFFFFFFFL),
+                ((long) a[2] << 32) | (a[3] & 0xFFFFFFFFL));
+    }
+    *///?}
+
 }

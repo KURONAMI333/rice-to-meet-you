@@ -13,7 +13,10 @@ import com.kuronami.ricetomeetyou.entity.Wagyu;
 import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.network.WorkNetwork;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters;
+//? if >=26.1 {
+/* *///?} else {
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.WandererTradesEvent;
+//?}
 import com.kuronami.ricetomeetyou.platform.fabric.FabricEventBridge;
 import com.kuronami.ricetomeetyou.platform.fabric.PersistentData;
 import com.kuronami.ricetomeetyou.register.FabricMenus;
@@ -24,14 +27,19 @@ import com.kuronami.ricetomeetyou.world.FabricBiomeModifiers;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.minecraft.world.entity.EntityType;
+//? if >=26.1 {
+/* import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.cow.AbstractCow;
+*///?} else {
+import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
+import net.minecraft.world.entity.animal.Cow;
+//?}
 //? if >=1.21 {
 import net.minecraft.world.entity.SpawnPlacementTypes;
 //?}
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class RiceToMeetYouFabric implements ModInitializer {
@@ -49,9 +57,17 @@ public class RiceToMeetYouFabric implements ModInitializer {
         WorkNetwork.register();
         FabricEventBridge.register();
         FabricBiomeModifiers.register();
+        //? if >=26.1 {
+        /* WandererTrades.register();
+        *///?} else {
         TradeOfferHelper.registerWanderingTraderOffers(1,
                 trades -> WandererTrades.onWandererTrades(new WandererTradesEvent(trades)));
+        //?}
+        //? if >=26.1 {
+        /* FabricDefaultAttributeRegistry.register(net.minecraft.world.entity.EntityTypes.PLAYER,
+        *///?} else {
         FabricDefaultAttributeRegistry.register(net.minecraft.world.entity.EntityType.PLAYER,
+        //?}
                 net.minecraft.world.entity.player.Player.createAttributes()
                         //? if >=1.21 {
                         .add(EventAdapters.SWIM_SPEED, 1.0D).build());
@@ -60,6 +76,11 @@ public class RiceToMeetYouFabric implements ModInitializer {
                         *///?}
         registerAttributes();
         registerSpawnPlacements();
+        //? if >=26.1 {
+        /*net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS
+                .build(net.minecraft.data.registries.VanillaRegistries.createWorldLookup())
+                .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
+        *///?}
     }
 
     private static EntityType<?>[] fishTypes() {
@@ -77,7 +98,11 @@ public class RiceToMeetYouFabric implements ModInitializer {
             EntityType<RiceFish> fish = (EntityType<RiceFish>) type;
             FabricDefaultAttributeRegistry.register(fish, attributes);
         }
+        //? if >=26.1 {
+        /* FabricDefaultAttributeRegistry.register(ModEntities.WAGYU.get(), AbstractCow.createAttributes().build());
+        *///?} else {
         FabricDefaultAttributeRegistry.register(ModEntities.WAGYU.get(), Cow.createAttributes().build());
+        //?}
     }
 
     private static void registerSpawnPlacements() {

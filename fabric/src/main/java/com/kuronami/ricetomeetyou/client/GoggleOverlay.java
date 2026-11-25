@@ -1,5 +1,12 @@
 package com.kuronami.ricetomeetyou.client;
+
+//? if >=26.1 {
+/*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?} else {
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.gui.GuiGraphics;
+//?}
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -10,7 +17,11 @@ import com.kuronami.ricetomeetyou.register.ModItems;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +35,13 @@ import java.nio.charset.StandardCharsets;
 /** 磯メガネを着けた時、水中の霧越しに貝・ウニのブロックの位置を輪郭で示す。 */
 public final class GoggleOverlay {
 
-    private static final ResourceLocation STYLE = com.kuronami.ricetomeetyou.compat.RL.of(
+    //? if >=1.21.11 {
+    /*private static final Identifier STYLE = Identifier.fromNamespaceAndPath(
+    *///?} else if >=1.21 {
+    private static final ResourceLocation STYLE = ResourceLocation.fromNamespaceAndPath(
+    //?} else {
+    /*private static final ResourceLocation STYLE = com.kuronami.ricetomeetyou.compat.RL.of(
+    *///?}
             RiceToMeetYou.MODID, "gather/outline.json");
 
     private static Integer color;
@@ -35,13 +52,20 @@ public final class GoggleOverlay {
     }
 
     public static void register() {
+        //? if >=26.1 {
+        /*HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "goggle_overlay"),
+                GoggleOverlay::onRender);
+        *///?} else {
         HudRenderCallback.EVENT.register((gui, tickDelta) -> onRender(gui, tickDelta));
+        //?}
     }
 
-    //? if >=1.21 {
-    public static void onRender(net.minecraft.client.gui.GuiGraphics gui, net.minecraft.client.DeltaTracker tickDelta) {
+    //? if >=26.1 {
+    /*public static void onRender(GuiGraphicsExtractor gui, net.minecraft.client.DeltaTracker tickDelta) {
+    *///?} else if >=1.21 {
+    public static void onRender(GuiGraphics gui, net.minecraft.client.DeltaTracker tickDelta) {
     //?} else {
-    /*public static void onRender(net.minecraft.client.gui.GuiGraphics gui, float tickDelta) {
+    /*public static void onRender(GuiGraphics gui, float tickDelta) {
     *///?}
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
@@ -54,10 +78,17 @@ public final class GoggleOverlay {
             return;
         }
 
+        //? if >=1.21.11 {
+        /*Camera camera = minecraft.gameRenderer.mainCamera();
+        Vec3 eye = camera.position();
+        Vector3f look = new Vector3f(camera.forwardVector());
+        Vector3f up = new Vector3f(camera.upVector());
+        *///?} else {
         Camera camera = minecraft.gameRenderer.getMainCamera();
         Vec3 eye = camera.getPosition();
         Vector3f look = camera.getLookVector();
         Vector3f up = camera.getUpVector();
+        //?}
         Vector3f right = new Vector3f(look).cross(up).normalize();
         float tanHalf = (float) Math.tan(Math.toRadians(minecraft.options.fov().get()) * 0.5D);
         float aspect = (float) gui.guiWidth() / Math.max(1, gui.guiHeight());
@@ -71,9 +102,15 @@ public final class GoggleOverlay {
             for (int dy = -reach; dy <= reach; dy++) {
                 for (int dz = -reach; dz <= reach; dz++) {
                     BlockPos pos = center.offset(dx, dy, dz);
+                    //? if >=1.21.11 {
+                    /*if (!minecraft.level.getBlockState(pos).is(DiveGearRules.SHELLFISH)) {
+                        continue;
+                    }
+                    *///?} else {
                     if (!minecraft.level.getBlockState(pos).getTags().anyMatch(DiveGearRules::isShellfishTag)) {
                         continue;
                     }
+                    //?}
                     Vector3f relative = new Vector3f(
                             (float) (pos.getX() + 0.5D - eye.x),
                             (float) (pos.getY() + 0.5D - eye.y),
@@ -94,7 +131,12 @@ public final class GoggleOverlay {
             }
         }
     }
-    private static void drawOutline(net.minecraft.client.gui.GuiGraphics gui, int x, int y) {
+
+    //? if >=26.1 {
+    /*private static void drawOutline(GuiGraphicsExtractor gui, int x, int y) {
+    *///?} else {
+    private static void drawOutline(GuiGraphics gui, int x, int y) {
+    //?}
         int c = color;
         int h = halfSize;
         gui.fill(x - h, y - h, x + h, y - h + 1, c);

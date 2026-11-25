@@ -29,10 +29,17 @@ public abstract class MashimashiFoodCapMixin implements MashimashiFoodOwner {
         this.riceToMeetYou$owner = player;
     }
 
+    //? if >=26.1 {
+    /*@Inject(method = "tick", at = @At("HEAD"))
+    private void riceToMeetYou$rememberOwner(net.minecraft.server.level.ServerPlayer player, CallbackInfo ci) {
+        this.riceToMeetYou$owner = player;
+    }
+    *///?} else {
     @Inject(method = "tick", at = @At("HEAD"))
     private void riceToMeetYou$rememberOwner(Player player, CallbackInfo ci) {
         this.riceToMeetYou$owner = player;
     }
+    //?}
 
     @ModifyConstant(method = {"add", "needsFood"}, constant = @Constant(intValue = 20))
     private int riceToMeetYou$mashimashiFoodCap(int vanillaCap) {

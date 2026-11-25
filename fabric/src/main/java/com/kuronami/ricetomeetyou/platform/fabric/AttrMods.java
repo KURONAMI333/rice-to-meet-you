@@ -3,11 +3,15 @@ package com.kuronami.ricetomeetyou.platform.fabric;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
-/** 属性 modifier の版差（ResourceLocation キーと UUID キー）を吸収する。 */
+/** 属性 modifier の版差（Identifier キーと UUID キー）を吸収する。 */
 public final class AttrMods {
 
     //? if >=1.21 {
@@ -25,7 +29,11 @@ public final class AttrMods {
     private AttrMods() {
     }
 
+    //? if >=1.21.11 {
+    /*public static AttributeModifier modifier(Identifier id, double amount, AttributeModifier.Operation operation) {
+    *///?} else {
     public static AttributeModifier modifier(ResourceLocation id, double amount, AttributeModifier.Operation operation) {
+    //?}
         //? if >=1.21 {
         return new AttributeModifier(id, amount, operation);
         //?} else {
@@ -33,7 +41,11 @@ public final class AttrMods {
         *///?}
     }
 
+    //? if >=1.21.11 {
+    /*public static AttributeModifier get(AttributeInstance instance, Identifier id) {
+    *///?} else {
     public static AttributeModifier get(AttributeInstance instance, ResourceLocation id) {
+    //?}
         //? if >=1.21 {
         return instance.getModifier(id);
         //?} else {
@@ -41,11 +53,19 @@ public final class AttrMods {
         *///?}
     }
 
+    //? if >=1.21.11 {
+    /*public static boolean has(AttributeInstance instance, Identifier id) {
+    *///?} else {
     public static boolean has(AttributeInstance instance, ResourceLocation id) {
+    //?}
         return get(instance, id) != null;
     }
 
+    //? if >=1.21.11 {
+    /*public static void remove(AttributeInstance instance, Identifier id) {
+    *///?} else {
     public static void remove(AttributeInstance instance, ResourceLocation id) {
+    //?}
         //? if >=1.21 {
         instance.removeModifier(id);
         //?} else {
@@ -53,13 +73,23 @@ public final class AttrMods {
         *///?}
     }
 
+    //? if >=1.21.11 {
+    /*public static void addTransient(AttributeInstance instance, Identifier id, double amount,
+    AttributeModifier.Operation operation) {
+    *///?} else {
     public static void addTransient(AttributeInstance instance, ResourceLocation id, double amount,
             AttributeModifier.Operation operation) {
+    //?}
         instance.addTransientModifier(modifier(id, amount, operation));
     }
 
+    //? if >=1.21.11 {
+    /*public static void replacePermanent(AttributeInstance instance, Identifier id, double amount,
+    AttributeModifier.Operation operation) {
+    *///?} else {
     public static void replacePermanent(AttributeInstance instance, ResourceLocation id, double amount,
             AttributeModifier.Operation operation) {
+    //?}
         //? if >=1.21 {
         instance.addOrReplacePermanentModifier(modifier(id, amount, operation));
         //?} else {
@@ -76,7 +106,11 @@ public final class AttrMods {
         *///?}
     }
 
+    //? if >=1.21.11 {
+    /*private static UUID uuid(Identifier id) {
+    *///?} else {
     private static UUID uuid(ResourceLocation id) {
+    //?}
         return UUID.nameUUIDFromBytes(id.toString().getBytes(StandardCharsets.UTF_8));
     }
 }

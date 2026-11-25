@@ -18,7 +18,11 @@ import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 //? if >=1.21 {
 import net.minecraft.world.item.crafting.RecipeHolder;
 //?} else {
@@ -81,7 +85,11 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
 
     /** 器具のレシピ種別を、レシピ種別の ID から登録済みの物で引く（{@code DeviceBlockEntity#recipeType} と同じ）。 */
     @SuppressWarnings("unchecked")
+    //? if >=1.21.11 {
+    /*private static RecipeType<DeviceRecipe> deviceType(Identifier id) {
+    *///?} else {
     private static RecipeType<DeviceRecipe> deviceType(ResourceLocation id) {
+    //?}
         Object raw = BuiltInRegistries.RECIPE_TYPE.get(id);
         return raw instanceof RecipeType<?> type ? (RecipeType<DeviceRecipe>) type : null;
     }

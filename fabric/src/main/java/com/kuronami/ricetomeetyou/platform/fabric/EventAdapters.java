@@ -11,7 +11,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionResult;
-//? if >=1.21 {
+//? if >=26.1 {
+/* *///?} else if >=1.21 {
 import net.minecraft.world.ItemInteractionResult;
 //?}
 import net.minecraft.world.damagesource.DamageSource;
@@ -19,7 +20,11 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.EntitySpawnReason;
+*///?} else {
 import net.minecraft.world.entity.MobSpawnType;
+//?}
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -37,7 +42,13 @@ public final class EventAdapters {
     /** Fabric には NeoForgeMod.SWIM_SPEED が無いので、同じ役割の属性を自前で登録する。 */
     public static final net.minecraft.world.entity.ai.attributes.Attribute SWIM_ATTRIBUTE =
             net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE,
-                    com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "swim_speed"),
+                    //? if >=1.21.11 {
+                    /*net.minecraft.resources.Identifier.fromNamespaceAndPath("rice_to_meet_you", "swim_speed"),
+                    *///?} else if >=1.21 {
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "swim_speed"),
+                    //?} else {
+                    /*com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "swim_speed"),
+                    *///?}
                     new net.minecraft.world.entity.ai.attributes.RangedAttribute(
                             "attribute.rice_to_meet_you.swim_speed", 1.0D, 0.0D, 1024.0D));
 
@@ -545,10 +556,18 @@ public final class EventAdapters {
             private final double x;
             private final double y;
             private final double z;
+            //? if >=1.21.11 {
+            /*private final EntitySpawnReason spawnType;
+            *///?} else {
             private final MobSpawnType spawnType;
+            //?}
             private Result result = Result.DEFAULT;
 
+            //? if >=1.21.11 {
+            /*public PositionCheck(Level level, double x, double y, double z, EntitySpawnReason spawnType) {
+            *///?} else {
             public PositionCheck(Level level, double x, double y, double z, MobSpawnType spawnType) {
+            //?}
                 this.level = level;
                 this.x = x;
                 this.y = y;
@@ -572,7 +591,11 @@ public final class EventAdapters {
                 return this.z;
             }
 
+            //? if >=1.21.11 {
+            /*public EntitySpawnReason getSpawnType() {
+            *///?} else {
             public MobSpawnType getSpawnType() {
+            //?}
                 return this.spawnType;
             }
 
@@ -611,6 +634,8 @@ public final class EventAdapters {
         }
     }
 
+    //? if >=26.1 {
+    /* *///?} else {
     public static class WandererTradesEvent {
         private final List<net.minecraft.world.entity.npc.VillagerTrades.ItemListing> genericTrades;
 
@@ -622,6 +647,7 @@ public final class EventAdapters {
             return this.genericTrades;
         }
     }
+    //?}
 
     public static class BuildCreativeModeTabContentsEvent {
         private final ResourceKey<net.minecraft.world.item.CreativeModeTab> tabKey;
