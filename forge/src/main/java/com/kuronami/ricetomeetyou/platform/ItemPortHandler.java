@@ -145,17 +145,35 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
 
+import java.util.function.Supplier;
+
 public final class ItemPortHandler implements IItemHandler, ICapabilityProvider {
 
-    private final ItemPort port;
+    private final Supplier<ItemPort> portSupplier;
     private final LazyOptional<IItemHandler> holder = LazyOptional.of(() -> this);
+    private ItemPort port;
 
     public ItemPortHandler(ItemPort port) {
-        this.port = port;
+        this(() -> port);
+    }
+
+    private ItemPortHandler(Supplier<ItemPort> portSupplier) {
+        this.portSupplier = portSupplier;
     }
 
     public static ICapabilityProvider provider(ItemPort port) {
         return new ItemPortHandler(port);
+    }
+
+    public static ICapabilityProvider lazy(Supplier<ItemPort> portSupplier) {
+        return new ItemPortHandler(portSupplier);
+    }
+
+    private ItemPort port() {
+        if (this.port == null) {
+            this.port = this.portSupplier.get();
+        }
+        return this.port;
     }
 
     @Override
@@ -165,32 +183,32 @@ public final class ItemPortHandler implements IItemHandler, ICapabilityProvider 
 
     @Override
     public int getSlots() {
-        return this.port.getSlots();
+        return this.port().getSlots();
     }
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        return this.port.getStackInSlot(slot);
+        return this.port().getStackInSlot(slot);
     }
 
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        return this.port.insertItem(slot, stack, simulate);
+        return this.port().insertItem(slot, stack, simulate);
     }
 
     @Override
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        return this.port.extractItem(slot, amount, simulate);
+        return this.port().extractItem(slot, amount, simulate);
     }
 
     @Override
     public int getSlotLimit(int slot) {
-        return this.port.getSlotLimit(slot);
+        return this.port().getSlotLimit(slot);
     }
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-        return this.port.isItemValid(slot, stack);
+        return this.port().isItemValid(slot, stack);
     }
 }
 //?}
