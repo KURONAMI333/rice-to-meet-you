@@ -12,7 +12,8 @@ public final class Ingredients {
         //? if >=26.3 {
         /* java.lang.reflect.InvocationHandler handler = (proxy, method, args) -> switch (method.getName()) {
             case "size" -> 0;
-            case "isBound", "canSerializeIn", "isImmediatelyResolvable" -> false;
+            case "contains", "isBound", "canSerializeIn", "isImmediatelyResolvable" -> false;
+            case "get" -> null;
             case "unwrap" -> com.mojang.datafixers.util.Either.left(net.minecraft.tags.TagKey.create(
                     net.minecraft.core.registries.Registries.ITEM,
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", "empty")));

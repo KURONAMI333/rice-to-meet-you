@@ -249,7 +249,7 @@ public final class DeviceCapabilities {
     private DeviceCapabilities() {
     }
 
-    public static ICapabilityProvider create(DeviceBlockEntity be) {
+    public static DeviceProvider create(DeviceBlockEntity be) {
         return new DeviceProvider(be);
     }
 
@@ -261,7 +261,7 @@ public final class DeviceCapabilities {
         return new FluidAdapter(be);
     }
 
-    private static final class DeviceProvider implements ICapabilityProvider {
+    public static final class DeviceProvider implements ICapabilityProvider {
 
         private final LazyOptional<IItemHandler> item;
         private final LazyOptional<IFluidHandler> fluid;
@@ -269,6 +269,12 @@ public final class DeviceCapabilities {
         private DeviceProvider(DeviceBlockEntity be) {
             this.item = LazyOptional.of(() -> item(be));
             this.fluid = be.holdsFluid() ? LazyOptional.of(() -> fluid(be)) : LazyOptional.empty();
+        }
+
+        /** BE の invalidateCaps から呼ぶ。 */
+        public void invalidate() {
+            this.item.invalidate();
+            this.fluid.invalidate();
         }
 
         @Override

@@ -177,8 +177,18 @@ public final class ModDataComponents {
             return;
         }
         CompoundTag components = root.getCompound("components");
+        if (!components.contains(key.id)) {
+            return;
+        }
         components.remove(key.id);
-        root.put("components", components);
+        if (components.isEmpty()) {
+            root.remove("components");
+            if (root.isEmpty()) {
+                stack.setTag(null);
+            }
+        } else {
+            root.put("components", components);
+        }
         *///?}
     }
 

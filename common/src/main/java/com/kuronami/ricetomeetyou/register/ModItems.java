@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.register;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.compat.BlockItemProperties;
 import com.kuronami.ricetomeetyou.dish.DishItem;
 import com.kuronami.ricetomeetyou.entity.WagyuSpawnEggItem;
 import com.kuronami.ricetomeetyou.fish.FishBucketItem;
@@ -32,51 +33,51 @@ public final class ModItems {
             RegistrationProvider.get(Registries.ITEM, RiceToMeetYou.MODID);
 
     public static final RegistryHolder<Item> AMANORI =
-            ITEMS.register("amanori", () -> new BlockItem(ModBlocks.AMANORI.get(), new Item.Properties()));
+            ITEMS.register("amanori", () -> new BlockItem(ModBlocks.AMANORI.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> SEA_URCHIN =
-            ITEMS.register("sea_urchin", () -> new BlockItem(ModBlocks.SEA_URCHIN.get(), new Item.Properties()));
+            ITEMS.register("sea_urchin", () -> new BlockItem(ModBlocks.SEA_URCHIN.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> SCALLOP =
-            ITEMS.register("scallop", () -> new BlockItem(ModBlocks.SCALLOP.get(), new Item.Properties()));
+            ITEMS.register("scallop", () -> new BlockItem(ModBlocks.SCALLOP.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> CLAM =
-            ITEMS.register("clam", () -> new BlockItem(ModBlocks.CLAM.get(), new Item.Properties()));
+            ITEMS.register("clam", () -> new BlockItem(ModBlocks.CLAM.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> ISO_CHISEL =
             ITEMS.register("iso_chisel", () -> new IsoChiselItem(new Item.Properties()));
     public static final RegistryHolder<Item> HARPOON =
             ITEMS.register("harpoon", () -> new HarpoonItem(new Item.Properties()));
     public static final RegistryHolder<Item> OCTOPUS_POT = ITEMS.register("octopus_pot",
-            () -> new BlockItem(ModBlocks.OCTOPUS_POT.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.OCTOPUS_POT.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> FISHING_NET = ITEMS.register("fishing_net",
-            () -> new BlockItem(ModBlocks.FISHING_NET.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.FISHING_NET.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> KAMADO = ITEMS.register("kamado",
-            () -> new BlockItem(ModBlocks.KAMADO.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.KAMADO.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> KAMA = ITEMS.register("kama",
-            () -> new BlockItem(ModBlocks.KAMA.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.KAMA.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> SHIKOMI_DARU = ITEMS.register("shikomi_daru",
-            () -> new BlockItem(ModBlocks.SHIKOMI_DARU.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.SHIKOMI_DARU.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> SUSHI_OKE = ITEMS.register("sushi_oke",
-            () -> new BlockItem(ModBlocks.SUSHI_OKE.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.SUSHI_OKE.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> POT = ITEMS.register("pot",
-            () -> new BlockItem(ModBlocks.POT.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.POT.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> FRYER = ITEMS.register("fryer",
-            () -> new BlockItem(ModBlocks.FRYER.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.FRYER.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> GRILL = ITEMS.register("grill",
-            () -> new BlockItem(ModBlocks.GRILL.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.GRILL.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> STONE_MILL = ITEMS.register("stone_mill",
-            () -> new BlockItem(ModBlocks.STONE_MILL.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.STONE_MILL.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> DRYING_BASKET = ITEMS.register("drying_basket",
-            () -> new BlockItem(ModBlocks.DRYING_BASKET.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.DRYING_BASKET.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> STEAMER = ITEMS.register("steamer",
-            () -> new BlockItem(ModBlocks.STEAMER.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.STEAMER.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> MORTAR = ITEMS.register("mortar",
-            () -> new BlockItem(ModBlocks.MORTAR.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.MORTAR.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> PLATE = ITEMS.register("plate",
-            () -> new BlockItem(ModBlocks.PLATE.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.PLATE.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> DONBURI = ITEMS.register("donburi",
-            () -> new BlockItem(ModBlocks.DONBURI.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.DONBURI.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> CHAWAN = ITEMS.register("chawan",
-            () -> new BlockItem(ModBlocks.CHAWAN.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.CHAWAN.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> ISSHOBIN = ITEMS.register("isshobin",
-            () -> new BlockItem(ModBlocks.ISSHOBIN.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.ISSHOBIN.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> COOKED_RICE = ITEMS.register("cooked_rice",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SAKE = ITEMS.register("sake",
@@ -152,55 +153,55 @@ public final class ModItems {
     public static final RegistryHolder<Item> TEMPURA_BATTER = ITEMS.register("tempura_batter",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> TOOL_RACK =
-            ITEMS.register("tool_rack", () -> new BlockItem(ModBlocks.TOOL_RACK.get(), new Item.Properties()));
+            ITEMS.register("tool_rack", () -> new BlockItem(ModBlocks.TOOL_RACK.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> BASKET =
-            ITEMS.register("basket", () -> new BlockItem(ModBlocks.BASKET.get(), new Item.Properties()));
+            ITEMS.register("basket", () -> new BlockItem(ModBlocks.BASKET.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> RICE_BIN =
-            ITEMS.register("rice_bin", () -> new BlockItem(ModBlocks.RICE_BIN.get(), new Item.Properties()));
+            ITEMS.register("rice_bin", () -> new BlockItem(ModBlocks.RICE_BIN.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> JAR =
-            ITEMS.register("jar", () -> new BlockItem(ModBlocks.JAR.get(), new Item.Properties()));
+            ITEMS.register("jar", () -> new BlockItem(ModBlocks.JAR.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> FISH_BOX =
-            ITEMS.register("fish_box", () -> new BlockItem(ModBlocks.FISH_BOX.get(), new Item.Properties()));
+            ITEMS.register("fish_box", () -> new BlockItem(ModBlocks.FISH_BOX.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> HANGING =
-            ITEMS.register("hanging", () -> new BlockItem(ModBlocks.HANGING.get(), new Item.Properties()));
+            ITEMS.register("hanging", () -> new BlockItem(ModBlocks.HANGING.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> DISH_CABINET =
-            ITEMS.register("dish_cabinet", () -> new BlockItem(ModBlocks.DISH_CABINET.get(), new Item.Properties()));
+            ITEMS.register("dish_cabinet", () -> new BlockItem(ModBlocks.DISH_CABINET.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> TATAMI =
-            ITEMS.register("tatami", () -> new BlockItem(ModBlocks.TATAMI.get(), new Item.Properties()));
+            ITEMS.register("tatami", () -> new BlockItem(ModBlocks.TATAMI.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> NOREN_SUSHI =
-            ITEMS.register("noren_sushi", () -> new BlockItem(ModBlocks.NOREN_SUSHI.get(), new Item.Properties()));
+            ITEMS.register("noren_sushi", () -> new BlockItem(ModBlocks.NOREN_SUSHI.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> NOREN_RAMEN =
-            ITEMS.register("noren_ramen", () -> new BlockItem(ModBlocks.NOREN_RAMEN.get(), new Item.Properties()));
+            ITEMS.register("noren_ramen", () -> new BlockItem(ModBlocks.NOREN_RAMEN.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> NOREN_SWEETS =
-            ITEMS.register("noren_sweets", () -> new BlockItem(ModBlocks.NOREN_SWEETS.get(), new Item.Properties()));
+            ITEMS.register("noren_sweets", () -> new BlockItem(ModBlocks.NOREN_SWEETS.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> NOREN_PLAIN =
-            ITEMS.register("noren_plain", () -> new BlockItem(ModBlocks.NOREN_PLAIN.get(), new Item.Properties()));
+            ITEMS.register("noren_plain", () -> new BlockItem(ModBlocks.NOREN_PLAIN.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> RED_LANTERN =
-            ITEMS.register("red_lantern", () -> new BlockItem(ModBlocks.RED_LANTERN.get(), new Item.Properties()));
+            ITEMS.register("red_lantern", () -> new BlockItem(ModBlocks.RED_LANTERN.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> SUSHI_COUNTER = ITEMS.register("sushi_counter",
-            () -> new BlockItem(ModBlocks.SUSHI_COUNTER.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.SUSHI_COUNTER.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> RAMEN_COUNTER = ITEMS.register("ramen_counter",
-            () -> new BlockItem(ModBlocks.RAMEN_COUNTER.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.RAMEN_COUNTER.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> YATAI =
-            ITEMS.register("yatai", () -> new BlockItem(ModBlocks.YATAI.get(), new Item.Properties()));
+            ITEMS.register("yatai", () -> new BlockItem(ModBlocks.YATAI.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> TICKET_MACHINE = ITEMS.register("ticket_machine",
-            () -> new BlockItem(ModBlocks.TICKET_MACHINE.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.TICKET_MACHINE.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> PARTITION =
-            ITEMS.register("partition", () -> new BlockItem(ModBlocks.PARTITION.get(), new Item.Properties()));
+            ITEMS.register("partition", () -> new BlockItem(ModBlocks.PARTITION.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> ENDAI =
-            ITEMS.register("endai", () -> new BlockItem(ModBlocks.ENDAI.get(), new Item.Properties()));
+            ITEMS.register("endai", () -> new BlockItem(ModBlocks.ENDAI.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> NODATE_GASA = ITEMS.register("nodate_gasa",
-            () -> new BlockItem(ModBlocks.NODATE_GASA.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.NODATE_GASA.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> ZATAKU =
-            ITEMS.register("zataku", () -> new BlockItem(ModBlocks.ZATAKU.get(), new Item.Properties()));
+            ITEMS.register("zataku", () -> new BlockItem(ModBlocks.ZATAKU.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> SINK =
-            ITEMS.register("sink", () -> new BlockItem(ModBlocks.SINK.get(), new Item.Properties()));
+            ITEMS.register("sink", () -> new BlockItem(ModBlocks.SINK.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> ZABUTON =
-            ITEMS.register("zabuton", () -> new BlockItem(ModBlocks.ZABUTON.get(), new Item.Properties()));
+            ITEMS.register("zabuton", () -> new BlockItem(ModBlocks.ZABUTON.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> FISH_TANK =
-            ITEMS.register("fish_tank", () -> new BlockItem(ModBlocks.FISH_TANK.get(), new Item.Properties()));
+            ITEMS.register("fish_tank", () -> new BlockItem(ModBlocks.FISH_TANK.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> PREP_TABLE_ITEM = ITEMS.register("prep_table",
-            () -> new BlockItem(ModBlocks.PREP_TABLE.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.PREP_TABLE.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> KNIFE = ITEMS.register("knife",
             () -> Services.PLATFORM.createHandWorkItem(new Item.Properties().stacksTo(1)));
     public static final RegistryHolder<Item> NOODLE_STRAINER = ITEMS.register("noodle_strainer",
@@ -249,9 +250,9 @@ public final class ModItems {
     public static final RegistryHolder<Item> BUCKWHEAT_FLOUR = ITEMS.register("buckwheat_flour",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> WAKAME =
-            ITEMS.register("wakame", () -> new BlockItem(ModBlocks.WAKAME.get(), new Item.Properties()));
+            ITEMS.register("wakame", () -> new BlockItem(ModBlocks.WAKAME.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> TENGUSA =
-            ITEMS.register("tengusa", () -> new BlockItem(ModBlocks.TENGUSA.get(), new Item.Properties()));
+            ITEMS.register("tengusa", () -> new BlockItem(ModBlocks.TENGUSA.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> TAKENOKO = ITEMS.register("takenoko",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> CHICKEN_CARCASS = ITEMS.register("chicken_carcass",
@@ -283,7 +284,7 @@ public final class ModItems {
     public static final RegistryHolder<Item> BOILED_SOBA = ITEMS.register("boiled_soba",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> UDON_DOUGH =
-            ITEMS.register("udon_dough", () -> new BlockItem(ModBlocks.UDON_DOUGH.get(), new Item.Properties()));
+            ITEMS.register("udon_dough", () -> new BlockItem(ModBlocks.UDON_DOUGH.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> KNEADED_UDON_DOUGH = ITEMS.register("kneaded_udon_dough",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> UDON_NOODLES = ITEMS.register("udon_noodles",
@@ -357,7 +358,7 @@ public final class ModItems {
     public static final RegistryHolder<Item> PUFFERFISH_NIGIRI = ITEMS.register("pufferfish_nigiri",
             () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> SUSHI_GETA = ITEMS.register("sushi_geta",
-            () -> new BlockItem(ModBlocks.SUSHI_GETA.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.SUSHI_GETA.get(), BlockItemProperties.of()));
 
     public static final RegistryHolder<Item> TUNA_AKAMI_FILLET = ITEMS.register("tuna_akami_fillet",
             () -> new Item(new Item.Properties()));
@@ -429,7 +430,7 @@ public final class ModItems {
     public static final RegistryHolder<Item> OHAGI = ITEMS.register("ohagi", () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> ZENZAI = ITEMS.register("zenzai", () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> SANPOU = ITEMS.register("sanpou",
-            () -> new BlockItem(ModBlocks.SANPOU.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.SANPOU.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> SASHIMI_PIECE = ITEMS.register("sashimi_piece",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> SASHIMI = ITEMS.register("sashimi",
@@ -437,7 +438,7 @@ public final class ModItems {
     public static final RegistryHolder<Item> ISO_GOGGLES = ITEMS.register("iso_goggles", IsoGogglesItem::new);
     public static final RegistryHolder<Item> ISO_WETSUIT = ITEMS.register("iso_wetsuit", IsoWetsuitItem::new);
     public static final RegistryHolder<Item> ISO_TUB = ITEMS.register("iso_tub",
-            () -> new BlockItem(ModBlocks.ISO_TUB.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.ISO_TUB.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> KAISENDON = ITEMS.register("kaisendon",
             () -> new DishItem(new Item.Properties()));
 
@@ -471,9 +472,9 @@ public final class ModItems {
 
     // P2-5a
     public static final RegistryHolder<Item> PAN = ITEMS.register("pan",
-            () -> new BlockItem(ModBlocks.PAN.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.PAN.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> TAKOYAKI_PLATE = ITEMS.register("takoyaki_plate",
-            () -> new BlockItem(ModBlocks.TAKOYAKI_PLATE.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.TAKOYAKI_PLATE.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> MAKISU = ITEMS.register("makisu",
             () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryHolder<Item> TAMAGOYAKI = ITEMS.register("tamagoyaki",
@@ -868,7 +869,7 @@ public final class ModItems {
                             new Item.Properties().useBlockDescriptionPrefix()));
                     *///?} else {
                     ITEMS.register(crop.seedId(), () -> new ItemNameBlockItem(
-                            ModCrops.BLOCKS.get(crop.id()).get(), new Item.Properties()));
+                            ModCrops.BLOCKS.get(crop.id()).get(), BlockItemProperties.of()));
                     //?}
             RegistryHolder<Item> produce = ITEMS.register(crop.produceId(), () -> crop.id().equals("strawberry")
                     ? new Item(new Item.Properties().food(com.kuronami.ricetomeetyou.compat.Numeric.food(2, 0.1f)))

@@ -218,12 +218,14 @@ public class RiceToMeetYouForge {
         BlockEntity blockEntity = event.getObject();
         Supplier<ItemPort> portSupplier = itemPortSupplier(blockEntity);
         if (portSupplier != null) {
-            event.addCapability(new ResourceLocation(RiceToMeetYou.MODID, "item_port"),
-                    ItemPortHandler.lazy(portSupplier));
+            ItemPortHandler itemPort = ItemPortHandler.lazy(portSupplier);
+            event.addCapability(new ResourceLocation(RiceToMeetYou.MODID, "item_port"), itemPort);
+            event.addListener(itemPort::invalidate);
         }
         if (blockEntity instanceof DeviceBlockEntity device) {
-            event.addCapability(new ResourceLocation(RiceToMeetYou.MODID, "device"),
-                    DeviceCapabilities.create(device));
+            DeviceCapabilities.DeviceProvider provider = DeviceCapabilities.create(device);
+            event.addCapability(new ResourceLocation(RiceToMeetYou.MODID, "device"), provider);
+            event.addListener(provider::invalidate);
         }
     }
 

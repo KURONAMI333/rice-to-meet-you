@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.platform;
 
+import com.kuronami.ricetomeetyou.compat.WeakCache;
 import com.kuronami.ricetomeetyou.storage.ItemPort;
 
 //? if >=1.21.11 {
@@ -17,10 +18,18 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 // root の commit で初めて口へ通す。同じ枠への出し入れの混在は断る。
 public final class ItemPortHandler extends SnapshotJournal<ItemPortHandler.Pending[]> implements ResourceHandler<ItemResource> {
 
+    // 口（ItemPort）ごとに1つ。登録のコールバックは照会のたびに呼ばれるので、
+    // ここで同じインスタンスを返さないと transaction の保留が別々になる。
+    private static final WeakCache<ItemPort, ItemPortHandler> CACHE = new WeakCache<>();
+
+    public static ItemPortHandler get(ItemPort port) {
+        return CACHE.get(port, ItemPortHandler::new);
+    }
+
     private final ItemPort port;
     private Pending[] pending;
 
-    public ItemPortHandler(ItemPort port) {
+    private ItemPortHandler(ItemPort port) {
         this.port = port;
         this.pending = new Pending[port.getSlots()];
     }

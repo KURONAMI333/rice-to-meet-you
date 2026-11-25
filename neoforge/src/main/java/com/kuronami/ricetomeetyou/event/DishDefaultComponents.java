@@ -86,7 +86,10 @@ public final class DishDefaultComponents {
             //?}
             //? if >=26.1 {
             /* BuiltInRegistries.ITEM.getOptional(id).ifPresent(item ->
-                    event.modify(item, (builder, registries, holder) -> builder.set(DataComponents.FOOD, DishFood.PROPERTIES)));
+                    event.modify(item, (builder, registries, holder) -> {
+                        builder.set(DataComponents.FOOD, DishFood.PROPERTIES);
+                        DishFood.setConsumable(builder);
+                    }));
             *///?} else {
             BuiltInRegistries.ITEM.getOptional(id).ifPresent(item ->
                     event.modify(item, builder -> builder.set(DataComponents.FOOD, DishFood.PROPERTIES)));

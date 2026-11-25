@@ -26,9 +26,16 @@ public final class HarpoonItem extends Item {
         super(properties);
     }
 
+    //? if >=1.21 {
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return GatherRules.HARPOON_CHARGE_TICKS;
     }
+    //?} else {
+    /*@Override
+    public int getUseDuration(ItemStack stack) {
+        return GatherRules.HARPOON_CHARGE_TICKS;
+    }
+    *///?}
 
     //? if >=1.21.11 {
     /* public InteractionResult use(Level level, Player player, InteractionHand hand) {
@@ -59,7 +66,7 @@ public final class HarpoonItem extends Item {
         if (level.isClientSide() || !(entity instanceof Player player)) {
             return;
         }
-        int charged = getUseDuration(stack, entity) - timeLeft;
+        int charged = GatherRules.HARPOON_CHARGE_TICKS - timeLeft;
         boolean ready = charged >= GatherRules.HARPOON_CHARGE_TICKS
                 && level.getFluidState(player.blockPosition()).is(FluidTags.WATER);
         float damage = ready ? GatherRules.HARPOON_WATER_DAMAGE : GatherRules.HARPOON_LAND_DAMAGE;

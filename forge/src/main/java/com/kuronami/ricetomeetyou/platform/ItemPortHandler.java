@@ -161,11 +161,11 @@ public final class ItemPortHandler implements IItemHandler, ICapabilityProvider 
         this.portSupplier = portSupplier;
     }
 
-    public static ICapabilityProvider provider(ItemPort port) {
+    public static ItemPortHandler provider(ItemPort port) {
         return new ItemPortHandler(port);
     }
 
-    public static ICapabilityProvider lazy(Supplier<ItemPort> portSupplier) {
+    public static ItemPortHandler lazy(Supplier<ItemPort> portSupplier) {
         return new ItemPortHandler(portSupplier);
     }
 
@@ -179,6 +179,11 @@ public final class ItemPortHandler implements IItemHandler, ICapabilityProvider 
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
         return cap == ForgeCapabilities.ITEM_HANDLER ? this.holder.cast() : LazyOptional.empty();
+    }
+
+    /** BE の invalidateCaps から呼ぶ。Forge 47 では LazyOptional を保持する側が無効化する。 */
+    public void invalidate() {
+        this.holder.invalidate();
     }
 
     @Override

@@ -23,8 +23,15 @@ public final class DishEatingEvents {
     @SubscribeEvent
     static void ensureFoodComponent(PlayerInteractEvent.RightClickItem event) {
         ItemStack stack = event.getItemStack();
-        if (stack.is(PrepTags.DISHES) && !stack.has(DataComponents.FOOD)) {
-            stack.set(DataComponents.FOOD, DishFood.PROPERTIES);
+        if (stack.is(PrepTags.DISHES)) {
+            if (!stack.has(DataComponents.FOOD)) {
+                stack.set(DataComponents.FOOD, DishFood.PROPERTIES);
+            }
+            //? if >=26.1 {
+            /*if (!stack.has(DataComponents.CONSUMABLE)) {
+                DishFood.setConsumable(stack);
+            }
+            *///?}
         }
     }
 
