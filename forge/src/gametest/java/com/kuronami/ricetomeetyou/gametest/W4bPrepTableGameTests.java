@@ -179,6 +179,7 @@ public class W4bPrepTableGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void bareHandRollsRiceFlourIntoRawDango(GameTestHelper helper) {
+        ForgeTestSupport.clearDroppedItems(helper);
         face(helper);
         place(helper, new ItemStack(ModItems.RICE_FLOUR.get()));
         takeBare(helper, false);
