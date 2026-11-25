@@ -149,8 +149,9 @@ public class P9dEffectNumbersGameTests {
 
         check(helper, Math.abs(bareSpeed - 1.0F) < 1.0E-6F,
                 "isobe must make underwater mining exactly as fast as on land");
-        check(helper, Math.abs(enchantedSpeed - 1.8F) < 1.0E-6F,
-                "aqua affinity and isobe together must not exceed the 1.21.1 value");
+        // 1.21.1: (0.2 + 0.8 ADD) × (1 + 4 add_multiplied_total) = 5.0。エンチャントだけの 1.0 から ×5
+        check(helper, Math.abs(enchantedSpeed - 5.0F) < 1.0E-6F,
+                "aqua affinity and isobe together must match the 1.21.1 value (5.0)");
     }
 
     private static String fmt(double value) {

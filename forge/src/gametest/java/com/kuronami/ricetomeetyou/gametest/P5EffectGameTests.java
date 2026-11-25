@@ -450,8 +450,9 @@ public class P5EffectGameTests {
         PlayerEvent.BreakSpeed enchanted = new PlayerEvent.BreakSpeed(eater,
                 Blocks.STONE.defaultBlockState(), 1.0F, abs);
         MinecraftForge.EVENT_BUS.post(enchanted);
-        check(helper, Math.abs(enchanted.getNewSpeed() - 1.8F) < 1.0E-6F,
-                "aqua affinity and isobe together must not exceed the 1.21.1 value");
+        // 1.21.1: (0.2 + 0.8 ADD) × (1 + 4 add_multiplied_total) = 5.0。エンチャントだけの 1.0 から ×5
+        check(helper, Math.abs(enchanted.getNewSpeed() - 5.0F) < 1.0E-6F,
+                "aqua affinity and isobe together must match the 1.21.1 value (5.0)");
         helper.succeed();
     }
 

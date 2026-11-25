@@ -7,7 +7,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.LivingDeathEvent;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.LivingDropsEvent;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.LivingIncomingDamageEvent;
@@ -55,12 +54,11 @@ public final class P4fEffectEvents {
         }
         //? if <1.21 {
         /*// 1.20.1 には水中採掘速度の属性が無いので、バニラが水中で割った後の速さに掛け戻す
-        // 1.21.1 は水中採掘速度の属性（既定 0.2、いそべで +0.8）を掛ける。水中採掘のエンチャントがある時は
-        // その属性を掛けないので、1.20.1 側もバニラの水中除算が起きていない時は触らない
+        // 1.21.1 は水中で submerged_mining_speed（基本 0.2）を掛け、いそべは +0.8 ADD、水中採掘のエンチャントは
+        // add_multiplied_total +4。いそべで エンチャント無し 0.2→1.0、有り 1.0→5.0 になり、どちらも ×5
         if (event.getEntity().isEyeInFluid(FluidTags.WATER)
                 && event.getEntity().hasEffect(Fx.isobe())) {
-            float multiplier = EnchantmentHelper.hasAquaAffinity(event.getEntity()) ? 1.8F : 5.0F;
-            event.setNewSpeed(event.getNewSpeed() * multiplier);
+            event.setNewSpeed(event.getNewSpeed() * 5.0F);
         }
         *///?}
     }

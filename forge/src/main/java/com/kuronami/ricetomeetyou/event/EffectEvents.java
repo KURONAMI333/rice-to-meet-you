@@ -9,7 +9,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraftforge.event.VanillaGameEvent;
 import net.minecraftforge.event.entity.living.LivingBreatheEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
@@ -98,9 +97,10 @@ public final class EffectEvents {
 
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
+        // 1.21.1 は水中で submerged_mining_speed（基本 0.2）を掛け、いそべは +0.8 ADD、水中採掘のエンチャントは
+        // add_multiplied_total +4。いそべで エンチャント無し 0.2→1.0、有り 1.0→5.0 になり、どちらも ×5
         if (player.isEyeInFluid(FluidTags.WATER) && player.hasEffect(ModMobEffects.isobe().get())) {
-            float multiplier = EnchantmentHelper.hasAquaAffinity(player) ? 1.8F : 5.0F;
-            event.setNewSpeed(event.getNewSpeed() * multiplier);
+            event.setNewSpeed(event.getNewSpeed() * 5.0F);
         }
     }
 }
