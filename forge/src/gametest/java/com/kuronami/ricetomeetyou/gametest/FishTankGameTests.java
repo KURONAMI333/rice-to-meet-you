@@ -95,13 +95,13 @@ public class FishTankGameTests {
         for (int i = 0; i < FishTankRules.FISH_PER_WATER_BLOCK; i++) {
             ItemStack bucket = smallBucket();
             player.setItemInHand(InteractionHand.MAIN_HAND, bucket);
-            check(helper, use(helper, pos, bucket, player) == InteractionResult.SUCCESS,
+            check(helper, useOnly(helper, pos, bucket, player) == InteractionResult.SUCCESS,
                     "small fish " + i + " was refused");
         }
         check(helper, FishTankBlockEntity.fishCount(cluster) == 4, "fish count did not reach capacity");
         ItemStack extra = smallBucket();
         player.setItemInHand(InteractionHand.MAIN_HAND, extra);
-        check(helper, use(helper, pos, extra, player) != InteractionResult.SUCCESS,
+        check(helper, useOnly(helper, pos, extra, player) != InteractionResult.SUCCESS,
                 "fish over capacity was accepted");
         check(helper, FishTankBlockEntity.fishCount(cluster) == 4, "fish count exceeded capacity");
         helper.succeed();
@@ -273,6 +273,14 @@ public class FishTankGameTests {
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs),
                 net.minecraft.core.Direction.UP, abs, false);
         return ForgeTestSupport.useItemOn(state, stack, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+    }
+
+    private static InteractionResult useOnly(GameTestHelper helper, BlockPos pos, ItemStack stack, Player player) {
+        BlockPos abs = helper.absolutePos(pos);
+        BlockState state = helper.getLevel().getBlockState(abs);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs),
+                net.minecraft.core.Direction.UP, abs, false);
+        return ForgeTestSupport.useItemOnOnly(state, abs, stack, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
     }
 
     private static ItemStack smallBucket() {

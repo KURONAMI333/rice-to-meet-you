@@ -157,12 +157,12 @@ public class VesselGameTests {
         for (int i = 0; i < VesselCatalog.SUSHI_GETA.capacity(); i++) {
             float[] uv = uv(i, VesselCatalog.SUSHI_GETA);
             Player player = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
-            check(helper, ForgeTestSupport.useItemOn(state, player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), player, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),uv)) == InteractionResult.SUCCESS,
+            check(helper, ForgeTestSupport.useItemOnOnly(state, helper.absolutePos(pos), player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), player, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),uv)) == InteractionResult.SUCCESS,
                     "sushi geta refused a dish within capacity");
         }
         float[] extra = uv(VesselCatalog.SUSHI_GETA.capacity(), VesselCatalog.SUSHI_GETA);
         Player player = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
-        check(helper, ForgeTestSupport.useItemOn(state, player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), player, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),extra))
+        check(helper, ForgeTestSupport.useItemOnOnly(state, helper.absolutePos(pos), player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), player, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),extra))
                 == InteractionResult.PASS,
                 "sushi geta accepted a dish beyond capacity");
         VesselBlockEntity vessel = ForgeTestSupport.blockEntity(helper, pos);

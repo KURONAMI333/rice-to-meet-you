@@ -33,6 +33,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
+import java.lang.reflect.Method;
+import java.util.HashMap;
+import java.util.Map;
+
 public final class ForgeTestSupport {
 
     private ForgeTestSupport() {
@@ -120,6 +124,43 @@ public final class ForgeTestSupport {
         } finally {
             player.setItemInHand(hand, saved);
         }
+    }
+
+    private static final Map<Class<?>, Method> USE_ITEM_ON = new HashMap<>();
+
+    public static InteractionResult useItemOnOnly(BlockState state, BlockPos pos, ItemStack stack, Level level,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        Method method = useItemOnMethod(state.getBlock().getClass());
+        if (method == null) {
+            throw new IllegalStateException("no useItemOn on " + state.getBlock().getClass().getName());
+        }
+        ItemStack saved = player.getItemInHand(hand);
+        player.setItemInHand(hand, stack);
+        try {
+            return (InteractionResult) method.invoke(state.getBlock(), stack, state, level, pos, player, hand, hit);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("useItemOn failed on " + state.getBlock().getClass().getName(), e);
+        } finally {
+            player.setItemInHand(hand, saved);
+        }
+    }
+
+    private static Method useItemOnMethod(Class<?> blockClass) {
+        Method cached = USE_ITEM_ON.get(blockClass);
+        if (cached != null) {
+            return cached;
+        }
+        for (Class<?> c = blockClass; c != null && c != Object.class; c = c.getSuperclass()) {
+            try {
+                Method method = c.getDeclaredMethod("useItemOn", ItemStack.class, BlockState.class, Level.class,
+                        BlockPos.class, Player.class, InteractionHand.class, BlockHitResult.class);
+                method.setAccessible(true);
+                USE_ITEM_ON.put(blockClass, method);
+                return method;
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+        return null;
     }
 
     public static InteractionResult noItemUse(BlockState state, Level level, Player player, BlockHitResult hit) {

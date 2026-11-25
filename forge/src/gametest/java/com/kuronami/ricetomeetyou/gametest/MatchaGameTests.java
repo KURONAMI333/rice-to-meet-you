@@ -179,7 +179,7 @@ public class MatchaGameTests {
         useOn(helper, server, 0.1F, 0.1F);
         int before = WorkRecordManager.recordCount();
         Player whisk = mockPlayer(helper, new ItemStack(ModItems.CHASEN.get()), false);
-        check(helper, useOn(helper, whisk, 0.5F, 0.5F) == InteractionResult.PASS,
+        check(helper, useOnStep1(helper, whisk, 0.5F, 0.5F) == InteractionResult.PASS,
                 "a whisk without water started the work");
         check(helper, WorkRecordManager.recordCount() == before, "a mix record was created without water");
         check(helper, vessel.contents().count() == 1, "the single ingredient was consumed");
@@ -190,7 +190,7 @@ public class MatchaGameTests {
         freshChawan(helper);
         useOn(helper, pourer, 0.1F, 0.1F);
         int beforeWater = WorkRecordManager.recordCount();
-        check(helper, useOn(helper, whisk, 0.5F, 0.5F) == InteractionResult.PASS,
+        check(helper, useOnStep1(helper, whisk, 0.5F, 0.5F) == InteractionResult.PASS,
                 "a whisk without powder started the work");
         check(helper, WorkRecordManager.recordCount() == beforeWater, "a mix record was created without powder");
         helper.succeed();
@@ -297,6 +297,13 @@ public class MatchaGameTests {
     private static InteractionResult useOn(GameTestHelper helper, Player player, float u, float v) {
         BlockState state = helper.getBlockState(CHAWAN);
         return ForgeTestSupport.useItemOn(state, player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), player, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(CHAWAN), u, v));
+    }
+
+    private static InteractionResult useOnStep1(GameTestHelper helper, Player player, float u, float v) {
+        BlockState state = helper.getBlockState(CHAWAN);
+        BlockPos abs = helper.absolutePos(CHAWAN);
+        return ForgeTestSupport.useItemOnOnly(state, abs, player.getItemInHand(InteractionHand.MAIN_HAND),
+                helper.getLevel(), player, InteractionHand.MAIN_HAND, hitAt(abs, u, v));
     }
 
     private static BlockHitResult hitAt(BlockPos pos, float u, float v) {

@@ -187,7 +187,7 @@ public class PrepTableGameTests {
         BlockState state = helper.getBlockState(local);
         ItemStack held = new ItemStack(Items.SALMON, 2);
         Player player = mockPlayer(helper, held, false);
-        InteractionResult result = ForgeTestSupport.useItemOn(state, held, helper.getLevel(), player, InteractionHand.MAIN_HAND, hitAt(absolute, false, Direction.SOUTH));
+        InteractionResult result = ForgeTestSupport.useItemOnOnly(state, absolute, held, helper.getLevel(), player, InteractionHand.MAIN_HAND, hitAt(absolute, false, Direction.SOUTH));
         check(helper, result == InteractionResult.SUCCESS, "placing material on an empty table failed");
         PrepTableBlockEntity table = ForgeTestSupport.blockEntity(helper, local);
         check(helper, table.material().getItem() == Items.SALMON, "wrong material was placed");
@@ -196,7 +196,7 @@ public class PrepTableGameTests {
 
         ItemStack second = new ItemStack(Items.COD, 2);
         Player secondPlayer = mockPlayer(helper, second, true);
-        InteractionResult again = ForgeTestSupport.useItemOn(state, second, helper.getLevel(), secondPlayer, InteractionHand.MAIN_HAND, hitAt(absolute, false, Direction.SOUTH));
+        InteractionResult again = ForgeTestSupport.useItemOnOnly(state, absolute, second, helper.getLevel(), secondPlayer, InteractionHand.MAIN_HAND, hitAt(absolute, false, Direction.SOUTH));
         check(helper, again == InteractionResult.PASS,
                 "placing onto an occupied material slot was accepted");
         check(helper, table.material().getItem() == Items.SALMON, "the previous material was overwritten");
@@ -213,7 +213,7 @@ public class PrepTableGameTests {
         BlockState state = helper.getBlockState(local);
         ItemStack held = new ItemStack(ModItems.KNIFE.get(), 2);
         Player player = mockPlayer(helper, held, true);
-        InteractionResult result = ForgeTestSupport.useItemOn(state, held, helper.getLevel(), player, InteractionHand.MAIN_HAND, hitAt(absolute, true, Direction.SOUTH));
+        InteractionResult result = ForgeTestSupport.useItemOnOnly(state, absolute, held, helper.getLevel(), player, InteractionHand.MAIN_HAND, hitAt(absolute, true, Direction.SOUTH));
         check(helper, result == InteractionResult.SUCCESS, "placing a knife on the tool area failed");
         PrepTableBlockEntity table = ForgeTestSupport.blockEntity(helper, local);
         check(helper, PrepTags.isKnife(table.tool()), "the knife was not placed on the table");
@@ -222,7 +222,7 @@ public class PrepTableGameTests {
 
         ItemStack second = new ItemStack(ModItems.KNIFE.get(), 2);
         Player secondPlayer = mockPlayer(helper, second, true);
-        InteractionResult again = ForgeTestSupport.useItemOn(state, second, helper.getLevel(), secondPlayer, InteractionHand.MAIN_HAND, hitAt(absolute, true, Direction.SOUTH));
+        InteractionResult again = ForgeTestSupport.useItemOnOnly(state, absolute, second, helper.getLevel(), secondPlayer, InteractionHand.MAIN_HAND, hitAt(absolute, true, Direction.SOUTH));
         check(helper, again == InteractionResult.PASS,
                 "placing onto an occupied tool slot was accepted");
         check(helper, table.tool().getCount() == 1, "the previous knife was overwritten");
