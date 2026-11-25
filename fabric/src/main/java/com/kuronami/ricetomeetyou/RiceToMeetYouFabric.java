@@ -64,6 +64,36 @@ public class RiceToMeetYouFabric implements ModInitializer {
                 trades -> WandererTrades.onWandererTrades(new WandererTradesEvent(trades)));
         //?}
         //? if >=26.1 {
+        /* net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.KAMADO_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.FERMENTATION_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.SUSHI_MIXING_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.POT_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.PAN_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.TAKOYAKI_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.FRYER_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.GRILL_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.GRINDING_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.DRYING_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.STEAMING_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.POUNDING_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.PREP_TABLE_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.GRIP_SERIALIZER.get());
+        *///?}
+        //? if >=26.1 {
         /* FabricDefaultAttributeRegistry.register(net.minecraft.world.entity.EntityTypes.PLAYER,
         *///?} else {
         FabricDefaultAttributeRegistry.register(net.minecraft.world.entity.EntityType.PLAYER,

@@ -289,9 +289,15 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                     ));
             //? if >=1.21 {
             this.streamCodec = StreamCodec.composite(
-                    Ingredient.CONTENTS_STREAM_CODEC, GripRecipe::input,
-                    Ingredient.CONTENTS_STREAM_CODEC, GripRecipe::second,
-                    ByteBufCodecs.VAR_INT, GripRecipe::materialCount,
+                Ingredient.CONTENTS_STREAM_CODEC, GripRecipe::input,
+                //? if >=1.21.11 {
+                /*Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC,
+                        recipe -> recipe.second().isEmpty() ? java.util.Optional.empty()
+                                : java.util.Optional.of(recipe.second()),
+                *///?} else {
+                Ingredient.CONTENTS_STREAM_CODEC, GripRecipe::second,
+                //?}
+                ByteBufCodecs.VAR_INT, GripRecipe::materialCount,
                     ItemStack.STREAM_CODEC, GripRecipe::result,
                     ByteBufCodecs.BOOL, GripRecipe::partQuality,
                     //? if >=1.21.11 {
@@ -336,7 +342,9 @@ public final class GripRecipe implements Recipe<CraftingInput> {
                     }, GripRecipe::tool,
                     (input, second, count, result, partQuality, tool) ->
                             //? if >=1.21.11 {
-                            /*new GripRecipe(type, registeredSerializer, input, second, count, result, partQuality, tool)
+                            /*new GripRecipe(type, registeredSerializer, input,
+                                    second.orElseGet(com.kuronami.ricetomeetyou.Ingredients::empty),
+                                    count, result, partQuality, tool)
                             *///?} else {
                             new GripRecipe(type, this, input, second, count, result, partQuality, tool)
                             //?}

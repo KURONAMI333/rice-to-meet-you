@@ -122,7 +122,11 @@ public class RiceToMeetYouNeoForge {
         NeoForge.EVENT_BUS.addListener(GatherEvents::onPlayerTick);
         modEventBus.addListener(DeviceCapabilities::register);
         //? if >=26.1 {
+        /* NeoForge.EVENT_BUS.addListener(com.kuronami.ricetomeetyou.jei.RecipeSyncEvents::onDatapackSync);
+        *///?}
+        //? if >=26.1 {
         /* if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
+            NeoForge.EVENT_BUS.addListener(com.kuronami.ricetomeetyou.jei.RecipeSyncEvents::onRecipesReceived);
         *///?} else {
         if (net.neoforged.fml.loading.FMLLoader.getDist().isClient()) {
         //?}

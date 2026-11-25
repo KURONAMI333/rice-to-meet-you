@@ -307,8 +307,9 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
         return RecipeBookCategories.CRAFTING_MISC;
     }
 
+    @SuppressWarnings("unchecked")
     public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
-        return registeredSerializer;
+        return (RecipeSerializer<? extends Recipe<CraftingInput>>) this.serializer;
     }
 
     public RecipeType<? extends Recipe<CraftingInput>> getType() {
@@ -352,16 +353,10 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
     //?}
 
     //? if >=1.21.11 {
-    /*private static RecipeSerializer<DeviceRecipe> registeredSerializer;
-
-    static void registerSerializer(RecipeSerializer<DeviceRecipe> serializer) {
-        registeredSerializer = serializer;
-    }
-
-    public static RecipeSerializer<DeviceRecipe> createSerializer(RecipeType<DeviceRecipe> type) {
+    /* public static RecipeSerializer<DeviceRecipe> createSerializer(RecipeType<DeviceRecipe> type) {
         Serializer helper = new Serializer(type);
         RecipeSerializer<DeviceRecipe> serializer = new RecipeSerializer<>(helper.codec(), helper.streamCodec());
-        registerSerializer(serializer);
+        helper.setSerializer(serializer);
         return serializer;
     }
     *///?}
@@ -369,6 +364,12 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
     public static final class Serializer
             //? if >=1.21.11 {
             /* {
+            private RecipeSerializer<DeviceRecipe> serializer;
+
+            void setSerializer(RecipeSerializer<DeviceRecipe> serializer) {
+                this.serializer = serializer;
+            }
+
             *///?} else {
             implements RecipeSerializer<DeviceRecipe> {
             //?}
@@ -487,7 +488,7 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
             ).apply(instance, (ingredients, water, fluid, result, poorResult, byproduct,
                                duration, handWork, quality) ->
                     //? if >=1.21.11 {
-                    /*new DeviceRecipe(type, registeredSerializer, ingredients, water, fluid, result, poorResult, byproduct,
+                    /*new DeviceRecipe(type, this.serializer, ingredients, water, fluid, result, poorResult, byproduct,
                             duration, handWork, quality)
                     *///?} else {
                     new DeviceRecipe(type, this, ingredients, water, fluid, result, poorResult, byproduct,
@@ -504,7 +505,7 @@ public final class DeviceRecipe implements Recipe<CraftingInput> {
                     ByteBufCodecs.VAR_INT, DeviceRecipe::flags,
                     (ingredients, fluidSpec, outcome, duration, flags) ->
                             //? if >=1.21.11 {
-                            /*new DeviceRecipe(type, registeredSerializer, ingredients,
+                            /*new DeviceRecipe(type, this.serializer, ingredients,
                                     fluidSpec.amount(), fluidSpec.id(), outcome.result(),
                                     outcome.poorResult(), outcome.byproduct(),
                                     duration, (flags & 1) != 0, (flags & 2) != 0)

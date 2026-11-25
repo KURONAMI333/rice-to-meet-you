@@ -384,7 +384,8 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
             this.streamCodec = StreamCodec.composite(
                     Ingredient.CONTENTS_STREAM_CODEC, PrepTableRecipe::input,
                     TOOL_STREAM, recipe -> recipe.tool() == null ? NO_TOOL : recipe.tool(),
-                    EMPTY_SECOND_STREAM, recipe -> List.of(recipe.second()),
+                    EMPTY_SECOND_STREAM, recipe -> recipe.second().isEmpty()
+                        ? List.of() : List.of(recipe.second()),
                     ByteBufCodecs.VAR_INT, PrepTableRecipe::strokes,
                     ItemStack.STREAM_CODEC, PrepTableRecipe::result,
                     ItemStack.OPTIONAL_STREAM_CODEC, PrepTableRecipe::byproduct,

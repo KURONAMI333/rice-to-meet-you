@@ -11,6 +11,10 @@ import com.kuronami.ricetomeetyou.prep.GripRecipe;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 import com.kuronami.ricetomeetyou.recipeview.RecipeHolders;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog;
+//? if >=26.1 {
+/* import com.kuronami.ricetomeetyou.recipeview.ClientRecipeSync;
+import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
+*///?}
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DeviceView;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
@@ -57,6 +61,13 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
     private static final RecipeType<ServingDisplay> SERVING_TYPE =
             RecipeType.create(RiceToMeetYou.MODID, "serving", ServingDisplay.class);
 
+    //? if >=26.1 {
+    /* public RiceToMeetYouJeiPlugin() {
+        ClientRecipeSynchronizedEvent.EVENT.register(
+                (client, synced) -> ClientRecipeSync.set(synced.recipes()));
+    }
+    *///?}
+
     @Override
     //? if >=1.21.11 {
     /* public Identifier getPluginUid() {
@@ -88,17 +99,9 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
     }
 
     //? if >=26.1 {
-    /* @SuppressWarnings("unchecked")
-    private static <T extends net.minecraft.world.item.crafting.Recipe<?>> List<RecipeHolder<T>> recipes(
-            ClientLevel level, net.minecraft.world.item.crafting.RecipeType<T> type) {
-        var registry = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.RECIPE);
-        List<RecipeHolder<T>> result = new ArrayList<>();
-        for (net.minecraft.world.item.crafting.Recipe<?> recipe : registry) {
-            if (recipe.getType() == type) {
-                result.add(new RecipeHolder<T>(registry.getResourceKey(recipe).orElseThrow(), (T) recipe));
-            }
-        }
-        return result;
+    /* private static <T extends net.minecraft.world.item.crafting.Recipe<?>> List<RecipeHolder<T>> recipes(
+            net.minecraft.world.item.crafting.RecipeType<T> type) {
+        return ClientRecipeSync.getAllOfType(type);
     }
     *///?}
 
@@ -111,12 +114,12 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
         //? if >=26.1 {
         /* for (DeviceView view : RecipeViewCatalog.deviceViews()) {
             registration.addRecipes(RecipeType.createRecipeHolderType(view.typeId()),
-                    recipes(level, deviceType(view.typeId())));
+                    recipes(deviceType(view.typeId())));
         }
         registration.addRecipes(RecipeType.createRecipeHolderType(PrepTableRecipe.TYPE_ID),
-                recipes(level, ModRecipes.PREP_TABLE_TYPE.get()));
+                recipes(ModRecipes.PREP_TABLE_TYPE.get()));
         registration.addRecipes(RecipeType.createRecipeHolderType(RecipeViewCatalog.GRIP_TYPE_ID),
-                recipes(level, ModRecipes.GRIP_TYPE.get()));
+                recipes(ModRecipes.GRIP_TYPE.get()));
         *///?} else {
         RecipeManager recipeManager = level.getRecipeManager();
         for (DeviceView view : RecipeViewCatalog.deviceViews()) {
