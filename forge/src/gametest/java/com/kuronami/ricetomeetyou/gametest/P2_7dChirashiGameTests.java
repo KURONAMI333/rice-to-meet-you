@@ -199,10 +199,10 @@ public class P2_7dChirashiGameTests {
         BlockPos abs = helper.absolutePos(VESSEL);
         BlockHitResult hit = new BlockHitResult(new Vec3(abs.getX() + 0.5D, abs.getY() + 1.0D,
                 abs.getZ() + 0.5D), Direction.UP, abs, false);
-        ServerPlayer server = helper.makeMockServerPlayerInLevel();
+        ServerPlayer server = ForgeTestSupport.mockServerPlayerInLevel(helper);
         server.setItemInHand(InteractionHand.MAIN_HAND, dish.copy());
         check(helper, ForgeTestSupport.useItemOn(helper.getBlockState(VESSEL), dish, helper.getLevel(), server, InteractionHand.MAIN_HAND, hit) == InteractionResult.SUCCESS, "the vessel refused the dish");
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, ForgeTestSupport.noItemUse(helper.getBlockState(VESSEL), helper.getLevel(), eater, hit)
                 == InteractionResult.SUCCESS, "the vessel did not serve the dish");
         check(helper, helper.getBlockState(VESSEL).isAir(), "the vessel was not returned");
@@ -273,7 +273,7 @@ public class P2_7dChirashiGameTests {
         BlockPos abs = helper.absolutePos(VESSEL);
         BlockHitResult hit = new BlockHitResult(new Vec3(abs.getX() + 0.5D, abs.getY() + 1.0D,
                 abs.getZ() + 0.5D), Direction.UP, abs, false);
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, ForgeTestSupport.noItemUse(helper.getBlockState(VESSEL), helper.getLevel(), eater, hit)
                 == InteractionResult.SUCCESS, "the donburi did not serve the dish");
         return eater;

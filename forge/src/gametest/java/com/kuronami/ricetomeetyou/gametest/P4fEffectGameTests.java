@@ -62,7 +62,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void karakuchiSetsTheAttackedOnFire(GameTestHelper helper) {
-        ServerPlayer attacker = helper.makeMockServerPlayerInLevel();
+        ServerPlayer attacker = ForgeTestSupport.mockServerPlayerInLevel(helper);
         Zombie victim = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(2, 1, 1));
         P4fEffectBehaviors.setAttackerOnFire(attacker, victim);
         check(helper, !victim.isOnFire(), "fire started without karakuchi");
@@ -75,7 +75,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void tsukunePullsExperienceOrbs(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         BlockPos eaterAbs = helper.absolutePos(new BlockPos(0, 1, 0));
         eater.setPos(eaterAbs.getX() + 0.5D, eaterAbs.getY(), eaterAbs.getZ() + 0.5D);
         eater.tickCount = 0;
@@ -97,13 +97,13 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void torikawaAndKoromoRaiseArmor(GameTestHelper helper) {
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         double base = plain.getAttributeValue(Attributes.ARMOR);
-        ServerPlayer torikawa = helper.makeMockServerPlayerInLevel();
+        ServerPlayer torikawa = ForgeTestSupport.mockServerPlayerInLevel(helper);
         torikawa.addEffect(Effects.instance(ModMobEffects.torikawa(), 200));
         check(helper, Math.abs(torikawa.getAttributeValue(Attributes.ARMOR) - base
                 - EffectRules.TORIKAWA_ARMOR) < 1.0E-6, "torikawa gave the wrong armor");
-        ServerPlayer koromo = helper.makeMockServerPlayerInLevel();
+        ServerPlayer koromo = ForgeTestSupport.mockServerPlayerInLevel(helper);
         koromo.addEffect(Effects.instance(ModMobEffects.koromo(), 200));
         check(helper, Math.abs(koromo.getAttributeValue(Attributes.ARMOR) - base
                 - EffectRules.KOROMO_ARMOR) < 1.0E-6, "koromo gave the wrong armor");
@@ -113,14 +113,14 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void rebaRemovesWeaknessAndBlocksIt(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 400));
         eater.addEffect(Effects.instance(ModMobEffects.reba(), 200));
         P4fEffectBehaviors.clearWeakness(eater);
         check(helper, !eater.hasEffect(MobEffects.WEAKNESS), "reba did not remove the weakness");
         check(helper, P4fEffectBehaviors.blocksWeakness(eater, MobEffects.WEAKNESS),
                 "reba did not block a new weakness");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, !P4fEffectBehaviors.blocksWeakness(plain, MobEffects.WEAKNESS),
                 "weakness was blocked without reba");
         helper.succeed();
@@ -129,7 +129,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void haneruJumpsHigher(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.haneru(), 200));
         P4fEffectBehaviors.mirrorMapped(eater, eater.getEffect(Effects.effect(ModMobEffects.haneru())));
         MobEffectInstance jump = eater.getEffect(MobEffects.JUMP);
@@ -141,7 +141,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void sunagimoDigsSoftGroundFaster(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.sunagimo(), 200));
         check(helper, P4fEffectBehaviors.miningSpeed(eater, Blocks.SAND.defaultBlockState(), 1.0F)
                 == EffectRules.SUNAGIMO_SPEED_MULTIPLIER, "sunagimo did not speed up sand");
@@ -149,7 +149,7 @@ public class P4fEffectGameTests {
                 == EffectRules.SUNAGIMO_SPEED_MULTIPLIER, "sunagimo did not speed up gravel");
         check(helper, P4fEffectBehaviors.miningSpeed(eater, Blocks.STONE.defaultBlockState(), 1.0F) == 1.0F,
                 "sunagimo sped up stone");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, P4fEffectBehaviors.miningSpeed(plain, Blocks.SAND.defaultBlockState(), 1.0F) == 1.0F,
                 "sand was fast without sunagimo");
         helper.succeed();
@@ -158,7 +158,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void dokyouRaisesAttackWhenHurt(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.dokyou(), 200));
         eater.setHealth(eater.getMaxHealth() * 0.75F);
         P4fEffectBehaviors.tickAttributes(eater);
@@ -181,10 +181,10 @@ public class P4fEffectGameTests {
     public static void sabaYomuDodgesHits(GameTestHelper helper) {
         check(helper, P4fEffectBehaviors.dodges(0.0D), "the dodge roll never dodged");
         check(helper, !P4fEffectBehaviors.dodges(1.0D), "the dodge roll always dodged");
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.sabaYomu(), 200));
         check(helper, P4fEffectBehaviors.dodgesHit(eater, 0.0D), "saba yomu did not dodge the hit");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, !P4fEffectBehaviors.dodgesHit(plain, 0.0D), "a plain player dodged the hit");
         helper.succeed();
     }
@@ -192,17 +192,17 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void shitagakawaruAndEhouAndGudakusanMirrorTheirEffects(GameTestHelper helper) {
-        ServerPlayer merchant = helper.makeMockServerPlayerInLevel();
+        ServerPlayer merchant = ForgeTestSupport.mockServerPlayerInLevel(helper);
         merchant.addEffect(Effects.instance(ModMobEffects.shitagakawaru(), 200));
         P4fEffectBehaviors.mirrorMapped(merchant, merchant.getEffect(Effects.effect(ModMobEffects.shitagakawaru())));
         check(helper, merchant.hasEffect(MobEffects.HERO_OF_THE_VILLAGE), "shitagakawaru gave no hero of the village");
 
-        ServerPlayer lucky = helper.makeMockServerPlayerInLevel();
+        ServerPlayer lucky = ForgeTestSupport.mockServerPlayerInLevel(helper);
         lucky.addEffect(Effects.instance(ModMobEffects.ehou(), 200));
         P4fEffectBehaviors.mirrorMapped(lucky, lucky.getEffect(Effects.effect(ModMobEffects.ehou())));
         check(helper, lucky.hasEffect(MobEffects.LUCK), "ehou gave no luck");
 
-        ServerPlayer full = helper.makeMockServerPlayerInLevel();
+        ServerPlayer full = ForgeTestSupport.mockServerPlayerInLevel(helper);
         full.getFoodData().setFoodLevel(2);
         full.getFoodData().setSaturation(0.0F);
         DishEffects.onEaten(full, Quality.REGULAR, List.of(new EffectApplication(EffectIds.GUDAKUSAN, 200)));
@@ -215,7 +215,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void teppanHalvesOneBigHit(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.teppan(), 200));
         float softened = P4fEffectBehaviors.softenHit(eater, 10.0F);
         check(helper, Math.abs(softened - 10.0F * EffectRules.TEPPAN_DAMAGE_MULTIPLIER) < 1.0E-4F,
@@ -223,7 +223,7 @@ public class P4fEffectGameTests {
         check(helper, !eater.hasEffect(Effects.effect(ModMobEffects.teppan())), "teppan was not used up");
         check(helper, P4fEffectBehaviors.softenHit(eater, 10.0F) == 10.0F,
                 "teppan softened a second hit");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, P4fEffectBehaviors.softenHit(plain, 10.0F) == 10.0F,
                 "a plain player softened the hit");
         helper.succeed();
@@ -232,7 +232,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void kakiatsumeruPullsItems(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         BlockPos eaterAbs = helper.absolutePos(new BlockPos(0, 1, 0));
         eater.setPos(eaterAbs.getX() + 0.5D, eaterAbs.getY(), eaterAbs.getZ() + 0.5D);
         eater.tickCount = 0;
@@ -246,7 +246,7 @@ public class P4fEffectGameTests {
         eater.addEffect(Effects.instance(ModMobEffects.kakiatsumeru(), 200));
         P4fEffectBehaviors.pullItems(helper.getLevel(), eater);
         check(helper, !item.getDeltaMovement().equals(before), "kakiatsumeru did not pull the item");
-        ServerPlayer other = helper.makeMockServerPlayerInLevel();
+        ServerPlayer other = ForgeTestSupport.mockServerPlayerInLevel(helper);
         ItemEntity dropped = new ItemEntity(helper.getLevel(),
                 abs.getX() + 0.5D, abs.getY() + 0.5D, abs.getZ() + 0.5D, new ItemStack(Items.STONE));
         dropped.setThrower(other.getUUID());
@@ -269,7 +269,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void gendanExtendsStrengthAfterAKill(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.gendan(), 200));
         eater.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 1));
         P4fEffectBehaviors.extendStrength(eater);
@@ -277,7 +277,7 @@ public class P4fEffectGameTests {
         check(helper, boost.getDuration() == 100 + EffectRules.GENDAN_EXTEND_TICKS,
                 "gendan extended the strength for the wrong time: " + boost.getDuration());
         check(helper, boost.getAmplifier() == 1, "gendan changed the strength level");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         plain.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 1));
         P4fEffectBehaviors.extendStrength(plain);
         check(helper, plain.getEffect(MobEffects.DAMAGE_BOOST).getDuration() == 100,
@@ -288,7 +288,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void makuFreezesWaterUnderfoot(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.maku(), 200));
         BlockPos water = new BlockPos(1, 1, 1);
         BlockPos slab = new BlockPos(0, 1, 1);
@@ -310,12 +310,12 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void umamiExtendsTheEffectTime(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         DishEffects.onEaten(eater, Quality.REGULAR,
                 List.of(new EffectApplication(EffectIds.UPSTREAM, EffectDurations.REGULAR_TICKS)));
         check(helper, eater.getEffect(Effects.effect(effectOf(helper, EffectIds.UPSTREAM))).getDuration()
                 == EffectDurations.REGULAR_TICKS, "the effect time changed without umami");
-        ServerPlayer umami = helper.makeMockServerPlayerInLevel();
+        ServerPlayer umami = ForgeTestSupport.mockServerPlayerInLevel(helper);
         umami.addEffect(Effects.instance(ModMobEffects.umami(), 200));
         DishEffects.onEaten(umami, Quality.REGULAR,
                 List.of(new EffectApplication(EffectIds.UPSTREAM, EffectDurations.REGULAR_TICKS)));
@@ -323,7 +323,7 @@ public class P4fEffectGameTests {
         check(helper, extended == Math.round(EffectDurations.REGULAR_TICKS * EffectRules.UMAMI_DURATION_MULTIPLIER),
                 "umami did not extend the effect time: " + extended);
         check(helper, !umami.hasEffect(Effects.effect(ModMobEffects.umami())), "umami was not used up");
-        ServerPlayer kombu = helper.makeMockServerPlayerInLevel();
+        ServerPlayer kombu = ForgeTestSupport.mockServerPlayerInLevel(helper);
         kombu.addEffect(Effects.instance(ModMobEffects.umami(), 200));
         DishEffects.onEaten(kombu, Quality.REGULAR,
                 List.of(new EffectApplication(EffectIds.UMAMI, EffectDurations.REGULAR_TICKS)));
@@ -335,9 +335,9 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void katsuoBushiRaisesAttack(GameTestHelper helper) {
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         double base = plain.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.katsuoBushi(), 200));
         check(helper, Math.abs(eater.getAttributeValue(Attributes.ATTACK_DAMAGE) - base
                 - EffectRules.KATSUO_BUSHI_ATTACK_DAMAGE) < 1.0E-6, "katsuo bushi gave the wrong attack bonus");
@@ -347,7 +347,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void koubashiiDrawsAnimalsNear(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         BlockPos eaterAbs = helper.absolutePos(new BlockPos(0, 1, 0));
         eater.setPos(eaterAbs.getX() + 0.5D, eaterAbs.getY(), eaterAbs.getZ() + 0.5D);
         eater.tickCount = 0;
@@ -375,7 +375,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void toufuKenchikuExtendsTheReach(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.toufuKenchiku(), 200));
         P4fEffectBehaviors.tickAttributes(eater);
         check(helper, eater.getAttribute(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get()).getModifier(TOUFU_BLOCK_MODIFIER) != null,
@@ -388,7 +388,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void oyakoRegeneratesTheEaterAndTameAnimals(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         BlockPos eaterAbs = helper.absolutePos(new BlockPos(1, 1, 1));
         eater.setPos(eaterAbs.getX() + 0.5D, eaterAbs.getY(), eaterAbs.getZ() + 0.5D);
         Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(2, 1, 1));
@@ -406,7 +406,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void ishairazuClearsBadEffectsAndHeals(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
         eater.setHealth(10.0F);
         DishEffects.onEaten(eater, Quality.REGULAR,
@@ -420,7 +420,7 @@ public class P4fEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void bubuzukePushesMonstersAway(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.tickCount = 0;
         eater.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getX() + 0.5D,
                 helper.absolutePos(new BlockPos(1, 1, 1)).getY() + 0.5D,

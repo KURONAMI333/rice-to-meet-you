@@ -34,7 +34,7 @@ public class EffectGameTests {
     @GameTest(template = "empty3x3x3")
     public static void superbDishHealsAndAddsAbsorption(GameTestHelper helper) {
         ShitatsuzumiCooldown.clear();
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.setHealth(5.0F);
 
         ItemStack dish = DummyDishes.dish(Quality.SUPERB, "salmon");
@@ -50,7 +50,7 @@ public class EffectGameTests {
     @GameTest(template = "empty3x3x3")
     public static void cooldownSuppressesSecondShitatsuzumiButKeepsDishEffect(GameTestHelper helper) {
         ShitatsuzumiCooldown.clear();
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
 
         DummyDishes.dish(Quality.SUPERB, "salmon").finishUsingItem(eater.level(), eater);
         check(helper, eater.hasEffect(MobEffects.ABSORPTION), "first superb dish did not trigger shitatsuzumi");
@@ -66,12 +66,12 @@ public class EffectGameTests {
     @GameTest(template = "empty3x3x3")
     public static void fineAndRegularDishesDoNotTriggerShitatsuzumi(GameTestHelper helper) {
         ShitatsuzumiCooldown.clear();
-        ServerPlayer fine = helper.makeMockServerPlayerInLevel();
+        ServerPlayer fine = ForgeTestSupport.mockServerPlayerInLevel(helper);
         DummyDishes.dish(Quality.FINE, "salmon").finishUsingItem(fine.level(), fine);
         check(helper, !fine.hasEffect(MobEffects.ABSORPTION), "fine dish triggered shitatsuzumi");
         check(helper, fine.hasEffect(MobEffects.LUCK), "fine dish lost its own effect");
 
-        ServerPlayer regular = helper.makeMockServerPlayerInLevel();
+        ServerPlayer regular = ForgeTestSupport.mockServerPlayerInLevel(helper);
         DummyDishes.dish(Quality.REGULAR, "salmon").finishUsingItem(regular.level(), regular);
         check(helper, !regular.hasEffect(MobEffects.ABSORPTION), "regular dish triggered shitatsuzumi");
         check(helper, regular.hasEffect(MobEffects.LUCK), "regular dish lost its own effect");
@@ -81,7 +81,7 @@ public class EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void poorDishRestoresHungerOnly(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.getFoodData().setFoodLevel(2);
         int before = eater.getFoodData().getFoodLevel();
 
@@ -151,7 +151,7 @@ public class EffectGameTests {
         check(helper, plain.hasEffect(MobEffects.POISON), "control entity did not receive poison");
         check(helper, plain.hasEffect(MobEffects.WEAKNESS), "control entity did not receive weakness");
 
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         DishEffects.apply(new ItemStack(ModItems.PUFFERFISH_NIGIRI.get()), eater);
         check(helper, eater.hasEffect(Effects.effect(ModMobEffects.poisonBinder())),
                 "eating the slice pufferfish nigiri did not apply poison binder");

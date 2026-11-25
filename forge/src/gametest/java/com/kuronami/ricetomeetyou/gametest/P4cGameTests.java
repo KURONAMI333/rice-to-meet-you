@@ -216,7 +216,7 @@ public class P4cGameTests {
     public static void everyP4cDishIsServedFromAPlateAndThePlateReturns(GameTestHelper helper) {
         for (FixedDish dish : P4cDishes.ALL) {
             helper.setBlock(VESSEL, ModBlocks.PLATE.get().defaultBlockState());
-            ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+            ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
             ItemStack served = quality(item(dish.id()), Quality.FINE);
             placeDish(helper, served, eater);
             check(helper, vessel(helper).contents().count() == 1, dish.id() + " was not placed on the plate");

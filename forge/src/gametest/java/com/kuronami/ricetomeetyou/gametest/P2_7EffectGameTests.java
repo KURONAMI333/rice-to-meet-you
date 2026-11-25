@@ -57,7 +57,7 @@ public class P2_7EffectGameTests {
         check(helper, doubled.size() == 6 && count(doubled) == 12,
                 "tekkaba never doubles drops: " + doubled.size() + " stacks, " + count(doubled) + " items");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         List<ItemEntity> untouched = drops(helper, 3);
         P2_7Behaviors.applyTekkaba(plain, untouched, new ScriptedRandom(0.1F, 0.1F, 0.1F));
         check(helper, count(untouched) == 6, "drops changed without tekkaba");
@@ -69,15 +69,15 @@ public class P2_7EffectGameTests {
     public static void temakiPartyHealsNearbyFriends(GameTestHelper helper) {
         ServerPlayer eater = eater(helper, "temaki", Quality.REGULAR);
         check(helper, eater.hasEffect(Effects.effect(ModMobEffects.temakiParty())), "temaki did not give the party effect");
-        ServerPlayer near = helper.makeMockServerPlayerInLevel();
+        ServerPlayer near = ForgeTestSupport.mockServerPlayerInLevel(helper);
         near.setPos(eater.position());
-        ServerPlayer far = helper.makeMockServerPlayerInLevel();
+        ServerPlayer far = ForgeTestSupport.mockServerPlayerInLevel(helper);
         far.setPos(eater.getX() + 100.0D, eater.getY(), eater.getZ());
         check(helper, P2_7Behaviors.temakiPartyHeals(eater, near), "a nearby friend was out of range");
         check(helper, near.hasEffect(MobEffects.REGENERATION), "the party effect did not regenerate a friend");
         check(helper, !P2_7Behaviors.temakiPartyHeals(eater, far), "a far away player was healed");
         check(helper, !far.hasEffect(MobEffects.REGENERATION), "a far away player got regeneration");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, !P2_7Behaviors.temakiPartyHeals(plain, near), "the effect worked without being applied");
         helper.succeed();
     }
@@ -93,7 +93,7 @@ public class P2_7EffectGameTests {
         check(helper, fox.hasEffect(Effects.effect(ModMobEffects.inari())), "the fox did not become friendly");
         check(helper, fox.getTarget() == null, "the fox still had a target");
         Fox wild = helper.spawnWithNoFreeWill(EntityType.FOX, new BlockPos(2, 1, 1));
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, !P2_7Behaviors.inariCharms(plain, wild), "the fox was tamed without inari");
         helper.succeed();
     }
@@ -107,7 +107,7 @@ public class P2_7EffectGameTests {
         var twin = P2_7Behaviors.kodakaraTwin(eater.serverLevel(), eater, child);
         check(helper, twin != null, "kodakara did not spawn a twin");
         check(helper, twin.getType() == child.getType(), "the twin was a different animal");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, P2_7Behaviors.kodakaraTwin(eater.serverLevel(), plain, child) == null,
                 "a twin was spawned without kodakara");
         helper.succeed();
@@ -141,7 +141,7 @@ public class P2_7EffectGameTests {
         check(helper, P2_7Behaviors.tarafukuFills(eater), "tarafuku did not trigger");
         check(helper, eater.getFoodData().getFoodLevel() == 20, "tarafuku did not fill hunger");
         check(helper, eater.getFoodData().getSaturationLevel() >= 20.0F, "tarafuku did not fill hidden hunger");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, !P2_7Behaviors.tarafukuFills(plain), "hunger was filled without tarafuku");
         helper.succeed();
     }
@@ -158,7 +158,7 @@ public class P2_7EffectGameTests {
         check(helper, eater.getFoodData().getFoodLevel() == 6, "the ration did not add one food level");
         eater.setHealth(20.0F);
         check(helper, !P2_7Behaviors.rationRestores(eater), "the ration worked at full health");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, !P2_7Behaviors.rationRestores(plain), "food was restored without the ration");
         helper.succeed();
     }
@@ -172,7 +172,7 @@ public class P2_7EffectGameTests {
         MinecraftForge.EVENT_BUS.post(halved);
         check(helper, Math.abs(halved.getDamageMultiplier() - 0.5F) < 1.0E-6F,
                 "fluffy did not halve fall damage");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         LivingFallEvent control = new LivingFallEvent(plain, 10.0F, 1.0F);
         MinecraftForge.EVENT_BUS.post(control);
         check(helper, Math.abs(control.getDamageMultiplier() - 1.0F) < 1.0E-6F,
@@ -195,7 +195,7 @@ public class P2_7EffectGameTests {
         check(helper, eater.getFoodData().getExhaustionLevel() == 1.0F,
                 "exhaustion outside sprinting was also stopped");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         plain.getAbilities().invulnerable = false;
         plain.getFoodData().setExhaustion(0.0F);
         plain.setSprinting(true);
@@ -214,7 +214,7 @@ public class P2_7EffectGameTests {
         check(helper, P2_7Behaviors.shimatsuDamage(kept, eater, 10) == 0,
                 "shimatsu did not stop the last durability");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         ItemStack normal = new ItemStack(Items.IRON_PICKAXE);
         normal.setDamageValue(normal.getMaxDamage() - 1);
         check(helper, P2_7Behaviors.shimatsuDamage(normal, plain, 10) == 10,
@@ -251,7 +251,7 @@ public class P2_7EffectGameTests {
         check(helper, blocked.getResult() == Event.Result.DENY,
                 "sober up did not block nausea");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         MobEffectEvent.Applicable allowed = new MobEffectEvent.Applicable(plain, nausea);
         MinecraftForge.EVENT_BUS.post(allowed);
         check(helper, allowed.getResult() != Event.Result.DENY,
@@ -274,7 +274,7 @@ public class P2_7EffectGameTests {
         MinecraftForge.EVENT_BUS.post(blocked);
         check(helper, blocked.getResult() == Event.Result.DENY,
                 "wasabi did not prevent darkness");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         MobEffectEvent.Applicable allowed = new MobEffectEvent.Applicable(plain,
                 new MobEffectInstance(MobEffects.DARKNESS, 100));
         MinecraftForge.EVENT_BUS.post(allowed);
@@ -289,7 +289,7 @@ public class P2_7EffectGameTests {
         ServerPlayer eater = eater(helper, "kimo_sui", Quality.REGULAR);
         check(helper, eater.hasEffect(Effects.effect(ModMobEffects.steadyLiver())), "kimo sui did not give steady liver");
         check(helper, eater.hasEffect(MobEffects.DAMAGE_RESISTANCE), "steady liver did not reduce explosion damage");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, !plain.hasEffect(MobEffects.DAMAGE_RESISTANCE), "a plain player resisted damage");
         helper.succeed();
     }
@@ -319,7 +319,7 @@ public class P2_7EffectGameTests {
     }
 
     private static ServerPlayer eater(GameTestHelper helper, String path, Quality quality) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = ForgeTestSupport.mockServerPlayerInLevel(helper);
         DishEffects.apply(dish(helper, path, quality), player);
         return player;
     }

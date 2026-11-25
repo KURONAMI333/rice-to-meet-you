@@ -353,7 +353,7 @@ public class P2C5DishGameTests {
         check(helper, eater.hasEffect(MobEffects.HUNGER) && eater.hasEffect(MobEffects.CONFUSION),
                 "the vanilla pufferfish hunger and nausea are missing");
 
-        Player handheld = helper.makeMockServerPlayerInLevel();
+        Player handheld = ForgeTestSupport.mockServerPlayerInLevel(helper);
         DishEffects.applyPoison(tessa, handheld);
         check(helper, handheld.hasEffect(MobEffects.POISON), "the handheld path did not apply poison");
 
@@ -365,7 +365,7 @@ public class P2C5DishGameTests {
 
         ItemStack cleanTessa = ExtraPrepSetup.createTessa(
                 new ItemStack(ModItems.PUFFERFISH_FILLET.get()), Quality.SUPERB);
-        Player clean = helper.makeMockServerPlayerInLevel();
+        Player clean = ForgeTestSupport.mockServerPlayerInLevel(helper);
         DishEffects.applyPoison(cleanTessa, clean);
         check(helper, !clean.hasEffect(MobEffects.POISON), "a clean tessa poisoned the eater");
         helper.succeed();

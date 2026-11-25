@@ -39,7 +39,7 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void marbledFillsHiddenHunger(GameTestHelper helper) {
-        ServerPlayer fed = helper.makeMockServerPlayerInLevel();
+        ServerPlayer fed = ForgeTestSupport.mockServerPlayerInLevel(helper);
         fed.getFoodData().setFoodLevel(1);
         fed.getFoodData().setSaturation(0.0F);
         fed.addEffect(Effects.instance(ModMobEffects.marbled(), 100));
@@ -47,7 +47,7 @@ public class W7EffectGameTests {
         check(helper, fed.getFoodData().getFoodLevel() == 20, "marbled did not fill hunger");
         check(helper, fed.getFoodData().getSaturationLevel() >= 20.0F, "marbled did not fill hidden hunger");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         plain.getFoodData().setFoodLevel(1);
         plain.getFoodData().setSaturation(0.0F);
         check(helper, plain.getFoodData().getFoodLevel() == 1, "control hunger changed on its own");
@@ -57,7 +57,7 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void stoutRaisesDefense(GameTestHelper helper) {
-        ServerPlayer warded = helper.makeMockServerPlayerInLevel();
+        ServerPlayer warded = ForgeTestSupport.mockServerPlayerInLevel(helper);
         double base = warded.getAttributeValue(Attributes.ARMOR);
         warded.addEffect(Effects.instance(ModMobEffects.stout(), 100));
         check(helper, warded.hasEffect(Effects.effect(ModMobEffects.stout())), "stout could not be applied");
@@ -65,7 +65,7 @@ public class W7EffectGameTests {
         check(helper, Math.abs(warded.getAttributeValue(Attributes.ARMOR) - base - EffectRules.STOUT_ARMOR) < 1.0E-6,
                 "stout armor amount is wrong");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, Math.abs(plain.getAttributeValue(Attributes.ARMOR) - base) < 1.0E-6,
                 "control armor changed on its own");
         helper.succeed();
@@ -74,13 +74,13 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void bountifulGrantsFishingLuck(GameTestHelper helper) {
-        ServerPlayer lucky = helper.makeMockServerPlayerInLevel();
+        ServerPlayer lucky = ForgeTestSupport.mockServerPlayerInLevel(helper);
         lucky.addEffect(Effects.instance(ModMobEffects.bountiful(), 100));
         check(helper, lucky.hasEffect(Effects.effect(ModMobEffects.bountiful())), "bountiful could not be applied");
         check(helper, lucky.hasEffect(MobEffects.LUCK), "bountiful did not grant the luck effect");
         check(helper, lucky.getLuck() >= 2.0F, "bountiful did not raise the luck value");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, !plain.hasEffect(MobEffects.LUCK), "control received luck on its own");
         helper.succeed();
     }
@@ -88,12 +88,12 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void avianGrantsSlowFalling(GameTestHelper helper) {
-        ServerPlayer light = helper.makeMockServerPlayerInLevel();
+        ServerPlayer light = ForgeTestSupport.mockServerPlayerInLevel(helper);
         light.addEffect(Effects.instance(ModMobEffects.avian(), 100));
         check(helper, light.hasEffect(Effects.effect(ModMobEffects.avian())), "avian could not be applied");
         check(helper, light.hasEffect(MobEffects.SLOW_FALLING), "avian did not grant slow falling");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, !plain.hasEffect(MobEffects.SLOW_FALLING), "control received slow falling on its own");
         helper.succeed();
     }
@@ -101,9 +101,9 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void daifukuWorksLikeFortuneWithoutDuplicatingBlocks(GameTestHelper helper) {
-        ServerPlayer blessed = helper.makeMockServerPlayerInLevel();
+        ServerPlayer blessed = ForgeTestSupport.mockServerPlayerInLevel(helper);
         blessed.addEffect(Effects.instance(ModMobEffects.daifuku(), 100));
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
         ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
 
@@ -150,7 +150,7 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void tipsyRaisesAttack(GameTestHelper helper) {
-        ServerPlayer drunk = helper.makeMockServerPlayerInLevel();
+        ServerPlayer drunk = ForgeTestSupport.mockServerPlayerInLevel(helper);
         double base = drunk.getAttributeValue(Attributes.ATTACK_DAMAGE);
         drunk.addEffect(Effects.instance(ModMobEffects.tipsy(), 100));
         check(helper, drunk.hasEffect(Effects.effect(ModMobEffects.tipsy())), "tipsy could not be applied");
@@ -163,14 +163,14 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void inkBlindsEnemiesButNotFriends(GameTestHelper helper) {
-        ServerPlayer inked = helper.makeMockServerPlayerInLevel();
+        ServerPlayer inked = ForgeTestSupport.mockServerPlayerInLevel(helper);
         inked.addEffect(Effects.instance(ModMobEffects.ink(), 100));
         check(helper, inked.hasEffect(Effects.effect(ModMobEffects.ink())), "ink could not be applied");
 
         Monster attacker = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
         attacker.setTarget(inked);
         Mob friend = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(2, 1, 1));
-        ServerPlayer other = helper.makeMockServerPlayerInLevel();
+        ServerPlayer other = ForgeTestSupport.mockServerPlayerInLevel(helper);
 
         EffectBehaviors.blindAttackers(inked, attacker);
         check(helper, attacker.hasEffect(MobEffects.BLINDNESS), "attacking enemy was not blinded");
@@ -182,7 +182,7 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void inkWithoutEffectDoesNotBlind(GameTestHelper helper) {
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         Monster attacker = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
         attacker.setTarget(plain);
         EffectBehaviors.blindAttackers(plain, attacker);
@@ -193,7 +193,7 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void cleansingHurtsOnlyTheUndead(GameTestHelper helper) {
-        ServerPlayer pure = helper.makeMockServerPlayerInLevel();
+        ServerPlayer pure = ForgeTestSupport.mockServerPlayerInLevel(helper);
         pure.addEffect(Effects.instance(ModMobEffects.cleansing(), 100));
         check(helper, pure.hasEffect(Effects.effect(ModMobEffects.cleansing())), "cleansing could not be applied");
 
@@ -206,7 +206,7 @@ public class W7EffectGameTests {
         check(helper, EffectBehaviors.cleansingMultiplier(pure, living) == 1.0D,
                 "cleansing multiplied damage to a living mob");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, EffectBehaviors.cleansingMultiplier(plain, undead) == 1.0D,
                 "control player damaged undead extra");
         helper.succeed();
@@ -215,7 +215,7 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void hanamiRegeneratesOnlyNearFlowers(GameTestHelper helper) {
-        ServerPlayer nearFlowers = helper.makeMockServerPlayerInLevel();
+        ServerPlayer nearFlowers = ForgeTestSupport.mockServerPlayerInLevel(helper);
         nearFlowers.addEffect(Effects.instance(ModMobEffects.hanami(), 100));
         check(helper, nearFlowers.hasEffect(Effects.effect(ModMobEffects.hanami())), "hanami could not be applied");
         BlockPos flower = nearFlowers.blockPosition().offset(1, 0, 0);
@@ -230,7 +230,7 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void hanamiWithoutFlowersDoesNotRegenerate(GameTestHelper helper) {
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         plain.addEffect(Effects.instance(ModMobEffects.hanami(), 100));
         check(helper, !plain.hasEffect(MobEffects.REGENERATION),
                 "hanami granted regeneration before any flower was found");
@@ -240,9 +240,9 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void snowlandUsesIcyGroundRules(GameTestHelper helper) {
-        ServerPlayer winter = helper.makeMockServerPlayerInLevel();
+        ServerPlayer winter = ForgeTestSupport.mockServerPlayerInLevel(helper);
         winter.addEffect(Effects.instance(ModMobEffects.snowland(), 100));
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         BlockState ice = Blocks.ICE.defaultBlockState();
         check(helper, EffectBehaviors.isIcy(ice), "ice was not detected as icy ground");
         check(helper, EffectBehaviors.isIcy(Blocks.SNOW_BLOCK.defaultBlockState()), "snow was not detected as icy ground");
@@ -259,12 +259,12 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void solsticePreventsFreezing(GameTestHelper helper) {
-        ServerPlayer warm = helper.makeMockServerPlayerInLevel();
+        ServerPlayer warm = ForgeTestSupport.mockServerPlayerInLevel(helper);
         warm.addEffect(Effects.instance(ModMobEffects.solstice(), 100));
         check(helper, warm.hasEffect(Effects.effect(ModMobEffects.solstice())), "solstice could not be applied");
         check(helper, !warm.canFreeze(), "solstice did not stop freezing");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, plain.canFreeze(), "control player could not freeze");
         helper.succeed();
     }
@@ -272,7 +272,7 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void migrationSpeedGrowsAndResets(GameTestHelper helper) {
-        ServerPlayer swimmer = helper.makeMockServerPlayerInLevel();
+        ServerPlayer swimmer = ForgeTestSupport.mockServerPlayerInLevel(helper);
         swimmer.addEffect(Effects.instance(ModMobEffects.migration(), 100));
         check(helper, swimmer.hasEffect(Effects.effect(ModMobEffects.migration())), "migration could not be applied");
 
@@ -292,7 +292,7 @@ public class W7EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void teahouseSilencesCrouchingVibrations(GameTestHelper helper) {
-        ServerPlayer quiet = helper.makeMockServerPlayerInLevel();
+        ServerPlayer quiet = ForgeTestSupport.mockServerPlayerInLevel(helper);
         quiet.addEffect(Effects.instance(ModMobEffects.teahouse(), 100));
         check(helper, quiet.hasEffect(Effects.effect(ModMobEffects.teahouse())), "teahouse could not be applied");
         quiet.setPose(Pose.CROUCHING);
@@ -302,7 +302,7 @@ public class W7EffectGameTests {
         MinecraftForge.EVENT_BUS.post(silent);
         check(helper, silent.isCanceled(), "teahouse did not suppress a crouching vibration");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         plain.setPose(Pose.CROUCHING);
         VanillaGameEvent heard = new VanillaGameEvent(plain.level(), GameEvent.STEP,
                 plain.position(), GameEvent.Context.of(plain));
@@ -321,7 +321,7 @@ public class W7EffectGameTests {
                         ModMobEffects.HANAMI, ModMobEffects.SNOWLAND, ModMobEffects.SOLSTICE,
                         ModMobEffects.TEAHOUSE);
         check(helper, ids.size() == 13, "thirteen effects are expected");
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = ForgeTestSupport.mockServerPlayerInLevel(helper);
         for (var id : ids) {
             player.addEffect(Effects.instance(ModMobEffects.holder(id), 100));
             check(helper, player.hasEffect(Effects.effect(ModMobEffects.holder(id))), "effect was not registered: " + id.getId());

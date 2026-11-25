@@ -48,7 +48,7 @@ public class P2_7bEffectGameTests {
         check(helper, revived.hasEffect(Effects.effect(ModMobEffects.migration())), "another dish effect was lost after death");
         check(helper, !revived.hasEffect(MobEffects.POISON), "a vanilla effect survived death");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         DishEffects.apply(dish(helper, "tuna_akami_nigiri", Quality.REGULAR), plain);
         check(helper, plain.hasEffect(Effects.effect(ModMobEffects.migration())), "the control had no dish effect");
         ServerPlayer plainRevived = dieAndRespawn(helper, plain);
@@ -78,7 +78,7 @@ public class P2_7bEffectGameTests {
         check(helper, eater.hasEffect(Effects.effect(ModMobEffects.shusse())), "hamachi nigiri did not give shusse");
         check(helper, pickUp(helper, eater, 5) == 10, "shusse did not double the picked up experience");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, pickUp(helper, plain, 5) == 5, "the control did not get the plain experience");
         helper.succeed();
     }
@@ -110,7 +110,7 @@ public class P2_7bEffectGameTests {
         check(helper, hunger.getResult() == Event.Result.DENY,
                 "sujime did not stop hunger");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         MobEffectEvent.Applicable allowed = new MobEffectEvent.Applicable(plain,
                 new MobEffectInstance(MobEffects.POISON, 100));
         MinecraftForge.EVENT_BUS.post(allowed);
@@ -136,7 +136,7 @@ public class P2_7bEffectGameTests {
                 "a lethal blow did not leave one health: " + eater.getHealth());
         check(helper, !eater.hasEffect(Effects.effect(ModMobEffects.hatsumono())), "hatsumono was not consumed");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         plain.getAbilities().invulnerable = false;
         plain.setHealth(5.0F);
         plain.hurt(plain.damageSources().fellOutOfWorld(), 50.0F);
@@ -179,7 +179,7 @@ public class P2_7bEffectGameTests {
         LivingHurtEvent cold = new LivingHurtEvent(target, eater.damageSources().playerAttack(eater), 4.0F);
         MinecraftForge.EVENT_BUS.post(cold);
         check(helper, cold.getAmount() == 4.0F, "incoming damage was amplified after the fire went out");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         plain.setRemainingFireTicks(100);
         check(helper, P2_7bBehaviors.amplifiedAttack(plain, 4.0F) == 4.0F,
                 "attack was boosted without aburi");
@@ -189,7 +189,7 @@ public class P2_7bEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void shimofuriRaisesMaxHealth(GameTestHelper helper) {
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         double base = plain.getAttributeValue(Attributes.MAX_HEALTH);
         ServerPlayer eater = eater(helper, "seared_wagyu_nigiri", Quality.REGULAR);
         check(helper, eater.hasEffect(Effects.effect(ModMobEffects.shimofuri())), "seared wagyu did not give shimofuri");
@@ -217,7 +217,7 @@ public class P2_7bEffectGameTests {
         check(helper, second.getResult() != Event.Result.DENY,
                 "yakumi blocked more than one harmful effect");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         MobEffectEvent.Applicable allowed = new MobEffectEvent.Applicable(plain,
                 new MobEffectInstance(MobEffects.POISON, 100));
         MinecraftForge.EVENT_BUS.post(allowed);
@@ -227,7 +227,7 @@ public class P2_7bEffectGameTests {
     }
 
     private static ServerPlayer eater(GameTestHelper helper, String path, Quality quality) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = ForgeTestSupport.mockServerPlayerInLevel(helper);
         DishEffects.apply(dish(helper, path, quality), player);
         return player;
     }

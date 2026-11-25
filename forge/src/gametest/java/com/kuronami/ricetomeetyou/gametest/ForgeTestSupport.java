@@ -1,13 +1,19 @@
 package com.kuronami.ricetomeetyou.gametest;
 
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeResolver;
@@ -42,6 +48,37 @@ public final class ForgeTestSupport {
         var blockEntity = level.getBlockEntity(pos);
         return blockEntity == null ? null
                 : blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, side).orElse(null);
+    }
+
+    public static ServerPlayer mockServerPlayerInLevel(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        ServerPlayer player = new ServerPlayer(server, level,
+                new GameProfile(java.util.UUID.randomUUID(), "test-mock-player")) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return true;
+            }
+        };
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        attachChannel(connection);
+        server.getPlayerList().placeNewPlayer(connection, player);
+        return player;
+    }
+
+    private static void attachChannel(Connection connection) {
+        try {
+            java.lang.reflect.Field channel = Connection.class.getDeclaredField("channel");
+            channel.setAccessible(true);
+            channel.set(connection, new EmbeddedChannel());
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("could not attach a channel to the mock connection", error);
+        }
     }
 
     public static void setBiomeOf(GameTestHelper helper, ResourceKey<Biome> key) {

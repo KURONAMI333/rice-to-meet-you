@@ -80,7 +80,7 @@ public class P3cEffectGameTests {
         eater.getFoodData().tick(eater);
         check(helper, eater.getFoodData().getFoodLevel() == EffectRules.MASHIMASHI_FOOD_CAP - 1,
                 "mashimashi froze the food level instead of letting it drop");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, P3cEffectBehaviors.mashimashiFoodCap(plain) == 20, "a plain player has an unusual cap");
         plain.getFoodData().setFoodLevel(18);
         plain.getFoodData().eat(6, 0.5F);
@@ -94,7 +94,7 @@ public class P3cEffectGameTests {
         ServerPlayer eater = fed(helper, "tachigui");
         check(helper, P3cEffectBehaviors.tachiguiUseDuration(eater, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD), 32) == 16,
                 "tachigui did not halve the eating time");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, P3cEffectBehaviors.tachiguiUseDuration(plain, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD), 32) == 32,
                 "a plain player ate at a different speed");
         check(helper, P3cEffectBehaviors.tachiguiUseDuration(eater,
@@ -130,7 +130,7 @@ public class P3cEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void wakameExtendsBreathUnderwater(GameTestHelper helper) {
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         ServerPlayer eater = fed(helper, "wakame");
         int zeroed = 0;
         int plainZeroed = 0;
@@ -180,7 +180,7 @@ public class P3cEffectGameTests {
         check(helper, eater.isOnFire(), "the test fire did not light");
         check(helper, P3cEffectBehaviors.bukkakeExtinguish(eater), "bukkake did not react to fire");
         check(helper, !eater.isOnFire(), "bukkake did not put the fire out");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         plain.setRemainingFireTicks(100);
         check(helper, !P3cEffectBehaviors.bukkakeExtinguish(plain), "fire went out without bukkake");
         helper.succeed();
@@ -189,7 +189,7 @@ public class P3cEffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void ushiNoChikaraKnocksEnemiesBack(GameTestHelper helper) {
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         double base = plain.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
         ServerPlayer eater = fed(helper, "ushi_no_chikara");
         check(helper, eater.getAttributeValue(Attributes.ATTACK_KNOCKBACK) > base,
@@ -219,7 +219,7 @@ public class P3cEffectGameTests {
     }
 
     private static ServerPlayer fed(GameTestHelper helper, String effectId) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = ForgeTestSupport.mockServerPlayerInLevel(helper);
         var holder = BuiltInRegistries.MOB_EFFECT.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.MOB_EFFECT, new ResourceLocation("rice_to_meet_you:" + effectId)));
         check(helper, holder.isPresent(), "effect is not registered: " + effectId);
         player.addEffect(new MobEffectInstance(holder.get().value(), 200));

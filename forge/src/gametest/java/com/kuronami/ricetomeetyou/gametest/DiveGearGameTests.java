@@ -63,7 +63,7 @@ public class DiveGearGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void wetsuitOnLandLeavesDropsOnGround(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = ForgeTestSupport.mockServerPlayerInLevel(helper);
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.OAK_LOG);
@@ -76,7 +76,7 @@ public class DiveGearGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void bothPiecesBoostAirAndSwimSpeed(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = ForgeTestSupport.mockServerPlayerInLevel(helper);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.ISO_GOGGLES.get()));
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
         helper.assertTrue(player.getMaxAirSupply() == DiveGearRules.BOOSTED_AIR_TICKS,
@@ -97,7 +97,7 @@ public class DiveGearGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void singlePieceDoesNotBoostAirOrSpeed(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = ForgeTestSupport.mockServerPlayerInLevel(helper);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.ISO_GOGGLES.get()));
         helper.assertTrue(player.getMaxAirSupply() == DiveGearRules.VANILLA_AIR_TICKS,
                 "goggles alone extended the air supply");
@@ -180,7 +180,7 @@ public class DiveGearGameTests {
                 }
             }
         }
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = ForgeTestSupport.mockServerPlayerInLevel(helper);
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         BlockPos center = helper.absolutePos(new BlockPos(1, 1, 1));
         player.setPos(center.getX() + 0.5D, center.getY() - 0.5D, center.getZ() + 0.5D);

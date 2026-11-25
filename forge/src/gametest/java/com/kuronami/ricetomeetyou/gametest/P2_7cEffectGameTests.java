@@ -36,7 +36,7 @@ public class P2_7cEffectGameTests {
         check(helper, breedAndReadCooldown(helper, eater, 1) == EffectRules.MEDETAI_BREED_COOLDOWN_TICKS,
                 "medetai did not shorten the breeding cooldown");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, breedAndReadCooldown(helper, plain, 3) == 6000,
                 "the cooldown changed without medetai");
         helper.succeed();
@@ -64,7 +64,7 @@ public class P2_7cEffectGameTests {
         eater.horizontalCollision = false;
         check(helper, !eater.onClimbable(), "the player still climbed with no wall");
 
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         plain.horizontalCollision = true;
         check(helper, !P2_7cBehaviors.kyubanCanClimb(plain), "the player climbed without kyuban");
         check(helper, !plain.onClimbable(), "the control player was treated as climbing");
@@ -76,7 +76,7 @@ public class P2_7cEffectGameTests {
     public static void hotateMakesTheBoatFaster(GameTestHelper helper) {
         ServerPlayer eater = eater(helper, "scallop_nigiri", Quality.REGULAR);
         check(helper, eater.hasEffect(Effects.effect(ModMobEffects.hotate())), "scallop nigiri did not give hotate");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         double boosted = forwardPush(helper, eater, 1.5D);
         double normal = forwardPush(helper, plain, 3.5D);
         check(helper, normal > 0.0D, "the control boat did not move forward");
@@ -105,7 +105,7 @@ public class P2_7cEffectGameTests {
     }
 
     private static ServerPlayer eater(GameTestHelper helper, String path, Quality quality) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = ForgeTestSupport.mockServerPlayerInLevel(helper);
         Item item = BuiltInRegistries.ITEM.get(new ResourceLocation("rice_to_meet_you:" + path));
         ItemStack stack = new ItemStack(item);
         ModDataComponents.set(stack, ModDataComponents.QUALITY, new QualityData(quality));

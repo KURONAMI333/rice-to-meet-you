@@ -347,7 +347,7 @@ public class P4eGameTests {
     private static void serve(GameTestHelper helper, BlockState vessel, Item dish, Quality quality) {
         helper.getLevel().destroyBlock(helper.absolutePos(VESSEL), false);
         helper.setBlock(VESSEL, vessel);
-        ServerPlayer server = helper.makeMockServerPlayerInLevel();
+        ServerPlayer server = ForgeTestSupport.mockServerPlayerInLevel(helper);
         ItemStack stack = quality(dish, quality);
         server.setItemInHand(InteractionHand.MAIN_HAND, stack.copy());
         BlockPos abs = helper.absolutePos(VESSEL);
@@ -362,7 +362,7 @@ public class P4eGameTests {
                 dish + " is not edible");
         check(helper, ModDataComponents.getQuality(contents.contents().placedItems().get(0)) == quality,
                 dish + " lost its quality");
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, ForgeTestSupport.noItemUse(helper.getBlockState(VESSEL), helper.getLevel(), eater, hit)
                         == InteractionResult.SUCCESS,
                 "the vessel refused to serve " + dish);

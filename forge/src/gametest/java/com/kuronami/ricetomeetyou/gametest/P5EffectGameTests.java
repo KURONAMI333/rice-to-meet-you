@@ -50,9 +50,9 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void nigorikoshiBlocksKnockback(GameTestHelper helper) {
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         double base = plain.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.nigorikoshi(), 200));
         check(helper, eater.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - base
                 >= EffectRules.NIGORIKOSHI_KNOCKBACK_RESISTANCE - 1.0E-6,
@@ -63,7 +63,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void yakimochiStrengthensTamedPets(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         BlockPos playerAbs = helper.absolutePos(new BlockPos(1, 1, 1));
         eater.setPos(playerAbs.getX() + 0.5D, playerAbs.getY(), playerAbs.getZ() + 0.5D);
         Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(2, 1, 1));
@@ -81,7 +81,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void otoshidamaBringsVillagerGifts(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.otoshidama(), 200));
         P5EffectBehaviors.mirrorMapped(eater, eater.getEffect(Effects.effect(ModMobEffects.otoshidama())));
         check(helper, eater.hasEffect(MobEffects.HERO_OF_THE_VILLAGE),
@@ -92,7 +92,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void tanabotaDropsExperienceOrbs(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
         eater.setPos(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
         eater.tickCount = 0;
@@ -108,7 +108,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void mayokenStopsNaturalSpawns(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         Vec3 at = eater.position();
         check(helper, !P5EffectBehaviors.blocksNaturalSpawn(eater, at, MobSpawnType.NATURAL),
                 "a plain player blocked spawns");
@@ -125,7 +125,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void mitarashiHealsInWater(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.setHealth(10.0F);
         eater.addEffect(Effects.instance(ModMobEffects.mitarashi(), 200));
         eater.tickCount = 0;
@@ -139,7 +139,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void kinakoPacifiesPiglins(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         Piglin piglin = helper.spawnWithNoFreeWill(EntityType.PIGLIN, new BlockPos(2, 1, 1));
         check(helper, !P5EffectBehaviors.blocksPiglinTarget(piglin, eater), "a plain player pacified a piglin");
         eater.addEffect(Effects.instance(ModMobEffects.kinako(), 200));
@@ -150,7 +150,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void amatouPacifiesBees(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         Bee bee = helper.spawnWithNoFreeWill(EntityType.BEE, new BlockPos(2, 1, 1));
         check(helper, !P5EffectBehaviors.blocksBeeAnger(bee, eater), "a plain player pacified a bee");
         eater.addEffect(Effects.instance(ModMobEffects.amatou(), 200));
@@ -161,7 +161,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void nekoNoKobutsuDrawsCats(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         BlockPos eaterAbs = helper.absolutePos(new BlockPos(1, 1, 1));
         eater.setPos(eaterAbs.getX() + 0.5D, eaterAbs.getY(), eaterAbs.getZ() + 0.5D);
         eater.tickCount = 0;
@@ -192,7 +192,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void doraMakesMobsGlow(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
         eater.setPos(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
         eater.tickCount = 0;
@@ -208,7 +208,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void kiinPutsOutFireAndEasesLava(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.setRemainingFireTicks(100);
         P5EffectBehaviors.extinguishFire(eater);
         check(helper, eater.isOnFire(), "fire went out without kiin");
@@ -225,13 +225,13 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
         public static void purupuuBouncesAndCancelsFallDamage(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.purupuu(), 200));
         LivingFallEvent cancelled = new LivingFallEvent(eater, 10.0F, 1.0F);
         MinecraftForge.EVENT_BUS.post(cancelled);
         check(helper, Math.abs(cancelled.getDamageMultiplier()) < 1.0E-6F,
                 "purupuu did not cancel fall damage");
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
         LivingFallEvent control = new LivingFallEvent(plain, 10.0F, 1.0F);
         MinecraftForge.EVENT_BUS.post(control);
         check(helper, Math.abs(control.getDamageMultiplier() - 1.0F) < 1.0E-6F,
@@ -265,13 +265,13 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void mirroredVanillaEffectLeavesWithItsSource(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.kiin(), 200));
         check(helper, eater.hasEffect(MobEffects.FIRE_RESISTANCE), "kiin did not grant fire resistance");
         eater.removeEffect(Effects.effect(ModMobEffects.kiin()));
         check(helper, !eater.hasEffect(MobEffects.FIRE_RESISTANCE), "fire resistance outlived kiin");
 
-        ServerPlayer drinker = helper.makeMockServerPlayerInLevel();
+        ServerPlayer drinker = ForgeTestSupport.mockServerPlayerInLevel(helper);
         drinker.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 4000));
         drinker.addEffect(Effects.instance(ModMobEffects.kiin(), 200));
         drinker.removeEffect(Effects.effect(ModMobEffects.kiin()));
@@ -282,7 +282,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void jinjuushokuBlocksStarvation(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         var starve = helper.getLevel().damageSources().starve();
         check(helper, !P5EffectBehaviors.blocksStarvation(eater, starve), "a plain player blocked starvation");
         eater.addEffect(Effects.instance(ModMobEffects.jinjuushoku(), 200));
@@ -295,7 +295,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void hitoyasumiHealsWhileRiding(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
         Boat boat = new Boat(helper.getLevel(), abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
         helper.getLevel().addFreshEntity(boat);
@@ -314,7 +314,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void sakuraSlowsFalling(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.sakura(), 200));
         P5EffectBehaviors.mirrorMapped(eater, eater.getEffect(Effects.effect(ModMobEffects.sakura())));
         check(helper, eater.hasEffect(MobEffects.SLOW_FALLING), "sakura did not give slow falling");
@@ -324,7 +324,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void asagaoSpeedsClimbing(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         helper.setBlock(new BlockPos(1, 2, 1), Blocks.LADDER.defaultBlockState());
         BlockPos abs = helper.absolutePos(new BlockPos(1, 2, 1));
         eater.setPos(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
@@ -342,7 +342,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void momijigariDoublesAnimalDrops(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(2, 1, 1));
         BlockPos abs = helper.absolutePos(new BlockPos(2, 1, 1));
         ItemEntity drop = new ItemEntity(helper.getLevel(), abs.getX() + 0.5D, abs.getY() + 0.5D,
@@ -365,7 +365,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void tsubakiFloatsOnPowderSnow(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, !net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(eater),
                 "a bare player already walks on powder snow");
         eater.addEffect(Effects.instance(ModMobEffects.tsubaki(), 200));
@@ -380,7 +380,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void nomuTentekiRegenerates(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(Effects.instance(ModMobEffects.nomuTenteki(), 200));
         P5EffectBehaviors.mirrorMapped(eater, eater.getEffect(Effects.effect(ModMobEffects.nomuTenteki())));
         check(helper, eater.hasEffect(MobEffects.REGENERATION), "nomu tenteki did not give regeneration");
@@ -390,7 +390,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void hottoSuruHalvesBadEffects(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.addEffect(new MobEffectInstance(MobEffects.POISON, 400));
         eater.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400));
         P5EffectBehaviors.halveBadEffects(eater);
@@ -406,7 +406,7 @@ public class P5EffectGameTests {
     public static void haramochiSlowsHunger(GameTestHelper helper) {
         check(helper, P5EffectBehaviors.foodExhaustion(4.0F) == 4.0F * EffectRules.HARAMOCHI_EXHAUSTION_MULTIPLIER,
                 "haramochi did not slow the exhaustion");
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.getFoodData().setExhaustion(4.0F);
         eater.tickCount = 0;
         P5EffectBehaviors.slowFood(eater);
@@ -420,7 +420,7 @@ public class P5EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void meGaSaeruStopsPhantoms(GameTestHelper helper) {
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, P5EffectBehaviors.allowsPhantoms(eater), "a plain player stopped phantoms");
         eater.addEffect(Effects.instance(ModMobEffects.meGaSaeru(), 200));
         check(helper, !P5EffectBehaviors.allowsPhantoms(eater), "me ga saeru did not stop phantoms");
@@ -434,7 +434,7 @@ public class P5EffectGameTests {
         BlockPos abs = helper.absolutePos(pos);
         helper.setBlock(pos, Blocks.WATER.defaultBlockState());
         helper.setBlock(pos.above(), Blocks.WATER.defaultBlockState());
-        ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         eater.moveTo(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 0.5D);
         check(helper, eater.isEyeInFluid(FluidTags.WATER), "the miner is not underwater");
         eater.addEffect(Effects.instance(ModMobEffects.isobe(), 200));

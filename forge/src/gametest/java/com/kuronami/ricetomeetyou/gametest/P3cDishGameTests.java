@@ -55,7 +55,7 @@ public class P3cDishGameTests {
                     dish.id() + " did not take the part quality");
 
             helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
-            ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+            ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
             place(helper, made, eater);
             check(helper, vessel(helper).contents().count() == 1, dish.id() + " was not served in the bowl");
             eat(helper, eater);
@@ -88,7 +88,7 @@ public class P3cDishGameTests {
                     .toList());
             check(helper, ModDataComponents.getQuality(result) == Quality.POOR,
                     dish.id() + " did not inherit the burnt tempura quality");
-            ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+            ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
             DishEffects.apply(result, eater);
             check(helper, !eater.hasEffect(Effects.effect(ModMobEffects.bountiful())),
                     dish.id() + " gave an effect from a poor part");
@@ -100,7 +100,7 @@ public class P3cDishGameTests {
                     .toList());
             check(helper, ModDataComponents.getQuality(result) == Quality.POOR,
                     dish.id() + " did not inherit the burnt chikuwa quality");
-            ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+            ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
             DishEffects.apply(result, eater);
             check(helper, !eater.hasEffect(Effects.effect(ModMobEffects.chikuwa())),
                     dish.id() + " gave an effect from a poor part");
@@ -112,7 +112,7 @@ public class P3cDishGameTests {
     @GameTest(template = "empty3x3x3")
     public static void superbP3cDishAddsLipSmackButPoorGivesNoEffect(GameTestHelper helper) {
         com.kuronami.ricetomeetyou.effect.ShitatsuzumiCooldown.clear();
-        ServerPlayer superb = helper.makeMockServerPlayerInLevel();
+        ServerPlayer superb = ForgeTestSupport.mockServerPlayerInLevel(helper);
         ItemStack dish = new ItemStack(ModItems.KAKE_SOBA.get());
         ModDataComponents.set(dish, ModDataComponents.QUALITY, new QualityData(Quality.SUPERB));
         DishEffects.apply(dish, superb);
@@ -120,7 +120,7 @@ public class P3cDishGameTests {
         check(helper, superb.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION),
                 "a superb dish did not add lip smack");
 
-        ServerPlayer poor = helper.makeMockServerPlayerInLevel();
+        ServerPlayer poor = ForgeTestSupport.mockServerPlayerInLevel(helper);
         ItemStack poorDish = new ItemStack(ModItems.KAKE_SOBA.get());
         ModDataComponents.set(poorDish, ModDataComponents.QUALITY, new QualityData(Quality.POOR));
         DishEffects.apply(poorDish, poor);
