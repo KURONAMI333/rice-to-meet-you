@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -77,6 +79,81 @@ public class RecipeRoundTripGameTests {
         }
         RiceToMeetYou.LOGGER.info("[RecipeRoundTrip] total {} recipes over {} types", ours.size(), counts.size());
         helper.succeed();
+    }
+
+    /**
+     * 1.20.1 の Recipe#getId() はレシピ同期と JEI のキーになる。同じ型の別レシピが同じ id に
+     * 潰れていないことと、その id が JSON ファイル名（レジストリへ読み込まれる id）と一致することを検査する。
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void recipeIdsAreDistinctAndMatchTheirJsonFileNames(GameTestHelper helper) {
+        Map<String, Set<String>> loadedByKind = new HashMap<>();
+        Map<String, String> loadedTypeById = new HashMap<>();
+        for (Recipe<?> recipe : helper.getLevel().getRecipeManager().getRecipes()) {
+            ResourceLocation id = recipe.getId();
+            if (!id.getNamespace().equals("rice_to_meet_you")) {
+                continue;
+            }
+            String kind = kindOf(recipe);
+            if (kind == null) {
+                continue;
+            }
+            loadedByKind.computeIfAbsent(kind, k -> new HashSet<>()).add(id.toString());
+            loadedTypeById.put(id.toString(),
+                    String.valueOf(BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.getSerializer())));
+        }
+        for (String kind : List.of("grip", "prep_table", "device")) {
+            Set<String> ids = loadedByKind.getOrDefault(kind, Set.of());
+            expect(helper, ids.size() >= 2,
+                    kind + " recipes collapsed to " + ids.size() + " id(s): " + ids);
+        }
+
+        var resources = helper.getLevel().getServer().getResourceManager();
+        var predicate = (java.util.function.Predicate<ResourceLocation>) loc ->
+                loc.getNamespace().equals("rice_to_meet_you") && loc.getPath().endsWith(".json");
+        Map<ResourceLocation, net.minecraft.server.packs.resources.Resource> files = new HashMap<>();
+        files.putAll(resources.listResources("recipes", predicate));
+        files.putAll(resources.listResources("recipe", predicate));
+        Map<String, String> fileTypeById = new HashMap<>();
+        for (var entry : files.entrySet()) {
+            JsonElement parsed;
+            try (var in = entry.getValue().open()) {
+                parsed = JsonParser.parseReader(new java.io.InputStreamReader(in,
+                        java.nio.charset.StandardCharsets.UTF_8));
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException("cannot read " + entry.getKey() + ": " + e.getMessage(), e);
+            }
+            String path = entry.getKey().getPath();
+            String folder = path.startsWith("recipes/") ? "recipes/" : "recipe/";
+            String relative = path.substring(folder.length(), path.length() - ".json".length());
+            fileTypeById.put("rice_to_meet_you:" + relative,
+                    parsed.getAsJsonObject().get("type").getAsString());
+        }
+        for (Map.Entry<String, String> loaded : loadedTypeById.entrySet()) {
+            String fileType = fileTypeById.get(loaded.getKey());
+            expect(helper, fileType != null && fileType.equals(loaded.getValue()),
+                    "recipe " + loaded.getKey() + " has type " + loaded.getValue()
+                            + " but its JSON file gives " + fileType);
+        }
+        for (String kind : List.of("grip", "prep_table", "device")) {
+            RiceToMeetYou.LOGGER.info("[RecipeIds] {} : {} distinct ids", kind,
+                    loadedByKind.getOrDefault(kind, Set.of()).size());
+        }
+        helper.succeed();
+    }
+
+    private static String kindOf(Recipe<?> recipe) {
+        if (recipe instanceof GripRecipe) {
+            return "grip";
+        }
+        if (recipe instanceof PrepTableRecipe) {
+            return "prep_table";
+        }
+        if (recipe instanceof DeviceRecipe) {
+            return "device";
+        }
+        return null;
     }
 
     /**

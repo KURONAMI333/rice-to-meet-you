@@ -54,9 +54,16 @@ public final class GripRecipe implements Recipe<CraftingInput> {
 *///?}
 
     //? if <1.21 {
-    /*@Override
+    /*private net.minecraft.resources.ResourceLocation id =
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "grip");
+
+    @Override
     public net.minecraft.resources.ResourceLocation getId() {
-        return com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "grip");
+        return this.id;
+    }
+
+    void setId(net.minecraft.resources.ResourceLocation id) {
+        this.id = id;
     }
     *///?}
 
@@ -354,8 +361,10 @@ public final class GripRecipe implements Recipe<CraftingInput> {
         //?} else {
         /*@Override
         public GripRecipe fromJson(ResourceLocation id, JsonObject json) {
-            return this.codec.codec().parse(JsonOps.INSTANCE, json).result()
+            GripRecipe recipe = this.codec.codec().parse(JsonOps.INSTANCE, json).result()
                     .orElseThrow(() -> new IllegalArgumentException("Invalid grip recipe: " + id));
+            recipe.setId(id);
+            return recipe;
         }
 
         public GripRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
@@ -366,7 +375,9 @@ public final class GripRecipe implements Recipe<CraftingInput> {
             boolean partQuality = buf.readBoolean();
             boolean hasTool = buf.readBoolean();
             ResourceLocation tool = hasTool ? buf.readResourceLocation() : null;
-            return new GripRecipe(type, this, input, second, count, result, partQuality, tool);
+            GripRecipe recipe = new GripRecipe(type, this, input, second, count, result, partQuality, tool);
+            recipe.setId(id);
+            return recipe;
         }
 
         public void toNetwork(FriendlyByteBuf buf, GripRecipe recipe) {
