@@ -1,0 +1,14 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "All Rights Reserved"
+[[mods]]
+modId = "rice_to_meet_you_gametest"
+version = "0.0.0"
+displayName = "Rice to Meet You GameTests (dev only)"
+description = '''Holds the Rice to Meet You GameTests. Development only; never shipped.'''
+[[dependencies.rice_to_meet_you_gametest]]
+modId = "rice_to_meet_you"
+mandatory = true
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

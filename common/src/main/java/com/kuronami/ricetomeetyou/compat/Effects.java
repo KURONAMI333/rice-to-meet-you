@@ -21,6 +21,10 @@ public final class Effects {
         return new MobEffectInstance(holder, duration);
     }
 
+    public static MobEffectInstance instance(Holder<MobEffect> holder, int duration, int amplifier) {
+        return new MobEffectInstance(holder, duration, amplifier);
+    }
+
     public static Holder<MobEffect> effect(Holder<MobEffect> holder) {
         return holder;
     }
@@ -54,6 +58,10 @@ public final class Effects {
 
     public static MobEffectInstance instance(Holder<MobEffect> holder, int duration) {
         return new MobEffectInstance(holder, duration);
+    }
+
+    public static MobEffectInstance instance(Holder<MobEffect> holder, int duration, int amplifier) {
+        return new MobEffectInstance(holder, duration, amplifier);
     }
 
     public static Holder<MobEffect> effect(Holder<MobEffect> holder) {
@@ -92,6 +100,10 @@ public final class Effects {
 
     public static MobEffectInstance instance(Holder<MobEffect> holder, int duration) {
         return new MobEffectInstance(holder.value(), duration);
+    }
+
+    public static MobEffectInstance instance(Holder<MobEffect> holder, int duration, int amplifier) {
+        return new MobEffectInstance(holder.value(), duration, amplifier);
     }
 
     public static MobEffect effect(Holder<MobEffect> holder) {

@@ -11,7 +11,7 @@ apply(from = rootProject.file("gradle/resources-1201.gradle.kts"))
 
 val mcVersion = "1.20.1"
 val mcVersionRange = "[1.20.1, 1.20.2)"
-val forgeVersion = "47.2.30"
+val forgeVersionNumber = "47.2.30"
 val forgeLoaderRange = "[47,)"
 val javaVersion = 17
 val modId = rootProject.property("mod_id") as String
@@ -52,8 +52,18 @@ val commonProject = project(commonPath)
 val commonMain = commonProject.extensions.getByType<SourceSetContainer>()["main"]
 val commonGenerate = commonProject.tasks.named("stonecutterGenerate")
 
+sourceSets {
+    create("gametest") {
+        compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+        runtimeClasspath += sourceSets.main.get().output
+    }
+}
+
 legacyForge {
-    version = "$mcVersion-$forgeVersion"
+    enable {
+        forgeVersion = "$mcVersion-$forgeVersionNumber"
+        enabledSourceSets = setOf(sourceSets.main.get(), sourceSets.named("gametest").get())
+    }
     validateAccessTransformers = true
     val at = commonProject.file("src/main/resources/META-INF/accesstransformer.cfg")
     if (at.exists()) accessTransformers.from(at.absolutePath)
@@ -64,6 +74,9 @@ legacyForge {
     mods {
         create(modId) {
             sourceSet(sourceSets.main.get())
+        }
+        create("${modId}_gametest") {
+            sourceSet(sourceSets.named("gametest").get())
         }
     }
 }
@@ -89,6 +102,11 @@ tasks.named<JavaCompile>("compileJava") {
     source(commonMain.java.srcDirs)
     options.encoding = "UTF-8"
     // 移植中のエラーを一度に全部見るため、javac の上限を上げる。
+    options.compilerArgs.addAll(listOf("-Xmaxerrs", "4000"))
+}
+
+tasks.named<JavaCompile>("compileGametestJava") {
+    options.encoding = "UTF-8"
     options.compilerArgs.addAll(listOf("-Xmaxerrs", "4000"))
 }
 
@@ -127,7 +145,7 @@ tasks.named<ProcessResources>("processResources") {
         "license" to rootProject.property("license"),
         "credits" to rootProject.property("credits"),
         "description" to rootProject.property("mod_description"),
-        "forge_version" to forgeVersion,
+        "forge_version" to forgeVersionNumber,
         "forge_loader_version_range" to forgeLoaderRange,
         "java_version" to javaVersion
     )
@@ -171,6 +189,9 @@ legacyForge {
         }
         create("gameTestServer") {
             server()
+            gameDirectory = file("run-gametest")
+            sourceSet = sourceSets.named("gametest")
+            loadedMods.set(setOf(mods.named(modId).get(), mods.named("${modId}_gametest").get()))
             systemProperty("forge.enableGameTest", "true")
             systemProperty("forge.gameTestServer", "true")
             systemProperty("forge.enabledGameTestNamespaces", modId)
@@ -182,6 +203,6 @@ tasks.register("printNodeInfo") {
     doLast {
         val loc = Class.forName("net.neoforged.moddevgradle.legacyforge.internal.LegacyForgeModDevPlugin")
             .protectionDomain.codeSource.location
-        println("### node=${stonecutter.current.project} mc=$mcVersion forge=$forgeVersion java=$javaVersion legacyforgeJar=$loc")
+        println("### node=${stonecutter.current.project} mc=$mcVersion forge=$forgeVersionNumber java=$javaVersion legacyforgeJar=$loc")
     }
 }

@@ -1,0 +1,15 @@
+{
+  "type": "rice_to_meet_you:grill",
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you_gametest:grill_input"
+    }
+  ],
+  "water": 0,
+  "result": {
+    "id": "minecraft:baked_potato",
+    "Count": 1
+  },
+  "duration": 1,
+  "requires_hand_work": true
+}
