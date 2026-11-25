@@ -239,6 +239,7 @@ public class FakePlayerAutoWorkGameTests {
         check(helper, Integer.valueOf(3).equals(ModDataComponents.get(table.material(), ModDataComponents.PREP_STROKES)),
                 "the dough did not take all three strokes");
         deployer.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+        deployer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         check(helper, ForgeTestSupport.noItemUse(helper.getBlockState(TABLE), helper.getLevel(), deployer, tableHit(abs)) == InteractionResult.SUCCESS, "the prepared noodles could not be taken");
         check(helper, hasItem(deployer, ModItems.SOBA_NOODLES.get()),
                 "taking the prepared dough did not give soba noodles");
