@@ -1,6 +1,6 @@
 package com.kuronami.ricetomeetyou.mixin;
 
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +15,7 @@ public abstract class SolsticeFreezeMixin {
 
     @Inject(method = "canFreeze", at = @At("HEAD"), cancellable = true)
     private void riceToMeetYou$solsticeCannotFreeze(CallbackInfoReturnable<Boolean> cir) {
-        if ((Object) this instanceof Player player && player.hasEffect(ModMobEffects.solstice())) {
+        if ((Object) this instanceof Player player && player.hasEffect(Fx.solstice())) {
             cir.setReturnValue(false);
         }
     }

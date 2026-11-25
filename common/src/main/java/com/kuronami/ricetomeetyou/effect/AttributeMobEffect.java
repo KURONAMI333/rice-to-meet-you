@@ -25,7 +25,9 @@ public class AttributeMobEffect extends MobEffect {
         this.addAttributeModifier(com.kuronami.ricetomeetyou.compat.Effects.attribute(attribute), modifierId, amount, operation);
         //?} else {
         /*if (attribute != null) {
-            this.addAttributeModifier(com.kuronami.ricetomeetyou.compat.Effects.attribute(attribute), modifierId.toString(), amount, operation);
+            this.addAttributeModifier(com.kuronami.ricetomeetyou.compat.Effects.attribute(attribute),
+                    java.util.UUID.nameUUIDFromBytes(modifierId.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString(),
+                    amount, operation);
         }
         *///?}
     }

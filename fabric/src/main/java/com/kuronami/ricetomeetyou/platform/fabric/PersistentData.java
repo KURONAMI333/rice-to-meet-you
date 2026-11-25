@@ -15,7 +15,7 @@ public final class PersistentData {
     public static final AttachmentType<CompoundTag> ATTACHMENT = AttachmentRegistry.<CompoundTag>builder()
             .persistent(CompoundTag.CODEC)
             .initializer(CompoundTag::new)
-            .buildAndRegister(ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "persistent_data"));
+            .buildAndRegister(com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "persistent_data"));
 
     private PersistentData() {
     }

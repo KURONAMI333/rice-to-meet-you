@@ -1,10 +1,13 @@
 package com.kuronami.ricetomeetyou.event;
 
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.LivingDeathEvent;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.LivingDropsEvent;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.LivingIncomingDamageEvent;
@@ -25,7 +28,7 @@ public final class P4fEffectEvents {
             return;
         }
         MobEffectInstance instance = event.getEffectInstance();
-        if (instance.is(com.kuronami.ricetomeetyou.register.ModMobEffects.reba())) {
+        if (Fx.isEffect(instance.getEffect(), Fx.reba())) {
             P4fEffectBehaviors.clearWeakness(target);
         }
         P4fEffectBehaviors.mirrorMapped(target, instance);
@@ -33,7 +36,7 @@ public final class P4fEffectEvents {
 
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
         LivingEntity target = event.getEntity();
-        if (P4fEffectBehaviors.blocksWeakness(target, event.getEffectInstance().getEffect())) {
+        if (P4fEffectBehaviors.blocksWeakness(target, event.getEffectInstance())) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }
@@ -46,10 +49,18 @@ public final class P4fEffectEvents {
 
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         // 効果がある時だけ、他の MOD の補正を含む今の速さに掛ける
-        if (event.getEntity().hasEffect(com.kuronami.ricetomeetyou.register.ModMobEffects.sunagimo())) {
+        if (event.getEntity().hasEffect(Fx.sunagimo())) {
             event.setNewSpeed(P4fEffectBehaviors.miningSpeed(
                     event.getEntity(), event.getState(), event.getNewSpeed()));
         }
+        //? if <1.21 {
+        /*// 1.20.1 には水中採掘速度の属性が無いので、バニラが水中で割った後の速さに掛け戻す
+        if (event.getEntity().isEyeInFluid(FluidTags.WATER)
+                && event.getEntity().hasEffect(Fx.isobe())) {
+            float multiplier = EnchantmentHelper.hasAquaAffinity(event.getEntity()) ? 1.8F : 5.0F;
+            event.setNewSpeed(event.getNewSpeed() * multiplier);
+        }
+        *///?}
     }
 
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {

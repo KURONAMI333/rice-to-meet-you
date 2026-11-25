@@ -21,7 +21,7 @@ public class FishSizeLootModifier {
     public static ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
         FishSizeRules.Params params = FishConfig.params();
         for (ItemStack stack : generatedLoot) {
-            if (stack.has(ModDataComponents.FISH_SIZE)) {
+            if (ModDataComponents.has(stack, ModDataComponents.FISH_SIZE)) {
                 FishSizes.snap(stack, params);
             } else if (stack.is(ItemTags.FISHES)) {
                 FishSizes.attachFromRoll(stack, context.getRandom().nextFloat(), params);

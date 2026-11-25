@@ -66,6 +66,6 @@ final class ServingEmiRecipe extends BasicEmiRecipe {
         String path = colon >= 0 ? raw.substring(colon + 1) : raw;
         // 盛り付けはレシピマネージャに無い合成レシピ。EMI は path が / で始まる id を
         // 合成として扱い、開発モードの警告を出さない。
-        return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "/serving/" + path);
+        return com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "/serving/" + path);
     }
 }

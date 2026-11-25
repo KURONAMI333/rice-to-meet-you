@@ -26,7 +26,7 @@ public final class StorageRenderMath {
         if (kind == null || itemId == null) {
             return null;
         }
-        return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(),
+        return com.kuronami.ricetomeetyou.compat.RL.of(itemId.getNamespace(),
                 "placed/storage/" + kind.path() + "/" + itemId.getPath());
     }
 

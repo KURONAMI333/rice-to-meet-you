@@ -20,7 +20,7 @@ public final class FoodContainerJadeProvider implements IServerDataProvider<Bloc
 
     public static final FoodContainerJadeProvider INSTANCE = new FoodContainerJadeProvider();
 
-    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "food_container");
+    private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "food_container");
     private static final String STORED = "washokuStored";
     private static final String CAPACITY = "washokuStorageCapacity";
 

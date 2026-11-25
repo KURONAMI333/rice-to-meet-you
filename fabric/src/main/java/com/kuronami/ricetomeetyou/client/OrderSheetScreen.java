@@ -85,8 +85,13 @@ public final class OrderSheetScreen extends Screen {
     }
 
     @Override
+    //? if >=1.21 {
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
+    //?} else {
+    /*public void renderBackground(GuiGraphics graphics) {
+        super.renderBackground(graphics);
+    *///?}
         graphics.fill(this.panelX, this.panelY, this.panelX + WIDTH,
                 this.panelY + panelHeight(), 0xE0101010);
     }
@@ -109,7 +114,14 @@ public final class OrderSheetScreen extends Screen {
     }
 
     private void send() {
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new RamenOrderPayload(this.pos, this.dishId, values()));
+        //? if >=1.21 {
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                new RamenOrderPayload(this.pos, this.dishId, values()));
+        //?} else {
+        /*net.minecraft.network.FriendlyByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+        new RamenOrderPayload(this.pos, this.dishId, values()).write(buf);
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(RamenOrderPayload.ID, buf);
+        *///?}
         this.minecraft.setScreen(null);
     }
 }

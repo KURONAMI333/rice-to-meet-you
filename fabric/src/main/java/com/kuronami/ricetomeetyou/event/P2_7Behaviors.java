@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.List;
 
 import com.kuronami.ricetomeetyou.effect.EffectRules;
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -31,7 +31,7 @@ public final class P2_7Behaviors {
     }
 
     public static void applyTekkaba(Player killer, Collection<ItemEntity> drops, RandomSource random) {
-        if (!killer.hasEffect(ModMobEffects.tekkaba())) {
+        if (!killer.hasEffect(Fx.tekkaba())) {
             return;
         }
         List<ItemEntity> spawned = new ArrayList<>();
@@ -50,7 +50,7 @@ public final class P2_7Behaviors {
     }
 
     public static boolean temakiPartyHeals(Player source, Player target) {
-        if (!source.hasEffect(ModMobEffects.temakiParty())
+        if (!source.hasEffect(Fx.temakiParty())
                 || source.distanceToSqr(target) > (double) (EffectRules.PARTY_RADIUS * EffectRules.PARTY_RADIUS)) {
             return false;
         }
@@ -60,17 +60,17 @@ public final class P2_7Behaviors {
     }
 
     public static boolean inariCharms(Player player, Fox fox) {
-        if (!player.hasEffect(ModMobEffects.inari())) {
+        if (!player.hasEffect(Fx.inari())) {
             return false;
         }
         fox.setTarget(null);
-        fox.addEffect(new MobEffectInstance(ModMobEffects.inari(), EffectRules.PARTY_REGENERATION_TICKS));
+        fox.addEffect(new MobEffectInstance(Fx.inari(), EffectRules.PARTY_REGENERATION_TICKS));
         fox.getNavigation().moveTo(player, 1.2D);
         return true;
     }
 
     public static AgeableMob kodakaraTwin(ServerLevel level, Player parent, AgeableMob child) {
-        if (parent == null || !parent.hasEffect(ModMobEffects.kodakara())) {
+        if (parent == null || !parent.hasEffect(Fx.kodakara())) {
             return null;
         }
         if (child.getType().create(level) instanceof AgeableMob twin) {
@@ -84,7 +84,7 @@ public final class P2_7Behaviors {
 
     public static boolean togeReflects(LivingEntity victim, LivingEntity attacker, float amount,
                                        DamageSource incoming) {
-        if (!(victim instanceof Player player) || !player.hasEffect(ModMobEffects.toge())
+        if (!(victim instanceof Player player) || !player.hasEffect(Fx.toge())
                 || attacker == null || incoming.is(DamageTypes.THORNS)) {
             return false;
         }
@@ -93,7 +93,7 @@ public final class P2_7Behaviors {
     }
 
     public static boolean tarafukuFills(Player player) {
-        if (!player.hasEffect(ModMobEffects.tarafuku())) {
+        if (!player.hasEffect(Fx.tarafuku())) {
             return false;
         }
         player.getFoodData().setFoodLevel(20);
@@ -102,7 +102,7 @@ public final class P2_7Behaviors {
     }
 
     public static boolean rationRestores(Player player) {
-        if (!player.hasEffect(ModMobEffects.emergencyRation())
+        if (!player.hasEffect(Fx.emergencyRation())
                 || player.getHealth() > EffectRules.RATION_HEALTH_THRESHOLD
                 || player.getFoodData().getFoodLevel() >= 20
                 || player.tickCount % EffectRules.RATION_INTERVAL_TICKS != 0) {
@@ -114,11 +114,11 @@ public final class P2_7Behaviors {
 
     /** 土用の丑を持ち、いま走っている時だけ true。走り以外（採掘・空腹など）の減りは止めない。 */
     public static boolean doyoNoUshiBlocksExhaustion(Player player) {
-        return player.isSprinting() && player.hasEffect(ModMobEffects.doyoNoUshi());
+        return player.isSprinting() && player.hasEffect(Fx.doyoNoUshi());
     }
 
     public static boolean steadyLiverWards(Player player) {
-        if (!player.hasEffect(ModMobEffects.steadyLiver())) {
+        if (!player.hasEffect(Fx.steadyLiver())) {
             return false;
         }
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
@@ -126,26 +126,28 @@ public final class P2_7Behaviors {
         return true;
     }
 
-    public static boolean guardsAgainst(LivingEntity target, Holder<MobEffect> incoming) {
-        if (target.hasEffect(ModMobEffects.wasabi())
-                && (incoming.equals(MobEffects.DARKNESS) || incoming.equals(MobEffects.BLINDNESS))) {
+    public static boolean guardsAgainst(LivingEntity target, MobEffectInstance incoming) {
+        if (target.hasEffect(Fx.wasabi())
+                && (Fx.isEffect(incoming.getEffect(), MobEffects.DARKNESS)
+                        || Fx.isEffect(incoming.getEffect(), MobEffects.BLINDNESS))) {
             return true;
         }
-        return target.hasEffect(ModMobEffects.soberUp()) && incoming.equals(MobEffects.CONFUSION);
+        return target.hasEffect(Fx.soberUp())
+                && Fx.isEffect(incoming.getEffect(), MobEffects.CONFUSION);
     }
 
     public static void clearGuardedEffects(LivingEntity target) {
-        if (target.hasEffect(ModMobEffects.wasabi())) {
+        if (target.hasEffect(Fx.wasabi())) {
             target.removeEffect(MobEffects.DARKNESS);
             target.removeEffect(MobEffects.BLINDNESS);
         }
-        if (target.hasEffect(ModMobEffects.soberUp())) {
+        if (target.hasEffect(Fx.soberUp())) {
             target.removeEffect(MobEffects.CONFUSION);
         }
     }
 
     public static int shimatsuDamage(ItemStack stack, Player player, int amount) {
-        if ((player == null || !player.hasEffect(ModMobEffects.shimatsu())) && player != null) {
+        if ((player == null || !player.hasEffect(Fx.shimatsu())) && player != null) {
             return amount;
         }
         if (player == null || !stack.isDamageableItem()) {

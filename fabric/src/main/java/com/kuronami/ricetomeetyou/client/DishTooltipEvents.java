@@ -28,7 +28,11 @@ public final class DishTooltipEvents {
     }
 
     public static void register() {
+        //? if >=1.21 {
         ItemTooltipCallback.EVENT.register((stack, context, flag, tooltip) -> addEffectLines(stack, tooltip));
+        //?} else {
+        /*ItemTooltipCallback.EVENT.register((stack, flag, tooltip) -> addEffectLines(stack, tooltip));
+        *///?}
     }
 
     public static void addEffectLines(ItemStack stack, java.util.List<net.minecraft.network.chat.Component> tooltip) {

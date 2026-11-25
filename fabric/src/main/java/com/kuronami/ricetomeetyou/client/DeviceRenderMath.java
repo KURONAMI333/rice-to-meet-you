@@ -50,7 +50,7 @@ public final class DeviceRenderMath {
 
     /** まな板の CUT 用。器具ではなくブロックなので、器具の種類からは引かない。 */
     public static final ResourceLocation PREP_TABLE_TOOL_MODEL =
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "placed/tool/prep_table");
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "placed/tool/prep_table");
 
     private static final float BOB_AMPLITUDE = 0.02F;
 
@@ -92,7 +92,7 @@ public final class DeviceRenderMath {
         if (kind == null || itemId == null) {
             return null;
         }
-        return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(),
+        return com.kuronami.ricetomeetyou.compat.RL.of(itemId.getNamespace(),
                 "device/" + kind.name().toLowerCase(Locale.ROOT) + "/" + itemId.getPath());
     }
 
@@ -101,7 +101,7 @@ public final class DeviceRenderMath {
         if (kind == null || !TOOL_MODEL_KINDS.contains(kind)) {
             return null;
         }
-        return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID,
+        return com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID,
                 "placed/tool/" + kind.name().toLowerCase(Locale.ROOT));
     }
 

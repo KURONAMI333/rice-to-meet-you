@@ -25,7 +25,7 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
 
     public static final DeviceJadeProvider INSTANCE = new DeviceJadeProvider();
 
-    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "device");
+    private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "device");
     private static final String OUTPUT = "washokuOutput";
     private static final String FLUID = "washokuFluid";
     private static final String FLUID_CAPACITY = "washokuFluidCapacity";
@@ -96,8 +96,13 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         }
         if (data.contains(PROGRESS)) {
             IElementHelper helper = IElementHelper.get();
+            //? if >=1.21 {
             tooltip.add(helper.progress(data.getFloat(PROGRESS), Component.literal(data.getInt(PERCENT) + "%"),
                     helper.progressStyle(), BoxStyle.getNestedBox(), false));
+            //?} else {
+            /*tooltip.add(helper.progress(data.getFloat(PROGRESS), Component.literal(data.getInt(PERCENT) + "%"),
+                    helper.progressStyle(), BoxStyle.DEFAULT, false));
+            *///?}
         }
     }
 }

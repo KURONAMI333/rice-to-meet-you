@@ -12,6 +12,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import com.kuronami.ricetomeetyou.platform.fabric.AttrMods;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.BlockDropsEvent;
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.PlayerTickEvent;
@@ -22,7 +23,7 @@ import java.util.Iterator;
 public final class GatherEvents {
 
     private static final ResourceLocation SWIM_SPEED_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "dive_gear_swim_speed");
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "dive_gear_swim_speed");
 
     private GatherEvents() {
     }
@@ -57,17 +58,34 @@ public final class GatherEvents {
         boolean goggles = player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.ISO_GOGGLES.get());
         boolean wetsuit = player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ISO_WETSUIT.get());
         boolean both = DiveGearRules.bothEquipped(goggles, wetsuit);
+        //? if >=1.21 {
         AttributeInstance speed = player.getAttribute(EventAdapters.SWIM_SPEED);
+        //?} else {
+        /*AttributeInstance speed = player.getAttribute(EventAdapters.SWIM_ATTRIBUTE);
+        *///?}
         if (both) {
+            //? if >=1.21 {
             if (speed != null && !speed.hasModifier(SWIM_SPEED_MODIFIER)) {
+            //?} else {
+            /*if (speed != null && !AttrMods.has(speed, SWIM_SPEED_MODIFIER)) {
+            *///?}
+                //? if >=1.21 {
                 speed.addOrUpdateTransientModifier(new AttributeModifier(SWIM_SPEED_MODIFIER,
                         DiveGearRules.SWIM_SPEED_MULTIPLIER - 1.0D,
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                //?} else {
+                /*AttrMods.addTransient(speed, SWIM_SPEED_MODIFIER,
+                        DiveGearRules.SWIM_SPEED_MULTIPLIER - 1.0D, AttrMods.ADD_MULTIPLIED_BASE);
+                *///?}
             }
             // 陸上での息の回復はバニラ（毎 tick 少しずつ、上限は DiveGearAirMixin の 900）に任せる。
         } else {
             if (speed != null) {
+                //? if >=1.21 {
                 speed.removeModifier(SWIM_SPEED_MODIFIER);
+                //?} else {
+                /*AttrMods.remove(speed, SWIM_SPEED_MODIFIER);
+                *///?}
             }
             if (!eyeInWater(player)
                     && player.getAirSupply() > DiveGearRules.VANILLA_AIR_TICKS) {

@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.kuronami.ricetomeetyou.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
     "AsagaoClimbMixin",
     "FabricBabySpawnMixin",
@@ -36,6 +36,9 @@
     "TeahouseStepSoundMixin",
     "TsubakiPowderSnowMixin",
     "WaterAmbientCapMixin",
+    "FallDamageEffectMixin",
+    "SteadyLiverExplosionMixin",
+    "WakameBreathMixin",
     "FabricEffectEventMixin"
   ],
   "client": [

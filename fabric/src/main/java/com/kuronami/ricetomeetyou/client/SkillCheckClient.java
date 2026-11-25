@@ -60,7 +60,7 @@ public final class SkillCheckClient {
     private static boolean warningPlayed;
     private static CheckOutcome lastOutcome;
 
-    private static final ResourceLocation COLORS = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation COLORS = com.kuronami.ricetomeetyou.compat.RL.of(
             RiceToMeetYou.MODID, "skillcheck/colors.json");
 
     private static int needleColor = 0xFFFFFFFF;
@@ -222,11 +222,29 @@ public final class SkillCheckClient {
     }
 
     /** After a disconnect the next client tick cancels the work; there is no connection to send on then. */
+    //? if >=1.21 {
     private static void sendIfConnected(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
         if (Minecraft.getInstance().getConnection() != null) {
             net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(payload);
         }
     }
+    //?} else {
+    /*private static void sendIfConnected(WorkCancelPayload payload) {
+        if (Minecraft.getInstance().getConnection() != null) {
+            net.minecraft.network.FriendlyByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+            payload.write(buf);
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(WorkCancelPayload.ID, buf);
+        }
+    }
+
+    private static void sendIfConnected(WorkCompletePayload payload) {
+        if (Minecraft.getInstance().getConnection() != null) {
+            net.minecraft.network.FriendlyByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+            payload.write(buf);
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(WorkCompletePayload.ID, buf);
+        }
+    }
+    *///?}
 
     /** Leaving a world drops the work locally; the server forgets it with the player. */
 
@@ -385,7 +403,11 @@ public final class SkillCheckClient {
         stopNeedle();
     }
 
+    //? if >=1.21 {
     public static void onRender(GuiGraphics graphics, net.minecraft.client.DeltaTracker tickDelta) {
+    //?} else {
+    /*public static void onRender(GuiGraphics graphics, float tickDelta) {
+    *///?}
         if (activeWork == null && !isActive()) {
             return;
         }

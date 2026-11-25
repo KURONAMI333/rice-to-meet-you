@@ -5,11 +5,15 @@ import java.util.function.Consumer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+//? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
+//?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionResult;
+//? if >=1.21 {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -33,7 +37,7 @@ public final class EventAdapters {
     /** Fabric には NeoForgeMod.SWIM_SPEED が無いので、同じ役割の属性を自前で登録する。 */
     public static final net.minecraft.world.entity.ai.attributes.Attribute SWIM_ATTRIBUTE =
             net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE,
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "swim_speed"),
+                    com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "swim_speed"),
                     new net.minecraft.world.entity.ai.attributes.RangedAttribute(
                             "attribute.rice_to_meet_you.swim_speed", 1.0D, 0.0D, 1024.0D));
 
@@ -638,6 +642,7 @@ public final class EventAdapters {
         }
     }
 
+    //? if >=1.21 {
     public static class ModifyDefaultComponentsEvent {
         private final net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.ModifyContext context;
 
@@ -650,4 +655,5 @@ public final class EventAdapters {
             this.context.modify(item, consumer);
         }
     }
+    //?}
 }

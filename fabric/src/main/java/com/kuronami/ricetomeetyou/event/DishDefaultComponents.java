@@ -5,10 +5,14 @@ import java.util.List;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.dish.DishFood;
 
+//? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
+//?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+//? if >=1.21 {
 import com.kuronami.ricetomeetyou.platform.fabric.EventAdapters.ModifyDefaultComponentsEvent;
+//?}
 
 /**
  * 料理アイテムの既定の成分に食物を持たせる。
@@ -65,11 +69,15 @@ public final class DishDefaultComponents {
     private DishDefaultComponents() {
     }
 
+    //? if >=1.21 {
     public static void addFood(ModifyDefaultComponentsEvent event) {
         for (String path : DISH_PATHS) {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+            ResourceLocation id = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, path);
             BuiltInRegistries.ITEM.getOptional(id).ifPresent(item ->
                     event.modify(item, builder -> builder.set(DataComponents.FOOD, DishFood.PROPERTIES)));
         }
     }
+    //?} else {
+    /*// 1.20.1 は食物を Item 側が持つので、既定の成分に足さない。手持ちの料理は群 D の担当。
+    *///?}
 }

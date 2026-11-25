@@ -1,7 +1,7 @@
 package com.kuronami.ricetomeetyou.event;
 
 import com.kuronami.ricetomeetyou.effect.EffectRules;
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,7 +15,7 @@ public final class P2_7cBehaviors {
     }
 
     public static boolean medetaiShortensCooldown(Player breeder, AgeableMob parentA, AgeableMob parentB) {
-        if (breeder == null || !breeder.hasEffect(ModMobEffects.medetai()) || parentA == null || parentB == null) {
+        if (breeder == null || !breeder.hasEffect(Fx.medetai()) || parentA == null || parentB == null) {
             return false;
         }
         parentA.setAge(EffectRules.MEDETAI_BREED_COOLDOWN_TICKS);
@@ -26,7 +26,7 @@ public final class P2_7cBehaviors {
     public static boolean kyubanCanClimb(LivingEntity entity) {
         return entity instanceof Player player
                 && !player.isSpectator()
-                && player.hasEffect(ModMobEffects.kyuban())
+                && player.hasEffect(Fx.kyuban())
                 && player.horizontalCollision;
     }
 
@@ -35,7 +35,7 @@ public final class P2_7cBehaviors {
             return base;
         }
         for (var passenger : boat.getPassengers()) {
-            if (passenger instanceof Player player && player.hasEffect(ModMobEffects.hotate())) {
+            if (passenger instanceof Player player && player.hasEffect(Fx.hotate())) {
                 return (float) (base * EffectRules.HOTATE_SPEED_MULTIPLIER);
             }
         }

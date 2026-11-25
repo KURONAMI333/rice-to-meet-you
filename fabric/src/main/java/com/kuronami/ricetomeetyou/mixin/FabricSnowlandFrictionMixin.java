@@ -21,16 +21,18 @@ public abstract class FabricSnowlandFrictionMixin {
             target = "Lnet/minecraft/world/level/block/Block;getFriction()F"))
     private float riceToMeetYouSnowlandFriction(Block block) {
         LivingEntity self = (LivingEntity) (Object) this;
-        BlockPos pos = self.getBlockPosBelowThatAffectsMyMovement();
+        BlockPos pos = BlockPos.containing(self.getX(), self.getY() - 0.5000001D, self.getZ());
         return EffectBehaviors.snowlandFriction(self, self.level().getBlockState(pos), block.getFriction());
     }
 
+    //? if >=1.21 {
     @Inject(method = "getFrictionInfluencedSpeed", at = @At("HEAD"), cancellable = true)
     private void riceToMeetYouSnowlandRunsFast(float friction, CallbackInfoReturnable<Float> cir) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.onGround() && EffectBehaviors.snowlandActive(self,
-                self.level().getBlockState(self.getBlockPosBelowThatAffectsMyMovement()))) {
+                self.level().getBlockState(BlockPos.containing(self.getX(), self.getY() - 0.5000001D, self.getZ())))) {
             cir.setReturnValue(EffectRules.snowlandSpeed(self.getSpeed()));
         }
     }
+    //?}
 }

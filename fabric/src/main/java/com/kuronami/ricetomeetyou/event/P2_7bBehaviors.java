@@ -5,7 +5,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.CompoundTag;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.effect.EffectRules;
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,14 +31,18 @@ public final class P2_7bBehaviors {
      * リスポーン時は古いプレイヤーが remove(KILLED) された後に Clone が来て、その時には効果が消えているため、ここで控える。
      */
     public static void snapshotDishEffects(Player dying) {
-        if (!dying.hasEffect(ModMobEffects.zuke())) {
+        if (!dying.hasEffect(Fx.zuke())) {
             return;
         }
         ListTag saved = new ListTag();
         for (MobEffectInstance instance : dying.getActiveEffects()) {
-            ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value());
+            ResourceLocation id = Fx.effectId(instance);
             if (id != null && RiceToMeetYou.MODID.equals(id.getNamespace())) {
+                //? if >=1.21 {
                 saved.add(instance.save());
+                //?} else {
+                /*saved.add(instance.save(new CompoundTag()));
+                *///?}
             }
         }
         com.kuronami.ricetomeetyou.platform.fabric.PersistentData.get(dying).put(ZUKE_SNAPSHOT, saved);
@@ -66,9 +70,10 @@ public final class P2_7bBehaviors {
     }
 
     /** 酢締め: 生肉・腐った肉・クモの目由来の空腹と毒を付けない。 */
-    public static boolean blocksFoodIllness(LivingEntity target, Holder<MobEffect> incoming) {
-        return target.hasEffect(ModMobEffects.sujime())
-                && (incoming.equals(MobEffects.HUNGER) || incoming.equals(MobEffects.POISON));
+    public static boolean blocksFoodIllness(LivingEntity target, MobEffectInstance incoming) {
+        return target.hasEffect(Fx.sujime())
+                && (Fx.isEffect(incoming.getEffect(), MobEffects.HUNGER)
+                        || Fx.isEffect(incoming.getEffect(), MobEffects.POISON));
     }
 
     /**
@@ -77,7 +82,7 @@ public final class P2_7bBehaviors {
      */
     public static float clampLethalDamage(LivingEntity victim, float amount) {
         float buffer = victim.getHealth() + victim.getAbsorptionAmount();
-        if (victim.hasEffect(ModMobEffects.hatsumono()) && amount >= buffer) {
+        if (victim.hasEffect(Fx.hatsumono()) && amount >= buffer) {
             return Math.max(0.0F, buffer - 1.0F);
         }
         return amount;
@@ -85,7 +90,7 @@ public final class P2_7bBehaviors {
 
     /** 炙り: 燃えている間だけ攻撃ダメージを1.5倍にする。攻撃力の属性はいじらない。 */
     public static float amplifiedAttack(LivingEntity attacker, float amount) {
-        if (attacker != null && attacker.hasEffect(ModMobEffects.aburi()) && attacker.isOnFire()) {
+        if (attacker != null && attacker.hasEffect(Fx.aburi()) && attacker.isOnFire()) {
             return amount * EffectRules.ABURI_DAMAGE_MULTIPLIER;
         }
         return amount;
@@ -93,7 +98,7 @@ public final class P2_7bBehaviors {
 
     /** 薬味: 次に来る悪い効果を1回だけ付けない。 */
     public static boolean blocksNextHarmful(LivingEntity target, MobEffectInstance incoming) {
-        return target.hasEffect(ModMobEffects.yakumi())
-                && incoming.getEffect().value().getCategory() == MobEffectCategory.HARMFUL;
+        return target.hasEffect(Fx.yakumi())
+                && Fx.category(incoming) == MobEffectCategory.HARMFUL;
     }
 }

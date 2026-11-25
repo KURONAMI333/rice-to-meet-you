@@ -4,6 +4,7 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
+import com.kuronami.ricetomeetyou.recipeview.RecipeHolders;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DeviceView;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.ServingView;
@@ -18,7 +19,11 @@ import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.RecipeHolder;
+//?} else {
+/*import com.kuronami.ricetomeetyou.compat.RecipeHolder;
+*///?}
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 
@@ -42,7 +47,7 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
                     view.typeId(), EmiStacks.stack(view.catalystItemId().toString()), view.typeId().getPath());
             registry.addCategory(category);
             registry.addWorkstation(category, EmiStacks.stack(view.catalystItemId().toString()));
-            for (RecipeHolder<DeviceRecipe> holder : recipeManager.getAllRecipesFor(type)) {
+            for (RecipeHolder<DeviceRecipe> holder : RecipeHolders.all(recipeManager, type)) {
                 registry.addRecipe(new DeviceEmiRecipe(category, holder, view));
             }
         }
@@ -52,14 +57,14 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
         registry.addCategory(prepTable);
         registry.addWorkstation(prepTable, EmiStack.of(ModItems.PREP_TABLE_ITEM.get()));
         for (RecipeHolder<PrepTableRecipe> holder
-                : recipeManager.getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get())) {
+                : RecipeHolders.all(recipeManager, ModRecipes.PREP_TABLE_TYPE.get())) {
             registry.addRecipe(new PrepTableEmiRecipe(prepTable, holder));
         }
 
         ModEmiCategory grip = new ModEmiCategory(
                 RecipeViewCatalog.GRIP_TYPE_ID, EmiStack.of(ModItems.SALMON_NIGIRI.get()), "grip");
         registry.addCategory(grip);
-        for (RecipeHolder<GripRecipe> holder : recipeManager.getAllRecipesFor(ModRecipes.GRIP_TYPE.get())) {
+        for (RecipeHolder<GripRecipe> holder : RecipeHolders.all(recipeManager, ModRecipes.GRIP_TYPE.get())) {
             registry.addRecipe(new GripEmiRecipe(grip, holder));
         }
 

@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.effect.EffectRules;
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -29,22 +29,30 @@ import net.minecraft.world.phys.AABB;
 public final class EffectBehaviors {
 
     private static final ResourceLocation MIGRATION_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "migration_speed");
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "migration_speed");
 
     private EffectBehaviors() {
     }
 
     public static double cleansingMultiplier(LivingEntity attacker, LivingEntity victim) {
-        if (attacker instanceof Player player && player.hasEffect(ModMobEffects.cleansing())
-                && victim.getType().is(EntityTypeTags.UNDEAD)) {
+        if (attacker instanceof Player player && player.hasEffect(Fx.cleansing())
+                && isUndead(victim)) {
             return EffectRules.CLEANSING_MULTIPLIER;
         }
         return 1.0D;
     }
 
+    private static boolean isUndead(LivingEntity entity) {
+        //? if >=1.21 {
+        return entity.getType().is(EntityTypeTags.UNDEAD);
+        //?} else {
+        /*return entity.getMobType() == net.minecraft.world.entity.MobType.UNDEAD;
+        *///?}
+    }
+
     public static void blindAttackers(Player victim, LivingEntity attacker) {
         Level level = victim.level();
-        if (level.isClientSide() || !victim.hasEffect(ModMobEffects.ink())) {
+        if (level.isClientSide() || !victim.hasEffect(Fx.ink())) {
             return;
         }
         List<LivingEntity> targets = new ArrayList<>();
@@ -93,11 +101,12 @@ public final class EffectBehaviors {
     }
 
     public static void tickMigration(ServerLevel level, Player player) {
+        //? if >=1.21 {
         AttributeInstance attribute = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
         if (attribute == null) {
             return;
         }
-        if (!player.hasEffect(ModMobEffects.migration())) {
+        if (!player.hasEffect(Fx.migration())) {
             if (attribute.getModifier(MIGRATION_MODIFIER) != null) {
                 attribute.removeModifier(MIGRATION_MODIFIER);
             }
@@ -113,8 +122,12 @@ public final class EffectBehaviors {
         if (next != stage || attribute.getModifier(MIGRATION_MODIFIER) == null) {
             applyMigrationStage(player, next);
         }
+        //?} else {
+        /*// 1.20.1 に WATER_MOVEMENT_EFFICIENCY 属性は無い。移行の泳ぎ加速は 1.20.1 では効かせない。
+        *///?}
     }
 
+    //? if >=1.21 {
     private static int currentStage(AttributeInstance attribute) {
         AttributeModifier modifier = attribute.getModifier(MIGRATION_MODIFIER);
         if (modifier == null) {
@@ -134,10 +147,11 @@ public final class EffectBehaviors {
                     EffectRules.migrationSpeedBonus(stage), AttributeModifier.Operation.ADD_VALUE));
         }
     }
+    //?}
 
     public static boolean teahouseQuiets(Entity entity) {
         if (!(entity instanceof Player player) || !player.isCrouching()
-                || !player.hasEffect(ModMobEffects.teahouse())) {
+                || !player.hasEffect(Fx.teahouse())) {
             return false;
         }
         return true;
@@ -145,7 +159,7 @@ public final class EffectBehaviors {
 
     /** 雪国の効果中に氷・雪の上に立っているか。 */
     public static boolean snowlandActive(LivingEntity entity, BlockState below) {
-        return entity instanceof Player player && player.hasEffect(ModMobEffects.snowland()) && isIcy(below);
+        return entity instanceof Player player && player.hasEffect(Fx.snowland()) && isIcy(below);
     }
 
     /** 雪国の効果中は、氷・雪の滑りやすさを通常の地面の値に置き換える（滑らない）。 */

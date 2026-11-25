@@ -27,7 +27,7 @@ public final class FabricCapabilities {
     public static void register() {
         ItemStorage.SIDED.registerForBlockEntity(
                 (be, side) -> itemStorage(be.slotCount(), be::stackInSlot, be::insertItem, be::extractItem,
-                        (slot, stack) -> be.isItemValid(slot), DeviceBlockEntity.OUTPUT),
+                        (slot, stack) -> be.isItemValid(slot), DeviceBlockEntity.OUTPUT, be::setStackInSlot),
                 ModBlockEntities.DEVICE_TYPE.get());
         FluidStorage.SIDED.registerForBlockEntity((be, side) -> be.holdsFluid() ? new DeviceFluidStorage(be) : null,
                 ModBlockEntities.DEVICE_TYPE.get());
@@ -50,12 +50,13 @@ public final class FabricCapabilities {
 
     private static Storage<ItemVariant> ofPort(ItemPort port) {
         return itemStorage(port.getSlots(), port::getStackInSlot, port::insertItem, port::extractItem,
-                port::isItemValid, -1);
+                port::isItemValid, -1, null);
     }
 
     private static Storage<ItemVariant> itemStorage(int slots, SlotReader reader, Inserter inserter,
-                                                     Extractor extractor, Validator validator, int outputSlot) {
-        return new ItemStorageImpl(slots, reader, inserter, extractor, validator, outputSlot);
+                                                     Extractor extractor, Validator validator, int outputSlot,
+                                                     Restorer restorer) {
+        return new ItemStorageImpl(slots, reader, inserter, extractor, validator, outputSlot, restorer);
     }
 
     @FunctionalInterface
@@ -78,7 +79,12 @@ public final class FabricCapabilities {
         boolean valid(int slot, ItemStack stack);
     }
 
-    private record Change(int slot, ItemVariant resource, long amount, boolean insertion) {
+    @FunctionalInterface
+    private interface Restorer {
+        void restore(int slot, ItemStack stack);
+    }
+
+    private record Change(int slot, ItemVariant resource, long amount, boolean insertion, ItemStack previous) {
     }
 
     private static final class ItemStorageImpl implements Storage<ItemVariant> {
@@ -89,15 +95,17 @@ public final class FabricCapabilities {
         private final Extractor extractor;
         private final Validator validator;
         private final int outputSlot;
+        private final Restorer restorer;
 
         private ItemStorageImpl(int slots, SlotReader reader, Inserter inserter, Extractor extractor,
-                                Validator validator, int outputSlot) {
+                                Validator validator, int outputSlot, Restorer restorer) {
             this.slots = slots;
             this.reader = reader;
             this.inserter = inserter;
             this.extractor = extractor;
             this.validator = validator;
             this.outputSlot = outputSlot;
+            this.restorer = restorer;
         }
 
         @Override
@@ -116,7 +124,7 @@ public final class FabricCapabilities {
                 ItemStack remaining = this.inserter.insert(slot, stack, false);
                 long moved = count - remaining.getCount();
                 if (moved > 0) {
-                    changes.add(new Change(slot, resource, moved, true));
+                    changes.add(new Change(slot, resource, moved, true, ItemStack.EMPTY));
                     inserted += moved;
                 }
             }
@@ -147,18 +155,26 @@ public final class FabricCapabilities {
                     continue;
                 }
                 int count = (int) Math.min(maxAmount - extracted, Integer.MAX_VALUE);
+                ItemStack previous = current.copy();
                 ItemStack result = this.extractor.extract(slot, count, false);
                 if (result.isEmpty()) {
                     continue;
                 }
-                changes.add(new Change(slot, ItemVariant.of(result), result.getCount(), false));
+                changes.add(new Change(slot, ItemVariant.of(result), result.getCount(), false, previous));
                 extracted += result.getCount();
             }
             if (!changes.isEmpty()) {
                 transaction.addCloseCallback((context, result) -> {
                     if (result.wasAborted()) {
-                        for (Change change : changes) {
-                            this.inserter.insert(change.slot(), change.resource().toStack((int) change.amount()), false);
+                        if (this.restorer != null) {
+                            for (int i = changes.size() - 1; i >= 0; i--) {
+                                Change change = changes.get(i);
+                                this.restorer.restore(change.slot(), change.previous().copy());
+                            }
+                        } else {
+                            for (Change change : changes) {
+                                this.inserter.insert(change.slot(), change.resource().toStack((int) change.amount()), false);
+                            }
                         }
                     }
                 });

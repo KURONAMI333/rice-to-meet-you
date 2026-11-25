@@ -12,6 +12,7 @@ val fabricApiVersion = stonecutter.properties["deps.fabric_api"] as String
 val javaVersion = (stonecutter.properties["deps.java"] as String).toInt()
 val modId = rootProject.property("mod_id") as String
 val modVersion = rootProject.property("version") as String
+val minecraftVersionRange = "~$mcVersion"
 
 group = "com.kuronami.ricetomeetyou"
 version = "$modVersion+$mcVersion"
@@ -78,6 +79,7 @@ tasks.named<ProcessResources>("processResources") {
         "version" to modVersion,
         "group" to project.group,
         "minecraft_version" to mcVersion,
+        "minecraft_version_range" to minecraftVersionRange,
         "fabric_version" to fabricApiVersion,
         "fabric_loader_version" to fabricLoaderVersion,
         "mod_name" to rootProject.property("mod_name"),

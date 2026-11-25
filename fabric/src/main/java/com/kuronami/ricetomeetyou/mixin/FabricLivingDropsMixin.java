@@ -26,6 +26,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 @Mixin(LivingEntity.class)
 public abstract class FabricLivingDropsMixin {
 
+    //? if >=1.21 {
     @Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
     private void riceToMeetYouBeginDrops(ServerLevel level, DamageSource source, CallbackInfo ci) {
         FabricDropCapture.begin(null);
@@ -33,6 +34,21 @@ public abstract class FabricLivingDropsMixin {
 
     @Inject(method = "dropAllDeathLoot", at = @At("RETURN"))
     private void riceToMeetYouFinishDrops(ServerLevel level, DamageSource source, CallbackInfo ci) {
+        riceToMeetYouApplyDrops(level, source);
+    }
+    //?} else {
+    /*@Inject(method = "dropAllDeathLoot(Lnet/minecraft/world/damagesource/DamageSource;)V", at = @At("HEAD"))
+    private void riceToMeetYouBeginDrops(DamageSource source, CallbackInfo ci) {
+        FabricDropCapture.begin(null);
+    }
+
+    @Inject(method = "dropAllDeathLoot(Lnet/minecraft/world/damagesource/DamageSource;)V", at = @At("RETURN"))
+    private void riceToMeetYouFinishDrops(DamageSource source, CallbackInfo ci) {
+        riceToMeetYouApplyDrops((ServerLevel) ((LivingEntity) (Object) this).level(), source);
+    }
+    *///?}
+
+    private void riceToMeetYouApplyDrops(ServerLevel level, DamageSource source) {
         List<ItemEntity> drops = new ArrayList<>(FabricDropCapture.end());
         Set<ItemEntity> spawned = new HashSet<>(drops);
         EventAdapters.LivingDropsEvent event = new EventAdapters.LivingDropsEvent(

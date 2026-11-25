@@ -17,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 @Mixin(ServerLevel.class)
 public abstract class FabricGameEventMixin {
 
+    //? if >=1.21 {
     @Inject(method = "gameEvent(Lnet/minecraft/core/Holder;Lnet/minecraft/world/phys/Vec3;"
             + "Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V",
             at = @At("HEAD"), cancellable = true)
@@ -28,4 +29,17 @@ public abstract class FabricGameEventMixin {
             ci.cancel();
         }
     }
+    //?} else {
+    /*@Inject(method = "gameEvent(Lnet/minecraft/world/level/gameevent/GameEvent;Lnet/minecraft/world/phys/Vec3;"
+            + "Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V",
+            at = @At("HEAD"), cancellable = true)
+    private void riceToMeetYouGameEvent(GameEvent event, Vec3 position, GameEvent.Context context,
+                                        CallbackInfo ci) {
+        EventAdapters.VanillaGameEvent adapter = new EventAdapters.VanillaGameEvent(context.sourceEntity());
+        EffectEvents.onVanillaGameEvent(adapter);
+        if (adapter.isCanceled()) {
+            ci.cancel();
+        }
+    }
+    *///?}
 }

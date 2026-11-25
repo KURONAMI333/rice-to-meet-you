@@ -11,7 +11,7 @@ import net.minecraft.world.entity.animal.Cow;
 public final class WagyuRenderer {
 
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/wagyu.png");
+            com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "textures/entity/wagyu.png");
 
     private WagyuRenderer() {
     }

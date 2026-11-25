@@ -34,15 +34,15 @@ public final class PlacedModels {
     public static ResourceLocation modelIdForFile(ResourceLocation file) {
         String path = file.getPath();
         String name = path.substring(MODELS.length(), path.length() - SUFFIX.length());
-        return ResourceLocation.fromNamespaceAndPath(file.getNamespace(), name);
+        return com.kuronami.ricetomeetyou.compat.RL.of(file.getNamespace(), name);
     }
 
     public static ResourceLocation modelId(String itemId) {
-        return modelId(ResourceLocation.parse(itemId));
+        return modelId(com.kuronami.ricetomeetyou.compat.RL.of(itemId));
     }
 
     static ResourceLocation modelId(ResourceLocation itemId) {
-        return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(), FOLDER + itemId.getPath());
+        return com.kuronami.ricetomeetyou.compat.RL.of(itemId.getNamespace(), FOLDER + itemId.getPath());
     }
 
     /** Returns null when the dish has no placed model, so the caller falls back to item drawing. */
@@ -62,7 +62,7 @@ public final class PlacedModels {
 
     /** Whole-vessel model (block coordinates of the vessel), or null. */
     static BakedModel bakedWhole(ResourceLocation itemId) {
-        return baked(ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(), WHOLE + itemId.getPath()));
+        return baked(com.kuronami.ricetomeetyou.compat.RL.of(itemId.getNamespace(), WHOLE + itemId.getPath()));
     }
 
     static void render(BakedModel model, PoseStack pose, VertexConsumer consumer, int light, int overlay) {

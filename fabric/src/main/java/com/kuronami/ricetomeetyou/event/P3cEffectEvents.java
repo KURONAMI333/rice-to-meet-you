@@ -1,6 +1,6 @@
 package com.kuronami.ricetomeetyou.event;
 
-import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,16 +25,16 @@ public final class P3cEffectEvents {
         MobEffectInstance instance = event.getEffectInstance();
         int duration = instance.getDuration();
         int amplifier = instance.getAmplifier();
-        if (instance.is(ModMobEffects.omori())) {
+        if (Fx.isEffect(instance.getEffect(), Fx.omori())) {
             target.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, duration, amplifier));
-        } else if (instance.is(ModMobEffects.iki())) {
+        } else if (Fx.isEffect(instance.getEffect(), Fx.iki())) {
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, duration, 2));
-        } else if (instance.is(ModMobEffects.yuagari())) {
+        } else if (Fx.isEffect(instance.getEffect(), Fx.yuagari())) {
             target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, duration, 1));
-        } else if (instance.is(ModMobEffects.bukkake())) {
+        } else if (Fx.isEffect(instance.getEffect(), Fx.bukkake())) {
             target.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, duration));
         }
-        if (target instanceof ServerPlayer player && instance.is(ModMobEffects.mashimashi())) {
+        if (target instanceof ServerPlayer player && Fx.isEffect(instance.getEffect(), Fx.mashimashi())) {
             // 満腹度の上限は FoodData 側（MashimashiFoodCapMixin）で効果中だけ上げる。持ち主を先に渡しておく。
             MashimashiFoodOwner.bind(player);
         }

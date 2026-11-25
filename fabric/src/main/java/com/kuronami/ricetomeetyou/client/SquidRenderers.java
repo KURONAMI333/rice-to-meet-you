@@ -46,11 +46,11 @@ public final class SquidRenderers {
     }
 
     private static ModelLayerLocation layer(String name) {
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", name), "main");
+        return new ModelLayerLocation(com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", name), "main");
     }
 
     private static ResourceLocation texture(String name) {
-        return ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/" + name);
+        return com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "textures/entity/" + name);
     }
 
     public static void registerLayers() {
@@ -119,8 +119,12 @@ public final class SquidRenderers {
         }
 
         @Override
+        //? if >=1.21 {
         protected void setupRotations(T squid, PoseStack pose, float bob, float yBodyRot, float partialTick,
                 float scale) {
+        //?} else {
+        /*protected void setupRotations(T squid, PoseStack pose, float bob, float yBodyRot, float partialTick) {
+        *///?}
             float xRot = Mth.lerp(partialTick, squid.xBodyRotO, squid.xBodyRot);
             float zRot = Mth.lerp(partialTick, squid.zBodyRotO, squid.zBodyRot);
             pose.translate(0.0F, 0.5F, 0.0F);

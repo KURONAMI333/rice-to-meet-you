@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.event;
 
+import com.kuronami.ricetomeetyou.platform.fabric.Fx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -28,7 +29,7 @@ public final class P5EffectEvents {
         }
         MobEffectInstance instance = event.getEffectInstance();
         P5EffectBehaviors.mirrorMapped(target, instance);
-        if (instance.is(com.kuronami.ricetomeetyou.register.ModMobEffects.hottoSuru())) {
+        if (Fx.isEffect(instance.getEffect(), Fx.hottoSuru())) {
             P5EffectBehaviors.halveBadEffects(target);
         }
     }
@@ -73,7 +74,7 @@ public final class P5EffectEvents {
             event.setCanceled(true);
             return;
         }
-        if (victim.hasEffect(com.kuronami.ricetomeetyou.register.ModMobEffects.kiin())
+        if (victim.hasEffect(Fx.kiin())
                 && event.getSource().is(DamageTypes.LAVA)) {
             event.setAmount(P5EffectBehaviors.lavaDamage(event.getAmount()));
         }

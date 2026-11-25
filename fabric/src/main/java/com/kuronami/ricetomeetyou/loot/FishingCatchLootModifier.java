@@ -25,7 +25,7 @@ public class FishingCatchLootModifier {
      * modifier has to look at the top-level id and find the fish in the result.
      */
     public static final ResourceLocation FISHING =
-            ResourceLocation.fromNamespaceAndPath("minecraft", "gameplay/fishing");
+            com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "gameplay/fishing");
 
     /** Chance that a caught cod or salmon becomes one of this mod's fish (DESIGN 4.2.2: vanilla shares drop). */
     public static final float REPLACE_CHANCE = 0.3F;
@@ -47,8 +47,12 @@ public class FishingCatchLootModifier {
      */
     public static ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context,
                                                    LootTable table) {
+        //? if >=1.21 {
         LootTable fishing = context.getLevel().getServer().reloadableRegistries()
                 .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, FISHING));
+        //?} else {
+        /*LootTable fishing = context.getLevel().getServer().getLootData().getLootTable(FISHING);
+        *///?}
         if (table != fishing) {
             return generatedLoot;
         }

@@ -18,7 +18,7 @@ public final class TrapJadeProvider implements IServerDataProvider<BlockAccessor
 
     public static final TrapJadeProvider INSTANCE = new TrapJadeProvider();
 
-    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "trap");
+    private static final ResourceLocation UID = com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "trap");
     private static final String CATCHES = "washokuCatches";
     private static final String CAPACITY = "washokuTrapCapacity";
 
