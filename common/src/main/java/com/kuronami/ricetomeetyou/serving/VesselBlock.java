@@ -163,7 +163,12 @@ public class VesselBlock extends Block implements EntityBlock {
     //?} else {
     /*public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hitResult) {
-        return useItemOn(player.getItemInHand(hand), state, level, pos, player, hand, hitResult);
+        InteractionResult result = useItemOn(player.getItemInHand(hand), state, level, pos, player,
+                hand, hitResult);
+        if (result != InteractionResult.PASS || hand != InteractionHand.MAIN_HAND) {
+            return result;
+        }
+        return useWithoutItem(state, level, pos, player, hitResult);
     }
 
     private InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
