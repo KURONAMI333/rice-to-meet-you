@@ -90,7 +90,7 @@ dependencies {
     compileOnly("org.jetbrains:annotations:24.1.0")
     annotationProcessor("org.spongepowered:mixin:0.8.5-SNAPSHOT:processor")
     // JEI の API だけをコンパイル時に参照する (実行時は JEI 導入者だけが持つ)。
-    compileOnly("mezz.jei:jei-1.20.1-common-api:15.74.0.234") { isTransitive = false }
+    compileOnly("mezz.jei:jei-1.20.1-common-api:15.20.0.116") { isTransitive = false }
     // EMI は任意。API だけをコンパイル時に参照し、配布 JAR には入れない。
     compileOnly("maven.modrinth:emi:1.1.24+1.20.1+forge")
     // Jade も任意。ツールチップの API だけをコンパイル時に参照する。
