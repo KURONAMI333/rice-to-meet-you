@@ -18,6 +18,7 @@ val washoku1201Out: File = (project.findProperty("washoku.resources.1201.out") a
 // worldgen / loot_modifiers / neoforge / tags/worldgen は 1.20.1 でも形が変わらないので対象外。
 val washoku1201Plural = linkedMapOf(
     "recipe" to "recipes",
+    "structure" to "structures",
     "loot_table" to "loot_tables",
     "advancement" to "advancements",
     "predicate" to "predicates",

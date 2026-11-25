@@ -45,6 +45,8 @@ import com.kuronami.ricetomeetyou.storage.FoodContainerBlockEntity;
 import com.kuronami.ricetomeetyou.storage.ItemPort;
 import com.kuronami.ricetomeetyou.storage.ToolRackBlockEntity;
 
+import java.util.function.Supplier;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.MinecraftForge;
@@ -214,10 +216,10 @@ public class RiceToMeetYouForge {
 
     private static void attachCapabilities(AttachCapabilitiesEvent<BlockEntity> event) {
         BlockEntity blockEntity = event.getObject();
-        ItemPort port = itemPortOf(blockEntity);
-        if (port != null) {
+        Supplier<ItemPort> portSupplier = itemPortSupplier(blockEntity);
+        if (portSupplier != null) {
             event.addCapability(new ResourceLocation(RiceToMeetYou.MODID, "item_port"),
-                    ItemPortHandler.provider(port));
+                    ItemPortHandler.lazy(portSupplier));
         }
         if (blockEntity instanceof DeviceBlockEntity device) {
             event.addCapability(new ResourceLocation(RiceToMeetYou.MODID, "device"),
@@ -225,27 +227,27 @@ public class RiceToMeetYouForge {
         }
     }
 
-    private static ItemPort itemPortOf(BlockEntity blockEntity) {
+    private static Supplier<ItemPort> itemPortSupplier(BlockEntity blockEntity) {
         if (blockEntity instanceof PrepTableBlockEntity prepTable) {
-            return prepTable.itemPort();
+            return prepTable::itemPort;
         }
         if (blockEntity instanceof FishTankBlockEntity fishTank) {
-            return fishTank.itemPort();
+            return fishTank::itemPort;
         }
         if (blockEntity instanceof IsoTubBlockEntity isoTub) {
-            return isoTub.itemPort();
+            return isoTub::itemPort;
         }
         if (blockEntity instanceof TrapBlockEntity trap) {
-            return trap.itemPort();
+            return trap::itemPort;
         }
         if (blockEntity instanceof ServingVesselBlockEntity vessel) {
-            return vessel.itemPort();
+            return vessel::itemPort;
         }
         if (blockEntity instanceof FoodContainerBlockEntity container) {
-            return container.itemPort();
+            return container::itemPort;
         }
         if (blockEntity instanceof ToolRackBlockEntity toolRack) {
-            return toolRack.itemPort();
+            return toolRack::itemPort;
         }
         return null;
     }

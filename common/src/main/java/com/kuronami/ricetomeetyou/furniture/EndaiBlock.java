@@ -4,6 +4,9 @@ import com.kuronami.ricetomeetyou.serving.TableSurface;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
+//? if <1.21 {
+import net.minecraft.world.InteractionHand;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -40,6 +43,14 @@ public final class EndaiBlock extends TableFurnitureBlock implements SeatBlock {
     public double seatHeight() {
         return SEAT_HEIGHT;
     }
+
+    //? if <1.21 {
+    /*@Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                 InteractionHand hand, BlockHitResult hit) {
+        return super.use(state, level, pos, player, hand, hit);
+    }
+    *///?}
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {

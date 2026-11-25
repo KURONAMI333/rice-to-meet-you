@@ -6,8 +6,10 @@ import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if <1.21 {
+import net.minecraft.world.InteractionHand;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.DispenserMenu;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -55,8 +57,12 @@ public final class IsoTubBlock extends Block implements EntityBlock {
     }
 
     //? if <1.21 {
-    /*public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                  InteractionHand hand, BlockHitResult hit) {
+    /*@Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                 InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
         return useWithoutItem(state, level, pos, player, hit);
     }
     *///?}

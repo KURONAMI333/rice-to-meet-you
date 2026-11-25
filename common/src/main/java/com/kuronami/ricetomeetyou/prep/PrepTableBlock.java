@@ -111,10 +111,12 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
     //?} else {
     /*public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hitResult) {
-        if (player.getItemInHand(hand).isEmpty()) {
-            return useWithoutItem(state, level, pos, player, hitResult);
+        InteractionResult result = useItemOn(player.getItemInHand(hand), state, level, pos, player,
+                hand, hitResult);
+        if (result != InteractionResult.PASS || hand != InteractionHand.MAIN_HAND) {
+            return result;
         }
-        return useItemOn(player.getItemInHand(hand), state, level, pos, player, hand, hitResult);
+        return useWithoutItem(state, level, pos, player, hitResult);
     }
 
     private InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,

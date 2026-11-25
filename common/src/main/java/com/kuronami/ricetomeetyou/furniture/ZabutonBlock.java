@@ -1,8 +1,10 @@
 package com.kuronami.ricetomeetyou.furniture;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if <1.21 {
+import net.minecraft.world.InteractionHand;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.server.level.ServerLevel;
@@ -41,8 +43,12 @@ public final class ZabutonBlock extends Block implements SeatBlock {
     }
 
     //? if <1.21 {
-    /*public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                  InteractionHand hand, BlockHitResult hit) {
+    /*@Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                 InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
         return useWithoutItem(state, level, pos, player, hit);
     }
     *///?}
