@@ -172,13 +172,8 @@ public final class ForgeTestSupport {
             }
         }
     }
-    public static net.minecraft.world.inventory.TransientCraftingContainer grid(java.util.List<ItemStack> stacks) {
-        net.minecraft.world.inventory.TransientCraftingContainer container =
-                new net.minecraft.world.inventory.TransientCraftingContainer(null, 3, 1) {
-                    @Override
-                    public void setChanged() {
-                    }
-                };
+    public static net.minecraft.world.Container grid(java.util.List<ItemStack> stacks) {
+        net.minecraft.world.SimpleContainer container = new net.minecraft.world.SimpleContainer(3);
         for (int i = 0; i < stacks.size() && i < 3; i++) {
             container.setItem(i, stacks.get(i));
         }
