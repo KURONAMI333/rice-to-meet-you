@@ -209,11 +209,11 @@ public class MillDryingSteamPoundGameTests {
                 if (!helper.getLevel().getBlockState(up).isAir()) {
                     helper.getLevel().setBlock(up, Blocks.AIR.defaultBlockState(), 3);
                 }
-                if (up.getY() > abs.getY() + 8) {
-                    break;
-                }
             }
-            check(helper, device.hasSkyAccess(), "open sky was not detected");
+            check(helper, device.hasSkyAccess(), "open sky was not detected: height="
+                    + helper.getLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                            abs.getX(), abs.getZ())
+                    + " y=" + abs.getY() + " above=" + helper.getLevel().getBlockState(abs.above()));
             tick(device, 3);
             check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == Items.HAY_BLOCK,
                     "drying basket did not dry under open sky");

@@ -476,9 +476,6 @@ public class W4aRecipeGameTests {
             if (!helper.getLevel().getBlockState(up).isAir()) {
                 helper.getLevel().setBlock(up, Blocks.AIR.defaultBlockState(), 3);
             }
-            if (up.getY() > abs.getY() + 8) {
-                break;
-            }
         }
     }
 
