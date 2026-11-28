@@ -52,8 +52,10 @@ public final class EventAdapters {
                     new net.minecraft.world.entity.ai.attributes.RangedAttribute(
                             "attribute.rice_to_meet_you.swim_speed", 1.0D, 0.0D, 1024.0D));
 
+    // レジストリに紐づいた holder を使う。Holder.direct だとキーが無く、プレイヤーの保存（一時停止・終了時）で
+    // "Tried to serialize unregistered attribute" によりサーバーが落ちていた
     public static final Holder<net.minecraft.world.entity.ai.attributes.Attribute> SWIM_SPEED =
-            Holder.direct(SWIM_ATTRIBUTE);
+            net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.wrapAsHolder(SWIM_ATTRIBUTE);
 
     private EventAdapters() {
     }
