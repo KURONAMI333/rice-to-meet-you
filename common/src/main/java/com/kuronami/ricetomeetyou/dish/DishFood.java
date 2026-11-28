@@ -12,6 +12,17 @@ import net.minecraft.world.item.ItemStack;
 /** 料理を手に持って食べるための共通の食物成分。満腹の時は食べられない。 */
 public final class DishFood {
 
+    /**
+     * 料理を食べ終わるまでの tick 数。
+     *
+     * <p>1.21.1 の {@code FoodProperties} は既定 1.6 秒（32 tick）で、和食MOD の料理はどれも
+     * fast food にしていない。26.3 の {@code Consumable} も同じ 1.6 秒にする（P10-B）。
+     */
+    public static final int EAT_TICKS = 32;
+
+    /** {@link #EAT_TICKS} を秒で表した値。26.3 の {@code consume_seconds} に渡す。 */
+    public static final float EAT_SECONDS = EAT_TICKS / 20.0F;
+
     public static final FoodProperties PROPERTIES = com.kuronami.ricetomeetyou.compat.Numeric.food(6, 0.4F);
 
     private DishFood() {
@@ -48,9 +59,10 @@ public final class DishFood {
         stack.set(DataComponents.CONSUMABLE, consumable());
     }
 
-    private static net.minecraft.world.item.component.Consumable consumable() {
+    // 26.3 の料理の食べ方。1.21.1 の FoodProperties の既定と同じ 1.6 秒。テストから直接確かめる。
+    static net.minecraft.world.item.component.Consumable consumable() {
         return net.minecraft.world.item.component.Consumable.builder()
-                .consumeSeconds(0.8F)
+                .consumeSeconds(EAT_SECONDS)
                 .animation(net.minecraft.world.item.ItemUseAnimation.EAT)
                 .sound(net.minecraft.sounds.SoundEvents.GENERIC_EAT)
                 .hasConsumeParticles(true).build();

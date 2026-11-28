@@ -47,6 +47,9 @@ public final class PlacedModels {
     private static final String MODELS = "models/";
     private static final String WHOLE = "whole/";
 
+    /** 器の空き升目に出す影の濃さ。全バージョンで同じ値にする。 */
+    static final float GHOST_ALPHA = 0.35F;
+
     //? if >=1.21.11 {
     /*private static final Map<Identifier, StandaloneModelKey<BlockStateModel>> KEYS = new HashMap<>();
     *///?}
@@ -158,7 +161,7 @@ public final class PlacedModels {
                 for (BakedQuad quad : part.getQuads(null)) {
                     for (int vertex = 0; vertex < 4; vertex++) {
                         int color = quad.bakedColors().color(vertex);
-                        int alpha = (int) (((color >>> 24) & 0xFF) * 0.35F);
+                        int alpha = (int) (((color >>> 24) & 0xFF) * GHOST_ALPHA);
                         instance.setColor(vertex, (color & 0x00FFFFFF) | (alpha << 24));
                     }
                     buffer.putBakedQuad(p, quad, instance);

@@ -40,7 +40,7 @@ public class GatherGameTests {
 
     private static final BlockPos TRAP = new BlockPos(1, 2, 1);
     private static final BlockPos PLAYER = new BlockPos(1, 2, 1);
-    private static final BlockPos FISH = new BlockPos(1, 2, 3);
+    private static final BlockPos FISH = new BlockPos(1, 2, 2);
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")

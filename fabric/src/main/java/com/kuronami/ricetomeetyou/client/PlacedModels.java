@@ -41,6 +41,9 @@ public final class PlacedModels {
     private static final String MODELS = "models/";
     private static final String WHOLE = "whole/";
 
+    /** 器の空き升目に出す影の濃さ。全バージョンで同じ値にする。 */
+    static final float GHOST_ALPHA = 0.35F;
+
     //? if >=1.21.11 {
     /*private static final Map<Identifier, ExtraModelKey<BlockStateModel>> KEYS = new HashMap<>();
 

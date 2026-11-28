@@ -163,7 +163,8 @@ import net.minecraft.world.item.Items;
             } else {
                 pose.translate(ghost.position()[0], state.shadowY, ghost.position()[1]);
                 pose.scale(0.38F, 0.38F, 0.38F);
-                ghost.item().submit(pose, collector, state.light, OverlayTexture.NO_OVERLAY, 0);
+                ghost.item().submit(pose, new GhostItemSubmit(collector, PlacedModels.GHOST_ALPHA), state.light,
+                        OverlayTexture.NO_OVERLAY, 0);
             }
             pose.popPose();
         }
@@ -279,7 +280,7 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
 
         @Override
         public VertexConsumer setColor(int red, int green, int blue, int alpha) {
-            this.delegate.setColor(red, green, blue, (int) (alpha * 0.35F));
+            this.delegate.setColor(red, green, blue, (int) (alpha * PlacedModels.GHOST_ALPHA));
             return this;
         }
 
@@ -324,7 +325,7 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
 
         @Override
         public VertexConsumer color(int red, int green, int blue, int alpha) {
-            this.delegate.color(red, green, blue, (int) (alpha * 0.35F));
+            this.delegate.color(red, green, blue, (int) (alpha * PlacedModels.GHOST_ALPHA));
             return this;
         }
 
