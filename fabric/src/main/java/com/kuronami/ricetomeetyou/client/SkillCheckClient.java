@@ -189,6 +189,11 @@ public final class SkillCheckClient {
         warningPlayed = false;
     }
 
+    /** 手作業中は跳ばせない。SPACE は判定のキーでもあり、跳ぶと視線が台から外れて作業が切れる（NeoForge の onMovement と同じ） */
+    public static boolean suppressesJump() {
+        return isActive() || activeWork != null;
+    }
+
     public static boolean isActive() {
         return bandCenter != null;
     }
