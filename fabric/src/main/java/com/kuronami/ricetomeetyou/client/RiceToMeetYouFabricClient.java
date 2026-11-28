@@ -4,6 +4,11 @@ import com.kuronami.ricetomeetyou.network.WorkNetwork;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+//? if >=26.1 {
+/*import com.kuronami.ricetomeetyou.recipeview.ClientRecipeSync;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
+*///?}
 //? if >=26.3 {
 /*import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 *///?} else {
@@ -40,6 +45,13 @@ public class RiceToMeetYouFabricClient implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(SkillCheckKeyMappings.SKILL_CHECK);
         //?}
         ClientTickEvents.END_CLIENT_TICK.register(client -> SkillCheckClient.onClientTick());
+        //? if >=26.1 {
+        /*// レシピの同期は JEI の有無に依らず必要。JEI プラグイン側で登録すると JEI 無しで空のままになる
+        ClientRecipeSynchronizedEvent.EVENT.register(
+                (client, synced) -> ClientRecipeSync.set(synced.recipes()));
+        ClientPlayConnectionEvents.DISCONNECT.register(
+                (handler, client) -> ClientRecipeSync.clear());
+        *///?}
         WorkNetwork.registerClient();
     }
 }

@@ -12,6 +12,7 @@ import com.kuronami.ricetomeetyou.quality.QualityRules;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
+import com.kuronami.ricetomeetyou.register.ModRecipes;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkResult;
 import com.kuronami.ricetomeetyou.work.WorkSite;
@@ -216,7 +217,24 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     @SuppressWarnings("unchecked")
     private RecipeType<DeviceRecipe> recipeType(DeviceKind kind) {
         Object raw = BuiltInRegistries.RECIPE_TYPE.get(kind.recipeTypeId());
-        return raw instanceof RecipeType<?> type ? (RecipeType<DeviceRecipe>) type : null;
+        if (raw instanceof RecipeType<?> type) {
+            return (RecipeType<DeviceRecipe>) type;
+        }
+        // 26.3 では BuiltInRegistries の静的インスタンスに MOD の recipe type が無い。登録済み holder を直接引く。
+        return switch (kind) {
+            case KAMA -> ModRecipes.KAMADO_TYPE.get();
+            case SHIKOMI_DARU -> ModRecipes.FERMENTATION_TYPE.get();
+            case SUSHI_OKE -> ModRecipes.SUSHI_MIXING_TYPE.get();
+            case POT -> ModRecipes.POT_TYPE.get();
+            case PAN -> ModRecipes.PAN_TYPE.get();
+            case TAKOYAKI_PLATE -> ModRecipes.TAKOYAKI_TYPE.get();
+            case FRYER -> ModRecipes.FRYER_TYPE.get();
+            case GRILL -> ModRecipes.GRILL_TYPE.get();
+            case STONE_MILL -> ModRecipes.GRINDING_TYPE.get();
+            case DRYING_BASKET -> ModRecipes.DRYING_TYPE.get();
+            case STEAMER -> ModRecipes.STEAMING_TYPE.get();
+            case MORTAR -> ModRecipes.POUNDING_TYPE.get();
+        };
     }
 
     public boolean startHandWork(UUID worker) {

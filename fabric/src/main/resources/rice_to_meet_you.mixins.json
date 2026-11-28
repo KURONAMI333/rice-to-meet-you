@@ -44,7 +44,8 @@
   ],
   "client": [
     "LocalPlayerNoSlowMixin",
-    "FabricTipsyCameraMixin"${range_select_mixin}
+    "FabricTipsyCameraMixin"${range_select_mixin},
+    "SkillCheckKeyPressMixin"
   ],
   "injectors": {
     "defaultRequire": 1

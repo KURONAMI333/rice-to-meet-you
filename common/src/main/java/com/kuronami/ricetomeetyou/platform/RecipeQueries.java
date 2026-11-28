@@ -12,9 +12,9 @@ import com.kuronami.ricetomeetyou.compat.RecipeHolder;
 *///?}
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-//? if >=1.21.11 {
-/*import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.crafting.RecipeManager;
+//? if >=26.1 {
+/*import net.minecraft.world.item.crafting.RecipeManager;
+import com.kuronami.ricetomeetyou.recipeview.ClientRecipeSync;
 *///?}
 
 /** Lists every registered recipe of a type, independent of the recipe-manager API change. */
@@ -26,8 +26,11 @@ public final class RecipeQueries {
     //? if >=1.21 {
     @SuppressWarnings("unchecked")
     public static <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> allOf(Level level, RecipeType<T> type) {
-        //? if >=1.21.11 {
-        /*RecipeManager manager = ((ServerLevel) level).recipeAccess();
+        //? if >=26.1 {
+        /*if (level.isClientSide()) {
+            return ClientRecipeSync.getAllOfType(type);
+        }
+        RecipeManager manager = (RecipeManager) level.recipeAccess();
         return manager.getRecipes().stream()
                 .filter(holder -> holder.value().getType() == type)
                 .map(holder -> (RecipeHolder<T>) holder)

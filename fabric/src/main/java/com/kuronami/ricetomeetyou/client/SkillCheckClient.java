@@ -157,8 +157,31 @@ public final class SkillCheckClient {
         needleStartMillis = nowMillis() + SkillCheckConfig.WARNING_LEAD_MILLIS.get();
         lastOutcome = null;
         warningPlayed = false;
+        // 針が出る前の押下を持ち越さない。押しっぱなしのキーは離してからでないと判定しない
+        while (SkillCheckKeyMappings.SKILL_CHECK.consumeClick()) {
+            // drain
+        }
+        spaceWasDown = isSpaceDown();
         playSound(SoundEvents.UI_BUTTON_CLICK.value());
         playWorkSound(HandWorkSoundPhase.NEEDLE);
+    }
+
+    /** KeyboardHandler.keyPress から押下の瞬間に呼ぶ。NeoForge の InputEvent.Key と同じ時機で判定する。 */
+    public static void onRawKeyPress() {
+        if (!isActive() || !canOperate()) {
+            return;
+        }
+        long elapsed = nowMillis() - SkillCheckConfig.INPUT_DELAY_COMPENSATION_MILLIS.get() - needleStartMillis;
+        if (elapsed < 0) {
+            return;
+        }
+        lastOutcome = SkillCheckJudge.judge(elapsed, bandCenter, SkillCheckSpec.DEFAULT);
+        recordNeedleOutcome(lastOutcome);
+        stopNeedle();
+        // 同じ押下を tick 側の pollKey が拾い直さないようにカウンタを空にする
+        while (SkillCheckKeyMappings.SKILL_CHECK.consumeClick()) {
+            // drain
+        }
     }
 
     public static void stopNeedle() {
@@ -422,11 +445,16 @@ public final class SkillCheckClient {
             return;
         }
 
-        if (!minecraft.options.keyUse.isDown() || isActive()
-                || WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L) {
+        // 針が出ている間は押下を毎 tick 拾う（Mixin が押下瞬間に判定するので、ここは補助経路）
+        if (isActive()) {
+            pollKey();
             return;
         }
 
+        if (!minecraft.options.keyUse.isDown()
+                || WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L) {
+            return;
+        }
         heldMillis = Math.min(totalMillis(), heldMillis + delta);
         if (nextNeedle < activeWork.needleFractions().size()
                 && heldMillis >= activeWork.needleFractions().get(nextNeedle) * totalMillis()) {
@@ -439,7 +467,6 @@ public final class SkillCheckClient {
         if (heldMillis >= totalMillis()) {
             completeActive();
         }
-        pollKey();
     }
 
     private static void pollKey() {
@@ -447,12 +474,7 @@ public final class SkillCheckClient {
             spaceWasDown = false;
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
-        //? if >=26.3 {
-        /*boolean spaceDown = InputConstants.isKeyDown(InputConstants.KEY_SPACE);
-        *///?} else {
-        boolean spaceDown = InputConstants.isKeyDown(minecraft.getWindow().getWindow(), GLFW.GLFW_KEY_SPACE);
-        //?}
+        boolean spaceDown = isSpaceDown();
         boolean pressed = SkillCheckKeyMappings.SKILL_CHECK.consumeClick() || (spaceDown && !spaceWasDown);
         spaceWasDown = spaceDown;
         if (!pressed) {
@@ -465,6 +487,14 @@ public final class SkillCheckClient {
         lastOutcome = SkillCheckJudge.judge(elapsed, bandCenter, SkillCheckSpec.DEFAULT);
         recordNeedleOutcome(lastOutcome);
         stopNeedle();
+    }
+
+    private static boolean isSpaceDown() {
+        //? if >=26.3 {
+        /*return InputConstants.isKeyDown(InputConstants.KEY_SPACE);
+        *///?} else {
+        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_KEY_SPACE);
+        //?}
     }
 
     //? if >=26.1 {

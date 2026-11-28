@@ -13,7 +13,6 @@ import com.kuronami.ricetomeetyou.recipeview.RecipeHolders;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog;
 //? if >=26.1 {
 /* import com.kuronami.ricetomeetyou.recipeview.ClientRecipeSync;
-import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
 *///?}
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DeviceView;
 import com.kuronami.ricetomeetyou.register.ModItems;
@@ -60,15 +59,6 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
             *///?}
     private static final RecipeType<ServingDisplay> SERVING_TYPE =
             RecipeType.create(RiceToMeetYou.MODID, "serving", ServingDisplay.class);
-
-    //? if >=26.1 {
-    /* public RiceToMeetYouJeiPlugin() {
-        ClientRecipeSynchronizedEvent.EVENT.register(
-                (client, synced) -> ClientRecipeSync.set(synced.recipes()));
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
-                (handler, client) -> ClientRecipeSync.clear());
-    }
-    *///?}
 
     @Override
     //? if >=1.21.11 {
