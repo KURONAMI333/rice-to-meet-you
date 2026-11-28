@@ -65,6 +65,13 @@ public final class WorkNetwork {
         PayloadTypeRegistry.serverboundPlay().register(WorkCancelPayload.TYPE, WorkCancelPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(RamenOrderPayload.TYPE, RamenOrderPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(WorkStartPayload.TYPE, WorkStartPayload.CODEC);
+
+        ServerPlayNetworking.registerGlobalReceiver(WorkCompletePayload.TYPE,
+                (payload, context) -> handle(payload, context));
+        ServerPlayNetworking.registerGlobalReceiver(WorkCancelPayload.TYPE,
+                (payload, context) -> handleCancel(payload, context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(RamenOrderPayload.TYPE,
+                (payload, context) -> RamenOrderNetwork.handle(payload, context.player()));
         *///?} else if >=1.21 {
         PayloadTypeRegistry.playC2S().register(WorkCompletePayload.TYPE, WorkCompletePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(WorkCancelPayload.TYPE, WorkCancelPayload.CODEC);
