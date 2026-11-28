@@ -20,7 +20,6 @@ import com.kuronami.ricetomeetyou.work.WorkSite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 //? if >=1.21.11 {
 /*import net.minecraft.world.level.storage.ValueInput;
@@ -214,13 +213,10 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return found.map(RecipeHolder::value).orElse(null);
     }
 
-    @SuppressWarnings("unchecked")
+    // 器具ごとのレシピ型は登録済みの holder から直接引く。以前は BuiltInRegistries.RECIPE_TYPE.get(id) を
+    // instanceof で受けていたが、26.x の Registry#get は Optional<Holder.Reference> を返すため常に外れ、
+    // 26.3 では器具がレシピを1件も見つけられなかった（P10-C）。
     private RecipeType<DeviceRecipe> recipeType(DeviceKind kind) {
-        Object raw = BuiltInRegistries.RECIPE_TYPE.get(kind.recipeTypeId());
-        if (raw instanceof RecipeType<?> type) {
-            return (RecipeType<DeviceRecipe>) type;
-        }
-        // 26.3 では BuiltInRegistries の静的インスタンスに MOD の recipe type が無い。登録済み holder を直接引く。
         return switch (kind) {
             case KAMA -> ModRecipes.KAMADO_TYPE.get();
             case SHIKOMI_DARU -> ModRecipes.FERMENTATION_TYPE.get();
