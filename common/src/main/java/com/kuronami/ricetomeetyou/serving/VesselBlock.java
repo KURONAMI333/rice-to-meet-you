@@ -477,7 +477,9 @@ public class VesselBlock extends Block implements EntityBlock {
         }
         com.kuronami.ricetomeetyou.platform.Services.PLATFORM.openMenu(player, new SimpleMenuProvider(
                 (containerId, inventory, menuPlayer) -> {
-                    ServingVesselMenu menu = menuType.create(containerId, inventory);
+                    // サーバー側は型の create を通さず直接作る。Fabric の拡張メニュー型は追加データ無しの
+                    // create(int, Inventory) を例外で拒み、器の画面が開かなかった
+                    ServingVesselMenu menu = new ServingVesselMenu(menuType, containerId, inventory, definition);
                     menu.attachVessel(vessel);
                     return menu;
                 },
