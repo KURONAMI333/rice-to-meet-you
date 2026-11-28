@@ -56,7 +56,12 @@ public class ForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public void openMenu(Player player, MenuProvider provider, BlockPos pos) {
-        player.openMenu(provider);
+        // 位置を追加データで送る。送らないとクライアントのメニューに位置が無く、二郎・一蘭の注文票が開けなかった
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            net.minecraftforge.network.NetworkHooks.openScreen(serverPlayer, provider, pos);
+        } else {
+            player.openMenu(provider);
+        }
     }
 
     @Override
