@@ -2,7 +2,7 @@
   "type": "rice_to_meet_you:sushi_mixing",
   "ingredients": [
     {
-      "item": "rice_to_meet_you:cooked_rice"
+      "tag": "rice_to_meet_you:cooked_rice"
     },
     {
       "item": "rice_to_meet_you:vinegar"

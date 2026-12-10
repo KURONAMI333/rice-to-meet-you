@@ -1,7 +1,10 @@
 {
   "replace": false,
   "values": [
-    "#c:foods/raw_meat",
-    "minecraft:porkchop"
+    "minecraft:porkchop",
+    {
+      "id": "#c:foods/raw_pork",
+      "required": false
+    }
   ]
 }

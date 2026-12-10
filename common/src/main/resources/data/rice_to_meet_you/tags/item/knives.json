@@ -1,7 +1,21 @@
 {
   "values": [
     "rice_to_meet_you:knife",
-    { "id": "#c:tools/knives", "required": false },
-    { "id": "#c:knives", "required": false }
+    {
+      "id": "#c:tools/knives",
+      "required": false
+    },
+    {
+      "id": "#c:knives",
+      "required": false
+    },
+    {
+      "id": "#c:tools/knife",
+      "required": false
+    },
+    {
+      "id": "#farmersdelight:tools/knives",
+      "required": false
+    }
   ]
 }

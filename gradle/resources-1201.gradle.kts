@@ -192,16 +192,40 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                     .replace("\"#c:is_", "\"#rice_to_meet_you:is_")
                 outRel.contains("/tags/") && outRel.endsWith(".json") -> {
                     // c: の慣習タグは 1.20.1 Forge が供給しないので、無くても error ログを出さない形にする。
+                    // 1.20.1 Forge の MOD (Croptopia 等) は forge: 名前空間で同じタグを持つため、
+                    // #c: 参照ごとに #forge: の双子参照 (required:false) を並べる。Fabric 側は forge: を読まないので無害。
+                    // 包丁だけは 1.20.1 側の名前が複数形 (forge:tools/knives) なので写像する。
+                    fun forgeTwin(cTag: String): String {
+                        val path = cTag.removePrefix("#c:")
+                        val mapped = when (path) {
+                            "tools/knife" -> "tools/knives"
+                            else -> path
+                        }
+                        return "#forge:$mapped"
+                    }
                     @Suppress("UNCHECKED_CAST")
                     val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
                     val values = json["values"] as? List<*> ?: emptyList<Any?>()
-                    json["values"] = values.map { entry ->
-                        if (entry is String && entry.startsWith("#c:")) {
-                            linkedMapOf("id" to entry, "required" to false)
-                        } else {
-                            entry
+                    val mapped = mutableListOf<Any?>()
+                    values.forEach { entry ->
+                        when {
+                            entry is String && entry.startsWith("#c:") -> {
+                                mapped.add(linkedMapOf("id" to entry, "required" to false))
+                                mapped.add(linkedMapOf("id" to forgeTwin(entry), "required" to false))
+                            }
+                            entry is Map<*, *> -> {
+                                @Suppress("UNCHECKED_CAST")
+                                val obj = entry as Map<String, Any?>
+                                val id = obj["id"] as? String
+                                mapped.add(entry)
+                                if (id != null && id.startsWith("#c:")) {
+                                    mapped.add(linkedMapOf("id" to forgeTwin(id), "required" to false))
+                                }
+                            }
+                            else -> mapped.add(entry)
                         }
                     }
+                    json["values"] = mapped
                     JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
                 }
                 outRel.contains("/advancements/") -> {
@@ -229,6 +253,17 @@ val generate1201Resources = tasks.register("generate1201Resources") {
             dest.parentFile.mkdirs()
             dest.writeText(outText)
             written++
+            // 自前で提供する c: アイテムタグは forge: 名前空間にも複写する。
+            // 1.20.1 Forge の MOD は forge:tags/items 側しか見ないため (Croptopia 1.20.1 の実測)。
+            // 包丁は forge:tools/knives (複数形) へ写す。
+            if (rel.startsWith("data/c/tags/item/") && rel.endsWith(".json")) {
+                var rest = rel.removePrefix("data/c/tags/item/").removeSuffix(".json")
+                if (rest == "tools/knife") rest = "tools/knives"
+                val forgeDest = File(washoku1201Out, "data/forge/tags/items/$rest.json")
+                forgeDest.parentFile.mkdirs()
+                forgeDest.writeText(outText)
+                written++
+            }
         }
         logger.lifecycle("generate1201Resources: $written files -> ${washoku1201Out}")
     }

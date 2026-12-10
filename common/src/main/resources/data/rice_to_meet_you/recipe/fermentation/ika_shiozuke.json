@@ -3,7 +3,7 @@
   "ingredients": [
     { "item": "rice_to_meet_you:squid_guts" },
     { "item": "rice_to_meet_you:raw_squid" },
-    { "item": "rice_to_meet_you:salt" }
+    { "tag": "rice_to_meet_you:salt" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:ika_shiozuke", "count": 1 },

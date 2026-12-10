@@ -1,9 +1,9 @@
 {
   "type": "rice_to_meet_you:pot",
   "ingredients": [
-    { "item": "rice_to_meet_you:chili" },
-    { "item": "rice_to_meet_you:soy_sauce" },
-    { "item": "rice_to_meet_you:garlic" }
+    { "tag": "rice_to_meet_you:chili" },
+    { "tag": "rice_to_meet_you:soy_sauce" },
+    { "tag": "rice_to_meet_you:garlic" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:ichiran_sauce", "count": 1 },

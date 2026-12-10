@@ -2,7 +2,7 @@
   "type": "rice_to_meet_you:grill",
   "ingredients": [
     { "item": "rice_to_meet_you:salt_onigiri" },
-    { "item": "rice_to_meet_you:soy_sauce" }
+    { "tag": "rice_to_meet_you:soy_sauce" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:yaki_onigiri", "count": 1 },

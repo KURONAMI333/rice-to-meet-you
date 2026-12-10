@@ -1,7 +1,7 @@
 {
   "type": "rice_to_meet_you:grip",
   "input": { "item": "rice_to_meet_you:futomaki_base_3" },
-  "second": { "item": "rice_to_meet_you:scallion" },
+  "second": { "tag": "rice_to_meet_you:scallion" },
   "tool": "rice_to_meet_you:makisu",
   "result": { "id": "rice_to_meet_you:futomaki", "count": 1 }
 }

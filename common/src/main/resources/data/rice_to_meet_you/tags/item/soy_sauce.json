@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "rice_to_meet_you:soy_sauce",
+    {
+      "id": "#c:soy_sauces",
+      "required": false
+    }
+  ]
+}

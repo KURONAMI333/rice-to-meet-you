@@ -2,7 +2,7 @@
   "type": "rice_to_meet_you:pot",
   "ingredients": [
     { "item": "minecraft:beef" },
-    { "item": "rice_to_meet_you:onion" },
+    { "tag": "rice_to_meet_you:onion" },
     { "item": "rice_to_meet_you:sauce" }
   ],
   "water": 0,

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "rice_to_meet_you:cabbage",
+    {
+      "id": "#c:crops/cabbage",
+      "required": false
+    }
+  ]
+}

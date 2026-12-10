@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "rice_to_meet_you:chili",
+    {
+      "id": "#c:crops/chili",
+      "required": false
+    }
+  ]
+}

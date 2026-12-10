@@ -1,7 +1,7 @@
 {
   "type": "rice_to_meet_you:prep_table",
   "input": { "item": "rice_to_meet_you:yakitori_skewer_raw" },
-  "second": { "item": "rice_to_meet_you:scallion" },
+  "second": { "tag": "rice_to_meet_you:scallion" },
   "strokes": 1,
   "result": { "id": "rice_to_meet_you:negima_skewer_raw", "count": 1 }
 }

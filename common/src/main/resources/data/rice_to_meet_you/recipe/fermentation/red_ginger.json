@@ -2,7 +2,7 @@
   "type": "rice_to_meet_you:fermentation",
   "ingredients": [
     {
-      "item": "rice_to_meet_you:ginger"
+      "tag": "rice_to_meet_you:ginger"
     },
     {
       "item": "rice_to_meet_you:vinegar"
