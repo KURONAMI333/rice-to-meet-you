@@ -8,14 +8,18 @@ Bugs and questions: comment on the CurseForge page, or DM @kuronami333 on X (htt
 
 ## Supported Loaders / Versions
 
-| Minecraft | NeoForge |
-|---|:---:|
-| 1.21.1 | ✅ |
+| Minecraft | NeoForge | Forge | Fabric |
+|---|:---:|:---:|:---:|
+| 26.3 | ✅ | — | ✅ |
+| 1.21.1 | ✅ | — | ✅ |
+| 1.20.1 | — | ✅ | ✅ |
+
+Fabric needs Fabric API.
 
 ## Installation
 
-1. Install NeoForge for Minecraft 1.21.1.
-2. Drop the jar into `mods/`.
+1. Install NeoForge, Forge or Fabric (with Fabric API) for your Minecraft version.
+2. Drop the jar for that loader and version into `mods/`.
 
 ## License
 

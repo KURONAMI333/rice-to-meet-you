@@ -146,6 +146,8 @@ tasks.named<ProcessResources>("processResources") {
         "credits" to rootProject.property("credits"),
         "description" to rootProject.property("mod_description"),
         "forge_version" to forgeVersionNumber,
+        // 下限は major まで（47.x の全版で動く API だけを使う）
+        "forge_version_floor" to forgeVersionNumber.substringBefore("."),
         "forge_loader_version_range" to forgeLoaderRange,
         "java_version" to javaVersion
     )

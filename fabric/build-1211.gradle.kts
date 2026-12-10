@@ -80,7 +80,8 @@ tasks.named<ProcessResources>("processResources") {
         "group" to project.group,
         "minecraft_version" to mcVersion,
         "minecraft_version_range" to minecraftVersionRange,
-        "minecraft_version_constraint" to "~" + mcVersion,
+        // ~1.21.1 は 1.21.2〜1.21.11 まで通すので、1.21.1 だけに絞る
+        "minecraft_version_constraint" to ">=$mcVersion <1.21.2",
         "fabric_version" to fabricApiVersion,
         "fabric_loader_version" to fabricLoaderVersion,
         "mod_name" to rootProject.property("mod_name"),

@@ -16,7 +16,7 @@ config = "rice_to_meet_you.mixins.json"
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neoforge_version},)"
+versionRange = "[${neoforge_version_floor},)"
 ordering = "NONE"
 side = "BOTH"
 [[dependencies.${mod_id}]]

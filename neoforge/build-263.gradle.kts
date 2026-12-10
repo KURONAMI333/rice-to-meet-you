@@ -134,6 +134,8 @@ tasks.named<ProcessResources>("processResources") {
         "credits" to rootProject.property("credits"),
         "description" to rootProject.property("mod_description"),
         "neoforge_version" to neoforgeVersion,
+        // 下限は minor まで（開発に使ったパッチ版で古い 21.1.x / 26.3.x の利用者を弾かない）
+        "neoforge_version_floor" to neoforgeVersion.split(".").take(2).joinToString("."),
         "neoforge_loader_version_range" to neoforgeLoaderRange,
         "java_version" to javaVersion,
         "logo_line" to ""
