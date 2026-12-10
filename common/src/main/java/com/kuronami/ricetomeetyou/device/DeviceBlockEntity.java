@@ -12,6 +12,7 @@ import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
+import com.kuronami.ricetomeetyou.register.ModSounds;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkResult;
 import com.kuronami.ricetomeetyou.work.WorkSite;
@@ -36,6 +37,7 @@ import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.Containers;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 //? if >=1.21 {
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -78,6 +80,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     //?}
     private int water;
     private int progress;
+    private int ambienceTicks;
     //? if >=1.21.11 {
     /*private Identifier activeRecipe;
     *///?} else {
@@ -143,14 +146,42 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             return;
         }
         this.activeRecipe = kind.recipeTypeId();
+        this.tickAmbience(kind);
         this.progress++;
         if (this.progress >= WaitTime.requiredTicks(recipe.durationTicks())) {
             this.produce(recipe);
         }
     }
 
+    private void tickAmbience(DeviceKind kind) {
+        if (this.level == null) {
+            return;
+        }
+        int interval;
+        net.minecraft.sounds.SoundEvent sound;
+        switch (kind) {
+            case FRYER, PAN -> {
+                interval = 40;
+                sound = ModSounds.FRY_SIZZLE.get();
+            }
+            case POT, KAMA -> {
+                interval = 60;
+                sound = ModSounds.POT_SIMMER.get();
+            }
+            default -> {
+                return;
+            }
+        }
+        this.ambienceTicks++;
+        if (this.ambienceTicks >= interval) {
+            this.ambienceTicks = 0;
+            this.level.playSound(null, this.worldPosition, sound, SoundSource.BLOCKS, 0.7F, 1.0F);
+        }
+    }
+
     private void resetProgress() {
         this.progress = 0;
+        this.ambienceTicks = 0;
         this.activeRecipe = null;
     }
 
