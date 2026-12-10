@@ -1,0 +1,36 @@
+{
+  "parent": "rice_to_meet_you:rice/prep_table",
+  "criteria": {
+    "has_flour": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:wheat_flour",
+              "rice_to_meet_you:rice_flour"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:wheat_flour"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.flour.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.flour.description"
+    },
+    "x": 3,
+    "y": 0
+  },
+  "requirements": [
+    [
+      "has_flour"
+    ]
+  ]
+}

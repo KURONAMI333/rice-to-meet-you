@@ -68,6 +68,12 @@ public class DiveGearGameTests {
     @GameTest(template = "empty3x3x3")
     public static void wetsuitOnLandLeavesDropsOnGround(GameTestHelper helper) {
         ServerPlayer player = ForgeTestSupport.mockServerPlayerInLevel(helper);
+        // 仮のプレイヤーはワールドの初期地点に置かれる。そこが別のテストの水に重なると「水中」と判定されて結果が揺れるので、
+        // このテスト区画の空気のマスへ移し、判定をこの区画の中だけで決める。
+        BlockPos land = helper.absolutePos(new BlockPos(0, 0, 0));
+        player.setPos(land.getX() + 0.5D, land.getY(), land.getZ() + 0.5D);
+        helper.assertTrue(!player.level().getFluidState(BlockPos.containing(player.getEyePosition())).is(net.minecraft.tags.FluidTags.WATER),
+                "land player is not on land");
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.OAK_LOG);

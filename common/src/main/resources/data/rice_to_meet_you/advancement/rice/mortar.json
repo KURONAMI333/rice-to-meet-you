@@ -1,0 +1,35 @@
+{
+  "parent": "rice_to_meet_you:rice/prep_table",
+  "criteria": {
+    "has_mortar": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:mortar"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:mortar"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.mortar.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.mortar.description"
+    },
+    "x": 2,
+    "y": 1
+  },
+  "requirements": [
+    [
+      "has_mortar"
+    ]
+  ]
+}

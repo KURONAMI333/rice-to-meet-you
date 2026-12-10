@@ -1,0 +1,35 @@
+{
+  "parent": "rice_to_meet_you:rice/knife",
+  "criteria": {
+    "has_prep": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:prep_table"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:prep_table"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.prep_table.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.prep_table.description"
+    },
+    "x": 2,
+    "y": 0
+  },
+  "requirements": [
+    [
+      "has_prep"
+    ]
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "has_rice": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:rice"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:rice"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.root.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.root.description"
+    },
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "has_rice"
+    ]
+  ]
+}
