@@ -154,11 +154,35 @@ fun washoku1201WrapIntProviders(node: Any?, where: String): Boolean {
 // 他ローダーのキーを残すと未知の条件として読まれるため、使わないキーは落とす。
 val washoku1201IsFabric: Boolean = project.path.contains(":fabric:")
 
-fun washoku1201ConvertConditions(json: MutableMap<String, Any?>) {
+fun washoku1201ConvertConditions(json: MutableMap<String, Any?>, where: String) {
     @Suppress("UNCHECKED_CAST")
     val neoforgeConds = json.remove("neoforge:conditions") as? List<Any?>
     @Suppress("UNCHECKED_CAST")
     val fabricConds = json["fabric:load_conditions"] as? List<Any?>
+    // 知っている条件型（neoforge:mod_loaded / fabric:all_mods_loaded / forge:mod_loaded）以外は、
+    // 黙って落とさずビルドを止める（条件を取りこぼすと相手MODなしでもレシピが有効化されてしまう）。
+    neoforgeConds?.forEach { entry ->
+        val map = entry as? Map<*, *>
+            ?: throw GradleException("$where: neoforge:conditions の要素がオブジェクトでない: $entry")
+        if (map["type"] != "neoforge:mod_loaded" || map["modid"] !is String) {
+            throw GradleException("$where: 未知の neoforge condition type: ${map["type"]} (modid=${map["modid"]})")
+        }
+    }
+    fabricConds?.forEach { entry ->
+        val map = entry as? Map<*, *>
+            ?: throw GradleException("$where: fabric:load_conditions の要素がオブジェクトでない: $entry")
+        if (map["condition"] != "fabric:all_mods_loaded" || map["values"] !is List<*>) {
+            throw GradleException("$where: 未知の fabric load condition: ${map["condition"]} (values=${map["values"]})")
+        }
+    }
+    @Suppress("UNCHECKED_CAST")
+    (json["conditions"] as? List<Any?>)?.forEach { entry ->
+        val map = entry as? Map<*, *>
+            ?: throw GradleException("$where: conditions の要素がオブジェクトでない: $entry")
+        if (map["type"] != "forge:mod_loaded") {
+            throw GradleException("$where: 未知の condition type: ${map["type"]}")
+        }
+    }
     if (washoku1201IsFabric) {
         return
     }
@@ -271,7 +295,7 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                     @Suppress("UNCHECKED_CAST")
                     val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
                     washoku1201ConvertRecipe(json, rel)
-                    washoku1201ConvertConditions(json)
+                    washoku1201ConvertConditions(json, rel)
                     JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
                 }
                 isConfiguredFeature -> {
