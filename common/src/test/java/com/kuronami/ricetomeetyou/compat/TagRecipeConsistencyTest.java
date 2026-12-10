@@ -34,7 +34,9 @@ import org.junit.jupiter.api.Test;
 class TagRecipeConsistencyTest {
 
     private static final String MODID = "rice_to_meet_you";
-    private static final Set<String> EXTERNAL_NAMESPACES = Set.of("c", "minecraft", "forge");
+    // farm_and_charm は Tier 2 の条件付きうどんレシピが農場の生地タグを読むために許可する
+    // (対象は farm_and_charm:dough のみ。条件はレシピ側の mod_loaded で守る)。
+    private static final Set<String> EXTERNAL_NAMESPACES = Set.of("c", "minecraft", "forge", "farm_and_charm");
     private static final Pattern REGISTER = Pattern.compile("ITEMS\\.register\\(\"([a-z0-9_]+)\"");
     private static final Pattern BLOCK_ITEM = Pattern.compile(
             "ITEMS\\.register\\(\"([a-z0-9_]+)\",\\s*\\(\\)\\s*->\\s*new\\s+(?:BlockItem|ItemNameBlockItem)");
@@ -142,6 +144,101 @@ class TagRecipeConsistencyTest {
                 "src/main/resources/data/c/tags/item/tools/knife.json")).getAsJsonObject();
         assertTrue(provided.getAsJsonArray("values").toString().contains(MODID + ":knife"),
                 "c:tools/knife must provide this mod's knife");
+    }
+
+    @Test
+    void tier2CompatRecipesAreConditionalAndReferenceRegisteredItems() throws IOException {
+        Path root = commonRoot();
+        Set<String> registered = registeredItemIds(root);
+        Path data = root.resolve("src/main/resources/data");
+        // Create milling (3) と Botany Pots crop (15): 両ローダーの条件が付き、参照する自前アイテム/ブロックが登録済み
+        assertConditionalRecipes(data.resolve("create/recipe/milling"), "create", 3, registered);
+        assertConditionalRecipes(data.resolve("botanypots/recipe/rice_to_meet_you/crop"), "botanypots", 15, registered);
+        // 自前の条件付きレシピ (Farm & Charm の生地 → うどん麺)
+        Path udon = data.resolve(MODID + "/recipe/prep_table/udon_noodles_from_farm_and_charm_dough.json");
+        assertTrue(Files.isRegularFile(udon), "missing farm_and_charm dough recipe");
+        JsonObject udonRecipe = parse(udon).getAsJsonObject();
+        assertTrue(udonRecipe.has("neoforge:conditions"), "udon recipe needs neoforge:conditions");
+        assertTrue(udonRecipe.has("fabric:load_conditions"), "udon recipe needs fabric:load_conditions");
+        assertTrue(udonRecipe.getAsJsonObject("input").has("tag"), "udon recipe input must be a tag");
+        // c:cooking_oil の提供と揚げ鍋の受け口
+        JsonObject cookingOil = parse(data.resolve("c/tags/item/cooking_oil.json")).getAsJsonObject();
+        assertTrue(cookingOil.getAsJsonArray("values").toString().contains(MODID + ":soybean_oil"),
+                "c:cooking_oil must provide soybean_oil");
+        assertOptionalTagRef(data.resolve(MODID + "/tags/item/fryer_oils.json"), "#c:cooking_oil");
+        // Candlelight のストーブを熱源へ
+        assertOptionalTagRef(data.resolve(MODID + "/tags/block/heat_sources.json"), "#candlelight:stoves");
+        // Bakery / Vinery の机・カウンターを天板へ
+        Path tables = data.resolve(MODID + "/tags/block/table_surfaces.json");
+        for (String id : List.of("bakery:iron_table", "bakery:brick_counter",
+                "vinery:dark_cherry_table", "vinery:dark_cherry_big_table")) {
+            assertOptionalTagRef(tables, id);
+        }
+        // 自前の生地を c:doughs へ提供する
+        JsonObject doughs = parse(data.resolve("c/tags/item/doughs.json")).getAsJsonObject();
+        assertTrue(doughs.getAsJsonArray("values").toString().contains(MODID + ":kneaded_udon_dough"),
+                "c:doughs must provide this mod's doughs");
+    }
+
+    private static void assertConditionalRecipes(Path dir, String modid, int expectedCount,
+                                                   Set<String> registered) throws IOException {
+        assertTrue(Files.isDirectory(dir), "missing recipe dir " + dir);
+        List<Path> files;
+        try (Stream<Path> walk = Files.walk(dir)) {
+            files = walk.filter(p -> p.toString().endsWith(".json")).sorted().toList();
+        }
+        assertTrue(files.size() == expectedCount,
+                modid + " conditional recipes: expected " + expectedCount + " but got " + files.size());
+        for (Path file : files) {
+            JsonObject recipe = parse(file).getAsJsonObject();
+            assertTrue(recipe.has("neoforge:conditions"), file + " needs neoforge:conditions");
+            assertTrue(recipe.has("fabric:load_conditions"), file + " needs fabric:load_conditions");
+            assertTrue(recipe.getAsJsonArray("neoforge:conditions").toString().contains(modid),
+                    file + " neoforge condition must require " + modid);
+            collectOwnItemRefs(recipe, file, registered);
+        }
+    }
+
+    private static void collectOwnItemRefs(JsonElement node, Path file, Set<String> registered) {
+        if (node.isJsonObject()) {
+            JsonObject obj = node.getAsJsonObject();
+            for (Map.Entry<String, JsonElement> e : obj.entrySet()) {
+                if ((e.getKey().equals("item") || e.getKey().equals("id") || e.getKey().equals("block"))
+                        && e.getValue().isJsonPrimitive()) {
+                    String item = e.getValue().getAsString();
+                    if (item.startsWith(MODID + ":")) {
+                        String path = item.substring(MODID.length() + 1);
+                        // 作物ブロック (<crop>_crop) は ModCrops の登録から辿れないためファイル名で確認する
+                        boolean ok = registered.contains(path) || path.endsWith("_crop");
+                        assertTrue(ok, file + " references unregistered " + item);
+                    }
+                }
+                collectOwnItemRefs(e.getValue(), file, registered);
+            }
+        } else if (node.isJsonArray()) {
+            for (JsonElement child : node.getAsJsonArray()) {
+                collectOwnItemRefs(child, file, registered);
+            }
+        }
+    }
+
+    private static void assertOptionalTagRef(Path file, String expectedId) throws IOException {
+        JsonObject tag = parse(file).getAsJsonObject();
+        boolean found = false;
+        for (JsonElement entry : tag.getAsJsonArray("values")) {
+            if (entry.isJsonPrimitive()) {
+                if (entry.getAsString().equals(expectedId)) {
+                    found = true;
+                }
+            } else {
+                JsonObject obj = entry.getAsJsonObject();
+                if (obj.get("id").getAsString().equals(expectedId)
+                        && obj.has("required") && !obj.get("required").getAsBoolean()) {
+                    found = true;
+                }
+            }
+        }
+        assertTrue(found, file + " must optionally reference " + expectedId);
     }
 
     private static void collectRecipeRefs(JsonElement node, boolean inResult, Path file, Set<String> definedTags,

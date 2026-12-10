@@ -119,6 +119,39 @@ fun washoku1201WrapIntProviders(node: Any?, where: String): Boolean {
     return changed
 }
 
+// Tier 2 の条件付きレシピは共有側に neoforge:conditions と fabric:load_conditions を併記する。
+// 1.20.1 ではこのスクリプトを適用するプロジェクトで形を切り替える:
+// Fabric は fabric:load_conditions のまま、Forge は裸の "conditions" (forge:mod_loaded) へ写す。
+// Forge 1.20.1 の RecipeManager はキー "conditions" で条件を読む（forge:conditions ではない。
+// Forge 1.20.1-47.2.30 の RecipeManager.java processConditions(…, "conditions", …) と
+// Croptopia Forge 1.20.1 jar の実物で確認済み）。
+// 他ローダーのキーを残すと未知の条件として読まれるため、使わないキーは落とす。
+val washoku1201IsFabric: Boolean = project.path.contains(":fabric:")
+
+fun washoku1201ConvertConditions(json: MutableMap<String, Any?>) {
+    @Suppress("UNCHECKED_CAST")
+    val neoforgeConds = json.remove("neoforge:conditions") as? List<Any?>
+    @Suppress("UNCHECKED_CAST")
+    val fabricConds = json["fabric:load_conditions"] as? List<Any?>
+    if (washoku1201IsFabric) {
+        return
+    }
+    json.remove("fabric:load_conditions")
+    if (neoforgeConds == null && fabricConds == null) {
+        return
+    }
+    val modids = mutableListOf<String>()
+    neoforgeConds?.forEach { entry ->
+        (entry as? Map<*, *>)?.get("modid")?.toString()?.let { modids.add(it) }
+    }
+    if (modids.isEmpty()) {
+        fabricConds?.forEach { entry ->
+            ((entry as? Map<*, *>)?.get("values") as? List<*>)?.forEach { modids.add(it.toString()) }
+        }
+    }
+    json["conditions"] = modids.map { linkedMapOf<String, Any?>("type" to "forge:mod_loaded", "modid" to it) }
+}
+
 val generate1201Resources = tasks.register("generate1201Resources") {
     group = "washoku resources"
     description = "Generate 1.20.1 plural-form data resources from the shared singular-form resources."
@@ -206,6 +239,7 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                     @Suppress("UNCHECKED_CAST")
                     val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
                     washoku1201ConvertRecipe(json, rel)
+                    washoku1201ConvertConditions(json)
                     JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
                 }
                 isConfiguredFeature -> {

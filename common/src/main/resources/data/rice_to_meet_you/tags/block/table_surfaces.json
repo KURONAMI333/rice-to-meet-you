@@ -52,6 +52,10 @@
     { "id": "candlelight:warped_table", "required": false },
     { "id": "candlelight:warped_big_table", "required": false },
     { "id": "meadow:pine_table", "required": false },
-    { "id": "meadow:stone_table", "required": false }
+    { "id": "meadow:stone_table", "required": false },
+    { "id": "bakery:iron_table", "required": false },
+    { "id": "bakery:brick_counter", "required": false },
+    { "id": "vinery:dark_cherry_table", "required": false },
+    { "id": "vinery:dark_cherry_big_table", "required": false }
   ]
 }

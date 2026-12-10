@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farm_and_charm"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "farm_and_charm"
+      ]
+    }
+  ],
+  "type": "rice_to_meet_you:prep_table",
+  "input": {
+    "tag": "farm_and_charm:dough"
+  },
+  "tool": "rice_to_meet_you:knives",
+  "strokes": 1,
+  "result": {
+    "id": "rice_to_meet_you:udon_noodles",
+    "count": 1
+  }
+}
