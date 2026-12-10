@@ -196,7 +196,7 @@ val generate26Data = tasks.register("generate26Data") {
                         else -> null
                     }
                     id == null || !(id.startsWith("bakery:") || id.startsWith("vinery:")
-                        || id == "#candlelight:stoves")
+                        || id.startsWith("candlelight:") || id.startsWith("#candlelight:"))
                 }
                 if (kept.size != values.size) {
                     tagRoot["values"] = kept
