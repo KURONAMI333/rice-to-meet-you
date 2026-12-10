@@ -24,6 +24,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -113,12 +114,24 @@ public class EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3", timeoutTicks = 80)
     public static void upstreamStopsRealWaterCurrent(GameTestHelper helper) {
+        // 水の到達タイミングで揺れないよう、豚のいるセルにも水を置き最初から水流の中に置く。
+        // 区画の端ではなく中央で、速度0・行動目標なしから始める（豚の跳ね返りテストと同じ隔離）。
         helper.setBlock(new BlockPos(0, 1, 1), net.minecraft.world.level.block.Blocks.WATER);
-        Mob warded = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(2, 1, 1));
+        helper.setBlock(new BlockPos(1, 1, 1), net.minecraft.world.level.block.Blocks.WATER);
+        Mob warded = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 1, 1));
+        warded.goalSelector.getAvailableGoals().clear();
+        // Forge 1.20.1 ではスポーン後に豚が歩き出すことがあり（移動の初速がサンプルに混ざる）、揺れる。
+        // AIを止めて、水流以外の動きを出さない。
+        warded.setNoAi(true);
+        warded.setDeltaMovement(Vec3.ZERO);
         warded.addEffect(Effects.instance(ModMobEffects.upstream(), 200));
+        double startX = warded.getX();
         helper.runAfterDelay(15, () -> {
+            check(helper, warded.isInWater(), "upstream entity was not in the water");
             double push = warded.getDeltaMovement().x;
             check(helper, Math.abs(push) < 0.005D, "upstream entity was pushed by the current: " + push);
+            check(helper, Math.abs(warded.getX() - startX) < 0.1D,
+                    "upstream entity drifted with the current: " + (warded.getX() - startX));
             helper.succeed();
         });
     }
@@ -127,7 +140,11 @@ public class EffectGameTests {
     @GameTest(template = "empty3x3x3", timeoutTicks = 80)
     public static void waterCurrentPushesWithoutUpstream(GameTestHelper helper) {
         helper.setBlock(new BlockPos(0, 1, 1), net.minecraft.world.level.block.Blocks.WATER);
-        Mob plain = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(2, 1, 1));
+        helper.setBlock(new BlockPos(1, 1, 1), net.minecraft.world.level.block.Blocks.WATER);
+        Mob plain = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 1, 1));
+        plain.goalSelector.getAvailableGoals().clear();
+        plain.setNoAi(true);
+        plain.setDeltaMovement(Vec3.ZERO);
         helper.runAfterDelay(15, () -> {
             double push = plain.getDeltaMovement().x;
             check(helper, push > 0.005D, "control entity was not pushed by the current: " + push);
