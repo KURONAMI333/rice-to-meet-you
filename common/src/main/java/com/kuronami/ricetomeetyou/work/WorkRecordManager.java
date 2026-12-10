@@ -103,20 +103,22 @@ public final class WorkRecordManager {
         /** 作業者ごとの開始時刻。後から加わった人の針の所要時間を、先に始めた人と混ぜない。 */
         private final Map<UUID, Long> workerStartedMillis = new HashMap<>();
         private final int needleCount;
+        private final long totalMillis;
         private final long startedMillis;
         private final long id;
         /** The site seen at the last submission, so a record can finish when a remaining worker leaves. */
         private WorkSite lastSite;
 
         //? if >=1.21.11 {
-        /*private SharedWork(Identifier recipe, List<ItemStack> materials, HandWorkType type, int needleCount) {
+        /*private SharedWork(Identifier recipe, List<ItemStack> materials, HandWorkType type, int needleCount, long totalMillis) {
         *///?} else {
-        private SharedWork(ResourceLocation recipe, List<ItemStack> materials, HandWorkType type, int needleCount) {
+        private SharedWork(ResourceLocation recipe, List<ItemStack> materials, HandWorkType type, int needleCount, long totalMillis) {
         //?}
             this.recipe = recipe;
             this.materials = materials;
             this.type = type;
             this.needleCount = needleCount;
+            this.totalMillis = totalMillis;
             this.startedMillis = System.currentTimeMillis();
             this.id = nextId();
         }
@@ -173,7 +175,7 @@ public final class WorkRecordManager {
         long id = nextId();
         WorkStartInfo info = planStarted(worker, id, keyPos, type, withCheck);
         RECORDS.put(key, new WorkRecord(worker, keyPos, recipe, snapshot, type,
-                System.currentTimeMillis(), id, info.needleFractions().size()));
+                System.currentTimeMillis(), id, info.needleFractions().size(), info.totalMillis()));
         startListener.onWorkStarted(info);
     }
 
@@ -265,7 +267,7 @@ public final class WorkRecordManager {
         if (record == null) {
             return true;
         }
-        if (WorkSubmissionCheck.plausible(record.needleCount(), WorkProgress.DEFAULT_TOTAL_MILLIS,
+        if (WorkSubmissionCheck.plausible(record.needleCount(), record.totalMillis(),
                 record.startedMillis(), outcomes, System.currentTimeMillis())) {
             return true;
         }
@@ -285,7 +287,7 @@ public final class WorkRecordManager {
         if (started == null) {
             return true;
         }
-        if (WorkSubmissionCheck.plausible(shared.needleCount, WorkProgress.DEFAULT_TOTAL_MILLIS,
+        if (WorkSubmissionCheck.plausible(shared.needleCount, shared.totalMillis,
                 started, outcomes, System.currentTimeMillis())) {
             return true;
         }
@@ -383,8 +385,9 @@ public final class WorkRecordManager {
         SiteKey key = new SiteKey(dimension, keyPos);
         SharedWork shared = SHARED.get(key);
         if (shared == null || !shared.recipe.equals(recipe) || !sameMaterials(shared.materials, materials)) {
+            long sharedTotal = WorkProgress.DEFAULT_TOTAL_MILLIS;
             shared = new SharedWork(recipe, copyMaterials(materials), type,
-                    WorkStartPlanner.needleCount(type, WorkProgress.DEFAULT_TOTAL_MILLIS, false));
+                    WorkStartPlanner.needleCount(type, sharedTotal, false), sharedTotal);
             SHARED.put(key, shared);
         } else if (shared.workers.contains(worker)) {
             // 同じ共有作業を既に始めている作業者の再送。記録とクライアントの進行をそのまま保つ。

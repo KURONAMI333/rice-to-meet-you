@@ -31,6 +31,17 @@ class WorkSubmissionCheckTest {
     }
 
     @Test
+    void shortestTimeScalesWithTheRecordsTotalMillis() {
+        // 記録の実 totalMillis が大きいほど最短時間も長くなる（既定値決め打ちなら 5 秒の申告が通ってしまう）。
+        long total = 20_000L;
+        long shortest = total - Math.round(WorkSubmissionCheck.GREAT_ADVANCE_FRACTION * 2 * total)
+                - WorkSubmissionCheck.TOLERANCE_MILLIS;
+        assertFalse(WorkSubmissionCheck.plausible(3, total, START, HONEST, START + TOTAL));
+        assertTrue(WorkSubmissionCheck.plausible(3, total, START, HONEST, START + shortest));
+        assertFalse(WorkSubmissionCheck.plausible(3, total, START, HONEST, START + shortest - 1));
+    }
+
+    @Test
     void rejectsInstantSubmission() {
         assertFalse(WorkSubmissionCheck.plausible(3, TOTAL, START, HONEST, START));
     }

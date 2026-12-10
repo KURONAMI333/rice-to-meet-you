@@ -21,7 +21,7 @@ public final class WorkSubmissionCheck {
     /** クライアントの針表示からサーバー着信までの遅れを見込む許容幅。 */
     public static final long TOLERANCE_MILLIS = 250L;
 
-    /** GREAT 1回で進む割合（クライアントの HIT_ADVANCE_FRACTION と同じ値）。最短時間の見積りにだけ使う。 */
+    /** GREAT 1回で進む割合。クライアント側の前進もこの1定数を使う（サーバーと食い違うと正直な申告が弾かれる）。 */
     public static final float GREAT_ADVANCE_FRACTION = 0.02F;
 
     private WorkSubmissionCheck() {

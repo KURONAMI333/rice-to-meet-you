@@ -28,6 +28,7 @@ import com.kuronami.ricetomeetyou.work.HandWorkSoundPhase;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkMissRules;
 import com.kuronami.ricetomeetyou.work.WorkProgress;
+import com.kuronami.ricetomeetyou.work.WorkSubmissionCheck;
 
 import net.minecraft.client.Minecraft;
 //? if >=26.1 {
@@ -61,7 +62,6 @@ public final class SkillCheckClient {
     private static final List<CheckOutcome> OUTCOMES = new ArrayList<>();
 
     private static final float MISS_ROLLBACK_FRACTION = 0.10F; // 本人の実プレイ値で決める予定の仮値
-    private static final float HIT_ADVANCE_FRACTION = 0.02F; // 本人の実プレイ値で決める予定の仮値
 
     private static WorkStartPayload activeWork;
     private static long heldMillis;
@@ -236,7 +236,7 @@ public final class SkillCheckClient {
             frozenUntilMillis = penalty.frozenUntilMillis();
             playSound(SoundEvents.NOTE_BLOCK_BASS.value());
         } else if (outcome == CheckOutcome.GREAT) {
-            long advance = Math.round((double) totalMillis() * HIT_ADVANCE_FRACTION);
+            long advance = Math.round((double) totalMillis() * WorkSubmissionCheck.GREAT_ADVANCE_FRACTION);
             heldMillis = Math.min(totalMillis(), heldMillis + advance);
         }
     }
