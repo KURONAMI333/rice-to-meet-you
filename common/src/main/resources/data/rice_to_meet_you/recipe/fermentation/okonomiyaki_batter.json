@@ -3,7 +3,7 @@
   "ingredients": [
     { "item": "rice_to_meet_you:wheat_flour" },
     { "item": "minecraft:egg" },
-    { "item": "rice_to_meet_you:cabbage" }
+    { "tag": "rice_to_meet_you:cabbage" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:okonomiyaki_batter", "count": 1 },

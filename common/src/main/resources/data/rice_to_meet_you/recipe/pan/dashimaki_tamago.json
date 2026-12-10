@@ -3,7 +3,7 @@
   "ingredients": [
     { "item": "minecraft:egg" },
     { "item": "rice_to_meet_you:dashi" },
-    { "item": "rice_to_meet_you:soy_sauce" }
+    { "tag": "rice_to_meet_you:soy_sauce" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:dashimaki_tamago", "count": 1 },

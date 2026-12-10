@@ -2,7 +2,7 @@
   "type": "rice_to_meet_you:grill",
   "ingredients": [
     { "item": "rice_to_meet_you:tsukune_skewer_raw" },
-    { "item": "rice_to_meet_you:salt" }
+    { "tag": "rice_to_meet_you:salt" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:yakitori_tsukune", "count": 1 },

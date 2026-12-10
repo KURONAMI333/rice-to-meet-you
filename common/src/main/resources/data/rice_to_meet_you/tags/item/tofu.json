@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "rice_to_meet_you:tofu",
+    {
+      "id": "#c:tofu",
+      "required": false
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "type": "rice_to_meet_you:pot",
   "ingredients": [
     { "item": "rice_to_meet_you:simmered_beef" },
-    { "item": "rice_to_meet_you:ginger" }
+    { "tag": "rice_to_meet_you:ginger" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:beef_shigureni", "count": 1 },

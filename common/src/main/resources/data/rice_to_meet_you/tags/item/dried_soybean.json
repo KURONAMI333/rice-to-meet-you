@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
-    "rice_to_meet_you:dried_soybean"
+    "rice_to_meet_you:dried_soybean",
+    {
+      "id": "#c:soybeans",
+      "required": false
+    },
+    {
+      "id": "#c:crops/soybean",
+      "required": false
+    }
   ]
 }

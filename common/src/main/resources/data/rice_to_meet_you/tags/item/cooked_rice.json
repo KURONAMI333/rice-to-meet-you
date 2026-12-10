@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     "rice_to_meet_you:cooked_rice",
-    "rice_to_meet_you:sushi_rice"
+    "rice_to_meet_you:sushi_rice",
+    {
+      "id": "farmersdelight:cooked_rice",
+      "required": false
+    },
+    {
+      "id": "croptopia:steamed_rice",
+      "required": false
+    }
   ]
 }

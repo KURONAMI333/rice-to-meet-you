@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "minecraft:salmon"
+    "minecraft:salmon",
+    {
+      "id": "#c:foods/raw_salmon",
+      "required": false
+    }
   ]
 }
