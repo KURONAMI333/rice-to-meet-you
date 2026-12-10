@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
@@ -55,6 +56,17 @@ public final class WakameBlock extends BushBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         boolean water = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
         return this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, water);
+    }
+
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        if (!state.getValue(BlockStateProperties.WATERLOGGED)) {
+            return false;
+        }
+        if (!level.getFluidState(pos).is(FluidTags.WATER)) {
+            return false;
+        }
+        BlockPos below = pos.below();
+        return mayPlaceOn(level.getBlockState(below), level, below);
     }
 
     public FluidState getFluidState(BlockState state) {

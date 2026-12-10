@@ -222,15 +222,15 @@ public final class WorkRecordManager {
     }
 
     public static synchronized void cancel(UUID worker, ResourceKey<Level> dimension, BlockPos pos, long id) {
-        Key key = new Key(worker, dimension, pos.immutable());
-        WorkRecord record = RECORDS.get(key);
-        if (record != null && record.id() == id) {
-            RECORDS.remove(key);
-        }
-        SiteKey siteKey = new SiteKey(dimension, pos.immutable());
-        SharedWork shared = SHARED.get(siteKey);
-        if (shared != null && shared.id == id) {
-            leaveShared(siteKey, shared, worker);
+        // 次元移動直後の取消は受信時点の次元で届くため、次元（と座標）で引くと元の記録を消せない。
+        // id は NEXT_ID で一意なので、worker と id が一致する記録を次元によらず消す。
+        RECORDS.entrySet().removeIf(entry ->
+                entry.getKey().worker().equals(worker) && entry.getValue().id() == id);
+        for (SiteKey siteKey : new ArrayList<>(SHARED.keySet())) {
+            SharedWork shared = SHARED.get(siteKey);
+            if (shared != null && shared.id == id && shared.workers.contains(worker)) {
+                leaveShared(siteKey, shared, worker);
+            }
         }
     }
 

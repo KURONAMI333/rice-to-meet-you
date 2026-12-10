@@ -66,6 +66,8 @@ fun washoku1201ConvertRecipe(json: MutableMap<String, Any?>, where: String) {
         }
     } else {
         // vanilla 型は result が {"item": ..., "count": N}。
+        // Create 1.20.1 の粉砕等は results[].item を読む（create-1.20.1-6.0.8.jar の
+        // data/create/recipes/milling/*.json で実物確認済み）。1.21+ の id のまま残すと読込に失敗する。
         when (val result = json["result"]) {
             is MutableMap<*, *> -> {
                 @Suppress("UNCHECKED_CAST")
@@ -75,6 +77,10 @@ fun washoku1201ConvertRecipe(json: MutableMap<String, Any?>, where: String) {
                 @Suppress("UNCHECKED_CAST")
                 (entry as? MutableMap<String, Any?>)?.let { convertVanilla(it) }
             }
+        }
+        (json["results"] as? List<*>)?.forEach { entry ->
+            @Suppress("UNCHECKED_CAST")
+            (entry as? MutableMap<String, Any?>)?.let { convertVanilla(it) }
         }
     }
 }
@@ -202,6 +208,29 @@ fun washoku1201ConvertConditions(json: MutableMap<String, Any?>, where: String) 
     json["conditions"] = modids.map { linkedMapOf<String, Any?>("type" to "forge:mod_loaded", "modid" to it) }
 }
 
+// c: タグのパスから 1.20.1 Forge の forge: 名前空間のパスへの写像。
+// FarmersDelight-1.20.1-1.3.4.jar の data/forge/tags/items/ 実物
+// （raw_pork / raw_chicken / raw_beef / raw_mutton / raw_meat /
+// raw_fishes{,/cod,/salmon} / vegetables）と Croptopia 1.20.1 の forge:tuna で確認済み。
+fun washoku1201ForgeTwinPath(path: String): String = when (path) {
+    "tools/knife" -> "tools/knives"
+    "foods/raw_pork" -> "raw_pork"
+    "foods/raw_chicken" -> "raw_chicken"
+    "foods/raw_beef" -> "raw_beef"
+    "foods/raw_mutton" -> "raw_mutton"
+    "foods/raw_meat" -> "raw_meat"
+    "foods/raw_salmon" -> "raw_fishes/salmon"
+    "foods/raw_cod" -> "raw_fishes/cod"
+    "foods/raw_fish" -> "raw_fishes"
+    "foods/raw_tuna" -> "tuna"
+    "foods/vegetable" -> "vegetables"
+    else -> if (path.startsWith("foods/vegetables/")) {
+        "vegetables/" + path.removePrefix("foods/vegetables/")
+    } else {
+        path
+    }
+}
+
 val generate1201Resources = tasks.register("generate1201Resources") {
     group = "washoku resources"
     description = "Generate 1.20.1 plural-form data resources from the shared singular-form resources."
@@ -214,6 +243,14 @@ val generate1201Resources = tasks.register("generate1201Resources") {
         var written = 0
         washoku1201Src.walkTopDown().filter { it.isFile }.forEach { file ->
             val rel = file.relativeTo(washoku1201Src).path.replace('\\', '/')
+
+            // Botany Pots 1.20.1 は botanypots:crop 形式で、botanypots:block_derived_crop は存在しない
+            // （BotanyPots-Forge-1.20.1-13.0.43.jar の data/botanypots/recipes/minecraft/crop/*.json で実物確認済み）。
+            // 共有側の block_derived_crop は block と seed の input しか持たず、1.20.1 の
+            // categories / growthTicks / display / drops を機械変換では再現できないため、
+            // 1.20.1 出力からは data/botanypots/ を除外する（processResources 側の
+            // data/*/recipe/** 除外と合わせて、1.20.1 の形では一切出さない）。
+            if (rel.startsWith("data/botanypots/")) return@forEach
 
             val outRel = when {
                 rel == washoku1201GlobalLoot -> "data/forge/loot_modifiers/global_loot_modifiers.json"
@@ -254,11 +291,7 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                     // 包丁だけは 1.20.1 側の名前が複数形 (forge:tools/knives) なので写像する。
                     fun forgeTwin(cTag: String): String {
                         val path = cTag.removePrefix("#c:")
-                        val mapped = when (path) {
-                            "tools/knife" -> "tools/knives"
-                            else -> path
-                        }
-                        return "#forge:$mapped"
+                        return "#forge:${washoku1201ForgeTwinPath(path)}"
                     }
                     @Suppress("UNCHECKED_CAST")
                     val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
@@ -281,6 +314,12 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                             }
                             else -> mapped.add(entry)
                         }
+                    }
+                    // コード側の COMMON_RAW_FISH は c:foods/raw_fish を読む。1.20.1 Forge では
+                    // 他MODの魚は forge:raw_fishes 側にあるため、required:false で双子を足して拾う。
+                    if (rel == "data/c/tags/item/foods/raw_fish.json"
+                        && mapped.none { (it as? Map<*, *>)?.get("id") == "#forge:raw_fishes" }) {
+                        mapped.add(linkedMapOf("id" to "#forge:raw_fishes", "required" to false))
                     }
                     json["values"] = mapped
                     JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
@@ -307,6 +346,10 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                 else -> text
             }
 
+            // Create 1.20.1 の生成物に results[].id が残ったらビルドを止める（H1 の回帰防止）。
+            if (outRel.contains("/recipes/milling/") && outText.contains("\"id\"")) {
+                throw GradleException("$rel: 1.20.1 生成物の $outRel に \"id\" が残っている。Create 1.20.1 は results[].item を読む。")
+            }
             val dest = File(washoku1201Out, outRel)
             dest.parentFile.mkdirs()
             dest.writeText(outText)
@@ -315,8 +358,8 @@ val generate1201Resources = tasks.register("generate1201Resources") {
             // 1.20.1 Forge の MOD は forge:tags/items 側しか見ないため (Croptopia 1.20.1 の実測)。
             // 包丁は forge:tools/knives (複数形) へ写す。
             if (rel.startsWith("data/c/tags/item/") && rel.endsWith(".json")) {
-                var rest = rel.removePrefix("data/c/tags/item/").removeSuffix(".json")
-                if (rest == "tools/knife") rest = "tools/knives"
+                val rest = washoku1201ForgeTwinPath(
+                    rel.removePrefix("data/c/tags/item/").removeSuffix(".json"))
                 val forgeDest = File(washoku1201Out, "data/forge/tags/items/$rest.json")
                 forgeDest.parentFile.mkdirs()
                 forgeDest.writeText(outText)

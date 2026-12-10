@@ -263,6 +263,45 @@ class WorkRecordManagerTest {
     }
 
     @Test
+    void cancelAfterDimensionChangeStillDropsRecord() {
+        BlockPos pos = new BlockPos(68, 2, 2);
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        long[] startedId = {-1L};
+        WorkRecordManager.setStartListener(info -> startedId[0] = info.id());
+        try {
+            int before = WorkRecordManager.recordCount();
+            WorkRecordManager.start(worker, Level.OVERWORLD, pos, RECIPE, site.currentMaterials(),
+                    HandWorkType.GRIP, false);
+            assertEquals(before + 1, WorkRecordManager.recordCount());
+            // 次元移動直後の取消は移動先の次元で届く。それでも元の記録が消える。
+            WorkRecordManager.cancel(worker, Level.NETHER, pos, startedId[0]);
+            assertEquals(before, WorkRecordManager.recordCount());
+        } finally {
+            WorkRecordManager.setStartListener(null);
+        }
+    }
+
+    @Test
+    void cancelAfterDimensionChangeStillDropsSharedRecord() {
+        BlockPos pos = new BlockPos(72, 2, 2);
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        long[] startedId = {-1L};
+        WorkRecordManager.setStartListener(info -> startedId[0] = info.id());
+        try {
+            int before = WorkRecordManager.sharedRecordCount();
+            WorkRecordManager.startShared(worker, Level.OVERWORLD, pos, RECIPE, site.currentMaterials(),
+                    HandWorkType.POUND);
+            assertEquals(before + 1, WorkRecordManager.sharedRecordCount());
+            WorkRecordManager.cancel(worker, Level.NETHER, pos, startedId[0]);
+            assertEquals(before, WorkRecordManager.sharedRecordCount());
+        } finally {
+            WorkRecordManager.setStartListener(null);
+        }
+    }
+
+    @Test
     void impossibleSubmissionIsRejectedAndDropped() {
         BlockPos pos = new BlockPos(64, 2, 2);
         UUID worker = UUID.randomUUID();

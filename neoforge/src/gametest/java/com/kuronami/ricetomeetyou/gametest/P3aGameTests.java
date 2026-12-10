@@ -151,6 +151,37 @@ public class P3aGameTests {
         });
     }
 
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3", timeoutTicks = 100)
+    public static void wakameDoesNotSurviveOnLandButStacksUnderwater(GameTestHelper helper) {
+        var wakameDry = ModBlocks.WAKAME.get().defaultBlockState();
+        var wakameWet = wakameDry.setValue(BlockStateProperties.WATERLOGGED, true);
+        // 陸上（設置状態は waterlogged=false）では存続できない。
+        BlockPos landBase = new BlockPos(0, 1, 1);
+        helper.setBlock(landBase, Blocks.STONE);
+        helper.assertFalse(wakameDry.canSurvive(helper.getLevel(), helper.absolutePos(landBase.above())),
+                "wakame should not survive on land");
+        // 水中では多段に積んで存続できる。
+        BlockPos waterBase = new BlockPos(2, 1, 1);
+        helper.setBlock(waterBase, Blocks.STONE);
+        for (int y = 2; y <= 4; y++) {
+            helper.setBlock(new BlockPos(2, y, 1), Blocks.WATER);
+            helper.assertTrue(wakameWet.canSurvive(helper.getLevel(), helper.absolutePos(new BlockPos(2, y, 1))),
+                    "wakame layer " + y + " should survive underwater");
+            helper.setBlock(new BlockPos(2, y, 1), wakameWet);
+        }
+        helper.getLevel().neighborChanged(helper.absolutePos(waterBase.above()), Blocks.STONE,
+                helper.absolutePos(waterBase.above()));
+        helper.runAfterDelay(10, () -> {
+            for (int y = 2; y <= 4; y++) {
+                check(helper, helper.getBlockState(new BlockPos(2, y, 1)).is(ModBlocks.WAKAME.get()),
+                        "underwater wakame layer " + y + " popped off after a neighbor update");
+            }
+            helper.succeed();
+        });
+    }
+
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void wakameLivesInShallowSeaBiomes(GameTestHelper helper) {
