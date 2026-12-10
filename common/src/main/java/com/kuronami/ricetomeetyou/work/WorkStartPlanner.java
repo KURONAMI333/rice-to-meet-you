@@ -29,12 +29,18 @@ public final class WorkStartPlanner {
         WorkProgress progress = WorkProgress.of(totalMillis);
         List<Float> fractions = new ArrayList<>();
         List<Double> centers = new ArrayList<>();
-        if (type != HandWorkType.SPIN || withCheck) {
+        int needles = needleCount(type, totalMillis, withCheck);
+        if (needles > 0) {
             fractions.addAll(progress.needleFractions());
-            for (int i = 0; i < progress.needleCount(); i++) {
+            for (int i = 0; i < needles; i++) {
                 centers.add(SkillCheckJudge.randomBandCenter(random, spec));
             }
         }
         return new WorkStartInfo(worker, id, pos.immutable(), type, totalMillis, fractions, centers);
+    }
+
+    /** この作業で出す針の数。サーバーが完了申告を検査する時にも同じ数を使う。 */
+    public static int needleCount(HandWorkType type, long totalMillis, boolean withCheck) {
+        return type != HandWorkType.SPIN || withCheck ? WorkProgress.of(totalMillis).needleCount() : 0;
     }
 }

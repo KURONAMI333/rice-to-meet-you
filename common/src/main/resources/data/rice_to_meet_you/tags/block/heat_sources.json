@@ -5,6 +5,7 @@
     "minecraft:campfire",
     "minecraft:soul_campfire",
     "minecraft:magma_block",
-    { "id": "#farmersdelight:heat_sources", "required": false }
+    { "id": "#farmersdelight:heat_sources", "required": false },
+    { "id": "#candlelight:stoves", "required": false }
   ]
 }

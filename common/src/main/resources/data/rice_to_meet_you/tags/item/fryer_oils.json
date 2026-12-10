@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "rice_to_meet_you:soybean_oil"
+    "rice_to_meet_you:soybean_oil",
+    { "id": "#c:cooking_oil", "required": false }
   ]
 }

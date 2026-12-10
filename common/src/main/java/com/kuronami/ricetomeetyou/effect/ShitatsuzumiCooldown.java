@@ -35,6 +35,11 @@ public final class ShitatsuzumiCooldown {
         LAST_TRIGGER.put(entity.getUUID(), level.getGameTime());
     }
 
+    /** ログアウトしたプレイヤーの記録だけを消す（待ち時間はワールドの時刻なので、次に入った時は続きから）。 */
+    public static void clear(UUID playerId) {
+        LAST_TRIGGER.remove(playerId);
+    }
+
     public static void clear() {
         LAST_TRIGGER.clear();
     }

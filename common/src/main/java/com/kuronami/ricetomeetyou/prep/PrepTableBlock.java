@@ -357,16 +357,16 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
     }
 
     //? if >=1.21.11 {
-    /*private static boolean autoOrStart(java.util.UUID worker, BlockPos pos, Identifier recipe,
+    /*private static boolean autoOrStart(Level level, java.util.UUID worker, BlockPos pos, Identifier recipe,
     *///?} else {
-    private static boolean autoOrStart(java.util.UUID worker, BlockPos pos, ResourceLocation recipe,
+    private static boolean autoOrStart(Level level, java.util.UUID worker, BlockPos pos, ResourceLocation recipe,
     //?}
                                        PrepTableBlockEntity table, HandWorkType type, boolean auto) {
         if (auto) {
             return WorkRecordManager.auto(pos, recipe, table.currentMaterials(), type, table).result()
                     == WorkResult.COMPLETED;
         }
-        WorkRecordManager.start(worker, pos, recipe, table.currentMaterials(), type);
+        WorkRecordManager.start(worker, level.dimension(), pos, recipe, table.currentMaterials(), type);
         return true;
     }
 
@@ -395,7 +395,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             }
             recipe = GRIP_RECIPE;
         }
-        return autoOrStart(player.getUUID(), pos, recipe, table, HandWorkType.GRIP, auto);
+        return autoOrStart(player.level(), player.getUUID(), pos, recipe, table, HandWorkType.GRIP, auto);
     }
 
     private static List<PrepTableRecipe> matchingPrepRecipes(Level level, ItemStack material,
@@ -510,7 +510,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             return false;
         }
         if (auto) {
-            return autoOrStart(player.getUUID(), pos, KakigoriShaving.SHAVE_RECIPE,
+            return autoOrStart(player.level(), player.getUUID(), pos, KakigoriShaving.SHAVE_RECIPE,
                     table, HandWorkType.SPIN, true);
         }
         return KakigoriShaving.start(player, pos, table.currentMaterials());
@@ -519,7 +519,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
     private static boolean startCut(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held,
                                     boolean auto) {
         if (table.canCutHere(held)) {
-            return autoOrStart(player.getUUID(), pos, CUT_RECIPE, table, HandWorkType.CUT, auto);
+            return autoOrStart(player.level(), player.getUUID(), pos, CUT_RECIPE, table, HandWorkType.CUT, auto);
         }
         // 包丁を台に置いて切る甘味（羊羹・寒天）。データの握りレシピを「切る」の型で始め、
         // 出来は仕上げの finish でレシピから付く（台に置いた包丁は finish でも同じレシピを引く）。
@@ -528,9 +528,9 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         if (sweet != null && sweet.value().needsTool()
                 && sweet.value().toolTag() == PrepTags.KNIVES) {
             //? if >=1.21.11 {
-            /*return autoOrStart(player.getUUID(), pos, sweet.id().identifier(), table, HandWorkType.CUT, auto);
+            /*return autoOrStart(player.level(), player.getUUID(), pos, sweet.id().identifier(), table, HandWorkType.CUT, auto);
             *///?} else {
-            return autoOrStart(player.getUUID(), pos, sweet.id(), table, HandWorkType.CUT, auto);
+            return autoOrStart(player.level(), player.getUUID(), pos, sweet.id(), table, HandWorkType.CUT, auto);
             //?}
         }
         return false;

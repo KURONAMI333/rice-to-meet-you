@@ -173,20 +173,30 @@ public final class WorkNetwork {
                     return;
                 }
                 if (kind == DeviceKind.MORTAR) {
-                    device.completeSharedWork(player.getUUID(), player.getEyePosition(), payload.outcomes());
+                    // 共有作業は針の結果を1人分ずつ受け取る。あり得ない申告は共有の記録から外す。
+                    if (WorkRecordManager.acceptSharedSubmission(player.getUUID(),
+                            level.dimension(), payload.pos(), payload.outcomes())) {
+                        device.completeSharedWork(player.getUUID(), player.getEyePosition(), payload.outcomes());
+                    }
                     return;
                 }
             }
+            if (!WorkRecordManager.acceptSubmission(player.getUUID(), level.dimension(),
+                    payload.pos(), payload.outcomes())) {
+                return;
+            }
             WorkRecordManager.complete(player.getUUID(), player.getEyePosition(),
-                    payload.pos(), payload.outcomes(), site);
+                    level.dimension(), payload.pos(), payload.outcomes(), site);
         });
     }
 
     private static void handleCancel(WorkCancelPayload payload, ServerPlayer player) {
-        handleCancelFor(player.getUUID(), payload.pos(), payload.workId());
+        handleCancelFor(player.getUUID(), player.level().dimension(), payload.pos(), payload.workId());
     }
 
-    public static void handleCancelFor(java.util.UUID worker, BlockPos pos, long workId) {
-        WorkRecordManager.cancel(worker, pos, workId);
+    public static void handleCancelFor(java.util.UUID worker,
+            net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,
+            BlockPos pos, long workId) {
+        WorkRecordManager.cancel(worker, dimension, pos, workId);
     }
 }

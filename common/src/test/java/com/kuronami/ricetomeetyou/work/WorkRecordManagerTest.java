@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.work;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -24,6 +25,7 @@ import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
@@ -233,6 +235,49 @@ class WorkRecordManagerTest {
                 List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), site);
         assertEquals(WorkResult.COMPLETED, outcome.result());
         assertEquals(Quality.SUPERB, outcome.quality());
+    }
+
+    @Test
+    void workRecordsAreSeparatedByDimension() {
+        BlockPos pos = new BlockPos(60, 2, 2);
+        Vec3 near = new Vec3(60.5, 2.0, 2.5);
+        UUID worker = UUID.randomUUID();
+        StubSite overworldSite = new StubSite();
+        StubSite netherSite = new StubSite();
+        int before = WorkRecordManager.recordCount();
+        WorkRecordManager.start(worker, Level.OVERWORLD, pos, RECIPE, overworldSite.currentMaterials(),
+                HandWorkType.GRIP, false);
+        WorkRecordManager.start(worker, Level.NETHER, pos, RECIPE, netherSite.currentMaterials(),
+                HandWorkType.GRIP, false);
+        // 同じ作業者・同じ座標でも次元が違えば別の記録。
+        assertEquals(before + 2, WorkRecordManager.recordCount());
+        var inNether = WorkRecordManager.complete(worker, near, Level.NETHER, pos,
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT), netherSite);
+        assertEquals(WorkResult.COMPLETED, inNether.result());
+        assertEquals(before + 1, WorkRecordManager.recordCount());
+        // 残ったのは別次元の記録で、ネザー側の完了で消えない。
+        var inOverworld = WorkRecordManager.complete(worker, near, Level.OVERWORLD, pos,
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT), overworldSite);
+        assertEquals(WorkResult.COMPLETED, inOverworld.result());
+        assertEquals(before, WorkRecordManager.recordCount());
+    }
+
+    @Test
+    void impossibleSubmissionIsRejectedAndDropped() {
+        BlockPos pos = new BlockPos(64, 2, 2);
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        WorkRecordManager.start(worker, pos, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+        // 針の数と違う申告。
+        assertFalse(WorkRecordManager.acceptSubmission(worker, Level.OVERWORLD, pos,
+                List.of(CheckOutcome.GREAT)));
+        // 記録は捨てられ、その申告では何も出来ない。始め直せる。
+        assertEquals(WorkResult.DISCARDED, WorkRecordManager.complete(worker, NEAR, pos,
+                List.of(CheckOutcome.GREAT), site).result());
+        WorkRecordManager.start(worker, pos, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+        // 数は合っていても、開始直後すぎる申告。
+        assertFalse(WorkRecordManager.acceptSubmission(worker, Level.OVERWORLD, pos,
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT)));
     }
 
     @Test

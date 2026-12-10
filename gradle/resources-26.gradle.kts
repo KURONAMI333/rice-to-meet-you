@@ -20,6 +20,15 @@ val washoku26Parent = Regex("\"parent\"\\s*:\\s*\"([^\"]+)\"")
 // range_dispatch に翻訳する（property = predicate の id、threshold = predicate の値）。
 val washoku26OrderSheets = setOf("ichiran_ramen", "jiro_ramen")
 
+// Tier 2 の条件付きレシピは相手MODの 26.3 版が無いため 26.3 の jar へ入れない。
+// generate26Data で生成しないだけでは共有 resources がそのままコピーされてしまうので、
+// ProcessResources 側でも除外する (generate26Data の条件判定と二重に守る)。
+tasks.withType<ProcessResources>().configureEach {
+    exclude("data/create/recipe/milling/rice_to_meet_you_*.json")
+    exclude("data/botanypots/recipe/rice_to_meet_you/**")
+    exclude("data/rice_to_meet_you/recipe/prep_table/udon_noodles_from_farm_and_charm_dough.json")
+}
+
 val generate26Items = tasks.register("generate26Items") {
     group = "washoku resources"
     description = "Generate 26.x item definitions from the shared models/item/*.json."
@@ -157,10 +166,42 @@ val generate26Data = tasks.register("generate26Data") {
             if (rel.contains("/recipe/") && rel.endsWith(".json")) {
                 @Suppress("UNCHECKED_CAST")
                 val root = dataSlurper.parseText(original) as Map<String, Any?>
+                // Tier 2 の条件付きレシピの相手MODは 26.3 版が存在しない
+                // (Modrinth で create / botany-pots / farm_and_charm の 26.3 を確認できず)。
+                // 存在しない版へは入れない。Aquaculture だけ 26.3 NeoForge 版があるが
+                // レシピファイルは足していないため対象外。
+                @Suppress("UNCHECKED_CAST")
+                val condMods = ((root["neoforge:conditions"] as? List<Any?>) ?: emptyList<Any?>())
+                    .mapNotNull { (it as? Map<*, *>)?.get("modid")?.toString() }
+                if (condMods.any { it in setOf("create", "botanypots", "farm_and_charm") }) {
+                    return@forEach
+                }
                 @Suppress("UNCHECKED_CAST")
                 val converted = convertIngredient(root) as Map<String, Any>
                 text = JsonOutput.prettyPrint(JsonOutput.toJson(converted)) + "\n"
                 recipeFiles++
+            }
+            // Bakery / Vinery / Candlelight の 26.3 版は確認できないため、26.3 のタグからも外す。
+            // 外し忘れても required:false で無害だが、存在しない版には入れない方針に合わせる。
+            if (rel == "data/rice_to_meet_you/tags/block/table_surfaces.json"
+                || rel == "data/rice_to_meet_you/tags/block/heat_sources.json") {
+                @Suppress("UNCHECKED_CAST")
+                val tagRoot = dataSlurper.parseText(text) as MutableMap<String, Any?>
+                @Suppress("UNCHECKED_CAST")
+                val values = (tagRoot["values"] as? List<Any?>) ?: emptyList<Any?>()
+                val kept = values.filter { entry ->
+                    val id = when (entry) {
+                        is String -> entry
+                        is Map<*, *> -> entry["id"]?.toString()
+                        else -> null
+                    }
+                    id == null || !(id.startsWith("bakery:") || id.startsWith("vinery:")
+                        || id == "#candlelight:stoves")
+                }
+                if (kept.size != values.size) {
+                    tagRoot["values"] = kept
+                    text = JsonOutput.prettyPrint(JsonOutput.toJson(tagRoot)) + "\n"
+                }
             }
             // 26.x の進捗 display.background は textures/ と .png 無しの sprite id 形。
             // recipe_unlocked 条件も 1.21.1 の "recipe" から 26.x の "recipes" へ変わる。
