@@ -152,16 +152,16 @@ public class VesselBlock extends Block implements EntityBlock {
         return sink == 0 ? box : box.move(0.0D, -sink / 16.0D, 0.0D);
     }
 
-    // 薄い器は下へ影を落とさない。
+    // 薄い器は下へ影を落とさない。水に浸かっている間は水と同じく光を弱める。
     //? if >=1.21.11 {
     /*@Override
     protected boolean propagatesSkylightDown(BlockState state) {
-        return true;
+        return state.getFluidState().isEmpty();
     }
     *///?} else {
     @Override
     public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
-        return true;
+        return state.getFluidState().isEmpty();
     }
     //?}
 

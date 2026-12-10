@@ -209,16 +209,16 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
         return this.kind == TrapKind.FISHING_NET ? FISHING_NET_SHAPE : OCTOPUS_POT_SHAPE;
     }
 
-    // 網と蛸壺は下へ影を落とさない。
+    // 網と蛸壺は下へ影を落とさない。水に浸かっている間は水と同じく光を弱める。
     //? if >=1.21.11 {
     /*@Override
     protected boolean propagatesSkylightDown(BlockState state) {
-        return true;
+        return state.getFluidState().isEmpty();
     }
     *///?} else {
     @Override
     public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
-        return true;
+        return state.getFluidState().isEmpty();
     }
     //?}
 
