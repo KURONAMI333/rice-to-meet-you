@@ -2,7 +2,7 @@
   "type": "minecraft:random_patch",
   "config": {
     "tries": 16,
-    "xz_spread": 3,
+    "xz_spread": 1,
     "y_spread": 2,
     "feature": {
       "feature": {
@@ -34,6 +34,10 @@
         }
       },
       "placement": [
+        {
+          "type": "minecraft:surface_water_depth_filter",
+          "max_water_depth": 10
+        },
         {
           "type": "minecraft:block_predicate_filter",
           "predicate": {
