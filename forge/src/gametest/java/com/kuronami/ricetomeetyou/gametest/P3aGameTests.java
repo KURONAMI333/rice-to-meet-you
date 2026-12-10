@@ -108,6 +108,49 @@ public class P3aGameTests {
     }
 
     @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3", timeoutTicks = 100)
+    public static void wakameAndTengusaStacksSurviveNeighborUpdates(GameTestHelper helper) {
+        var wakame = ModBlocks.WAKAME.get().defaultBlockState()
+                .setValue(BlockStateProperties.WATERLOGGED, true);
+        var tengusa = ModBlocks.TENGUSA.get().defaultBlockState()
+                .setValue(BlockStateProperties.WATERLOGGED, true);
+        BlockPos wakameBase = new BlockPos(1, 1, 1);
+        helper.setBlock(wakameBase, Blocks.STONE);
+        for (int y = 2; y <= 5; y++) {
+            helper.setBlock(new BlockPos(1, y, 1), wakame);
+        }
+        BlockPos tengusaBase = new BlockPos(2, 1, 1);
+        helper.setBlock(tengusaBase, Blocks.STONE);
+        for (int y = 2; y <= 3; y++) {
+            helper.setBlock(new BlockPos(2, y, 1), tengusa);
+        }
+        for (int y = 2; y <= 5; y++) {
+            helper.assertTrue(wakame.canSurvive(helper.getLevel(), helper.absolutePos(new BlockPos(1, y, 1))),
+                    "wakame layer " + y + " should survive on the layer below");
+        }
+        for (int y = 2; y <= 3; y++) {
+            helper.assertTrue(tengusa.canSurvive(helper.getLevel(), helper.absolutePos(new BlockPos(2, y, 1))),
+                    "tengusa layer " + y + " should survive on the layer below");
+        }
+        // 近傍更新を受けても上層が剥がれないこと。
+        helper.getLevel().neighborChanged(helper.absolutePos(wakameBase.above()), Blocks.STONE,
+                helper.absolutePos(wakameBase.above()));
+        helper.getLevel().neighborChanged(helper.absolutePos(tengusaBase.above()), Blocks.STONE,
+                helper.absolutePos(tengusaBase.above()));
+        helper.runAfterDelay(10, () -> {
+            for (int y = 2; y <= 5; y++) {
+                check(helper, helper.getBlockState(new BlockPos(1, y, 1)).is(ModBlocks.WAKAME.get()),
+                        "wakame layer " + y + " popped off after a neighbor update");
+            }
+            for (int y = 2; y <= 3; y++) {
+                check(helper, helper.getBlockState(new BlockPos(2, y, 1)).is(ModBlocks.TENGUSA.get()),
+                        "tengusa layer " + y + " popped off after a neighbor update");
+            }
+            helper.succeed();
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void wakameLivesInShallowSeaBiomes(GameTestHelper helper) {
         wildTagHasBiome(helper, "wakame_shores", "minecraft:ocean");
