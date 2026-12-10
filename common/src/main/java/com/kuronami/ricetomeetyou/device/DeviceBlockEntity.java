@@ -2,7 +2,6 @@ package com.kuronami.ricetomeetyou.device;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import com.kuronami.ricetomeetyou.fish.LiveFish;
@@ -35,6 +34,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 //? if >=1.21 {
@@ -50,6 +50,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 *///?}
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -85,6 +86,9 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     private boolean handWorkDone;
     private Quality pendingQuality;
     private boolean pendingAuto;
+    /** レシピ照合の結果。入力が変わった時とレシピ一覧が入れ替わった時だけ引き直す。 */
+    private final RecipeMatchCache<Object, DeviceRecipe> recipeCache = new RecipeMatchCache<>();
+    private DeviceKind cachedKind;
 
     public DeviceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DEVICE_TYPE.get(), pos, state);
@@ -92,6 +96,10 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
 
     public DeviceKind deviceKind() {
         return this.getBlockState().getBlock() instanceof DeviceBlock block ? block.kind() : null;
+    }
+
+    private ResourceKey<Level> dimension() {
+        return this.level == null ? Level.OVERWORLD : this.level.dimension();
     }
 
     public boolean hasHeatSource() {
@@ -174,6 +182,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         this.pendingAuto = false;
         this.handWorkDone = false;
         this.resetProgress();
+        this.recipeCache.invalidate();
         this.setChanged();
     }
 
@@ -189,6 +198,17 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         if (type == null) {
             return null;
         }
+        // 空の入力でも水だけで成立するレシピ（羽釜の湯→塩）があるので、空でも照合する。
+        // 照合は毎 tick せず、キャッシュが同じ入力とレシピ一覧の間は引き直さない。
+        if (kind != this.cachedKind) {
+            this.cachedKind = kind;
+            this.recipeCache.invalidate();
+        }
+        // 入力が変われば onInputChanged が捨てる。ここではレシピ一覧の世代（/reload・データパック変更）も見る。
+        return this.recipeCache.get(RecipeQueries.token(this.level), token -> this.matchRecipe(type));
+    }
+
+    private DeviceRecipe matchRecipe(RecipeType<DeviceRecipe> type) {
         //? if >=1.21 {
         CraftingInput input = CraftingInput.of(3, 1,
                 List.of(this.items.get(INPUT_A), this.items.get(INPUT_B), this.items.get(INPUT_C)));
@@ -198,19 +218,13 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         input.setItem(1, this.items.get(INPUT_B));
         input.setItem(2, this.items.get(INPUT_C));
         *///?}
-        Optional<RecipeHolder<DeviceRecipe>> found;
-        if (input.isEmpty()) {
-            found = RecipeQueries.allOf(this.level, type).stream()
-                    .filter(holder -> holder.value().matches(input, this.level))
-                    .findFirst();
-        } else {
-            found = RecipeQueries.allOf(this.level, type).stream()
-                    .filter(holder -> holder.value().matches(input, this.level))
-                    .sorted(java.util.Comparator.comparing(
-                            holder -> !holder.value().usesOnlyItemIngredients()))
-                    .findFirst();
+        var matches = RecipeQueries.allOf(this.level, type).stream()
+                .filter(holder -> holder.value().matches(input, this.level));
+        if (!input.isEmpty()) {
+            matches = matches.sorted(java.util.Comparator.comparing(
+                    holder -> !holder.value().usesOnlyItemIngredients()));
         }
-        return found.map(RecipeHolder::value).orElse(null);
+        return matches.findFirst().map(RecipeHolder::value).orElse(null);
     }
 
     // 器具ごとのレシピ型は登録済みの holder から直接引く。以前は BuiltInRegistries.RECIPE_TYPE.get(id) を
@@ -248,10 +262,10 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             return false;
         }
         if (kind.usesSharedWork()) {
-            WorkRecordManager.startShared(worker, this.worldPosition, kind.recipeTypeId(),
+            WorkRecordManager.startShared(worker, this.dimension(), this.worldPosition, kind.recipeTypeId(),
                     this.currentMaterials(), kind.handWorkType());
         } else {
-            WorkRecordManager.start(worker, this.worldPosition, kind.recipeTypeId(),
+            WorkRecordManager.start(worker, this.dimension(), this.worldPosition, kind.recipeTypeId(),
                     this.currentMaterials(), kind.handWorkType());
         }
         return true;
@@ -264,7 +278,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
                 || this.water < recipe.water() || !this.items.get(OUTPUT).isEmpty()) {
             return false;
         }
-        WorkRecordManager.Outcome outcome = WorkRecordManager.completeHold(worker, workerPosition, this.worldPosition,
+        WorkRecordManager.Outcome outcome = WorkRecordManager.completeHold(worker, workerPosition, this.dimension(), this.worldPosition,
                 this.currentMaterials(), kind.handWorkType(), this);
         return outcome.result() == WorkResult.COMPLETED;
     }
@@ -277,7 +291,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             return false;
         }
         WorkRecordManager.Outcome outcome = WorkRecordManager.completeShared(worker, workerPosition,
-                this.worldPosition, outcomes, this);
+                this.dimension(), this.worldPosition, outcomes, this);
         return outcome.result() == WorkResult.COMPLETED;
     }
 
@@ -389,6 +403,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     private void onInputChanged(int slot) {
+        this.recipeCache.invalidate();
         if (slot < OUTPUT) {
             this.pendingQuality = null;
             this.handWorkDone = false;
@@ -639,6 +654,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             }
             this.items.set(slot++, entry);
         }
+        this.recipeCache.invalidate();
     }
     *///?} else if >=1.21 {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -662,6 +678,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             CompoundTag entry = list.getCompound(i);
             this.items.set(i, entry.isEmpty() ? ItemStack.EMPTY : ItemStack.parseOptional(registries, entry));
         }
+        this.recipeCache.invalidate();
     }
 
     //?} else if <1.21 {
@@ -686,6 +703,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             CompoundTag entry = list.getCompound(i);
             this.items.set(i, entry.isEmpty() ? ItemStack.EMPTY : com.kuronami.ricetomeetyou.compat.ItemStacks.parse1201(entry));
         }
+        this.recipeCache.invalidate();
     }
     *///?}
 }

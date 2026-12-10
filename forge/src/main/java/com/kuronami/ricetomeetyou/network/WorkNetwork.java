@@ -127,13 +127,21 @@ public final class WorkNetwork {
                     return;
                 }
                 if (kind == DeviceKind.MORTAR) {
-                    device.completeSharedWork(serverPlayer.getUUID(), serverPlayer.getEyePosition(),
-                            payload.outcomes());
+                    // 共有作業は針の結果を1人分ずつ受け取る。あり得ない申告は共有の記録から外す。
+                    if (WorkRecordManager.acceptSharedSubmission(serverPlayer.getUUID(),
+                            level.dimension(), payload.pos(), payload.outcomes())) {
+                        device.completeSharedWork(serverPlayer.getUUID(), serverPlayer.getEyePosition(),
+                                payload.outcomes());
+                    }
                     return;
                 }
             }
+            if (!WorkRecordManager.acceptSubmission(serverPlayer.getUUID(), level.dimension(),
+                    payload.pos(), payload.outcomes())) {
+                return;
+            }
             WorkRecordManager.complete(serverPlayer.getUUID(), serverPlayer.getEyePosition(),
-                    payload.pos(), payload.outcomes(), site);
+                    level.dimension(), payload.pos(), payload.outcomes(), site);
         });
     }
 
@@ -144,7 +152,8 @@ public final class WorkNetwork {
         if (serverPlayer == null) {
             return;
         }
-        handleCancelFor(serverPlayer.getUUID(), payload.pos(), payload.workId());
+        handleCancelFor(serverPlayer.getUUID(), serverPlayer.level().dimension(),
+                payload.pos(), payload.workId());
     }
 
     private static void handleStart(WorkStartPayload payload, Supplier<NetworkEvent.Context> contextSupplier) {
@@ -152,7 +161,9 @@ public final class WorkNetwork {
         clientStartHandler.accept(payload);
     }
 
-    public static void handleCancelFor(java.util.UUID worker, BlockPos pos, long workId) {
-        WorkRecordManager.cancel(worker, pos, workId);
+    public static void handleCancelFor(java.util.UUID worker,
+            net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,
+            BlockPos pos, long workId) {
+        WorkRecordManager.cancel(worker, dimension, pos, workId);
     }
 }

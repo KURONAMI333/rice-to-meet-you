@@ -17,5 +17,5 @@ import net.minecraft.world.item.ItemStack;
 *///?} else {
 public record WorkRecord(UUID worker, BlockPos pos, ResourceLocation recipe, List<ItemStack> materials,
 //?}
-                         HandWorkType type, long startedMillis, long id) {
+                         HandWorkType type, long startedMillis, long id, int needleCount) {
 }

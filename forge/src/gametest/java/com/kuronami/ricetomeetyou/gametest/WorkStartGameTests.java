@@ -73,7 +73,7 @@ public class WorkStartGameTests {
             WorkRecordManager.setStartListener(previous);
         }
 
-        WorkNetwork.handleCancelFor(worker, pos, startedId.get());
+        WorkNetwork.handleCancelFor(worker, net.minecraft.world.level.Level.OVERWORLD, pos, startedId.get());
 
         check(helper, site.currentMaterials().size() == materialsBefore, "cancel consumed materials");
         var outcome = WorkRecordManager.complete(worker, Vec3.atCenterOf(pos), pos,
@@ -105,7 +105,7 @@ public class WorkStartGameTests {
             check(helper, starts.size() == 2, "the second work did not start");
             check(helper, starts.get(0).id() != starts.get(1).id(), "two starts share one id");
 
-            WorkNetwork.handleCancelFor(worker, pos, starts.get(0).id());
+            WorkNetwork.handleCancelFor(worker, net.minecraft.world.level.Level.OVERWORLD, pos, starts.get(0).id());
 
             check(helper, WorkRecordManager.complete(worker, Vec3.atCenterOf(pos), pos,
                     List.of(CheckOutcome.GREAT), second).result() == WorkResult.COMPLETED,
@@ -138,7 +138,7 @@ public class WorkStartGameTests {
                     second.currentMaterials(), HandWorkType.POUND);
             check(helper, starts.size() == 2, "the second shared work did not start");
 
-            WorkNetwork.handleCancelFor(worker, pos, starts.get(0).id());
+            WorkNetwork.handleCancelFor(worker, net.minecraft.world.level.Level.OVERWORLD, pos, starts.get(0).id());
 
             check(helper, WorkRecordManager.completeShared(worker, Vec3.atCenterOf(pos), pos,
                     List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), second).result() == WorkResult.COMPLETED,
@@ -161,7 +161,7 @@ public class WorkStartGameTests {
         WorkRecordManager.setStartListener(info -> {
             // 2度目の start はクライアントの cancelActive と同じ経路で作業者を共有記録から外す。
             if (starts.incrementAndGet() > 1) {
-                WorkNetwork.handleCancelFor(worker, pos, info.id());
+                WorkNetwork.handleCancelFor(worker, net.minecraft.world.level.Level.OVERWORLD, pos, info.id());
             }
         });
         try {

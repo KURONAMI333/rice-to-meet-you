@@ -85,7 +85,8 @@ public final class MatchaMixing {
         if (!hasIngredients(vessel)) {
             return false;
         }
-        WorkRecordManager.start(player.getUUID(), pos, MIX_RECIPE, vessel.currentMaterials(), HandWorkType.MIX);
+        WorkRecordManager.start(player.getUUID(), level.dimension(), pos, MIX_RECIPE, vessel.currentMaterials(),
+                HandWorkType.MIX);
         level.playSound(null, pos, ModSounds.CHASEN_MIX.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         return true;
     }

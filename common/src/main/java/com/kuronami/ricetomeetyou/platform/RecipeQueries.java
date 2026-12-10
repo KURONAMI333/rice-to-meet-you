@@ -23,6 +23,18 @@ public final class RecipeQueries {
     private RecipeQueries() {
     }
 
+    /**
+     * レシピ一覧の世代を表す印。データパックの再読込でレシピが入れ替わると別の物になるので、
+     * 呼び出し側は前回の印と比べて照合結果を捨てる（同一なら同じレシピ一覧）。
+     */
+    public static Object token(Level level) {
+        //? if >=26.1 {
+        /*return level.recipeAccess();
+        *///?} else {
+        return level.getRecipeManager();
+        //?}
+    }
+
     //? if >=1.21 {
     @SuppressWarnings("unchecked")
     public static <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> allOf(Level level, RecipeType<T> type) {
