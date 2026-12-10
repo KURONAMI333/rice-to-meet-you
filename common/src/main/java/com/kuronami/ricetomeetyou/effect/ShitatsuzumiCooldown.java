@@ -10,8 +10,10 @@ import net.minecraft.world.level.Level;
 /**
  * 舌鼓の再発動の待ち時間。サーバー側だけで数える（クライアントで数えると、
  * 1人用の統合サーバーでクライアント側の記録がサーバー側の発動を止める）。
- * 待ち時間は数秒なので、再起動で消えても困らない。別のワールドへ移って
- * ゲーム内時刻が記録より前になった時は、待ち時間が終わったものとして扱う。
+ * 待ち時間は数秒なので、再起動で消えても困らない。ログアウトでも記録を消す
+ * （{@link #clear(java.util.UUID)}）ので、再ログイン直後から発動できる。
+ * 別のワールドへ移ってゲーム内時刻が記録より前になった時は、待ち時間が
+ * 終わったものとして扱う。
  */
 public final class ShitatsuzumiCooldown {
 
@@ -35,7 +37,7 @@ public final class ShitatsuzumiCooldown {
         LAST_TRIGGER.put(entity.getUUID(), level.getGameTime());
     }
 
-    /** ログアウトしたプレイヤーの記録だけを消す（待ち時間はワールドの時刻なので、次に入った時は続きから）。 */
+    /** ログアウトしたプレイヤーの記録だけを消す（再ログイン時は待ち時間が残らない）。 */
     public static void clear(UUID playerId) {
         LAST_TRIGGER.remove(playerId);
     }
