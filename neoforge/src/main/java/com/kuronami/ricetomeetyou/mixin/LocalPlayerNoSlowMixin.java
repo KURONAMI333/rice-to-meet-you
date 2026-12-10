@@ -13,7 +13,7 @@ import net.minecraft.client.player.LocalPlayer;
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerNoSlowMixin {
 
-    //? if >=26.3 {
+    //? if >=26.1 {
     /*@WrapOperation(method = "isSlowDueToUsingItem", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z", ordinal = 0))
     *///?} else {
