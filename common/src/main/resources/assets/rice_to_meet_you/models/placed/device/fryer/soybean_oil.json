@@ -1,3 +1,32 @@
 {
- "elements": []
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "t": "rice_to_meet_you:block/fryer_oil",
+  "particle": "rice_to_meet_you:block/fryer_oil"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    1.01,
+    3
+   ],
+   "to": [
+    13,
+    1.01,
+    13
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0.0,
+      0.0,
+      10.0,
+      10.0
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
 }

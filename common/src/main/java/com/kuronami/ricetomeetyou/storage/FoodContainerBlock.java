@@ -44,6 +44,19 @@ public final class FoodContainerBlock extends Block implements EntityBlock {
         return this.kind.placement().box();
     }
 
+    // 薄い容器は下へ影を落とさない。
+    //? if >=1.21.11 {
+    /*@Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return true;
+    }
+    *///?} else {
+    @Override
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return true;
+    }
+    //?}
+
     @Nullable
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return FoodContainerBlockEntity.create(pos, state);

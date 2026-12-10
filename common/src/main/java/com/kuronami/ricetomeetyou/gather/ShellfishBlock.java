@@ -165,6 +165,19 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
         return this.kind == Kind.SEA_URCHIN ? SEA_URCHIN_SHAPE : SHELLFISH_SHAPE;
     }
 
+    // 薄い貝殻は下へ影を落とさない。
+    //? if >=1.21.11 {
+    /*@Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return true;
+    }
+    *///?} else {
+    @Override
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return true;
+    }
+    //?}
+
     private static boolean isSeabed(BlockState state) {
         return state.is(BlockTags.SAND) || state.is(BlockTags.DIRT) || state.is(Blocks.GRAVEL)
                 || state.is(Blocks.CLAY) || state.is(BlockTags.BASE_STONE_OVERWORLD);
