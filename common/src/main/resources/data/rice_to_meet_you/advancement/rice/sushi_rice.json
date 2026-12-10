@@ -1,0 +1,35 @@
+{
+  "parent": "rice_to_meet_you:rice/cooked_rice",
+  "criteria": {
+    "has_sushi_rice": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:sushi_rice"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:sushi_rice"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.sushi_rice.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.sushi_rice.description"
+    },
+    "x": 3,
+    "y": 2
+  },
+  "requirements": [
+    [
+      "has_sushi_rice"
+    ]
+  ]
+}

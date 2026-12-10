@@ -1,0 +1,36 @@
+{
+  "parent": "rice_to_meet_you:rice/pot",
+  "criteria": {
+    "has_ramen": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:tonkotsu_ramen"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:tonkotsu_ramen"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.ramen.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.ramen.description"
+    },
+    "frame": "goal",
+    "x": 3,
+    "y": 3
+  },
+  "requirements": [
+    [
+      "has_ramen"
+    ]
+  ]
+}

@@ -2,7 +2,7 @@
   "type": "rice_to_meet_you:grill",
   "ingredients": [
     { "item": "rice_to_meet_you:beef_tongue" },
-    { "item": "rice_to_meet_you:salt" }
+    { "tag": "rice_to_meet_you:salt" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:grilled_beef_tongue", "count": 1 },

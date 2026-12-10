@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " T ",
+    "T T",
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:terracotta"
+    }
+  },
+  "result": {
+    "id": "rice_to_meet_you:jar",
+    "count": 1
+  }
+}

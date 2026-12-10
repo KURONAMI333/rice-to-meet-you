@@ -1,6 +1,6 @@
 {
   "type": "rice_to_meet_you:prep_table",
-  "input": { "item": "rice_to_meet_you:tofu" },
+  "input": { "tag": "rice_to_meet_you:tofu" },
   "second": { "item": "rice_to_meet_you:wheat_flour" },
   "strokes": 1,
   "result": { "id": "rice_to_meet_you:dusted_tofu", "count": 1 }

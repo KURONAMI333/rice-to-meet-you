@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "rice_to_meet_you:onion",
+    {
+      "id": "#c:crops/onion",
+      "required": false
+    }
+  ]
+}

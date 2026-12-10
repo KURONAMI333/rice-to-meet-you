@@ -2,7 +2,7 @@
   "type": "rice_to_meet_you:fermentation",
   "ingredients": [
     { "item": "rice_to_meet_you:tarako" },
-    { "item": "rice_to_meet_you:chili" }
+    { "tag": "rice_to_meet_you:chili" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:mentaiko", "count": 1 },

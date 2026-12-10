@@ -2,7 +2,7 @@
   "type": "rice_to_meet_you:fermentation",
   "ingredients": [
     { "item": "minecraft:milk_bucket" },
-    { "item": "rice_to_meet_you:salt" }
+    { "tag": "rice_to_meet_you:salt" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:cheese", "count": 1 },

@@ -2,6 +2,13 @@
   "replace": false,
   "values": [
     "rice_to_meet_you:rice",
-    { "id": "#c:crops/rice", "required": false }
+    {
+      "id": "#c:crops/rice",
+      "required": false
+    },
+    {
+      "id": "#c:grain/rice",
+      "required": false
+    }
   ]
 }

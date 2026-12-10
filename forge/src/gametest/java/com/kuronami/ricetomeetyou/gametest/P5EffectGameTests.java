@@ -245,6 +245,9 @@ public class P5EffectGameTests {
     public static void purupuuMobBouncesOnLanding(GameTestHelper helper) {
         net.minecraft.world.entity.animal.Pig bouncy = helper.spawn(EntityType.PIG, new Vec3(0.5D, 7.0D, 0.5D));
         net.minecraft.world.entity.animal.Pig plain = helper.spawn(EntityType.PIG, new Vec3(2.5D, 7.0D, 2.5D));
+        // 歩き回りの跳躍で比較が揺れないよう、行動目標を外して落下と着地の物理だけを残す。
+        bouncy.goalSelector.getAvailableGoals().clear();
+        plain.goalSelector.getAvailableGoals().clear();
         bouncy.addEffect(Effects.instance(ModMobEffects.purupuu(), 400));
         double[] peak = {0.0D, 0.0D, 0.0D};
         helper.onEachTick(() -> {

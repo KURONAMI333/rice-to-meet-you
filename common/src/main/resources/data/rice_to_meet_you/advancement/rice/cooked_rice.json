@@ -1,0 +1,35 @@
+{
+  "parent": "rice_to_meet_you:rice/kamado",
+  "criteria": {
+    "has_rice": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:cooked_rice"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:cooked_rice"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.cooked_rice.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.cooked_rice.description"
+    },
+    "x": 2,
+    "y": 2
+  },
+  "requirements": [
+    [
+      "has_rice"
+    ]
+  ]
+}

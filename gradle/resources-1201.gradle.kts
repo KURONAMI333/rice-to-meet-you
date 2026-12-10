@@ -79,6 +79,32 @@ fun washoku1201ConvertRecipe(json: MutableMap<String, Any?>, where: String) {
     }
 }
 
+// 進捗の 1.21+ 形から 1.20.1 形へ: display.icon の id->item、
+// タグ述語 {"items":"#tag"} -> {"tag":"tag"}（recipe_unlocked 条件は両版とも "recipe" で共通）。
+fun washoku1201ConvertAdvancement(node: Any?) {
+    when (node) {
+        is MutableMap<*, *> -> {
+            @Suppress("UNCHECKED_CAST")
+            val map = node as MutableMap<String, Any?>
+            val display = map["display"] as? MutableMap<String, Any?>
+            @Suppress("UNCHECKED_CAST")
+            val icon = display?.get("icon") as? MutableMap<String, Any?>
+            if (icon != null && icon.containsKey("id")) {
+                icon["item"] = icon.remove("id")
+                icon.remove("count")
+            }
+
+            val items = map["items"]
+            if (items is String && items.startsWith("#") && map.size == 1) {
+                map.remove("items")
+                map["tag"] = items.substring(1)
+            }
+            map.values.forEach { washoku1201ConvertAdvancement(it) }
+        }
+        is MutableList<*> -> node.forEach { washoku1201ConvertAdvancement(it) }
+    }
+}
+
 // 1.20.1 の configured_feature は IntProvider の引数を value の下に包む (1.21+ は同じ階層に並べる)。
 // 例: 1.21 {"type":"minecraft:uniform","min_inclusive":1,"max_inclusive":2}
 //     1.20 {"type":"minecraft:uniform","value":{"min_inclusive":1,"max_inclusive":2}}
@@ -117,6 +143,39 @@ fun washoku1201WrapIntProviders(node: Any?, where: String): Boolean {
         }
     }
     return changed
+}
+
+// Tier 2 の条件付きレシピは共有側に neoforge:conditions と fabric:load_conditions を併記する。
+// 1.20.1 ではこのスクリプトを適用するプロジェクトで形を切り替える:
+// Fabric は fabric:load_conditions のまま、Forge は裸の "conditions" (forge:mod_loaded) へ写す。
+// Forge 1.20.1 の RecipeManager はキー "conditions" で条件を読む（forge:conditions ではない。
+// Forge 1.20.1-47.2.30 の RecipeManager.java processConditions(…, "conditions", …) と
+// Croptopia Forge 1.20.1 jar の実物で確認済み）。
+// 他ローダーのキーを残すと未知の条件として読まれるため、使わないキーは落とす。
+val washoku1201IsFabric: Boolean = project.path.contains(":fabric:")
+
+fun washoku1201ConvertConditions(json: MutableMap<String, Any?>) {
+    @Suppress("UNCHECKED_CAST")
+    val neoforgeConds = json.remove("neoforge:conditions") as? List<Any?>
+    @Suppress("UNCHECKED_CAST")
+    val fabricConds = json["fabric:load_conditions"] as? List<Any?>
+    if (washoku1201IsFabric) {
+        return
+    }
+    json.remove("fabric:load_conditions")
+    if (neoforgeConds == null && fabricConds == null) {
+        return
+    }
+    val modids = mutableListOf<String>()
+    neoforgeConds?.forEach { entry ->
+        (entry as? Map<*, *>)?.get("modid")?.toString()?.let { modids.add(it) }
+    }
+    if (modids.isEmpty()) {
+        fabricConds?.forEach { entry ->
+            ((entry as? Map<*, *>)?.get("values") as? List<*>)?.forEach { modids.add(it.toString()) }
+        }
+    }
+    json["conditions"] = modids.map { linkedMapOf<String, Any?>("type" to "forge:mod_loaded", "modid" to it) }
 }
 
 val generate1201Resources = tasks.register("generate1201Resources") {
@@ -166,22 +225,53 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                     .replace("\"#c:is_", "\"#rice_to_meet_you:is_")
                 outRel.contains("/tags/") && outRel.endsWith(".json") -> {
                     // c: の慣習タグは 1.20.1 Forge が供給しないので、無くても error ログを出さない形にする。
+                    // 1.20.1 Forge の MOD (Croptopia 等) は forge: 名前空間で同じタグを持つため、
+                    // #c: 参照ごとに #forge: の双子参照 (required:false) を並べる。Fabric 側は forge: を読まないので無害。
+                    // 包丁だけは 1.20.1 側の名前が複数形 (forge:tools/knives) なので写像する。
+                    fun forgeTwin(cTag: String): String {
+                        val path = cTag.removePrefix("#c:")
+                        val mapped = when (path) {
+                            "tools/knife" -> "tools/knives"
+                            else -> path
+                        }
+                        return "#forge:$mapped"
+                    }
                     @Suppress("UNCHECKED_CAST")
                     val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
                     val values = json["values"] as? List<*> ?: emptyList<Any?>()
-                    json["values"] = values.map { entry ->
-                        if (entry is String && entry.startsWith("#c:")) {
-                            linkedMapOf("id" to entry, "required" to false)
-                        } else {
-                            entry
+                    val mapped = mutableListOf<Any?>()
+                    values.forEach { entry ->
+                        when {
+                            entry is String && entry.startsWith("#c:") -> {
+                                mapped.add(linkedMapOf("id" to entry, "required" to false))
+                                mapped.add(linkedMapOf("id" to forgeTwin(entry), "required" to false))
+                            }
+                            entry is Map<*, *> -> {
+                                @Suppress("UNCHECKED_CAST")
+                                val obj = entry as Map<String, Any?>
+                                val id = obj["id"] as? String
+                                mapped.add(entry)
+                                if (id != null && id.startsWith("#c:")) {
+                                    mapped.add(linkedMapOf("id" to forgeTwin(id), "required" to false))
+                                }
+                            }
+                            else -> mapped.add(entry)
                         }
                     }
+                    json["values"] = mapped
+                    JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
+                }
+                outRel.contains("/advancements/") -> {
+                    @Suppress("UNCHECKED_CAST")
+                    val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
+                    washoku1201ConvertAdvancement(json)
                     JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
                 }
                 outRel.contains("/recipes/") -> {
                     @Suppress("UNCHECKED_CAST")
                     val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
                     washoku1201ConvertRecipe(json, rel)
+                    washoku1201ConvertConditions(json)
                     JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
                 }
                 isConfiguredFeature -> {
@@ -197,6 +287,17 @@ val generate1201Resources = tasks.register("generate1201Resources") {
             dest.parentFile.mkdirs()
             dest.writeText(outText)
             written++
+            // 自前で提供する c: アイテムタグは forge: 名前空間にも複写する。
+            // 1.20.1 Forge の MOD は forge:tags/items 側しか見ないため (Croptopia 1.20.1 の実測)。
+            // 包丁は forge:tools/knives (複数形) へ写す。
+            if (rel.startsWith("data/c/tags/item/") && rel.endsWith(".json")) {
+                var rest = rel.removePrefix("data/c/tags/item/").removeSuffix(".json")
+                if (rest == "tools/knife") rest = "tools/knives"
+                val forgeDest = File(washoku1201Out, "data/forge/tags/items/$rest.json")
+                forgeDest.parentFile.mkdirs()
+                forgeDest.writeText(outText)
+                written++
+            }
         }
         logger.lifecycle("generate1201Resources: $written files -> ${washoku1201Out}")
     }

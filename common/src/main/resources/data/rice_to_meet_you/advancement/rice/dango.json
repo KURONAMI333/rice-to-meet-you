@@ -1,0 +1,35 @@
+{
+  "parent": "rice_to_meet_you:rice/mortar",
+  "criteria": {
+    "has_dango": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:dango"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:dango"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.dango.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.dango.description"
+    },
+    "x": 3,
+    "y": 1
+  },
+  "requirements": [
+    [
+      "has_dango"
+    ]
+  ]
+}
