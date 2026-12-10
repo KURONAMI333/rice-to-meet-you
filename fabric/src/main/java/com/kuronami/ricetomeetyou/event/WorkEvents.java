@@ -14,5 +14,6 @@ public final class WorkEvents {
         WorkRecordManager.onDisconnect(event.getEntity().getUUID());
         // 先付の「次の1回」はログアウトで消す（別のワールドへ持ち越さない）。死亡では消さない（料理の効果も死亡をまたいで戻すのと揃える）。
         com.kuronami.ricetomeetyou.effect.SakizukeState.clear(event.getEntity().getUUID());
+        com.kuronami.ricetomeetyou.effect.ShitatsuzumiCooldown.clear(event.getEntity().getUUID());
     }
 }
