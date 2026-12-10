@@ -95,6 +95,16 @@ neoForge {
             sourceSet = sourceSets.named("gametest")
             loadedMods.set(setOf(mainMod.get(), gametestMod.get()))
         }
+        // Farmer's Delight 同居時の回帰テスト (T1-07)。FD はこの run にだけ載せ、
+        // 既存の runGameTestServer と出荷 jar には入れない。テストは
+        // rice_to_meet_you_compat 名前空間に分けてあるため、既存 run では走らない。
+        create("gameTestServerCompat") {
+            type.set("gameTestServer")
+            gameDirectory = file("run-gametest-compat")
+            sourceSet = sourceSets.named("gametest")
+            loadedMods.set(setOf(mainMod.get(), gametestMod.get()))
+            systemProperty("neoforge.enabledGameTestNamespaces", "rice_to_meet_you_compat")
+        }
     }
 }
 
@@ -159,6 +169,52 @@ configurations {
     create("localRuntime")
 }
 configurations.getByName("runtimeClasspath").extendsFrom(configurations.getByName("localRuntime"))
+
+// Farmer's Delight の jar は runGameTestServerCompat の mods フォルダにだけ置く
+// (出荷 jar と既存の runGameTestServer には入れない)。置き場は _tools/devmods を
+// 基本とし、-PfarmersDelightJar=<path> で上書きできる。
+val farmersDelightJar = listOfNotNull(
+    project.findProperty("farmersDelightJar")?.toString()?.let { file(it) },
+    rootProject.file("../_tools/devmods/FarmersDelight-1.21.1-1.3.4.jar"),
+    rootProject.file("../../../_tools/devmods/FarmersDelight-1.21.1-1.3.4.jar"),
+    file("${System.getProperty("user.home")}/dev/local/cache/packjars/27675ddfcb8cc37e6ea1ab6c15051c7949d94657-FarmersDelight-1.21.1-1.3.4.jar")
+).firstOrNull { it.exists() }
+if (farmersDelightJar != null) {
+    // Candlelight の天板テスト用に、依存の揃う時だけ Architectury / Farm & Charm /
+    // Candlelight も同じ run に載せる (3 本そろわなければ載せない)。
+    val packjars = "${System.getProperty("user.home")}/dev/local/cache/packjars"
+    val candlelightStack = listOf(
+        listOf(
+            rootProject.file("../_tools/devmods/008656a0702801174b8ec245ed7aad1921d6e9f1-architectury-13.0.11-neoforge.jar"),
+            rootProject.file("../../../_tools/devmods/008656a0702801174b8ec245ed7aad1921d6e9f1-architectury-13.0.11-neoforge.jar"),
+            file("$packjars/008656a0702801174b8ec245ed7aad1921d6e9f1-architectury-13.0.11-neoforge.jar")
+        ),
+        listOf(
+            rootProject.file("../_tools/devmods/bd5ce6b1e47fc579ab62d0595bd9bea3d7fb8755-letsdo-farm_and_charm-neoforge-1.1.26.jar"),
+            rootProject.file("../../../_tools/devmods/bd5ce6b1e47fc579ab62d0595bd9bea3d7fb8755-letsdo-farm_and_charm-neoforge-1.1.26.jar"),
+            file("$packjars/bd5ce6b1e47fc579ab62d0595bd9bea3d7fb8755-letsdo-farm_and_charm-neoforge-1.1.26.jar")
+        ),
+        listOf(
+            rootProject.file("../_tools/devmods/c8d223ba1455f168d67c1b5c69fe7ab6147e5b1e-letsdo-candlelight-neoforge-2.1.13.jar"),
+            rootProject.file("../../../_tools/devmods/c8d223ba1455f168d67c1b5c69fe7ab6147e5b1e-letsdo-candlelight-neoforge-2.1.13.jar"),
+            file("$packjars/c8d223ba1455f168d67c1b5c69fe7ab6147e5b1e-letsdo-candlelight-neoforge-2.1.13.jar")
+        )
+    ).mapNotNull { candidates -> candidates.firstOrNull { it.exists() } }
+    val copyGameTestCompatMods = tasks.register<Copy>("copyGameTestCompatMods") {
+        from(farmersDelightJar)
+        if (candlelightStack.size == 3) {
+            from(candlelightStack)
+        } else {
+            logger.warn("Candlelight stack incomplete (${candlelightStack.size}/3 jars); table test will fail")
+        }
+        into(file("run-gametest-compat/mods"))
+    }
+    tasks.named("runGameTestServerCompat") {
+        dependsOn(copyGameTestCompatMods)
+    }
+} else {
+    logger.warn("farmersDelightJar not found; runGameTestServerCompat will fail its tests")
+}
 
 if (rootProject.file("runclient-hosts.gradle").exists()) {
     apply(from = rootProject.file("runclient-hosts.gradle"))
