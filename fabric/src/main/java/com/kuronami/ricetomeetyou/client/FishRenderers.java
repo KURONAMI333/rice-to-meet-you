@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 //?}
 
 import com.kuronami.ricetomeetyou.fish.RiceFish;
+import com.kuronami.ricetomeetyou.client.FishModelLayers;
 import com.kuronami.ricetomeetyou.register.ModEntities;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -63,22 +64,22 @@ public final class FishRenderers {
     public static void registerLayers() {
         //? if >=1.21.11 {
         /*ModelLayerRegistry.registerModelLayer(TUNA_LAYER, CodModel::createBodyLayer);
-        ModelLayerRegistry.registerModelLayer(SHRIMP_LAYER, CodModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(SHRIMP_LAYER, FishModelLayers::shrimp);
         ModelLayerRegistry.registerModelLayer(BONITO_LAYER, CodModel::createBodyLayer);
-        ModelLayerRegistry.registerModelLayer(SEA_BREAM_LAYER, CodModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(SEA_BREAM_LAYER, FishModelLayers::seaBream);
         ModelLayerRegistry.registerModelLayer(MACKEREL_LAYER, CodModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(YELLOWTAIL_LAYER, CodModel::createBodyLayer);
-        ModelLayerRegistry.registerModelLayer(OCTOPUS_LAYER, CodModel::createBodyLayer);
-        ModelLayerRegistry.registerModelLayer(EEL_LAYER, CodModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(OCTOPUS_LAYER, FishModelLayers::octopus);
+        ModelLayerRegistry.registerModelLayer(EEL_LAYER, FishModelLayers::eel);
         *///?} else {
         EntityModelLayerRegistry.registerModelLayer(TUNA_LAYER, CodModel::createBodyLayer);
-        EntityModelLayerRegistry.registerModelLayer(SHRIMP_LAYER, CodModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(SHRIMP_LAYER, FishModelLayers::shrimp);
         EntityModelLayerRegistry.registerModelLayer(BONITO_LAYER, CodModel::createBodyLayer);
-        EntityModelLayerRegistry.registerModelLayer(SEA_BREAM_LAYER, CodModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(SEA_BREAM_LAYER, FishModelLayers::seaBream);
         EntityModelLayerRegistry.registerModelLayer(MACKEREL_LAYER, CodModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(YELLOWTAIL_LAYER, CodModel::createBodyLayer);
-        EntityModelLayerRegistry.registerModelLayer(OCTOPUS_LAYER, CodModel::createBodyLayer);
-        EntityModelLayerRegistry.registerModelLayer(EEL_LAYER, CodModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(OCTOPUS_LAYER, FishModelLayers::octopus);
+        EntityModelLayerRegistry.registerModelLayer(EEL_LAYER, FishModelLayers::eel);
         //?}
     }
 

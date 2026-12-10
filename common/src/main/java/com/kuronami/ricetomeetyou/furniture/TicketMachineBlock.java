@@ -29,7 +29,7 @@ public final class TicketMachineBlock extends Block {
     //?}
 
     public TicketMachineBlock() {
-        super(Properties.of().strength(2.5F).sound(SoundType.METAL));
+        super(Properties.of().strength(2.5F).sound(SoundType.METAL).noOcclusion());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 

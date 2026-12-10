@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.client;
 
 import com.kuronami.ricetomeetyou.fish.RiceFish;
+import com.kuronami.ricetomeetyou.client.FishModelLayers;
 import com.kuronami.ricetomeetyou.register.ModEntities;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -57,13 +58,13 @@ public final class FishRenderers {
 
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(TUNA_LAYER, CodModel::createBodyLayer);
-        event.registerLayerDefinition(SHRIMP_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(SHRIMP_LAYER, FishModelLayers::shrimp);
         event.registerLayerDefinition(BONITO_LAYER, CodModel::createBodyLayer);
-        event.registerLayerDefinition(SEA_BREAM_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(SEA_BREAM_LAYER, FishModelLayers::seaBream);
         event.registerLayerDefinition(MACKEREL_LAYER, CodModel::createBodyLayer);
         event.registerLayerDefinition(YELLOWTAIL_LAYER, CodModel::createBodyLayer);
-        event.registerLayerDefinition(OCTOPUS_LAYER, CodModel::createBodyLayer);
-        event.registerLayerDefinition(EEL_LAYER, CodModel::createBodyLayer);
+        event.registerLayerDefinition(OCTOPUS_LAYER, FishModelLayers::octopus);
+        event.registerLayerDefinition(EEL_LAYER, FishModelLayers::eel);
     }
 
     public static void register(EntityRenderersEvent.RegisterRenderers event) {

@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.client;
 
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 
+import java.util.EnumMap;
 import java.util.List;
 
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
@@ -75,15 +76,30 @@ public final class FishTankRenderers {
             public List<Fish> fish = List.of();
         }
 
-        private record Fish(Vec3 position, float yaw, float scale, Identifier texture, float age) {
+        private record Fish(Vec3 position, float yaw, float scale, Identifier texture, float age, FishSpecies species) {
         }
 
-        private final CodModel model;
+        private final EnumMap<FishSpecies, CodModel> models = new EnumMap<>(FishSpecies.class);
         private final LivingEntityRenderState animation = new LivingEntityRenderState();
 
         public FishTankRenderer(BlockEntityRendererProvider.Context context) {
-            this.model = new CodModel(context.bakeLayer(FishRenderers.TUNA_LAYER));
+            for (FishSpecies species : FishSpecies.values()) {
+                this.models.put(species, new CodModel(context.bakeLayer(layerFor(species))));
+            }
         }
+        private static net.minecraft.client.model.geom.ModelLayerLocation layerFor(FishSpecies species) {
+            return switch (species) {
+                case TUNA -> FishRenderers.TUNA_LAYER;
+                case SHRIMP -> FishRenderers.SHRIMP_LAYER;
+                case BONITO -> FishRenderers.BONITO_LAYER;
+                case SEA_BREAM -> FishRenderers.SEA_BREAM_LAYER;
+                case MACKEREL -> FishRenderers.MACKEREL_LAYER;
+                case YELLOWTAIL -> FishRenderers.YELLOWTAIL_LAYER;
+                case OCTOPUS -> FishRenderers.OCTOPUS_LAYER;
+                case EEL -> FishRenderers.EEL_LAYER;
+            };
+        }
+
 
         @Override
         public State createRenderState() {
@@ -138,7 +154,7 @@ public final class FishTankRenderers {
                 float scale = Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F));
                 Identifier texture = Identifier.fromNamespaceAndPath("rice_to_meet_you",
                         "textures/entity/fish/" + species.id() + ".png");
-                prepared.add(new Fish(position, yaw, scale, texture, (float) time + i));
+                prepared.add(new Fish(position, yaw, scale, texture, (float) time + i, species));
             }
             state.fish = prepared;
         }
@@ -155,6 +171,11 @@ public final class FishTankRenderers {
                 poseStack.scale(fish.scale(), fish.scale(), fish.scale());
                 animation.ageInTicks = fish.age();
                 animation.isInWater = true;
+                CodModel model = this.models.get(fish.species());
+                if (model == null) {
+                    poseStack.popPose();
+                    continue;
+                }
                 model.setupAnim(animation);
                 collector.submitModel(model, animation, poseStack,
                         RenderTypes.entityCutout(fish.texture()), state.light, OverlayTexture.NO_OVERLAY,
@@ -195,11 +216,26 @@ public final class FishTankRenderers {
 *///?} else {
     public static final class FishTankRenderer implements BlockEntityRenderer<FishTankBlockEntity> {
 
-        private final CodModel<RiceFish> model;
+        private final EnumMap<FishSpecies, CodModel<RiceFish>> models = new EnumMap<>(FishSpecies.class);
 
         public FishTankRenderer(BlockEntityRendererProvider.Context context) {
-            this.model = new CodModel<>(context.bakeLayer(FishRenderers.TUNA_LAYER));
+            for (FishSpecies species : FishSpecies.values()) {
+                this.models.put(species, new CodModel<>(context.bakeLayer(layerFor(species))));
+            }
         }
+        private static net.minecraft.client.model.geom.ModelLayerLocation layerFor(FishSpecies species) {
+            return switch (species) {
+                case TUNA -> FishRenderers.TUNA_LAYER;
+                case SHRIMP -> FishRenderers.SHRIMP_LAYER;
+                case BONITO -> FishRenderers.BONITO_LAYER;
+                case SEA_BREAM -> FishRenderers.SEA_BREAM_LAYER;
+                case MACKEREL -> FishRenderers.MACKEREL_LAYER;
+                case YELLOWTAIL -> FishRenderers.YELLOWTAIL_LAYER;
+                case OCTOPUS -> FishRenderers.OCTOPUS_LAYER;
+                case EEL -> FishRenderers.EEL_LAYER;
+            };
+        }
+
 
         @Override
         public void render(FishTankBlockEntity tank, float partialTick, PoseStack poseStack,
@@ -249,13 +285,18 @@ public final class FishTankRenderers {
                 poseStack.scale(scale, scale, scale);
                 ResourceLocation texture = com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you",
                         "textures/entity/fish/" + species.id() + ".png");
-                this.model.setupAnim(display, 0.0F, 0.0F, (float) time + i, 0.0F, 0.0F);
+                CodModel<RiceFish> model = this.models.get(species);
+                if (model == null) {
+                    poseStack.popPose();
+                    continue;
+                }
+                model.setupAnim(display, 0.0F, 0.0F, (float) time + i, 0.0F, 0.0F);
                 //? if >=1.21 {
-                this.model.renderToBuffer(poseStack,
+                model.renderToBuffer(poseStack,
                         buffer.getBuffer(RenderType.entityCutout(texture)),
                         packedLight, packedOverlay, 0xFFFFFFFF);
                 //?} else {
-                /*this.model.renderToBuffer(poseStack,
+                /*model.renderToBuffer(poseStack,
                         buffer.getBuffer(RenderType.entityCutout(texture)),
                         packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
                 *///?}
