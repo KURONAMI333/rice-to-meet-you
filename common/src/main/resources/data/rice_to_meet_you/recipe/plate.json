@@ -1,12 +1,11 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "C C",
-    "CCC"
+    "BBB"
   ],
   "key": {
-    "C": {
-      "item": "minecraft:clay"
+    "B": {
+      "item": "minecraft:brick"
     }
   },
   "result": {

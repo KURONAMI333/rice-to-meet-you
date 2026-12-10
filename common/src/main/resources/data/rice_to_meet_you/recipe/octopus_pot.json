@@ -1,13 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "CCC",
-    "C C",
-    "CCC"
+    "T T",
+    "T T",
+    "TTT"
   ],
   "key": {
-    "C": {
-      "item": "minecraft:clay"
+    "T": {
+      "item": "minecraft:terracotta"
     }
   },
   "result": {
