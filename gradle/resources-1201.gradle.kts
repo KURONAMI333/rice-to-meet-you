@@ -79,6 +79,32 @@ fun washoku1201ConvertRecipe(json: MutableMap<String, Any?>, where: String) {
     }
 }
 
+// 進捗の 1.21+ 形から 1.20.1 形へ: display.icon の id->item、
+// タグ述語 {"items":"#tag"} -> {"tag":"tag"}（recipe_unlocked 条件は両版とも "recipe" で共通）。
+fun washoku1201ConvertAdvancement(node: Any?) {
+    when (node) {
+        is MutableMap<*, *> -> {
+            @Suppress("UNCHECKED_CAST")
+            val map = node as MutableMap<String, Any?>
+            val display = map["display"] as? MutableMap<String, Any?>
+            @Suppress("UNCHECKED_CAST")
+            val icon = display?.get("icon") as? MutableMap<String, Any?>
+            if (icon != null && icon.containsKey("id")) {
+                icon["item"] = icon.remove("id")
+                icon.remove("count")
+            }
+
+            val items = map["items"]
+            if (items is String && items.startsWith("#") && map.size == 1) {
+                map.remove("items")
+                map["tag"] = items.substring(1)
+            }
+            map.values.forEach { washoku1201ConvertAdvancement(it) }
+        }
+        is MutableList<*> -> node.forEach { washoku1201ConvertAdvancement(it) }
+    }
+}
+
 // 1.20.1 の configured_feature は IntProvider の引数を value の下に包む (1.21+ は同じ階層に並べる)。
 // 例: 1.21 {"type":"minecraft:uniform","min_inclusive":1,"max_inclusive":2}
 //     1.20 {"type":"minecraft:uniform","value":{"min_inclusive":1,"max_inclusive":2}}
@@ -176,6 +202,12 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                             entry
                         }
                     }
+                    JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
+                }
+                outRel.contains("/advancements/") -> {
+                    @Suppress("UNCHECKED_CAST")
+                    val json = JsonSlurper().parseText(text) as MutableMap<String, Any?>
+                    washoku1201ConvertAdvancement(json)
                     JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
                 }
                 outRel.contains("/recipes/") -> {

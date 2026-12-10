@@ -162,6 +162,20 @@ val generate26Data = tasks.register("generate26Data") {
                 text = JsonOutput.prettyPrint(JsonOutput.toJson(converted)) + "\n"
                 recipeFiles++
             }
+            // 26.x の進捗 display.background は textures/ と .png 無しの sprite id 形。
+            // recipe_unlocked 条件も 1.21.1 の "recipe" から 26.x の "recipes" へ変わる。
+            if (rel.contains("/advancement/") && rel.endsWith(".json")) {
+                text = text.replace(Regex("\"recipe\"\\s*:\\s*\""), "\"recipes\": \"")
+                text = Regex("\"background\"\\s*:\\s*\"([^\"]+)\"").replace(text) { match ->
+                    var bg = match.groupValues[1]
+                    val colon = bg.indexOf(':')
+                    if (colon >= 0 && bg.substring(colon + 1).startsWith("textures/")) {
+                        bg = bg.substring(0, colon + 1) + bg.substring(colon + 1).removePrefix("textures/")
+                    }
+                    if (bg.endsWith(".png")) bg = bg.removeSuffix(".png")
+                    "\"background\": \"$bg\""
+                }
+            }
             if (rel.contains("/biome_modifier/") && rel.endsWith("_spawns.json")) {
                 text = spawn26Re.replace(text) { match ->
                     val (type, weight, minCount, maxCount) = match.destructured

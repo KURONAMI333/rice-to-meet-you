@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "C C",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:clay"
+    }
+  },
+  "result": {
+    "id": "rice_to_meet_you:octopus_pot",
+    "count": 1
+  }
+}

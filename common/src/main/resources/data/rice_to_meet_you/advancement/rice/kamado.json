@@ -1,0 +1,40 @@
+{
+  "parent": "rice_to_meet_you:root",
+  "criteria": {
+    "has_both": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:kamado"
+            ]
+          },
+          {
+            "items": [
+              "rice_to_meet_you:kama"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:kamado"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.kamado.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.kamado.description"
+    },
+    "x": 1,
+    "y": 1
+  },
+  "requirements": [
+    [
+      "has_both"
+    ]
+  ]
+}
