@@ -84,12 +84,10 @@ public final class FilletRegistry {
                 return entry.getValue();
             }
         }
-        // 既に切り身になっている他MODの品は二重に切らない。Tide の fish_slice と Farmer's Delight の
-        // cod_slice / salmon_slice は #c:foods/raw_fish 系タグに入っているため、この受け口を通すと
+        // 既に切り身になっている他MODの品は二重に切らない（#rice_to_meet_you:fillet_exclusions）。
+        // これらは #c:foods/raw_fish 系タグに入っているため、この受け口を通すと
         // 1枚からマグロと同じ切り身を再生産できてしまう（実 JAR のタグで確認）。
-        String itemId = BuiltInRegistries.ITEM.getKey(fish).toString();
-        if (itemId.equals("tide:fish_slice") || itemId.equals("farmersdelight:cod_slice")
-                || itemId.equals("farmersdelight:salmon_slice")) {
+        if (stack.is(PrepTags.FILLET_EXCLUSIONS)) {
             return null;
         }
         // 魚種タグへ広げるのをやめた #c:foods/raw_fish の受け口。知らない魚は今まで通りマグロと同じ捌き方で

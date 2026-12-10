@@ -112,6 +112,17 @@ public final class PrepTags {
             com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "fillets"));
             //?}
             //?}
+    /** 他MODの切り身そのもの。このMODでは捌かずそのまま切り身として扱う（データ駆動の除外タグ）。 */
+    public static final TagKey<Item> FILLET_EXCLUSIONS = TagKey.create(Registries.ITEM,
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "fillet_exclusions"));
+            *///?} else {
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "fillet_exclusions"));
+            *///?} else {
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "fillet_exclusions"));
+            //?}
+            //?}
     public static final TagKey<Item> COOKED_RICE = TagKey.create(Registries.ITEM,
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "cooked_rice"));
