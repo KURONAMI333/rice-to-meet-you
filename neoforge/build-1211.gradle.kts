@@ -200,7 +200,7 @@ if (farmersDelightJar != null) {
             file("$packjars/c8d223ba1455f168d67c1b5c69fe7ab6147e5b1e-letsdo-candlelight-neoforge-2.1.13.jar")
         )
     ).mapNotNull { candidates -> candidates.firstOrNull { it.exists() } }
-    val copyGameTestCompatMods = tasks.register<Copy>("copyGameTestCompatMods") {
+    val copyGameTestCompatMods = tasks.register<Sync>("copyGameTestCompatMods") {
         from(farmersDelightJar)
         if (candlelightStack.size == 3) {
             from(candlelightStack)
