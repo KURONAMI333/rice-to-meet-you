@@ -24,7 +24,17 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class OrderSheetScreen extends Screen {
 
-    private static final int WIDTH = 380;
+    private static final int WIDTH = 396;
+    private static final int LEFT = 14;
+    private static final int FORM_Y = 26;
+    private static final int FORM_W = 88;
+    private static final int FORM_H = 20;
+    private static final int FORM_GAP = 4;
+    private static final int LEVEL_X = 100;
+    private static final int LEVEL_Y = 60;
+    private static final int ROW_H = 38;
+    private static final int LEVEL_W = 50;
+    private static final int LEVEL_H = 18;
 
     private final BlockPos pos;
     private final int[] jiroValues = OrderSheet.defaults(RamenStyles.JIRO);
@@ -57,10 +67,10 @@ public final class OrderSheetScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.translatable(OrderSheet.formLangKey(RamenStyles.JIRO)),
                 button -> switchForm(RamenStyles.JIRO))
-                .pos(this.panelX + 8, this.panelY + 26).size(88, 20).build());
+                .pos(this.panelX + LEFT, this.panelY + FORM_Y).size(FORM_W, FORM_H).build());
         addRenderableWidget(Button.builder(Component.translatable(OrderSheet.formLangKey(RamenStyles.ICHIRAN)),
                 button -> switchForm(RamenStyles.ICHIRAN))
-                .pos(this.panelX + 100, this.panelY + 26).size(88, 20).build());
+                .pos(this.panelX + LEFT + FORM_W + FORM_GAP, this.panelY + FORM_Y).size(FORM_W, FORM_H).build());
 
         List<OrderSheet.Item> items = OrderSheet.itemsFor(this.dishId);
         for (int i = 0; i < items.size(); i++) {
@@ -70,55 +80,75 @@ public final class OrderSheetScreen extends Screen {
                 addRenderableWidget(Button.builder(
                         Component.translatable(OrderSheet.levelKey(this.dishId, row, step)),
                         button -> values()[row] = step)
-                        .pos(this.panelX + 100 + step * 54, this.panelY + 60 + i * 38)
-                        .size(50, 18)
+                        .pos(this.panelX + LEVEL_X + step * 54, this.panelY + LEVEL_Y + i * ROW_H)
+                        .size(LEVEL_W, LEVEL_H)
                         .build());
             }
         }
 
         addRenderableWidget(Button.builder(Component.translatable(OrderSheet.LANG_PREFIX + ".done"),
                 button -> send())
-                .pos(this.panelX + 8, this.panelY + panelHeight() - 28).size(120, 20).build());
+                .pos(this.panelX + LEFT, this.panelY + panelHeight() - 28).size(120, 20).build());
     }
 
     //? if >=26.1 {
     /*@Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        graphics.text(this.font, this.title, this.panelX + 8, this.panelY + 8, 0xFFFFFFFF, false);
+        drawSelections(graphics);
+        graphics.text(this.font, this.title, this.panelX + LEFT, this.panelY + 8, 0xFF2B2218, false);
         List<OrderSheet.Item> items = OrderSheet.itemsFor(this.dishId);
         for (int i = 0; i < items.size(); i++) {
             graphics.text(this.font, Component.translatable(OrderSheet.itemKey(this.dishId, i)),
-                    this.panelX + 8, this.panelY + 62 + i * 38, 0xFFFFFFFF, false);
+                    this.panelX + LEFT, this.panelY + LEVEL_Y + 2 + i * ROW_H, 0xFF2B2218, false);
         }
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.fill(this.panelX, this.panelY, this.panelX + WIDTH,
-                this.panelY + panelHeight(), 0xE0101010);
+        WashokuGuiPanel.drawPanel(graphics, this.panelX, this.panelY, WIDTH, panelHeight());
+        WashokuGuiPanel.drawDivider(graphics, this.panelX + LEFT, this.panelY + 20, WIDTH - LEFT * 2);
     }
     *///?} else {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawString(this.font, this.title, this.panelX + 8, this.panelY + 8, 0xFFFFFF, false);
+        drawSelections(graphics);
+        graphics.drawString(this.font, this.title, this.panelX + LEFT, this.panelY + 8, 0x2B2218, false);
         List<OrderSheet.Item> items = OrderSheet.itemsFor(this.dishId);
         for (int i = 0; i < items.size(); i++) {
             graphics.drawString(this.font,
                     Component.translatable(OrderSheet.itemKey(this.dishId, i)),
-                    this.panelX + 8, this.panelY + 62 + i * 38, 0xFFFFFF, false);
+                    this.panelX + LEFT, this.panelY + LEVEL_Y + 2 + i * ROW_H, 0x2B2218, false);
         }
     }
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.fill(this.panelX, this.panelY, this.panelX + WIDTH,
-                this.panelY + panelHeight(), 0xE0101010);
+        WashokuGuiPanel.drawPanel(graphics, this.panelX, this.panelY, WIDTH, panelHeight());
+        WashokuGuiPanel.drawDivider(graphics, this.panelX + LEFT, this.panelY + 20, WIDTH - LEFT * 2);
     }
     //?}
+
+    //? if >=26.1 {
+    /*private void drawSelections(GuiGraphicsExtractor graphics) {
+    *///?} else {
+    private void drawSelections(GuiGraphics graphics) {
+    //?}
+        int formX = this.panelX + LEFT
+                + (RamenStyles.JIRO.equals(this.dishId) ? 0 : FORM_W + FORM_GAP);
+        WashokuGuiPanel.drawSelectionBox(graphics, formX - 1, this.panelY + FORM_Y - 1, FORM_W + 2, FORM_H + 2);
+        int[] values = values();
+        List<OrderSheet.Item> items = OrderSheet.itemsFor(this.dishId);
+        for (int i = 0; i < items.size(); i++) {
+            int step = values[i];
+            WashokuGuiPanel.drawSelectionBox(graphics,
+                    this.panelX + LEVEL_X + step * 54 - 1, this.panelY + LEVEL_Y + i * ROW_H - 1,
+                    LEVEL_W + 2, LEVEL_H + 2);
+        }
+    }
 
     private void switchForm(String form) {
         if (form.equals(this.dishId)) {

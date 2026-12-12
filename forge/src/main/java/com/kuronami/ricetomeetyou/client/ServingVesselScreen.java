@@ -16,8 +16,8 @@ import net.minecraft.world.entity.player.Inventory;
 
 public final class ServingVesselScreen extends AbstractContainerScreen<ServingVesselMenu> {
 
-    private static final int PAD = 12;
-    private static final int TOP = 20;
+    private static final int PAD = 14;
+    private static final int TOP = 26;
     private static final int BUTTON_W = 136;
     private static final int BUTTON_H = 20;
     private static final int STEP = 22;
@@ -110,24 +110,26 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         int x = this.leftPos;
         int y = this.topPos;
-        graphics.fill(x, y, x + this.panelWidth, y + this.panelHeight, 0xFF373737);
+        WashokuGuiPanel.drawPanel(graphics, x, y, this.panelWidth, this.panelHeight);
+        WashokuGuiPanel.drawDivider(graphics, x + 12, y + 20, this.panelWidth - 24);
     }
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        graphics.text(this.font, this.title, 12, 8, 0xFFFFFFFF, false);
+        graphics.text(this.font, this.title, 12, 8, 0xFF2B2218, false);
     }
     *///?} else {
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = this.leftPos;
         int y = this.topPos;
-        graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFF373737);
+        WashokuGuiPanel.drawPanel(graphics, x, y, this.imageWidth, this.imageHeight);
+        WashokuGuiPanel.drawDivider(graphics, x + 12, y + 20, this.imageWidth - 24);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font, this.title, 12, 8, 0xFFFFFF, false);
+        graphics.drawString(this.font, this.title, 12, 8, 0x2B2218, false);
     }
     //?}
 }
