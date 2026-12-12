@@ -357,12 +357,29 @@ val generate1201Resources = tasks.register("generate1201Resources") {
             // 自前で提供する c: アイテムタグは forge: 名前空間にも複写する。
             // 1.20.1 Forge の MOD は forge:tags/items 側しか見ないため (Croptopia 1.20.1 の実測)。
             // 包丁は forge:tools/knives (複数形) へ写す。
+            // 注意: c: 側の変換で追加された #forge:<rest> をそのまま複写すると自己循環タグになり
+            // Forge 1.20.1 の DependencySorter.isCyclic が StackOverflowError で落ちるため、
+            // 自己参照 (#forge:<rest>) と c: 側への相互参照 (#c:<orig>) を必ず除外して書き出す。
             if (rel.startsWith("data/c/tags/item/") && rel.endsWith(".json")) {
-                val rest = washoku1201ForgeTwinPath(
-                    rel.removePrefix("data/c/tags/item/").removeSuffix(".json"))
+                val origPath = rel.removePrefix("data/c/tags/item/").removeSuffix(".json")
+                val rest = washoku1201ForgeTwinPath(origPath)
+                val selfForgeTag = "#forge:$rest"
+                val twinCTag = "#c:$origPath"
+                @Suppress("UNCHECKED_CAST")
+                val forgeJson = JsonSlurper().parseText(outText) as MutableMap<String, Any?>
+                val forgeValues = (forgeJson["values"] as? List<*> ?: emptyList<Any?>()).filter { entry ->
+                    val id = when (entry) {
+                        is String -> entry
+                        is Map<*, *> -> entry["id"] as? String
+                        else -> null
+                    }
+                    id != selfForgeTag && id != twinCTag
+                }
+                forgeJson["values"] = forgeValues
+                val forgeOutText = JsonOutput.prettyPrint(JsonOutput.toJson(forgeJson)) + "\n"
                 val forgeDest = File(washoku1201Out, "data/forge/tags/items/$rest.json")
                 forgeDest.parentFile.mkdirs()
-                forgeDest.writeText(outText)
+                forgeDest.writeText(forgeOutText)
                 written++
             }
         }

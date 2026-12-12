@@ -65,7 +65,7 @@ public final class SinkBlock extends Block {
             Block.box(14, 12, 2, 16, 16, 14));
 
     public SinkBlock() {
-        super(Properties.of().strength(2.0F).sound(SoundType.WOOD));
+        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 

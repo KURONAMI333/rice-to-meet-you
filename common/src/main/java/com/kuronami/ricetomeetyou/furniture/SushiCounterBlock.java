@@ -12,6 +12,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 public final class SushiCounterBlock extends TableFurnitureBlock {
 
     public SushiCounterBlock() {
-        super(Properties.of().strength(2.0F).sound(SoundType.WOOD), Shapes.block());
+        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), Shapes.block());
     }
 }
