@@ -41,7 +41,11 @@ public abstract class MashimashiFoodCapMixin implements MashimashiFoodOwner {
     }
     //?}
 
+    //? if >=1.21 {
     @ModifyConstant(method = {"add", "needsFood"}, constant = @Constant(intValue = 20))
+    //?} else {
+    /*@ModifyConstant(method = {"eat(IF)V", "needsFood"}, constant = @Constant(intValue = 20))
+    *///?}
     private int riceToMeetYou$mashimashiFoodCap(int vanillaCap) {
         Player owner = this.riceToMeetYou$owner;
         return owner == null ? vanillaCap : P3cEffectBehaviors.mashimashiFoodCap(owner);
