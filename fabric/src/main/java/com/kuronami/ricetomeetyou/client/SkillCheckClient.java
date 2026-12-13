@@ -413,10 +413,6 @@ public final class SkillCheckClient {
         drawRadialLine(graphics, cx, cy, greatEnd, 33, 39, 0xFFF5F0E6);
         drawRadialLine(graphics, cx, cy, end, 33, 39, 0xFFF5F0E6);
         drawArcBand(graphics, cx, cy, start, greatEnd, 33, 39, 0xFFFFFFFF);
-        drawArc(graphics, cx, cy, 39, start, greatEnd, 0xAA0D0D10);
-        drawArc(graphics, cx, cy, 33, start, greatEnd, 0xAA0D0D10);
-        drawRadialLine(graphics, cx, cy, start, 33, 39, 0xAA0D0D10);
-        drawRadialLine(graphics, cx, cy, greatEnd, 33, 39, 0xAA0D0D10);
     }
 
     //? if >=26.1 {
