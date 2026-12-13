@@ -129,7 +129,7 @@ public class P5aGameTests {
     public static void kelpRemovalTargetsOnlyAssignedBiomes(GameTestHelper helper) {
         // 深い海（deep_*）はバニラのコンブのまま（DESIGN l.882「深い海の底はコンブのまま」）。浅い海だけ置き換える。
         assertBiomes(helper, "vanilla_kelp_cold_shores", Set.of("minecraft:cold_ocean", "minecraft:ocean"));
-        assertBiomes(helper, "vanilla_kelp_warm_shores", Set.of("minecraft:lukewarm_ocean"));
+        assertBiomes(helper, "vanilla_kelp_warm_shores", Set.of());
         assertBiomes(helper, "wakame_shores", Set.of("minecraft:cold_ocean", "minecraft:ocean", "minecraft:lukewarm_ocean"));
         assertBiomes(helper, "tengusa_shores", Set.of("minecraft:ocean", "minecraft:lukewarm_ocean"));
         assertBiomes(helper, "wild_strawberry", Set.of("minecraft:flower_forest"));

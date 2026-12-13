@@ -30,9 +30,9 @@ class P4eLangTest {
         JAPANESE.put("beef_shigureni", "牛しぐれ煮");
         JAPANESE.put("shigure_onigiri", "牛しぐれ煮おにぎり");
         JAPANESE.put("yaki_onigiri", "焼きおにぎり");
-        JAPANESE.put("futomaki_base_1", "太巻きの途中（卵焼き）");
-        JAPANESE.put("futomaki_base_2", "太巻きの途中（えび）");
-        JAPANESE.put("futomaki_base_3", "太巻きの途中（うなぎ）");
+        JAPANESE.put("futomaki_base_1", "卵焼きをのせた巻きの台");
+        JAPANESE.put("futomaki_base_2", "えびをのせた巻きの台");
+        JAPANESE.put("futomaki_base_3", "うなぎをのせた巻きの台");
         JAPANESE.put("futomaki", "太巻き");
         JAPANESE.put("hiyayakko", "冷奴");
         JAPANESE.put("gyudon", "牛丼");
