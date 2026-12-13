@@ -30,14 +30,15 @@ public final class DishTooltip {
         List<Component> lines = new ArrayList<>();
         for (EffectApplication effect : effects) {
             String key = EffectIds.translationKey(effect.effectId());
-            lines.add(Component.translatable(key)
-                    .append(Component.literal(" (" + EffectDurations.format(effect.durationTicks()) + ")")));
-            lines.add(Component.translatable(key + ".description"));
+            lines.add(Component.translatable(key).withStyle(ChatFormatting.AQUA)
+                    .append(Component.literal(" (" + EffectDurations.format(effect.durationTicks()) + ")")
+                            .withStyle(ChatFormatting.AQUA)));
+            lines.add(Component.translatable(key + ".description").withStyle(ChatFormatting.GRAY));
         }
         if (includeShitatsuzumi) {
             String key = EffectIds.translationKey(EffectIds.SHITATSUZUMI);
-            lines.add(Component.translatable(key));
-            lines.add(Component.translatable(key + ".description"));
+            lines.add(Component.translatable(key).withStyle(ChatFormatting.GOLD));
+            lines.add(Component.translatable(key + ".description").withStyle(ChatFormatting.GRAY));
         }
         return lines;
     }

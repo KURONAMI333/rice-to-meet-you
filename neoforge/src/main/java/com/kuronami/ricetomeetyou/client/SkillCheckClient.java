@@ -22,6 +22,7 @@ import org.lwjgl.glfw.GLFW;
 //?}
 //? if >=26.1 {
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 *///?} else {
 import net.minecraft.client.gui.GuiGraphics;
 //?}
@@ -77,6 +78,7 @@ public final class SkillCheckClient {
     private static long needleStartMillis;
     private static boolean warningPlayed;
     private static CheckOutcome lastOutcome;
+    private static long lastOutcomeMillis;
 
     //? if >=1.21.11 {
     /* private static final Identifier COLORS = Identifier.fromNamespaceAndPath(
@@ -85,11 +87,18 @@ public final class SkillCheckClient {
     //?}
             RiceToMeetYou.MODID, "skillcheck/colors.json");
 
-    private static int needleColor = 0xFFFFFFFF;
-    private static int bandColor = 0xFFE0E000;
-    private static int greatColor = 0xFF60E060;
-    private static int gaugeColor = 0xFF60A0FF;
-    private static int backgroundColor = 0x88000000;
+    //? if >=1.21.11 {
+    /*private static final Identifier TEX = Identifier.fromNamespaceAndPath(
+    *///?} else {
+    private static final ResourceLocation TEX = ResourceLocation.fromNamespaceAndPath(
+    //?}
+            RiceToMeetYou.MODID, "textures/gui/skillcheck.png");
+
+    private static int needleColor = 0xFFFFFDF5;
+    private static int bandColor = 0xFFE8B848;
+    private static int greatColor = 0xFFE84A3A;
+    private static int gaugeColor = 0xFFE0A638;
+    private static int backgroundColor = 0xCC241816;
     private static boolean colorsLoaded;
 
     private SkillCheckClient() {
@@ -113,11 +122,11 @@ public final class SkillCheckClient {
             gaugeColor = readColor(json, "gauge", gaugeColor);
             backgroundColor = readColor(json, "background", backgroundColor);
         } catch (Exception ignored) {
-            needleColor = 0xFFFFFFFF;
-            bandColor = 0xFFE0E000;
-            greatColor = 0xFF60E060;
-            gaugeColor = 0xFF60A0FF;
-            backgroundColor = 0x88000000;
+            needleColor = 0xFFFFFDF5;
+            bandColor = 0xFFE8B848;
+            greatColor = 0xFFE84A3A;
+            gaugeColor = 0xFFE0A638;
+            backgroundColor = 0xCC241816;
         }
     }
 
@@ -212,6 +221,7 @@ public final class SkillCheckClient {
 
     private static void recordNeedleOutcome(CheckOutcome outcome) {
         OUTCOMES.add(outcome);
+        lastOutcomeMillis = nowMillis();
         if (outcome == CheckOutcome.MISS) {
             WorkMissRules.Penalty penalty = WorkMissRules.apply(
                     heldMillis, totalMillis(), MISS_ROLLBACK_FRACTION,
@@ -388,28 +398,47 @@ public final class SkillCheckClient {
         int radius = 36;
 
         ensureColors();
-        drawRing(graphics, centerX, centerY, radius, backgroundColor);
+        blitTex(graphics, centerX - 40, centerY - 40, 0, 0, 80, 80, 80, 80);
 
         if (isActive()) {
             double goodHalf = SkillCheckSpec.DEFAULT.goodHalfWidthDegrees();
             double greatHalf = SkillCheckSpec.DEFAULT.greatHalfWidthDegrees();
-            drawArc(graphics, centerX, centerY, radius, bandCenter - goodHalf, bandCenter + goodHalf, bandColor);
-            drawArc(graphics, centerX, centerY, radius, bandCenter - greatHalf, bandCenter + greatHalf, greatColor);
+            drawArc(graphics, centerX, centerY, 35, bandCenter - goodHalf, bandCenter + goodHalf, bandColor);
+            drawArc(graphics, centerX, centerY, 35, bandCenter - greatHalf, bandCenter + greatHalf, greatColor);
             long elapsed = nowMillis() - needleStartMillis;
             if (elapsed < 0L) {
                 drawRing(graphics, centerX, centerY, radius + 3, needleColor);
             } else {
                 double angle = SkillCheckJudge.angleAt(elapsed, SkillCheckSpec.DEFAULT);
-                drawNeedle(graphics, centerX, centerY, radius, angle, needleColor);
+                drawNeedle(graphics, centerX, centerY, 37, angle, needleColor);
             }
+        }
+        if (lastOutcome != null && nowMillis() - lastOutcomeMillis < 400L) {
+            int flashColor = lastOutcome == CheckOutcome.MISS ? 0xCC8B1E1E
+                    : (lastOutcome == CheckOutcome.GREAT ? greatColor : bandColor);
+            graphics.fill(centerX - 1, centerY - 6, centerX + 1, centerY + 6, flashColor);
+            graphics.fill(centerX - 6, centerY - 1, centerX + 6, centerY + 1, flashColor);
+            graphics.fill(centerX - 3, centerY - 3, centerX + 3, centerY + 3, flashColor);
         }
 
         int gaugeWidth = 120;
         int gaugeX = centerX - gaugeWidth / 2;
         int gaugeY = centerY + radius + 16;
-        graphics.fill(gaugeX - 1, gaugeY - 1, gaugeX + gaugeWidth + 1, gaugeY + 7, backgroundColor);
+        blitTex(graphics, gaugeX - 2, gaugeY - 2, 0, 80, 124, 12, 124, 12);
         int filled = activeWork == null ? 0 : (int) (gaugeWidth * heldMillis / totalMillis());
-        graphics.fill(gaugeX, gaugeY, gaugeX + filled, gaugeY + 5, gaugeColor);
+        if (filled > 0) {
+            boolean greatFlash = lastOutcome == CheckOutcome.GREAT && nowMillis() - lastOutcomeMillis < 400L;
+            blitTex(graphics, gaugeX, gaugeY, 0, greatFlash ? 100 : 92, filled, 8, filled, 8);
+        }
+    }
+
+    //? if >=26.1 {
+    /*private static void blitTex(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h, int srcW, int srcH) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEX, x, y, (float) u, (float) v, w, h, srcW, srcH, 128, 128);
+    *///?} else {
+    private static void blitTex(GuiGraphics graphics, int x, int y, int u, int v, int w, int h, int srcW, int srcH) {
+        graphics.blit(TEX, x, y, w, h, (float) u, (float) v, srcW, srcH, 128, 128);
+    //?}
     }
 
     //? if >=26.1 {
@@ -432,7 +461,7 @@ public final class SkillCheckClient {
     private static void drawArc(GuiGraphics graphics, int cx, int cy, int radius,
                                 double fromDegrees, double toDegrees, int color) {
     //?}
-        for (double degrees = fromDegrees; degrees <= toDegrees; degrees += 2.0) {
+        for (double degrees = fromDegrees; degrees <= toDegrees; degrees += 1.0) {
             double radians = Math.toRadians(degrees - 90.0);
             int x = cx + (int) Math.round(Math.cos(radians) * radius);
             int y = cy + (int) Math.round(Math.sin(radians) * radius);
@@ -448,7 +477,7 @@ public final class SkillCheckClient {
                                    double angleDegrees, int color) {
     //?}
         double radians = Math.toRadians(angleDegrees - 90.0);
-        for (int step = 0; step <= radius; step += 2) {
+        for (int step = 0; step <= radius; step++) {
             int x = cx + (int) Math.round(Math.cos(radians) * step);
             int y = cy + (int) Math.round(Math.sin(radians) * step);
             graphics.fill(x, y, x + 2, y + 2, color);
