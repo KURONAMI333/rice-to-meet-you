@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
+import com.kuronami.ricetomeetyou.effect.EffectDurations;
+
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -28,25 +30,25 @@ class PieceEffectsTest {
     @Test
     void onlyOneKindOfPieceKeepsTheWholeDuration() {
         List<EffectApplication> tekka = PieceEffects.split(List.of("rice_to_meet_you:tuna_akami",
-                "rice_to_meet_you:tuna_akami", "rice_to_meet_you:tuna_akami"), 9600);
-        assertEquals(List.of(new EffectApplication("rice_to_meet_you:migration", 9600)), tekka);
+                "rice_to_meet_you:tuna_akami", "rice_to_meet_you:tuna_akami"), EffectDurations.REGULAR_TICKS);
+        assertEquals(List.of(new EffectApplication("rice_to_meet_you:migration", EffectDurations.REGULAR_TICKS)), tekka);
     }
 
     @Test
     void morePiecesMakeEachEffectShorter() {
         List<EffectApplication> mixed = PieceEffects.split(List.of("rice_to_meet_you:tuna_akami",
-                "minecraft:salmon", "minecraft:salmon", "rice_to_meet_you:tuna_toro"), 9600);
-        assertEquals(List.of(new EffectApplication("rice_to_meet_you:migration", 2400),
-                new EffectApplication("rice_to_meet_you:upstream", 4800),
-                new EffectApplication("rice_to_meet_you:marbled", 2400)), mixed);
+                "minecraft:salmon", "minecraft:salmon", "rice_to_meet_you:tuna_toro"), EffectDurations.REGULAR_TICKS);
+        assertEquals(List.of(new EffectApplication("rice_to_meet_you:migration", 1200),
+                new EffectApplication("rice_to_meet_you:upstream", 2400),
+                new EffectApplication("rice_to_meet_you:marbled", 1200)), mixed);
     }
 
     @Test
     void piecesWithoutAnEffectStillCountTowardsTheTotal() {
-        List<EffectApplication> withCod = PieceEffects.split(List.of("minecraft:salmon", "minecraft:cod"), 9600);
-        assertEquals(List.of(new EffectApplication("rice_to_meet_you:upstream", 4800)), withCod);
-        assertTrue(PieceEffects.split(List.of("minecraft:cod"), 9600).isEmpty());
-        assertTrue(PieceEffects.split(List.of(), 9600).isEmpty());
+        List<EffectApplication> withCod = PieceEffects.split(List.of("minecraft:salmon", "minecraft:cod"), EffectDurations.REGULAR_TICKS);
+        assertEquals(List.of(new EffectApplication("rice_to_meet_you:upstream", 2400)), withCod);
+        assertTrue(PieceEffects.split(List.of("minecraft:cod"), EffectDurations.REGULAR_TICKS).isEmpty());
+        assertTrue(PieceEffects.split(List.of(), EffectDurations.REGULAR_TICKS).isEmpty());
     }
 
     @Test
@@ -69,9 +71,9 @@ class PieceEffectsTest {
     @Test
     void processedPiecesSplitLikeTheUnprocessedOnes() {
         List<EffectApplication> mixed = PieceEffects.split(
-                List.of("rice_to_meet_you:sea_bream", "minecraft:salmon"), 9600);
-        assertEquals(List.of(new EffectApplication("rice_to_meet_you:medetai", 4800),
-                new EffectApplication("rice_to_meet_you:upstream", 4800)), mixed);
-        assertTrue(PieceEffects.split(List.of("rice_to_meet_you:mackerel_fillet"), 9600).isEmpty());
+                List.of("rice_to_meet_you:sea_bream", "minecraft:salmon"), EffectDurations.REGULAR_TICKS);
+        assertEquals(List.of(new EffectApplication("rice_to_meet_you:medetai", 2400),
+                new EffectApplication("rice_to_meet_you:upstream", 2400)), mixed);
+        assertTrue(PieceEffects.split(List.of("rice_to_meet_you:mackerel_fillet"), EffectDurations.REGULAR_TICKS).isEmpty());
     }
 }

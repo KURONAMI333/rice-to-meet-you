@@ -56,6 +56,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -108,7 +109,15 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public boolean hasHeatSource() {
-        return this.level != null && this.level.getBlockState(this.worldPosition.below()).is(DeviceTags.HEAT_SOURCES);
+        if (this.level == null) {
+            return false;
+        }
+        BlockState below = this.level.getBlockState(this.worldPosition.below());
+        if (!below.is(DeviceTags.HEAT_SOURCES)) {
+            return false;
+        }
+        // LIT を持つ熱源（かまど・炉など）は点いている時だけ熱源として扱う。LIT の無い熱源（マグマ等）は常に有効。
+        return !below.hasProperty(BlockStateProperties.LIT) || below.getValue(BlockStateProperties.LIT);
     }
 
     public boolean hasSkyAccess() {

@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
  */
 public final class ShitatsuzumiCooldown {
 
-    public static final int COOLDOWN_TICKS = 100;
+    public static final int COOLDOWN_TICKS = 900;
 
     private static final Map<UUID, Long> LAST_TRIGGER = new HashMap<>();
 

@@ -12,15 +12,16 @@ import net.minecraft.world.level.Level;
 
 public final class Shitatsuzumi {
 
-    public static final int ABSORPTION_TICKS = 2400;
-    public static final int ABSORPTION_AMPLIFIER = 4;
+    public static final float HEAL_AMOUNT = 8.0F;
+    public static final int ABSORPTION_TICKS = 400;
+    public static final int ABSORPTION_AMPLIFIER = 1;
     public static final int PARTICLE_COUNT = 16;
 
     private Shitatsuzumi() {
     }
 
     public static void apply(LivingEntity entity) {
-        entity.setHealth(entity.getMaxHealth());
+        entity.heal(HEAL_AMOUNT);
         entity.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, ABSORPTION_TICKS, ABSORPTION_AMPLIFIER));
 
         Level level = entity.level();

@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
+import com.kuronami.ricetomeetyou.device.KamadoBlock;
 import com.kuronami.ricetomeetyou.device.WaitTime;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 import com.kuronami.ricetomeetyou.register.ModItems;
@@ -134,7 +135,7 @@ public class SurvivalStartGameTests {
         check(helper, kamaItem == ModItems.KAMA.get(), "kama recipe does not yield the kama");
 
         BlockPos abs = helper.absolutePos(POS);
-        helper.setBlock(POS.below(), ModBlocks.KAMADO.get().defaultBlockState());
+        helper.setBlock(POS.below(), ModBlocks.KAMADO.get().defaultBlockState().setValue(KamadoBlock.LIT, true));
         DeviceBlockEntity device = place(helper, POS, ModBlocks.KAMA.get());
         check(helper, device.hasHeatSource(), "kamado below the kama is not a heat source");
 
@@ -164,7 +165,7 @@ public class SurvivalStartGameTests {
     @GameTest(template = "empty3x3x3")
     public static void bareHandRetrievesOutputAndSneakingRetrievesInput(GameTestHelper helper) {
         BlockPos abs = helper.absolutePos(POS);
-        helper.setBlock(POS.below(), ModBlocks.KAMADO.get().defaultBlockState());
+        helper.setBlock(POS.below(), ModBlocks.KAMADO.get().defaultBlockState().setValue(KamadoBlock.LIT, true));
         DeviceBlockEntity device = place(helper, POS, ModBlocks.KAMA.get());
         Item rice = ModCrops.produce("rice").asItem();
         device.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(rice, 2), false);
@@ -202,6 +203,44 @@ public class SurvivalStartGameTests {
                 "inserted rice stayed in the kama after sneaking retrieval");
         check(helper, sneaking.getItemInHand(InteractionHand.MAIN_HAND).getItem() == rice,
                 "inserted rice did not return to the sneaking hand");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void unlitKamadoGivesNoHeatUntilFuelIgnitesIt(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        helper.setBlock(POS.below(), ModBlocks.KAMADO.get().defaultBlockState());
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.KAMA.get());
+        check(helper, !device.hasHeatSource(), "unlit kamado below the kama already gave heat");
+        device.insertItem(DeviceBlockEntity.INPUT_A,
+                new ItemStack(ModCrops.produce("rice").asItem(), 2), false);
+        fillByBucket(helper, abs);
+
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 60);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                    "kama cooked rice on an unlit kamado");
+
+            BlockPos kamadoAbs = helper.absolutePos(POS.below());
+            BlockState kamadoState = helper.getLevel().getBlockState(kamadoAbs);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(kamadoAbs), Direction.UP, kamadoAbs, false);
+            Player player = helper.makeMockSurvivalPlayer();
+            ItemStack coal = new ItemStack(Items.COAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND, coal);
+            check(helper, ForgeTestSupport.useItemOn(kamadoState, coal, helper.getLevel(), player,
+                            InteractionHand.MAIN_HAND, hit) == InteractionResult.SUCCESS,
+                    "coal did not ignite the kamado");
+            check(helper, helper.getLevel().getBlockState(kamadoAbs).getValue(KamadoBlock.LIT),
+                    "kamado is not lit after fuel use");
+            check(helper, device.hasHeatSource(), "lit kamado below the kama is not a heat source");
+            tick(device, 60);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.COOKED_RICE.get(),
+                    "kama on the lit kamado did not cook rice");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
         helper.succeed();
     }
 

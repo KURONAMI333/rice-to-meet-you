@@ -29,9 +29,9 @@ class EffectRulesTest {
 
     @Test
     void strengthConstantsAreOnTheStrongSide() {
-        assertEquals(10.0D, EffectRules.STOUT_ARMOR);
-        assertEquals(5.0D, EffectRules.TIPSY_ATTACK_DAMAGE);
-        assertEquals(3.0D, EffectRules.CLEANSING_MULTIPLIER);
+        assertEquals(6.0D, EffectRules.STOUT_ARMOR);
+        assertEquals(3.5D, EffectRules.TIPSY_ATTACK_DAMAGE);
+        assertEquals(1.5D, EffectRules.CLEANSING_MULTIPLIER);
         assertEquals(8, EffectRules.INK_RADIUS);
         assertEquals(2, EffectRules.DAIFUKU_BONUS_PER_LEVEL);
     }

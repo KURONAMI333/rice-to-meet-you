@@ -1,5 +1,10 @@
 package com.kuronami.ricetomeetyou.device;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,6 +22,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -36,6 +42,10 @@ import net.minecraft.world.phys.BlockHitResult;
 public class KamadoBlock extends Block {
 
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
+    /** 竈ごとの消火予定時刻（gameTime）。燃料の追加で延ばせるように記録する。ワールドごとに持つ。 */
+    private static final Map<Level, Map<BlockPos, Long>> BURN_END =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
     //? if >=1.21.11 {
     /* public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -105,27 +115,67 @@ public class KamadoBlock extends Block {
 
     private InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?}
-                                           Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide() || state.getValue(LIT) || stack.isEmpty()
-                || !isFuel(stack)) {
+                                            Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide() || stack.isEmpty()) {
             //? if >=1.21.11 {
             /* return InteractionResult.TRY_WITH_EMPTY_HAND;
             *///?} else {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             //?}
         }
-        int burnTicks = fuelBurnTicks(level, stack);
-        level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
-        level.scheduleTick(pos, this, Math.max(20, Math.min(burnTicks, 20 * 60 * 10)));
-        level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7F, 1.0F);
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
+        boolean lit = state.getValue(LIT);
+        boolean creative = player.getAbilities().instabuild;
+        if (!lit && stack.is(Items.FLINT_AND_STEEL)) {
+            ignite(level, state, pos, 1200);
+            level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            if (!creative) {
+                damageFlintAndSteel(stack);
+            }
+            //? if >=1.21.11 {
+            /* return InteractionResult.SUCCESS;
+            *///?} else {
+            return ItemInteractionResult.SUCCESS;
+            //?}
+        }
+        if (isFuel(stack)) {
+            // 点火中でも燃料を足せば燃焼タイマーを延ばせる（再スケジュール）。
+            ignite(level, state, pos, fuelBurnTicks(level, stack));
+            level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7F, 1.0F);
+            if (!creative) {
+                stack.shrink(1);
+            }
+            //? if >=1.21.11 {
+            /* return InteractionResult.SUCCESS;
+            *///?} else {
+            return ItemInteractionResult.SUCCESS;
+            //?}
         }
         //? if >=1.21.11 {
-        /* return InteractionResult.SUCCESS;
+        /* return InteractionResult.TRY_WITH_EMPTY_HAND;
         *///?} else {
-        return ItemInteractionResult.SUCCESS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         //?}
+    }
+
+    /** 竈を点け、終了予定時刻を記録して消火を予約する。点火中なら終了予定を延ばす。 */
+    private void ignite(Level level, BlockState state, BlockPos pos, int burnTicks) {
+        int clamped = Math.max(20, Math.min(burnTicks, 20 * 60 * 10));
+        if (!state.getValue(LIT)) {
+            level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
+        }
+        Map<BlockPos, Long> ends = BURN_END.computeIfAbsent(level, key -> new HashMap<>());
+        ends.put(pos.immutable(), level.getGameTime() + clamped);
+        level.scheduleTick(pos, this, clamped);
+    }
+
+    private static void damageFlintAndSteel(ItemStack stack) {
+        int damage = stack.getDamageValue() + 1;
+        if (damage >= stack.getMaxDamage()) {
+            stack.shrink(1);
+            stack.setDamageValue(0);
+        } else {
+            stack.setDamageValue(damage);
+        }
     }
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
@@ -147,8 +197,20 @@ public class KamadoBlock extends Block {
     }
 
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getValue(LIT)) {
-            level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
+        if (!state.getValue(LIT)) {
+            return;
         }
+        Map<BlockPos, Long> ends = BURN_END.get(level);
+        Long end = ends == null ? null : ends.get(pos);
+        long now = level.getGameTime();
+        if (end != null && now < end) {
+            // 燃料が足されて終了予定が延びていたら、残り時間で再予約する。
+            level.scheduleTick(pos, this, (int) (end - now));
+            return;
+        }
+        if (ends != null) {
+            ends.remove(pos);
+        }
+        level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
     }
 }

@@ -3,8 +3,8 @@ package com.kuronami.ricetomeetyou.effect;
 /** Pure rules for the 0.1.0 dish effects. No Minecraft world state is stored here. */
 public final class EffectRules {
 
-    public static final double STOUT_ARMOR = 10.0D;
-    public static final double TIPSY_ATTACK_DAMAGE = 5.0D;
+    public static final double STOUT_ARMOR = 6.0D;
+    public static final double TIPSY_ATTACK_DAMAGE = 3.5D;
     public static final float TIPSY_SHAKE_AMPLITUDE = 0.012F;
 
     public static final int MIGRATION_MAX_STAGE = 4;
@@ -16,7 +16,7 @@ public final class EffectRules {
     public static final int INK_RADIUS = 8;
     public static final int INK_BLINDNESS_TICKS = 200;
 
-    public static final double CLEANSING_MULTIPLIER = 3.0D;
+    public static final double CLEANSING_MULTIPLIER = 1.5D;
 
     public static final int HANAMI_SCAN_INTERVAL = 40;
     public static final int HANAMI_RADIUS = 8;
@@ -41,8 +41,8 @@ public final class EffectRules {
     public static final int MEDETAI_BREED_COOLDOWN_TICKS = 600;
     public static final double HOTATE_SPEED_MULTIPLIER = 1.6D;
     public static final double SHUSSE_XP_MULTIPLIER = 2.0D;
-    public static final float ABURI_DAMAGE_MULTIPLIER = 1.5F;
-    public static final double SHIMOFURI_MAX_HEALTH = 8.0D;
+    public static final float ABURI_DAMAGE_MULTIPLIER = 1.30F;
+    public static final double SHIMOFURI_MAX_HEALTH = 6.0D;
 
     public static final double WAKAME_OXYGEN_BONUS = 4.0D;
     public static final double USHI_KNOCKBACK = 1.5D;
@@ -59,8 +59,8 @@ public final class EffectRules {
     public static final double TSUKUNE_RADIUS = 16.0D;
     public static final double TORIKAWA_ARMOR = 4.0D;
     public static final float SUNAGIMO_SPEED_MULTIPLIER = 4.0F;
-    public static final double DOKYOU_ATTACK_BONUS = 6.0D;
-    public static final double SABA_YOMU_DODGE_CHANCE = 0.35D;
+    public static final double DOKYOU_ATTACK_BONUS = 4.5D;
+    public static final double SABA_YOMU_DODGE_CHANCE = 0.20D;
     public static final float TEPPAN_DAMAGE_THRESHOLD = 6.0F;
     public static final float TEPPAN_DAMAGE_MULTIPLIER = 0.5F;
     public static final double KAKIATSUMERU_RADIUS = 8.0D;

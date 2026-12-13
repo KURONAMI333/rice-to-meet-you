@@ -4,9 +4,9 @@ import com.kuronami.ricetomeetyou.quality.Quality;
 
 public final class EffectDurations {
 
-    public static final int REGULAR_TICKS = 9600;
-    public static final int FINE_TICKS = 12000;
-    public static final int SUPERB_TICKS = 14400;
+    public static final int REGULAR_TICKS = 4800;
+    public static final int FINE_TICKS = 7200;
+    public static final int SUPERB_TICKS = 9600;
 
     public static int forQuality(Quality quality) {
         return switch (quality) {

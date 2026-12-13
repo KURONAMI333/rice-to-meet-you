@@ -37,6 +37,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
@@ -143,7 +144,7 @@ public class P7CommonTagGameTests {
                 "the stand-in block from #farmersdelight:heat_sources is not our heat source");
 
         ItemStack rice = new ItemStack(GametestItems.RICE.get());
-        ItemStack output = boil(helper, rice, Blocks.FURNACE.defaultBlockState(), false);
+        ItemStack output = boil(helper, rice, Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.LIT, true), false);
         verify(helper, output.getItem() == Items.BREAD,
                 "the pot did not boil on a #farmersdelight:heat_sources block: output=" + output);
         helper.succeed();

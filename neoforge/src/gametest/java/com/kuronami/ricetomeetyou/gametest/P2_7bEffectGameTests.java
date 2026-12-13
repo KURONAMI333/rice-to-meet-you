@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.gametest;
 
 import com.kuronami.ricetomeetyou.dish.DishEffects;
+import com.kuronami.ricetomeetyou.effect.EffectRules;
 import com.kuronami.ricetomeetyou.event.P2_7bBehaviors;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
@@ -164,13 +165,14 @@ public class P2_7bEffectGameTests {
         ServerPlayer eater = eater(helper, "seared_salmon_nigiri", Quality.REGULAR);
         check(helper, eater.hasEffect(ModMobEffects.aburi()), "seared salmon did not give aburi");
         eater.setRemainingFireTicks(100);
-        check(helper, Math.abs(P2_7bBehaviors.amplifiedAttack(eater, 4.0F) - 6.0F) < 1.0E-6D,
+        float boosted = 4.0F * EffectRules.ABURI_DAMAGE_MULTIPLIER;
+        check(helper, Math.abs(P2_7bBehaviors.amplifiedAttack(eater, 4.0F) - boosted) < 1.0E-6D,
                 "burning did not boost attack damage");
         Monster target = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
         LivingIncomingDamageEvent hot = new LivingIncomingDamageEvent(target,
                 new DamageContainer(eater.damageSources().playerAttack(eater), 4.0F));
         NeoForge.EVENT_BUS.post(hot);
-        check(helper, Math.abs(hot.getAmount() - 6.0F) < 1.0E-6D,
+        check(helper, Math.abs(hot.getAmount() - boosted) < 1.0E-6D,
                 "incoming damage was not amplified while burning: " + hot.getAmount());
         eater.clearFire();
         check(helper, P2_7bBehaviors.amplifiedAttack(eater, 4.0F) == 4.0F,
@@ -193,8 +195,9 @@ public class P2_7bEffectGameTests {
         double base = plain.getAttributeValue(Attributes.MAX_HEALTH);
         ServerPlayer eater = eater(helper, "seared_wagyu_nigiri", Quality.REGULAR);
         check(helper, eater.hasEffect(ModMobEffects.shimofuri()), "seared wagyu did not give shimofuri");
-        check(helper, Math.abs(eater.getAttributeValue(Attributes.MAX_HEALTH) - (base + 8.0D)) < 1.0E-6D,
-                "shimofuri did not raise maximum health by eight");
+        check(helper, Math.abs(eater.getAttributeValue(Attributes.MAX_HEALTH)
+                - (base + EffectRules.SHIMOFURI_MAX_HEALTH)) < 1.0E-6D,
+                "shimofuri did not raise maximum health by six");
         check(helper, Math.abs(plain.getAttributeValue(Attributes.MAX_HEALTH) - base) < 1.0E-6D,
                 "the control maximum health changed");
         helper.succeed();

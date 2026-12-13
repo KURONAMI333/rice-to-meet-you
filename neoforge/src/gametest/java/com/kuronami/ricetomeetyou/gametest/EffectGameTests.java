@@ -40,7 +40,8 @@ public class EffectGameTests {
         ItemStack dish = DummyDishes.dish(Quality.SUPERB, "salmon");
         dish.finishUsingItem(eater.level(), eater);
 
-        check(helper, eater.getHealth() == eater.getMaxHealth(), "superb dish did not fully heal");
+        check(helper, eater.getHealth() == 5.0F + Shitatsuzumi.HEAL_AMOUNT,
+                "superb dish did not heal by the fixed amount");
         check(helper, eater.hasEffect(MobEffects.ABSORPTION), "superb dish did not add absorption");
         check(helper, eater.hasEffect(MobEffects.LUCK), "dish effect was lost when shitatsuzumi fired");
         helper.succeed();
@@ -187,8 +188,10 @@ public class EffectGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void shitatsuzumiIsAnInstantEffect(GameTestHelper helper) {
-        check(helper, Shitatsuzumi.ABSORPTION_TICKS > 0, "absorption needs a duration");
-        check(helper, ShitatsuzumiCooldown.COOLDOWN_TICKS > 0, "shitatsuzumi needs a cooldown");
+        check(helper, Shitatsuzumi.HEAL_AMOUNT == 8.0F, "shitatsuzumi heal amount changed");
+        check(helper, Shitatsuzumi.ABSORPTION_TICKS == 400, "shitatsuzumi absorption duration changed");
+        check(helper, Shitatsuzumi.ABSORPTION_AMPLIFIER == 1, "shitatsuzumi absorption amplifier changed");
+        check(helper, ShitatsuzumiCooldown.COOLDOWN_TICKS == 900, "shitatsuzumi cooldown changed");
         check(helper, EffectDurations.FINE_TICKS > EffectDurations.REGULAR_TICKS
                 && EffectDurations.SUPERB_TICKS > EffectDurations.FINE_TICKS, "quality must extend duration");
         helper.succeed();
