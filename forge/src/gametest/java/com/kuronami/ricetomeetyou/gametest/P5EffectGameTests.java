@@ -272,14 +272,33 @@ public class P5EffectGameTests {
         eater.addEffect(Effects.instance(ModMobEffects.kiin(), 200));
         check(helper, eater.hasEffect(MobEffects.FIRE_RESISTANCE), "kiin did not grant fire resistance");
         eater.removeEffect(Effects.effect(ModMobEffects.kiin()));
-        check(helper, !eater.hasEffect(MobEffects.FIRE_RESISTANCE), "fire resistance outlived kiin");
 
         ServerPlayer drinker = ForgeTestSupport.mockServerPlayerInLevel(helper);
         drinker.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 4000));
         drinker.addEffect(Effects.instance(ModMobEffects.kiin(), 200));
         drinker.removeEffect(Effects.effect(ModMobEffects.kiin()));
-        check(helper, drinker.hasEffect(MobEffects.FIRE_RESISTANCE), "removing kiin took a potion's fire resistance");
-        helper.succeed();
+
+        helper.runAfterDelay(2, () -> {
+            check(helper, !eater.hasEffect(MobEffects.FIRE_RESISTANCE), "fire resistance outlived kiin");
+            check(helper, drinker.hasEffect(MobEffects.FIRE_RESISTANCE), "removing kiin took a potion's fire resistance");
+            helper.succeed();
+        });
+    }
+
+    /** removeAllEffects（ミルク・死亡・effect clear）で写し先除去が ConcurrentModificationException を起こさない。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void removeAllEffectsDoesNotThrowWithMirroredEffects(GameTestHelper helper) {
+        ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
+        eater.addEffect(Effects.instance(ModMobEffects.sakura(), 200));
+        eater.addEffect(Effects.instance(ModMobEffects.otoshidama(), 200));
+        eater.addEffect(Effects.instance(ModMobEffects.kiin(), 200));
+        eater.addEffect(Effects.instance(ModMobEffects.nomuTenteki(), 200));
+        eater.removeAllEffects();
+        helper.runAfterDelay(1, () -> {
+            check(helper, eater.getActiveEffects().isEmpty(), "active effects remained after removeAllEffects");
+            helper.succeed();
+        });
     }
 
     @PrefixGameTestTemplate(false)

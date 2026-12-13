@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.device;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -15,18 +16,32 @@ import net.minecraft.world.ItemInteractionResult;
 *///?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+//? if >=1.21.11 {
+/* import net.minecraft.world.level.block.state.properties.EnumProperty;
+*///?} else {
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+//?}
 import net.minecraft.world.phys.BlockHitResult;
 
 public class KamadoBlock extends Block {
 
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
+    //? if >=1.21.11 {
+    /* public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    *///?} else {
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    //?}
 
     //? if >=1.21.11 {
     /*private static boolean isFuel(ItemStack stack) {
@@ -58,11 +73,24 @@ public class KamadoBlock extends Block {
     public KamadoBlock() {
         super(Properties.of().strength(3.0F)
                 .lightLevel(state -> state.getValue(LIT) ? 13 : 0));
-        this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(LIT, false).setValue(FACING, Direction.SOUTH));
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LIT);
+        builder.add(LIT, FACING);
+    }
+
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
     //? if >=1.21.11 {
@@ -89,7 +117,10 @@ public class KamadoBlock extends Block {
         int burnTicks = fuelBurnTicks(level, stack);
         level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
         level.scheduleTick(pos, this, Math.max(20, Math.min(burnTicks, 20 * 60 * 10)));
-        stack.shrink(1);
+        level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7F, 1.0F);
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
         //? if >=1.21.11 {
         /* return InteractionResult.SUCCESS;
         *///?} else {
@@ -110,7 +141,8 @@ public class KamadoBlock extends Block {
             level.addParticle(ParticleTypes.FLAME, x, pos.getY() + 0.7D, z, 0.0D, 0.02D, 0.0D);
         }
         if (random.nextDouble() < 0.1D) {
-            level.playSound(null, pos, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
+                    SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
         }
     }
 

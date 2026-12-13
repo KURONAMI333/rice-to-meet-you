@@ -247,7 +247,28 @@ public final class P5EffectBehaviors {
         MobEffectInstance mirror = target.getEffect(mapped);
         if (mirror != null && !mirror.isInfiniteDuration()
                 && mirror.getDuration() <= removed.getDuration() + EffectRules.MIRROR_REMOVE_SLACK_TICKS) {
-            target.removeEffect(mapped);
+            if (target.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                Holder<MobEffect> source = removed.getEffect();
+                int removedDuration = removed.getDuration();
+                net.minecraft.server.MinecraftServer server = serverLevel.getServer();
+                var task = new net.minecraft.server.TickTask(server.getTickCount() + 1, () -> {
+                    if (!target.isAlive() || target.hasEffect(source)) {
+                        return;
+                    }
+                    MobEffectInstance current = target.getEffect(mapped);
+                    if (current != null && !current.isInfiniteDuration()
+                            && current.getDuration() <= removedDuration + EffectRules.MIRROR_REMOVE_SLACK_TICKS) {
+                        target.removeEffect(mapped);
+                    }
+                });
+                //? if >=1.21.11 {
+                /* server.schedule(task);
+                *///?} else {
+                server.tell(task);
+                //?}
+            } else {
+                target.removeEffect(mapped);
+            }
         }
     }
 
