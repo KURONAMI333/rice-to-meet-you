@@ -36,6 +36,8 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
@@ -147,7 +149,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
         this.activeRecipe = kind.recipeTypeId();
         this.tickAmbience(kind);
+        boolean wasIdle = this.progress == 0;
         this.progress++;
+        if (wasIdle) {
+            this.setChanged();
+        }
         if (this.progress >= WaitTime.requiredTicks(recipe.durationTicks())) {
             this.produce(recipe);
         }
@@ -180,9 +186,13 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     private void resetProgress() {
+        boolean hadProgress = this.progress > 0;
         this.progress = 0;
         this.ambienceTicks = 0;
         this.activeRecipe = null;
+        if (hadProgress) {
+            this.setChanged();
+        }
     }
 
     private void produce(DeviceRecipe recipe) {
@@ -205,6 +215,15 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             ModDataComponents.set(result, ModDataComponents.IKEJIME, true);
         }
         this.items.set(OUTPUT, result);
+        if (this.level != null) {
+            this.level.playSound(null, this.worldPosition, ModSounds.HYOSHIGI_COMPLETE.get(),
+                    SoundSource.BLOCKS, 0.45F, 1.15F);
+            if (this.level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                        this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.85D,
+                        this.worldPosition.getZ() + 0.5D, 3, 0.2D, 0.12D, 0.2D, 0.02D);
+            }
+        }
         if (!recipe.byproduct().isEmpty() && this.level != null) {
             Containers.dropItemStack(this.level, this.worldPosition.getX(), this.worldPosition.getY(),
                     this.worldPosition.getZ(), recipe.byproduct().copy());

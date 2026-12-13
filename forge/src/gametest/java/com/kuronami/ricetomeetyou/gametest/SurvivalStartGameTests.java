@@ -17,6 +17,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -156,6 +157,51 @@ public class SurvivalStartGameTests {
         } finally {
             WaitTime.setSpeedMultiplierOverride(null);
         }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void bareHandRetrievesOutputAndSneakingRetrievesInput(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        helper.setBlock(POS.below(), ModBlocks.KAMADO.get().defaultBlockState());
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.KAMA.get());
+        Item rice = ModCrops.produce("rice").asItem();
+        device.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(rice, 2), false);
+        fillByBucket(helper, abs);
+
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 60);
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.COOKED_RICE.get(),
+                "kama did not cook rice for the retrieval test");
+
+        BlockState state = helper.getLevel().getBlockState(abs);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        Player player = helper.makeMockSurvivalPlayer();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        check(helper, ForgeTestSupport.noItemUse(state, helper.getLevel(), player, hit) == InteractionResult.SUCCESS,
+                "bare hand did not retrieve the finished rice");
+        check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                "finished rice stayed in the kama after bare-hand retrieval");
+        check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).getItem() == ModItems.COOKED_RICE.get(),
+                "finished rice did not reach the bare hand");
+
+        device.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(rice, 1), false);
+        check(helper, !device.stackInSlot(DeviceBlockEntity.INPUT_A).isEmpty(),
+                "rice was not inserted for the sneaking retrieval test");
+        Player sneaking = helper.makeMockSurvivalPlayer();
+        sneaking.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        sneaking.setPose(Pose.CROUCHING);
+        check(helper, ForgeTestSupport.noItemUse(state, helper.getLevel(), sneaking, hit) == InteractionResult.SUCCESS,
+                "sneaking bare hand did not retrieve the inserted rice");
+        check(helper, device.stackInSlot(DeviceBlockEntity.INPUT_A).isEmpty(),
+                "inserted rice stayed in the kama after sneaking retrieval");
+        check(helper, sneaking.getItemInHand(InteractionHand.MAIN_HAND).getItem() == rice,
+                "inserted rice did not return to the sneaking hand");
         helper.succeed();
     }
 

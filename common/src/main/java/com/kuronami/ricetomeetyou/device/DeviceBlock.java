@@ -4,6 +4,10 @@ import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -101,6 +105,25 @@ public class DeviceBlock extends Block implements EntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             //?}
         }
+        if (!device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty()) {
+            if (level.isClientSide()) {
+                //? if >=1.21.11 {
+                /* return InteractionResult.SUCCESS;
+                *///?} else {
+                return ItemInteractionResult.SUCCESS;
+                //?}
+            }
+            ItemStack taken = device.extractItem(DeviceBlockEntity.OUTPUT, 64, false);
+            if (!taken.isEmpty()) {
+                giveToPlayer(player, taken);
+                level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.6F, 1.1F);
+                //? if >=1.21.11 {
+                /* return InteractionResult.SUCCESS;
+                *///?} else {
+                return ItemInteractionResult.SUCCESS;
+                //?}
+            }
+        }
         if (this.kind == DeviceKind.POT && DeviceTags.isNoodleStrainer(stack) && !level.isClientSide()) {
             boolean started = Services.PLATFORM.isFakePlayer(player)
                     ? device.autoWork() : device.startHandWork(player.getUUID());
@@ -114,6 +137,9 @@ public class DeviceBlock extends Block implements EntityBlock {
         }
         if (this.kind.holdsWater() && stack.is(Items.WATER_BUCKET) && device.fillFromBucket()) {
             player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+            if (!level.isClientSide()) {
+                level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
             //? if >=1.21.11 {
             /* return InteractionResult.SUCCESS;
             *///?} else {
@@ -131,6 +157,9 @@ public class DeviceBlock extends Block implements EntityBlock {
             ItemStack remainder = device.insertItem(slot, stack, false);
             if (remainder.getCount() != stack.getCount()) {
                 player.setItemInHand(hand, remainder);
+                if (!level.isClientSide()) {
+                    level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
+                }
                 //? if >=1.21.11 {
                 /* return InteractionResult.SUCCESS;
                 *///?} else {
@@ -147,20 +176,103 @@ public class DeviceBlock extends Block implements EntityBlock {
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof DeviceBlockEntity device)) {
+            return InteractionResult.PASS;
+        }
+        if (!device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty()) {
+            if (level.isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
+            ItemStack taken = device.extractItem(DeviceBlockEntity.OUTPUT, 64, false);
+            if (!taken.isEmpty()) {
+                giveToPlayer(player, taken);
+                level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.6F, 1.1F);
+                return InteractionResult.SUCCESS;
+            }
+            return InteractionResult.PASS;
+        }
+        if (player.isCrouching()) {
+            int slot = retrievalSlot(device);
+            if (slot >= 0) {
+                if (level.isClientSide()) {
+                    return InteractionResult.SUCCESS;
+                }
+                ItemStack taken = device.extractItem(slot, 64, false);
+                if (!taken.isEmpty()) {
+                    giveToPlayer(player, taken);
+                    level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    return InteractionResult.SUCCESS;
+                }
+                return InteractionResult.PASS;
+            }
+        }
         if (!this.kind.usesHandWork() || level.isClientSide()) {
             return InteractionResult.PASS;
         }
         if (this.kind == DeviceKind.POT) {
             return InteractionResult.PASS;
         }
-        if (level.getBlockEntity(pos) instanceof DeviceBlockEntity device) {
-            boolean started = Services.PLATFORM.isFakePlayer(player)
-                    ? device.autoWork() : device.startHandWork(player.getUUID());
-            if (started) {
-                return InteractionResult.SUCCESS;
-            }
+        boolean started = Services.PLATFORM.isFakePlayer(player)
+                ? device.autoWork() : device.startHandWork(player.getUUID());
+        if (started) {
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    private static int retrievalSlot(DeviceBlockEntity device) {
+        for (int slot = DeviceBlockEntity.INPUT_C; slot >= DeviceBlockEntity.INPUT_A; slot--) {
+            if (!device.stackInSlot(slot).isEmpty()) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
+    private static void giveToPlayer(Player player, ItemStack stack) {
+        if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        } else if (!player.getInventory().add(stack)) {
+            //? if >=1.21.11 {
+            /*player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            *///?} else {
+            player.drop(stack, false);
+            //?}
+        }
+    }
+
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!(level.getBlockEntity(pos) instanceof DeviceBlockEntity device) || device.progress() <= 0) {
+            return;
+        }
+        double x = pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D;
+        double z = pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D;
+        switch (this.kind) {
+            case KAMA, POT, STEAMER -> {
+                if (random.nextDouble() < 0.35D) {
+                    level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                            x, pos.getY() + 0.85D, z, 0.0D, 0.03D, 0.0D);
+                }
+            }
+            case FRYER, PAN, TAKOYAKI_PLATE -> {
+                if (random.nextDouble() < 0.5D) {
+                    level.addParticle(ParticleTypes.SMOKE,
+                            x, pos.getY() + 0.65D, z, 0.0D, 0.02D, 0.0D);
+                }
+            }
+            case GRILL -> {
+                if (random.nextDouble() < 0.55D) {
+                    level.addParticle(ParticleTypes.SMOKE,
+                            x, pos.getY() + 0.7D, z, 0.0D, 0.02D, 0.0D);
+                }
+                if (random.nextDouble() < 0.2D) {
+                    level.addParticle(ParticleTypes.FLAME,
+                            x, pos.getY() + 0.7D, z, 0.0D, 0.02D, 0.0D);
+                }
+            }
+            default -> {
+            }
+        }
     }
 
     //? if >=1.21.11 {

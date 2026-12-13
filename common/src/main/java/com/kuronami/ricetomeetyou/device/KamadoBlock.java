@@ -1,7 +1,10 @@
 package com.kuronami.ricetomeetyou.device;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -92,6 +95,23 @@ public class KamadoBlock extends Block {
         *///?} else {
         return ItemInteractionResult.SUCCESS;
         //?}
+    }
+
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(LIT)) {
+            return;
+        }
+        double x = pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D;
+        double z = pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D;
+        if (random.nextDouble() < 0.5D) {
+            level.addParticle(ParticleTypes.SMOKE, x, pos.getY() + 0.85D, z, 0.0D, 0.02D, 0.0D);
+        }
+        if (random.nextDouble() < 0.3D) {
+            level.addParticle(ParticleTypes.FLAME, x, pos.getY() + 0.7D, z, 0.0D, 0.02D, 0.0D);
+        }
+        if (random.nextDouble() < 0.1D) {
+            level.playSound(null, pos, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
     }
 
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {

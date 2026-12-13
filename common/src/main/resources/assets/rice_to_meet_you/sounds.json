@@ -172,5 +172,13 @@
       { "name": "rice_to_meet_you:pot_simmer3", "type": "file" }
     ],
     "subtitle": "subtitles.rice_to_meet_you.pot_simmer"
+  },
+  "hyoshigi_complete": {
+    "sounds": [
+      { "name": "rice_to_meet_you:hyoshigi_complete1", "type": "file" },
+      { "name": "rice_to_meet_you:hyoshigi_complete2", "type": "file" },
+      { "name": "rice_to_meet_you:hyoshigi_complete3", "type": "file" }
+    ],
+    "subtitle": "subtitles.rice_to_meet_you.hyoshigi_complete"
   }
 }
