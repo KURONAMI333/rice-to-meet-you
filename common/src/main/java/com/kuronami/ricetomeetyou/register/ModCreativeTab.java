@@ -5,10 +5,19 @@ import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
 public final class ModCreativeTab {
+
+    public static final ResourceKey<CreativeModeTab> MAIN_KEY = ResourceKey.create(
+            Registries.CREATIVE_MODE_TAB,
+            //? if >=1.21.11 {
+            /*net.minecraft.resources.Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "main"));
+            *///?} else {
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "main"));
+            //?}
 
     public static final RegistrationProvider<CreativeModeTab> TABS =
             RegistrationProvider.get(Registries.CREATIVE_MODE_TAB, RiceToMeetYou.MODID);

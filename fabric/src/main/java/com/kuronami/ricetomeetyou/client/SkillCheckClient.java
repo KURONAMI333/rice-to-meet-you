@@ -250,6 +250,9 @@ public final class SkillCheckClient {
         } else if (outcome == CheckOutcome.GREAT) {
             long advance = Math.round((double) totalMillis() * WorkSubmissionCheck.GREAT_ADVANCE_FRACTION);
             heldMillis = Math.min(totalMillis(), heldMillis + advance);
+            playSound(ModSounds.HYOSHIGI_COMPLETE.get(), 0.70F, 1.38F);
+        } else {
+            playSound(ModSounds.HYOSHIGI_COMPLETE.get(), 0.45F, 1.0F);
         }
     }
 
@@ -382,9 +385,13 @@ public final class SkillCheckClient {
     }
 
     private static void playSound(net.minecraft.sounds.SoundEvent sound) {
+        playSound(sound, 1.0F, 1.0F);
+    }
+
+    private static void playSound(net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
-            minecraft.player.playSound(sound, 1.0F, 1.0F);
+            minecraft.player.playSound(sound, volume, pitch);
         }
     }
 
@@ -555,11 +562,9 @@ public final class SkillCheckClient {
             }
         }
         if (lastOutcome != null && nowMillis() - lastOutcomeMillis < 400L) {
-            int flashColor = lastOutcome == CheckOutcome.MISS ? 0xCC8B1E1E
-                    : (lastOutcome == CheckOutcome.GREAT ? greatColor : bandColor);
-            graphics.fill(centerX - 1, centerY - 6, centerX + 1, centerY + 6, flashColor);
-            graphics.fill(centerX - 6, centerY - 1, centerX + 6, centerY + 1, flashColor);
-            graphics.fill(centerX - 3, centerY - 3, centerX + 3, centerY + 3, flashColor);
+            int stampU = lastOutcome == CheckOutcome.GOOD ? 104 : 80;
+            int stampV = lastOutcome == CheckOutcome.MISS ? 24 : 0;
+            blitTex(graphics, centerX - 12, centerY - 12, stampU, stampV, 24, 24, 24, 24);
         }
 
         int gaugeWidth = 120;

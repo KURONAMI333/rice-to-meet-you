@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.event;
 
+import com.kuronami.ricetomeetyou.register.ModCreativeTab;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.world.CropData;
 import com.kuronami.ricetomeetyou.world.ModCrops;
@@ -14,6 +15,11 @@ public final class CreativeTabFiller {
 
     public static void buildContents(BuildCreativeModeTabContentsEvent event) {
         var key = event.getTabKey();
+        //? if >=1.21.2 {
+        if (key.equals(ModCreativeTab.MAIN_KEY)) {
+            ModCreativeTab.forEachDisplayStack(event::accept);
+        }
+        //?}
         if (key == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(ModItems.SEA_URCHIN.get().getDefaultInstance());
             event.accept(ModItems.SCALLOP.get().getDefaultInstance());

@@ -12,6 +12,7 @@ import com.kuronami.ricetomeetyou.event.P4fEffectEvents;
 import com.kuronami.ricetomeetyou.event.P5EffectEvents;
 import com.kuronami.ricetomeetyou.event.TableSurfaceEvents;
 import com.kuronami.ricetomeetyou.event.WorkEvents;
+import com.kuronami.ricetomeetyou.register.ModCreativeTab;
 
 //? if >=1.21 {
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
@@ -90,6 +91,13 @@ public final class FabricEventBridge {
             P4fEffectEvents.onDeath(event);
         });
 
+//? if >=26.1 {
+        /* CreativeModeTabEvents.modifyOutputEvent(ModCreativeTab.MAIN_KEY).register(output ->
+                ModCreativeTab.forEachDisplayStack(stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS)));
+        *///?} else if >=1.21.2 {
+        ItemGroupEvents.modifyEntriesEvent(ModCreativeTab.MAIN_KEY).register(entries ->
+                ModCreativeTab.forEachDisplayStack(stack -> entries.accept(stack, net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS)));
+        //?}
 //? if >=26.1 {
         /* CreativeModeTabEvents.modifyOutputEvent(tabKey("natural_blocks")).register(output ->
                 CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(

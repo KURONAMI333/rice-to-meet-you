@@ -92,6 +92,7 @@ public class P7iReviewGameTests {
                 "the stand-in bonito is not in our bonito species tag: item=" + fishId);
 
         setUpRun(helper);
+        clearDrops(helper);
         ItemStack fillet = cutFish(helper, fish);
         verify(helper, !fillet.isEmpty(),
                 "cutting the stand-in bonito dropped no fillet: item=" + fishId + " drops=" + dropIds(helper));

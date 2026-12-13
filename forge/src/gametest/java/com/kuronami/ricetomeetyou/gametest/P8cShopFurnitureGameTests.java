@@ -250,8 +250,8 @@ public class P8cShopFurnitureGameTests {
                 "the ticket machine used up the held item");
 
         AABB bounds = state.getCollisionShape(helper.getLevel(), helper.absolutePos(TABLE)).bounds();
-        check(helper, near(bounds.maxX - bounds.minX, 1.0D) && near(bounds.maxY - bounds.minY, 1.0D)
-                        && near(bounds.maxZ - bounds.minZ, 1.0D),
+        check(helper, near(bounds.maxX - bounds.minX, 14.0D / 16.0D) && near(bounds.maxY - bounds.minY, 28.0D / 16.0D)
+                        && near(bounds.maxZ - bounds.minZ, 13.0D / 16.0D),
                 "the ticket machine is not a full cube: " + bounds);
         helper.succeed();
     }

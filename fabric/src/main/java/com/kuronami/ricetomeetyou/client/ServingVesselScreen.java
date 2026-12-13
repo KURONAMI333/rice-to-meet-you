@@ -12,7 +12,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class ServingVesselScreen extends AbstractContainerScreen<ServingVesselMenu> {
 
@@ -24,6 +28,7 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
     private static final int COLUMN_GAP = 4;
     private static final int LABEL_PAD = 12;
     private static final int MIN_BUTTON_W = 48;
+    private static final int ICON_W = 22;
     private static final int MIN_IMAGE_W = 120;
     private static final int SCREEN_MARGIN = 4;
 
@@ -57,7 +62,7 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
         // ボタンの幅は一番長い料理名に合わせ、列を並べて画面の幅を超えるなら縮める（収まらない名前はボタンが流して見せる）。
         int widest = 0;
         for (String choice : choices) {
-            widest = Math.max(widest, this.font.width(label(choice)) + LABEL_PAD);
+            widest = Math.max(widest, this.font.width(label(choice)) + LABEL_PAD + ICON_W);
         }
         int fit = (this.width - SCREEN_MARGIN * 2 - PAD * 2 - (columns - 1) * COLUMN_GAP) / columns;
         this.buttonW = Math.max(MIN_BUTTON_W, Math.min(Math.min(BUTTON_W, widest), fit));
@@ -78,7 +83,7 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
             String choice = choices.get(i);
             Component label = label(choice);
             int index = i;
-            addRenderableWidget(Button.builder(label, button -> {
+            addRenderableWidget(new DishChoiceButton(x + PAD + (i / rows) * (buttonW + COLUMN_GAP), y + TOP + (i % rows) * STEP, buttonW, BUTTON_H, label, button -> {
                 // 選択はサーバーのメニュー（clickMenuButton）へ送る。クライアント側は影の表示のためだけに持つ。
                 this.menu.select(index);
                 if (this.minecraft.gameMode != null) {
@@ -97,10 +102,7 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
                             RamenOrderData.of(choice, choice, new int[0])));
                     //?}
                 }
-            })
-                    .pos(x + PAD + (i / rows) * (buttonW + COLUMN_GAP), y + TOP + (i % rows) * STEP)
-                    .size(buttonW, BUTTON_H)
-                    .build());
+            }, iconFor(choice)));
         }
     }
 
@@ -132,4 +134,47 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
         graphics.drawString(this.font, this.title, 12, 8, 0x2B2218, false);
     }
     //?}
+
+    private static ItemStack iconFor(String choice) {
+        //? if >=1.21.11 {
+        /*Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.parse(choice)).map(h -> h.value()).orElse(Items.AIR);
+        *///?} else {
+        Item item = BuiltInRegistries.ITEM.get(com.kuronami.ricetomeetyou.compat.RL.of(choice));
+        //?}
+        return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
+    private static final class DishChoiceButton extends Button {
+
+        private final ItemStack icon;
+
+        DishChoiceButton(int x, int y, int width, int height, Component message, Button.OnPress onPress, ItemStack icon) {
+            super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
+            this.icon = icon;
+        }
+
+        //? if >=26.1 {
+        /*@Override
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            extractDefaultSprite(graphics);
+            extractScrollingStringOverContents(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE), getMessage(), ICON_W);
+            if (!this.icon.isEmpty()) {
+                graphics.item(this.icon, getX() + 3, getY() + 2);
+            }
+        }
+        *///?} else {
+        @Override
+        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            super.renderWidget(graphics, mouseX, mouseY, partialTick);
+            if (!this.icon.isEmpty()) {
+                graphics.renderItem(this.icon, getX() + 3, getY() + 2);
+            }
+        }
+
+        @Override
+        public void renderString(GuiGraphics graphics, net.minecraft.client.gui.Font font, int color) {
+            renderScrollingString(graphics, font, getMessage(), getX() + ICON_W, getY(), getX() + getWidth() - 4, getY() + getHeight(), color);
+        }
+        //?}
+    }
 }

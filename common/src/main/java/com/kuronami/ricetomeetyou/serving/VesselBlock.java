@@ -8,13 +8,16 @@ import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModMenus;
+import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkResult;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -150,6 +153,25 @@ public class VesselBlock extends Block implements EntityBlock {
         VoxelShape box = this.definition.shape().box();
         int sink = state.getValue(SINK);
         return sink == 0 ? box : box.move(0.0D, -sink / 16.0D, 0.0D);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
+            return;
+        }
+        boolean superb = false;
+        for (ItemStack stack : vessel.contents().placedItems()) {
+            if (ModDataComponents.getQuality(stack) == Quality.SUPERB) {
+                superb = true;
+                break;
+            }
+        }
+        if (!superb || random.nextDouble() >= 0.08D) {
+            return;
+        }
+        double y = pos.getY() + sinkOffset(state) + this.definition.shape().serveY() + 0.15D;
+        level.addParticle(ParticleTypes.WAX_ON, pos.getX() + 0.5D, y, pos.getZ() + 0.5D, 0.0D, 0.01D, 0.0D);
     }
 
     // 薄い器は下へ影を落とさない。水に浸かっている間は水と同じく光を弱める。

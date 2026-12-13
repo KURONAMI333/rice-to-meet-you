@@ -30,6 +30,8 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemDisplayContext;
 //?}
+import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -56,7 +58,7 @@ import net.minecraft.world.item.Items;
     }
 
     private record Cell(float[] position, double raised, BlockStateModel whole, BlockStateModel placed,
-                        ItemStackRenderState item) {
+                        ItemStackRenderState item, int light) {
     }
 
     private record Ghost(float[] position, BlockStateModel placed, ItemStackRenderState item) {
@@ -71,6 +73,12 @@ import net.minecraft.world.item.Items;
     @Override
     public State createRenderState() {
         return new State();
+    }
+
+    private static int superbLight(int light) {
+        return net.minecraft.util.LightCoordsUtil.pack(
+                Math.max(net.minecraft.util.LightCoordsUtil.block(light), 14),
+                Math.max(net.minecraft.util.LightCoordsUtil.sky(light), 14));
     }
 
     @Override
@@ -100,7 +108,8 @@ import net.minecraft.world.item.Items;
                 itemModelResolver.updateForTopItem(item, entry.getValue(), ItemDisplayContext.FIXED,
                         vessel.getLevel(), null, (int) vessel.getBlockPos().asLong());
             }
-            prepared.add(new Cell(position, raised, whole, placed, item));
+            int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(state.light) : state.light;
+            prepared.add(new Cell(position, raised, whole, placed, item, cellLight));
         }
         state.cells = prepared;
         var ghosts = new java.util.ArrayList<Ghost>();
@@ -138,16 +147,16 @@ import net.minecraft.world.item.Items;
             if (cell.whole() != null) {
                 // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
                 // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
-                PlacedModels.submit(cell.whole(), pose, collector, state.light, OverlayTexture.NO_OVERLAY);
+                PlacedModels.submit(cell.whole(), pose, collector, cell.light(), OverlayTexture.NO_OVERLAY);
             } else if (cell.placed() != null) {
                 pose.translate(cell.position()[0] - 0.5D, state.serveY + cell.raised(), cell.position()[1] - 0.5D);
                 HandWorkClientRenderer.applyForModel(pose, state.blockPos);
-                PlacedModels.submit(cell.placed(), pose, collector, state.light, OverlayTexture.NO_OVERLAY);
+                PlacedModels.submit(cell.placed(), pose, collector, cell.light(), OverlayTexture.NO_OVERLAY);
             } else {
                 pose.translate(cell.position()[0], state.dishY + cell.raised(), cell.position()[1]);
                 pose.scale(0.45F, 0.45F, 0.45F);
                 HandWorkClientRenderer.applyFor(pose, state.blockPos);
-                cell.item().submit(pose, collector, state.light, OverlayTexture.NO_OVERLAY, 0);
+                cell.item().submit(pose, collector, cell.light(), OverlayTexture.NO_OVERLAY, 0);
             }
             pose.popPose();
         }
@@ -169,6 +178,12 @@ import net.minecraft.world.item.Items;
 *///?} else {
 public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEntity> {
 
+    private static int superbLight(int light) {
+        return net.minecraft.client.renderer.LightTexture.pack(
+                Math.max(net.minecraft.client.renderer.LightTexture.block(light), 14),
+                Math.max(net.minecraft.client.renderer.LightTexture.sky(light), 14));
+    }
+
     @Override
     public void render(ServingVesselBlockEntity vessel, float partialTick, PoseStack pose,
                        MultiBufferSource buffer, int light, int overlay) {
@@ -187,6 +202,7 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
                     ? vessel.definition().stackCell(entry.getKey())
                     : shape.cell(entry.getKey(), grid.columns(), grid.rows());
             double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
+            int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(light) : light;
             pose.pushPose();
             ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
             BakedModel whole = PlacedModels.bakedWhole(itemId);
@@ -194,17 +210,17 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             if (whole != null) {
                 // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
                 // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
-                PlacedModels.render(whole, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
+                PlacedModels.render(whole, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
             } else if (placed != null) {
                 pose.translate(position[0] - 0.5D, shape.serveY() + raised, position[1] - 0.5D);
                 HandWorkClientRenderer.applyForModel(pose, vessel.getBlockPos());
-                PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
+                PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
             } else {
                 pose.translate(position[0], dishY + raised, position[1]);
                 pose.scale(0.45F, 0.45F, 0.45F);
                 HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
                 itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
-                        light, overlay, pose, buffer, vessel.getLevel(), 0);
+                        cellLight, overlay, pose, buffer, vessel.getLevel(), 0);
             }
             pose.popPose();
         }
