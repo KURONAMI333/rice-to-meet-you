@@ -138,11 +138,20 @@ public class KamadoBlock extends Block {
             //?}
         }
         if (isFuel(stack)) {
-            // 点火中でも燃料を足せば燃焼タイマーを延ばせる（再スケジュール）。
+            // 点火中でも燃料を足せば燃焼タイマーを加算延長する。溶岩バケツ等の容器は返却する。
+            ItemStack remainder = fuelContainerRemainder(stack);
             ignite(level, state, pos, fuelBurnTicks(level, stack));
             level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7F, 1.0F);
             if (!creative) {
                 stack.shrink(1);
+                if (!remainder.isEmpty()) {
+                    if (stack.isEmpty()) {
+                        player.setItemInHand(hand, remainder);
+                    } else if (!player.getInventory().add(remainder)) {
+                        net.minecraft.world.Containers.dropItemStack(level,
+                                pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, remainder);
+                    }
+                }
             }
             //? if >=1.21.11 {
             /* return InteractionResult.SUCCESS;
@@ -157,15 +166,34 @@ public class KamadoBlock extends Block {
         //?}
     }
 
-    /** 竈を点け、終了予定時刻を記録して消火を予約する。点火中なら終了予定を延ばす。 */
+    private static ItemStack fuelContainerRemainder(ItemStack stack) {
+        if (stack.is(Items.LAVA_BUCKET)) {
+            return new ItemStack(Items.BUCKET);
+        }
+        //? if <1.21.11 {
+        net.minecraft.world.item.Item rem = stack.getItem().getCraftingRemainingItem();
+        if (rem != null) {
+            return new ItemStack(rem);
+        }
+        //?}
+        return ItemStack.EMPTY;
+    }
+
+    /** 竈を点け、終了予定時刻を記録して消火を予約する。点火中なら残り時間へ加算して延ばす（最大10分）。 */
     private void ignite(Level level, BlockState state, BlockPos pos, int burnTicks) {
-        int clamped = Math.max(20, Math.min(burnTicks, 20 * 60 * 10));
-        if (!state.getValue(LIT)) {
+        int maxTicks = 20 * 60 * 10;
+        int clamped = Math.max(20, Math.min(burnTicks, maxTicks));
+        boolean wasLit = state.getValue(LIT);
+        if (!wasLit) {
             level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
         }
+        long now = level.getGameTime();
         Map<BlockPos, Long> ends = BURN_END.computeIfAbsent(level, key -> new HashMap<>());
-        ends.put(pos.immutable(), level.getGameTime() + clamped);
-        level.scheduleTick(pos, this, clamped);
+        BlockPos keyPos = pos.immutable();
+        long base = wasLit ? Math.max(now, ends.getOrDefault(keyPos, now)) : now;
+        long nextEnd = Math.min(now + maxTicks, base + clamped);
+        ends.put(keyPos, nextEnd);
+        level.scheduleTick(pos, this, (int) Math.max(20L, nextEnd - now));
     }
 
     private static void damageFlintAndSteel(ItemStack stack) {

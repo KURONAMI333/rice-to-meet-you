@@ -114,6 +114,7 @@ public final class OrderSheetScreen extends Screen {
     *///?} else {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         drawSelections(graphics);
         graphics.drawString(this.font, this.title, this.panelX + LEFT, this.panelY + 8, 0x2B2218, false);

@@ -9,7 +9,7 @@ Every dish is a block you place where you want it. Lay nigiri on a sushi geta, p
 ## Features
 
 - **Hand work** — gripping nigiri, cutting fish, turning skewers, lifting noodles and tempura, mixing, grinding and pounding mochi each have their own motion and sound. Stop the needle with Space (rebindable as "Stop Needle").
-- **Grades** — dishes come out Poor, Regular, Fine or Superb. A Poor dish only fills hunger. A Superb dish also gives Lip Smack: full health and a shield of absorption.
+- **Grades** — dishes come out Poor, Regular, Fine or Superb. A Poor dish only fills hunger. A Superb dish also gives Lip Smack: substantial health recovery and a shield of absorption.
 - **Plating** — Sushi geta, plate, donburi, chawan and sake bottle each hold their own dishes. Right-click to put a piece where you aim, eat pieces one by one, and get the vessel back when it is empty.
 - **Dish effects** — each dish has its own effect. Salmon nigiri lets you swim up falling water. Matcha silences your crouching steps. Daifuku makes broken blocks drop more, like Fortune. A seafood donburi gives the effects of every topping on it.
 - **The sea** — tuna, shrimp, bonito, sea bream, mackerel, yellowtail, octopus and eel swim in the ocean, and every fish is caught in a size. Free-dive with iso goggles and a wetsuit, chisel sea urchins, scallops and clams off the rocks, and use a harpoon, an octopus pot or a fishing net. Ikejime a live fish at the prep table for a better grade.

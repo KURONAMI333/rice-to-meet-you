@@ -62,7 +62,11 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
         // ボタンの幅は一番長い料理名に合わせ、列を並べて画面の幅を超えるなら縮める（収まらない名前はボタンが流して見せる）。
         int widest = 0;
         for (String choice : choices) {
+            //? if >=26.1 {
+            /*widest = Math.max(widest, this.font.width(label(choice)) + LABEL_PAD + ICON_W * 2);
+            *///?} else {
             widest = Math.max(widest, this.font.width(label(choice)) + LABEL_PAD + ICON_W);
+            //?}
         }
         int fit = (this.width - SCREEN_MARGIN * 2 - PAD * 2 - (columns - 1) * COLUMN_GAP) / columns;
         this.buttonW = Math.max(MIN_BUTTON_W, Math.min(Math.min(BUTTON_W, widest), fit));
