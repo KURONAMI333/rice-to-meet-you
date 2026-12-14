@@ -1,8 +1,10 @@
 package com.kuronami.ricetomeetyou.client;
 
+import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
+import com.kuronami.ricetomeetyou.prep.PrepTags;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -57,6 +59,8 @@ import net.minecraft.resources.ResourceLocation;
         public BlockStateModel materialModel;
         public BlockStateModel secondModel;
         public BlockStateModel toolModel;
+        public boolean materialHorizontal;
+        public boolean secondHorizontal;
     }
 
     private final ItemModelResolver itemModelResolver;
@@ -104,6 +108,7 @@ import net.minecraft.resources.ResourceLocation;
             state.materialPlaced = second.isEmpty()
                     ? PrepTableRenderMath.PLACED_CENTER : PrepTableRenderMath.PLACED_MATERIAL;
             state.materialModel = PlacedModels.baked(BuiltInRegistries.ITEM.getKey(material.getItem()));
+            state.materialHorizontal = isHorizontalFish(material);
             itemModelResolver.updateForTopItem(state.material, material, ItemDisplayContext.FIXED,
                     table.getLevel(), null, state.seed);
         }
@@ -113,6 +118,7 @@ import net.minecraft.resources.ResourceLocation;
             state.secondPlaced = material.isEmpty()
                     ? PrepTableRenderMath.PLACED_CENTER : PrepTableRenderMath.PLACED_SECOND;
             state.secondModel = PlacedModels.baked(BuiltInRegistries.ITEM.getKey(second.getItem()));
+            state.secondHorizontal = isHorizontalFish(second);
             itemModelResolver.updateForTopItem(state.second, second, ItemDisplayContext.FIXED,
                     table.getLevel(), null, state.seed + 2);
         }
@@ -139,11 +145,11 @@ import net.minecraft.resources.ResourceLocation;
             pose.popPose();
         }
         if (!state.material.isEmpty()) {
-            draw(state.material, state.materialModel, state.materialFlat, state.materialPlaced,
+            draw(state.material, state.materialModel, state.materialHorizontal, state.materialFlat, state.materialPlaced,
                     state.materialScale, pose, collector, state.light, state);
         }
         if (!state.second.isEmpty()) {
-            draw(state.second, state.secondModel, state.secondFlat, state.secondPlaced,
+            draw(state.second, state.secondModel, state.secondHorizontal, state.secondFlat, state.secondPlaced,
                     0.45F, pose, collector, state.light, state);
         }
         if (!state.tool.isEmpty()) {
@@ -153,9 +159,9 @@ import net.minecraft.resources.ResourceLocation;
         pose.popPose();
     }
 
-    private static void draw(ItemStackRenderState item, BlockStateModel model, PrepTableRenderMath.Cell flatCell,
-            PrepTableRenderMath.Cell placedCell, float scale, PoseStack pose, SubmitNodeCollector collector,
-            int light, State state) {
+    private static void draw(ItemStackRenderState item, BlockStateModel model, boolean horizontal,
+            PrepTableRenderMath.Cell flatCell, PrepTableRenderMath.Cell placedCell, float scale,
+            PoseStack pose, SubmitNodeCollector collector, int light, State state) {
         if (model != null) {
             PrepTableRenderMath.Placement at = PrepTableRenderMath.placedOrigin(
                     placedCell, PrepTableRenderMath.PLACED_SCALE);
@@ -164,11 +170,20 @@ import net.minecraft.resources.ResourceLocation;
             float modelScale = (float) at.scale();
             pose.scale(modelScale, modelScale, modelScale);
             HandWorkClientRenderer.applyForModel(pose, state.blockPos);
+            if (horizontal) {
+                pose.translate(0.5D, 0.0D, 0.5D);
+                pose.rotate(Axis.YP.rotationDegrees(-90.0F));
+                pose.translate(-0.5D, 0.0D, -0.5D);
+            }
             PlacedModels.submit(model, pose, collector, light, OverlayTexture.NO_OVERLAY);
             pose.popPose();
             return;
         }
         drawFlat(item, flatCell.x(), flatCell.z(), 1.05D, scale, pose, collector, light, state);
+    }
+
+    private static boolean isHorizontalFish(ItemStack stack) {
+        return PrepTags.isFish(stack) || LiveFish.isLiveFish(stack);
     }
 
     private static void drawFlat(ItemStackRenderState item, double x, double z, double y, float scale,
@@ -258,6 +273,11 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
             float modelScale = (float) at.scale();
             pose.scale(modelScale, modelScale, modelScale);
             HandWorkClientRenderer.applyForModel(pose, table.getBlockPos());
+            if (PrepTags.isFish(stack) || LiveFish.isLiveFish(stack)) {
+                pose.translate(0.5D, 0.0D, 0.5D);
+                pose.mulPose(Axis.YP.rotationDegrees(-90.0F));
+                pose.translate(-0.5D, 0.0D, -0.5D);
+            }
             PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
             pose.popPose();
             return;

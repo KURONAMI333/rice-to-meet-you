@@ -146,10 +146,14 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                 && hit != PrepTableActions.Hit.VESSEL) {
             action = PrepTableActions.Action.START_WORK;
         }
+        if (held == PrepTableActions.Held.MATERIAL && !player.isCrouching()
+                && table.material().isEmpty() && hit != PrepTableActions.Hit.VESSEL) {
+            action = PrepTableActions.Action.PLACE_MATERIAL;
+        }
         boolean auto = Services.PLATFORM.isFakePlayer(player);
         switch (action) {
             case PLACE_MATERIAL -> {
-                if (hit == PrepTableActions.Hit.SECOND) {
+                if (hit == PrepTableActions.Hit.SECOND && !table.material().isEmpty()) {
                     if (!table.second().isEmpty()) {
                         //? if >=1.21.11 {
                         /* return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -194,7 +198,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                     return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
                     //?}
                 }
-                if (hit == PrepTableActions.Hit.SECOND) {
+                if (hit == PrepTableActions.Hit.SECOND && !table.material().isEmpty()) {
                     if (!table.second().isEmpty()) {
                         //? if >=1.21.11 {
                         /* return InteractionResult.TRY_WITH_EMPTY_HAND;

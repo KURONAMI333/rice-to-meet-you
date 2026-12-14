@@ -1,0 +1,173 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "t": "rice_to_meet_you:placed/sl_mc_pufferfish",
+  "particle": "rice_to_meet_you:placed/sl_mc_pufferfish"
+ },
+ "elements": [
+  {
+   "from": [
+    5.5,
+    0,
+    6.0
+   ],
+   "to": [
+    10.5,
+    3,
+    12.0
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      5,
+      6
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      5,
+      6
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      5,
+      0,
+      11,
+      3
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      5,
+      3,
+      11,
+      6
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      0,
+      6,
+      5,
+      9
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      0,
+      6,
+      5,
+      9
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    1.5,
+    3.0
+   ],
+   "to": [
+    10.0,
+    1.5,
+    6.0
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      9,
+      4,
+      12
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      0,
+      9,
+      4,
+      12
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    1.5,
+    7.5
+   ],
+   "to": [
+    5.5,
+    1.5,
+    10.5
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      15,
+      0,
+      16,
+      3
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      15,
+      0,
+      16,
+      3
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "from": [
+    10.5,
+    1.5,
+    7.5
+   ],
+   "to": [
+    11.5,
+    1.5,
+    10.5
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      15,
+      0,
+      16,
+      3
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      15,
+      0,
+      16,
+      3
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}
