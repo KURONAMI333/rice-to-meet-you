@@ -135,7 +135,8 @@ public class FurnitureGameTests {
         check(helper, state.getCollisionShape(helper.getLevel(), helper.absolutePos(pos.below())).isEmpty(),
                 "noren still blocks movement");
         AABB bounds = state.getShape(helper.getLevel(), helper.absolutePos(pos.below())).bounds();
-        check(helper, near(bounds.maxY, 1.0D) && near(bounds.minY, 0.0D), "noren is not full height");
+        check(helper, near(bounds.maxY, 1.0D) && near(bounds.minY, 1.0D / 16.0D),
+                "noren hitbox does not follow its model (y=1..16)");
 
         BlockState turned = state.rotate(Rotation.CLOCKWISE_90);
         check(helper, turned.getValue(NorenBlock.FACING) == Direction.EAST,

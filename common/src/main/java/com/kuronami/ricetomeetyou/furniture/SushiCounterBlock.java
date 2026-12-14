@@ -48,17 +48,12 @@ public final class SushiCounterBlock extends TableFurnitureBlock {
             Block.box(14, 0, 14, 16, 14, 16),
             Block.box(14, 0, 0, 16, 14, 2));
 
-    public SushiCounterBlock() {
-        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), SHAPE_NORTH);
+    public SushiCounterBlock(String modelName) {
+        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), modelName);
     }
 
-    @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return switch (state.getValue(FACING)) {
-            case SOUTH -> SHAPE_SOUTH;
-            case EAST -> SHAPE_EAST;
-            case WEST -> SHAPE_WEST;
-            default -> SHAPE_NORTH;
-        };
+    public SushiCounterBlock() {
+        this("sushi_counter");
     }
+
 }

@@ -52,6 +52,12 @@ public class RiceToMeetYouFabricClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> ClientRecipeSync.clear());
         *///?}
+        //? if <1.21.11 {
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
+                (stack, tintIndex) -> com.kuronami.ricetomeetyou.register.SpawnEggColors.tintFor(
+                        stack.getItem(), tintIndex),
+                com.kuronami.ricetomeetyou.register.SpawnEggColors.registeredItems().toArray(new net.minecraft.world.item.Item[0]));
+        //?}
         WorkNetwork.registerClient();
     }
 }

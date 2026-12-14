@@ -137,6 +137,9 @@ public class RiceToMeetYouNeoForge {
             modEventBus.addListener(WagyuRenderer::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.SeatRenderers::register);
             modEventBus.addListener(SquidRenderers::registerLayers);
+            //? if <1.21.11 {
+            modEventBus.addListener(RiceToMeetYouNeoForge::registerSpawnEggColors);
+            //?}
         }
         SquidAppearance.setConfigured(SquidConfig::replaceSquid);
         com.kuronami.ricetomeetyou.device.WaitTime.setConfiguredMultiplier(
@@ -144,6 +147,15 @@ public class RiceToMeetYouNeoForge {
         FishParams.set(FishConfig::params);
         modEventBus.addListener(this::registerCapabilities);
     }
+
+    //? if <1.21.11 {
+    private static void registerSpawnEggColors(
+            net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+        event.register((stack, tintIndex) -> com.kuronami.ricetomeetyou.register.SpawnEggColors.tintFor(
+                stack.getItem(), tintIndex),
+                com.kuronami.ricetomeetyou.register.SpawnEggColors.registeredItems().toArray(new net.minecraft.world.item.Item[0]));
+    }
+    //?}
 
     private void registerFishAttributes(EntityAttributeCreationEvent event) {
         var attributes = RiceFish.createAttributes().build();

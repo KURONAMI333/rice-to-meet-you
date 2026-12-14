@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.gather;
 
 import java.util.function.Predicate;
 
+import com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -43,9 +44,6 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
             propertiesCodec())
             .apply(instance, ShellfishBlock::new));
     //?}
-
-    private static final VoxelShape SHELLFISH_SHAPE = Block.box(1, 0, 1, 15, 2, 15);
-    private static final VoxelShape SEA_URCHIN_SHAPE = Block.box(3, 0, 3, 13, 6, 13);
 
     private final Kind kind;
 
@@ -162,7 +160,7 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
     //?}
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return this.kind == Kind.SEA_URCHIN ? SEA_URCHIN_SHAPE : SHELLFISH_SHAPE;
+        return BlockModelVoxelShapes.forModel(this.kind.getSerializedName());
     }
 
     // 薄い貝殻は下へ影を落とさない。水に浸かっている間は水と同じく光を弱める。

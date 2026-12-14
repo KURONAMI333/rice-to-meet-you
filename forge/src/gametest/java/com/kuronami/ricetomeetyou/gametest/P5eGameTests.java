@@ -132,7 +132,7 @@ public class P5eGameTests {
         Player bare = mockPlayer(helper, ItemStack.EMPTY);
         int before = WorkRecordManager.recordCount();
         check(helper, ForgeTestSupport.noItemUse(helper.getBlockState(POS), helper.getLevel(), bare, hitAt(abs))
-                == InteractionResult.PASS, "bare hands shaved the ice");
+                == InteractionResult.SUCCESS, "bare hands did not take the ice back");
         check(helper, WorkRecordManager.recordCount() == before, "bare hands started a shaving record");
         helper.succeed();
     }

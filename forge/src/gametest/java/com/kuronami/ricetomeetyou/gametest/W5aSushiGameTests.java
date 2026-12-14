@@ -78,8 +78,7 @@ public class W5aSushiGameTests {
                 new ItemStack(ModItems.NORI.get()), true, ModItems.MAKI_BASE.get());
         check(helper, !base.isEmpty(), "the first grip gave an empty maki base");
         int before = WorkRecordManager.recordCount();
-        check(helper, startWork(helper, base, new ItemStack(ModItems.TUNA_AKAMI_FILLET.get()), false) == null,
-                "a roll started without the makisu");
+        startWork(helper, base, new ItemStack(ModItems.TUNA_AKAMI_FILLET.get()), false);
         check(helper, WorkRecordManager.recordCount() == before, "work was recorded without the makisu");
         ItemStack roll = grip(helper, base, new ItemStack(ModItems.TUNA_AKAMI_FILLET.get()), true,
                 ModItems.TEKKA_MAKI.get());

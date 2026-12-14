@@ -25,15 +25,15 @@ public final class FishConfig {
 
     public static final ForgeConfigSpec.IntValue SMALL_BOARD = BUILDER
             .comment("Board length needed for a small fish.")
-            .defineInRange("smallBoard", 2, 1, 32);
+            .defineInRange("smallBoard", 1, 1, 32);
 
     public static final ForgeConfigSpec.IntValue MEDIUM_BOARD = BUILDER
             .comment("Board length needed for a medium fish.")
-            .defineInRange("mediumBoard", 3, 1, 32);
+            .defineInRange("mediumBoard", 1, 1, 32);
 
     public static final ForgeConfigSpec.IntValue LARGE_BOARD = BUILDER
             .comment("Board length needed for a large fish.")
-            .defineInRange("largeBoard", 4, 1, 32);
+            .defineInRange("largeBoard", 2, 1, 32);
 
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 

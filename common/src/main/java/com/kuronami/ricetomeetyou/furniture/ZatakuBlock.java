@@ -44,7 +44,7 @@ public final class ZatakuBlock extends Block implements TableSurfaceBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel("zataku");
     }
 
     //? if >=1.21.11 {

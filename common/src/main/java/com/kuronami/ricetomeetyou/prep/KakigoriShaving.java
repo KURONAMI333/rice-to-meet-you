@@ -56,6 +56,9 @@ public final class KakigoriShaving {
         if (materials.isEmpty() || !isIce(materials.get(0))) {
             return false;
         }
+        if (player.level().isClientSide()) {
+            return true;
+        }
         WorkRecordManager.start(player.getUUID(), player.level().dimension(), pos, SHAVE_RECIPE, materials,
                 HandWorkType.SPIN, true);
         return true;

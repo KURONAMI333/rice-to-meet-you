@@ -115,15 +115,15 @@ public final class ModBlocks {
     public static final RegistryHolder<Block> DISH_CABINET =
             BLOCKS.register("dish_cabinet", () -> new FoodContainerBlock(StorageKind.DISH_CABINET));
     public static final RegistryHolder<Block> TATAMI = BLOCKS.register("tatami", TatamiBlock::new);
-    public static final RegistryHolder<Block> NOREN_SUSHI = BLOCKS.register("noren_sushi", NorenBlock::new);
-    public static final RegistryHolder<Block> NOREN_RAMEN = BLOCKS.register("noren_ramen", NorenBlock::new);
-    public static final RegistryHolder<Block> NOREN_SWEETS = BLOCKS.register("noren_sweets", NorenBlock::new);
-    public static final RegistryHolder<Block> NOREN_PLAIN = BLOCKS.register("noren_plain", NorenBlock::new);
+    public static final RegistryHolder<Block> NOREN_SUSHI = BLOCKS.register("noren_sushi", () -> new NorenBlock("noren_sushi"));
+    public static final RegistryHolder<Block> NOREN_RAMEN = BLOCKS.register("noren_ramen", () -> new NorenBlock("noren_ramen"));
+    public static final RegistryHolder<Block> NOREN_SWEETS = BLOCKS.register("noren_sweets", () -> new NorenBlock("noren_sweets"));
+    public static final RegistryHolder<Block> NOREN_PLAIN = BLOCKS.register("noren_plain", () -> new NorenBlock("noren_plain"));
     public static final RegistryHolder<Block> RED_LANTERN = BLOCKS.register("red_lantern", RedLanternBlock::new);
     public static final RegistryHolder<Block> SUSHI_COUNTER =
-            BLOCKS.register("sushi_counter", SushiCounterBlock::new);
+            BLOCKS.register("sushi_counter", () -> new SushiCounterBlock("sushi_counter"));
     public static final RegistryHolder<Block> RAMEN_COUNTER =
-            BLOCKS.register("ramen_counter", SushiCounterBlock::new);
+            BLOCKS.register("ramen_counter", () -> new SushiCounterBlock("ramen_counter"));
     public static final RegistryHolder<Block> YATAI = BLOCKS.register("yatai", YataiBlock::new);
     public static final RegistryHolder<Block> TICKET_MACHINE =
             BLOCKS.register("ticket_machine", TicketMachineBlock::new);

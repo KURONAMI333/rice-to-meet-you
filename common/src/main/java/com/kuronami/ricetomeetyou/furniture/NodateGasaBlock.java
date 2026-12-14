@@ -23,6 +23,6 @@ public final class NodateGasaBlock extends Block {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel("nodate_gasa");
     }
 }

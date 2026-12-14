@@ -3,6 +3,8 @@ package com.kuronami.ricetomeetyou.prep;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.kuronami.ricetomeetyou.fish.FishParams;
+import com.kuronami.ricetomeetyou.fish.FishSizeRules;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.platform.RecipeQueries;
@@ -58,6 +60,10 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBlock {
+
+    private static final long TOO_SHORT_NOTICE_COOLDOWN_TICKS = 40L;
+    private static final java.util.Map<java.util.UUID, Long> LAST_TOO_SHORT_TICK =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     //? if >=1.21.11 {
     /*public static final Identifier CUT_RECIPE =
@@ -136,6 +142,10 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             held = PrepTableActions.Held.MATERIAL;
         }
         PrepTableActions.Action action = PrepTableActions.actionFor(held, player.isCrouching(), hit);
+        if (held == PrepTableActions.Held.TOOL && !player.isCrouching() && !table.material().isEmpty()
+                && hit != PrepTableActions.Hit.VESSEL) {
+            action = PrepTableActions.Action.START_WORK;
+        }
         boolean auto = Services.PLATFORM.isFakePlayer(player);
         switch (action) {
             case PLACE_MATERIAL -> {
@@ -268,6 +278,30 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                     return ItemInteractionResult.SUCCESS;
                     //?}
                 }
+                Integer needed = tooShortNeeded(level, pos, table, stack);
+                if (needed != null) {
+                    if (!level.isClientSide() && !auto) {
+                        long gameTime = level.getGameTime();
+                        Long last = LAST_TOO_SHORT_TICK.get(player.getUUID());
+                        if (last == null || gameTime - last >= TOO_SHORT_NOTICE_COOLDOWN_TICKS || gameTime < last) {
+                            LAST_TOO_SHORT_TICK.put(player.getUUID(), gameTime);
+                            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.VILLAGER_NO,
+                                    net.minecraft.sounds.SoundSource.PLAYERS, 0.45F, 1.0F);
+                            var tooShort = net.minecraft.network.chat.Component.translatable(
+                                    "message.rice_to_meet_you.prep_table_too_short", needed);
+                            //? if >=1.21.11 {
+                            /*player.sendOverlayMessage(tooShort);
+                            *///?} else {
+                            player.displayClientMessage(tooShort, true);
+                            //?}
+                        }
+                    }
+                    //? if >=1.21.11 {
+                    /* return InteractionResult.SUCCESS;
+                    *///?} else {
+                    return ItemInteractionResult.SUCCESS;
+                    //?}
+                }
                 //? if >=1.21.11 {
                 /* return InteractionResult.TRY_WITH_EMPTY_HAND;
                 *///?} else {
@@ -344,6 +378,9 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                 || tryPrepStroke(level, table, pos, ItemStack.EMPTY))) {
             return InteractionResult.SUCCESS;
         }
+        if (!auto && bareHandTake(level, pos, player, table, hitKind(state, table, level, pos, hitResult))) {
+            return InteractionResult.SUCCESS;
+        }
         boolean bareHand = player.getMainHandItem().isEmpty();
         if (bareHand && action == PrepTableActions.Action.VESSEL_INTERACT) {
             return com.kuronami.ricetomeetyou.serving.TableSurface.eatFromAbove(level, pos, player)
@@ -356,12 +393,73 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         return InteractionResult.PASS;
     }
 
+    private static Integer tooShortNeeded(Level level, BlockPos pos, PrepTableBlockEntity table, ItemStack held) {
+        ItemStack material = table.material();
+        if (material.isEmpty() || LiveFish.isLiveFish(material) || PrepTags.isFillet(material)
+                || !PrepTags.isFish(material)
+                || !(PrepTags.isKnife(held) || PrepTags.isKnife(table.tool()))) {
+            return null;
+        }
+        if (!FilletRegistry.canProduce(material.getItem())) {
+            return null;
+        }
+        int needed = FishSizeRules.boardLength(FishSizes.effectiveTier(material), FishParams.get());
+        int length = PrepTableRun.connectedLength(level, pos, table.getBlockState().getBlock());
+        return length < needed ? needed : null;
+    }
+
+    private static boolean bareHandTake(Level level, BlockPos pos, Player player,
+                                        PrepTableBlockEntity table, PrepTableActions.Hit hit) {
+        if (hit == PrepTableActions.Hit.VESSEL || player.isCrouching()
+                || !player.getMainHandItem().isEmpty()) {
+            return false;
+        }
+        // 叩いた場所 → 素材 → 2番目 → 道具 の順に、取れる物を探す。
+        int[] order;
+        if (hit == PrepTableActions.Hit.SECOND) {
+            order = new int[]{1, 0, 2};
+        } else if (hit == PrepTableActions.Hit.TOOL) {
+            order = new int[]{2, 0, 1};
+        } else {
+            order = new int[]{0, 1, 2};
+        }
+        for (int slot : order) {
+            ItemStack onTable = slot == 0 ? table.material() : slot == 1 ? table.second() : table.tool();
+            if (onTable.isEmpty() || LiveFish.isLiveFish(onTable)) {
+                continue;
+            }
+            if (level.isClientSide()) {
+                return true;
+            }
+            ItemStack taken;
+            if (slot == 2) {
+                taken = table.takeTool();
+            } else if (slot == 1) {
+                taken = table.takeSecond();
+            } else {
+                ItemStack prepResult = prepTake(level, pos, onTable, table.second());
+                table.takeMaterial();
+                taken = prepResult.isEmpty() ? onTable : prepResult;
+            }
+            if (!taken.isEmpty()) {
+                giveToPlayer(player, taken);
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_REMOVE_ITEM,
+                        net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
+                return true;
+            }
+        }
+        return false;
+    }
+
     //? if >=1.21.11 {
     /*private static boolean autoOrStart(Level level, java.util.UUID worker, BlockPos pos, Identifier recipe,
     *///?} else {
     private static boolean autoOrStart(Level level, java.util.UUID worker, BlockPos pos, ResourceLocation recipe,
     //?}
                                        PrepTableBlockEntity table, HandWorkType type, boolean auto) {
+        if (!auto && level.isClientSide()) {
+            return true;
+        }
         if (auto) {
             return WorkRecordManager.auto(pos, recipe, table.currentMaterials(), type, table).result()
                     == WorkResult.COMPLETED;

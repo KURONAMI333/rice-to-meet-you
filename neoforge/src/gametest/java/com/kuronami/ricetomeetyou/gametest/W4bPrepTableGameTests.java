@@ -240,11 +240,11 @@ public class W4bPrepTableGameTests {
         Player bare = mockPlayer(helper, ItemStack.EMPTY, false);
         BlockState state = helper.getBlockState(LOCAL);
         BlockPos abs = helper.absolutePos(LOCAL);
-        check(helper, state.useWithoutItem(helper.getLevel(), bare, hitAt(abs, false)) == InteractionResult.PASS,
-                "bare hand did nothing without the egg");
+        check(helper, state.useWithoutItem(helper.getLevel(), bare, hitAt(abs, false)) == InteractionResult.SUCCESS,
+                "bare hand did not take the flour back without the egg");
         PrepTableBlockEntity table = helper.getBlockEntity(LOCAL);
-        check(helper, table.material().getItem() == ModItems.WHEAT_FLOUR.get()
-                        && table.second().isEmpty(),
+        check(helper, table.material().isEmpty() && table.second().isEmpty()
+                        && bare.getItemInHand(InteractionHand.MAIN_HAND).getItem() == ModItems.WHEAT_FLOUR.get(),
                 "the flour was consumed without an egg");
         check(helper, drop(helper, ModItems.TEMPURA_BATTER.get()).isEmpty(),
                 "batter appeared without an egg");

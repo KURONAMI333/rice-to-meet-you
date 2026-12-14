@@ -35,7 +35,7 @@ public final class TatamiBlock extends Block {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel("tatami");
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {

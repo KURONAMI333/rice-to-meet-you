@@ -60,7 +60,6 @@ public final class PartitionBlock extends Block {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        Direction facing = state.getValue(FACING);
-        return facing.getAxis() == Direction.Axis.Z ? Z_THIN_BOARD : X_THIN_BOARD;
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel("partition", state.getValue(FACING));
     }
 }

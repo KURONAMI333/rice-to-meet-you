@@ -874,5 +874,6 @@
   "advancements.rice_to_meet_you.rice.pot.title": "鍋",
   "advancements.rice_to_meet_you.rice.pot.description": "湯気の鍋",
   "advancements.rice_to_meet_you.rice.ramen.title": "ラーメン一杯",
-  "advancements.rice_to_meet_you.rice.ramen.description": "豚骨の香り"
+  "advancements.rice_to_meet_you.rice.ramen.description": "豚骨の香り",
+  "message.rice_to_meet_you.prep_table_too_short": "調理台の長さが足りません（%sマス必要）"
 }

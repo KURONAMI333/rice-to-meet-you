@@ -153,8 +153,8 @@ class AssetReferenceTest {
         assertTrue(tabCount == 1, () -> "expected exactly one creative tab, found " + tabCount);
         assertTrue(tab.contains("Component.translatable(\"itemGroup." + MODID + "\")"),
                 () -> "the tab title must be itemGroup." + MODID);
-        assertTrue(tab.contains("ModItems.ITEMS.getEntries().forEach(") && tab.contains("output.accept("),
-                () -> "the tab must accept every registered item from ModItems.ITEMS");
+        assertTrue(tab.contains("orderedItems()") && tab.contains("CreativeTabOrder.orderedItems("),
+                () -> "the tab must show every item from ModItems.ITEMS in CreativeTabOrder");
 
         JsonObject lang = parse(root.resolve("src/main/resources/assets/" + MODID + "/lang/en_us.json"));
         assertTrue(hasText(lang, "itemGroup." + MODID) && hasText(lang, "mod." + MODID)

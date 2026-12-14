@@ -56,10 +56,20 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
 
     private final VoxelShape shape;
+    private final String modelName;
 
     protected TableFurnitureBlock(Properties properties, VoxelShape shape) {
+        this(properties, shape, null);
+    }
+
+    protected TableFurnitureBlock(Properties properties, String modelName) {
+        this(properties, null, modelName);
+    }
+
+    private TableFurnitureBlock(Properties properties, VoxelShape shape, String modelName) {
         super(properties);
         this.shape = shape;
+        this.modelName = modelName;
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(LEFT, false)
@@ -127,6 +137,10 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (this.modelName != null) {
+            return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(
+                    this.modelName, state.getValue(FACING));
+        }
         return this.shape;
     }
 

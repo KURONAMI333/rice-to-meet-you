@@ -874,5 +874,6 @@
   "advancements.rice_to_meet_you.rice.pot.title": "The Pot",
   "advancements.rice_to_meet_you.rice.pot.description": "A steaming pot",
   "advancements.rice_to_meet_you.rice.ramen.title": "A Bowl of Ramen",
-  "advancements.rice_to_meet_you.rice.ramen.description": "Tonkotsu aroma"
+  "advancements.rice_to_meet_you.rice.ramen.description": "Tonkotsu aroma",
+  "message.rice_to_meet_you.prep_table_too_short": "Prep table too short (needs %s blocks)"
 }

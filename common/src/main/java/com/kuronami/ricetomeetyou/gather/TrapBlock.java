@@ -206,7 +206,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
 
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return this.kind == TrapKind.FISHING_NET ? FISHING_NET_SHAPE : OCTOPUS_POT_SHAPE;
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(this.kind == TrapKind.FISHING_NET ? "fishing_net" : "octopus_pot");
     }
 
     // 網と蛸壺は下へ影を落とさない。水に浸かっている間は水と同じく光を弱める。

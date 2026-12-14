@@ -39,7 +39,7 @@ public final class ZabutonBlock extends Block implements SeatBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel("zabuton");
     }
 
     //? if <1.21 {

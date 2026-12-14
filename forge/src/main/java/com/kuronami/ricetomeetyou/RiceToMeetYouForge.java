@@ -150,12 +150,20 @@ public class RiceToMeetYouForge {
             modEventBus.addListener(WagyuRenderer::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.SeatRenderers::register);
             modEventBus.addListener(SquidRenderers::registerLayers);
+            modEventBus.addListener(RiceToMeetYouForge::registerSpawnEggColors);
         }
         SquidAppearance.setConfigured(SquidConfig::replaceSquid);
         com.kuronami.ricetomeetyou.device.WaitTime.setConfiguredMultiplier(
                 () -> DevFastForwardConfig.fermentMultiplier());
         FishParams.set(FishConfig::params);
         MinecraftForge.EVENT_BUS.addGenericListener(BlockEntity.class, RiceToMeetYouForge::attachCapabilities);
+    }
+
+    private static void registerSpawnEggColors(
+            net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
+        event.register((stack, tintIndex) -> com.kuronami.ricetomeetyou.register.SpawnEggColors.tintFor(
+                stack.getItem(), tintIndex),
+                com.kuronami.ricetomeetyou.register.SpawnEggColors.registeredItems().toArray(new net.minecraft.world.item.Item[0]));
     }
 
     private void registerFishAttributes(EntityAttributeCreationEvent event) {

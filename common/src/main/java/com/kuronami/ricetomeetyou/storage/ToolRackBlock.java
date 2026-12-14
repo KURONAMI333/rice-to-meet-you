@@ -36,7 +36,7 @@ public final class ToolRackBlock extends Block implements EntityBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel("tool_rack");
     }
 
     @Nullable
@@ -95,7 +95,9 @@ public final class ToolRackBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
+            return level.getBlockEntity(pos) instanceof ToolRackBlockEntity clientRack
+                    && clientRack.hangingCount() > 0
+                    ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         if (!(level.getBlockEntity(pos) instanceof ToolRackBlockEntity rack)) {
             return InteractionResult.PASS;

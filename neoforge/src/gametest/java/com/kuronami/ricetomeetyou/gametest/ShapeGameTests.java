@@ -45,7 +45,7 @@ public class ShapeGameTests {
         List<Block> blocks = deviceBlocks();
         DeviceKind[] kinds = DeviceKind.values();
         for (int i = 0; i < kinds.length; i++) {
-            assertShape(helper, blocks.get(i), sixteenths(kinds[i].placement()),
+            assertShape(helper, blocks.get(i), deviceExpected(kinds[i]),
                     kinds[i] + " hitbox");
         }
         helper.succeed();
@@ -57,8 +57,9 @@ public class ShapeGameTests {
         List<Block> blocks = storageBlocks();
         StorageKind[] kinds = StorageKind.values();
         for (int i = 0; i < kinds.length; i++) {
-            assertShape(helper, blocks.get(i), sixteenths(kinds[i].placement()),
-                    kinds[i] + " hitbox");
+            AABB expected = kinds[i] == StorageKind.BASKET
+                    ? new AABB(2, 0, 2, 14, 14, 14) : sixteenths(kinds[i].placement());
+            assertShape(helper, blocks.get(i), expected, kinds[i] + " hitbox");
         }
         assertShape(helper, ModBlocks.TOOL_RACK.get(), new AABB(0, 0, 7, 16, 16, 16), "tool rack hitbox");
         helper.succeed();
@@ -68,10 +69,10 @@ public class ShapeGameTests {
     @GameTest(template = "empty3x3x3")
     public static void gatherShapesFollowTheirModels(GameTestHelper helper) {
         assertShape(helper, ModBlocks.ISO_TUB.get(), new AABB(1, 0, 2, 15, 9, 14), "iso tub hitbox");
-        assertShape(helper, ModBlocks.OCTOPUS_POT.get(), new AABB(2, 0, 2, 14, 9, 14), "octopus pot hitbox");
+        assertShape(helper, ModBlocks.OCTOPUS_POT.get(), new AABB(3, 0, 3, 13, 10.5, 13), "octopus pot hitbox");
         assertShape(helper, ModBlocks.FISHING_NET.get(), new AABB(2, 0, 2, 14, 11, 14), "fishing net hitbox");
-        assertShape(helper, ModBlocks.CLAM.get(), new AABB(1, 0, 1, 15, 2, 15), "clam hitbox");
-        assertShape(helper, ModBlocks.SCALLOP.get(), new AABB(1, 0, 1, 15, 2, 15), "scallop hitbox");
+        assertShape(helper, ModBlocks.CLAM.get(), new AABB(2, 0.1, 2, 14, 1.3, 14.5), "clam hitbox");
+        assertShape(helper, ModBlocks.SCALLOP.get(), new AABB(2, 0.1, 2, 14, 1.1, 14), "scallop hitbox");
         assertShape(helper, ModBlocks.SEA_URCHIN.get(), new AABB(3, 0, 3, 13, 6, 13), "sea urchin hitbox");
         assertShape(helper, ModBlocks.FISH_TANK.get(), new AABB(0, 0, 0, 16, 16, 16), "fish tank stays a cube");
         helper.succeed();
@@ -143,6 +144,15 @@ public class ShapeGameTests {
                             + " in " + bounds);
         }
         helper.getLevel().destroyBlock(helper.absolutePos(pos), false);
+    }
+
+    /** モデル由来の当たり判定。タコヤキ鉄板と擂鉢は配置用セルよりモデルが小さい／高い。 */
+    private static AABB deviceExpected(DeviceKind kind) {
+        return switch (kind) {
+            case TAKOYAKI_PLATE -> new AABB(3, 0, 3, 16, 2, 13);
+            case MORTAR -> new AABB(2, 0, 2, 15, 16, 14);
+            default -> sixteenths(kind.placement());
+        };
     }
 
     private static AABB sixteenths(PlacementShape shape) {

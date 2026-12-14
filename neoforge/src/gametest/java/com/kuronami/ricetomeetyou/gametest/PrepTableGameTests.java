@@ -63,17 +63,15 @@ public class PrepTableGameTests {
     @GameTest(template = "empty3x3x3")
     public static void bigFishNeedsALongerRun(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
-        helper.setBlock(new BlockPos(0, 1, 1), ModBlocks.PREP_TABLE.get());
         helper.setBlock(pos, ModBlocks.PREP_TABLE.get());
-        helper.setBlock(new BlockPos(2, 1, 1), ModBlocks.PREP_TABLE.get());
         PrepTableBlockEntity table = helper.getBlockEntity(pos);
         table.setTool(new ItemStack(ModItems.KNIFE.get()));
         ItemStack fish = new ItemStack(Items.SALMON);
         FishSizes.attach(fish, new FishSizeData(1.9f, FishTier.LARGE));
         table.setMaterial(fish);
-        check(helper, !table.canCutHere(), "large fish was accepted on a three-block run");
-        helper.setBlock(new BlockPos(3, 1, 1), ModBlocks.PREP_TABLE.get());
-        check(helper, table.canCutHere(), "large fish was rejected on a four-block run");
+        check(helper, !table.canCutHere(), "large fish was accepted on a single block");
+        helper.setBlock(new BlockPos(2, 1, 1), ModBlocks.PREP_TABLE.get());
+        check(helper, table.canCutHere(), "large fish was rejected on a two-block run");
         helper.succeed();
     }
 
@@ -478,6 +476,104 @@ public class PrepTableGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void actionTableRow32(GameTestHelper helper) { row(helper, Held.DISH, true, Hit.VESSEL, Action.NONE); }
+
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void bareHandNonSneakTakesMaterialBack(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        face(helper, local, Direction.SOUTH);
+        BlockState state = helper.getBlockState(local);
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        table.setMaterial(new ItemStack(Items.SALMON));
+        Player player = mockPlayer(helper, ItemStack.EMPTY, false);
+        InteractionResult result = state.useWithoutItem(helper.getLevel(), player,
+                hitAt(absolute, false, Direction.SOUTH));
+        check(helper, result == InteractionResult.SUCCESS, "bare hand without sneaking did not take the fish back");
+        check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).getItem() == Items.SALMON,
+                "the fish did not return to the hand");
+        check(helper, table.material().isEmpty(), "the material slot was not emptied");
+
+        table.setMaterial(new ItemStack(ModItems.COOKED_RICE.get()));
+        Player second = mockPlayer(helper, ItemStack.EMPTY, false);
+        InteractionResult again = state.useWithoutItem(helper.getLevel(), second,
+                hitAt(absolute, false, Direction.SOUTH));
+        check(helper, again == InteractionResult.SUCCESS, "bare hand without sneaking did not take the rice back");
+        check(helper, second.getItemInHand(InteractionHand.MAIN_HAND).getItem() == ModItems.COOKED_RICE.get(),
+                "the rice did not return to the hand");
+        check(helper, table.material().isEmpty(), "the rice slot was not emptied");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void bareHandNonSneakTakesRiceFromUnstartedKama(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        helper.setBlock(local, ModBlocks.KAMA.get());
+        BlockState state = helper.getBlockState(local);
+        com.kuronami.ricetomeetyou.device.DeviceBlockEntity device = helper.getBlockEntity(local);
+        device.insertItem(com.kuronami.ricetomeetyou.device.DeviceBlockEntity.INPUT_A,
+                new ItemStack(ModItems.COOKED_RICE.get()), false);
+        check(helper, device.progress() == 0, "the kama was supposed to be unstarted");
+        Player player = mockPlayer(helper, ItemStack.EMPTY, false);
+        InteractionResult result = state.useWithoutItem(helper.getLevel(), player,
+                hitAt(absolute, false, Direction.SOUTH));
+        check(helper, result == InteractionResult.SUCCESS, "bare hand without sneaking did not take the rice from the kama");
+        check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).getItem() == ModItems.COOKED_RICE.get(),
+                "the rice did not return to the hand");
+        check(helper, device.stackInSlot(com.kuronami.ricetomeetyou.device.DeviceBlockEntity.INPUT_A).isEmpty(),
+                "the kama input slot was not emptied");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void heldKnifeCutsOnSingleBlockFromFrontEdge(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        face(helper, local, Direction.SOUTH);
+        BlockState state = helper.getBlockState(local);
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        table.setMaterial(new ItemStack(Items.SALMON));
+        int before = WorkRecordManager.recordCount();
+        ItemStack held = new ItemStack(ModItems.KNIFE.get());
+        Player player = mockPlayer(helper, held, false);
+        ItemInteractionResult result = state.useItemOn(held, helper.getLevel(), player,
+                InteractionHand.MAIN_HAND, hitAt(absolute, true, Direction.SOUTH));
+        check(helper, result == ItemInteractionResult.SUCCESS, "holding a knife on the front edge did not start the cut");
+        check(helper, WorkRecordManager.recordCount() == before + 1, "no work record was created on a single block");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void largeFishStartsOnlyOnTwoConnectedBlocks(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        face(helper, local, Direction.SOUTH);
+        BlockState state = helper.getBlockState(local);
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        ItemStack fish = new ItemStack(Items.SALMON);
+        FishSizes.attach(fish, new FishSizeData(1.9f, FishTier.LARGE));
+        table.setMaterial(fish);
+        int before = WorkRecordManager.recordCount();
+        ItemStack held = new ItemStack(ModItems.KNIFE.get());
+        Player player = mockPlayer(helper, held, false);
+        ItemInteractionResult rejected = state.useItemOn(held, helper.getLevel(), player,
+                InteractionHand.MAIN_HAND, hitAt(absolute, false, Direction.SOUTH));
+        check(helper, rejected == ItemInteractionResult.SUCCESS, "a too-short table should still report the click");
+        check(helper, WorkRecordManager.recordCount() == before, "large fish started on a single block");
+
+        face(helper, new BlockPos(2, 1, 1), Direction.SOUTH);
+        Player second = mockPlayer(helper, held, false);
+        ItemInteractionResult accepted = state.useItemOn(held, helper.getLevel(), second,
+                InteractionHand.MAIN_HAND, hitAt(absolute, false, Direction.SOUTH));
+        check(helper, accepted == ItemInteractionResult.SUCCESS, "holding a knife did not start the cut on two blocks");
+        check(helper, WorkRecordManager.recordCount() == before + 1, "large fish did not start on two connected blocks");
+        helper.succeed();
+    }
 
     private static void face(GameTestHelper helper, BlockPos local, Direction facing) {
         helper.setBlock(local, ModBlocks.PREP_TABLE.get().defaultBlockState()

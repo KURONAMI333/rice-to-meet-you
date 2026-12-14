@@ -49,7 +49,7 @@ public class DeviceBlock extends Block implements EntityBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return this.kind.placement().box();
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(this.kind.modelName());
     }
 
     // 開いた器具は下へ影を落とさない。水に浸かっている間は水と同じく光を弱める。
@@ -206,16 +206,27 @@ public class DeviceBlock extends Block implements EntityBlock {
                 return InteractionResult.PASS;
             }
         }
-        if (!this.kind.usesHandWork() || level.isClientSide()) {
-            return InteractionResult.PASS;
+        if (this.kind.usesHandWork() && this.kind != DeviceKind.POT && !level.isClientSide()) {
+            boolean started = Services.PLATFORM.isFakePlayer(player)
+                    ? device.autoWork() : device.startHandWork(player.getUUID());
+            if (started) {
+                return InteractionResult.SUCCESS;
+            }
         }
-        if (this.kind == DeviceKind.POT) {
-            return InteractionResult.PASS;
-        }
-        boolean started = Services.PLATFORM.isFakePlayer(player)
-                ? device.autoWork() : device.startHandWork(player.getUUID());
-        if (started) {
-            return InteractionResult.SUCCESS;
+        if (!this.kind.usesHandWork() && !player.isCrouching() && !Services.PLATFORM.isFakePlayer(player)
+                && device.progress() == 0) {
+            int slot = retrievalSlot(device);
+            if (slot >= 0) {
+                if (level.isClientSide()) {
+                    return InteractionResult.SUCCESS;
+                }
+                ItemStack taken = device.extractItem(slot, 64, false);
+                if (!taken.isEmpty()) {
+                    giveToPlayer(player, taken);
+                    level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    return InteractionResult.SUCCESS;
+                }
+            }
         }
         return InteractionResult.PASS;
     }

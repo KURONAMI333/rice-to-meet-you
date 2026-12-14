@@ -38,7 +38,7 @@ public final class RedLanternBlock extends Block {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(HANGING) ? HANGING_SHAPE : STANDING_SHAPE;
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(state.getValue(HANGING) ? "red_lantern_hanging" : "red_lantern");
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {

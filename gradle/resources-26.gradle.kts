@@ -19,6 +19,7 @@ val washoku26Parent = Regex("\"parent\"\\s*:\\s*\"([^\"]+)\"")
 // 1.21.1 の overrides を持つ注文票は、26.x では range select property の
 // range_dispatch に翻訳する（property = predicate の id、threshold = predicate の値）。
 val washoku26OrderSheets = setOf("ichiran_ramen", "jiro_ramen")
+val washoku26SpawnEggs = mapOf("wagyu_spawn_egg" to (-14804192 to -3425376), "tuna_spawn_egg" to (-14136712 to -1654214), "bonito_spawn_egg" to (-12952960 to -3615522), "mackerel_spawn_egg" to (-13734284 to -3090212), "yellowtail_spawn_egg" to (-12160118 to -2113206), "sea_bream_spawn_egg" to (-2725013 to -860960), "eel_spawn_egg" to (-13749464 to -4673928), "octopus_spawn_egg" to (-5750212 to -1785944), "shrimp_spawn_egg" to (-2594748 to -866126))
 
 // Tier 2 の条件付きレシピは相手MODの 26.3 版が無いため 26.3 の jar へ入れない。
 // generate26Data で生成しないだけでは共有 resources がそのままコピーされてしまうので、
@@ -65,6 +66,7 @@ val generate26Items = tasks.register("generate26Items") {
             val match = washoku26ItemModel.matchEntire(rel) ?: return@forEach
             val ns = match.groupValues[1]
             val id = match.groupValues[2]
+            if (id == "washoku_spawn_egg_template") return@forEach
             val text = file.readText(Charsets.UTF_8)
             val parent = washoku26Parent.find(text)?.groupValues?.get(1)
             // 26.x のブロックアイテムはブロックモデルを直接指す。
@@ -78,12 +80,21 @@ val generate26Items = tasks.register("generate26Items") {
             val root = if (id in washoku26OrderSheets) slurper.parseText(text) as Map<String, Any> else emptyMap()
             @Suppress("UNCHECKED_CAST")
             val overrides = root["overrides"] as? List<Map<String, Any>>
-            val modelNode = if (overrides != null) {
+            var modelNode = if (overrides != null) {
                 @Suppress("UNCHECKED_CAST")
                 val keys = (overrides.first()["predicate"] as Map<String, Any>).keys.toList()
                 orderDispatch(overrides, keys, model)
             } else {
                 mapOf("type" to "minecraft:model", "model" to model)
+            }
+            val spawnEgg = washoku26SpawnEggs[id]
+            if (spawnEgg != null) {
+                modelNode = mapOf(
+                        "type" to "minecraft:model",
+                        "model" to "$ns:item/washoku_spawn_egg_template",
+                        "tints" to listOf(
+                                mapOf("type" to "minecraft:constant", "value" to spawnEgg.first),
+                                mapOf("type" to "minecraft:constant", "value" to spawnEgg.second)))
             }
             val definition = mapOf("model" to modelNode)
             val dest = File(washoku26Out, "assets/$ns/items/$id.json")

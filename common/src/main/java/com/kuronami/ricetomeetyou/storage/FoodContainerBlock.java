@@ -41,7 +41,7 @@ public final class FoodContainerBlock extends Block implements EntityBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return this.kind.placement().box();
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(this.kind.path());
     }
 
     // 薄い容器は下へ影を落とさない。水に浸かっている間は水と同じく光を弱める。
@@ -113,7 +113,9 @@ public final class FoodContainerBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
+            return level.getBlockEntity(pos) instanceof FoodContainerBlockEntity clientContainer
+                    && !clientContainer.storedStack().isEmpty()
+                    ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         if (!(level.getBlockEntity(pos) instanceof FoodContainerBlockEntity container)) {
             return InteractionResult.PASS;

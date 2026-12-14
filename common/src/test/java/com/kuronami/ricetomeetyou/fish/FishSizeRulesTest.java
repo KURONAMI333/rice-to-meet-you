@@ -44,15 +44,15 @@ class FishSizeRulesTest {
         assertEquals(1, FishSizeRules.filletCount(FishTier.SMALL, p));
         assertEquals(2, FishSizeRules.filletCount(FishTier.MEDIUM, p));
         assertEquals(3, FishSizeRules.filletCount(FishTier.LARGE, p));
-        assertEquals(2, FishSizeRules.boardLength(FishTier.SMALL, p));
-        assertEquals(3, FishSizeRules.boardLength(FishTier.MEDIUM, p));
-        assertEquals(4, FishSizeRules.boardLength(FishTier.LARGE, p));
+        assertEquals(1, FishSizeRules.boardLength(FishTier.SMALL, p));
+        assertEquals(1, FishSizeRules.boardLength(FishTier.MEDIUM, p));
+        assertEquals(2, FishSizeRules.boardLength(FishTier.LARGE, p));
     }
 
     @Test
     void tierlessFishUsesMediumCounts() {
         assertEquals(2, FishSizeRules.filletCount(FishTier.NONE, FishSizeRules.DEFAULT));
-        assertEquals(3, FishSizeRules.boardLength(FishTier.NONE, FishSizeRules.DEFAULT));
+        assertEquals(1, FishSizeRules.boardLength(FishTier.NONE, FishSizeRules.DEFAULT));
     }
 
     @Test

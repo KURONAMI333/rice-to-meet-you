@@ -20,6 +20,6 @@ public final class YataiBlock extends TableFurnitureBlock {
             Block.box(1, 0, 1, 15, 14, 15));
 
     public YataiBlock() {
-        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), SHAPE);
+        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), "yatai");
     }
 }

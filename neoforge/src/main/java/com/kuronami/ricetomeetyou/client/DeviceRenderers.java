@@ -194,11 +194,6 @@ public final class DeviceRenderers {
                     continue;
                 }
                 if (covered) {
-                    float[] at = shape == null
-                            ? new float[]{0.5F + (slot - 1) * 0.28F, 0.5F} : shape.cell(slot, device.slotCount(), 1);
-                    double y = shape == null ? 1.05D : shape.surfaceY() + 0.225D;
-                    draws.add(new Draw(null, itemState(stack, seed + slot, level, device), at, y,
-                            0.45F, 0.0F, true, false));
                     continue;
                 }
 
@@ -409,16 +404,6 @@ public final class DeviceRenderers {
                     continue;
                 }
                 if (covered) {
-                    float[] at = shape == null
-                            ? new float[]{0.5F + (slot - 1) * 0.28F, 0.5F} : shape.cell(slot, device.slotCount(), 1);
-                    double y = shape == null ? 1.05D : shape.surfaceY() + 0.225D;
-                    poseStack.pushPose();
-                    poseStack.translate(at[0], y, at[1]);
-                    poseStack.scale(0.45F, 0.45F, 0.45F);
-                    HandWorkClientRenderer.applyFor(poseStack, device.getBlockPos());
-                    Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
-                            packedLight, packedOverlay, poseStack, buffer, level, seed + slot);
-                    poseStack.popPose();
                     continue;
                 }
 

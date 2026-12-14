@@ -57,9 +57,9 @@ class PrepTableRunTest {
     @Test
     void bigFishNeedsALongRun() {
         FishSizeRules.Params p = FishSizeRules.DEFAULT;
-        assertTrue(PrepTableRun.canCut(2, FishTier.SMALL, p));
-        assertFalse(PrepTableRun.canCut(2, FishTier.LARGE, p));
-        assertTrue(PrepTableRun.canCut(4, FishTier.LARGE, p));
+        assertTrue(PrepTableRun.canCut(1, FishTier.SMALL, p));
+        assertFalse(PrepTableRun.canCut(1, FishTier.LARGE, p));
+        assertTrue(PrepTableRun.canCut(2, FishTier.LARGE, p));
         assertFalse(PrepTableRun.canCut(0, FishTier.MEDIUM, p));
     }
 }

@@ -150,7 +150,7 @@ public class VesselBlock extends Block implements EntityBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        VoxelShape box = this.definition.shape().box();
+        VoxelShape box = com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(this.definition.id());
         int sink = state.getValue(SINK);
         return sink == 0 ? box : box.move(0.0D, -sink / 16.0D, 0.0D);
     }

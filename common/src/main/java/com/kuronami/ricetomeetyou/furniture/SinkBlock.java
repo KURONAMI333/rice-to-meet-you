@@ -91,7 +91,7 @@ public final class SinkBlock extends Block {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel("sink", state.getValue(FACING));
     }
 
     //? if >=1.21.11 {

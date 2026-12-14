@@ -39,7 +39,7 @@ public final class IsoTubBlock extends Block implements EntityBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel("iso_tub");
     }
 
     public static boolean canPlaceAt(Level level, BlockPos pos) {

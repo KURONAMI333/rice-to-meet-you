@@ -113,8 +113,8 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
             tooltip.add(Component.translatable("jade.rice_to_meet_you.no_sunlight").withStyle(ChatFormatting.GRAY));
         }
         if (data.contains(PROGRESS)) {
-            ProgressView view = new ProgressView(ProgressView.Part.of(data.getFloat(PROGRESS).orElse(0F)),
-                    Component.literal(data.getIntOr(PERCENT, 0) + "%"),
+            ProgressView view = new ProgressView(ProgressView.Part.of(data.getFloat(PROGRESS).orElse(0F), 0xFFC97B22),
+                    Component.literal(data.getIntOr(PERCENT, 0) + "%").withStyle(ChatFormatting.WHITE),
                     JadeUI.progressStyle(), BoxStyle.nestedBox());
             tooltip.add(JadeUI.progress(view));
         }
@@ -132,8 +132,8 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         }
         if (data.contains(PROGRESS)) {
             IElementHelper helper = IElementHelper.get();
-            tooltip.add(helper.progress(data.getFloat(PROGRESS), Component.literal(data.getInt(PERCENT) + "%"),
-                    helper.progressStyle(), BoxStyle.DEFAULT, false));
+            tooltip.add(helper.progress(data.getFloat(PROGRESS), Component.literal(data.getInt(PERCENT) + "%").withStyle(ChatFormatting.WHITE),
+                    helper.progressStyle().color(0xFFC97B22, 0xFF9C5914).textColor(0xFFFFFFFF), BoxStyle.DEFAULT, false));
         }
         //?}
     }

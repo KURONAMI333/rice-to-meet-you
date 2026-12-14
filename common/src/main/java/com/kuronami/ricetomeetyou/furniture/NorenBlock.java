@@ -37,12 +37,19 @@ public final class NorenBlock extends Block {
     private static final VoxelShape SHAPE_NORTH_SOUTH = Block.box(0, 0, 7, 16, 16, 9);
     private static final VoxelShape SHAPE_EAST_WEST = Block.box(7, 0, 0, 9, 16, 16);
 
+    private final String modelName;
+
     public NorenBlock() {
+        this("noren_plain");
+    }
+
+    public NorenBlock(String modelName) {
         //? if >=1.21.11 {
         /*super(Properties.of().strength(0.4F).sound(SoundType.WOOL).noCollision().noOcclusion());
         *///?} else {
         super(Properties.of().strength(0.4F).sound(SoundType.WOOL).noCollission().noOcclusion());
         //?}
+        this.modelName = modelName;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
@@ -51,8 +58,7 @@ public final class NorenBlock extends Block {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(FACING).getAxis() == Direction.Axis.Z
-                ? SHAPE_NORTH_SOUTH : SHAPE_EAST_WEST;
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(this.modelName, state.getValue(FACING));
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {

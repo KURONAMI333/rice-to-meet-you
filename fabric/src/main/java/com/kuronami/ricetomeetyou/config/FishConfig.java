@@ -10,9 +10,9 @@ public final class FishConfig {
     public static final ConfigValues.IntValue SMALL_FILLETS = new ConfigValues.IntValue("smallFillets", 1);
     public static final ConfigValues.IntValue MEDIUM_FILLETS = new ConfigValues.IntValue("mediumFillets", 2);
     public static final ConfigValues.IntValue LARGE_FILLETS = new ConfigValues.IntValue("largeFillets", 3);
-    public static final ConfigValues.IntValue SMALL_BOARD = new ConfigValues.IntValue("smallBoard", 2);
-    public static final ConfigValues.IntValue MEDIUM_BOARD = new ConfigValues.IntValue("mediumBoard", 3);
-    public static final ConfigValues.IntValue LARGE_BOARD = new ConfigValues.IntValue("largeBoard", 4);
+    public static final ConfigValues.IntValue SMALL_BOARD = new ConfigValues.IntValue("smallBoard", 1);
+    public static final ConfigValues.IntValue MEDIUM_BOARD = new ConfigValues.IntValue("mediumBoard", 1);
+    public static final ConfigValues.IntValue LARGE_BOARD = new ConfigValues.IntValue("largeBoard", 2);
 
     private FishConfig() {
     }

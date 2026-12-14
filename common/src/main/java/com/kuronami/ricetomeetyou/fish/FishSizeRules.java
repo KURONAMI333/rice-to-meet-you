@@ -7,7 +7,7 @@ public final class FishSizeRules {
                          int smallBoard, int mediumBoard, int largeBoard) {
     }
 
-    public static final Params DEFAULT = new Params(0.5f, 1.5f, 1, 2, 3, 2, 3, 4);
+    public static final Params DEFAULT = new Params(0.5f, 1.5f, 1, 2, 3, 1, 1, 2);
 
     private FishSizeRules() {
     }

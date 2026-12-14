@@ -32,14 +32,21 @@ public final class ModCreativeTab {
                 //? if >=1.21.2 {
                 //?} else {
                 /*.displayItems((parameters, output) -> {
-                    ModItems.ITEMS.getEntries().forEach(holder -> output.accept(holder.get()));
+                    orderedItems().forEach(output::accept);
                 })
                 *///?}
                 .build());
     }
 
+    /** 登録順ではなく進度順（CreativeTabOrder）に並べたアイテム。 */
+    public static java.util.List<net.minecraft.world.item.Item> orderedItems() {
+        java.util.List<net.minecraft.world.item.Item> items = new java.util.ArrayList<>();
+        ModItems.ITEMS.getEntries().forEach(holder -> items.add(holder.get()));
+        return CreativeTabOrder.orderedItems(items);
+    }
+
     /** 1.21.2+ は CreativeModeTab.Output が protected で common から埋められないため、ローダー側のタブ内容イベントから使う。 */
     public static void forEachDisplayStack(java.util.function.Consumer<ItemStack> consumer) {
-        ModItems.ITEMS.getEntries().forEach(holder -> consumer.accept(new ItemStack(holder.get())));
+        orderedItems().forEach(item -> consumer.accept(new ItemStack(item)));
     }
 }
