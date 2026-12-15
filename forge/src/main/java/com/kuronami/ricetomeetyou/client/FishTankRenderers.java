@@ -29,6 +29,7 @@ import net.minecraft.client.model.CodModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 //?}
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -76,12 +77,12 @@ public final class FishTankRenderers {
         private record Fish(Vec3 position, float yaw, float scale, Identifier texture, float age, FishSpecies species) {
         }
 
-        private final EnumMap<FishSpecies, CodModel> models = new EnumMap<>(FishSpecies.class);
+        private final EnumMap<FishSpecies, EntityModel<LivingEntityRenderState>> models = new EnumMap<>(FishSpecies.class);
         private final LivingEntityRenderState animation = new LivingEntityRenderState();
 
         public FishTankRenderer(BlockEntityRendererProvider.Context context) {
             for (FishSpecies species : FishSpecies.values()) {
-                this.models.put(species, new CodModel(context.bakeLayer(layerFor(species))));
+                this.models.put(species, FishModels.create(species, context.bakeLayer(layerFor(species))));
             }
         }
         private static net.minecraft.client.model.geom.ModelLayerLocation layerFor(FishSpecies species) {
@@ -168,7 +169,7 @@ public final class FishTankRenderers {
                 poseStack.scale(fish.scale(), fish.scale(), fish.scale());
                 animation.ageInTicks = fish.age();
                 animation.isInWater = true;
-                CodModel model = this.models.get(fish.species());
+                EntityModel<LivingEntityRenderState> model = this.models.get(fish.species());
                 if (model == null) {
                     poseStack.popPose();
                     continue;
@@ -213,11 +214,11 @@ public final class FishTankRenderers {
 *///?} else {
     public static final class FishTankRenderer implements BlockEntityRenderer<FishTankBlockEntity> {
 
-        private final EnumMap<FishSpecies, CodModel<RiceFish>> models = new EnumMap<>(FishSpecies.class);
+        private final EnumMap<FishSpecies, EntityModel<RiceFish>> models = new EnumMap<>(FishSpecies.class);
 
         public FishTankRenderer(BlockEntityRendererProvider.Context context) {
             for (FishSpecies species : FishSpecies.values()) {
-                this.models.put(species, new CodModel<>(context.bakeLayer(layerFor(species))));
+                this.models.put(species, FishModels.create(species, context.bakeLayer(layerFor(species))));
             }
         }
         private static net.minecraft.client.model.geom.ModelLayerLocation layerFor(FishSpecies species) {
@@ -282,7 +283,7 @@ public final class FishTankRenderers {
                 poseStack.scale(scale, scale, scale);
                 ResourceLocation texture = new ResourceLocation("rice_to_meet_you",
                         "textures/entity/fish/" + species.id() + ".png");
-                CodModel<RiceFish> model = this.models.get(species);
+                EntityModel<RiceFish> model = this.models.get(species);
                 if (model == null) {
                     poseStack.popPose();
                     continue;

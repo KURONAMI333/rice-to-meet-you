@@ -19,7 +19,8 @@ val washoku26Parent = Regex("\"parent\"\\s*:\\s*\"([^\"]+)\"")
 // 1.21.1 の overrides を持つ注文票は、26.x では range select property の
 // range_dispatch に翻訳する（property = predicate の id、threshold = predicate の値）。
 val washoku26OrderSheets = setOf("ichiran_ramen", "jiro_ramen")
-val washoku26SpawnEggs = mapOf("wagyu_spawn_egg" to (-14804192 to -3425376), "tuna_spawn_egg" to (-14136712 to -1654214), "bonito_spawn_egg" to (-12952960 to -3615522), "mackerel_spawn_egg" to (-13734284 to -3090212), "yellowtail_spawn_egg" to (-12160118 to -2113206), "sea_bream_spawn_egg" to (-2725013 to -860960), "eel_spawn_egg" to (-13749464 to -4673928), "octopus_spawn_egg" to (-5750212 to -1785944), "shrimp_spawn_egg" to (-2594748 to -866126))
+val washoku26SpawnEggs = setOf("wagyu_spawn_egg", "tuna_spawn_egg", "bonito_spawn_egg", "mackerel_spawn_egg", "yellowtail_spawn_egg", "sea_bream_spawn_egg", "eel_spawn_egg", "octopus_spawn_egg", "shrimp_spawn_egg")
+val washoku26EggSrc: File = rootProject.file("common/src/main/resources-26.3/assets")
 
 // Tier 2 の条件付きレシピは相手MODの 26.3 版が無いため 26.3 の jar へ入れない。
 // generate26Data で生成しないだけでは共有 resources がそのままコピーされてしまうので、
@@ -28,15 +29,33 @@ tasks.withType<ProcessResources>().configureEach {
     exclude("data/create/recipe/milling/rice_to_meet_you_*.json")
     exclude("data/botanypots/recipe/rice_to_meet_you/**")
     exclude("data/rice_to_meet_you/recipe/prep_table/udon_noodles_from_farm_and_charm_dough.json")
+    // 26.3 のスポーンエッグは generate26Items が専用モデル＋PNGを生成する（共有の template_spawn_egg 形は入れない）。
+    exclude("assets/rice_to_meet_you/models/item/washoku_spawn_egg_template.json")
+    val resourcesTask = this
+    doLast {
+        // DuplicatesStrategy.EXCLUDE では from() の順序で共有モデルが勝つローダーが混ざるため、
+        // 生成したスポーンエッグ専用モデルで出力先を上書きする。
+        val destDir = resourcesTask.outputs.files.singleFile
+        washoku26SpawnEggs.forEach { id ->
+            val generated = File(washoku26Out, "assets/rice_to_meet_you/models/item/$id.json")
+            if (generated.isFile) {
+                val dest = File(destDir, "assets/rice_to_meet_you/models/item/$id.json")
+                dest.parentFile.mkdirs()
+                generated.copyTo(dest, overwrite = true)
+            }
+        }
+    }
 }
 
 val generate26Items = tasks.register("generate26Items") {
     group = "washoku resources"
     description = "Generate 26.x item definitions from the shared models/item/*.json."
     inputs.dir(washoku26Src)
+    inputs.dir(washoku26EggSrc)
     outputs.dir(washoku26Out)
 
     doLast {
+        washoku26Out.deleteRecursively()
         washoku26Out.mkdirs()
         var definitions = 0
         var blockModels = 0
@@ -80,21 +99,25 @@ val generate26Items = tasks.register("generate26Items") {
             val root = if (id in washoku26OrderSheets) slurper.parseText(text) as Map<String, Any> else emptyMap()
             @Suppress("UNCHECKED_CAST")
             val overrides = root["overrides"] as? List<Map<String, Any>>
-            var modelNode = if (overrides != null) {
+            val modelNode = if (overrides != null) {
                 @Suppress("UNCHECKED_CAST")
                 val keys = (overrides.first()["predicate"] as Map<String, Any>).keys.toList()
                 orderDispatch(overrides, keys, model)
             } else {
                 mapOf("type" to "minecraft:model", "model" to model)
             }
-            val spawnEgg = washoku26SpawnEggs[id]
-            if (spawnEgg != null) {
-                modelNode = mapOf(
-                        "type" to "minecraft:model",
-                        "model" to "$ns:item/washoku_spawn_egg_template",
-                        "tints" to listOf(
-                                mapOf("type" to "minecraft:constant", "value" to spawnEgg.first),
-                                mapOf("type" to "minecraft:constant", "value" to spawnEgg.second)))
+            if (id in washoku26SpawnEggs) {
+                // 26.3 は描き下ろしPNGの専用スポーンエッグ。tint無しの generated モデルにする
+                // （定義側 modelNode は既定の tint 無し minecraft:model -> $ns:item/$id のまま）。
+                val eggModel = File(washoku26Out, "assets/$ns/models/item/$id.json")
+                eggModel.parentFile.mkdirs()
+                eggModel.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(mapOf(
+                        "parent" to "minecraft:item/generated",
+                        "textures" to mapOf("layer0" to "$ns:item/$id")))) + "\n", Charsets.UTF_8)
+                val eggTexture = File(washoku26EggSrc, "$ns/textures/item/$id.png")
+                val eggDest = File(washoku26Out, "assets/$ns/textures/item/$id.png")
+                eggDest.parentFile.mkdirs()
+                eggTexture.copyTo(eggDest, overwrite = true)
             }
             val definition = mapOf("model" to modelNode)
             val dest = File(washoku26Out, "assets/$ns/items/$id.json")

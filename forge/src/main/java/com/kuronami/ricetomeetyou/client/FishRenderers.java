@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.client;
 
+import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.client.FishModelLayers;
 import com.kuronami.ricetomeetyou.register.ModEntities;
@@ -11,6 +12,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 *///?} else {
 import net.minecraft.client.model.CodModel;
 //?}
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -69,21 +71,21 @@ public final class FishRenderers {
 
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.TUNA.get(),
-                context -> new FishRenderer(context, TUNA_LAYER, texture("tuna")));
+                context -> new FishRenderer(context, FishSpecies.TUNA, TUNA_LAYER, texture("tuna")));
         event.registerEntityRenderer(ModEntities.SHRIMP.get(),
-                context -> new FishRenderer(context, SHRIMP_LAYER, texture("shrimp")));
+                context -> new FishRenderer(context, FishSpecies.SHRIMP, SHRIMP_LAYER, texture("shrimp")));
         event.registerEntityRenderer(ModEntities.BONITO.get(),
-                context -> new FishRenderer(context, BONITO_LAYER, texture("bonito")));
+                context -> new FishRenderer(context, FishSpecies.BONITO, BONITO_LAYER, texture("bonito")));
         event.registerEntityRenderer(ModEntities.SEA_BREAM.get(),
-                context -> new FishRenderer(context, SEA_BREAM_LAYER, texture("sea_bream")));
+                context -> new FishRenderer(context, FishSpecies.SEA_BREAM, SEA_BREAM_LAYER, texture("sea_bream")));
         event.registerEntityRenderer(ModEntities.MACKEREL.get(),
-                context -> new FishRenderer(context, MACKEREL_LAYER, texture("mackerel")));
+                context -> new FishRenderer(context, FishSpecies.MACKEREL, MACKEREL_LAYER, texture("mackerel")));
         event.registerEntityRenderer(ModEntities.YELLOWTAIL.get(),
-                context -> new FishRenderer(context, YELLOWTAIL_LAYER, texture("yellowtail")));
+                context -> new FishRenderer(context, FishSpecies.YELLOWTAIL, YELLOWTAIL_LAYER, texture("yellowtail")));
         event.registerEntityRenderer(ModEntities.OCTOPUS.get(),
-                context -> new FishRenderer(context, OCTOPUS_LAYER, texture("octopus")));
+                context -> new FishRenderer(context, FishSpecies.OCTOPUS, OCTOPUS_LAYER, texture("octopus")));
         event.registerEntityRenderer(ModEntities.EEL.get(),
-                context -> new FishRenderer(context, EEL_LAYER, texture("eel")));
+                context -> new FishRenderer(context, FishSpecies.EEL, EEL_LAYER, texture("eel")));
     }
 
     //? if >=1.21.11 {
@@ -91,12 +93,12 @@ public final class FishRenderers {
         public float renderScale;
     }
 
-    static final class FishRenderer extends MobRenderer<RiceFish, FishRenderState, CodModel> {
+    static final class FishRenderer extends MobRenderer<RiceFish, FishRenderState, EntityModel<LivingEntityRenderState>> {
 
         private final Identifier texture;
 
-        FishRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, Identifier texture) {
-            super(context, new CodModel(context.bakeLayer(layer)), 0.35f);
+        FishRenderer(EntityRendererProvider.Context context, FishSpecies species, ModelLayerLocation layer, Identifier texture) {
+            super(context, FishModels.create(species, context.bakeLayer(layer)), 0.35f);
             this.texture = texture;
         }
 
@@ -123,12 +125,12 @@ public final class FishRenderers {
         }
     }
     *///?} else {
-    static final class FishRenderer extends MobRenderer<RiceFish, CodModel<RiceFish>> {
+    static final class FishRenderer extends MobRenderer<RiceFish, EntityModel<RiceFish>> {
 
         private final ResourceLocation texture;
 
-        FishRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, ResourceLocation texture) {
-            super(context, new CodModel<>(context.bakeLayer(layer)), 0.35f);
+        FishRenderer(EntityRendererProvider.Context context, FishSpecies species, ModelLayerLocation layer, ResourceLocation texture) {
+            super(context, FishModels.create(species, context.bakeLayer(layer)), 0.35f);
             this.texture = texture;
         }
 

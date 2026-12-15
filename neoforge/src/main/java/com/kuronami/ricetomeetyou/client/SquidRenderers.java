@@ -10,6 +10,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -205,7 +206,8 @@ public final class SquidRenderers {
         private final ModelPart body;
         private final ModelPart leftFin;
         private final ModelPart rightFin;
-        private final ModelPart[] tentacles = new ModelPart[TENTACLE_COUNT];
+        private final ModelPart[] tentacleBases = new ModelPart[TENTACLE_COUNT];
+        private final ModelPart[] tentacleTips = new ModelPart[TENTACLE_COUNT];
 
         SquidModelImpl(ModelPart root) {
             super(root);
@@ -213,7 +215,8 @@ public final class SquidRenderers {
             this.leftFin = this.body.getChild("fin_left");
             this.rightFin = this.body.getChild("fin_right");
             for (int i = 0; i < TENTACLE_COUNT; i++) {
-                this.tentacles[i] = root.getChild("tentacle" + i);
+                this.tentacleBases[i] = root.getChild("tentacle" + i);
+                this.tentacleTips[i] = this.tentacleBases[i].getChild("tip");
             }
         }
 
@@ -224,27 +227,37 @@ public final class SquidRenderers {
             PartDefinition root = mesh.getRoot();
 
             PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
-                    .texOffs(0, 0).addBox(-5.0F, -2.0F, -5.0F, 10.0F, 8.0F, 10.0F)
-                    .texOffs(0, 18).addBox(-4.0F, -9.0F, -4.0F, 8.0F, 7.0F, 8.0F)
-                    .texOffs(0, 34).addBox(-2.5F, -14.0F, -2.5F, 5.0F, 5.0F, 5.0F)
-                    .texOffs(0, 44).addBox(-1.0F, -17.0F, -1.0F, 2.0F, 3.0F, 2.0F),
-                    PartPose.offset(0.0F, 10.0F, 0.0F));
+                    .texOffs(0, 0).addBox(-3.0F, -4.0F, -3.0F, 6.0F, 8.0F, 6.0F)
+                    .texOffs(0, 15).addBox(-2.5F, -9.0F, -2.5F, 5.0F, 5.0F, 5.0F)
+                    .texOffs(21, 15).addBox(-1.5F, -12.0F, -1.5F, 3.0F, 3.0F, 3.0F),
+                    PartPose.offset(0.0F, 8.0F, 0.0F));
 
-            body.addOrReplaceChild("fin_left", CubeListBuilder.create().texOffs(40, 0)
-                    .addBox(-7.0F, -4.0F, -0.25F, 7.0F, 8.0F, 0.5F),
-                    PartPose.offsetAndRotation(-2.5F, -10.0F, 0.0F, 0.0F, 0.0F, -0.35F));
-            body.addOrReplaceChild("fin_right", CubeListBuilder.create().texOffs(40, 12)
-                    .addBox(0.0F, -4.0F, -0.25F, 7.0F, 8.0F, 0.5F),
-                    PartPose.offsetAndRotation(2.5F, -10.0F, 0.0F, 0.0F, 0.0F, 0.35F));
+            body.addOrReplaceChild("fin_left", CubeListBuilder.create().texOffs(26, 0)
+                    .addBox(0.0F, -2.5F, -0.5F, 3.0F, 5.0F, 1.0F, new CubeDeformation(0.0F, 0.0F, -0.25F)),
+                    PartPose.offsetAndRotation(0.2F, -9.5F, 0.0F, 0.0F, 0.0F, 0.68F));
+            body.addOrReplaceChild("fin_right", CubeListBuilder.create().texOffs(26, 0).mirror()
+                    .addBox(-3.0F, -2.5F, -0.5F, 3.0F, 5.0F, 1.0F, new CubeDeformation(0.0F, 0.0F, -0.25F)),
+                    PartPose.offsetAndRotation(-0.2F, -9.5F, 0.0F, 0.0F, 0.0F, -0.68F));
+
+            root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 26)
+                    .addBox(-2.5F, 0.0F, -2.5F, 5.0F, 4.0F, 5.0F),
+                    PartPose.offset(0.0F, 12.0F, 0.0F));
 
             for (int i = 0; i < TENTACLE_COUNT; i++) {
                 double angle = (double) i * Math.PI * 2.0 / TENTACLE_COUNT;
-                float x = (float) Math.cos(angle) * 3.4F;
-                float z = (float) Math.sin(angle) * 3.4F;
+                float x = (float) Math.cos(angle) * 2.1F;
+                float z = (float) Math.sin(angle) * 2.1F;
                 boolean feeding = i == 0 || i == TENTACLE_COUNT / 2;
-                root.addOrReplaceChild("tentacle" + i, CubeListBuilder.create().texOffs(feeding ? 48 : 40, 24)
-                        .addBox(-0.6F, 0.0F, -0.6F, 1.2F, feeding ? 14.0F : 9.0F, 1.2F),
-                        PartPose.offsetAndRotation(x, 16.0F, z, 0.0F, (float) -angle, 0.0F));
+                PartDefinition tentacle = root.addOrReplaceChild("tentacle" + i,
+                        CubeListBuilder.create().texOffs(feeding ? 34 : 22, 26)
+                                .addBox(-0.5F, 0.0F, -0.5F, 1.0F, feeding ? 7.0F : 6.0F, 1.0F),
+                        PartPose.offsetAndRotation(x, 16.0F, z, 0.0F, (float) (-angle + Math.PI / 2.0), 0.0F));
+                tentacle.addOrReplaceChild("tip", CubeListBuilder.create().texOffs(feeding ? 40 : 28, 26)
+                                .addBox(feeding ? -1.0F : -0.5F, 0.0F, -0.5F, feeding ? 2.0F : 1.0F,
+                                        feeding ? 6.0F : 5.0F, 1.0F,
+                                        feeding ? new CubeDeformation(-0.15F, 0.0F, -0.25F)
+                                                : new CubeDeformation(-0.12F)),
+                        PartPose.offset(0.0F, feeding ? 6.8F : 5.8F, 0.0F));
             }
 
             return LayerDefinition.create(mesh, 64, 64);
@@ -252,13 +265,14 @@ public final class SquidRenderers {
 
         @Override
         public void setupAnim(SquidState state) {
+            float tentacleAngle = state.tentacleAngle;
+            float age = state.ageInTicks;
             for (int i = 0; i < TENTACLE_COUNT; i++) {
-                this.tentacles[i].xRot = Mth.sin(state.ageInTicks * 0.18F + (float) i) * 0.22F;
-                this.tentacles[i].zRot = Mth.cos(state.ageInTicks * 0.14F + (float) i) * 0.16F;
+                this.tentacleBases[i].xRot = tentacleAngle * 0.72F + 0.08F * Mth.sin(age * 0.22F + i * 0.6F);
+                this.tentacleTips[i].xRot = tentacleAngle * 0.35F + 0.20F * Mth.sin(age * 0.22F + i * 0.6F - 1.1F);
             }
-            this.leftFin.yRot = Mth.sin(state.ageInTicks * 0.10F) * 0.25F;
-            this.rightFin.yRot = -Mth.sin(state.ageInTicks * 0.10F) * 0.25F;
-            this.body.yRot = Mth.sin(state.ageInTicks * 0.05F) * 0.05F;
+            this.leftFin.yRot = 0.22F * Mth.sin(age * 0.24F);
+            this.rightFin.yRot = -0.22F * Mth.sin(age * 0.24F);
         }
     }
 }
@@ -396,7 +410,8 @@ public final class SquidRenderers {
         private final ModelPart body;
         private final ModelPart leftFin;
         private final ModelPart rightFin;
-        private final ModelPart[] tentacles = new ModelPart[TENTACLE_COUNT];
+        private final ModelPart[] tentacleBases = new ModelPart[TENTACLE_COUNT];
+        private final ModelPart[] tentacleTips = new ModelPart[TENTACLE_COUNT];
 
         SquidModelImpl(ModelPart root) {
             this.root = root;
@@ -404,7 +419,8 @@ public final class SquidRenderers {
             this.leftFin = this.body.getChild("fin_left");
             this.rightFin = this.body.getChild("fin_right");
             for (int i = 0; i < TENTACLE_COUNT; i++) {
-                this.tentacles[i] = root.getChild("tentacle" + i);
+                this.tentacleBases[i] = root.getChild("tentacle" + i);
+                this.tentacleTips[i] = this.tentacleBases[i].getChild("tip");
             }
         }
 
@@ -417,27 +433,37 @@ public final class SquidRenderers {
             PartDefinition root = mesh.getRoot();
 
             PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
-                    .texOffs(0, 0).addBox(-5.0F, -2.0F, -5.0F, 10.0F, 8.0F, 10.0F)
-                    .texOffs(0, 18).addBox(-4.0F, -9.0F, -4.0F, 8.0F, 7.0F, 8.0F)
-                    .texOffs(0, 34).addBox(-2.5F, -14.0F, -2.5F, 5.0F, 5.0F, 5.0F)
-                    .texOffs(0, 44).addBox(-1.0F, -17.0F, -1.0F, 2.0F, 3.0F, 2.0F),
-                    PartPose.offset(0.0F, 10.0F, 0.0F));
+                    .texOffs(0, 0).addBox(-3.0F, -4.0F, -3.0F, 6.0F, 8.0F, 6.0F)
+                    .texOffs(0, 15).addBox(-2.5F, -9.0F, -2.5F, 5.0F, 5.0F, 5.0F)
+                    .texOffs(21, 15).addBox(-1.5F, -12.0F, -1.5F, 3.0F, 3.0F, 3.0F),
+                    PartPose.offset(0.0F, 8.0F, 0.0F));
 
-            body.addOrReplaceChild("fin_left", CubeListBuilder.create().texOffs(40, 0)
-                    .addBox(-7.0F, -4.0F, -0.25F, 7.0F, 8.0F, 0.5F),
-                    PartPose.offsetAndRotation(-2.5F, -10.0F, 0.0F, 0.0F, 0.0F, -0.35F));
-            body.addOrReplaceChild("fin_right", CubeListBuilder.create().texOffs(40, 12)
-                    .addBox(0.0F, -4.0F, -0.25F, 7.0F, 8.0F, 0.5F),
-                    PartPose.offsetAndRotation(2.5F, -10.0F, 0.0F, 0.0F, 0.0F, 0.35F));
+            body.addOrReplaceChild("fin_left", CubeListBuilder.create().texOffs(26, 0)
+                    .addBox(0.0F, -2.5F, -0.5F, 3.0F, 5.0F, 1.0F, new CubeDeformation(0.0F, 0.0F, -0.25F)),
+                    PartPose.offsetAndRotation(0.2F, -9.5F, 0.0F, 0.0F, 0.0F, 0.68F));
+            body.addOrReplaceChild("fin_right", CubeListBuilder.create().texOffs(26, 0).mirror()
+                    .addBox(-3.0F, -2.5F, -0.5F, 3.0F, 5.0F, 1.0F, new CubeDeformation(0.0F, 0.0F, -0.25F)),
+                    PartPose.offsetAndRotation(-0.2F, -9.5F, 0.0F, 0.0F, 0.0F, -0.68F));
+
+            root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 26)
+                    .addBox(-2.5F, 0.0F, -2.5F, 5.0F, 4.0F, 5.0F),
+                    PartPose.offset(0.0F, 12.0F, 0.0F));
 
             for (int i = 0; i < TENTACLE_COUNT; i++) {
                 double angle = (double) i * Math.PI * 2.0 / TENTACLE_COUNT;
-                float x = (float) Math.cos(angle) * 3.4F;
-                float z = (float) Math.sin(angle) * 3.4F;
+                float x = (float) Math.cos(angle) * 2.1F;
+                float z = (float) Math.sin(angle) * 2.1F;
                 boolean feeding = i == 0 || i == TENTACLE_COUNT / 2;
-                root.addOrReplaceChild("tentacle" + i, CubeListBuilder.create().texOffs(feeding ? 48 : 40, 24)
-                        .addBox(-0.6F, 0.0F, -0.6F, 1.2F, feeding ? 14.0F : 9.0F, 1.2F),
-                        PartPose.offsetAndRotation(x, 16.0F, z, 0.0F, (float) -angle, 0.0F));
+                PartDefinition tentacle = root.addOrReplaceChild("tentacle" + i,
+                        CubeListBuilder.create().texOffs(feeding ? 34 : 22, 26)
+                                .addBox(-0.5F, 0.0F, -0.5F, 1.0F, feeding ? 7.0F : 6.0F, 1.0F),
+                        PartPose.offsetAndRotation(x, 16.0F, z, 0.0F, (float) (-angle + Math.PI / 2.0), 0.0F));
+                tentacle.addOrReplaceChild("tip", CubeListBuilder.create().texOffs(feeding ? 40 : 28, 26)
+                                .addBox(feeding ? -1.0F : -0.5F, 0.0F, -0.5F, feeding ? 2.0F : 1.0F,
+                                        feeding ? 6.0F : 5.0F, 1.0F,
+                                        feeding ? new CubeDeformation(-0.15F, 0.0F, -0.25F)
+                                                : new CubeDeformation(-0.12F)),
+                        PartPose.offset(0.0F, feeding ? 6.8F : 5.8F, 0.0F));
             }
 
             return LayerDefinition.create(mesh, 64, 64);
@@ -451,13 +477,15 @@ public final class SquidRenderers {
         @Override
         public void setupAnim(T squid, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
                 float headPitch) {
+            // 第4引数は SquidRenderer.getBob が返す tentacleAngle（バニラの仕様）。波の位相には tickCount を使う。
+            float tentacleAngle = ageInTicks;
+            float age = squid.tickCount;
             for (int i = 0; i < TENTACLE_COUNT; i++) {
-                this.tentacles[i].xRot = Mth.sin(ageInTicks * 0.18F + (float) i) * 0.22F;
-                this.tentacles[i].zRot = Mth.cos(ageInTicks * 0.14F + (float) i) * 0.16F;
+                this.tentacleBases[i].xRot = tentacleAngle * 0.72F + 0.08F * Mth.sin(age * 0.22F + i * 0.6F);
+                this.tentacleTips[i].xRot = tentacleAngle * 0.35F + 0.20F * Mth.sin(age * 0.22F + i * 0.6F - 1.1F);
             }
-            this.leftFin.yRot = Mth.sin(ageInTicks * 0.10F) * 0.25F;
-            this.rightFin.yRot = -Mth.sin(ageInTicks * 0.10F) * 0.25F;
-            this.body.yRot = Mth.sin(ageInTicks * 0.05F) * 0.05F;
+            this.leftFin.yRot = 0.22F * Mth.sin(age * 0.24F);
+            this.rightFin.yRot = -0.22F * Mth.sin(age * 0.24F);
         }
     }
 }

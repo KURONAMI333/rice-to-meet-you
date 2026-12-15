@@ -31,6 +31,7 @@ import net.minecraft.client.model.CodModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 //?}
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -79,12 +80,12 @@ public final class FishTankRenderers {
         private record Fish(Vec3 position, float yaw, float scale, Identifier texture, float age, FishSpecies species) {
         }
 
-        private final EnumMap<FishSpecies, CodModel> models = new EnumMap<>(FishSpecies.class);
+        private final EnumMap<FishSpecies, EntityModel<LivingEntityRenderState>> models = new EnumMap<>(FishSpecies.class);
         private final LivingEntityRenderState animation = new LivingEntityRenderState();
 
         public FishTankRenderer(BlockEntityRendererProvider.Context context) {
             for (FishSpecies species : FishSpecies.values()) {
-                this.models.put(species, new CodModel(context.bakeLayer(layerFor(species))));
+                this.models.put(species, FishModels.create(species, context.bakeLayer(layerFor(species))));
             }
         }
         private static net.minecraft.client.model.geom.ModelLayerLocation layerFor(FishSpecies species) {
@@ -147,9 +148,9 @@ public final class FishTankRenderers {
                 display.setSizeData(data);
                 BlockPos cell = waterCells.get(i % waterCells.size());
                 float phase = (time * 0.045F) + i * 1.7F;
-                Vec3 position = new Vec3(cell.getX() + 0.5F + Math.sin(phase) * 0.18F,
-                        cell.getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
-                        cell.getZ() + 0.5F + Math.cos(phase) * 0.18F);
+                Vec3 position = new Vec3(cell.getX() - tank.getBlockPos().getX() + 0.5F + Math.sin(phase) * 0.18F,
+                        cell.getY() - tank.getBlockPos().getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
+                        cell.getZ() - tank.getBlockPos().getZ() + 0.5F + Math.cos(phase) * 0.18F);
                 float yaw = (float) Math.cos(phase) * 0.8F;
                 float scale = Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F));
                 Identifier texture = Identifier.fromNamespaceAndPath("rice_to_meet_you",
@@ -171,7 +172,7 @@ public final class FishTankRenderers {
                 poseStack.scale(fish.scale(), fish.scale(), fish.scale());
                 animation.ageInTicks = fish.age();
                 animation.isInWater = true;
-                CodModel model = this.models.get(fish.species());
+                EntityModel<LivingEntityRenderState> model = this.models.get(fish.species());
                 if (model == null) {
                     poseStack.popPose();
                     continue;
@@ -216,11 +217,11 @@ public final class FishTankRenderers {
 *///?} else {
     public static final class FishTankRenderer implements BlockEntityRenderer<FishTankBlockEntity> {
 
-        private final EnumMap<FishSpecies, CodModel<RiceFish>> models = new EnumMap<>(FishSpecies.class);
+        private final EnumMap<FishSpecies, EntityModel<RiceFish>> models = new EnumMap<>(FishSpecies.class);
 
         public FishTankRenderer(BlockEntityRendererProvider.Context context) {
             for (FishSpecies species : FishSpecies.values()) {
-                this.models.put(species, new CodModel<>(context.bakeLayer(layerFor(species))));
+                this.models.put(species, FishModels.create(species, context.bakeLayer(layerFor(species))));
             }
         }
         private static net.minecraft.client.model.geom.ModelLayerLocation layerFor(FishSpecies species) {
@@ -285,7 +286,7 @@ public final class FishTankRenderers {
                 poseStack.scale(scale, scale, scale);
                 ResourceLocation texture = com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you",
                         "textures/entity/fish/" + species.id() + ".png");
-                CodModel<RiceFish> model = this.models.get(species);
+                EntityModel<RiceFish> model = this.models.get(species);
                 if (model == null) {
                     poseStack.popPose();
                     continue;
