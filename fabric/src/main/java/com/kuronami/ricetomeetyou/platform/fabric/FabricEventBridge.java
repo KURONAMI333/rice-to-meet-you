@@ -13,12 +13,14 @@ import com.kuronami.ricetomeetyou.event.P5EffectEvents;
 import com.kuronami.ricetomeetyou.event.TableSurfaceEvents;
 import com.kuronami.ricetomeetyou.event.WorkEvents;
 import com.kuronami.ricetomeetyou.register.ModCreativeTab;
+import com.kuronami.ricetomeetyou.sound.SoundKit;
 
 //? if >=1.21 {
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 //?}
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -74,6 +76,7 @@ public final class FabricEventBridge {
                 WorkEvents.onLogout(new EventAdapters.PlayerEvent.PlayerLoggedOutEvent(handler.getPlayer())));
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            SoundKit.tickDelayed(server);
             for (var player : server.getPlayerList().getPlayers()) {
                 EventAdapters.PlayerTickEvent.Post event = new EventAdapters.PlayerTickEvent.Post(player);
                 EffectEvents.onPlayerTick(event);
@@ -84,6 +87,8 @@ public final class FabricEventBridge {
                 GatherEvents.onPlayerTick(event);
             }
         });
+
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> SoundKit.clearDelayed());
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             EventAdapters.LivingDeathEvent event = new EventAdapters.LivingDeathEvent(entity, source);

@@ -1,11 +1,13 @@
 package com.kuronami.ricetomeetyou.effect;
 
+import java.util.List;
+
 import com.kuronami.ricetomeetyou.register.ModParticles;
 import com.kuronami.ricetomeetyou.register.ModSounds;
+import com.kuronami.ricetomeetyou.sound.SoundKit;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -30,21 +32,20 @@ public final class Shitatsuzumi {
         double x = entity.getX();
         double y = entity.getY() + 1.0D;
         double z = entity.getZ();
-        level.playSound(null, entity.blockPosition(), ModSounds.SHITATSUZUMI.get(),
-                SoundSource.PLAYERS, 1.0F, 1.0F);
+        SoundKit.playLayered(level, entity.blockPosition(), SoundSource.PLAYERS, 0.85F, 1.0F,
+                SoundKit.SPREAD_UI, List.of(
+                        new SoundKit.Layer(ModSounds.SHITATSUZUMI.get(), 0),
+                        new SoundKit.Layer(ModSounds.SHITATSUZUMI_CHIME_LAYER.get(), 1),
+                        new SoundKit.Layer(ModSounds.HYOSHIGI_COMPLETE.get(), 3)));
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ModParticles.SHITATSUZUMI.get(), x, y, z,
                     PARTICLE_COUNT, 0.35D, 0.35D, 0.35D, 0.08D);
-            playFlourish(serverLevel, entity, x, y, z);
+            playFlourish(serverLevel, x, y, z);
         }
     }
 
-    /** 舌鼓が決まった瞬間の華やかさ。拍子木と経験値の音に、周囲へ舞う花びらと輝きを重ねる。 */
-    private static void playFlourish(ServerLevel level, LivingEntity entity, double x, double y, double z) {
-        level.playSound(null, entity.blockPosition(), ModSounds.HYOSHIGI_COMPLETE.get(),
-                SoundSource.PLAYERS, 0.7F, 1.2F);
-        level.playSound(null, entity.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
-                SoundSource.PLAYERS, 0.5F, 1.35F);
+    /** 舌鼓が決まった瞬間の華やかさ。周囲へ舞う花びらと輝きを重ねる。 */
+    private static void playFlourish(ServerLevel level, double x, double y, double z) {
         for (int i = 0; i < 8; i++) {
             double angle = Math.PI * 2.0D * i / 8.0D;
             double px = x + Math.cos(angle) * 0.9D;

@@ -34,6 +34,7 @@ import com.kuronami.ricetomeetyou.platform.registry.ForgeRegistrationProvider;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModEntities;
 import com.kuronami.ricetomeetyou.register.ModRegistries;
+import com.kuronami.ricetomeetyou.sound.SoundKit;
 
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
@@ -64,6 +65,8 @@ import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.TickEvent.PlayerTickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerXpEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 
 @Mod(RiceToMeetYou.MODID)
 public class RiceToMeetYouForge {
@@ -139,6 +142,12 @@ public class RiceToMeetYouForge {
         MinecraftForge.EVENT_BUS.addListener(GatherEvents::onBlockBreak);
         MinecraftForge.EVENT_BUS.addListener(GatherEvents::onItemJoinLevel);
         MinecraftForge.EVENT_BUS.addListener(GatherEvents::onPlayerTick);
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent event) -> {
+            if (event.phase == TickEvent.Phase.END) {
+                SoundKit.tickDelayed(event.getServer());
+            }
+        });
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> SoundKit.clearDelayed());
         //? if >=26.1 {
         /* if (net.minecraftforge.fml.loading.FMLEnvironment.getDist().isClient()) {
         *///?} else {
@@ -151,6 +160,10 @@ public class RiceToMeetYouForge {
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.FishTankRenderers::register);
             modEventBus.addListener(WagyuRenderer::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.SeatRenderers::register);
+            com.kuronami.ricetomeetyou.device.DeviceLoopHook.setClientTick(
+                    com.kuronami.ricetomeetyou.client.MachineSoundPool::tickDevice);
+            com.kuronami.ricetomeetyou.device.DeviceLoopHook.setRemoved(
+                    com.kuronami.ricetomeetyou.client.MachineSoundPool::stopDevice);
             modEventBus.addListener(SquidRenderers::registerLayers);
             modEventBus.addListener(RiceToMeetYouForge::registerSpawnEggColors);
         }

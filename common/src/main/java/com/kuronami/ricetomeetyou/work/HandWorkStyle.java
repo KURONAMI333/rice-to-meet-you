@@ -53,6 +53,39 @@ public enum HandWorkStyle {
         return this.soundPrefix + "_" + phase.name().toLowerCase(java.util.Locale.ROOT);
     }
 
+    /**
+     * The Tier 1 accent event that doubles {@link #soundId} in this phase, named after it. Only the
+     * phases listed in sound_direction.yaml have one.
+     */
+    public String layerSoundId(HandWorkSoundPhase phase) {
+        return soundId(phase) + "_layer";
+    }
+
+    /**
+     * Delay of the accent layer in whole ticks (sound_direction.yaml {@code delay_ticks}), or -1
+     * when the phase has no accent layer and the main cue plays alone (Tier 2 types like cut,
+     * spin and pound).
+     */
+    public int extraLayerDelay(HandWorkSoundPhase phase) {
+        return switch (this.type) {
+            case GRIP -> switch (phase) {
+                case START, NEEDLE -> 0;
+                case COMPLETE -> 1;
+            };
+            case CUT -> phase == HandWorkSoundPhase.START ? 0 : -1;
+            case TURN -> switch (phase) {
+                case START -> 0;
+                case NEEDLE -> 1;
+                case COMPLETE -> -1;
+            };
+            case LIFT, MIX -> switch (phase) {
+                case START -> 0;
+                case NEEDLE, COMPLETE -> 1;
+            };
+            case SPIN, POUND -> -1;
+        };
+    }
+
     public String poorForm() {
         return this.poorForm;
     }

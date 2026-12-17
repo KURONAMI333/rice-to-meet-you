@@ -39,6 +39,8 @@ public class RiceToMeetYouFabricClient implements ClientModInitializer {
         WagyuRenderer.register();
         DishTooltipEvents.register();
         WorkClientPackets.setup();
+        com.kuronami.ricetomeetyou.device.DeviceLoopHook.setClientTick(MachineSoundPool::tickDevice);
+        com.kuronami.ricetomeetyou.device.DeviceLoopHook.setRemoved(MachineSoundPool::stopDevice);
         ServingScreens.register();
         SkillCheckClient.registerInput();
         //? if >=26.3 {

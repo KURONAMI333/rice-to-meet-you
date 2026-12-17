@@ -7,6 +7,7 @@ import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModSounds;
+import com.kuronami.ricetomeetyou.sound.SoundKit;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 
@@ -87,7 +88,8 @@ public final class MatchaMixing {
         }
         WorkRecordManager.start(player.getUUID(), level.dimension(), pos, MIX_RECIPE, vessel.currentMaterials(),
                 HandWorkType.MIX);
-        level.playSound(null, pos, ModSounds.CHASEN_MIX.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
+        SoundKit.play(level, pos, ModSounds.CHASEN_MIX.get(), SoundSource.BLOCKS, 0.85F, 1.0F,
+                SoundKit.SPREAD_MECHANISM);
         return true;
     }
 

@@ -9,6 +9,7 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
 import com.kuronami.ricetomeetyou.register.ModSounds;
+import com.kuronami.ricetomeetyou.sound.SoundKit;
 import com.kuronami.ricetomeetyou.work.HandWorkSoundPhase;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkSite;
@@ -107,7 +108,8 @@ public final class WorkNetwork {
     /** Plays the type's start sound at the work site; returns the event that was played. */
     public static SoundEvent playStartSound(ServerLevel level, WorkStartInfo info) {
         SoundEvent sound = ModSounds.handWorkSound(info.type(), HandWorkSoundPhase.START);
-        level.playSound(null, info.pos(), sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+        SoundKit.playLayered(level, info.pos(), SoundSource.BLOCKS, 1.0F, 1.0F,
+                SoundKit.SPREAD_MECHANISM, ModSounds.handWorkLayers(info.type(), HandWorkSoundPhase.START));
         return sound;
     }
 

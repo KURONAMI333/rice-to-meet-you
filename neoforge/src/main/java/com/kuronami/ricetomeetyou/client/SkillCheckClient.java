@@ -33,6 +33,7 @@ import com.kuronami.ricetomeetyou.network.WorkCancelPayload;
 import com.kuronami.ricetomeetyou.network.WorkCompletePayload;
 import com.kuronami.ricetomeetyou.network.WorkStartPayload;
 import com.kuronami.ricetomeetyou.register.ModSounds;
+import com.kuronami.ricetomeetyou.sound.SoundKit;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.skillcheck.SkillCheckJudge;
 import com.kuronami.ricetomeetyou.skillcheck.SkillCheckSpec;
@@ -51,6 +52,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
@@ -233,9 +235,9 @@ public final class SkillCheckClient {
         } else if (outcome == CheckOutcome.GREAT) {
             long advance = Math.round((double) totalMillis() * WorkSubmissionCheck.GREAT_ADVANCE_FRACTION);
             heldMillis = Math.min(totalMillis(), heldMillis + advance);
-            playSound(ModSounds.HYOSHIGI_COMPLETE.get(), 0.75F, 1.45F);
+            playNeedleSuccess(0.75F, 1.45F);
         } else {
-            playSound(ModSounds.HYOSHIGI_COMPLETE.get(), 0.50F, 1.05F);
+            playNeedleSuccess(0.50F, 1.05F);
         }
     }
 
@@ -310,6 +312,7 @@ public final class SkillCheckClient {
         nextNeedle = 0;
         frozenUntilMillis = 0L;
         lastTickMillis = 0L;
+        MachineSoundPool.clear();
     }
 
     @SubscribeEvent
@@ -633,9 +636,24 @@ public final class SkillCheckClient {
 
     private static void playWorkSound(HandWorkSoundPhase phase) {
         HandWorkType type = workingType();
-        if (type != null) {
-            playSound(ModSounds.handWorkSound(type, phase));
+        Minecraft minecraft = Minecraft.getInstance();
+        if (type == null || minecraft.player == null) {
+            return;
         }
+        for (SoundKit.Layer layer : ModSounds.handWorkLayers(type, phase)) {
+            SoundKit.playLocal(minecraft.player.level(), minecraft.player.blockPosition(),
+                    layer.event(), SoundSource.BLOCKS, 1.0F, 1.0F, SoundKit.SPREAD_MECHANISM);
+        }
+    }
+
+    private static void playNeedleSuccess(float volume, float pitch) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) {
+            return;
+        }
+        SoundKit.playLocal(minecraft.player.level(), minecraft.player.blockPosition(),
+                ModSounds.HYOSHIGI_COMPLETE.get(), SoundSource.BLOCKS, volume, pitch,
+                SoundKit.SPREAD_UI);
     }
 
     private static long nowMillis() {

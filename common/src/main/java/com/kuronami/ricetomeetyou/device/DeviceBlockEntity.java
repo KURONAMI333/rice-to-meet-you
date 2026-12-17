@@ -13,6 +13,7 @@ import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
 import com.kuronami.ricetomeetyou.register.ModSounds;
+import com.kuronami.ricetomeetyou.sound.SoundKit;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 import com.kuronami.ricetomeetyou.work.WorkResult;
 import com.kuronami.ricetomeetyou.work.WorkSite;
@@ -83,7 +84,6 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     //?}
     private int water;
     private int progress;
-    private int ambienceTicks;
     //? if >=1.21.11 {
     /*private Identifier activeRecipe;
     *///?} else {
@@ -94,6 +94,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     private boolean pendingAuto;
     /** レシピ照合の結果。入力が変わった時とレシピ一覧が入れ替わった時だけ引き直す。 */
     private final RecipeMatchCache<Object, DeviceRecipe> recipeCache = new RecipeMatchCache<>();
+    private static final SoundKit.CooldownTracker COMPLETE_SOUND_COOLDOWN = new SoundKit.CooldownTracker();
     private DeviceKind cachedKind;
 
     public DeviceBlockEntity(BlockPos pos, BlockState state) {
@@ -157,7 +158,6 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             return;
         }
         this.activeRecipe = kind.recipeTypeId();
-        this.tickAmbience(kind);
         boolean wasIdle = this.progress == 0;
         this.progress++;
         if (wasIdle) {
@@ -168,36 +168,9 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
     }
 
-    private void tickAmbience(DeviceKind kind) {
-        if (this.level == null) {
-            return;
-        }
-        int interval;
-        net.minecraft.sounds.SoundEvent sound;
-        switch (kind) {
-            case FRYER, PAN -> {
-                interval = 40;
-                sound = ModSounds.FRY_SIZZLE.get();
-            }
-            case POT, KAMA -> {
-                interval = 60;
-                sound = ModSounds.POT_SIMMER.get();
-            }
-            default -> {
-                return;
-            }
-        }
-        this.ambienceTicks++;
-        if (this.ambienceTicks >= interval) {
-            this.ambienceTicks = 0;
-            this.level.playSound(null, this.worldPosition, sound, SoundSource.BLOCKS, 0.7F, 1.0F);
-        }
-    }
-
     private void resetProgress() {
         boolean hadProgress = this.progress > 0;
         this.progress = 0;
-        this.ambienceTicks = 0;
         this.activeRecipe = null;
         if (hadProgress) {
             this.setChanged();
@@ -225,8 +198,10 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
         this.items.set(OUTPUT, result);
         if (this.level != null) {
-            this.level.playSound(null, this.worldPosition, ModSounds.HYOSHIGI_COMPLETE.get(),
-                    SoundSource.BLOCKS, 0.45F, 1.15F);
+            if (COMPLETE_SOUND_COOLDOWN.tryAcquire(this.level, this.worldPosition, "device_complete", 4, 2)) {
+                SoundKit.play(this.level, this.worldPosition, ModSounds.HYOSHIGI_COMPLETE.get(),
+                        SoundSource.BLOCKS, 0.55F, 1.15F, SoundKit.SPREAD_UI);
+            }
             if (this.level instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                         this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.85D,
@@ -601,6 +576,12 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         if (this.level != null && !this.level.isClientSide()) {
             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
         }
+    }
+
+    @Override
+    public void setRemoved() {
+        DeviceLoopHook.onRemoved(this);
+        super.setRemoved();
     }
 
     public Packet<ClientGamePacketListener> getUpdatePacket() {

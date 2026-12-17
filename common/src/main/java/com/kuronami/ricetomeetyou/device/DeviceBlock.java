@@ -71,11 +71,11 @@ public class DeviceBlock extends Block implements EntityBlock {
 
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                    BlockEntityType<T> type) {
-        if (level.isClientSide()) {
-            return null;
-        }
         if (type != ModBlockEntities.DEVICE_TYPE.get()) {
             return null;
+        }
+        if (level.isClientSide()) {
+            return (level1, pos1, state1, entity) -> DeviceLoopHook.onClientTick((DeviceBlockEntity) entity);
         }
         return (level1, pos1, state1, entity) -> ((DeviceBlockEntity) entity).serverTick();
     }

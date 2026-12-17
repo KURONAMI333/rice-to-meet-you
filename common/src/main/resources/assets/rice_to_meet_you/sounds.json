@@ -1,184 +1,486 @@
 {
-  "shitatsuzumi": {
+  "hyoshigi_complete": {
+    "subtitle": "subtitles.rice_to_meet_you.hyoshigi_complete",
     "sounds": [
-      { "name": "rice_to_meet_you:hyoshigi_complete1", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete2", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.shitatsuzumi"
-  },
-  "chasen_mix": {
-    "sounds": [
-      { "name": "minecraft:liquid/water", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.chasen_mix"
-  },
-  "handwork_grip_start": {
-    "sounds": [
-      { "name": "block.slime_block.place", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.grip.start"
-  },
-  "handwork_grip_needle": {
-    "sounds": [
-      { "name": "block.slime_block.step", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.grip.needle"
-  },
-  "handwork_grip_complete": {
-    "sounds": [
-      { "name": "block.cloth.place", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.grip.complete"
-  },
-  "handwork_cut_start": {
-    "sounds": [
-      { "name": "entity.player.attack.sweep", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.cut.start"
-  },
-  "handwork_cut_needle": {
-    "sounds": [
-      { "name": "rice_to_meet_you:knife_chop1", "type": "file" },
-      { "name": "rice_to_meet_you:knife_chop2", "type": "file" },
-      { "name": "rice_to_meet_you:knife_chop3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.cut.needle"
-  },
-  "handwork_cut_complete": {
-    "sounds": [
-      { "name": "rice_to_meet_you:hyoshigi_complete1", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete2", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.cut.complete"
-  },
-  "handwork_turn_start": {
-    "sounds": [
-      { "name": "block.grindstone.use", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.turn.start"
-  },
-  "handwork_turn_needle": {
-    "sounds": [
-      { "name": "block.anvil.use", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.turn.needle"
-  },
-  "handwork_turn_complete": {
-    "sounds": [
-      { "name": "rice_to_meet_you:hyoshigi_complete1", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete2", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.turn.complete"
-  },
-  "handwork_lift_start": {
-    "sounds": [
-      { "name": "block.water.ambient", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.lift.start"
-  },
-  "handwork_lift_needle": {
-    "sounds": [
-      { "name": "block.wood.step", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.lift.needle"
-  },
-  "handwork_lift_complete": {
-    "sounds": [
-      { "name": "block.chest.open", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.lift.complete"
-  },
-  "handwork_mix_start": {
-    "sounds": [
-      { "name": "block.water.ambient", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.mix.start"
-  },
-  "handwork_mix_needle": {
-    "sounds": [
-      { "name": "block.grindstone.use", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.mix.needle"
-  },
-  "handwork_mix_complete": {
-    "sounds": [
-      { "name": "block.composter.fill_success", "type": "event" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.mix.complete"
-  },
-  "handwork_spin_start": {
-    "sounds": [
-      { "name": "rice_to_meet_you:stone_mill1", "type": "file" },
-      { "name": "rice_to_meet_you:stone_mill2", "type": "file" },
-      { "name": "rice_to_meet_you:stone_mill3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.spin.start"
-  },
-  "handwork_spin_needle": {
-    "sounds": [
-      { "name": "rice_to_meet_you:stone_mill1", "type": "file" },
-      { "name": "rice_to_meet_you:stone_mill2", "type": "file" },
-      { "name": "rice_to_meet_you:stone_mill3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.spin.needle"
-  },
-  "handwork_spin_complete": {
-    "sounds": [
-      { "name": "rice_to_meet_you:hyoshigi_complete1", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete2", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.spin.complete"
-  },
-  "handwork_pound_start": {
-    "sounds": [
-      { "name": "rice_to_meet_you:mochi_pound1", "type": "file" },
-      { "name": "rice_to_meet_you:mochi_pound2", "type": "file" },
-      { "name": "rice_to_meet_you:mochi_pound3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.pound.start"
-  },
-  "handwork_pound_needle": {
-    "sounds": [
-      { "name": "rice_to_meet_you:mochi_pound1", "type": "file" },
-      { "name": "rice_to_meet_you:mochi_pound2", "type": "file" },
-      { "name": "rice_to_meet_you:mochi_pound3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.pound.needle"
-  },
-  "handwork_pound_complete": {
-    "sounds": [
-      { "name": "rice_to_meet_you:hyoshigi_complete1", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete2", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.handwork.pound.complete"
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete3",
+        "attenuation_distance": 16
+      }
+    ]
   },
   "fry_sizzle": {
+    "subtitle": "subtitles.rice_to_meet_you.fry_sizzle",
     "sounds": [
-      { "name": "rice_to_meet_you:fry_sizzle1", "type": "file" },
-      { "name": "rice_to_meet_you:fry_sizzle2", "type": "file" },
-      { "name": "rice_to_meet_you:fry_sizzle3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.fry_sizzle"
+      {
+        "name": "rice_to_meet_you:fry_sizzle_loop1",
+        "attenuation_distance": 12
+      }
+    ]
   },
   "pot_simmer": {
+    "subtitle": "subtitles.rice_to_meet_you.pot_simmer",
     "sounds": [
-      { "name": "rice_to_meet_you:pot_simmer1", "type": "file" },
-      { "name": "rice_to_meet_you:pot_simmer2", "type": "file" },
-      { "name": "rice_to_meet_you:pot_simmer3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.pot_simmer"
+      {
+        "name": "rice_to_meet_you:pot_simmer_loop1",
+        "attenuation_distance": 12
+      }
+    ]
   },
-  "hyoshigi_complete": {
+  "chasen_mix": {
+    "subtitle": "subtitles.rice_to_meet_you.chasen_mix",
     "sounds": [
-      { "name": "rice_to_meet_you:hyoshigi_complete1", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete2", "type": "file" },
-      { "name": "rice_to_meet_you:hyoshigi_complete3", "type": "file" }
-    ],
-    "subtitle": "subtitles.rice_to_meet_you.hyoshigi_complete"
+      {
+        "name": "rice_to_meet_you:chasen_mix1",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "rice_to_meet_you:chasen_mix2",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "rice_to_meet_you:chasen_mix3",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "handwork_grip_start": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.grip.start",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.place",
+        "type": "event",
+        "volume": 0.55,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "handwork_grip_start_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:block.mud.step",
+        "type": "event",
+        "volume": 0.25,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "handwork_grip_needle": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.grip.needle",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.step",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "handwork_grip_needle_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:block.bamboo_wood.place",
+        "type": "event",
+        "volume": 0.18,
+        "pitch": 1.45
+      }
+    ]
+  },
+  "handwork_grip_complete": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.grip.complete",
+    "sounds": [
+      {
+        "name": "minecraft:block.bamboo_wood.place",
+        "type": "event",
+        "volume": 0.45,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "handwork_grip_complete_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.place",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "handwork_cut_start": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.cut.start",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "handwork_cut_start_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "volume": 0.18,
+        "pitch": 1.65
+      }
+    ]
+  },
+  "handwork_turn_start": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.turn.start",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "volume": 0.22,
+        "pitch": 1.55
+      }
+    ]
+  },
+  "handwork_turn_start_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.open",
+        "type": "event",
+        "volume": 0.25,
+        "pitch": 1.45
+      }
+    ]
+  },
+  "handwork_turn_needle": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.turn.needle",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "volume": 0.38,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "handwork_turn_needle_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "volume": 0.2,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "handwork_lift_start": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.lift.start",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.swim",
+        "type": "event",
+        "volume": 0.45,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "handwork_lift_start_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:block.bamboo.step",
+        "type": "event",
+        "volume": 0.3,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "handwork_lift_needle": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.lift.needle",
+    "sounds": [
+      {
+        "name": "minecraft:block.bamboo.hit",
+        "type": "event",
+        "volume": 0.4,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "handwork_lift_needle_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.splash",
+        "type": "event",
+        "volume": 0.22,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "handwork_lift_complete": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.lift.complete",
+    "sounds": [
+      {
+        "name": "minecraft:block.decorated_pot.place",
+        "type": "event",
+        "volume": 0.45,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "handwork_lift_complete_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.splash",
+        "type": "event",
+        "volume": 0.18,
+        "pitch": 1.4
+      }
+    ]
+  },
+  "handwork_mix_start": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.mix.start",
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.step",
+        "type": "event",
+        "volume": 0.45,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "handwork_mix_start_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.slide",
+        "type": "event",
+        "volume": 0.3,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "handwork_mix_needle": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.mix.needle",
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.hit",
+        "type": "event",
+        "volume": 0.38,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "handwork_mix_needle_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.step",
+        "type": "event",
+        "volume": 0.28,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "handwork_mix_complete": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.mix.complete",
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.place",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "handwork_mix_complete_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:block.composter.fill_success",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "shitatsuzumi_chime_layer": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.experience_orb.pickup",
+        "type": "event",
+        "volume": 0.45,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "handwork_cut_needle": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.cut.needle",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:knife_chop1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "rice_to_meet_you:knife_chop2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "rice_to_meet_you:knife_chop3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "handwork_spin_start": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.spin.start",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:stone_mill1",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "rice_to_meet_you:stone_mill2",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "rice_to_meet_you:stone_mill3",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "handwork_spin_needle": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.spin.needle",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:stone_mill1",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "rice_to_meet_you:stone_mill2",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "rice_to_meet_you:stone_mill3",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "handwork_pound_start": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.pound.start",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:mochi_pound1",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "rice_to_meet_you:mochi_pound2",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "rice_to_meet_you:mochi_pound3",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "handwork_pound_needle": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.pound.needle",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:mochi_pound1",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "rice_to_meet_you:mochi_pound2",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "rice_to_meet_you:mochi_pound3",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "shitatsuzumi": {
+    "subtitle": "subtitles.rice_to_meet_you.shitatsuzumi",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "handwork_cut_complete": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.cut.complete",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "handwork_turn_complete": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.turn.complete",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "handwork_spin_complete": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.spin.complete",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "handwork_pound_complete": {
+    "subtitle": "subtitles.rice_to_meet_you.handwork.pound.complete",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_complete3",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }
