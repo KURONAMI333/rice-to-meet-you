@@ -43,6 +43,7 @@ import com.kuronami.ricetomeetyou.work.WorkProgress;
 import com.kuronami.ricetomeetyou.work.WorkSubmissionCheck;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
@@ -388,6 +389,13 @@ public final class SkillCheckClient {
             return;
         }
 
+        if (WorkMissRules.remainingFreeze(frozenUntilMillis, now) <= 0L
+                && nextNeedle >= activeWork.needleFractions().size()
+                && heldMillis >= totalMillis()) {
+            completeActive();
+            return;
+        }
+
         if (!minecraft.options.keyUse.isDown() || isActive()
                 || WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L) {
             return;
@@ -565,7 +573,7 @@ public final class SkillCheckClient {
     private static void drawKeyBadge(GuiGraphics graphics, int cx, int cy) {
     //?}
         var font = Minecraft.getInstance().font;
-        var label = SkillCheckKeyMappings.SKILL_CHECK.getTranslatedKeyMessage();
+        var label = keyLabel();
         int badgeWidth = font.width(label) + 10;
         int badgeHeight = 14;
         int x = cx - badgeWidth / 2;
@@ -584,12 +592,20 @@ public final class SkillCheckClient {
     private static void drawKeyText(GuiGraphics graphics, int x, int y) {
     //?}
         var font = Minecraft.getInstance().font;
-        var label = SkillCheckKeyMappings.SKILL_CHECK.getTranslatedKeyMessage();
+        var label = keyLabel();
         //? if >=26.1 {
         /*graphics.text(font, label, x, y, 0xFFFFFFFF, false);
         *///?} else {
         graphics.drawString(font, label, x, y, 0xFFFFFFFF, false);
         //?}
+    }
+
+    /** 未設定の既定キーでも画面には操作できるキー（Space）を出す。実際の判定も Space を受ける。 */
+    private static Component keyLabel() {
+        if (SkillCheckKeyMappings.SKILL_CHECK.isUnbound()) {
+            return Component.translatable("key.keyboard.space");
+        }
+        return SkillCheckKeyMappings.SKILL_CHECK.getTranslatedKeyMessage();
     }
 
     private static boolean canOperate() {

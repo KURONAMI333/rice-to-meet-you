@@ -134,12 +134,15 @@ public final class FoodContainerBlockEntity extends BlockEntity {
 
     //? if >=1.21.11 {
     /*public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return this.saveCustomOnly(registries);
+        CompoundTag tag = this.saveCustomOnly(registries);
+        tag.putBoolean("synced", true);
+        return tag;
     }
     *///?} else if >=1.21 {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         this.saveAdditional(tag, registries);
+        tag.putBoolean("synced", true);
         return tag;
     }
 
@@ -147,6 +150,7 @@ public final class FoodContainerBlockEntity extends BlockEntity {
     /*    public CompoundTag getUpdateTag() {
         CompoundTag tag = new CompoundTag();
         this.saveAdditional(tag);
+        tag.putBoolean("synced", true);
         return tag;
     }
     *///?}

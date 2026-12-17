@@ -97,12 +97,15 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
 
     //? if >=1.21.11 {
     /*public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return this.saveCustomOnly(registries);
+        CompoundTag tag = this.saveCustomOnly(registries);
+        tag.putBoolean("synced", true);
+        return tag;
     }
     *///?} else if >=1.21 {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, registries);
+        tag.putBoolean("synced", true);
         return tag;
     }
 
@@ -110,6 +113,7 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
     /*    public CompoundTag getUpdateTag() {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
+        tag.putBoolean("synced", true);
         return tag;
     }
     *///?}

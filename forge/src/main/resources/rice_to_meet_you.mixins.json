@@ -29,6 +29,7 @@
     "WaterAmbientCapMixin"
   ],
   "client": [
+    "EffectTooltipMixin",
     "LocalPlayerNoSlowMixin",
     "TipsyCameraMixin"
   ],

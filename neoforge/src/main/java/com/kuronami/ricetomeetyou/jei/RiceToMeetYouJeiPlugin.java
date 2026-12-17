@@ -127,6 +127,8 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
         }
         registration.addRecipeCatalyst(new ItemStack(ModItems.PREP_TABLE_ITEM.get()),
                 RecipeType.createRecipeHolderType(PrepTableRecipe.TYPE_ID));
+        registration.addRecipeCatalyst(new ItemStack(ModItems.PREP_TABLE_ITEM.get()),
+                RecipeType.createRecipeHolderType(RecipeViewCatalog.GRIP_TYPE_ID));
         for (com.kuronami.ricetomeetyou.serving.VesselDefinition vessel
                 : VesselCatalog.ALL) {
             registration.addRecipeCatalyst(new ItemStack(JeiItems.item(vessel.id())), SERVING_TYPE);

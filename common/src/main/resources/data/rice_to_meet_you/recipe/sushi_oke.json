@@ -2,11 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "P P",
-    "PPP"
+    "PBP"
   ],
   "key": {
     "P": {
       "tag": "minecraft:planks"
+    },
+    "B": {
+      "item": "minecraft:copper_ingot"
     }
   },
   "result": {

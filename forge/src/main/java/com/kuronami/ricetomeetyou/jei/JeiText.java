@@ -14,11 +14,16 @@ final class JeiText {
         return Component.translatable("rice_to_meet_you.jei.handwork." + workId);
     }
 
+    /** 回数・個数の短い表示。 */
+    static Component count(int count) {
+        return Component.translatable("rice_to_meet_you.jei.count", count);
+    }
+
     static Component join(List<Component> parts) {
         MutableComponent line = Component.empty();
         for (int i = 0; i < parts.size(); i++) {
             if (i > 0) {
-                line.append(" | ");
+                line.append(" · ");
             }
             line.append(parts.get(i));
         }

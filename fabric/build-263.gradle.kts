@@ -99,7 +99,8 @@ tasks.named<ProcessResources>("processResources") {
         "emi_entrypoint" to "",
         "emi_suggest" to "",
         "range_select_mixin" to ",\n    \"RangeSelectPropertiesMixin\"",
-        "empty_ingredient_mixin" to ",\n    \"EmptyIngredientMixin\""
+        "empty_ingredient_mixin" to ",\n    \"EmptyIngredientMixin\"",
+        "fabric_effect_tooltip_mixin" to ",\n    \"FabricEffectTooltipMixin\",\n    \"ContainerScreenAccessor\""
     )
     filesMatching(listOf("pack.mcmeta", "fabric.mod.json", "*.mixins.json")) {
         expand(expandProps)

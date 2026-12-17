@@ -1,23 +1,26 @@
 package com.kuronami.ricetomeetyou.jei;
 
+import java.util.List;
+
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
+import com.kuronami.ricetomeetyou.prep.PrepTags;
+import com.kuronami.ricetomeetyou.register.ModItems;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import net.minecraft.client.Minecraft;
 //? if >=26.1 {
-/* import net.minecraft.client.gui.GuiGraphicsExtractor;
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
 *///?} else {
 import net.minecraft.client.gui.GuiGraphics;
 //?}
 import net.minecraft.network.chat.Component;
-import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 //? if >=1.21 {
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -25,55 +28,69 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 /*import com.kuronami.ricetomeetyou.compat.RecipeHolder;
 *///?}
 
+/** 握り・型抜きレシピの JEI カード（166x76）。調理台の上で手作業する形を横一列に並べる。 */
 public final class GripCategory extends AbstractRecipeCategory<RecipeHolder<GripRecipe>> {
 
-    private final IGuiHelper guiHelper;
+    private static final int SLOT_Y = 40;
+
+    private final JeiDraw draw;
 
     public GripCategory(RecipeType<RecipeHolder<GripRecipe>> type, IDrawable icon, IGuiHelper guiHelper) {
-        super(type, Component.translatable("rice_to_meet_you.jei.category.grip"), icon, 178, 80);
-        this.guiHelper = guiHelper;
+        super(type, Component.translatable("rice_to_meet_you.jei.category.grip"), icon, 166, 76);
+        this.draw = new JeiDraw(guiHelper);
     }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<GripRecipe> holder, IFocusGroup focuses) {
         GripRecipe recipe = holder.value();
-        builder.addInputSlot(6, 26).addIngredients(recipe.input());
+        // 左脇の触媒スロット（調理台本体）。
+        //? if >=26.1 {
+        /* builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 7, 6)
+        *///?} else {
+        builder.addSlot(RecipeIngredientRole.CATALYST, 7, 6)
+        //?}
+                .addItemStack(new ItemStack(ModItems.PREP_TABLE_ITEM.get()))
+                .setBackground(this.draw.blockFrame(), -2, -2);
+        builder.addInputSlot(12, SLOT_Y)
+                .addIngredients(recipe.input())
+                .setBackground(this.draw.slotFrame(), -1, -1);
         if (!recipe.second().isEmpty()) {
-            builder.addInputSlot(30, 26).addIngredients(recipe.second());
+            builder.addInputSlot(34, SLOT_Y)
+                    .addIngredients(recipe.second())
+                    .setBackground(this.draw.slotFrame(), -1, -1);
         }
         if (recipe.toolTag() != null) {
             //? if >=26.1 {
-            /* builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 6, 48)
-                    .addIngredients(Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.getOrThrow(recipe.toolTag())));
+            /* builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 60, SLOT_Y)
+                    .addIngredients(Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.getOrThrow(recipe.toolTag())))
             *///?} else {
-            builder.addSlot(RecipeIngredientRole.CATALYST, 6, 48).addIngredients(Ingredient.of(recipe.toolTag()));
+            builder.addSlot(RecipeIngredientRole.CATALYST, 60, SLOT_Y).addIngredients(Ingredient.of(recipe.toolTag()))
             //?}
+                    .setBackground(this.draw.toolFrame(), -1, -1);
         }
-        builder.addOutputSlot(122, 26).addItemStack(recipe.result());
+        builder.addOutputSlot(118, SLOT_Y)
+                .addItemStack(recipe.result())
+                .setBackground(this.draw.outputFrame(), -3, -3);
     }
 
     @Override
     public void draw(RecipeHolder<GripRecipe> holder, IRecipeSlotsView slotsView,
                      //? if >=26.1 {
                      /* GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
-        IDrawableStatic arrow = this.guiHelper.getRecipeArrow();
-        arrow.draw(guiGraphics, 94, 28);
-        GripRecipe recipe = holder.value();
-        if (recipe.materialCount() > 1) {
-            // 材料の数は値なので文字で出す（材料スロットの下）。
-            guiGraphics.text(Minecraft.getInstance().font,
-                    Component.literal("x" + recipe.materialCount()), 6, 68, 0x404040, false);
-        }
                      *///?} else {
                      GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        IDrawableStatic arrow = this.guiHelper.getRecipeArrow();
-        arrow.draw(guiGraphics, 94, 28);
-        GripRecipe recipe = holder.value();
-        if (recipe.materialCount() > 1) {
-            // 材料の数は値なので文字で出す（材料スロットの下）。
-            guiGraphics.drawString(Minecraft.getInstance().font,
-                    Component.literal("x" + recipe.materialCount()), 6, 68, 0x404040, false);
-        }
                      //?}
+        this.draw.cardA().draw(guiGraphics, 0, 0);
+        GripRecipe recipe = holder.value();
+        this.draw.hand().draw(guiGraphics, 30, 7);
+        boolean knife = recipe.tool() != null && recipe.tool().equals(PrepTags.KNIVES.location());
+        Component label = Component.translatable(
+                knife ? "rice_to_meet_you.jei.handwork.cut" : "rice_to_meet_you.jei.handwork.grip");
+        if (recipe.materialCount() > 1) {
+            this.draw.text(guiGraphics, JeiText.join(List.of(label, JeiText.count(recipe.materialCount()))), 46, 10);
+        } else {
+            this.draw.text(guiGraphics, label, 46, 10);
+        }
+        this.draw.arrow().draw(guiGraphics, 86, SLOT_Y);
     }
 }

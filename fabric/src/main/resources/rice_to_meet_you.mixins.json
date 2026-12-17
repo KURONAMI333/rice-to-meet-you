@@ -46,7 +46,7 @@
     "LocalPlayerNoSlowMixin",
     "FabricTipsyCameraMixin"${range_select_mixin},
     "SkillCheckKeyPressMixin",
-    "SkillCheckNoJumpMixin"
+    "SkillCheckNoJumpMixin"${fabric_effect_tooltip_mixin}
   ],
   "injectors": {
     "defaultRequire": 1

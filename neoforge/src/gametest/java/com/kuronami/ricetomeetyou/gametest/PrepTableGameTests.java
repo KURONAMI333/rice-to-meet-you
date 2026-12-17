@@ -333,6 +333,25 @@ public class PrepTableGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void emptyUpdateTagIsNonEmptyAndClearsClientState(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        face(helper, local, Direction.SOUTH);
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        table.setMaterial(new ItemStack(ModItems.RAW_SQUID.get()));
+        table.finish(com.kuronami.ricetomeetyou.quality.Quality.REGULAR);
+        check(helper, table.material().isEmpty(), "finish did not clear raw_squid on server");
+        var emptyTag = table.getUpdateTag(helper.getLevel().registryAccess());
+        check(helper, !emptyTag.isEmpty(),
+                "empty update tag would be ignored by ClientPacketListener/onDataPacket and leave a ghost item");
+        table.setMaterial(new ItemStack(ModItems.RAW_SQUID.get()));
+        table.loadWithComponents(emptyTag, helper.getLevel().registryAccess());
+        check(helper, table.material().isEmpty(),
+                "loading the empty update tag did not clear the client-side ghost material");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void hitAreasFollowThePlacedFacing(GameTestHelper helper) {
         BlockPos local = new BlockPos(1, 1, 1);
         BlockPos absolute = helper.absolutePos(local);

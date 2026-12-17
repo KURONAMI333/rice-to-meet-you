@@ -4,7 +4,7 @@ package com.kuronami.ricetomeetyou.client;
 /*import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.resources.Identifier;
 *///?} else {
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 //?}
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
@@ -30,9 +30,9 @@ public final class SkillCheckKeyMappings {
     public static final KeyMapping SKILL_CHECK = new KeyMapping(
             "key.rice_to_meet_you.skill_check",
             //? if >=26.3 {
-            /*InputConstants.KEY_SPACE, CATEGORY);
+            /*InputConstants.UNKNOWN.getValue(), CATEGORY);
             *///?} else {
-            GLFW.GLFW_KEY_SPACE,
+            InputConstants.UNKNOWN.getValue(),
             "key.categories.rice_to_meet_you");
             //?}
 

@@ -3,11 +3,14 @@
   "pattern": [
     "I I",
     "I I",
-    "III"
+    "IBI"
   ],
   "key": {
     "I": {
       "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:brick"
     }
   },
   "result": {

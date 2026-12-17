@@ -505,18 +505,23 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
     //? if >=1.21.11 {
     /*public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return this.saveCustomOnly(registries);
+        CompoundTag tag = this.saveCustomOnly(registries);
+        tag.putBoolean("synced", true);
+        return tag;
     }
     *///?} else if >=1.21 {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         this.saveAdditional(tag, registries);
+        // 空の CompoundTag はクライアントの onDataPacket で無視されるため、空状態を確実に同期する印を付ける。
+        tag.putBoolean("synced", true);
         return tag;
     }
     //?} else if <1.21 {
     /*public CompoundTag getUpdateTag() {
         CompoundTag tag = super.getUpdateTag();
         this.saveAdditional(tag);
+        tag.putBoolean("synced", true);
         return tag;
     }
     *///?}
