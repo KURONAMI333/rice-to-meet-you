@@ -6,6 +6,7 @@ import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -22,18 +23,40 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** 置くだけでつながる生け簀（DESIGN l.838-839、l.825）。 */
 public class FishTankBlock extends Block implements EntityBlock {
 
+    public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
+    public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
+    public static final BooleanProperty EAST = BlockStateProperties.EAST;
+    public static final BooleanProperty WEST = BlockStateProperties.WEST;
+    public static final BooleanProperty UP = BlockStateProperties.UP;
+    public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
+
     public FishTankBlock() {
         super(Properties.of().strength(0.8F).noOcclusion());
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(NORTH, false)
+                .setValue(SOUTH, false)
+                .setValue(EAST, false)
+                .setValue(WEST, false)
+                .setValue(UP, false)
+                .setValue(DOWN, false));
+    }
+
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN);
     }
 
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -50,7 +73,48 @@ public class FishTankBlock extends Block implements EntityBlock {
                 shape = shape.grow(tank.getBlockPos());
             }
         }
-        return shape.withinLimit() ? this.defaultBlockState() : null;
+        if (!shape.withinLimit()) {
+            return null;
+        }
+        BlockState state = this.defaultBlockState();
+        for (Direction direction : Direction.values()) {
+            if (level.getBlockState(pos.relative(direction)).is(this)) {
+                state = state.setValue(propertyFor(direction), true);
+            }
+        }
+        return state;
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+            net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+            BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
+        return state.setValue(propertyFor(direction), neighborState.is(this));
+    }
+    *///?} else {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+                                  LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return state.setValue(propertyFor(direction), neighborState.is(this));
+    }
+    //?}
+
+    private static BooleanProperty propertyFor(Direction direction) {
+        return switch (direction) {
+            case NORTH -> NORTH;
+            case SOUTH -> SOUTH;
+            case EAST -> EAST;
+            case WEST -> WEST;
+            case UP -> UP;
+            case DOWN -> DOWN;
+        };
+    }
+
+    /**
+     * 隣が同じ生け簀なら、その面は描かない。ガラスの壁が2枚重なってちらつくのを防ぐ。
+     */
+    public boolean skipRendering(BlockState state, BlockState adjacentState, Direction side) {
+        return adjacentState.is(this) || super.skipRendering(state, adjacentState, side);
     }
 
     //? if >=1.21.11 {

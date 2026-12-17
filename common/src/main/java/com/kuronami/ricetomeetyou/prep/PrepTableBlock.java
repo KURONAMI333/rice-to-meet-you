@@ -42,15 +42,20 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 /*import com.kuronami.ricetomeetyou.compat.RecipeHolder;
 *///?}
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 //? if >=1.21.11 {
 /* import net.minecraft.world.level.block.state.properties.EnumProperty;
 *///?} else {
@@ -91,19 +96,73 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
     *///?} else {
     public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
     //?}
+    public static final BooleanProperty LEFT = BooleanProperty.create("left");
+    public static final BooleanProperty RIGHT = BooleanProperty.create("right");
 
     public PrepTableBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f));
-        registerDefaultState(this.stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH));
+        registerDefaultState(this.stateDefinition.any()
+                .setValue(HORIZONTAL_FACING, Direction.NORTH)
+                .setValue(LEFT, false)
+                .setValue(RIGHT, false));
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HORIZONTAL_FACING);
+        builder.add(HORIZONTAL_FACING, LEFT, RIGHT);
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(HORIZONTAL_FACING,
+        BlockState state = this.defaultBlockState().setValue(HORIZONTAL_FACING,
                 context.getHorizontalDirection().getOpposite());
+        return this.connected(state, context.getLevel(), context.getClickedPos());
+    }
+
+    private BlockState connected(BlockState state, BlockGetter level, BlockPos pos) {
+        Direction facing = state.getValue(HORIZONTAL_FACING);
+        return state
+                .setValue(LEFT, this.connects(level.getBlockState(pos.relative(facing.getClockWise())), facing))
+                .setValue(RIGHT, this.connects(level.getBlockState(pos.relative(facing.getCounterClockWise())),
+                        facing));
+    }
+
+    private boolean connects(BlockState neighbour, Direction facing) {
+        return neighbour.getBlock() instanceof PrepTableBlock
+                && neighbour.getValue(HORIZONTAL_FACING) == facing;
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+            net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+            BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
+        return connectedUpdate(state, direction, neighborState);
+    }
+    *///?} else {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+                                   LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return connectedUpdate(state, direction, neighborState);
+    }
+    //?}
+
+    private BlockState connectedUpdate(BlockState state, Direction direction, BlockState neighborState) {
+        Direction facing = state.getValue(HORIZONTAL_FACING);
+        if (direction == facing.getClockWise()) {
+            return state.setValue(LEFT, this.connects(neighborState, facing));
+        }
+        if (direction == facing.getCounterClockWise()) {
+            return state.setValue(RIGHT, this.connects(neighborState, facing));
+        }
+        return state;
+    }
+
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(HORIZONTAL_FACING, rotation.rotate(state.getValue(HORIZONTAL_FACING)));
+    }
+
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(HORIZONTAL_FACING, mirror.mirror(state.getValue(HORIZONTAL_FACING)))
+                .setValue(LEFT, state.getValue(RIGHT))
+                .setValue(RIGHT, state.getValue(LEFT));
     }
 
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

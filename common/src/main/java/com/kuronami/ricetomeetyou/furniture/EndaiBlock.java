@@ -37,7 +37,7 @@ public final class EndaiBlock extends TableFurnitureBlock implements SeatBlock {
             Block.box(14, 0, 14, 16, 6, 16));
 
     public EndaiBlock() {
-        super(Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion(), "endai");
+        super(Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion(), "endai", true);
     }
 
     public double seatHeight() {

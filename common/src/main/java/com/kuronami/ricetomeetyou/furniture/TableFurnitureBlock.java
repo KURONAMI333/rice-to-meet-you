@@ -57,19 +57,26 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
 
     private final VoxelShape shape;
     private final String modelName;
+    private final boolean connectedVariants;
 
     protected TableFurnitureBlock(Properties properties, VoxelShape shape) {
-        this(properties, shape, null);
+        this(properties, shape, null, false);
     }
 
     protected TableFurnitureBlock(Properties properties, String modelName) {
-        this(properties, null, modelName);
+        this(properties, null, modelName, false);
     }
 
-    private TableFurnitureBlock(Properties properties, VoxelShape shape, String modelName) {
+    protected TableFurnitureBlock(Properties properties, String modelName, boolean connectedVariants) {
+        this(properties, null, modelName, connectedVariants);
+    }
+
+    private TableFurnitureBlock(Properties properties, VoxelShape shape, String modelName,
+                                boolean connectedVariants) {
         super(properties);
         this.shape = shape;
         this.modelName = modelName;
+        this.connectedVariants = connectedVariants;
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(LEFT, false)
@@ -139,9 +146,28 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (this.modelName != null) {
             return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(
-                    this.modelName, state.getValue(FACING));
+                    this.variantModel(state), state.getValue(FACING));
         }
         return this.shape;
+    }
+
+    /** 接続に応じたモデル名。連結の見た目を持たない家具は素のモデルのまま。 */
+    private String variantModel(BlockState state) {
+        if (!this.connectedVariants) {
+            return this.modelName;
+        }
+        boolean left = state.getValue(LEFT);
+        boolean right = state.getValue(RIGHT);
+        if (left && right) {
+            return this.modelName + "_conn_both";
+        }
+        if (left) {
+            return this.modelName + "_conn_left";
+        }
+        if (right) {
+            return this.modelName + "_conn_right";
+        }
+        return this.modelName;
     }
 
     //? if >=1.21.11 {

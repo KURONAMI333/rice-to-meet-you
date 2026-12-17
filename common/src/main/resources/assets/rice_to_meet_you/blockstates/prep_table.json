@@ -1,8 +1,20 @@
 {
   "variants": {
-    "facing=south": { "model": "rice_to_meet_you:block/prep_table", "y": 0 },
-    "facing=west": { "model": "rice_to_meet_you:block/prep_table", "y": 90 },
-    "facing=north": { "model": "rice_to_meet_you:block/prep_table", "y": 180 },
-    "facing=east": { "model": "rice_to_meet_you:block/prep_table", "y": 270 }
+    "facing=north,left=false,right=false": { "model": "rice_to_meet_you:block/prep_table", "y": 180 },
+    "facing=north,left=false,right=true": { "model": "rice_to_meet_you:block/prep_table_conn_right", "y": 180 },
+    "facing=north,left=true,right=false": { "model": "rice_to_meet_you:block/prep_table_conn_left", "y": 180 },
+    "facing=north,left=true,right=true": { "model": "rice_to_meet_you:block/prep_table_conn_both", "y": 180 },
+    "facing=east,left=false,right=false": { "model": "rice_to_meet_you:block/prep_table", "y": 270 },
+    "facing=east,left=false,right=true": { "model": "rice_to_meet_you:block/prep_table_conn_right", "y": 270 },
+    "facing=east,left=true,right=false": { "model": "rice_to_meet_you:block/prep_table_conn_left", "y": 270 },
+    "facing=east,left=true,right=true": { "model": "rice_to_meet_you:block/prep_table_conn_both", "y": 270 },
+    "facing=south,left=false,right=false": { "model": "rice_to_meet_you:block/prep_table" },
+    "facing=south,left=false,right=true": { "model": "rice_to_meet_you:block/prep_table_conn_right" },
+    "facing=south,left=true,right=false": { "model": "rice_to_meet_you:block/prep_table_conn_left" },
+    "facing=south,left=true,right=true": { "model": "rice_to_meet_you:block/prep_table_conn_both" },
+    "facing=west,left=false,right=false": { "model": "rice_to_meet_you:block/prep_table", "y": 90 },
+    "facing=west,left=false,right=true": { "model": "rice_to_meet_you:block/prep_table_conn_right", "y": 90 },
+    "facing=west,left=true,right=false": { "model": "rice_to_meet_you:block/prep_table_conn_left", "y": 90 },
+    "facing=west,left=true,right=true": { "model": "rice_to_meet_you:block/prep_table_conn_both", "y": 90 }
   }
 }

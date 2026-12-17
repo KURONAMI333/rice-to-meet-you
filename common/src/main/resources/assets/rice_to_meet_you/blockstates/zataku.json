@@ -1,5 +1,9 @@
 {
-  "variants": {
-    "": { "model": "rice_to_meet_you:block/zataku" }
-  }
+  "multipart": [
+    { "apply": { "model": "rice_to_meet_you:block/zataku_top" } },
+    { "when": { "north": "false", "west": "false" }, "apply": { "model": "rice_to_meet_you:block/zataku_leg_nw" } },
+    { "when": { "north": "false", "east": "false" }, "apply": { "model": "rice_to_meet_you:block/zataku_leg_ne" } },
+    { "when": { "south": "false", "west": "false" }, "apply": { "model": "rice_to_meet_you:block/zataku_leg_sw" } },
+    { "when": { "south": "false", "east": "false" }, "apply": { "model": "rice_to_meet_you:block/zataku_leg_se" } }
+  ]
 }

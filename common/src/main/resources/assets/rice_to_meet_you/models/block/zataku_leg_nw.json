@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "rice_to_meet_you:block/furniture/zataku",
+    "particle": "rice_to_meet_you:block/furniture/mat_wood"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        3,
+        6,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.25,
+            2.5,
+            3.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            2.5,
+            4.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            2.5,
+            8.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            15.25,
+            2.5,
+            15.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            4.25,
+            0.75,
+            4.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            7.25,
+            4.75,
+            7.75
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

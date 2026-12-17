@@ -38,7 +38,42 @@ class BlockVoxelShapeAuditTest {
             "red_lantern", "red_lantern_hanging", "zataku", "zabuton", "tatami", "nodate_gasa",
             "noren_plain", "noren_ramen", "noren_sushi", "noren_sweets",
             "iso_tub", "fishing_net", "octopus_pot",
-            "sea_urchin", "scallop", "clam");
+            "sea_urchin", "scallop", "clam",
+            "sushi_counter_conn_left", "sushi_counter_conn_right", "sushi_counter_conn_both",
+            "ramen_counter_conn_left", "ramen_counter_conn_right", "ramen_counter_conn_both",
+            "endai_conn_left", "endai_conn_right", "endai_conn_both",
+            "partition_conn_left", "partition_conn_right", "partition_conn_both",
+            "noren_plain_conn_left", "noren_plain_conn_right", "noren_plain_conn_both",
+            "noren_ramen_conn_left", "noren_ramen_conn_right", "noren_ramen_conn_both",
+            "noren_sushi_conn_left", "noren_sushi_conn_right", "noren_sushi_conn_both",
+            "noren_sweets_conn_left", "noren_sweets_conn_right", "noren_sweets_conn_both",
+            "zataku_top", "zataku_leg_nw", "zataku_leg_ne", "zataku_leg_sw", "zataku_leg_se");
+
+    @Test
+    void connectedVariantsKeepTheSeamOpen() {
+        // 連結側は端まで広がる。端は conn_left で東 (x=16)、conn_right で西 (x=0)。
+        assertEquals(1.0D, BlockModelVoxelShapes.forModel("endai_conn_left").bounds().maxX, 1.0E-9D);
+        assertEquals(0.0D, BlockModelVoxelShapes.forModel("endai_conn_right").bounds().minX, 1.0E-9D);
+        assertEquals(1.0D, BlockModelVoxelShapes.forModel("endai_conn_both").bounds().maxX, 1.0E-9D);
+        // 座卓の脚は 2x2 で、高さは天板の下面 (6/16) まで。
+        VoxelShape single = BlockModelVoxelShapes.forModel("zataku_leg_nw");
+        assertEquals(1.0D / 16.0D, single.bounds().minX, 1.0E-9D);
+        assertEquals(6.0D / 16.0D, single.bounds().maxY, 1.0E-9D);
+    }
+
+    @Test
+    void fishTankCapModelsResolveToTheFullCube() {
+        // 側面は1枚の板（厚み0）で、当たり判定用の立体を持たない。上下の蓋だけが立体。
+        for (String model : List.of("fish_tank_face_down", "fish_tank_face_up")) {
+            assertTrue(BlockModelVoxelShapes.hasElements(model), model + " has no usable elements");
+            assertBounds(model, new AABB(0, 0, 0, 1, 1, 1));
+        }
+        for (String model : List.of("fish_tank_side_closed", "fish_tank_side_open_l",
+                "fish_tank_side_open_r", "fish_tank_side_open_lr")) {
+            assertFalse(BlockModelVoxelShapes.hasElements(model),
+                    model + " should be a single zero-thickness plane");
+        }
+    }
 
     @Test
     void everyMigratedModelHasElementsAndANonEmptyShapeInsideTheBlock() {

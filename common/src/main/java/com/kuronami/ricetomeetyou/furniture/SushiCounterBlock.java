@@ -49,7 +49,7 @@ public final class SushiCounterBlock extends TableFurnitureBlock {
             Block.box(14, 0, 0, 16, 14, 2));
 
     public SushiCounterBlock(String modelName) {
-        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), modelName);
+        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), modelName, true);
     }
 
     public SushiCounterBlock() {

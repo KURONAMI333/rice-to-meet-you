@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 //? if >=1.21.11 {
 /* import net.minecraft.world.level.block.state.properties.EnumProperty;
 *///?} else {
@@ -25,6 +26,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * 通り抜けられる布。上のブロックの下面から吊るす形にした（壁付けは壁の直前しか覆えず、
  * 店の入口を通り抜ける用途に合わない）。柄はテクスチャだけで、ブロックは柄ごとに別。
+ *
+ * <p>同じ向きの暖簾が左右に並ぶと {@code left} / {@code right} が立ち、布が繋がって見える。
  */
 public final class NorenBlock extends Block {
 
@@ -33,6 +36,8 @@ public final class NorenBlock extends Block {
     *///?} else {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     //?}
+    public static final BooleanProperty LEFT = BooleanProperty.create("left");
+    public static final BooleanProperty RIGHT = BooleanProperty.create("right");
 
     private static final VoxelShape SHAPE_NORTH_SOUTH = Block.box(0, 0, 7, 16, 16, 9);
     private static final VoxelShape SHAPE_EAST_WEST = Block.box(7, 0, 0, 9, 16, 16);
@@ -50,19 +55,53 @@ public final class NorenBlock extends Block {
         super(Properties.of().strength(0.4F).sound(SoundType.WOOL).noCollission().noOcclusion());
         //?}
         this.modelName = modelName;
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(LEFT, false)
+                .setValue(RIGHT, false));
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, LEFT, RIGHT);
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(this.modelName, state.getValue(FACING));
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(
+                variantModel(state), state.getValue(FACING));
+    }
+
+    /** 接続に応じたモデル名。 */
+    private String variantModel(BlockState state) {
+        boolean left = state.getValue(LEFT);
+        boolean right = state.getValue(RIGHT);
+        if (left && right) {
+            return this.modelName + "_conn_both";
+        }
+        if (left) {
+            return this.modelName + "_conn_left";
+        }
+        if (right) {
+            return this.modelName + "_conn_right";
+        }
+        return this.modelName;
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        BlockState state = this.defaultBlockState()
+                .setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return this.connected(state, context.getLevel(), context.getClickedPos());
+    }
+
+    private BlockState connected(BlockState state, BlockGetter level, BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        return state
+                .setValue(LEFT, this.connects(level.getBlockState(pos.relative(facing.getClockWise())), facing))
+                .setValue(RIGHT, this.connects(level.getBlockState(pos.relative(facing.getCounterClockWise())),
+                        facing));
+    }
+
+    private boolean connects(BlockState neighbour, Direction facing) {
+        return neighbour.getBlock() instanceof NorenBlock && neighbour.getValue(FACING) == facing;
     }
 
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
@@ -78,6 +117,13 @@ public final class NorenBlock extends Block {
         if (direction == Direction.UP && !state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();
         }
+        Direction facing = state.getValue(FACING);
+        if (direction == facing.getClockWise()) {
+            return state.setValue(LEFT, this.connects(neighborState, facing));
+        }
+        if (direction == facing.getCounterClockWise()) {
+            return state.setValue(RIGHT, this.connects(neighborState, facing));
+        }
         return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
     }
     *///?} else {
@@ -85,6 +131,13 @@ public final class NorenBlock extends Block {
             LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (direction == Direction.UP && !state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();
+        }
+        Direction facing = state.getValue(FACING);
+        if (direction == facing.getClockWise()) {
+            return state.setValue(LEFT, this.connects(neighborState, facing));
+        }
+        if (direction == facing.getCounterClockWise()) {
+            return state.setValue(RIGHT, this.connects(neighborState, facing));
         }
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
@@ -95,6 +148,8 @@ public final class NorenBlock extends Block {
     }
 
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)))
+                .setValue(LEFT, state.getValue(RIGHT))
+                .setValue(RIGHT, state.getValue(LEFT));
     }
 }

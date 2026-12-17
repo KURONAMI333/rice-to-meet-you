@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "all": "rice_to_meet_you:block/fish_tank",
+    "particle": "rice_to_meet_you:block/fish_tank"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "up": {
+          "uv": [2, 2, 14, 14],
+          "texture": "#all",
+          "cullface": "up"
+        }
+      }
+    }
+  ]
+}
