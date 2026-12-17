@@ -117,6 +117,35 @@ public class FishTankBlock extends Block implements EntityBlock {
         return adjacentState.is(this) || super.skipRendering(state, adjacentState, side);
     }
 
+    public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return switch (rotation) {
+            case CLOCKWISE_180 -> state
+                    .setValue(NORTH, state.getValue(SOUTH))
+                    .setValue(EAST, state.getValue(WEST))
+                    .setValue(SOUTH, state.getValue(NORTH))
+                    .setValue(WEST, state.getValue(EAST));
+            case COUNTERCLOCKWISE_90 -> state
+                    .setValue(NORTH, state.getValue(EAST))
+                    .setValue(EAST, state.getValue(SOUTH))
+                    .setValue(SOUTH, state.getValue(WEST))
+                    .setValue(WEST, state.getValue(NORTH));
+            case CLOCKWISE_90 -> state
+                    .setValue(NORTH, state.getValue(WEST))
+                    .setValue(EAST, state.getValue(NORTH))
+                    .setValue(SOUTH, state.getValue(EAST))
+                    .setValue(WEST, state.getValue(SOUTH));
+            default -> state;
+        };
+    }
+
+    public BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return switch (mirror) {
+            case LEFT_RIGHT -> state.setValue(NORTH, state.getValue(SOUTH)).setValue(SOUTH, state.getValue(NORTH));
+            case FRONT_BACK -> state.setValue(EAST, state.getValue(WEST)).setValue(WEST, state.getValue(EAST));
+            default -> super.mirror(state, mirror);
+        };
+    }
+
     //? if >=1.21.11 {
     /* public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?} else if >=1.21 {

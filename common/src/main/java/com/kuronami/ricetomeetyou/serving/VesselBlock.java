@@ -298,7 +298,7 @@ public class VesselBlock extends Block implements EntityBlock {
             return InteractionResult.PASS;
         }
         if (vessel.contents().isEmpty()) {
-            // 空の器は何もしない。メニューは持っている物や専用の入口から開き、素手の空打ちでは開かない。
+            // 空の器を素手で右クリックしても何もしない（料理を持った右クリックで直接盛り付ける）。
             return InteractionResult.PASS;
         }
         if (player.isCrouching()) {

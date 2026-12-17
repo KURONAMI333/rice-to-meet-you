@@ -153,6 +153,15 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         this.setXRot((float) (Mth.atan2(direction.y, direction.horizontalDistance()) * 180.0F / (float) Math.PI));
     }
 
+    @Override
+    public void playerTouch(Player player) {
+        Entity owner = this.getOwner();
+        if (owner != null && !player.getUUID().equals(owner.getUUID())) {
+            return;
+        }
+        super.playerTouch(player);
+    }
+
     private void giveBack(Player owner) {
         ItemStack stack = this.returnStack().copy();
         if (stack.isEmpty()) {
@@ -244,12 +253,9 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     }
 
     private void hitParticles(net.minecraft.core.particles.SimpleParticleType type, int count) {
-        for (int i = 0; i < count; i++) {
-            double dx = (this.random.nextDouble() - 0.5) * 0.8;
-            double dy = (this.random.nextDouble() - 0.5) * 0.8;
-            double dz = (this.random.nextDouble() - 0.5) * 0.8;
-            this.level().addParticle(type, this.getX() + dx, this.getY() + dy, this.getZ() + dz,
-                    dx * 0.3, dy * 0.3, dz * 0.3);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(type, this.getX(), this.getY(), this.getZ(),
+                    count, 0.35, 0.35, 0.35, 0.12);
         }
     }
 

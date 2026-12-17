@@ -169,6 +169,18 @@ public final class IsoChiselItem extends DiggerItem {
         return super.getDestroySpeed(stack, state);
     }
 
+    //? if >=1.21 {
+    @Override
+    public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
+        return isRocky(state) || super.isCorrectToolForDrops(stack, state);
+    }
+    //?} else {
+    /*@Override
+    public boolean isCorrectToolForDrops(BlockState state) {
+        return isRocky(state) || super.isCorrectToolForDrops(state);
+    }
+    *///?}
+
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
         boolean result = super.mineBlock(stack, level, state, pos, entity);

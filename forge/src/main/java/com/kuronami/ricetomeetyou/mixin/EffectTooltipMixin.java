@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** インベントリの効果ホバーに、和食 MOD の効果説明を添える。 */
@@ -40,20 +40,20 @@ public abstract class EffectTooltipMixin {
     @Shadow
     protected int width;
 
-    @Redirect(method = "renderEffects", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;II)V"))
-    private void riceToMeetYou$addCompactDescription(GuiGraphics graphics, Font font, List<Component> lines,
-            Optional<TooltipComponent> tooltipComponent, int mouseX, int mouseY) {
-        List<Component> augmented = lines;
+    @ModifyArg(method = "renderEffects", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphics;renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;II)V"),
+            index = 1)
+    private List<Component> riceToMeetYou$addCompactDescription(List<Component> lines) {
         MobEffectInstance hovered = riceToMeetYou$findEffect(lines);
         if (hovered != null) {
-            List<Component> description = WashokuEffectTooltip.descriptionLines(hovered, font);
+            List<Component> description = WashokuEffectTooltip.descriptionLines(hovered, Minecraft.getInstance().font);
             if (!description.isEmpty()) {
-                augmented = new ArrayList<>(lines);
+                List<Component> augmented = new ArrayList<>(lines);
                 augmented.addAll(description);
+                return augmented;
             }
         }
-        graphics.renderTooltip(font, augmented, tooltipComponent, mouseX, mouseY);
+        return lines;
     }
 
     @Inject(method = "renderEffects", at = @At("TAIL"))

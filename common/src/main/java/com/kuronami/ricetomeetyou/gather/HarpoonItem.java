@@ -167,6 +167,14 @@ public final class HarpoonItem extends Item {
         if (level.isClientSide()) {
             return;
         }
+        if (!target.isAlive()) {
+            return;
+        }
+        //? if >=1.21.11 {
+        /*target.setInvulnerableTime(0);
+        *///?} else {
+        target.invulnerableTime = 0;
+        //?}
         var source = attacker.damageSources().mobAttack(attacker);
         //? if >=1.21.11 {
         /*if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
@@ -176,9 +184,9 @@ public final class HarpoonItem extends Item {
         target.hurt(source, GatherRules.HARPOON_WATER_MELEE_BONUS);
         //?}
         attacker.playSound(SoundEvents.PLAYER_SPLASH, 0.5F, 1.3F);
-        for (int i = 0; i < 6; i++) {
-            level.addParticle(ParticleTypes.SPLASH, target.getX(), target.getY() + 0.5, target.getZ(),
-                    (attacker.getRandom().nextDouble() - 0.5) * 0.4, 0.2, (attacker.getRandom().nextDouble() - 0.5) * 0.4);
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.SPLASH, target.getX(), target.getY() + 0.5, target.getZ(),
+                    8, 0.3, 0.3, 0.3, 0.15);
         }
     }
 

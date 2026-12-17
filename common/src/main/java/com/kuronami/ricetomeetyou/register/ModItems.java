@@ -43,7 +43,7 @@ public final class ModItems {
     public static final RegistryHolder<Item> ISO_CHISEL =
             ITEMS.register("iso_chisel", () -> new IsoChiselItem(new Item.Properties()));
     public static final RegistryHolder<Item> HARPOON =
-            ITEMS.register("harpoon", () -> new HarpoonItem(new Item.Properties()));
+            ITEMS.register("harpoon", () -> new HarpoonItem(new Item.Properties().durability(250)));
     public static final RegistryHolder<Item> OCTOPUS_POT = ITEMS.register("octopus_pot",
             () -> new BlockItem(ModBlocks.OCTOPUS_POT.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> FISHING_NET = ITEMS.register("fishing_net",
