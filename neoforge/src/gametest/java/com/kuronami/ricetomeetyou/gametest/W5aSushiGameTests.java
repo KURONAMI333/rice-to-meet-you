@@ -320,7 +320,8 @@ public class W5aSushiGameTests {
         // 器から食べても満腹度は回復する（DESIGN_COMPILE: 不出来でも満腹度は回復。2026-11-23 W11 の2人試験で、回復しないのを見つけた）
         check(helper, eater.getFoodData().getFoodLevel() > 4,
                 name + " eaten from the sushi geta did not restore hunger: " + eater.getFoodData().getFoodLevel());
-        check(helper, helper.getBlockState(VESSEL).is(Blocks.AIR), name + " did not return the sushi geta");
+        check(helper, helper.getBlockState(VESSEL).is(ModBlocks.SUSHI_GETA.get()),
+                name + " removed the sushi geta after eating");
         WorkRecordManager.discard(UUID.fromString("00000000-0000-0000-0000-000000000001"), TABLE);
     }
 

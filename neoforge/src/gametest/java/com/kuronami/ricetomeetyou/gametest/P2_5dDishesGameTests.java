@@ -194,8 +194,9 @@ public class P2_5dDishesGameTests {
         check(helper, helper.getBlockState(VESSEL).useWithoutItem(helper.getLevel(), eater, target)
                         == InteractionResult.SUCCESS,
                 "the geta refused to serve " + expected);
-        check(helper, helper.getBlockState(VESSEL).isAir(), "the geta was not returned after " + expected);
-        check(helper, holds(eater, ModItems.SUSHI_GETA.get()), "the geta did not come back to the hand");
+        check(helper, helper.getBlockState(VESSEL).is(ModBlocks.SUSHI_GETA.get()),
+                "the geta was removed after " + expected);
+        check(helper, !holds(eater, ModItems.SUSHI_GETA.get()), "the geta was duplicated into the hand");
     }
 
     private static void finish(GameTestHelper helper, net.minecraft.resources.ResourceLocation recipe,

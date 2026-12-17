@@ -179,8 +179,8 @@ public class VesselLoweredGameTests {
         Player eater = mockPlayer(helper, ItemStack.EMPTY);
         check(helper, state.useWithoutItem(helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,
                 "the sunk plate did not let the dish be eaten");
-        check(helper, helper.getBlockState(VESSEL).isAir(), "the eaten-out plate stayed in the world");
-        check(helper, hasItem(eater, ModItems.PLATE.get()), "the eaten-out plate did not return to the hand");
+        check(helper, helper.getBlockState(VESSEL).is(ModBlocks.PLATE.get()), "the eaten-out plate left the world");
+        check(helper, !hasItem(eater, ModItems.PLATE.get()), "the eaten-out plate was duplicated into the hand");
         helper.succeed();
     }
 

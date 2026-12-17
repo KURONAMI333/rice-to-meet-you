@@ -215,8 +215,8 @@ public class P4bGameTests {
             Player eater = helper.makeMockSurvivalPlayer();
             check(helper, ForgeTestSupport.noItemUse(helper.getBlockState(VESSEL), helper.getLevel(), eater, hitFor(helper, VESSEL, 0)) == InteractionResult.SUCCESS,
                     "the plate refused to serve " + menu[0]);
-            check(helper, helper.getBlockState(VESSEL).isAir(),
-                    "the plate was not returned after " + menu[0]);
+            check(helper, helper.getBlockState(VESSEL).is(ModBlocks.PLATE.get()),
+                    "the plate was removed after " + menu[0]);
         }
         done(helper);
     }

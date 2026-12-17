@@ -15,7 +15,11 @@ import com.kuronami.ricetomeetyou.work.WorkSite;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 //? if >=1.21.11 {
 /*import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -300,6 +304,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public void finish(Quality quality) {
+        playFinishFeedback(quality);
         if (KakigoriShaving.isIce(this.material)) {
             ItemStack shaved = KakigoriShaving.result(quality);
             this.material = ItemStack.EMPTY;
@@ -389,6 +394,29 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         if (this.level != null && !this.level.isClientSide()) {
             for (ItemStack fillet : fillets) {
                 Block.popResource(this.level, this.worldPosition, fillet);
+            }
+        }
+    }
+
+    /** 調理の手応え。活け締めは水しぶき、その他は刃の音と湯気（特上はさらに輝き）。 */
+    private void playFinishFeedback(Quality quality) {
+        if (!(this.level instanceof ServerLevel server)) {
+            return;
+        }
+        double x = this.worldPosition.getX() + 0.5D;
+        double y = this.worldPosition.getY() + 1.05D;
+        double z = this.worldPosition.getZ() + 0.5D;
+        if (LiveFish.isLiveFish(this.material)) {
+            server.playSound(null, this.worldPosition, SoundEvents.PLAYER_SPLASH, SoundSource.BLOCKS,
+                    0.55F, 1.3F);
+            server.sendParticles(ParticleTypes.SPLASH, x, y, z, 8, 0.25D, 0.15D, 0.25D, 0.02D);
+            server.sendParticles(ParticleTypes.CRIT, x, y, z, 4, 0.25D, 0.15D, 0.25D, 0.05D);
+        } else {
+            server.playSound(null, this.worldPosition, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS,
+                    0.45F, 1.25F);
+            server.sendParticles(ParticleTypes.CLOUD, x, y, z, 4, 0.25D, 0.1D, 0.25D, 0.02D);
+            if (quality == Quality.SUPERB) {
+                server.sendParticles(ParticleTypes.WAX_ON, x, y, z, 6, 0.3D, 0.2D, 0.3D, 0.02D);
             }
         }
     }

@@ -207,7 +207,7 @@ public class P2_7dChirashiGameTests {
         ServerPlayer eater = helper.makeMockServerPlayerInLevel();
         check(helper, helper.getBlockState(VESSEL).useWithoutItem(helper.getLevel(), eater, hit)
                 == InteractionResult.SUCCESS, "the vessel did not serve the dish");
-        check(helper, helper.getBlockState(VESSEL).isAir(), "the vessel was not returned");
+        check(helper, helper.getBlockState(VESSEL).is(vesselBlock), "the vessel was removed after eating");
         WorkRecordManager.discard(UUID.fromString("00000000-0000-0000-0000-000000000001"), TABLE);
         return eater;
     }

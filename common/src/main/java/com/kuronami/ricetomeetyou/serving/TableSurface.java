@@ -67,8 +67,13 @@ public final class TableSurface {
 
     /** 真上の器から1つ取って食べる。器が無い・空の時は false。 */
     public static boolean eatFromAbove(Level level, BlockPos pos, Player player) {
+        return eatFromAbove(level, pos, player, null);
+    }
+
+    /** 天板への右クリック位置を器へ渡して食べる。狙った升目があればそこから食べる。 */
+    public static boolean eatFromAbove(Level level, BlockPos pos, Player player, BlockHitResult hit) {
         VesselBlockEntity vessel = vesselAbove(level, pos);
-        return vessel != null && VesselBlock.eatFrom(level, pos.above(), vessel, player);
+        return vessel != null && VesselBlock.eatFrom(level, pos.above(), vessel, player, hit);
     }
 
     /** 真上の器ごと回収する。器が無い時は false。 */

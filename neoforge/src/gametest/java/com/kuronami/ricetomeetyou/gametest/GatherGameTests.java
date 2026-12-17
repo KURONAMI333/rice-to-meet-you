@@ -171,6 +171,40 @@ public class GatherGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void isoChiselCracksWaterRockOnceAndDropsIsoLoot(GameTestHelper helper) {
+        fillWater(helper);
+        BlockPos rock = new BlockPos(2, 2, 2);
+        helper.setBlock(rock, Blocks.COBBLESTONE);
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(1, 2, 1))));
+        ItemStack chisel = new ItemStack(ModItems.ISO_CHISEL.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, chisel);
+        BlockPos abs = helper.absolutePos(rock);
+        net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(
+                Vec3.atCenterOf(abs), net.minecraft.core.Direction.UP, abs, false);
+        helper.assertTrue(chisel.useOn(new net.minecraft.world.item.context.UseOnContext(
+                player, InteractionHand.MAIN_HAND, hit)) != net.minecraft.world.InteractionResult.PASS,
+                "the chisel did not crack the water rock");
+        int first = countDroppedItems(helper);
+        helper.assertTrue(first >= 1, "the cracked rock dropped no iso loot");
+        net.minecraft.world.phys.BlockHitResult again = new net.minecraft.world.phys.BlockHitResult(
+                Vec3.atCenterOf(abs), net.minecraft.core.Direction.UP, abs, false);
+        chisel.useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, again));
+        helper.assertTrue(countDroppedItems(helper) == first,
+                "the same rock dropped loot twice within the cooldown");
+        helper.succeed();
+    }
+
+    private static int countDroppedItems(GameTestHelper helper) {
+        int total = 0;
+        for (ItemEntity drop : helper.getEntities(net.minecraft.world.entity.EntityType.ITEM)) {
+            total += drop.getItem().getCount();
+        }
+        return total;
+    }
+
     private static void fillWater(GameTestHelper helper) {
         for (int y = 2; y <= 3; y++) {
             for (int x = 1; x <= 3; x++) {

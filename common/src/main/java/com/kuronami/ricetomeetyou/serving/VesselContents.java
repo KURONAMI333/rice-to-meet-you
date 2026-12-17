@@ -83,6 +83,39 @@ public final class VesselContents {
         return this.placed.remove(lowest);
     }
 
+    /**
+     * 指定の升目を狙って1つ食べる。その升目に料理があればそれを取り、
+     * 空なら置かれている升目のうちグリッド上の距離が一番近いもの（同距離は小さい升番号）を取る。
+     */
+    public ItemStack eatAt(int cell) {
+        if (this.placed.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        if (this.definition.isStacking()) {
+            return eatNext();
+        }
+        ItemStack exact = this.placed.remove(cell);
+        if (exact != null) {
+            return exact;
+        }
+        PlacementGrid grid = this.definition.grid();
+        int targetColumn = cell % grid.columns();
+        int targetRow = cell / grid.columns();
+        int nearest = -1;
+        int nearestDistance = Integer.MAX_VALUE;
+        for (int candidate : this.placed.keySet()) {
+            int column = candidate % grid.columns();
+            int row = candidate / grid.columns();
+            int distance = (column - targetColumn) * (column - targetColumn)
+                    + (row - targetRow) * (row - targetRow);
+            if (distance < nearestDistance || (distance == nearestDistance && candidate < nearest)) {
+                nearestDistance = distance;
+                nearest = candidate;
+            }
+        }
+        return nearest < 0 ? ItemStack.EMPTY : this.placed.remove(nearest);
+    }
+
     public boolean isEmpty() {
         return this.placed.isEmpty();
     }

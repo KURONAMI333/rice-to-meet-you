@@ -225,8 +225,8 @@ public class P4dGameTests {
             Player eater = helper.makeMockSurvivalPlayer();
             check(helper, ForgeTestSupport.noItemUse(helper.getBlockState(VESSEL), helper.getLevel(), eater, hitFor(helper, VESSEL, 0)) == InteractionResult.SUCCESS,
                     definition.id() + " was not served");
-            check(helper, helper.getBlockState(VESSEL).isAir(),
-                    definition.id() + " did not return the vessel");
+            check(helper, helper.getBlockState(VESSEL).is(vessels[i]),
+                    definition.id() + " removed its vessel");
         }
         helper.succeed();
     }
@@ -254,7 +254,7 @@ public class P4dGameTests {
         Player eater = helper.makeMockSurvivalPlayer();
         check(helper, ForgeTestSupport.noItemUse(helper.getBlockState(VESSEL), helper.getLevel(), eater, hitFor(helper, VESSEL, 0)) == InteractionResult.SUCCESS,
                 "the plate did not serve yuba sashi");
-        check(helper, helper.getBlockState(VESSEL).isAir(), "the plate was not returned");
+        check(helper, helper.getBlockState(VESSEL).is(ModBlocks.PLATE.get()), "the plate was removed");
         helper.succeed();
     }
 

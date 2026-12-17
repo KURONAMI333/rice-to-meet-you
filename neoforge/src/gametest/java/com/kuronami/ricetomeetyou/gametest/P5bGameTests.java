@@ -311,7 +311,7 @@ public class P5bGameTests {
             }
         }
         check(helper, vessel.contents().isEmpty(), "sanpou is not empty after eating everything");
-        check(helper, hasItem(eater, ModItems.SANPOU.get()), "the empty sanpou was not returned");
+        check(helper, helper.getBlockState(POS).is(ModBlocks.SANPOU.get()), "the empty sanpou was removed");
         helper.succeed();
     }
 

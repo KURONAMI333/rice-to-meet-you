@@ -205,7 +205,7 @@ public class P2_7dChirashiGameTests {
         ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
         check(helper, ForgeTestSupport.noItemUse(helper.getBlockState(VESSEL), helper.getLevel(), eater, hit)
                 == InteractionResult.SUCCESS, "the vessel did not serve the dish");
-        check(helper, helper.getBlockState(VESSEL).isAir(), "the vessel was not returned");
+        check(helper, helper.getBlockState(VESSEL).is(vesselBlock), "the vessel was removed after eating");
         WorkRecordManager.discard(UUID.fromString("00000000-0000-0000-0000-000000000001"), TABLE);
         return eater;
     }

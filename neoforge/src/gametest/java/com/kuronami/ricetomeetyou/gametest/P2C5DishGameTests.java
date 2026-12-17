@@ -252,8 +252,8 @@ public class P2C5DishGameTests {
         check(helper, state.useWithoutItem(helper.getLevel(), eater,
                 hitAt(helper.absolutePos(pos), new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS,
                 dish.id() + " could not be eaten");
-        check(helper, helper.getBlockState(pos).isAir(), dish.id() + " did not return the vessel");
-        check(helper, hasItem(eater, vesselBlock.asItem()), dish.id() + " did not give the vessel back");
+        check(helper, helper.getBlockState(pos).is(vesselBlock), dish.id() + " removed the vessel after eating");
+        check(helper, !hasItem(eater, vesselBlock.asItem()), dish.id() + " duplicated the vessel into the hand");
     }
 
     @PrefixGameTestTemplate(false)

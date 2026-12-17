@@ -127,8 +127,8 @@ public class W5aHeldDishGameTests {
         Player drinker = mockPlayer(helper, ItemStack.EMPTY, false);
         verify(helper, com.kuronami.ricetomeetyou.serving.VesselBlock.eatFrom(
                 helper.getLevel(), abs, vessel, drinker), "sake was not drunk from the isshobin");
-        verify(helper, helper.getBlockState(VESSEL).is(net.minecraft.world.level.block.Blocks.AIR),
-                "the isshobin did not return after drinking");
+        verify(helper, helper.getBlockState(VESSEL).is(ModBlocks.ISSHOBIN.get()),
+                "the isshobin was removed after drinking");
         helper.succeed();
     }
 

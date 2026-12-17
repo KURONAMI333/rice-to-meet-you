@@ -15,8 +15,11 @@ import com.kuronami.ricetomeetyou.work.WorkResult;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -294,14 +297,14 @@ public class VesselBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
             return InteractionResult.PASS;
         }
-        if (vessel.contents().isEmpty() && !player.isCrouching()) {
-            openMenu(level, pos, vessel, player);
-            return InteractionResult.SUCCESS;
+        if (vessel.contents().isEmpty()) {
+            // 空の器は何もしない。メニューは持っている物や専用の入口から開き、素手の空打ちでは開かない。
+            return InteractionResult.PASS;
         }
         if (player.isCrouching()) {
             return takeFrom(level, pos, vessel, player, hit) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
-        return eatFrom(level, pos, vessel, player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        return eatFrom(level, pos, vessel, player, hit) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     public static boolean placeOn(Level level, BlockPos pos, VesselBlockEntity vessel, ItemStack stack,
@@ -429,22 +432,32 @@ public class VesselBlock extends Block implements EntityBlock {
     }
 
     public static boolean eatFrom(Level level, BlockPos pos, VesselBlockEntity vessel, Player player) {
+        return eatFrom(level, pos, vessel, player, null);
+    }
+
+    /**
+     * 器から1つ食べる。狙った位置（{@code hit}）があればその升目を、無ければ次に食べる升目を取る。
+     * 食べ終わっても器ブロックは壊さない。空の器はその場に残し、片付けたい時は普通に壊して回収する。
+     */
+    public static boolean eatFrom(Level level, BlockPos pos, VesselBlockEntity vessel, Player player,
+                                  BlockHitResult hit) {
         // デプロイヤー等の偽プレイヤーは食べない。器の料理は口から取り出す（PENDING #150）。
         if (Services.PLATFORM.isFakePlayer(player)) {
             return false;
         }
-        ItemStack eaten = vessel.contents().eatNext();
+        ItemStack eaten;
+        if (hit != null) {
+            float[] uv = uv(hit, pos);
+            eaten = vessel.contents().eatAt(vessel.definition().grid().cellFor(uv[0], uv[1]));
+        } else {
+            eaten = vessel.contents().eatNext();
+        }
         if (eaten.isEmpty()) {
             return false;
         }
         if (!isEdible(eaten)) {
             // 器に置いた食べ物でない物（石など）は食べずに手元へ返す（R1 C: 無効果で消えていた）。
             give(player, eaten);
-            if (vessel.contents().isEmpty()) {
-                ItemStack returned = vessel.contents().returnVessel(new ItemStack(vessel.getBlockState().getBlock().asItem()));
-                level.destroyBlock(pos, false);
-                give(player, returned);
-            }
             vessel.markChanged();
             return true;
         }
@@ -465,6 +478,7 @@ public class VesselBlock extends Block implements EntityBlock {
             /*player.getFoodData().eat(food.getNutrition(), food.getSaturationModifier());
             *///?}
         }
+        playEatFeedback(level, pos, vessel, eaten, hit);
         vessel.markChanged();
         if (BowlAssembly.isRamen(eaten)) {
             var cells = vessel.contents().cellsForPersistence();
@@ -473,12 +487,46 @@ public class VesselBlock extends Block implements EntityBlock {
             vessel.markChanged();
             return true;
         }
-        if (vessel.contents().isEmpty()) {
-            ItemStack returned = vessel.contents().returnVessel(new ItemStack(vessel.getBlockState().getBlock().asItem()));
-            level.destroyBlock(pos, false);
-            give(player, returned);
-        }
         return true;
+    }
+
+    /** 食べた手応え。音と、食べた物の粒（特上はさらに輝き）を出す。 */
+    private static void playEatFeedback(Level level, BlockPos pos, VesselBlockEntity vessel, ItemStack eaten,
+                                        BlockHitResult hit) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        //? if >=1.21.11 {
+        /*serverLevel.playSound(null, pos, SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS,
+                0.85F, 0.95F + serverLevel.getRandom().nextFloat() * 0.2F);
+        *///?} else {
+        serverLevel.playSound(null, pos, SoundEvents.GENERIC_EAT, SoundSource.PLAYERS,
+                0.85F, 0.95F + serverLevel.getRandom().nextFloat() * 0.2F);
+        //?}
+        double x;
+        double y;
+        double z;
+        if (hit != null) {
+            x = hit.getLocation().x;
+            y = hit.getLocation().y;
+            z = hit.getLocation().z;
+        } else {
+            BlockState state = vessel.getBlockState();
+            x = pos.getX() + 0.5D;
+            y = pos.getY() + sinkOffset(state) + vessel.definition().shape().serveY() + 0.1D;
+            z = pos.getZ() + 0.5D;
+        }
+        //? if >=1.21.11 {
+        /*serverLevel.sendParticles(
+                new ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(eaten)),
+                x, y, z, 6, 0.15D, 0.15D, 0.15D, 0.05D);
+        *///?} else {
+        serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, eaten),
+                x, y, z, 6, 0.15D, 0.15D, 0.15D, 0.05D);
+        //?}
+        if (ModDataComponents.getQuality(eaten) == Quality.SUPERB) {
+            serverLevel.sendParticles(ParticleTypes.WAX_ON, x, y, z, 5, 0.2D, 0.2D, 0.2D, 0.02D);
+        }
     }
 
     /** 器から「食べる」で口に入る物か。料理・具の記録を持つ物・バニラの食べ物が該当する。 */

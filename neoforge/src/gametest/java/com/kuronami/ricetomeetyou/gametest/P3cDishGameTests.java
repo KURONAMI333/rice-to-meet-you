@@ -65,10 +65,8 @@ public class P3cDishGameTests {
                 check(helper, holder.isPresent() && eater.hasEffect(holder.get()),
                         dish.id() + " did not give " + effectId);
             }
-            boolean ramen = RamenStyles.isRamen(dish.id());
-            check(helper, ramen ? helper.getBlockState(VESSEL).is(ModBlocks.DONBURI.get())
-                    : helper.getBlockState(VESSEL).isAir(),
-                    dish.id() + " did not return the bowl");
+            check(helper, helper.getBlockState(VESSEL).is(ModBlocks.DONBURI.get()),
+                    dish.id() + " removed the bowl");
             helper.getLevel().destroyBlock(helper.absolutePos(VESSEL), false);
         }
         helper.succeed();

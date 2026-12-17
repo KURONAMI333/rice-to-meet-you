@@ -52,6 +52,8 @@ public final class P4fEffectEvents {
             event.setNewSpeed(P4fEffectBehaviors.miningSpeed(
                     event.getEntity(), event.getState(), event.getNewSpeed()));
         }
+        event.setNewSpeed(com.kuronami.ricetomeetyou.gather.IsoChiselItem.compensateWaterPenalty(
+                event.getEntity(), event.getNewSpeed()));
         //? if <1.21 {
         /*// 1.20.1 には水中採掘速度の属性が無いので、バニラが水中で割った後の速さに掛け戻す
         // 1.21.1 は水中で submerged_mining_speed（基本 0.2）を掛け、いそべは +0.8 ADD、水中採掘のエンチャントは

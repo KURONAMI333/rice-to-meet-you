@@ -98,8 +98,9 @@ public class P2_5bNigiriGameTests {
             check(helper, ForgeTestSupport.noItemUse(helper.getBlockState(VESSEL), helper.getLevel(), eater, hit(helper))
                             == InteractionResult.SUCCESS,
                     "the geta refused to serve " + item.id());
-            check(helper, helper.getBlockState(VESSEL).isAir(), "the geta was not returned after " + item.id());
-            check(helper, holds(eater, ModItems.SUSHI_GETA.get()), "the geta did not come back to the hand");
+            check(helper, helper.getBlockState(VESSEL).is(ModBlocks.SUSHI_GETA.get()),
+                    "the geta was removed after " + item.id());
+            check(helper, !holds(eater, ModItems.SUSHI_GETA.get()), "the geta was duplicated into the hand");
         }
         helper.succeed();
     }

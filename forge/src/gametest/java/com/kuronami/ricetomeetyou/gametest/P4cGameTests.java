@@ -227,7 +227,7 @@ public class P4cGameTests {
                 check(helper, holder.isPresent() && eater.hasEffect(holder.get().value()),
                         dish.id() + " did not give " + effectId);
             }
-            check(helper, helper.getBlockState(VESSEL).isAir(), dish.id() + " did not return the plate");
+            check(helper, helper.getBlockState(VESSEL).is(ModBlocks.PLATE.get()), dish.id() + " removed the plate");
             helper.getLevel().destroyBlock(helper.absolutePos(VESSEL), false);
         }
         helper.succeed();

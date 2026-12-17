@@ -62,8 +62,8 @@ public class TableSurfaceGameTests {
         Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
         check(helper, ForgeTestSupport.noItemUse(state, helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,
                 "the counter did not forward eating to the vessel above");
-        check(helper, helper.getBlockState(vesselPos).isAir(), "the empty vessel was not returned");
-        check(helper, hasItem(eater, ModItems.SUSHI_GETA.get()), "the vessel did not return to the hand");
+        check(helper, helper.getBlockState(vesselPos).is(ModBlocks.SUSHI_GETA.get()), "the empty vessel was removed");
+        check(helper, !hasItem(eater, ModItems.SUSHI_GETA.get()), "the vessel was duplicated into the hand");
         helper.succeed();
     }
 
@@ -89,7 +89,9 @@ public class TableSurfaceGameTests {
         Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
         check(helper, ForgeTestSupport.noItemUse(state, helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,
                 "the zataku did not forward eating to the vessel above");
-        check(helper, hasItem(eater, ModItems.PLATE.get()), "the plate did not return to the hand");
+        check(helper, helper.getBlockState(vesselPos).is(ModBlocks.PLATE.get()),
+                "the plate was removed from the zataku");
+        check(helper, !hasItem(eater, ModItems.PLATE.get()), "the plate was duplicated into the hand");
         helper.succeed();
     }
 
@@ -128,9 +130,10 @@ public class TableSurfaceGameTests {
                     "a bare hand could not eat from the vessel above: " + table);
             check(helper, eater.getFoodData().getFoodLevel() > 6,
                     "eating from the vessel above did not feed the player: " + table);
-            check(helper, helper.getBlockState(vesselPos).isAir(), "the eaten-out vessel stayed above: " + table);
-            check(helper, hasItem(eater, ModItems.SUSHI_GETA.get()),
-                    "the eaten-out vessel did not return to the hand: " + table);
+            check(helper, helper.getBlockState(vesselPos).is(ModBlocks.SUSHI_GETA.get()),
+                    "the eaten-out vessel left its spot: " + table);
+            check(helper, !hasItem(eater, ModItems.SUSHI_GETA.get()),
+                    "the eaten-out vessel was duplicated into the hand: " + table);
         }
         helper.succeed();
     }
@@ -164,9 +167,10 @@ public class TableSurfaceGameTests {
         eater.getFoodData().setFoodLevel(6);
         check(helper, ForgeTestSupport.noItemUse(state, helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,
                 "a bare hand could not eat from the vessel above the prep table");
-        check(helper, helper.getBlockState(vesselPos).isAir(), "the eaten-out vessel stayed above the prep table");
-        check(helper, hasItem(eater, ModItems.SUSHI_GETA.get()),
-                "the eaten-out vessel did not return to the hand at the prep table");
+        check(helper, helper.getBlockState(vesselPos).is(ModBlocks.SUSHI_GETA.get()),
+                "the eaten-out vessel left the prep table");
+        check(helper, !hasItem(eater, ModItems.SUSHI_GETA.get()),
+                "the eaten-out vessel was duplicated into the hand at the prep table");
         helper.succeed();
     }
 

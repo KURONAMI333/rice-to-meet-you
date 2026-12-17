@@ -104,10 +104,10 @@ public class P8cShopFurnitureGameTests {
             Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
             check(helper, state.useWithoutItem(helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,
                     "a shop table did not forward eating to the vessel above: " + block);
-            check(helper, helper.getBlockState(vesselPos).isAir(),
-                    "the empty vessel was not returned above a shop table: " + block);
-            check(helper, hasItem(eater, ModBlocks.PLATE.get().asItem()),
-                    "the vessel did not return to the hand above a shop table: " + block);
+            check(helper, helper.getBlockState(vesselPos).is(ModBlocks.PLATE.get()),
+                    "the vessel above a shop table was removed after eating: " + block);
+            check(helper, !hasItem(eater, ModBlocks.PLATE.get().asItem()),
+                    "the vessel was duplicated into the hand above a shop table: " + block);
             check(helper, !eater.isPassenger(), "eating at a shop table seated the player: " + block);
 
             helper.setBlock(TABLE, Blocks.AIR);
@@ -213,8 +213,10 @@ public class P8cShopFurnitureGameTests {
         Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
         check(helper, state.useWithoutItem(helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,
                 "the endai did not serve the vessel before seating");
-        check(helper, hasItem(eater, ModBlocks.PLATE.get().asItem()),
-                "the endai served the dish but did not return the vessel");
+        check(helper, helper.getBlockState(vesselPos).is(ModBlocks.PLATE.get()),
+                "the endai removed the vessel after serving");
+        check(helper, !hasItem(eater, ModBlocks.PLATE.get().asItem()),
+                "the endai duplicated the vessel into the hand");
         check(helper, !eater.isPassenger(), "the endai seated a player who was served a dish");
 
         Player sitter = mockPlayer(helper, ItemStack.EMPTY, false);

@@ -118,8 +118,8 @@ public class W5aAcceptanceGameTests {
         Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
         verify(helper, com.kuronami.ricetomeetyou.serving.VesselBlock.eatFrom(
                 helper.getLevel(), abs, vessel, eater), "the dish was not eaten");
-        verify(helper, helper.getBlockState(VESSEL).is(net.minecraft.world.level.block.Blocks.AIR),
-                "the vessel did not return");
+        verify(helper, helper.getBlockState(VESSEL).is(vesselState.getBlock()),
+                "the vessel was removed after eating");
     }
 
     private static int count(GameTestHelper helper, Item item) {

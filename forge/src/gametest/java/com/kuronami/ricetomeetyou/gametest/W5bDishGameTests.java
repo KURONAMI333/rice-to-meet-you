@@ -551,7 +551,7 @@ public class W5bDishGameTests {
         check(helper, ModDataComponents.getQuality(tendon) == Quality.POOR,
                 "tendon did not take the lowest part quality");
         eat(helper);
-        check(helper, helper.getBlockState(VESSEL).isAir(), "the tendon bowl was not returned");
+        check(helper, helper.getBlockState(VESSEL).is(ModBlocks.DONBURI.get()), "the tendon bowl was removed");
         done(helper);
     }
 
@@ -569,7 +569,7 @@ public class W5bDishGameTests {
         check(helper, ModDataComponents.getQuality(unadon) == Quality.SUPERB,
                 "unadon did not take the kabayaki quality");
         eat(helper);
-        check(helper, helper.getBlockState(VESSEL).isAir(), "the unadon bowl was not returned");
+        check(helper, helper.getBlockState(VESSEL).is(ModBlocks.DONBURI.get()), "the unadon bowl was removed");
         done(helper);
     }
 
@@ -583,7 +583,7 @@ public class W5bDishGameTests {
             VesselBlockEntity vessel = vessel(helper);
             check(helper, vessel.contents().count() == 1, "the plate did not hold the dish");
             eat(helper);
-            check(helper, helper.getBlockState(VESSEL).isAir(), "the plate was not returned");
+            check(helper, helper.getBlockState(VESSEL).is(ModBlocks.PLATE.get()), "the plate was removed");
         }
         done(helper);
     }

@@ -66,8 +66,8 @@ public class TableSurfaceTagGameTests {
         Player eater = mockPlayer(helper, ItemStack.EMPTY);
         PlayerInteractEvent.RightClickBlock event = rightClick(helper, eater, TABLE);
         check(helper, event.isCanceled(), "the tagged table did not forward an empty hand to the vessel above");
-        check(helper, helper.getBlockState(TABLE.above()).isAir(), "the empty vessel was not returned");
-        check(helper, hasItem(eater, ModItems.PLATE.get()), "the vessel did not return to the hand");
+        check(helper, helper.getBlockState(TABLE.above()).is(ModBlocks.PLATE.get()), "the empty vessel was removed");
+        check(helper, !hasItem(eater, ModItems.PLATE.get()), "the vessel was duplicated into the hand");
         helper.succeed();
     }
 

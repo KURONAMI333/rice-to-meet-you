@@ -372,7 +372,7 @@ public class P4eGameTests {
         check(helper, helper.getBlockState(VESSEL).useWithoutItem(helper.getLevel(), eater, hit)
                         == InteractionResult.SUCCESS,
                 "the vessel refused to serve " + dish);
-        check(helper, helper.getBlockState(VESSEL).isAir(), "the vessel was not returned after " + dish);
+        check(helper, helper.getBlockState(VESSEL).is(vessel.getBlock()), "the vessel was removed after " + dish);
     }
 
     private static BlockState vessel(FixedDish dish) {

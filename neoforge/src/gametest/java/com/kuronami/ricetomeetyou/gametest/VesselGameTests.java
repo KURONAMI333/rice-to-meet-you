@@ -235,7 +235,7 @@ public class VesselGameTests {
         BlockState state = helper.getBlockState(pos);
         Player empty = mockPlayer(helper, ItemStack.EMPTY, false);
         check(helper, state.useWithoutItem(helper.getLevel(), empty, hitAt(helper.absolutePos(pos),new float[]{0.5F, 0.5F}))
-                == InteractionResult.SUCCESS, "empty sushi geta did not open the menu");
+                == InteractionResult.PASS, "empty sushi geta opened the menu from a bare hand");
         Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
         state.useItemOn(serving.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
                 serving, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),new float[]{0.5F, 0.5F}));
@@ -310,8 +310,9 @@ public class VesselGameTests {
         Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
         check(helper, state.useWithoutItem(helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,
                 "prep table did not forward eating to the vessel");
-        check(helper, helper.getBlockState(vesselPos).isAir(), "the empty vessel was not returned");
-        check(helper, hasItem(eater, ModItems.SUSHI_GETA.get()), "the vessel did not return to the hand");
+        check(helper, helper.getBlockState(vesselPos).is(ModBlocks.SUSHI_GETA.get()),
+                "the empty vessel was removed after eating");
+        check(helper, !hasItem(eater, ModItems.SUSHI_GETA.get()), "the vessel was duplicated into the hand");
         helper.succeed();
     }
 
@@ -343,6 +344,42 @@ public class VesselGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void sushiGetaEatsTheTargetedCellAndKeepsTheBlock(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, ModBlocks.SUSHI_GETA.get().defaultBlockState());
+        BlockState state = helper.getBlockState(pos);
+        for (int i = 0; i < 3; i++) {
+            Player server = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+            check(helper, state.useItemOn(server.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
+                    server, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos), uv(i, VesselCatalog.SUSHI_GETA)))
+                    == ItemInteractionResult.SUCCESS, "the geta refused dish " + i);
+        }
+        VesselBlockEntity vessel = helper.getBlockEntity(pos);
+        Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
+        check(helper, state.useWithoutItem(helper.getLevel(), eater,
+                hitAt(helper.absolutePos(pos), uv(1, VesselCatalog.SUSHI_GETA))) == InteractionResult.SUCCESS,
+                "the geta refused to serve the middle dish");
+        check(helper, !vessel.contents().cellsForPersistence().containsKey(1), "the middle cell was not eaten");
+        check(helper, vessel.contents().cellsForPersistence().containsKey(0)
+                && vessel.contents().cellsForPersistence().containsKey(2),
+                "eating the middle removed another cell");
+        for (int i = 0; i < 2; i++) {
+            check(helper, state.useWithoutItem(helper.getLevel(), eater,
+                    hitAt(helper.absolutePos(pos), uv(i, VesselCatalog.SUSHI_GETA))) == InteractionResult.SUCCESS,
+                    "the geta refused the remaining dish");
+        }
+        check(helper, vessel.contents().isEmpty(), "the geta is not empty after eating everything");
+        check(helper, helper.getBlockState(pos).is(ModBlocks.SUSHI_GETA.get()),
+                "the geta block was destroyed after the last dish");
+        Player bare = mockPlayer(helper, ItemStack.EMPTY, false);
+        check(helper, state.useWithoutItem(helper.getLevel(), bare,
+                hitAt(helper.absolutePos(pos), new float[]{0.5F, 0.5F})) == InteractionResult.PASS,
+                "the empty geta opened a menu from a bare hand");
+        helper.succeed();
+    }
+
     private static void placeEatAndReturn(GameTestHelper helper, VesselDefinition definition,
                                           Block block, Item dish) {
         BlockPos pos = new BlockPos(1, 2, 1);
@@ -367,7 +404,7 @@ public class VesselGameTests {
                     == InteractionResult.SUCCESS, definition.id() + " refused to serve a dish");
         }
         check(helper, vessel.contents().isEmpty(), definition.id() + " is not empty after eating everything");
-        check(helper, hasItem(eater, block.asItem()), definition.id() + " did not return the empty vessel");
+        check(helper, !hasItem(eater, block.asItem()), definition.id() + " duplicated the empty vessel into the hand");
     }
 
     private static void assertShape(GameTestHelper helper, Block block, AABB sixteenths, String label) {
