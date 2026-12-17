@@ -24,6 +24,8 @@ public class RiceToMeetYouFabricClient implements ClientModInitializer {
         EffectParticleProviders.register();
         FishRenderers.registerLayers();
         FishRenderers.register();
+        ThrownHarpoonRenderers.registerLayers();
+        ThrownHarpoonRenderers.register();
         FishTankRenderers.register();
         GoggleOverlay.register();
         OrderSheetProperties.setup();

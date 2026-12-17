@@ -1,0 +1,356 @@
+package com.kuronami.ricetomeetyou.gather;
+
+import java.util.Set;
+
+import com.kuronami.ricetomeetyou.fish.RiceFish;
+import com.kuronami.ricetomeetyou.register.ModEntities;
+import com.kuronami.ricetomeetyou.register.ModItems;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+*///?} else {
+import net.minecraft.world.entity.projectile.AbstractArrow;
+//?}
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * 投げられた銛。水中では水の抵抗をほぼ受けずに直進し、水棲の相手へ圧倒的な火力を出す。
+ * 命中するか一定時間飛ぶと、ロープで手元へ戻ってくる（1投ごとに回収できる）。
+ */
+public class ThrownHarpoonEntity extends AbstractArrow {
+
+    /** 水棲とみなすバニラのエンティティ id。パッケージ名が版で変わるクラスを直接参照しない。 */
+    private static final Set<String> AQUATIC_IDS = Set.of(
+            "squid", "glow_squid", "drowned", "guardian", "elder_guardian", "turtle", "axolotl", "dolphin",
+            "cod", "salmon", "tropical_fish", "pufferfish", "tadpole");
+
+    private ItemStack harpoonStack = new ItemStack(ModItems.HARPOON.get());
+    private int flightTicks;
+    private boolean returning;
+    private boolean thrownUnderwater;
+    private boolean dealtDamage;
+
+    public ThrownHarpoonEntity(EntityType<? extends ThrownHarpoonEntity> type, Level level) {
+        super(type, level);
+    }
+
+    public ThrownHarpoonEntity(Level level, LivingEntity shooter, ItemStack stack) {
+        //? if >=1.21 {
+        super(ModEntities.THROWN_HARPOON.get(), shooter, level, stack.copy(), null);
+        //?} else {
+        /*super(ModEntities.THROWN_HARPOON.get(), shooter, level);
+        *///?}
+        this.harpoonStack = stack.copy();
+    }
+
+    public boolean isReturning() {
+        // 戻り始めると noPhysics を立てる（このフラグはクライアントへ同期される）。
+        // クライアントはそれを見て戻りの見た目を滑らかに追随する。
+        if (this.level().isClientSide()) {
+            return this.isNoPhysics();
+        }
+        return this.returning;
+    }
+
+    public void setReturning(boolean returning) {
+        this.returning = returning;
+    }
+
+    public void setThrownUnderwater(boolean thrownUnderwater) {
+        this.thrownUnderwater = thrownUnderwater;
+    }
+
+    public boolean wasThrownUnderwater() {
+        return this.thrownUnderwater;
+    }
+
+    /** 水中抵抗ほぼゼロ。水中をレーザーのように直進させる。 */
+    @Override
+    public float getWaterInertia() {
+        return 0.99F;
+    }
+
+    @Override
+    public void tick() {
+        if (this.isReturning()) {
+            this.returnTick();
+            return;
+        }
+
+        super.tick();
+
+        if (this.level().isClientSide()) {
+            if (this.isInWater()) {
+                this.trailParticles();
+            }
+            return;
+        }
+
+        this.flightTicks++;
+        if (this.flightTicks > GatherRules.HARPOON_MAX_FLIGHT_TICKS) {
+            this.setReturning(true);
+        }
+    }
+
+    private void trailParticles() {
+        this.level().addParticle(ParticleTypes.BUBBLE, this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+        this.level().addParticle(ParticleTypes.BUBBLE, this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+        this.level().addParticle(ParticleTypes.SPLASH, this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+    }
+
+    private void returnTick() {
+        this.setNoPhysics(true);
+        this.setNoGravity(true);
+
+        Entity ownerEntity = this.getOwner();
+        Player owner = ownerEntity instanceof Player player ? player : null;
+        if (owner == null || !owner.isAlive() || owner.level() != this.level()) {
+            if (!this.level().isClientSide()) {
+                if (this.pickup != AbstractArrow.Pickup.CREATIVE_ONLY) {
+                    this.dropHarpoon();
+                }
+                this.discard();
+            }
+            return;
+        }
+
+        Vec3 target = owner.getEyePosition().subtract(0.0, 0.3, 0.0);
+        Vec3 delta = target.subtract(this.position());
+        double distance = delta.length();
+        if (distance < 1.8) {
+            if (!this.level().isClientSide()) {
+                if (this.pickup != AbstractArrow.Pickup.CREATIVE_ONLY) {
+                    this.giveBack(owner);
+                }
+                this.playSound(SoundEvents.ITEM_PICKUP, 0.5F, 1.3F);
+                this.discard();
+            }
+            return;
+        }
+
+        Vec3 direction = delta.scale(1.0 / distance);
+        this.setDeltaMovement(direction.scale(1.65));
+        this.setPos(this.getX() + direction.x * 1.65, this.getY() + direction.y * 1.65,
+                this.getZ() + direction.z * 1.65);
+        this.setYRot((float) (Mth.atan2(-direction.x, -direction.z) * 180.0F / (float) Math.PI));
+        this.setXRot((float) (Mth.atan2(direction.y, direction.horizontalDistance()) * 180.0F / (float) Math.PI));
+    }
+
+    private void giveBack(Player owner) {
+        ItemStack stack = this.returnStack().copy();
+        if (stack.isEmpty()) {
+            return;
+        }
+        if (owner.getMainHandItem().isEmpty()) {
+            owner.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        } else if (!owner.getInventory().add(stack)) {
+            //? if >=1.21.11 {
+            /*if (owner.level() instanceof ServerLevel serverLevel) {
+                owner.spawnAtLocation(serverLevel, stack);
+            }
+            *///?} else {
+            owner.drop(stack, false);
+            //?}
+        }
+    }
+
+    private void dropHarpoon() {
+        ItemStack stack = this.returnStack();
+        if (stack.isEmpty()) {
+            return;
+        }
+        //? if >=1.21.11 {
+        /*if (this.level() instanceof ServerLevel serverLevel) {
+            this.spawnAtLocation(serverLevel, stack);
+        }
+        *///?} else {
+        this.spawnAtLocation(stack);
+        //?}
+    }
+
+    private ItemStack returnStack() {
+        //? if >=1.21 {
+        return this.getPickupItem();
+        //?} else {
+        /*return this.harpoonStack;
+        *///?}
+    }
+
+    @Override
+    public void onHitEntity(EntityHitResult hit) {
+        if (this.dealtDamage || this.isReturning()) {
+            return;
+        }
+        if (!(hit.getEntity() instanceof LivingEntity target)) {
+            return;
+        }
+        this.dealtDamage = true;
+
+        boolean inWater = this.isInWater() || target.isInWater() || this.thrownUnderwater;
+        float damage = damageFor(target, inWater);
+
+        if (!this.level().isClientSide()) {
+            Entity ownerEntity = this.getOwner();
+            DamageSource source = this.damageSources().arrow(this, ownerEntity != null ? ownerEntity : this);
+            //? if >=1.21.11 {
+            /*if (this.level() instanceof ServerLevel serverLevel) {
+                target.hurtServer(serverLevel, source, damage);
+            }
+            *///?} else {
+            target.hurt(source, damage);
+            //?}
+
+            this.playSound(SoundEvents.TRIDENT_HIT, 1.0F, 1.0F);
+            if (inWater) {
+                this.playSound(SoundEvents.PLAYER_SPLASH, 0.7F, 1.15F);
+                this.hitParticles(ParticleTypes.SPLASH, 10);
+                this.hitParticles(ParticleTypes.BUBBLE, 8);
+            }
+
+            if (ownerEntity != null) {
+                Vec3 pull = ownerEntity.position().subtract(target.position()).normalize();
+                if (target.isAlive()) {
+                    target.setDeltaMovement(pull.scale(0.85).add(0.0, 0.15, 0.0));
+                    //? if <1.21.11 {
+                    target.hurtMarked = true;
+                    //?}
+                } else {
+                    for (ItemEntity item : this.level().getEntitiesOfClass(ItemEntity.class,
+                            target.getBoundingBox().inflate(3.0))) {
+                        item.setDeltaMovement(pull.scale(0.95).add(0.0, 0.25, 0.0));
+                    }
+                }
+            }
+        }
+
+        this.setReturning(true);
+    }
+
+    private void hitParticles(net.minecraft.core.particles.SimpleParticleType type, int count) {
+        for (int i = 0; i < count; i++) {
+            double dx = (this.random.nextDouble() - 0.5) * 0.8;
+            double dy = (this.random.nextDouble() - 0.5) * 0.8;
+            double dz = (this.random.nextDouble() - 0.5) * 0.8;
+            this.level().addParticle(type, this.getX() + dx, this.getY() + dy, this.getZ() + dz,
+                    dx * 0.3, dy * 0.3, dz * 0.3);
+        }
+    }
+
+    @Override
+    protected void onHitBlock(BlockHitResult hit) {
+        if (this.isReturning()) {
+            return;
+        }
+        this.playSound(SoundEvents.TRIDENT_HIT_GROUND, 0.8F, 1.1F);
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setReturning(true);
+    }
+
+    /** 水中文脈かと水棲かから、当たった時の威力を選ぶ（単位テスト用に純粋な形でも公開）。 */
+    public static float damageValue(boolean inWaterContext, boolean aquatic) {
+        return GatherRules.harpoonDamage(inWaterContext, aquatic);
+    }
+
+    public static float damageFor(LivingEntity target, boolean inWaterContext) {
+        return damageValue(inWaterContext, isAquatic(target));
+    }
+
+    public static boolean isAquatic(LivingEntity target) {
+        if (target instanceof RiceFish) {
+            return true;
+        }
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getPath();
+        return AQUATIC_IDS.contains(id);
+    }
+
+    //? if >=1.21 {
+    @Override
+    protected ItemStack getDefaultPickupItem() {
+        return new ItemStack(ModItems.HARPOON.get());
+    }
+    //?} else {
+    /*@Override
+    protected ItemStack getPickupItem() {
+        return this.harpoonStack;
+    }
+    *///?}
+
+    //? if >=1.21.11 {
+    /*@Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("FlightTicks", this.flightTicks);
+        output.putBoolean("ThrownUnderwater", this.thrownUnderwater);
+        output.putBoolean("DealtDamage", this.dealtDamage);
+        output.putBoolean("Returning", this.isReturning());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.flightTicks = input.getIntOr("FlightTicks", 0);
+        this.thrownUnderwater = input.getBooleanOr("ThrownUnderwater", false);
+        this.dealtDamage = input.getBooleanOr("DealtDamage", false);
+        this.setReturning(input.getBooleanOr("Returning", false));
+        this.harpoonStack = this.getPickupItem();
+    }
+    *///?} else if >=1.21 {
+    @Override
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putInt("FlightTicks", this.flightTicks);
+        compound.putBoolean("ThrownUnderwater", this.thrownUnderwater);
+        compound.putBoolean("DealtDamage", this.dealtDamage);
+        compound.putBoolean("Returning", this.isReturning());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.flightTicks = compound.getInt("FlightTicks");
+        this.thrownUnderwater = compound.getBoolean("ThrownUnderwater");
+        this.dealtDamage = compound.getBoolean("DealtDamage");
+        this.setReturning(compound.getBoolean("Returning"));
+        this.harpoonStack = this.getPickupItem();
+    }
+    //?} else {
+    /*@Override
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putInt("FlightTicks", this.flightTicks);
+        compound.putBoolean("ThrownUnderwater", this.thrownUnderwater);
+        compound.putBoolean("DealtDamage", this.dealtDamage);
+        compound.putBoolean("Returning", this.isReturning());
+        compound.put("Harpoon", this.harpoonStack.save(new CompoundTag()));
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.flightTicks = compound.getInt("FlightTicks");
+        this.thrownUnderwater = compound.getBoolean("ThrownUnderwater");
+        this.dealtDamage = compound.getBoolean("DealtDamage");
+        this.setReturning(compound.getBoolean("Returning"));
+        if (compound.contains("Harpoon")) {
+            this.harpoonStack = ItemStack.of(compound.getCompound("Harpoon"));
+        }
+    }
+    *///?}
+}

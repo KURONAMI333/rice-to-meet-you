@@ -76,6 +76,13 @@ public final class ModEntities {
             () -> EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC)
                     .sized(0.001f, 0.001f).noSave().build(key("seat")));
 
+    public static final RegistryHolder<EntityType<com.kuronami.ricetomeetyou.gather.ThrownHarpoonEntity>> THROWN_HARPOON =
+            ENTITY_TYPES.register("thrown_harpoon",
+                    () -> EntityType.Builder.<com.kuronami.ricetomeetyou.gather.ThrownHarpoonEntity>of(
+                            com.kuronami.ricetomeetyou.gather.ThrownHarpoonEntity::new, MobCategory.MISC)
+                            .sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20)
+                            .build(key("thrown_harpoon")));
+
     private ModEntities() {
     }
 

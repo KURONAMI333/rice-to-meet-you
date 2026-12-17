@@ -133,6 +133,8 @@ public class RiceToMeetYouNeoForge {
         //?}
             modEventBus.addListener(FishRenderers::registerLayers);
             modEventBus.addListener(FishRenderers::register);
+            modEventBus.addListener(com.kuronami.ricetomeetyou.client.ThrownHarpoonRenderers::registerLayers);
+            modEventBus.addListener(com.kuronami.ricetomeetyou.client.ThrownHarpoonRenderers::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.FishTankRenderers::register);
             modEventBus.addListener(WagyuRenderer::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.SeatRenderers::register);

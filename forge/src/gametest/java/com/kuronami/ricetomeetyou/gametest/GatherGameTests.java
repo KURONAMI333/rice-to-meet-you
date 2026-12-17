@@ -6,9 +6,8 @@ import com.kuronami.ricetomeetyou.fish.FishSizes;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.fish.FishTier;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
-import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.gather.GatherRules;
-import com.kuronami.ricetomeetyou.gather.HarpoonItem;
+import com.kuronami.ricetomeetyou.gather.ThrownHarpoonEntity;
 import com.kuronami.ricetomeetyou.gather.TrapBlock;
 import com.kuronami.ricetomeetyou.gather.TrapBlockEntity;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
@@ -43,32 +42,74 @@ public class GatherGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void chargedHarpoonInWaterKillsFishInOneBlow(GameTestHelper helper) {
+    public static void chargedHarpoonInWaterThrowsAndAquaticHitIsStrongest(GameTestHelper helper) {
         fillWater(helper);
-        var fish = strike(helper, 0);
-        helper.assertTrue(!fish.isAlive(), "a full charge in water should kill the fish in one blow");
+        Player player = player(helper);
+        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        held.getItem().releaseUsing(held, helper.getLevel(), player, 0);
+
+        List<ThrownHarpoonEntity> thrown = thrownHarpoons(helper);
+        helper.assertTrue(!thrown.isEmpty(), "a fully charged harpoon in water should throw an entity");
+        helper.assertTrue(thrown.get(0).getWaterInertia() >= 0.98F,
+                "the thrown harpoon should barely slow down in water");
+
+        var fish = helper.spawn(ModEntities.MACKEREL.get(), FISH);
+        helper.assertTrue(ThrownHarpoonEntity.damageFor(fish, true) == GatherRules.HARPOON_AQUATIC_DAMAGE,
+                "an aquatic target in water should take the aquatic damage");
+        helper.assertTrue(ThrownHarpoonEntity.damageFor(fish, false) == GatherRules.HARPOON_LAND_DAMAGE,
+                "the same target on land should only take the land damage");
         helper.succeed();
     }
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void unchargedHarpoonOnlyWounds(GameTestHelper helper) {
+    public static void unchargedHarpoonDoesNotThrow(GameTestHelper helper) {
         fillWater(helper);
-        var fish = strike(helper, GatherRules.HARPOON_CHARGE_TICKS);
-        helper.assertTrue(fish.isAlive(), "an uncharged harpoon should not kill the fish");
-        helper.assertTrue(fish.getHealth() < fish.getMaxHealth(), "an uncharged harpoon should still injure the fish");
+        Player player = player(helper);
+        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        held.getItem().releaseUsing(held, helper.getLevel(), player, 72000 - 5);
+        helper.assertTrue(thrownHarpoons(helper).isEmpty(),
+                "a harpoon held for less than the charge time should not be thrown");
         helper.succeed();
     }
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void harpoonOnLandOnlyWounds(GameTestHelper helper) {
-        var player = player(helper);
+    public static void harpoonOnLandThrowsButStaysWeak(GameTestHelper helper) {
+        Player player = player(helper);
+        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        held.getItem().releaseUsing(held, helper.getLevel(), player, 0);
+        helper.assertTrue(!thrownHarpoons(helper).isEmpty(),
+                "a charged harpoon should still be thrown on land");
+        var fish = helper.spawn(ModEntities.MACKEREL.get(), FISH);
+        helper.assertTrue(ThrownHarpoonEntity.damageFor(fish, false) == GatherRules.HARPOON_LAND_DAMAGE,
+                "a harpoon on land should only deal the land damage");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void thrownHarpoonHitsFishAndReturnsToHand(GameTestHelper helper) {
+        fillWater(helper);
+        Player player = player(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         var fish = helper.spawn(ModEntities.MACKEREL.get(), FISH);
         fish.setHealth(fish.getMaxHealth());
-        ItemStack harpoon = ModItems.HARPOON.get().getDefaultInstance();
-        harpoon.getItem().releaseUsing(harpoon, helper.getLevel(), player, 0);
-        helper.assertTrue(fish.isAlive(), "a harpoon on land should not kill the fish");
+
+        ThrownHarpoonEntity harpoon = new ThrownHarpoonEntity(helper.getLevel(), player,
+                new ItemStack(ModItems.HARPOON.get()));
+        harpoon.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
+        harpoon.setThrownUnderwater(true);
+        harpoon.onHitEntity(new net.minecraft.world.phys.EntityHitResult(fish));
+
+        helper.assertTrue(harpoon.isReturning(), "a harpoon that hits a fish should start returning");
+
+        for (int i = 0; i < 80 && !harpoon.isRemoved(); i++) {
+            harpoon.tick();
+        }
+        helper.assertTrue(harpoon.isRemoved(), "the returning harpoon should reach the owner and be picked up");
+        helper.assertTrue(player.getMainHandItem().getItem() == ModItems.HARPOON.get(),
+                "the returning harpoon should come back to the owner's hand");
         helper.succeed();
     }
 
@@ -215,6 +256,11 @@ public class GatherGameTests {
         }
     }
 
+    private static List<ThrownHarpoonEntity> thrownHarpoons(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(ThrownHarpoonEntity.class,
+                new AABB(helper.absolutePos(PLAYER)).inflate(6));
+    }
+
     private static Player player(GameTestHelper helper) {
         Player player = helper.makeMockSurvivalPlayer();
         player.setPos(Vec3.atCenterOf(helper.absolutePos(PLAYER)));
@@ -222,15 +268,6 @@ public class GatherGameTests {
         player.setYRot(0.0F);
         player.setItemInHand(InteractionHand.MAIN_HAND, ModItems.HARPOON.get().getDefaultInstance());
         return player;
-    }
-
-    private static RiceFish strike(GameTestHelper helper, int timeLeft) {
-        Player player = player(helper);
-        var fish = helper.spawn(ModEntities.MACKEREL.get(), FISH);
-        fish.setHealth(fish.getMaxHealth());
-        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
-        held.getItem().releaseUsing(held, helper.getLevel(), player, timeLeft);
-        return fish;
     }
 
     private static TrapBlockEntity placeTrap(GameTestHelper helper, Block block) {

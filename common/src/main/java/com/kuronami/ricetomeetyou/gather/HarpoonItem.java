@@ -1,24 +1,38 @@
 package com.kuronami.ricetomeetyou.gather;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 //? if >=1.21.11 {
-/* import net.minecraft.world.InteractionResult;
+/*import net.minecraft.world.InteractionResult;
 *///?} else {
 import net.minecraft.world.InteractionResultHolder;
 //?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+*///?} else {
+import net.minecraft.world.entity.projectile.AbstractArrow;
+//?}
 import net.minecraft.world.item.Item;
+//? if >=1.21.11 {
+/*import net.minecraft.world.item.ItemUseAnimation;
+*///?} else {
+import net.minecraft.world.item.UseAnim;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.sounds.SoundEvents;
 
 /**
- * 銛（DESIGN 2026-11-19「漁の細部」）。水中で溜めて突き、投げない。届きが長く一撃が重いので
- * マグロなど大物を仕留める。陸上・溜め不足では普通の近接程度の威力しか出ない。
+ * 銛（DESIGN 2026-11-19「漁の細部」、2026-12-17 に投擲式へ刷新）。溜めて投げると
+ * {@link ThrownHarpoonEntity} が飛び、水中では水棲の相手に圧倒的な火力を出す。
+ * 投げた銛はロープで手元へ戻ってくる。陸上では普通の近接程度の威力しか出ない。
  */
 public final class HarpoonItem extends Item {
 
@@ -27,50 +41,145 @@ public final class HarpoonItem extends Item {
     }
 
     //? if >=1.21 {
+    @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
-        return GatherRules.HARPOON_CHARGE_TICKS;
+        return 72000;
     }
     //?} else {
     /*@Override
     public int getUseDuration(ItemStack stack) {
-        return GatherRules.HARPOON_CHARGE_TICKS;
+        return 72000;
     }
     *///?}
 
     //? if >=1.21.11 {
-    /* public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    /*@Override
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.SPEAR;
+    }
     *///?} else {
+    @Override
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.SPEAR;
+    }
+    //?}
+
+    //? if >=1.21.11 {
+    /*@Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    *///?} else {
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
     //?}
         ItemStack stack = player.getItemInHand(hand);
         player.startUsingItem(hand);
         //? if >=1.21.11 {
-        /* return InteractionResult.CONSUME;
+        /*return InteractionResult.CONSUME;
         *///?} else {
         return InteractionResultHolder.consume(stack);
         //?}
     }
 
     //? if >=1.21.11 {
-    /*public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+    /*@Override
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
         releaseHarpoon(stack, level, entity, timeLeft);
         return false;
     }
     *///?} else {
+    @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
         releaseHarpoon(stack, level, entity, timeLeft);
     }
     //?}
 
     private void releaseHarpoon(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-        if (level.isClientSide() || !(entity instanceof Player player)) {
+        if (!(entity instanceof Player player)) {
             return;
         }
-        int charged = GatherRules.HARPOON_CHARGE_TICKS - timeLeft;
-        boolean ready = charged >= GatherRules.HARPOON_CHARGE_TICKS
-                && level.getFluidState(player.blockPosition()).is(FluidTags.WATER);
-        float damage = ready ? GatherRules.HARPOON_WATER_DAMAGE : GatherRules.HARPOON_LAND_DAMAGE;
-        strike(player, damage);
+        int held = 72000 - timeLeft;
+        if (held < GatherRules.HARPOON_CHARGE_TICKS) {
+            return;
+        }
+        if (level.isClientSide()) {
+            return;
+        }
+
+        boolean underwater = player.isInWater()
+                || level.getFluidState(BlockPos.containing(player.getEyePosition())).is(FluidTags.WATER);
+        boolean creative = player.getAbilities().instabuild;
+
+        ItemStack ammo = stack.copy();
+        ammo.setCount(1);
+        if (!creative) {
+            if (stack.isDamageableItem()) {
+            //? if >=1.21.11 {
+            /*ammo.hurtAndBreak(1, player, InteractionHand.MAIN_HAND);
+            *///?} else if >=1.21 {
+            ammo.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+            //?} else {
+            /*ammo.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+            *///?}
+            }
+            stack.shrink(1);
+        }
+        if (ammo.isEmpty()) {
+            return;
+        }
+
+        ThrownHarpoonEntity thrown = new ThrownHarpoonEntity(level, player, ammo);
+        thrown.setThrownUnderwater(underwater);
+        if (underwater) {
+            thrown.setNoGravity(true);
+        }
+        if (creative) {
+            thrown.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+        }
+        float velocity = underwater ? 2.8F : 1.35F;
+        thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, velocity, 0.5F);
+        level.addFreshEntity(thrown);
+        //? if >=1.21 {
+        player.playSound(SoundEvents.TRIDENT_THROW.value(), 0.5F, underwater ? 1.25F : 0.95F);
+        //?} else {
+        /*player.playSound(SoundEvents.TRIDENT_THROW, 0.5F, underwater ? 1.25F : 0.95F);
+        *///?}
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        waterBonus(target, attacker);
+        super.hurtEnemy(stack, target, attacker);
+    }
+    *///?} else {
+    @Override
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        waterBonus(target, attacker);
+        return super.hurtEnemy(stack, target, attacker);
+    }
+    //?}
+
+    private static void waterBonus(LivingEntity target, LivingEntity attacker) {
+        if (!(attacker.isInWater() || target.isInWater())) {
+            return;
+        }
+        Level level = attacker.level();
+        if (level.isClientSide()) {
+            return;
+        }
+        var source = attacker.damageSources().mobAttack(attacker);
+        //? if >=1.21.11 {
+        /*if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            target.hurtServer(serverLevel, source, GatherRules.HARPOON_WATER_MELEE_BONUS);
+        }
+        *///?} else {
+        target.hurt(source, GatherRules.HARPOON_WATER_MELEE_BONUS);
+        //?}
+        attacker.playSound(SoundEvents.PLAYER_SPLASH, 0.5F, 1.3F);
+        for (int i = 0; i < 6; i++) {
+            level.addParticle(ParticleTypes.SPLASH, target.getX(), target.getY() + 0.5, target.getZ(),
+                    (attacker.getRandom().nextDouble() - 0.5) * 0.4, 0.2, (attacker.getRandom().nextDouble() - 0.5) * 0.4);
+        }
     }
 
     /** 向いている方向の届く範囲にいる一番近い生き物を突く。溜め・水中の判定は呼び出し側が行う。 */
@@ -78,7 +187,7 @@ public final class HarpoonItem extends Item {
         Level level = player.level();
         Vec3 center = player.position().add(0.0D, 0.5D, 0.0D);
         Vec3 look = player.getLookAngle();
-        AABB area = new AABB(net.minecraft.core.BlockPos.containing(center))
+        AABB area = new AABB(BlockPos.containing(center))
                 .inflate(GatherRules.HARPOON_REACH + 1.0D);
         Entity target = null;
         double nearest = Double.MAX_VALUE;
@@ -97,7 +206,13 @@ public final class HarpoonItem extends Item {
         if (!(target instanceof LivingEntity living)) {
             return false;
         }
+        //? if >=1.21.11 {
+        /*if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            living.hurtServer(serverLevel, player.damageSources().playerAttack(player), damage);
+        }
+        *///?} else {
         living.hurt(player.damageSources().playerAttack(player), damage);
+        //?}
         return true;
     }
 }
