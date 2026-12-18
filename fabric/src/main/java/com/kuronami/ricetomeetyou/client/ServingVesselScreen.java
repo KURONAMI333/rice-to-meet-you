@@ -1,9 +1,12 @@
 package com.kuronami.ricetomeetyou.client;
 
+import java.util.function.BooleanSupplier;
+
 import com.kuronami.ricetomeetyou.dish.RamenOrderData;
 import com.kuronami.ricetomeetyou.dish.RamenStyles;
 import com.kuronami.ricetomeetyou.serving.ServingVesselMenu;
 
+import net.minecraft.client.gui.Font;
 //? if >=26.1 {
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;
 *///?} else {
@@ -11,8 +14,8 @@ import net.minecraft.client.gui.GuiGraphics;
 //?}
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,20 +24,24 @@ import net.minecraft.world.item.Items;
 public final class ServingVesselScreen extends AbstractContainerScreen<ServingVesselMenu> {
 
     private static final int PAD = 14;
-    private static final int TOP = 26;
-    private static final int BUTTON_W = 136;
-    private static final int BUTTON_H = 20;
-    private static final int STEP = 22;
-    private static final int COLUMN_GAP = 4;
-    private static final int LABEL_PAD = 12;
-    private static final int MIN_BUTTON_W = 48;
-    private static final int ICON_W = 22;
-    private static final int MIN_IMAGE_W = 120;
-    private static final int SCREEN_MARGIN = 4;
+    private static final int HEADER_SEAL_Y = 10;
+    private static final int HEADER_TITLE_Y = 14;
+    private static final int DIVIDER_Y = 28;
+    private static final int TOP = 34;
+    private static final int MAX_BUTTON_W = 180;
+    private static final int BUTTON_H = 22;
+    private static final int STEP = 25;
+    private static final int COLUMN_GAP = 6;
+    private static final int MIN_BUTTON_W = 64;
+    private static final int ICON_X_OFFSET = 4;
+    private static final int TEXT_LEFT_OFFSET = 23;
+    private static final int TEXT_RIGHT_PAD = 5;
+    private static final int MIN_IMAGE_W = 140;
+    private static final int SCREEN_MARGIN = 6;
 
     private int panelWidth = 160;
     private int panelHeight = 96;
-    private int buttonW = BUTTON_W;
+    private int buttonW = MAX_BUTTON_W;
     private int rows = 1;
 
     public ServingVesselScreen(ServingVesselMenu menu, Inventory inventory, Component title) {
@@ -56,22 +63,27 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
         var choices = this.menu.choices();
         // 料理の数に合わせて枠を伸ばし、画面の高さに収まらなければ列を増やす。
         int n = Math.max(1, choices.size());
-        int maxRows = Math.max(1, (this.height - TOP - PAD) / STEP);
+        int maxRows = Math.max(1, (this.height - SCREEN_MARGIN * 2 - TOP - PAD + (STEP - BUTTON_H)) / STEP);
         int columns = (n + maxRows - 1) / maxRows;
         this.rows = (n + columns - 1) / columns;
-        // ボタンの幅は一番長い料理名に合わせ、列を並べて画面の幅を超えるなら縮める（収まらない名前はボタンが流して見せる）。
+
+        // ボタン幅はアイコン領域(x+4..20)と余白・最長料理名から実測し、画面幅を超える場合のみ縮めてスクロール表示する。
         int widest = 0;
         for (String choice : choices) {
-            //? if >=26.1 {
-            /*widest = Math.max(widest, this.font.width(label(choice)) + LABEL_PAD + ICON_W * 2);
-            *///?} else {
-            widest = Math.max(widest, this.font.width(label(choice)) + LABEL_PAD + ICON_W);
-            //?}
+            widest = Math.max(widest, this.font.width(label(choice)) + TEXT_LEFT_OFFSET + TEXT_RIGHT_PAD + 2);
         }
         int fit = (this.width - SCREEN_MARGIN * 2 - PAD * 2 - (columns - 1) * COLUMN_GAP) / columns;
-        this.buttonW = Math.max(MIN_BUTTON_W, Math.min(Math.min(BUTTON_W, widest), fit));
-        this.panelWidth = Math.max(MIN_IMAGE_W, PAD * 2 + columns * buttonW + (columns - 1) * COLUMN_GAP);
-        this.panelHeight = TOP + rows * STEP + PAD - (STEP - BUTTON_H);
+        this.buttonW = Math.max(MIN_BUTTON_W, Math.min(Math.min(MAX_BUTTON_W, widest), fit));
+
+        int titleMinPanelW = PAD * 2 + this.font.width(this.title) + WashokuGuiPanel.SEAL_SIZE + 10;
+        int gridW = columns * this.buttonW + (columns - 1) * COLUMN_GAP;
+        this.panelWidth = Math.max(Math.max(MIN_IMAGE_W, titleMinPanelW), PAD * 2 + gridW);
+        if (columns == 1) {
+            this.buttonW = Math.min(MAX_BUTTON_W, Math.max(this.buttonW, this.panelWidth - PAD * 2));
+            gridW = this.buttonW;
+        }
+        this.panelHeight = TOP + this.rows * STEP - (STEP - BUTTON_H) + PAD;
+
         //? if >=26.1 {
         /*super.init();
         this.leftPos = (this.width - this.panelWidth) / 2;
@@ -83,30 +95,40 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
         //?}
         int x = this.leftPos;
         int y = this.topPos;
+        int gridStartX = x + (this.panelWidth - gridW) / 2;
         for (int i = 0; i < choices.size(); i++) {
             String choice = choices.get(i);
             Component label = label(choice);
             int index = i;
-            addRenderableWidget(new DishChoiceButton(x + PAD + (i / rows) * (buttonW + COLUMN_GAP), y + TOP + (i % rows) * STEP, buttonW, BUTTON_H, label, button -> {
-                // 選択はサーバーのメニュー（clickMenuButton）へ送る。クライアント側は影の表示のためだけに持つ。
-                this.menu.select(index);
-                if (this.minecraft.gameMode != null) {
-                    this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, index);
-                }
-                if ((RamenStyles.ICHIRAN.equals(choice) || RamenStyles.JIRO.equals(choice))
-                        && this.menu.pos() != null && this.minecraft.player != null) {
-                    var pos = this.menu.pos();
-                    // 器の画面をサーバー側でも閉じてから用紙を出す（開いたままだとインベントリ操作が効かなくなる）。
-                    this.minecraft.player.closeContainer();
-                    //? if >=26.2 {
-                    /*this.minecraft.gui.setScreen(new OrderSheetScreen(pos,
-                            RamenOrderData.of(choice, choice, new int[0])));
-                    *///?} else {
-                    this.minecraft.setScreen(new OrderSheetScreen(pos,
-                            RamenOrderData.of(choice, choice, new int[0])));
-                    //?}
-                }
-            }, iconFor(choice)));
+            addRenderableWidget(new DishChoiceButton(
+                    gridStartX + (i / this.rows) * (this.buttonW + COLUMN_GAP),
+                    y + TOP + (i % this.rows) * STEP,
+                    this.buttonW,
+                    BUTTON_H,
+                    label,
+                    button -> {
+                        // 選択はサーバーのメニュー（clickMenuButton）へ送る。クライアント側は影の表示のためだけに持つ。
+                        this.menu.select(index);
+                        if (this.minecraft.gameMode != null) {
+                            this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, index);
+                        }
+                        if ((RamenStyles.ICHIRAN.equals(choice) || RamenStyles.JIRO.equals(choice))
+                                && this.menu.pos() != null && this.minecraft.player != null) {
+                            var pos = this.menu.pos();
+                            // 器の画面をサーバー側でも閉じてから用紙を出す（開いたままだとインベントリ操作が効かなくなる）。
+                            this.minecraft.player.closeContainer();
+                            //? if >=26.2 {
+                            /*this.minecraft.gui.setScreen(new OrderSheetScreen(pos,
+                                    RamenOrderData.of(choice, choice, new int[0])));
+                            *///?} else {
+                            this.minecraft.setScreen(new OrderSheetScreen(pos,
+                                    RamenOrderData.of(choice, choice, new int[0])));
+                            //?}
+                        }
+                    },
+                    this.font,
+                    iconFor(choice),
+                    () -> this.menu.selected() == index));
         }
     }
 
@@ -117,25 +139,35 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
         int x = this.leftPos;
         int y = this.topPos;
         WashokuGuiPanel.drawPanel(graphics, x, y, this.panelWidth, this.panelHeight);
-        WashokuGuiPanel.drawDivider(graphics, x + 12, y + 20, this.panelWidth - 24);
+        WashokuGuiPanel.drawSealStamp(graphics, x + this.panelWidth - PAD - WashokuGuiPanel.SEAL_SIZE, y + HEADER_SEAL_Y);
+        WashokuGuiPanel.drawDivider(graphics, x + 12, y + DIVIDER_Y, this.panelWidth - 24);
     }
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        graphics.text(this.font, this.title, 12, 8, 0xFF2B2218, false);
+        WashokuGuiPanel.drawInkText(graphics, this.font, this.title, PAD, HEADER_TITLE_Y, WashokuGuiPanel.COLOR_TITLE_INK);
     }
     *///?} else {
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        //? if <1.21 {
+        /*this.renderBackground(graphics);
+        *///?}
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = this.leftPos;
         int y = this.topPos;
         WashokuGuiPanel.drawPanel(graphics, x, y, this.imageWidth, this.imageHeight);
-        WashokuGuiPanel.drawDivider(graphics, x + 12, y + 20, this.imageWidth - 24);
+        WashokuGuiPanel.drawSealStamp(graphics, x + this.imageWidth - PAD - WashokuGuiPanel.SEAL_SIZE, y + HEADER_SEAL_Y);
+        WashokuGuiPanel.drawDivider(graphics, x + 12, y + DIVIDER_Y, this.imageWidth - 24);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font, this.title, 12, 8, 0x2B2218, false);
+        WashokuGuiPanel.drawInkText(graphics, this.font, this.title, PAD, HEADER_TITLE_Y, WashokuGuiPanel.COLOR_TITLE_INK);
     }
     //?}
 
@@ -150,34 +182,54 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
 
     private static final class DishChoiceButton extends Button {
 
+        private final Font font;
         private final ItemStack icon;
+        private final BooleanSupplier selected;
 
-        DishChoiceButton(int x, int y, int width, int height, Component message, Button.OnPress onPress, ItemStack icon) {
+        DishChoiceButton(int x, int y, int width, int height, Component message, Button.OnPress onPress,
+                Font font, ItemStack icon, BooleanSupplier selected) {
             super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
+            this.font = font;
             this.icon = icon;
+            this.selected = selected;
+        }
+
+        private WashokuGuiPanel.WoodButtonState state() {
+            if (!this.active) {
+                return WashokuGuiPanel.WoodButtonState.DISABLED;
+            }
+            if (this.selected.getAsBoolean()) {
+                return WashokuGuiPanel.WoodButtonState.SELECTED;
+            }
+            if (this.isHoveredOrFocused()) {
+                return WashokuGuiPanel.WoodButtonState.HOVER;
+            }
+            return WashokuGuiPanel.WoodButtonState.NORMAL;
         }
 
         //? if >=26.1 {
         /*@Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            extractDefaultSprite(graphics);
-            extractScrollingStringOverContents(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE), getMessage(), ICON_W);
+            WashokuGuiPanel.WoodButtonState state = state();
+            WashokuGuiPanel.drawWoodButton(graphics, getX(), getY(), getWidth(), getHeight(), state);
             if (!this.icon.isEmpty()) {
-                graphics.item(this.icon, getX() + 3, getY() + 2);
+                graphics.item(this.icon, getX() + ICON_X_OFFSET, getY() + (getHeight() - 16) / 2);
             }
+            WashokuGuiPanel.drawClippedOrScrollingText(graphics, this.font, getMessage(),
+                    getX() + TEXT_LEFT_OFFSET, getY(), getX() + getWidth() - TEXT_RIGHT_PAD, getY() + getHeight(),
+                    WashokuGuiPanel.woodButtonTextColor(state));
         }
         *///?} else {
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            super.renderWidget(graphics, mouseX, mouseY, partialTick);
+            WashokuGuiPanel.WoodButtonState state = state();
+            WashokuGuiPanel.drawWoodButton(graphics, getX(), getY(), getWidth(), getHeight(), state);
             if (!this.icon.isEmpty()) {
-                graphics.renderItem(this.icon, getX() + 3, getY() + 2);
+                graphics.renderItem(this.icon, getX() + ICON_X_OFFSET, getY() + (getHeight() - 16) / 2);
             }
-        }
-
-        @Override
-        public void renderString(GuiGraphics graphics, net.minecraft.client.gui.Font font, int color) {
-            renderScrollingString(graphics, font, getMessage(), getX() + ICON_W, getY(), getX() + getWidth() - 4, getY() + getHeight(), color);
+            WashokuGuiPanel.drawClippedOrScrollingText(graphics, this.font, getMessage(),
+                    getX() + TEXT_LEFT_OFFSET, getY(), getX() + getWidth() - TEXT_RIGHT_PAD, getY() + getHeight(),
+                    WashokuGuiPanel.woodButtonTextColor(state));
         }
         //?}
     }

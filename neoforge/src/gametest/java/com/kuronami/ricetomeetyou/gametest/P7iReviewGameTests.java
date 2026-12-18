@@ -10,11 +10,13 @@ import com.kuronami.ricetomeetyou.dish.IngredientListData;
 import com.kuronami.ricetomeetyou.dish.KaisendonNaming;
 import com.kuronami.ricetomeetyou.fish.FishSpeciesTags;
 import com.kuronami.ricetomeetyou.fish.FishTags;
+import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.prep.NigiriRecipes;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
 import com.kuronami.ricetomeetyou.prep.PrepTags;
 import com.kuronami.ricetomeetyou.prep.SashimiRules;
+import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
@@ -123,6 +125,33 @@ public class P7iReviewGameTests {
         helper.succeed();
     }
 
+    /** (2) 未知魚から直接出る刺身片にも、捌きの出来が品質として付く（GREAT は特上、MISS は並以下）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void directSashimiQualityFollowsWorkOutcome(GameTestHelper helper) {
+        setUpRun(helper);
+        clearDrops(helper);
+        ItemStack greatPiece = cutFish(helper, new ItemStack(GametestItems.BONITO_FISH.get()),
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT));
+        verify(helper, greatPiece.getItem() == ModItems.SASHIMI_PIECE.get(),
+                "the unknown fish did not become a direct sashimi piece");
+        verify(helper, ModDataComponents.getQuality(greatPiece) == Quality.SUPERB,
+                "a GREAT cut of the unknown fish did not produce a SUPERB piece: "
+                        + ModDataComponents.getQuality(greatPiece));
+        verify(helper, !LiveFish.hasIkejime(greatPiece),
+                "a direct sashimi piece was marked as a live-fish fillet");
+
+        clearDrops(helper);
+        ItemStack missPiece = cutFishWithPlacedKnife(helper, new ItemStack(GametestItems.BONITO_FISH.get()),
+                List.of(CheckOutcome.MISS, CheckOutcome.MISS));
+        verify(helper, missPiece.getItem() == ModItems.SASHIMI_PIECE.get(),
+                "the unknown fish did not become a direct sashimi piece on a MISS cut");
+        verify(helper, ModDataComponents.getQuality(missPiece) == Quality.POOR,
+                "a MISS cut of the unknown fish did not produce a POOR piece: "
+                        + ModDataComponents.getQuality(missPiece));
+        helper.succeed();
+    }
+
     /** (3) ID が salmon で終わるだけの他MODの魚は鮭と名乗らず、汎用名のまま。 */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
@@ -180,23 +209,37 @@ public class P7iReviewGameTests {
         return dish;
     }
 
-    /** 魚を包丁で捌き、落ちた切り身を1枚返す。 */
+    /** 魚を包丁で捌き、落ちた切り身（未知魚は直接の刺身片）を1枚返す。 */
     private static ItemStack cutFish(GameTestHelper helper, ItemStack fish) {
+        return cutFish(helper, fish, List.of(CheckOutcome.GREAT, CheckOutcome.GREAT));
+    }
+
+    private static ItemStack cutFish(GameTestHelper helper, ItemStack fish, List<CheckOutcome> outcomes) {
         BlockPos abs = helper.absolutePos(TABLE);
         BlockState state = helper.getBlockState(TABLE);
         place(helper, state, abs, new ItemStack(ModItems.KNIFE.get()), 0.125D, 1.0D);
+        return cutFishWithPlacedKnife(helper, fish, outcomes);
+    }
+
+    /** 包丁を置いたままの調理台へ魚だけ置いて捌く。2回目の捌きで使う。 */
+    private static ItemStack cutFishWithPlacedKnife(GameTestHelper helper, ItemStack fish, List<CheckOutcome> outcomes) {
+        BlockPos abs = helper.absolutePos(TABLE);
+        BlockState state = helper.getBlockState(TABLE);
         place(helper, state, abs, fish.copy(), 0.625D, 0.5D);
-        completeCut(helper, abs);
+        completeCut(helper, abs, outcomes);
         for (var entity : helper.getEntities(EntityType.ITEM)) {
-            if (entity.getItem().is(PrepTags.FILLETS)) {
+            if (entity.getItem().is(PrepTags.FILLETS) || entity.getItem().getItem() == ModItems.SASHIMI_PIECE.get()) {
                 return entity.getItem().copy();
             }
         }
         return ItemStack.EMPTY;
     }
 
-    /** 切り身を包丁で切って刺身を返す。 */
+    /** 切り身を包丁で切って刺身を返す（既に刺身片ならそのまま返す）。 */
     private static ItemStack cutFillet(GameTestHelper helper, ItemStack fillet) {
+        if (fillet.getItem() == ModItems.SASHIMI_PIECE.get()) {
+            return fillet;
+        }
         BlockPos abs = helper.absolutePos(TABLE);
         BlockState state = helper.getBlockState(TABLE);
         place(helper, state, abs, fillet.copy(), 0.625D, 0.5D);
@@ -210,13 +253,17 @@ public class P7iReviewGameTests {
     }
 
     private static void completeCut(GameTestHelper helper, BlockPos abs) {
+        completeCut(helper, abs, List.of(CheckOutcome.GREAT, CheckOutcome.GREAT));
+    }
+
+    private static void completeCut(GameTestHelper helper, BlockPos abs, List<CheckOutcome> outcomes) {
         BlockState state = helper.getBlockState(TABLE);
         Player bare = mockPlayer(helper, ItemStack.EMPTY, false);
         verify(helper, state.useWithoutItem(helper.getLevel(), bare,
                 hit(abs, 0.625D)) == InteractionResult.SUCCESS, "cut work did not start");
         PrepTableBlockEntity table = helper.getBlockEntity(TABLE);
         var outcome = WorkRecordManager.complete(bare.getUUID(), Vec3.atCenterOf(abs), abs,
-                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), table);
+                outcomes, table);
         verify(helper, outcome.result() == WorkResult.COMPLETED, "cut work was discarded");
     }
 

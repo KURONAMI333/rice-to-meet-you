@@ -9,6 +9,7 @@ import com.kuronami.ricetomeetyou.serving.VesselShape;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.math.Axis;
 
 //? if >=1.21.11 {
 /*import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -34,6 +35,7 @@ import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 //? if >=1.21.11 {
 /*import net.minecraft.resources.Identifier;
@@ -53,6 +55,7 @@ import net.minecraft.world.item.Items;
         public double serveY;
         public double dishY;
         public double shadowY;
+        public Direction facing;
         public List<Cell> cells = List.of();
         public List<Ghost> ghosts = List.of();
     }
@@ -88,6 +91,7 @@ import net.minecraft.world.item.Items;
         Map<Integer, ItemStack> cells = vessel.contents().cellsForPersistence();
         // 座卓など低い天板の上では、器のブロックモデル（*_sink<N>）と同じ分だけ中身も下げる。
         state.sink = VesselBlock.sinkOffset(vessel.getBlockState());
+        state.facing = vessel.getBlockState().getValue(VesselBlock.FACING);
         var grid = vessel.definition().grid();
         VesselShape shape = vessel.definition().shape();
         state.serveY = shape.serveY();
@@ -142,6 +146,9 @@ import net.minecraft.world.item.Items;
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
         pose.translate(0.0D, state.sink, 0.0D);
+        pose.translate(0.5D, 0.0D, 0.5D);
+        pose.rotate(Axis.YP.rotationDegrees(facingDegrees(state.facing)));
+        pose.translate(-0.5D, 0.0D, -0.5D);
         for (Cell cell : state.cells) {
             pose.pushPose();
             if (cell.whole() != null) {
@@ -175,9 +182,27 @@ import net.minecraft.world.item.Items;
         }
         pose.popPose();
     }
+
+    private static float facingDegrees(Direction facing) {
+        return switch (facing) {
+            case EAST -> -90.0F;
+            case SOUTH -> 180.0F;
+            case WEST -> 90.0F;
+            default -> 0.0F;
+        };
+    }
 }
 *///?} else {
 public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEntity> {
+
+    private static float facingDegrees(Direction facing) {
+        return switch (facing) {
+            case EAST -> -90.0F;
+            case SOUTH -> 180.0F;
+            case WEST -> 90.0F;
+            default -> 0.0F;
+        };
+    }
 
     private static int superbLight(int light) {
         return net.minecraft.client.renderer.LightTexture.pack(
@@ -192,8 +217,12 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         Map<Integer, ItemStack> cells = vessel.contents().cellsForPersistence();
         // 座卓など低い天板の上では、器のブロックモデル（*_sink<N>）と同じ分だけ中身も下げる。
         double sink = VesselBlock.sinkOffset(vessel.getBlockState());
+        Direction facing = vessel.getBlockState().getValue(VesselBlock.FACING);
         pose.pushPose();
         pose.translate(0.0D, sink, 0.0D);
+        pose.translate(0.5D, 0.0D, 0.5D);
+        pose.mulPose(Axis.YP.rotationDegrees(facingDegrees(facing)));
+        pose.translate(-0.5D, 0.0D, -0.5D);
         var grid = vessel.definition().grid();
         VesselShape shape = vessel.definition().shape();
         double dishY = shape.serveY() + 0.225D;

@@ -15,6 +15,9 @@ public final class ModParticles {
     public static final RegistryHolder<SimpleParticleType> SHITATSUZUMI =
             PARTICLES.register("shitatsuzumi", () -> new ModParticleType(true));
 
+    public static final RegistryHolder<SimpleParticleType> WASHOKU_STEAM =
+            PARTICLES.register("washoku_steam", () -> new ModParticleType(false));
+
     private ModParticles() {
     }
 

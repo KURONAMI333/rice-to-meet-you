@@ -3,6 +3,8 @@ package com.kuronami.ricetomeetyou.prep;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.kuronami.ricetomeetyou.dish.Ingredient;
+import com.kuronami.ricetomeetyou.dish.IngredientListData;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityRules;
@@ -30,7 +32,15 @@ public final class ExtraPrepSetup {
             }
             return produced;
         });
-        FilletRegistry.registerItems("minecraft:cod", result -> List.of(new ItemStack(ModItems.ARA.get())));
+        FilletRegistry.registerItems("minecraft:cod", result -> {
+            ItemStack sashimi = new ItemStack(ModItems.SASHIMI_PIECE.get(), result.fillets());
+            ModDataComponents.set(sashimi, ModDataComponents.INGREDIENTS,
+                    new IngredientListData(List.of(new Ingredient("minecraft:cod"))));
+            List<ItemStack> produced = new ArrayList<>();
+            produced.add(sashimi);
+            produced.add(new ItemStack(ModItems.ARA.get()));
+            return produced;
+        });
     }
 
     /** 捌いたフグの切り身を包丁で切っててっさにする。出来は作業と活け締めから決め、毒の印を写す。 */

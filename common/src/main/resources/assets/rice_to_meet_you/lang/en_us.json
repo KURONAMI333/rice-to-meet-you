@@ -877,5 +877,18 @@
   "advancements.rice_to_meet_you.rice.pot.description": "A steaming pot",
   "advancements.rice_to_meet_you.rice.ramen.title": "A Bowl of Ramen",
   "advancements.rice_to_meet_you.rice.ramen.description": "Tonkotsu aroma",
-  "message.rice_to_meet_you.prep_table_too_short": "Prep table too short (needs %s blocks)"
+  "message.rice_to_meet_you.prep_table_too_short": "Prep table too short (needs %s blocks)",
+  "tooltip.rice_to_meet_you.harpoon": "Underwater: straight shot, high damage, pulls prey in",
+  "tooltip.rice_to_meet_you.harpoon.2": "On land: short range, low damage, sticks in ground",
+  "tooltip.rice_to_meet_you.iso_chisel": "Fast shellfish and seaweed harvest underwater",
+  "tooltip.rice_to_meet_you.iso_chisel.2": "Pries open underwater rocks for shoreline forage",
+  "tooltip.rice_to_meet_you.iso_goggles": "Reveals shellfish and urchins underwater",
+  "tooltip.rice_to_meet_you.iso_goggles.2": "Iso Wetsuit pair: longer breath, faster swimming",
+  "tooltip.rice_to_meet_you.iso_wetsuit": "Collects underwater block drops automatically",
+  "tooltip.rice_to_meet_you.iso_wetsuit.2": "Iso Goggles pair: longer breath, faster swimming",
+  "tooltip.rice_to_meet_you.knife": "Filleting and cutting fish at the prep table",
+  "tooltip.rice_to_meet_you.noodle_strainer": "Draining noodles from a pot",
+  "tooltip.rice_to_meet_you.chasen": "Whisking matcha in a bowl",
+  "tooltip.rice_to_meet_you.kakigori_shaver": "Shaving ice at the prep table",
+  "tooltip.rice_to_meet_you.taiyaki_mold": "Prep Table: mold taiyaki"
 }

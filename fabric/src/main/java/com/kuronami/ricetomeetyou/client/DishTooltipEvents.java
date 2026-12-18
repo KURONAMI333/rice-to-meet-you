@@ -36,6 +36,7 @@ public final class DishTooltipEvents {
     }
 
     public static void addEffectLines(ItemStack stack, java.util.List<net.minecraft.network.chat.Component> tooltip) {
+        WashokuItemTooltips.append(stack, tooltip);
         if (!DishEffects.isCatalogDish(stack)) {
             return;
         }

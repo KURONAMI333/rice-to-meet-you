@@ -1,0 +1,297 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "rice_to_meet_you:block/furniture/yatai",
+    "particle": "rice_to_meet_you:block/furniture/mat_wood"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            2.0,
+            3.0,
+            2.25
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            2.0,
+            7.0,
+            2.25
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            5.0,
+            3.0,
+            7.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            5.0,
+            7.0,
+            7.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        1
+      ],
+      "to": [
+        16,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            2.25,
+            3.0,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            2.25,
+            7.0,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            5.125,
+            3.0,
+            6.875
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            5.125,
+            7.0,
+            6.875
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        30,
+        -1
+      ],
+      "to": [
+        16,
+        32,
+        17
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            0.0,
+            3.0,
+            0.25
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            0.0,
+            7.0,
+            0.25
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            4.875,
+            3.0,
+            7.125
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            4.875,
+            7.0,
+            7.125
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        26,
+        0
+      ],
+      "to": [
+        16,
+        30,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            0.25,
+            3.0,
+            0.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            0.25,
+            7.0,
+            0.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            5.0,
+            3.0,
+            5.125
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            6.875,
+            7.0,
+            7.0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        -2.5,
+        0
+      ],
+      "scale": [
+        0.36,
+        0.36,
+        0.36
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        -2,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.15,
+        0.15,
+        0.15
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.2,
+        0.2,
+        0.2
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.2,
+        0.2,
+        0.2
+      ]
+    }
+  }
+}

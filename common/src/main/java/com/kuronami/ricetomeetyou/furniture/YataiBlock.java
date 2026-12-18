@@ -1,9 +1,6 @@
 package com.kuronami.ricetomeetyou.furniture;
 
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 屋台。1マスの天板の家具で、挙動は {@link TableFurnitureBlock} に任せる。
@@ -15,11 +12,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public final class YataiBlock extends TableFurnitureBlock {
 
-    private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(0, 14, 0, 16, 16, 16),
-            Block.box(1, 0, 1, 15, 14, 15));
-
     public YataiBlock() {
-        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), "yatai");
+        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), "yatai", true);
     }
 }

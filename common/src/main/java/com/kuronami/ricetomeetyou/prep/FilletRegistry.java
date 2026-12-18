@@ -6,8 +6,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.dish.Ingredient;
+import com.kuronami.ricetomeetyou.dish.IngredientListData;
 import com.kuronami.ricetomeetyou.fish.FishSpeciesTags;
 import com.kuronami.ricetomeetyou.fish.FishTags;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
+import com.kuronami.ricetomeetyou.register.ModItems;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
@@ -90,14 +95,32 @@ public final class FilletRegistry {
         if (stack.is(PrepTags.FILLET_EXCLUSIONS)) {
             return null;
         }
-        // 魚種タグへ広げるのをやめた #c:foods/raw_fish の受け口。知らない魚は今まで通りマグロと同じ捌き方で
-        // 切り身にする。切り身の具は元の魚 ID のままで、握り・効果には使わない（SashimiRules / NigiriRecipes）。
-        if (stack.is(FishTags.COMMON_RAW_FISH)
-                && !BuiltInRegistries.ITEM.getKey(fish).getNamespace()
-                        .equals(com.kuronami.ricetomeetyou.RiceToMeetYou.MODID)) {
-            return TAG_PRODUCERS.get(FishTags.RAW_TUNA);
+        String fishId = BuiltInRegistries.ITEM.getKey(fish).toString();
+        if (isOrnamentalExclusion(fishId)) {
+            return null;
+        }
+        // 魚種タグへ広げるのをやめた #c:foods/raw_fish の受け口。知らない魚は切り身を経ずに直接刺身の具へする。
+        // 具は元の魚 ID のままで、握り・効果には使わない（SashimiRules / NigiriRecipes）。
+        if (isForeignRawFishFallback(fishId, stack.is(FishTags.COMMON_RAW_FISH))) {
+            return result -> {
+                ItemStack piece = new ItemStack(ModItems.SASHIMI_PIECE.get(), result.fillets());
+                ModDataComponents.set(piece, ModDataComponents.INGREDIENTS,
+                        new IngredientListData(List.of(new Ingredient(fishId))));
+                return List.of(piece);
+            };
         }
         return null;
+    }
+
+    /** 観賞魚など、見た目が魚でも捌いて食べる対象にしないもの。 */
+    static boolean isOrnamentalExclusion(String itemId) {
+        return "minecraft:tropical_fish".equals(itemId);
+    }
+
+    /** 他MODの {@code #c:foods/raw_fish} を、元の魚を具にした刺身へ直接受けるか。 */
+    static boolean isForeignRawFishFallback(String itemId, boolean inCommonRawFishTag) {
+        return inCommonRawFishTag
+                && !itemId.startsWith(com.kuronami.ricetomeetyou.RiceToMeetYou.MODID + ":");
     }
 
     public static List<ItemStack> produceAll(Item fish, CuttingRules.Result result) {

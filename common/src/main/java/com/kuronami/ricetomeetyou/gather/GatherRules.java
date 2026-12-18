@@ -9,8 +9,14 @@ public final class GatherRules {
     public static final float HARPOON_WATER_DAMAGE = 24.0F;
     /** 水中で水棲の相手に当てた時の威力（魚・イカ・ガーディアン等に圧倒的な火力）。 */
     public static final float HARPOON_AQUATIC_DAMAGE = 36.0F;
-    /** 陸上、または水中文脈でないときの威力（普通の近接程度）。 */
-    public static final float HARPOON_LAND_DAMAGE = 6.0F;
+    /** 陸上、または水中文脈でないときの威力（水棲の魚でも陸ではわずかしか減らない）。 */
+    public static final float HARPOON_LAND_DAMAGE = 2.0F;
+    /** 水中で投げた銛の初速（水の抵抗をほぼ受けない直線）。 */
+    public static final float HARPOON_WATER_VELOCITY = 2.8F;
+    /** 陸上で投げた銛の初速（数ブロック先で落ちる程度）。 */
+    public static final float HARPOON_LAND_VELOCITY = 0.65F;
+    /** 陸上で投げた銛に足す重力（バニラの矢の0.05に加算し、3〜4ブロックで落ちる）。 */
+    public static final double HARPOON_LAND_EXTRA_GRAVITY = 0.07D;
     /** 水中で近接した時の追加ダメージ。 */
     public static final float HARPOON_WATER_MELEE_BONUS = 10.0F;
     /** 投げた銛が戻り始めるまでの飛行時間（tick）。 */
@@ -27,6 +33,21 @@ public final class GatherRules {
             return HARPOON_WATER_DAMAGE;
         }
         return HARPOON_LAND_DAMAGE;
+    }
+
+    /** 水中か陸かで投げる時の初速を選ぶ。 */
+    public static float harpoonVelocity(boolean underwater) {
+        return underwater ? HARPOON_WATER_VELOCITY : HARPOON_LAND_VELOCITY;
+    }
+
+    /** 命中した相手を手元へ引き寄せるか（水中の時だけ）。 */
+    public static boolean harpoonPulls(boolean inWaterContext) {
+        return inWaterContext;
+    }
+
+    /** 命中後にロープで自動的に手元へ戻るか（水中の時だけ。陸では落ちて拾う）。 */
+    public static boolean harpoonAutoReturns(boolean inWaterContext) {
+        return inWaterContext;
     }
 
     /** 仕掛けに1匹入るまでに待つ間隔（tick、試作値1分。網は上限4匹で約4分で満杯）。仕掛けて待つ遊びなので短くしすぎない。 */

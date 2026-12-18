@@ -120,19 +120,17 @@ public class P7CommonTagGameTests {
                 "the stand-in fish entered our tuna species tag: item=" + fishId);
 
         setUpRun(helper);
-        List<ItemStack> fillets = cutFish(helper, fish);
-        verify(helper, !fillets.isEmpty(),
-                "cutting the stand-in fish from #c:foods/raw_fish dropped no fillet: item=" + fishId);
-        ItemStack fillet = fillets.get(0);
-        verify(helper, SashimiRules.sourceFor(fillet).equals(fishId),
-                "the fillet took a species neta instead of the unknown fish: source="
-                        + SashimiRules.sourceFor(fillet) + " fish=" + fishId);
-        verify(helper, !NigiriRecipes.accepts(fillet),
+        List<ItemStack> pieces = cutFish(helper, fish);
+        verify(helper, !pieces.isEmpty(),
+                "cutting the stand-in fish from #c:foods/raw_fish dropped no sashimi piece: item=" + fishId);
+        ItemStack piece = pieces.get(0);
+        verify(helper, piece.is(ModItems.SASHIMI_PIECE.get()),
+                "the unknown fish did not become a sashimi piece: item=" + piece);
+        verify(helper, SashimiRules.sourceFor(piece).equals(fishId),
+                "the sashimi piece took a species neta instead of the unknown fish: source="
+                        + SashimiRules.sourceFor(piece) + " fish=" + fishId);
+        verify(helper, !NigiriRecipes.accepts(piece),
                 "the unknown fish from #c:foods/raw_fish could be gripped into nigiri: item=" + fishId);
-
-        helper.getEntities(EntityType.ITEM).forEach(entity -> entity.discard());
-        ItemStack piece = cutFillet(helper, fillet);
-        verify(helper, !piece.isEmpty(), "cutting the unknown fish fillet dropped no sashimi piece");
         verify(helper, assembleSashimi(helper, piece, fishId),
                 "the unknown fish from #c:foods/raw_fish was not accepted as sashimi");
         helper.succeed();
@@ -198,27 +196,15 @@ public class P7CommonTagGameTests {
         place(helper, state, abs, new ItemStack(ModItems.KNIFE.get()), 0.125D, 1.0D);
         place(helper, state, abs, fish.copy(), 0.625D, 0.5D);
         completeCut(helper, abs);
-        List<ItemStack> fillets = new ArrayList<>();
+        List<ItemStack> stacks = new ArrayList<>();
         for (var entity : helper.getEntities(EntityType.ITEM)) {
             ItemStack stack = entity.getItem();
-            if (stack.is(ModItems.TUNA_AKAMI_FILLET.get()) || stack.is(ModItems.TUNA_TORO_FILLET.get())) {
-                fillets.add(stack.copy());
+            if (stack.is(ModItems.TUNA_AKAMI_FILLET.get()) || stack.is(ModItems.TUNA_TORO_FILLET.get())
+                    || stack.is(ModItems.SASHIMI_PIECE.get())) {
+                stacks.add(stack.copy());
             }
         }
-        return fillets;
-    }
-
-    private static ItemStack cutFillet(GameTestHelper helper, ItemStack fillet) {
-        BlockPos abs = helper.absolutePos(TABLE);
-        BlockState state = helper.getBlockState(TABLE);
-        place(helper, state, abs, fillet.copy(), 0.625D, 0.5D);
-        completeCut(helper, abs);
-        for (var entity : helper.getEntities(EntityType.ITEM)) {
-            if (entity.getItem().getItem() == ModItems.SASHIMI_PIECE.get()) {
-                return entity.getItem();
-            }
-        }
-        return ItemStack.EMPTY;
+        return stacks;
     }
 
     private static void completeCut(GameTestHelper helper, BlockPos abs) {

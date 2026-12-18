@@ -258,7 +258,7 @@ public class P2C5DishGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void codButcheringGivesOnlyAra(GameTestHelper helper) {
+    public static void codButcheringGivesSashimiAndAra(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         for (int x = 0; x < 4; x++) {
             helper.setBlock(new BlockPos(x, 1, 1), ModBlocks.PREP_TABLE.get());
@@ -270,7 +270,21 @@ public class P2C5DishGameTests {
         cutWith(table, absolute, Quality.SUPERB);
         check(helper, countDrops(helper, ModItems.ARA.get()) == 1, "butchering cod must give exactly one ara");
         check(helper, countDrops(helper, Items.COD) == 0, "the cod was not consumed");
-        check(helper, countFilletDrops(helper) == 0, "cod gave a fillet, but only ara is expected");
+        check(helper, countFilletDrops(helper) == 0, "cod must not give a fish fillet");
+        check(helper, countDrops(helper, ModItems.TUNA_AKAMI_FILLET.get()) == 0
+                && countDrops(helper, ModItems.SEA_BREAM_FILLET.get()) == 0,
+                "cod gave another fish's fillet");
+        int sashimi = 0;
+        for (var drop : helper.getEntities(EntityType.ITEM)) {
+            ItemStack stack = drop.getItem();
+            if (stack.is(ModItems.SASHIMI_PIECE.get())) {
+                sashimi += stack.getCount();
+                var ingredients = ModDataComponents.getIngredients(stack);
+                check(helper, ingredients.size() == 1 && ingredients.get(0).id().equals("minecraft:cod"),
+                        "cod sashimi must carry minecraft:cod as its ingredient: " + ingredients);
+            }
+        }
+        check(helper, sashimi == 2, "medium cod must give two sashimi pieces, got " + sashimi);
         check(helper, table.material().isEmpty(), "the cod is still on the table");
         helper.succeed();
     }

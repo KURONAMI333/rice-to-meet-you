@@ -30,26 +30,44 @@ public final class EffectParticleProviders {
     @SubscribeEvent
     public static void register(RegisterParticleProvidersEvent event) {
         //? if >=1.21.11 {
-        /*ParticleResources.SpriteParticleRegistration<SimpleParticleType> registration =
-                sprites -> provider(sprites);
+        /*ParticleResources.SpriteParticleRegistration<SimpleParticleType> shitatsuzumi =
+                sprites -> shitatsuzumiProvider(sprites);
+        ParticleResources.SpriteParticleRegistration<SimpleParticleType> steam =
+                sprites -> steamProvider(sprites);
         *///?} else {
-        SpriteParticleRegistration<SimpleParticleType> registration = EffectParticleProviders::provider;
+        SpriteParticleRegistration<SimpleParticleType> shitatsuzumi =
+                EffectParticleProviders::shitatsuzumiProvider;
+        SpriteParticleRegistration<SimpleParticleType> steam =
+                EffectParticleProviders::steamProvider;
         //?}
-        event.registerSpriteSet(ModParticles.SHITATSUZUMI.get(), registration);
+        event.registerSpriteSet(ModParticles.SHITATSUZUMI.get(), shitatsuzumi);
+        event.registerSpriteSet(ModParticles.WASHOKU_STEAM.get(), steam);
     }
 
     //? if >=1.21.11 {
-    /*private static ParticleProvider<SimpleParticleType> provider(net.minecraft.client.particle.SpriteSet sprites) {
+    /*private static ParticleProvider<SimpleParticleType> shitatsuzumiProvider(
+            net.minecraft.client.particle.SpriteSet sprites) {
         return (type, level, x, y, z, dx, dy, dz, random) ->
                 new ShitatsuzumiParticle(level, x, y, z, dx, dy, dz, sprites);
     }
+
+    private static ParticleProvider<SimpleParticleType> steamProvider(
+            net.minecraft.client.particle.SpriteSet sprites) {
+        return (type, level, x, y, z, dx, dy, dz, random) ->
+                new WashokuSteamParticle(level, x, y, z, dx, dy, dz, sprites);
+    }
     *///?} else {
-    private static ParticleProvider<SimpleParticleType> provider(SpriteSet sprites) {
+    private static ParticleProvider<SimpleParticleType> shitatsuzumiProvider(SpriteSet sprites) {
         return (type, level, x, y, z, dx, dy, dz) -> {
             ShitatsuzumiParticle particle = new ShitatsuzumiParticle(level, x, y, z, dx, dy, dz);
             particle.pickSprite(sprites);
             return particle;
         };
+    }
+
+    private static ParticleProvider<SimpleParticleType> steamProvider(SpriteSet sprites) {
+        return (type, level, x, y, z, dx, dy, dz) ->
+                new WashokuSteamParticle(level, x, y, z, dx, dy, dz, sprites);
     }
     //?}
 }

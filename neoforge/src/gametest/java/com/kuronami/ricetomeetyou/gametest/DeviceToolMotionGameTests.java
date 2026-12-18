@@ -18,9 +18,9 @@ public class DeviceToolMotionGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void poundRaisesToThirtyDegreesThenFallsBack(GameTestHelper helper) {
-        // 4周期なので、進み 0.125 でちょうど半周期＝起こし切った姿勢
+        // 4周期。fraction=0.62（progress=0.155）で最大 -38 度まで振り上げ、着地へ戻る
         near(helper, 0.0F, DeviceToolMotion.pose(HandWorkType.POUND, 0.0F).pitchDeg(), "pound start");
-        near(helper, -30.0F, DeviceToolMotion.pose(HandWorkType.POUND, 0.125F).pitchDeg(), "pound half cycle");
+        near(helper, -38.0F, DeviceToolMotion.pose(HandWorkType.POUND, 0.155F).pitchDeg(), "pound peak");
         near(helper, 0.0F, DeviceToolMotion.pose(HandWorkType.POUND, 0.25F).pitchDeg(), "pound one cycle");
         near(helper, 0.0F, DeviceToolMotion.pose(HandWorkType.POUND, 0.5F).pitchDeg(), "pound half way");
         DeviceToolMotion.Pose pose = DeviceToolMotion.pose(HandWorkType.POUND, 0.0F);
@@ -53,17 +53,21 @@ public class DeviceToolMotionGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void turnLiftsAndRaisesTheChopstickTips(GameTestHelper helper) {
-        // 3周期。1周期の半ばで 1.5/16 浮いて箸先を 25 度起こし、周期の終わりで 0 に戻る。
-        // 箸は z に沿って寝ているので、roll（z 軸）では見えない。回すのは pitch（x 軸）だけ。
+        // 3周期。1周期の半ばで 2.0/16 浮いて 28 度起こし、周期の終わりで 0 に戻る。
         near(helper, 0.0D, DeviceToolMotion.pose(HandWorkType.TURN, 0.0F).translateY(), "turn start");
+        // 1/4 周期（progress=1/12）：弧は 0.5 の位置、手首は +10 度、手前へ 0.6/16 すくう。
+        DeviceToolMotion.Pose quarter = DeviceToolMotion.pose(HandWorkType.TURN, 1.0F / 12.0F);
+        double quarterArc = Math.pow(0.5D, 0.85D);
+        near(helper, 2.0D * SIXTEENTH * quarterArc, quarter.translateY(), "turn quarter lift");
+        near(helper, 28.0F * (float) quarterArc, quarter.pitchDeg(), "turn quarter pitch");
+        near(helper, 10.0F, quarter.rollDeg(), "turn quarter roll");
+        near(helper, -0.6D * SIXTEENTH, quarter.translateZ(), "turn quarter scoop");
         DeviceToolMotion.Pose peak = DeviceToolMotion.pose(HandWorkType.TURN, 1.0F / 6.0F);
-        near(helper, 1.5D * SIXTEENTH, peak.translateY(), "turn peak lift");
-        near(helper, 25.0F, peak.pitchDeg(), "turn peak pitch");
+        near(helper, 2.0D * SIXTEENTH, peak.translateY(), "turn peak lift");
+        near(helper, 28.0F, peak.pitchDeg(), "turn peak pitch");
         near(helper, 0.0F, peak.rollDeg(), "turn peak roll");
+        near(helper, 0.0D, peak.translateZ(), "turn peak scoop");
         near(helper, 0.0D, DeviceToolMotion.pose(HandWorkType.TURN, 1.0F / 3.0F).translateY(), "turn back");
-        DeviceToolMotion.Pose quarter = DeviceToolMotion.pose(HandWorkType.TURN, 0.25F);
-        near(helper, 0.75D * SIXTEENTH, quarter.translateY(), "turn quarter lift");
-        near(helper, 12.5F, quarter.pitchDeg(), "turn quarter pitch");
         for (int i = 0; i <= 60; i++) {
             DeviceToolMotion.Pose pose = DeviceToolMotion.pose(HandWorkType.TURN, i / 60.0F);
             if (pose.translateY() < -1.0E-9D || pose.pitchDeg() < -1.0E-5F) {
@@ -76,34 +80,70 @@ public class DeviceToolMotionGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void liftSinksInTheFirstHalfAndRisesInTheSecond(GameTestHelper helper) {
-        // 3周期。1周期の 1/4 で 1/16 沈み、3/4 で 3/16 上がって -10 度傾く。
+        // 3周期。湯切り2段振り上げ：前半で沈み、後半で2つの山を描いて2段に水気を切る。
         near(helper, 0.0D, DeviceToolMotion.pose(HandWorkType.LIFT, 0.0F).translateY(), "lift start");
-        DeviceToolMotion.Pose sunk = DeviceToolMotion.pose(HandWorkType.LIFT, 1.0F / 12.0F);
-        near(helper, -1.0D * SIXTEENTH, sunk.translateY(), "lift sink");
-        near(helper, 0.0F, sunk.pitchDeg(), "lift sink pitch");
-        DeviceToolMotion.Pose risen = DeviceToolMotion.pose(HandWorkType.LIFT, 0.25F);
-        near(helper, 3.0D * SIXTEENTH, risen.translateY(), "lift rise");
-        near(helper, -10.0F, risen.pitchDeg(), "lift rise pitch");
-        near(helper, 0.0D, DeviceToolMotion.pose(HandWorkType.LIFT, 0.5F).translateY(), "lift cycle end");
-        // 撮影で使う 0.3 / 0.6 はどちらも持ち上がりの側（沈みの側に戻らない）
-        if (DeviceToolMotion.pose(HandWorkType.LIFT, 0.3F).translateY() <= 0.0D
-                || DeviceToolMotion.pose(HandWorkType.LIFT, 0.6F).translateY() <= 0.0D) {
-            helper.fail("lift at 0.3 and 0.6 must be raised");
+        // 前半の山（fraction=0.16）で最も沈み、-LIFT_SINK=-1/16 になり傾きは 0。
+        DeviceToolMotion.Pose sink = DeviceToolMotion.pose(HandWorkType.LIFT,
+                0.16F / HandWorkMotion.LIFT_CYCLES);
+        near(helper, -1.0D * SIXTEENTH, sink.translateY(), "lift sink bottom");
+        near(helper, 0.0F, sink.pitchDeg(), "lift sink pitch");
+
+        // 後半は2つの山（fraction 0.534 と 0.786、高さ 0.7804×LIFT_RISE）と、その間の谷
+        // （fraction 0.66、0.58×LIFT_RISE）を持つ。
+        for (double fraction : new double[]{0.534255D, 0.785745D}) {
+            DeviceToolMotion.Pose peak = DeviceToolMotion.pose(HandWorkType.LIFT,
+                    (float) (fraction / HandWorkMotion.LIFT_CYCLES));
+            near(helper, 3.2D / 16.0D * 0.7804393D, peak.translateY(), "lift peak lift " + fraction);
+            near(helper, -14.0F * 0.7804393F, peak.pitchDeg(), "lift peak pitch " + fraction);
+        }
+        DeviceToolMotion.Pose valley = DeviceToolMotion.pose(HandWorkType.LIFT,
+                0.66F / HandWorkMotion.LIFT_CYCLES);
+        near(helper, 3.2D / 16.0D * 0.58D, valley.translateY(), "lift valley between the two peaks");
+        near(helper, -14.0F * 0.58F, valley.pitchDeg(), "lift valley pitch");
+
+        // サンプル全体でも後半が 山→谷→山 の2山1谷であることを確かめる。
+        int localMaxima = 0;
+        int localMinima = 0;
+        int samples = 300;
+        double previous = Double.NaN;
+        double previousPrevious = Double.NaN;
+        for (int i = 0; i <= samples; i++) {
+            double fraction = 0.32D + 0.68D * i / samples;
+            double y = DeviceToolMotion.pose(HandWorkType.LIFT,
+                    (float) (fraction / HandWorkMotion.LIFT_CYCLES)).translateY();
+            if (!Double.isNaN(previous) && !Double.isNaN(previousPrevious)) {
+                if (previous > previousPrevious && previous >= y && previous > 0.7D * 3.2D / 16.0D) {
+                    localMaxima++;
+                }
+                if (previous < previousPrevious && previous <= y && previous < 0.65D * 3.2D / 16.0D) {
+                    localMinima++;
+                }
+            }
+            previousPrevious = previous;
+            previous = y;
+        }
+        if (localMaxima != 2 || localMinima != 1) {
+            helper.fail("lift must make two peaks and one valley in the second half (peaks="
+                    + localMaxima + ", valleys=" + localMinima + ")");
         }
         helper.succeed();
     }
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void cutSlidesSidewaysAndPressesDown(GameTestHelper helper) {
-        // 6周期なので、進み 1/24 が押し切った位置
-        near(helper, 0.0D, DeviceToolMotion.pose(HandWorkType.CUT, 0.0F).translateX(), "cut start");
-        DeviceToolMotion.Pose press = DeviceToolMotion.pose(HandWorkType.CUT, 1.0F / 24.0F);
-        near(helper, 2.0D * SIXTEENTH, press.translateX(), "cut press x");
-        near(helper, -0.5D * SIXTEENTH, press.translateY(), "cut press down");
-        DeviceToolMotion.Pose back = DeviceToolMotion.pose(HandWorkType.CUT, 1.0F / 12.0F);
-        near(helper, 0.0D, back.translateX(), "cut back x");
-        near(helper, 0.0D, back.translateY(), "cut back down");
+    public static void cutChopsVerticallyWithoutHorizontalSlide(GameTestHelper helper) {
+        // 6周期。包丁は横スライド(X)や前後ブレ(Z)をせず、上から縦に振り下ろす。
+        DeviceToolMotion.Pose start = DeviceToolMotion.pose(HandWorkType.CUT, 0.0F);
+        near(helper, 0.0D, start.translateX(), "cut start x");
+        near(helper, 0.0D, start.translateY(), "cut start y");
+        near(helper, 0.0D, start.translateZ(), "cut start z");
+        DeviceToolMotion.Pose peak = DeviceToolMotion.pose(HandWorkType.CUT, 0.55F / 6.0F);
+        near(helper, 0.0D, peak.translateX(), "cut peak x stays zero");
+        near(helper, 3.5D * SIXTEENTH, peak.translateY(), "cut peak vertical raise");
+        near(helper, 0.0D, peak.translateZ(), "cut peak z stays zero");
+        near(helper, -18.0F, peak.rollDeg(), "cut peak roll");
+        DeviceToolMotion.Pose landed = DeviceToolMotion.pose(HandWorkType.CUT, 0.85F / 6.0F);
+        near(helper, 0.0D, landed.translateY(), "cut landed y");
         helper.succeed();
     }
 

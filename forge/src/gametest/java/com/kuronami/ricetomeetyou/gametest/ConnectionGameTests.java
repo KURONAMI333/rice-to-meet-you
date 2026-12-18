@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.gametest;
 
 import com.kuronami.ricetomeetyou.furniture.NorenBlock;
 import com.kuronami.ricetomeetyou.furniture.PartitionBlock;
+import com.kuronami.ricetomeetyou.furniture.TableFurnitureBlock;
 import com.kuronami.ricetomeetyou.furniture.ZatakuBlock;
 import com.kuronami.ricetomeetyou.gather.FishTankBlock;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
@@ -60,6 +61,43 @@ public class ConnectionGameTests {
                 "the west end stayed connected after the middle was broken");
         check(helper, !helper.getBlockState(c).getValue(PrepTableBlock.RIGHT),
                 "the east end stayed connected after the middle was broken");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void yataiRunConnectsThreeAndStretchesTheMiddle(GameTestHelper helper) {
+        Player player = helper.makeMockSurvivalPlayer();
+        player.setYRot(0.0F);
+        Block block = ModBlocks.YATAI.get();
+        BlockPos a = new BlockPos(0, 1, 0);
+        BlockPos b = new BlockPos(1, 1, 0);
+        BlockPos c = new BlockPos(2, 1, 0);
+        place(helper, block, a, player);
+        place(helper, block, b, player);
+        place(helper, block, c, player);
+
+        check(helper, helper.getBlockState(a).getValue(TableFurnitureBlock.LEFT)
+                        && !helper.getBlockState(a).getValue(TableFurnitureBlock.RIGHT),
+                "the west end has the wrong yatai connections");
+        check(helper, helper.getBlockState(b).getValue(TableFurnitureBlock.LEFT)
+                        && helper.getBlockState(b).getValue(TableFurnitureBlock.RIGHT),
+                "the middle yatai is not connected on both sides");
+        check(helper, !helper.getBlockState(c).getValue(TableFurnitureBlock.LEFT)
+                        && helper.getBlockState(c).getValue(TableFurnitureBlock.RIGHT),
+                "the east end has the wrong yatai connections");
+
+        VoxelShape middleShape = helper.getBlockState(b).getShape(helper.getLevel(), helper.absolutePos(b));
+        check(helper, Shapes.joinIsNotEmpty(middleShape, Block.box(0, 2, 1, 1, 14, 15), BooleanOp.AND),
+                "the middle yatai body did not stretch to the west seam");
+        check(helper, Shapes.joinIsNotEmpty(middleShape, Block.box(15, 2, 1, 16, 14, 15), BooleanOp.AND),
+                "the middle yatai body did not stretch to the east seam");
+
+        helper.getLevel().destroyBlock(helper.absolutePos(b), false);
+        check(helper, !helper.getBlockState(a).getValue(TableFurnitureBlock.LEFT),
+                "the west yatai stayed connected after the middle was broken");
+        check(helper, !helper.getBlockState(c).getValue(TableFurnitureBlock.RIGHT),
+                "the east yatai stayed connected after the middle was broken");
         helper.succeed();
     }
 

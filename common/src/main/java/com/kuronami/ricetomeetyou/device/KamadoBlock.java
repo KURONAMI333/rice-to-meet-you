@@ -210,13 +210,32 @@ public class KamadoBlock extends Block {
         if (!state.getValue(LIT)) {
             return;
         }
-        double x = pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D;
-        double z = pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D;
+        Direction facing = state.getValue(FACING);
+        // 炎は焚口（正面）から出す。焚口の上のあたりに，横位置を振って出る。
+        double frontX = pos.getX() + 0.5D + facing.getStepX() * 0.3D;
+        double frontZ = pos.getZ() + 0.5D + facing.getStepZ() * 0.3D;
         if (random.nextDouble() < 0.5D) {
-            level.addParticle(ParticleTypes.SMOKE, x, pos.getY() + 0.85D, z, 0.0D, 0.02D, 0.0D);
+            level.addParticle(ParticleTypes.FLAME,
+                    frontX + (random.nextDouble() - 0.5D) * 0.3D,
+                    pos.getY() + 0.3D + random.nextDouble() * 0.3D,
+                    frontZ + (random.nextDouble() - 0.5D) * 0.3D,
+                    0.0D, 0.02D, 0.0D);
         }
-        if (random.nextDouble() < 0.3D) {
-            level.addParticle(ParticleTypes.FLAME, x, pos.getY() + 0.7D, z, 0.0D, 0.02D, 0.0D);
+        // 火の粉。控えめに、焚口の手前へ散らす。
+        if (random.nextDouble() < 0.08D) {
+            level.addParticle(ParticleTypes.LAVA,
+                    frontX + (random.nextDouble() - 0.5D) * 0.4D,
+                    pos.getY() + 0.35D + random.nextDouble() * 0.25D,
+                    frontZ + (random.nextDouble() - 0.5D) * 0.4D,
+                    0.0D, 0.02D, 0.0D);
+        }
+        // 竈の煙は控えめに残す。
+        if (random.nextDouble() < 0.15D) {
+            level.addParticle(ParticleTypes.SMOKE,
+                    pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D,
+                    pos.getY() + 0.85D,
+                    pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D,
+                    0.0D, 0.02D, 0.0D);
         }
         if (random.nextDouble() < 0.1D) {
             level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,

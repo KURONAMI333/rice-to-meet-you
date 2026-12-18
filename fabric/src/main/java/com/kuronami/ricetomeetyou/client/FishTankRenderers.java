@@ -63,6 +63,42 @@ public final class FishTankRenderers {
     private FishTankRenderers() {
     }
 
+    /** 泳ぐ中心を収める安全域（ブロック内の相対座標）。 */
+    private static final float SWIM_MIN = 0.18F;
+    private static final float SWIM_MAX = 0.82F;
+    /** ガラスの内側（0.06..0.94）に魚体が収まる最大半径。 */
+    private static final float MAX_EXTENT = 0.32F;
+
+    /** 魚モデルの原点から、水平方向に最も遠い頂点までの距離（ブロック、scale=1）。 */
+    private static float bodyRadius(FishSpecies species) {
+        return switch (species) {
+            case EEL -> 0.77F;
+            case SHRIMP -> 0.85F;
+            case OCTOPUS -> 0.69F;
+            case SEA_BREAM -> 0.63F;
+            default -> 0.69F;
+        };
+    }
+
+    /** 魚体がガラス外に出ないよう、泳ぐ中心を安全域と魚体半径の両方から収める。 */
+    private static float swimCenter(float offset, float extent) {
+        float min = Math.max(SWIM_MIN, 0.06F + extent);
+        float max = Math.min(SWIM_MAX, 0.94F - extent);
+        if (min > max) {
+            return 0.5F;
+        }
+        return Math.min(max, Math.max(min, 0.5F + offset));
+    }
+
+    /** 魚体がガラス内に収まる最大まで縮めた表示倍率。 */
+    private static float bodyScale(float scale, FishSpecies species) {
+        float radius = bodyRadius(species);
+        if (radius * scale <= MAX_EXTENT) {
+            return scale;
+        }
+        return MAX_EXTENT / radius;
+    }
+
     public static void register() {
         BlockEntityRendererRegistry.register(ModBlockEntities.FISH_TANK_TYPE.get(), FishTankRenderer::new);
     }
@@ -148,11 +184,14 @@ public final class FishTankRenderers {
                 display.setSizeData(data);
                 BlockPos cell = waterCells.get(i % waterCells.size());
                 float phase = (time * 0.045F) + i * 1.7F;
-                Vec3 position = new Vec3(cell.getX() - tank.getBlockPos().getX() + 0.5F + Math.sin(phase) * 0.18F,
+                float scale = bodyScale(Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F)), species);
+                float extent = bodyRadius(species) * scale;
+                Vec3 position = new Vec3(cell.getX() - tank.getBlockPos().getX()
+                        + swimCenter((float) Math.sin(phase) * 0.18F, extent),
                         cell.getY() - tank.getBlockPos().getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
-                        cell.getZ() - tank.getBlockPos().getZ() + 0.5F + Math.cos(phase) * 0.18F);
+                        cell.getZ() - tank.getBlockPos().getZ()
+                        + swimCenter((float) Math.cos(phase) * 0.18F, extent));
                 float yaw = (float) Math.cos(phase) * 0.8F;
-                float scale = Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F));
                 Identifier texture = Identifier.fromNamespaceAndPath("rice_to_meet_you",
                         "textures/entity/fish/" + species.id() + ".png");
                 prepared.add(new Fish(position, yaw, scale, texture, (float) time + i, species));
@@ -170,6 +209,9 @@ public final class FishTankRenderers {
                 poseStack.translate(fish.position());
                 poseStack.rotate(com.mojang.math.Axis.YP.rotation(fish.yaw()));
                 poseStack.scale(fish.scale(), fish.scale(), fish.scale());
+                // エンティティと同じ向きに揃える（上下反転と原点の高さ補正）。
+                poseStack.scale(-1.0F, -1.0F, 1.0F);
+                poseStack.translate(0.0F, -1.5F, 0.0F);
                 animation.ageInTicks = fish.age();
                 animation.isInWater = true;
                 EntityModel<LivingEntityRenderState> model = this.models.get(fish.species());
@@ -277,13 +319,19 @@ public final class FishTankRenderers {
                 display.setSizeData(data);
                 BlockPos cell = waterCells.get(i % waterCells.size());
                 float phase = (time * 0.045F) + i * 1.7F;
+                float scale = bodyScale(Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F)), species);
+                float extent = bodyRadius(species) * scale;
                 poseStack.pushPose();
-                poseStack.translate(cell.getX() - tank.getBlockPos().getX() + 0.5F + Math.sin(phase) * 0.18F,
+                poseStack.translate(cell.getX() - tank.getBlockPos().getX()
+                        + swimCenter((float) Math.sin(phase) * 0.18F, extent),
                         cell.getY() - tank.getBlockPos().getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
-                        cell.getZ() - tank.getBlockPos().getZ() + 0.5F + Math.cos(phase) * 0.18F);
+                        cell.getZ() - tank.getBlockPos().getZ()
+                        + swimCenter((float) Math.cos(phase) * 0.18F, extent));
                 poseStack.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.cos(phase) * 0.8F));
-                float scale = Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F));
                 poseStack.scale(scale, scale, scale);
+                // エンティティと同じ向きに揃える（上下反転と原点の高さ補正）。
+                poseStack.scale(-1.0F, -1.0F, 1.0F);
+                poseStack.translate(0.0F, -1.5F, 0.0F);
                 ResourceLocation texture = com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you",
                         "textures/entity/fish/" + species.id() + ".png");
                 EntityModel<RiceFish> model = this.models.get(species);

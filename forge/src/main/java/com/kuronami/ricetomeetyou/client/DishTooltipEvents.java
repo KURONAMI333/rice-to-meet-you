@@ -34,6 +34,7 @@ public final class DishTooltipEvents {
     @SubscribeEvent
     static void addEffectLines(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        WashokuItemTooltips.append(stack, event.getToolTip());
         if (!DishEffects.isCatalogDish(stack)) {
             return;
         }

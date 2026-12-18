@@ -877,5 +877,18 @@
   "advancements.rice_to_meet_you.rice.pot.description": "湯気の鍋",
   "advancements.rice_to_meet_you.rice.ramen.title": "ラーメン一杯",
   "advancements.rice_to_meet_you.rice.ramen.description": "豚骨の香り",
-  "message.rice_to_meet_you.prep_table_too_short": "調理台の長さが足りません（%sマス必要）"
+  "message.rice_to_meet_you.prep_table_too_short": "調理台の長さが足りません（%sマス必要）",
+  "tooltip.rice_to_meet_you.harpoon": "水中：直線飛行・高威力・獲物を引き寄せ",
+  "tooltip.rice_to_meet_you.harpoon.2": "陸上：短射程・低威力（刺さって拾える）",
+  "tooltip.rice_to_meet_you.iso_chisel": "水中で貝・海藻を素早く採取",
+  "tooltip.rice_to_meet_you.iso_chisel.2": "水中の岩から磯の恵みを掘り出す",
+  "tooltip.rice_to_meet_you.iso_goggles": "水中の貝・ウニの位置が見える",
+  "tooltip.rice_to_meet_you.iso_goggles.2": "磯着と併用で息と泳ぎを強化",
+  "tooltip.rice_to_meet_you.iso_wetsuit": "水中で壊したブロックの落とし物を自動回収",
+  "tooltip.rice_to_meet_you.iso_wetsuit.2": "磯メガネと併用で息と泳ぎを強化",
+  "tooltip.rice_to_meet_you.knife": "調理台で魚を捌き・切る",
+  "tooltip.rice_to_meet_you.noodle_strainer": "鍋の湯切り・麺上げ",
+  "tooltip.rice_to_meet_you.chasen": "茶碗で抹茶を点てる",
+  "tooltip.rice_to_meet_you.kakigori_shaver": "調理台で氷を削る",
+  "tooltip.rice_to_meet_you.taiyaki_mold": "調理台でたい焼き生地を成形"
 }

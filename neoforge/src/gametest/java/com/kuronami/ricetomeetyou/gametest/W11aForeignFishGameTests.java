@@ -77,21 +77,21 @@ public class W11aForeignFishGameTests {
                         + " tag=" + FishTags.RAW_TUNA.location());
 
         setUpRun(helper);
-        List<ItemStack> fillets = cutFish(helper, fishStack);
-        verify(helper, !fillets.isEmpty(), "cutting the foreign fish dropped no fillet: " + fishId);
-        for (ItemStack fillet : fillets) {
-            List<Ingredient> ingredients = ModDataComponents.getIngredients(fillet);
-            verify(helper, ingredients.size() == 1 && ingredients.get(0).id().equals(fishId),
-                    "fillet lost the foreign fish as its ingredient: item="
-                            + BuiltInRegistries.ITEM.getKey(fillet.getItem()) + " ingredients=" + ingredients);
+        List<ItemStack> pieces = cutFish(helper, fishStack);
+        verify(helper, !pieces.isEmpty(), "cutting the foreign fish dropped no sashimi piece: " + fishId);
+        for (var entity : helper.getEntities(EntityType.ITEM)) {
+            ItemStack dropped = entity.getItem();
+            verify(helper, !(dropped.is(ModItems.TUNA_AKAMI_FILLET.get())
+                            || dropped.is(ModItems.TUNA_TORO_FILLET.get())),
+                    "the foreign fish turned into a tuna fillet: " + dropped);
         }
-
-        ItemStack piece = cutFillet(helper, fillets.get(0));
-        verify(helper, !piece.isEmpty(), "cutting the fillet dropped no sashimi piece");
-        verify(helper, ModDataComponents.getIngredients(piece).size() == 1
-                        && ModDataComponents.getIngredients(piece).get(0).id().equals(fishId),
-                "sashimi lost the foreign fish as its ingredient: "
-                        + ModDataComponents.getIngredients(piece));
+        for (ItemStack piece : pieces) {
+            List<Ingredient> ingredients = ModDataComponents.getIngredients(piece);
+            verify(helper, ingredients.size() == 1 && ingredients.get(0).id().equals(fishId),
+                    "sashimi lost the foreign fish as its ingredient: item="
+                            + BuiltInRegistries.ITEM.getKey(piece.getItem()) + " ingredients=" + ingredients);
+        }
+        ItemStack piece = pieces.get(0);
 
         verify(helper, assembleSashimi(helper, piece, fishId), "the foreign fish was not accepted as sashimi");
         verify(helper, assembleKaisendon(helper, piece, fishId), "the foreign fish was not accepted as kaisendon");
@@ -121,15 +121,12 @@ public class W11aForeignFishGameTests {
                 "raw shrimp left the shrimp tag");
 
         setUpRun(helper);
-        List<ItemStack> fillets = cutFish(helper, fishStack);
-        verify(helper, !fillets.isEmpty(), "cutting the test fish dropped no fillet");
-        ItemStack fillet = fillets.get(0);
-        verify(helper, com.kuronami.ricetomeetyou.prep.SashimiRules.sourceFor(fillet).equals(fishId),
-                "sashimi source of a foreign fish fillet was "
-                        + com.kuronami.ricetomeetyou.prep.SashimiRules.sourceFor(fillet));
-        helper.getEntities(EntityType.ITEM).forEach(e -> e.discard());
-        ItemStack piece = cutFillet(helper, fillet);
-        verify(helper, !piece.isEmpty(), "cutting the fillet dropped no sashimi piece");
+        List<ItemStack> pieces = cutFish(helper, fishStack);
+        verify(helper, !pieces.isEmpty(), "cutting the test fish dropped no sashimi piece");
+        ItemStack piece = pieces.get(0);
+        verify(helper, com.kuronami.ricetomeetyou.prep.SashimiRules.sourceFor(piece).equals(fishId),
+                "sashimi source of a foreign fish was "
+                        + com.kuronami.ricetomeetyou.prep.SashimiRules.sourceFor(piece));
         List<Ingredient> ingredients = ModDataComponents.getIngredients(piece);
         verify(helper, ingredients.size() == 1 && ingredients.get(0).id().equals(fishId),
                 "sashimi took the fillet kind instead of the fish: " + ingredients);
@@ -148,22 +145,14 @@ public class W11aForeignFishGameTests {
         place(helper, state, abs, new ItemStack(ModItems.KNIFE.get()), 0.125D, 1.0D);
         place(helper, state, abs, fish.copy(), 0.625D, 0.5D);
         completeCut(helper, abs);
-        List<ItemStack> fillets = new ArrayList<>();
+        List<ItemStack> pieces = new ArrayList<>();
         for (var entity : helper.getEntities(EntityType.ITEM)) {
             ItemStack stack = entity.getItem();
-            if (stack.is(ModItems.TUNA_AKAMI_FILLET.get()) || stack.is(ModItems.TUNA_TORO_FILLET.get())) {
-                fillets.add(stack.copy());
+            if (stack.is(ModItems.SASHIMI_PIECE.get())) {
+                pieces.add(stack.copy());
             }
         }
-        return fillets;
-    }
-
-    private static ItemStack cutFillet(GameTestHelper helper, ItemStack fillet) {
-        BlockPos abs = helper.absolutePos(TABLE);
-        BlockState state = helper.getBlockState(TABLE);
-        place(helper, state, abs, fillet.copy(), 0.625D, 0.5D);
-        completeCut(helper, abs);
-        return findDropped(helper, ModItems.SASHIMI_PIECE.get());
+        return pieces;
     }
 
     private static void completeCut(GameTestHelper helper, BlockPos abs) {
@@ -214,15 +203,6 @@ public class W11aForeignFishGameTests {
         verify(helper, !name.contains("rice_to_meet_you"),
                 "kaisendon with one foreign fish showed a raw translation key: " + name);
         return true;
-    }
-
-    private static ItemStack findDropped(GameTestHelper helper, Item expected) {
-        for (var entity : helper.getEntities(EntityType.ITEM)) {
-            if (entity.getItem().getItem() == expected) {
-                return entity.getItem();
-            }
-        }
-        return ItemStack.EMPTY;
     }
 
     private static void freshVessel(GameTestHelper helper, BlockState state) {

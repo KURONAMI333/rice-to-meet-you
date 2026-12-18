@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.device;
 
 import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.register.ModParticles;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -259,10 +260,30 @@ public class DeviceBlock extends Block implements EntityBlock {
         double x = pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D;
         double z = pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D;
         switch (this.kind) {
-            case KAMA, POT, STEAMER -> {
+            case KAMA, POT -> {
+                // 焚き火の煙ではなく、白い湯気を立てる。
+                double steamY = pos.getY() + (this.kind == DeviceKind.KAMA ? 0.8D : 0.6D);
                 if (random.nextDouble() < 0.35D) {
-                    level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                            x, pos.getY() + 0.85D, z, 0.0D, 0.03D, 0.0D);
+                    level.addParticle(ModParticles.WASHOKU_STEAM.get(),
+                            x, steamY, z, 0.0D, 0.0D, 0.0D);
+                }
+                if (random.nextDouble() < 0.06D) {
+                    level.addParticle(ParticleTypes.BUBBLE_POP,
+                            x, steamY + 0.05D, z, 0.0D, 0.02D, 0.0D);
+                }
+            }
+            case STEAMER -> {
+                // 蒸し器は湯気多め。2粒目の判定で湯気が重なる。
+                if (random.nextDouble() < 0.45D) {
+                    level.addParticle(ModParticles.WASHOKU_STEAM.get(),
+                            x, pos.getY() + 0.85D, z, 0.0D, 0.0D, 0.0D);
+                }
+                if (random.nextDouble() < 0.25D) {
+                    level.addParticle(ModParticles.WASHOKU_STEAM.get(),
+                            pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D,
+                            pos.getY() + 0.85D,
+                            pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D,
+                            0.0D, 0.0D, 0.0D);
                 }
             }
             case FRYER, PAN, TAKOYAKI_PLATE -> {

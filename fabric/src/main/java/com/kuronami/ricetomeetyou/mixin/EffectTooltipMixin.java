@@ -3,20 +3,17 @@ package com.kuronami.ricetomeetyou.mixin;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import com.google.common.collect.Ordering;
 import com.kuronami.ricetomeetyou.client.WashokuEffectTooltip;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,16 +37,28 @@ public abstract class EffectTooltipMixin {
     @Shadow
     protected int width;
 
+    /** 同じ描画でコンパクト表示のツールチップへ説明を足したか。広い表示の描画と二重にならないようにする。 */
+    private static boolean riceToMeetYou$compactDescriptionAdded;
+
+    @Inject(method = "renderEffects", at = @At("HEAD"))
+    private void riceToMeetYou$resetFrame(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
+        riceToMeetYou$compactDescriptionAdded = false;
+    }
+
     @ModifyArg(method = "renderEffects", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphics;renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;II)V"),
             index = 1)
     private List<Component> riceToMeetYou$addCompactDescription(List<Component> lines) {
+        if (riceToMeetYou$compactDescriptionAdded) {
+            return lines;
+        }
         MobEffectInstance hovered = riceToMeetYou$findEffect(lines);
         if (hovered != null) {
             List<Component> description = WashokuEffectTooltip.descriptionLines(hovered, Minecraft.getInstance().font);
             if (!description.isEmpty()) {
                 List<Component> augmented = new ArrayList<>(lines);
                 augmented.addAll(description);
+                riceToMeetYou$compactDescriptionAdded = true;
                 return augmented;
             }
         }
@@ -58,6 +67,11 @@ public abstract class EffectTooltipMixin {
 
     @Inject(method = "renderEffects", at = @At("TAIL"))
     private void riceToMeetYou$addWideDescription(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
+        boolean compactAdded = riceToMeetYou$compactDescriptionAdded;
+        riceToMeetYou$compactDescriptionAdded = false;
+        if (compactAdded) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             return;
@@ -72,23 +86,24 @@ public abstract class EffectTooltipMixin {
             return;
         }
         int k = visible.size() > 5 ? 132 / (visible.size() - 1) : 33;
+        if (k <= 0) {
+            return;
+        }
         if (mouseX < i || mouseX > i + 120) {
             return;
         }
         int rowTop = this.topPos;
-        MobEffectInstance hovered = null;
-        for (MobEffectInstance instance : visible) {
-            if (mouseY >= rowTop && mouseY <= rowTop + k) {
-                hovered = instance;
-            }
-            rowTop += k;
-        }
-        if (hovered == null) {
+        if (mouseY < rowTop) {
             return;
         }
+        int row = (mouseY - rowTop) / k;
+        if (row >= visible.size()) {
+            return;
+        }
+        MobEffectInstance hovered = visible.get(row);
         List<Component> lines = WashokuEffectTooltip.descriptionLines(hovered, mc.font);
         if (!lines.isEmpty()) {
-            graphics.renderTooltip(mc.font, lines, Optional.empty(), mouseX, mouseY);
+            WashokuEffectTooltip.renderClamped(graphics, mc.font, lines, i, 120, rowTop + row * k);
         }
     }
 

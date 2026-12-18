@@ -32,7 +32,7 @@ import net.minecraft.sounds.SoundEvents;
 /**
  * 銛（DESIGN 2026-11-19「漁の細部」、2026-12-17 に投擲式へ刷新）。溜めて投げると
  * {@link ThrownHarpoonEntity} が飛び、水中では水棲の相手に圧倒的な火力を出す。
- * 投げた銛はロープで手元へ戻ってくる。陸上では普通の近接程度の威力しか出ない。
+ * 水中ではロープで手元へ戻る。陸上では低い初速で数ブロック先へ落ち、地面に刺さって拾うまで戻らない。威力もわずか。
  */
 public final class HarpoonItem extends Item {
 
@@ -134,8 +134,11 @@ public final class HarpoonItem extends Item {
         }
         if (creative) {
             thrown.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+        } else {
+            // 陸で刺さった銛・命中して落ちた銛を拾えるようにする（ロープで戻らない時の取りこぼし防止）。
+            thrown.pickup = AbstractArrow.Pickup.ALLOWED;
         }
-        float velocity = underwater ? 2.8F : 1.35F;
+        float velocity = GatherRules.harpoonVelocity(underwater);
         thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, velocity, 0.5F);
         level.addFreshEntity(thrown);
         //? if >=1.21 {

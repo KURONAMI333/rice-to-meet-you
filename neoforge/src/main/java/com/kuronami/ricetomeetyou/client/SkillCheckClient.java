@@ -1,22 +1,17 @@
 package com.kuronami.ricetomeetyou.client;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-
+import com.mojang.blaze3d.platform.InputConstants;
 //? if >=1.21.11 {
 /*import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 *///?} else {
 import net.neoforged.neoforge.network.PacketDistributor;
 //?}
 //? if >=26.3 {
-/*import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.util.Util;
+/*import net.minecraft.util.Util;
 *///?} else {
 import org.lwjgl.glfw.GLFW;
 //?}
@@ -24,6 +19,8 @@ import org.lwjgl.glfw.GLFW;
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 *///?} else {
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Axis;
 import net.minecraft.client.gui.GuiGraphics;
 //?}
 
@@ -44,10 +41,10 @@ import com.kuronami.ricetomeetyou.work.WorkProgress;
 import com.kuronami.ricetomeetyou.work.WorkSubmissionCheck;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 //? if >=1.21.11 {
-/* import net.minecraft.resources.Identifier;
+/*import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
@@ -67,8 +64,55 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 public final class SkillCheckClient {
 
     private static final List<CheckOutcome> OUTCOMES = new ArrayList<>();
+    private static final Random NEEDLE_RANDOM = new Random();
 
-    private static final float MISS_ROLLBACK_FRACTION = 0.10F; // 本人の実プレイ値で決める予定の仮値
+    private static final float MISS_ROLLBACK_FRACTION = 0.10F;
+    private static final long GREAT_FEEDBACK_MILLIS = 320L;
+    private static final long GOOD_FEEDBACK_MILLIS = 240L;
+    private static final long MISS_FEEDBACK_MILLIS = 360L;
+
+    private static final int ATLAS_SIZE = 1024;
+    private static final int CELL_SIZE = 256;
+    private static final int RING_DRAW_SIZE = 96;
+
+    // Atlas coordinates in textures/gui/skillcheck_hd.png (1024x1024)
+    private static final int U_BASE_RING = 0;
+    private static final int V_BASE_RING = 0;
+    private static final int U_GOOD_ARC = 256;
+    private static final int V_GOOD_ARC = 0;
+    private static final int U_GREAT_ARC = 512;
+    private static final int V_GREAT_ARC = 0;
+    private static final int U_NEEDLE = 768;
+    private static final int V_NEEDLE = 0;
+
+    private static final int U_DIR_CW = 0;
+    private static final int V_DIR_CW = 256;
+    private static final int U_DIR_CCW = 256;
+    private static final int V_DIR_CCW = 256;
+    private static final int U_TAIL_CW = 512;
+    private static final int V_TAIL_CW = 256;
+    private static final int U_TAIL_CCW = 768;
+    private static final int V_TAIL_CCW = 256;
+
+    private static final int U_FLASH_HALO = 0;
+    private static final int V_FLASH_HALO = 512;
+
+    private static final int U_GAUGE_FRAME = 256;
+    private static final int V_GAUGE_FRAME = 512;
+    private static final int SRC_GAUGE_FRAME_W = 420;
+    private static final int SRC_GAUGE_FRAME_H = 48;
+    private static final int U_GAUGE_FILL = 256;
+    private static final int V_GAUGE_FILL_NORMAL = 572;
+    private static final int V_GAUGE_FILL_GREAT = 614;
+    private static final int V_GAUGE_FILL_MISS = 656;
+    private static final int SRC_GAUGE_FILL_W = 396;
+    private static final int SRC_GAUGE_FILL_H = 30;
+
+    private static final int U_KEYCAP = 768;
+    private static final int V_KEYCAP = 512;
+    private static final int SRC_KEYCAP_CAP = 24;
+    private static final int SRC_KEYCAP_MID = 96;
+    private static final int SRC_KEYCAP_H = 54;
 
     private static WorkStartPayload activeWork;
     private static long heldMillis;
@@ -78,67 +122,27 @@ public final class SkillCheckClient {
     private static int selectedSlotAtStart;
 
     private static Double bandCenter;
+    private static SkillCheckSpec currentSpec = SkillCheckSpec.DEFAULT;
     private static long needleStartMillis;
-    private static boolean warningPlayed;
+
     private static CheckOutcome lastOutcome;
     private static long lastOutcomeMillis;
+    private static Double lastRingBandCenter;
+    private static SkillCheckSpec lastRingSpec;
+    private static double lastRingAngle;
+
+    // 最終針で Space を押したまま作業完了してもジャンプが漏れないよう、物理的に離すまで＋1tick抑止するラッチ
+    private static boolean suppressJumpUntilRelease;
+    private static int jumpReleaseGraceTicks;
 
     //? if >=1.21.11 {
-    /* private static final Identifier COLORS = Identifier.fromNamespaceAndPath(
+    /*private static final Identifier TEX_HD = Identifier.fromNamespaceAndPath(
     *///?} else {
-    private static final ResourceLocation COLORS = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation TEX_HD = ResourceLocation.fromNamespaceAndPath(
     //?}
-            RiceToMeetYou.MODID, "skillcheck/colors.json");
-
-    //? if >=1.21.11 {
-    /*private static final Identifier TEX = Identifier.fromNamespaceAndPath(
-    *///?} else {
-    private static final ResourceLocation TEX = ResourceLocation.fromNamespaceAndPath(
-    //?}
-            RiceToMeetYou.MODID, "textures/gui/skillcheck.png");
-
-    private static int needleColor = 0xFFFFFDF5;
-    private static int bandColor = 0xFFE8B848;
-    private static int greatColor = 0xFFE84A3A;
-    private static int gaugeColor = 0xFFE0A638;
-    private static int backgroundColor = 0xCC241816;
-    private static boolean colorsLoaded;
+            RiceToMeetYou.MODID, "textures/gui/skillcheck_hd.png");
 
     private SkillCheckClient() {
-    }
-
-    private static void ensureColors() {
-        if (colorsLoaded) {
-            return;
-        }
-        colorsLoaded = true;
-        var resource = Minecraft.getInstance().getResourceManager().getResource(COLORS);
-        if (resource.isEmpty()) {
-            return;
-        }
-        try (InputStream stream = resource.get().open()) {
-            JsonObject json = JsonParser.parseReader(
-                    new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-            needleColor = readColor(json, "needle", needleColor);
-            bandColor = readColor(json, "band", bandColor);
-            greatColor = readColor(json, "great", greatColor);
-            gaugeColor = readColor(json, "gauge", gaugeColor);
-            backgroundColor = readColor(json, "background", backgroundColor);
-        } catch (Exception ignored) {
-            needleColor = 0xFFFFFDF5;
-            bandColor = 0xFFE8B848;
-            greatColor = 0xFFE84A3A;
-            gaugeColor = 0xFFE0A638;
-            backgroundColor = 0xCC241816;
-        }
-    }
-
-    private static int readColor(JsonObject json, String key, int fallback) {
-        try {
-            return Integer.parseUnsignedInt(json.get(key).getAsString().replace("#", ""), 16);
-        } catch (Exception ignored) {
-            return fallback;
-        }
     }
 
     /**
@@ -177,17 +181,20 @@ public final class SkillCheckClient {
     }
 
     public static void begin(double centerDegrees) {
-        bandCenter = centerDegrees;
+        begin(centerDegrees, SkillCheckSpec.DEFAULT);
+    }
+
+    public static void begin(double clockwiseCenterDegrees, SkillCheckSpec spec) {
+        currentSpec = spec != null ? spec : SkillCheckSpec.DEFAULT;
+        bandCenter = SkillCheckJudge.bandCenterForDirection(clockwiseCenterDegrees, currentSpec);
         needleStartMillis = nowMillis() + SkillCheckConfig.WARNING_LEAD_MILLIS.get();
         lastOutcome = null;
-        warningPlayed = false;
-        playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.55F, 1.85F);
+        playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.55F, currentSpec.clockwise() ? 1.85F : 1.55F);
         playWorkSound(HandWorkSoundPhase.NEEDLE);
     }
 
     public static void stopNeedle() {
         bandCenter = null;
-        warningPlayed = false;
     }
 
     public static boolean isActive() {
@@ -196,6 +203,10 @@ public final class SkillCheckClient {
 
     public static boolean isWorking() {
         return activeWork != null;
+    }
+
+    public static SkillCheckSpec currentSpec() {
+        return currentSpec;
     }
 
     public static HandWorkType workingType() {
@@ -216,6 +227,15 @@ public final class SkillCheckClient {
 
     public static CheckOutcome lastOutcome() {
         return lastOutcome;
+    }
+
+    public static boolean suppressesJump() {
+        return isActive() || activeWork != null || suppressJumpUntilRelease || jumpReleaseGraceTicks > 0;
+    }
+
+    private static void armJumpSuppression() {
+        suppressJumpUntilRelease = true;
+        jumpReleaseGraceTicks = 2;
     }
 
     private static long totalMillis() {
@@ -241,8 +261,11 @@ public final class SkillCheckClient {
         }
     }
 
-    /** 針が成功帯を抜け切るか、右クリックを離したら自動で MISS にする（DbD と同じ）。 */
-    private static void failNeedleIfTimedOutOrReleased(long now) {
+    /**
+     * 右クリックを離した場合のみ中断（MISS）にする。
+     * 右クリックを押し続けている間は針が何周でも回り続け、プレイヤーが Space を押した瞬間に判定する。
+     */
+    private static void failNeedleIfReleased(long now) {
         if (!isActive() || bandCenter == null) {
             return;
         }
@@ -250,8 +273,10 @@ public final class SkillCheckClient {
         if (elapsed < 0L) {
             return;
         }
-        boolean released = !Minecraft.getInstance().options.keyUse.isDown();
-        if (released || SkillCheckJudge.hasPassedBand(elapsed, bandCenter, SkillCheckSpec.DEFAULT)) {
+        if (!Minecraft.getInstance().options.keyUse.isDown()) {
+            lastRingBandCenter = bandCenter;
+            lastRingSpec = currentSpec;
+            lastRingAngle = SkillCheckJudge.angleAt(elapsed, currentSpec);
             lastOutcome = CheckOutcome.MISS;
             recordNeedleOutcome(lastOutcome);
             stopNeedle();
@@ -261,6 +286,9 @@ public final class SkillCheckClient {
     private static void cancelActive() {
         if (activeWork == null) {
             return;
+        }
+        if (isJumpKeyPhysicallyDown(Minecraft.getInstance())) {
+            armJumpSuppression();
         }
         BlockPos pos = activeWork.pos();
         long workId = activeWork.workId();
@@ -277,6 +305,9 @@ public final class SkillCheckClient {
     private static void completeActive() {
         if (activeWork == null) {
             return;
+        }
+        if (isJumpKeyPhysicallyDown(Minecraft.getInstance())) {
+            armJumpSuppression();
         }
         BlockPos pos = activeWork.pos();
         List<CheckOutcome> results = List.copyOf(OUTCOMES);
@@ -312,6 +343,11 @@ public final class SkillCheckClient {
         nextNeedle = 0;
         frozenUntilMillis = 0L;
         lastTickMillis = 0L;
+        lastOutcome = null;
+        lastRingBandCenter = null;
+        lastRingSpec = null;
+        suppressJumpUntilRelease = false;
+        jumpReleaseGraceTicks = 0;
         MachineSoundPool.clear();
     }
 
@@ -324,30 +360,38 @@ public final class SkillCheckClient {
         //?}
             return;
         }
+        Minecraft minecraft = Minecraft.getInstance();
+        int key = event.getKey();
         //? if >=26.3 {
-        /*if (event.getKey() != SkillCheckKeyMappings.SKILL_CHECK.getKey().getValue()
-                && event.getKey() != InputConstants.KEY_SPACE) {
+        /*boolean isSpace = key == InputConstants.KEY_SPACE;
         *///?} else {
-        if (event.getKey() != SkillCheckKeyMappings.SKILL_CHECK.getKey().getValue()
-                && event.getKey() != GLFW.GLFW_KEY_SPACE) {
+        boolean isSpace = key == GLFW.GLFW_KEY_SPACE;
         //?}
-            return;
+        boolean isSkillKey = key == SkillCheckKeyMappings.SKILL_CHECK.getKey().getValue() || isSpace;
+        boolean isJumpKey = minecraft.options != null
+                && key == minecraft.options.keyJump.getKey().getValue();
+
+        if ((isActive() || activeWork != null) && (isSkillKey || isJumpKey)) {
+            armJumpSuppression();
         }
-        if (!isActive() || !canOperate()) {
+        if (!isSkillKey || !isActive() || !canOperate()) {
             return;
         }
         long elapsed = nowMillis() - SkillCheckConfig.INPUT_DELAY_COMPENSATION_MILLIS.get() - needleStartMillis;
-        if (elapsed < 0) {
+        if (elapsed < 0L) {
             return;
         }
-        lastOutcome = SkillCheckJudge.judge(elapsed, bandCenter, SkillCheckSpec.DEFAULT);
+        lastRingBandCenter = bandCenter;
+        lastRingSpec = currentSpec;
+        lastRingAngle = SkillCheckJudge.angleAt(elapsed, currentSpec);
+        lastOutcome = SkillCheckJudge.judge(elapsed, bandCenter, currentSpec);
         recordNeedleOutcome(lastOutcome);
         stopNeedle();
     }
 
     @SubscribeEvent
     static void onMovement(MovementInputUpdateEvent event) {
-        if (isActive() || activeWork != null) {
+        if (suppressesJump()) {
             //? if >=1.21.11 {
             /*var input = event.getInput();
             var keys = input.keyPresses;
@@ -357,11 +401,15 @@ public final class SkillCheckClient {
             *///?} else {
             event.getInput().jumping = false;
             //?}
+            drainJumpClicks(Minecraft.getInstance());
         }
     }
 
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Pre event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        updateJumpSuppression(minecraft);
+
         if (activeWork == null) {
             if (!canOperate() && isActive()) {
                 stopNeedle();
@@ -373,7 +421,6 @@ public final class SkillCheckClient {
         long delta = lastTickMillis == 0L ? 0L : now - lastTickMillis;
         lastTickMillis = now;
 
-        Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         boolean lookingAtTarget = minecraft.hitResult instanceof BlockHitResult hit
                 && hit.getBlockPos().equals(activeWork.pos());
@@ -388,7 +435,7 @@ public final class SkillCheckClient {
         }
 
         if (isActive()) {
-            failNeedleIfTimedOutOrReleased(now);
+            failNeedleIfReleased(now);
             return;
         }
 
@@ -399,7 +446,7 @@ public final class SkillCheckClient {
             return;
         }
 
-        if (!minecraft.options.keyUse.isDown() || isActive()
+        if (!minecraft.options.keyUse.isDown()
                 || WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L) {
             return;
         }
@@ -409,7 +456,8 @@ public final class SkillCheckClient {
                 && heldMillis >= activeWork.needleFractions().get(nextNeedle) * totalMillis()) {
             double center = nextNeedle < activeWork.bandCenters().size()
                     ? activeWork.bandCenters().get(nextNeedle) : 180.0D;
-            begin(center);
+            SkillCheckSpec spec = SkillCheckSpec.forNeedle(NEEDLE_RANDOM, nextNeedle);
+            begin(center, spec);
             nextNeedle++;
             return;
         }
@@ -418,9 +466,84 @@ public final class SkillCheckClient {
         }
     }
 
+    private static void updateJumpSuppression(Minecraft minecraft) {
+        boolean working = isActive() || activeWork != null;
+        boolean jumpHeld = isJumpKeyPhysicallyDown(minecraft);
+        if (working) {
+            if (jumpHeld) {
+                armJumpSuppression();
+            }
+            drainJumpClicks(minecraft);
+            return;
+        }
+        if (!suppressJumpUntilRelease && jumpReleaseGraceTicks <= 0) {
+            return;
+        }
+        drainJumpClicks(minecraft);
+        if (jumpHeld) {
+            suppressJumpUntilRelease = true;
+            jumpReleaseGraceTicks = 2;
+        } else {
+            suppressJumpUntilRelease = false;
+            if (jumpReleaseGraceTicks > 0) {
+                jumpReleaseGraceTicks--;
+            }
+        }
+    }
+
+    private static void drainJumpClicks(Minecraft minecraft) {
+        if (minecraft.options == null) {
+            return;
+        }
+        while (minecraft.options.keyJump.consumeClick()) {
+            // drain
+        }
+    }
+
+    private static boolean isJumpKeyPhysicallyDown(Minecraft minecraft) {
+        if (minecraft.options == null) {
+            return false;
+        }
+        if (minecraft.options.keyJump.isDown() || isSpaceDown(minecraft)) {
+            return true;
+        }
+        InputConstants.Key jumpKey = minecraft.options.keyJump.getKey();
+        //? if >=26.3 {
+        /*boolean isKeyboardKey = jumpKey.getType() == InputConstants.Type.KEYBOARD;
+        *///?} else {
+        boolean isKeyboardKey = jumpKey.getType() == InputConstants.Type.KEYSYM;
+        //?}
+        if (isKeyboardKey && jumpKey.getValue() != InputConstants.UNKNOWN.getValue()) {
+            return isPhysicalKeyDown(minecraft, jumpKey.getValue());
+        }
+        return false;
+    }
+
+    private static boolean isSpaceDown(Minecraft minecraft) {
+        //? if >=26.3 {
+        /*return isPhysicalKeyDown(minecraft, InputConstants.KEY_SPACE);
+        *///?} else {
+        return isPhysicalKeyDown(minecraft, GLFW.GLFW_KEY_SPACE);
+        //?}
+    }
+
+    private static boolean isPhysicalKeyDown(Minecraft minecraft, int keyCode) {
+        //? if >=26.3 {
+        /*return InputConstants.isKeyDown(keyCode);
+        *///?} else {
+        return InputConstants.isKeyDown(minecraft.getWindow().getWindow(), keyCode);
+        //?}
+    }
+
     @SubscribeEvent
     static void onRender(RenderGuiEvent.Post event) {
-        if (activeWork == null && !isActive()) {
+        long now = nowMillis();
+        long feedbackDuration = feedbackDurationFor(lastOutcome);
+        long feedbackElapsed = now - lastOutcomeMillis;
+        boolean hasHitFeedback = lastOutcome != null && lastRingBandCenter != null && lastRingSpec != null
+                && feedbackElapsed >= 0L && feedbackElapsed < feedbackDuration;
+
+        if (activeWork == null && !isActive() && !hasHitFeedback) {
             return;
         }
         //? if >=26.1 {
@@ -431,142 +554,143 @@ public final class SkillCheckClient {
         Minecraft minecraft = Minecraft.getInstance();
         int centerX = minecraft.getWindow().getGuiScaledWidth() / 2;
         int centerY = minecraft.getWindow().getGuiScaledHeight() / 2 + 24;
-        int radius = 36;
-
-        ensureColors();
 
         if (isActive() && bandCenter != null) {
-            long elapsed = nowMillis() - needleStartMillis;
+            long elapsed = now - needleStartMillis;
             if (elapsed >= 0L) {
-                drawSkillCheckRing(graphics, centerX, centerY);
-                double angle = SkillCheckJudge.angleAt(elapsed, SkillCheckSpec.DEFAULT);
-                drawNeedle(graphics, centerX, centerY, 44, angle, 0xFFFF2626);
+                float intro = Math.min(1.0F, elapsed / 75.0F);
+                float introScale = 0.93F + 0.07F * easeOutCubic(intro);
+                int alpha = Math.round(255.0F * (0.45F + 0.55F * intro));
+                double angle = SkillCheckJudge.angleAt(elapsed, currentSpec);
+                float tailAlpha = Math.min(1.0F, elapsed / 110.0F) * (alpha / 255.0F);
+                drawSkillCheckRing(graphics, centerX, centerY, bandCenter, currentSpec, angle,
+                        introScale, alpha, tailAlpha);
                 drawKeyBadge(graphics, centerX, centerY);
             }
+        } else if (hasHitFeedback) {
+            drawHitFeedbackRing(graphics, centerX, centerY, feedbackElapsed, feedbackDuration);
         }
 
-        int gaugeWidth = 120;
-        int gaugeX = centerX - gaugeWidth / 2;
-        int gaugeY = centerY + radius + 16;
-        blitTex(graphics, gaugeX - 2, gaugeY - 2, 0, 80, 124, 12, 124, 12);
-        int filled = activeWork == null ? 0 : (int) (gaugeWidth * heldMillis / totalMillis());
-        if (filled > 0) {
-            boolean greatFlash = lastOutcome == CheckOutcome.GREAT && nowMillis() - lastOutcomeMillis < 400L;
-            blitTex(graphics, gaugeX, gaugeY, 0, greatFlash ? 100 : 92, filled, 8, filled, 8);
+        if (activeWork != null) {
+            drawProgressGauge(graphics, centerX, centerY + 54, now);
         }
     }
 
-    //? if >=26.1 {
-    /*private static void blitTex(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h, int srcW, int srcH) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEX, x, y, (float) u, (float) v, w, h, srcW, srcH, 128, 128);
-    *///?} else {
-    private static void blitTex(GuiGraphics graphics, int x, int y, int u, int v, int w, int h, int srcW, int srcH) {
-        graphics.blit(TEX, x, y, w, h, (float) u, (float) v, srcW, srcH, 128, 128);
-    //?}
-    }
-
-    //? if >=26.1 {
-    /*private static void drawRing(GuiGraphicsExtractor graphics, int cx, int cy, int radius, int color) {
-    *///?} else {
-    private static void drawRing(GuiGraphics graphics, int cx, int cy, int radius, int color) {
-    //?}
-        for (double degrees = 0.0; degrees < 360.0; degrees += 1.5) {
-            double radians = Math.toRadians(degrees - 90.0);
-            int x = cx + (int) Math.round(Math.cos(radians) * radius);
-            int y = cy + (int) Math.round(Math.sin(radians) * radius);
-            graphics.fill(x, y, x + 2, y + 2, color);
+    private static long feedbackDurationFor(CheckOutcome outcome) {
+        if (outcome == CheckOutcome.GREAT) {
+            return GREAT_FEEDBACK_MILLIS;
         }
-    }
-
-    //? if >=26.1 {
-    /*private static void drawArc(GuiGraphicsExtractor graphics, int cx, int cy, int radius,
-                                double fromDegrees, double toDegrees, int color) {
-    *///?} else {
-    private static void drawArc(GuiGraphics graphics, int cx, int cy, int radius,
-                                double fromDegrees, double toDegrees, int color) {
-    //?}
-        for (double degrees = fromDegrees; degrees <= toDegrees; degrees += 1.5) {
-            double radians = Math.toRadians(degrees - 90.0);
-            int x = cx + (int) Math.round(Math.cos(radians) * radius);
-            int y = cy + (int) Math.round(Math.sin(radians) * radius);
-            graphics.fill(x, y, x + 2, y + 2, color);
+        if (outcome == CheckOutcome.GOOD) {
+            return GOOD_FEEDBACK_MILLIS;
         }
-    }
-
-    //? if >=26.1 {
-    /*private static void drawNeedle(GuiGraphicsExtractor graphics, int cx, int cy, int radius,
-                                   double angleDegrees, int color) {
-    *///?} else {
-    private static void drawNeedle(GuiGraphics graphics, int cx, int cy, int radius,
-                                   double angleDegrees, int color) {
-    //?}
-        double radians = Math.toRadians(angleDegrees - 90.0);
-        double cos = Math.cos(radians);
-        double sin = Math.sin(radians);
-        for (int step = 26; step <= radius; step++) {
-            int x = cx + (int) Math.round(cos * step);
-            int y = cy + (int) Math.round(sin * step);
-            graphics.fill(x, y, x + 2, y + 2, color);
+        if (outcome == CheckOutcome.MISS) {
+            return MISS_FEEDBACK_MILLIS;
         }
-        for (int step = 26; step <= radius; step++) {
-            int x = cx + (int) Math.round(cos * step);
-            int y = cy + (int) Math.round(sin * step);
-            graphics.fill(x, y, x + 1, y + 1, 0xFFFF8878);
+        return 0L;
+    }
+
+    //? if >=26.1 {
+    /*private static void drawSkillCheckRing(GuiGraphicsExtractor graphics, float cx, float cy,
+                                           double center, SkillCheckSpec spec, double needleDeg,
+                                           float scale, int alpha, float tailStrength) {
+    *///?} else {
+    private static void drawSkillCheckRing(GuiGraphics graphics, float cx, float cy,
+                                           double center, SkillCheckSpec spec, double needleDeg,
+                                           float scale, int alpha, float tailStrength) {
+    //?}
+        int tint = withAlpha(0x00FFFFFF, alpha);
+        float goodStart = (float) SkillCheckJudge.goodStartDegrees(center, spec);
+        float greatStart = (float) SkillCheckJudge.greatStartDegrees(center, spec);
+
+        blitRotatedCell(graphics, cx, cy, 0.0F, scale, U_BASE_RING, V_BASE_RING, tint);
+        if (spec.clockwise()) {
+            blitRotatedCell(graphics, cx, cy, 0.0F, scale, U_DIR_CW, V_DIR_CW, tint);
+        } else {
+            blitRotatedCell(graphics, cx, cy, 0.0F, scale, U_DIR_CCW, V_DIR_CCW, tint);
         }
-    }
+        blitRotatedCell(graphics, cx, cy, goodStart, scale, U_GOOD_ARC, V_GOOD_ARC, tint);
+        blitRotatedCell(graphics, cx, cy, greatStart, scale, U_GREAT_ARC, V_GREAT_ARC, tint);
 
-    //? if >=26.1 {
-    /*private static void drawSkillCheckRing(GuiGraphicsExtractor graphics, int cx, int cy) {
-    *///?} else {
-    private static void drawSkillCheckRing(GuiGraphics graphics, int cx, int cy) {
-    //?}
-        SkillCheckSpec spec = SkillCheckSpec.DEFAULT;
-        double start = SkillCheckJudge.bandStartDegrees(bandCenter, spec);
-        double greatEnd = SkillCheckJudge.greatEndDegrees(bandCenter, spec);
-        double end = SkillCheckJudge.bandEndDegrees(bandCenter, spec);
-        drawArcBand(graphics, cx, cy, 0.0, 360.0, 35, 37, 0xAA0D0D10);
-        drawRing(graphics, cx, cy, 36, 0xFFF5F0E6);
-        drawArcBand(graphics, cx, cy, greatEnd, end, 33, 39, 0x99121216);
-        drawArc(graphics, cx, cy, 39, greatEnd, end, 0xFFF5F0E6);
-        drawArc(graphics, cx, cy, 33, greatEnd, end, 0xFFF5F0E6);
-        drawRadialLine(graphics, cx, cy, greatEnd, 33, 39, 0xFFF5F0E6);
-        drawRadialLine(graphics, cx, cy, end, 33, 39, 0xFFF5F0E6);
-        drawArcBand(graphics, cx, cy, start, greatEnd, 33, 39, 0xFFFFFFFF);
-    }
-
-    //? if >=26.1 {
-    /*private static void drawArcBand(GuiGraphicsExtractor graphics, int cx, int cy,
-                                    double fromDegrees, double toDegrees, int innerRadius, int outerRadius, int color) {
-    *///?} else {
-    private static void drawArcBand(GuiGraphics graphics, int cx, int cy,
-                                    double fromDegrees, double toDegrees, int innerRadius, int outerRadius, int color) {
-    //?}
-        for (double degrees = fromDegrees; degrees <= toDegrees; degrees += 1.5) {
-            double radians = Math.toRadians(degrees - 90.0);
-            double cos = Math.cos(radians);
-            double sin = Math.sin(radians);
-            for (int radius = innerRadius; radius <= outerRadius; radius++) {
-                int x = cx + (int) Math.round(cos * radius);
-                int y = cy + (int) Math.round(sin * radius);
-                graphics.fill(x, y, x + 2, y + 2, color);
+        if (tailStrength > 0.02F) {
+            int tailTint = withAlpha(0x00FFFFFF, Math.round(255.0F * tailStrength));
+            if (spec.clockwise()) {
+                blitRotatedCell(graphics, cx, cy, (float) needleDeg, scale, U_TAIL_CW, V_TAIL_CW, tailTint);
+            } else {
+                blitRotatedCell(graphics, cx, cy, (float) needleDeg, scale, U_TAIL_CCW, V_TAIL_CCW, tailTint);
             }
         }
+        blitRotatedCell(graphics, cx, cy, (float) needleDeg, scale, U_NEEDLE, V_NEEDLE, tint);
     }
 
     //? if >=26.1 {
-    /*private static void drawRadialLine(GuiGraphicsExtractor graphics, int cx, int cy,
-                                       double degrees, int innerRadius, int outerRadius, int color) {
+    /*private static void drawHitFeedbackRing(GuiGraphicsExtractor graphics, int cx, int cy,
+                                            long elapsed, long duration) {
     *///?} else {
-    private static void drawRadialLine(GuiGraphics graphics, int cx, int cy,
-                                       double degrees, int innerRadius, int outerRadius, int color) {
+    private static void drawHitFeedbackRing(GuiGraphics graphics, int cx, int cy,
+                                            long elapsed, long duration) {
     //?}
-        double radians = Math.toRadians(degrees - 90.0);
-        double cos = Math.cos(radians);
-        double sin = Math.sin(radians);
-        for (int radius = innerRadius; radius <= outerRadius; radius++) {
-            int x = cx + (int) Math.round(cos * radius);
-            int y = cy + (int) Math.round(sin * radius);
-            graphics.fill(x, y, x + 2, y + 2, color);
+        float t = Math.max(0.0F, Math.min(1.0F, (float) elapsed / (float) duration));
+        float fade = 1.0F - t * t;
+        int ringAlpha = Math.round(255.0F * fade);
+        float drawX = cx;
+        float scale = 1.0F;
+        int haloRgb = 0x00FFFFFF;
+        float haloScale = 1.0F;
+        int haloAlpha = Math.round(230.0F * (1.0F - t));
+
+        if (lastOutcome == CheckOutcome.GREAT) {
+            // 金色フラッシュ＋一瞬膨張して収束
+            float pop = (float) Math.sin(Math.min(1.0F, t * 1.45F) * Math.PI);
+            scale = 1.0F + 0.14F * pop;
+            haloScale = 1.02F + 0.22F * easeOutCubic(t);
+            haloRgb = 0x00FFE178;
+            haloAlpha = Math.round(245.0F * (1.0F - t));
+        } else if (lastOutcome == CheckOutcome.GOOD) {
+            // クリーンな白フラッシュ
+            scale = 1.0F + 0.05F * (float) Math.sin(t * Math.PI);
+            haloScale = 1.0F + 0.10F * easeOutCubic(t);
+            haloRgb = 0x00FFFBF0;
+            haloAlpha = Math.round(195.0F * (1.0F - t));
+        } else if (lastOutcome == CheckOutcome.MISS) {
+            // 赤シェイク
+            drawX = cx + (float) (Math.sin(t * Math.PI * 7.0D) * (1.0D - t) * 5.0D);
+            scale = 1.0F - 0.03F * (float) Math.sin(t * Math.PI);
+            haloScale = 1.0F + 0.06F * t;
+            haloRgb = 0x00FF362E;
+            haloAlpha = Math.round(220.0F * (1.0F - t));
+        }
+
+        drawSkillCheckRing(graphics, drawX, cy, lastRingBandCenter, lastRingSpec, lastRingAngle,
+                scale, ringAlpha, 0.0F);
+        if (haloAlpha > 4) {
+            blitRotatedCell(graphics, drawX, cy, 0.0F, haloScale, U_FLASH_HALO, V_FLASH_HALO,
+                    withAlpha(haloRgb, haloAlpha));
+        }
+    }
+
+    //? if >=26.1 {
+    /*private static void drawProgressGauge(GuiGraphicsExtractor graphics, int cx, int y, long now) {
+    *///?} else {
+    private static void drawProgressGauge(GuiGraphics graphics, int cx, int y, long now) {
+    //?}
+        int frameW = 140;
+        int frameH = 16;
+        int innerW = 132;
+        int innerH = 10;
+        int frameX = cx - frameW / 2;
+
+        blitHd(graphics, frameX, y, frameW, frameH,
+                U_GAUGE_FRAME, V_GAUGE_FRAME, SRC_GAUGE_FRAME_W, SRC_GAUGE_FRAME_H, 0xFFFFFFFF);
+
+        int filled = (int) Math.round(innerW * (double) heldMillis / totalMillis());
+        if (filled > 0) {
+            int clamped = Math.min(innerW, filled);
+            int srcW = Math.max(1, (int) Math.round(SRC_GAUGE_FILL_W * (double) clamped / innerW));
+            boolean missFrozen = WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L;
+            boolean greatFlash = lastOutcome == CheckOutcome.GREAT && now - lastOutcomeMillis < 420L;
+            int v = missFrozen ? V_GAUGE_FILL_MISS : (greatFlash ? V_GAUGE_FILL_GREAT : V_GAUGE_FILL_NORMAL);
+            blitHd(graphics, frameX + 4, y + 3, clamped, innerH,
+                    U_GAUGE_FILL, v, srcW, SRC_GAUGE_FILL_H, 0xFFFFFFFF);
         }
     }
 
@@ -577,17 +701,87 @@ public final class SkillCheckClient {
     //?}
         var font = Minecraft.getInstance().font;
         var label = keyLabel();
-        int badgeWidth = font.width(label) + 10;
-        int badgeHeight = 14;
-        int x = cx - badgeWidth / 2;
-        int y = cy - badgeHeight / 2;
-        graphics.fill(x, y, x + badgeWidth, y + badgeHeight, 0xCC14161C);
-        graphics.fill(x, y, x + badgeWidth, y + 1, 0xFFF5F0E6);
-        graphics.fill(x, y + badgeHeight - 1, x + badgeWidth, y + badgeHeight, 0xFFF5F0E6);
-        graphics.fill(x, y, x + 1, y + badgeHeight, 0xFFF5F0E6);
-        graphics.fill(x + badgeWidth - 1, y, x + badgeWidth, y + badgeHeight, 0xFFF5F0E6);
-        drawKeyText(graphics, x + 5, y + 3);
+        int textW = font.width(label);
+        int capW = 8;
+        int badgeW = Math.max(32, textW + 14);
+        int badgeH = 16;
+        int x = cx - badgeW / 2;
+        int y = cy - badgeH / 2;
+        int midW = Math.max(1, badgeW - capW * 2);
+
+        blitHd(graphics, x, y, capW, badgeH,
+                U_KEYCAP, V_KEYCAP, SRC_KEYCAP_CAP, SRC_KEYCAP_H, 0xFFFFFFFF);
+        blitHd(graphics, x + capW, y, midW, badgeH,
+                U_KEYCAP + SRC_KEYCAP_CAP, V_KEYCAP, SRC_KEYCAP_MID, SRC_KEYCAP_H, 0xFFFFFFFF);
+        blitHd(graphics, x + capW + midW, y, capW, badgeH,
+                U_KEYCAP + SRC_KEYCAP_CAP + SRC_KEYCAP_MID, V_KEYCAP, SRC_KEYCAP_CAP, SRC_KEYCAP_H, 0xFFFFFFFF);
+
+        drawKeyText(graphics, cx - textW / 2, y + 4);
     }
+
+    //? if >=26.1 {
+    /*private static void blitRotatedCell(GuiGraphicsExtractor graphics, float cx, float cy,
+                                        float angleDeg, float scale, int u, int v, int argb) {
+        var pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(cx, cy);
+        if (scale != 1.0F) {
+            pose.scale(scale, scale);
+        }
+        if (angleDeg != 0.0F) {
+            pose.rotate((float) Math.toRadians(angleDeg));
+        }
+        int half = RING_DRAW_SIZE / 2;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEX_HD,
+                -half, -half, (float) u, (float) v,
+                RING_DRAW_SIZE, RING_DRAW_SIZE, CELL_SIZE, CELL_SIZE, ATLAS_SIZE, ATLAS_SIZE, argb);
+        pose.popMatrix();
+    }
+
+    private static void blitHd(GuiGraphicsExtractor graphics, int x, int y, int w, int h,
+                               int u, int v, int srcW, int srcH, int argb) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEX_HD,
+                x, y, (float) u, (float) v, w, h, srcW, srcH, ATLAS_SIZE, ATLAS_SIZE, argb);
+    }
+    *///?} else {
+    private static void blitRotatedCell(GuiGraphics graphics, float cx, float cy,
+                                        float angleDeg, float scale, int u, int v, int argb) {
+        var pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(cx, cy, 0.0F);
+        if (scale != 1.0F) {
+            pose.scale(scale, scale, 1.0F);
+        }
+        if (angleDeg != 0.0F) {
+            pose.mulPose(Axis.ZP.rotationDegrees(angleDeg));
+        }
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        setTint(graphics, argb);
+        int half = RING_DRAW_SIZE / 2;
+        graphics.blit(TEX_HD, -half, -half, RING_DRAW_SIZE, RING_DRAW_SIZE,
+                (float) u, (float) v, CELL_SIZE, CELL_SIZE, ATLAS_SIZE, ATLAS_SIZE);
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        pose.popPose();
+    }
+
+    private static void blitHd(GuiGraphics graphics, int x, int y, int w, int h,
+                               int u, int v, int srcW, int srcH, int argb) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        setTint(graphics, argb);
+        graphics.blit(TEX_HD, x, y, w, h, (float) u, (float) v, srcW, srcH, ATLAS_SIZE, ATLAS_SIZE);
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    private static void setTint(GuiGraphics graphics, int argb) {
+        float a = ((argb >>> 24) & 0xFF) / 255.0F;
+        float r = ((argb >>> 16) & 0xFF) / 255.0F;
+        float g = ((argb >>> 8) & 0xFF) / 255.0F;
+        float b = (argb & 0xFF) / 255.0F;
+        graphics.setColor(r, g, b, a);
+    }
+    //?}
 
     //? if >=26.1 {
     /*private static void drawKeyText(GuiGraphicsExtractor graphics, int x, int y) {
@@ -597,10 +791,20 @@ public final class SkillCheckClient {
         var font = Minecraft.getInstance().font;
         var label = keyLabel();
         //? if >=26.1 {
-        /*graphics.text(font, label, x, y, 0xFFFFFFFF, false);
+        /*graphics.text(font, label, x, y, 0xFFFFFCF5, false);
         *///?} else {
-        graphics.drawString(font, label, x, y, 0xFFFFFFFF, false);
+        graphics.drawString(font, label, x, y, 0xFFFFFCF5, false);
         //?}
+    }
+
+    private static int withAlpha(int rgb, int alpha) {
+        int clamped = Math.max(0, Math.min(255, alpha));
+        return (clamped << 24) | (rgb & 0x00FFFFFF);
+    }
+
+    private static float easeOutCubic(float t) {
+        float inv = 1.0F - Math.max(0.0F, Math.min(1.0F, t));
+        return 1.0F - inv * inv * inv;
     }
 
     /** 未設定の既定キーでも画面には操作できるキー（Space）を出す。実際の判定も Space を受ける。 */
@@ -621,10 +825,6 @@ public final class SkillCheckClient {
                 && minecraft.screen == null
                 //?}
                 && minecraft.isWindowActive();
-    }
-
-    private static void playSound(net.minecraft.sounds.SoundEvent sound) {
-        playSound(sound, 1.0F, 1.0F);
     }
 
     private static void playSound(net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {

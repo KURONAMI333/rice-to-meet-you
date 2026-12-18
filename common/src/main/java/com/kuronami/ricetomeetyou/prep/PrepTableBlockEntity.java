@@ -385,7 +385,14 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
                         new com.kuronami.ricetomeetyou.dish.IngredientListData(
                                 List.of(new com.kuronami.ricetomeetyou.dish.Ingredient(source))));
             }
-            if (LiveFish.hasIkejime(this.material)) {
+            if (SashimiRules.isPiece(fillet)) {
+                // 未知魚と鱈はここで直接刺身片になる。捌きの出来を刺身の品質へ反映し、活け締めの印は切り身用なので付けない。
+                if (ModDataComponents.peekQuality(fillet) == null) {
+                    ModDataComponents.setQuality(fillet,
+                            com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(
+                                    quality, LiveFish.hasIkejime(this.material)));
+                }
+            } else if (LiveFish.hasIkejime(this.material)) {
                 LiveFish.markFillet(fillet);
             }
         }

@@ -53,7 +53,8 @@ public final class HandWorkClientRenderer {
     }
 
     static void applyFor(PoseStack pose, BlockPos pos) {
-        if (!SkillCheckClient.isWorking() || !pos.equals(SkillCheckClient.workingPos())) {
+        if (!SkillCheckClient.isWorking() || !pos.equals(SkillCheckClient.workingPos())
+                || SkillCheckClient.workingType() == HandWorkType.CUT) {
             return;
         }
         apply(pose);
@@ -63,9 +64,11 @@ public final class HandWorkClientRenderer {
      * 0〜1 のブロック座標で描くモデル（器具を満たすモデル・placed の立体）用。
      * 手の動きの回転をモデルの中心下 (0.5, 0, 0.5) を軸に掛ける。原点（モデルの角）で回すと、
      * 寿司桶の MIX の spin で酢飯が桶の外へ公転していた。
+     * CUT 中は魚・材料をまな板上で静止させ、包丁だけを動かす。
      */
     static void applyForModel(PoseStack pose, BlockPos pos) {
-        if (!SkillCheckClient.isWorking() || !pos.equals(SkillCheckClient.workingPos())) {
+        if (!SkillCheckClient.isWorking() || !pos.equals(SkillCheckClient.workingPos())
+                || SkillCheckClient.workingType() == HandWorkType.CUT) {
             return;
         }
         pose.translate(0.5D, 0.0D, 0.5D);

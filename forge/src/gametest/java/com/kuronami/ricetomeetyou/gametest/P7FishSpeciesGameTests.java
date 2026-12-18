@@ -159,25 +159,21 @@ public class P7FishSpeciesGameTests {
                 "the ID alone named the kaisendon tekka: key=" + alone);
 
         setUpRun(helper);
-        List<ItemStack> fillets = cutFish(helper, fish);
-        verify(helper, !fillets.isEmpty(), "cutting the stand-in fish dropped no fillet: item=" + fishId);
-        ItemStack fillet = fillets.get(0);
-        verify(helper, ingredientsOf(fillet).size() == 1 && ingredientsOf(fillet).get(0).id().equals(fishId),
-                "the unknown fish fillet lost the fish as its ingredient: " + ingredientsOf(fillet));
-        verify(helper, SashimiRules.sourceFor(fillet).equals(fishId),
-                "the unknown fish fillet took a species neta: " + SashimiRules.sourceFor(fillet));
-        verify(helper, !NigiriRecipes.accepts(fillet),
-                "the fish in no species tag could be gripped into nigiri: item=" + fishId);
-
-        clearDrops(helper);
-        ItemStack piece = cutFillet(helper, fillet);
-        verify(helper, !piece.isEmpty(), "cutting the unknown fish fillet dropped no sashimi piece");
+        List<ItemStack> stacks = cutFish(helper, fish);
+        verify(helper, !stacks.isEmpty(), "cutting the stand-in fish dropped no sashimi piece: item=" + fishId);
+        ItemStack piece = stacks.get(0);
+        verify(helper, piece.is(ModItems.SASHIMI_PIECE.get()),
+                "the unknown fish did not become a sashimi piece: item=" + piece);
         verify(helper, ingredientsOf(piece).size() == 1 && ingredientsOf(piece).get(0).id().equals(fishId),
                 "the unknown fish sashimi lost the fish: " + ingredientsOf(piece));
+        verify(helper, SashimiRules.sourceFor(piece).equals(fishId),
+                "the unknown fish sashimi took a species neta: " + SashimiRules.sourceFor(piece));
+        verify(helper, !NigiriRecipes.accepts(piece),
+                "the fish in no species tag could be gripped into nigiri: item=" + fishId);
 
         PrepTableBlockEntity table = ForgeTestSupport.blockEntity(helper, TABLE);
         table.setMaterial(new ItemStack(ModItems.SUSHI_RICE.get()));
-        table.setSecond(fillet.copy());
+        table.setSecond(piece.copy());
         verify(helper, !table.hasRiceAndFillet(),
                 "the fish in no species tag was accepted by the prep table as nigiri: item=" + fishId);
 
@@ -205,14 +201,15 @@ public class P7FishSpeciesGameTests {
         place(helper, state, abs, new ItemStack(ModItems.KNIFE.get()), 0.125D, 1.0D);
         place(helper, state, abs, fish.copy(), 0.625D, 0.5D);
         completeCut(helper, abs);
-        List<ItemStack> fillets = new ArrayList<>();
+        List<ItemStack> stacks = new ArrayList<>();
         for (var entity : ForgeTestSupport.items(helper)) {
             ItemStack stack = entity.getItem();
-            if (stack.is(ModItems.TUNA_AKAMI_FILLET.get()) || stack.is(ModItems.TUNA_TORO_FILLET.get())) {
-                fillets.add(stack.copy());
+            if (stack.is(ModItems.TUNA_AKAMI_FILLET.get()) || stack.is(ModItems.TUNA_TORO_FILLET.get())
+                    || stack.is(ModItems.SASHIMI_PIECE.get())) {
+                stacks.add(stack.copy());
             }
         }
-        return fillets;
+        return stacks;
     }
 
     private static ItemStack cutFillet(GameTestHelper helper, ItemStack fillet) {

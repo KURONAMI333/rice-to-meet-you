@@ -32,9 +32,13 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 投げられた銛。水中では水の抵抗をほぼ受けずに直進し、水棲の相手へ圧倒的な火力を出す。
- * 命中するか一定時間飛ぶと、ロープで手元へ戻ってくる（1投ごとに回収できる）。
+ * 水中で命中するか一定時間飛ぶと、ロープで手元へ戻ってくる。陸上では低い初速と強い重力で短く落ち、
+ * 命中した相手を引き寄せず、地面に刺さって拾える（自動では戻らない）。
  */
 public class ThrownHarpoonEntity extends AbstractArrow {
+
+    /** 陸で刺さった銛を拾えるまま残す時間（tick、60秒）。過ぎたら落として消す。 */
+    private static final int STUCK_TICKS = 1200;
 
     /** 水棲とみなすバニラのエンティティ id。パッケージ名が版で変わるクラスを直接参照しない。 */
     private static final Set<String> AQUATIC_IDS = Set.of(
@@ -43,6 +47,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
 
     private ItemStack harpoonStack = new ItemStack(ModItems.HARPOON.get());
     private int flightTicks;
+    private int stuckTicks;
     private boolean returning;
     private boolean thrownUnderwater;
     private boolean dealtDamage;
@@ -96,6 +101,12 @@ public class ThrownHarpoonEntity extends AbstractArrow {
 
         super.tick();
 
+        // 陸上投擲はバニラの矢より強い重力で短く落とす（水中の直進は保つ）。
+        if (!this.thrownUnderwater && !this.isInWater() && !this.isNoGravity() && !this.isStuckInGround()) {
+            Vec3 motion = this.getDeltaMovement();
+            this.setDeltaMovement(motion.x, motion.y - GatherRules.HARPOON_LAND_EXTRA_GRAVITY, motion.z);
+        }
+
         if (this.level().isClientSide()) {
             if (this.isInWater()) {
                 this.trailParticles();
@@ -104,9 +115,35 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         }
 
         this.flightTicks++;
-        if (this.flightTicks > GatherRules.HARPOON_MAX_FLIGHT_TICKS) {
+        boolean water = this.thrownUnderwater || this.isInWater();
+        if (!this.isStuckInGround() && this.flightTicks > GatherRules.HARPOON_MAX_FLIGHT_TICKS
+                && GatherRules.harpoonAutoReturns(water)) {
             this.setReturning(true);
         }
+    }
+
+    private boolean isStuckInGround() {
+        //? if >=1.21.11 {
+        /*return this.isInGround();
+        *///?} else {
+        return this.inGround;
+        //?}
+    }
+
+    @Override
+    protected void tickDespawn() {
+        this.stuckTicks++;
+        if (this.stuckTicks < STUCK_TICKS) {
+            return;
+        }
+        if (this.level().isClientSide()) {
+            return;
+        }
+        // 陸で刺さったまま消える時は、ロープで戻らない代わりに必ず現物を落とす。
+        if (this.pickup != AbstractArrow.Pickup.CREATIVE_ONLY) {
+            this.dropHarpoon();
+        }
+        this.discard();
     }
 
     private void trailParticles() {
@@ -233,7 +270,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
                 this.hitParticles(ParticleTypes.BUBBLE, 8);
             }
 
-            if (ownerEntity != null) {
+            if (GatherRules.harpoonPulls(inWater) && ownerEntity != null) {
                 Vec3 pull = ownerEntity.position().subtract(target.position()).normalize();
                 if (target.isAlive()) {
                     target.setDeltaMovement(pull.scale(0.85).add(0.0, 0.15, 0.0));
@@ -249,7 +286,15 @@ public class ThrownHarpoonEntity extends AbstractArrow {
             }
         }
 
-        this.setReturning(true);
+        if (GatherRules.harpoonAutoReturns(inWater)) {
+            this.setReturning(true);
+        } else if (!this.level().isClientSide()) {
+            // 陸の命中では戻らず、その場に落ちて拾える。
+            if (this.pickup != AbstractArrow.Pickup.CREATIVE_ONLY) {
+                this.dropHarpoon();
+            }
+            this.discard();
+        }
     }
 
     private void hitParticles(net.minecraft.core.particles.SimpleParticleType type, int count) {
@@ -264,9 +309,15 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         if (this.isReturning()) {
             return;
         }
-        this.playSound(SoundEvents.TRIDENT_HIT_GROUND, 0.8F, 1.1F);
-        this.setDeltaMovement(Vec3.ZERO);
-        this.setReturning(true);
+        if (this.thrownUnderwater || this.isInWater()) {
+            this.playSound(SoundEvents.TRIDENT_HIT_GROUND, 0.8F, 1.1F);
+            this.setDeltaMovement(Vec3.ZERO);
+            this.setReturning(true);
+            return;
+        }
+        // 陸では地面に刺さる（inGround）。拾うか、時間が過ぎれば現物を落とす。
+        this.setNoGravity(false);
+        super.onHitBlock(hit);
     }
 
     /** 水中文脈かと水棲かから、当たった時の威力を選ぶ（単位テスト用に純粋な形でも公開）。 */

@@ -45,7 +45,13 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+//? if >=1.21.11 {
+/* import net.minecraft.world.level.block.state.properties.EnumProperty;
+*///?} else {
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+//?}
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -64,6 +70,11 @@ public class VesselBlock extends Block implements EntityBlock {
     /** 下げる量の上限（1/16）。上面が 1/16 の敷物の上で 15。 */
     public static final int MAX_SINK = 15;
 
+    //? if >=1.21.11 {
+    /* public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    *///?} else {
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    //?}
     public static final IntegerProperty SINK = IntegerProperty.create("sink", 0, MAX_SINK);
 
     private final VesselDefinition definition;
@@ -71,7 +82,9 @@ public class VesselBlock extends Block implements EntityBlock {
     public VesselBlock(VesselDefinition definition) {
         super(Properties.of().strength(0.8F).noOcclusion());
         this.definition = definition;
-        this.registerDefaultState(this.stateDefinition.any().setValue(SINK, 0));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(SINK, 0));
     }
 
     public VesselDefinition definition() {
@@ -79,12 +92,21 @@ public class VesselBlock extends Block implements EntityBlock {
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SINK);
+        builder.add(FACING, SINK);
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(SINK,
-                sinkFor(context.getLevel(), context.getClickedPos().below()));
+        return this.defaultBlockState()
+                .setValue(FACING, context.getHorizontalDirection().getOpposite())
+                .setValue(SINK, sinkFor(context.getLevel(), context.getClickedPos().below()));
+    }
+
+    public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    public BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
     //? if >=1.21.11 {
@@ -153,7 +175,8 @@ public class VesselBlock extends Block implements EntityBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        VoxelShape box = com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(this.definition.id());
+        Direction facing = state.getValue(FACING);
+        VoxelShape box = com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(this.definition.id(), facing);
         int sink = state.getValue(SINK);
         return sink == 0 ? box : box.move(0.0D, -sink / 16.0D, 0.0D);
     }
@@ -164,17 +187,25 @@ public class VesselBlock extends Block implements EntityBlock {
             return;
         }
         boolean superb = false;
+        boolean warm = false;
         for (ItemStack stack : vessel.contents().placedItems()) {
-            if (ModDataComponents.getQuality(stack) == Quality.SUPERB) {
+            if (!superb && ModDataComponents.getQuality(stack) == Quality.SUPERB) {
                 superb = true;
+            }
+            if (!warm && WarmDishCatalog.isWarmDish(stack)) {
+                warm = true;
+            }
+            if (superb && warm) {
                 break;
             }
         }
-        if (!superb || random.nextDouble() >= 0.08D) {
-            return;
-        }
         double y = pos.getY() + sinkOffset(state) + this.definition.shape().serveY() + 0.15D;
-        level.addParticle(ParticleTypes.WAX_ON, pos.getX() + 0.5D, y, pos.getZ() + 0.5D, 0.0D, 0.01D, 0.0D);
+        if (warm) {
+            WarmDishCatalog.emitDishSteam(level, pos.getX() + 0.5D, y + 0.05D, pos.getZ() + 0.5D, random);
+        }
+        if (superb && random.nextDouble() < 0.08D) {
+            level.addParticle(ParticleTypes.WAX_ON, pos.getX() + 0.5D, y, pos.getZ() + 0.5D, 0.0D, 0.01D, 0.0D);
+        }
     }
 
     // 薄い器は下へ影を落とさない。水に浸かっている間は水と同じく光を弱める。
@@ -280,7 +311,7 @@ public class VesselBlock extends Block implements EntityBlock {
 
     private static boolean pourHotWater(Level level, BlockPos pos, VesselBlockEntity vessel, ItemStack stack,
                                         Player player, BlockHitResult hit) {
-        float[] uv = uv(hit, pos);
+        float[] uv = uv(hit, pos, vessel.getBlockState().getValue(FACING));
         ItemStack portion = stack.copy();
         portion.setCount(1);
         if (!vessel.contents().place(uv[0], uv[1], portion)) {
@@ -298,7 +329,13 @@ public class VesselBlock extends Block implements EntityBlock {
             return InteractionResult.PASS;
         }
         if (vessel.contents().isEmpty()) {
-            // 空の器を素手で右クリックしても何もしない（料理を持った右クリックで直接盛り付ける）。
+            // 空の器でも、お品書きのある器（寿司下駄を除く）は素手で右クリックするとお品書きを開く。
+            if (!vessel.definition().id().equals(VesselCatalog.SUSHI_GETA.id())
+                    && !VesselCatalog.menuFor(vessel.definition()).isEmpty()) {
+                openMenu(level, pos, vessel, player);
+                return InteractionResult.SUCCESS;
+            }
+            // 空の寿司下駄を素手で右クリックしても何もしない（料理を持った右クリックで直接盛り付ける）。
             return InteractionResult.PASS;
         }
         if (player.isCrouching()) {
@@ -312,7 +349,7 @@ public class VesselBlock extends Block implements EntityBlock {
         if (stack.isEmpty()) {
             return false;
         }
-        float[] uv = uv(hit, pos);
+        float[] uv = uv(hit, pos, vessel.getBlockState().getValue(FACING));
         if (!placePortion(vessel, stack.copyWithCount(1), uv[0], uv[1])) {
             return false;
         }
@@ -447,7 +484,7 @@ public class VesselBlock extends Block implements EntityBlock {
         }
         ItemStack eaten;
         if (hit != null) {
-            float[] uv = uv(hit, pos);
+            float[] uv = uv(hit, pos, vessel.getBlockState().getValue(FACING));
             eaten = vessel.contents().eatAt(vessel.definition().grid().cellFor(uv[0], uv[1]));
         } else {
             eaten = vessel.contents().eatNext();
@@ -542,7 +579,7 @@ public class VesselBlock extends Block implements EntityBlock {
 
     public static boolean takeFrom(Level level, BlockPos pos, VesselBlockEntity vessel, Player player,
                                    BlockHitResult hit) {
-        float[] uv = uv(hit, pos);
+        float[] uv = uv(hit, pos, vessel.getBlockState().getValue(FACING));
         ItemStack taken = vessel.contents().take(vessel.definition().grid().cellFor(uv[0], uv[1]));
         if (taken.isEmpty()) {
             return false;
@@ -569,11 +606,34 @@ public class VesselBlock extends Block implements EntityBlock {
                 Component.translatable("block." + RiceToMeetYou.MODID + "." + definition.id())), pos);
     }
 
-    private static float[] uv(BlockHitResult hit, BlockPos pos) {
-        return new float[]{
-                (float) (hit.getLocation().x - pos.getX()),
-                (float) (hit.getLocation().z - pos.getZ())
-        };
+    private static float[] uv(BlockHitResult hit, BlockPos pos, Direction facing) {
+        double wx = hit.getLocation().x - pos.getX();
+        double wz = hit.getLocation().z - pos.getZ();
+        return transformUv(wx, wz, facing);
+    }
+
+    public static float[] transformUv(double wx, double wz, Direction facing) {
+        double u, v;
+        switch (facing) {
+            case EAST:
+                u = wz;
+                v = 1.0D - wx;
+                break;
+            case SOUTH:
+                u = 1.0D - wx;
+                v = 1.0D - wz;
+                break;
+            case WEST:
+                u = 1.0D - wz;
+                v = wx;
+                break;
+            case NORTH:
+            default:
+                u = wx;
+                v = wz;
+                break;
+        }
+        return new float[]{(float) u, (float) v};
     }
 
     private static void give(Player player, ItemStack stack) {

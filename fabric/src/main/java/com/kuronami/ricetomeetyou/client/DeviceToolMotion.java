@@ -4,9 +4,8 @@ import com.kuronami.ricetomeetyou.work.HandWorkMotion;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 
 /**
- * 手作業の間、器具の中に置いた道具が動く様子の純粋な計算。Minecraft と NeoForge の型を持たないので
- * GameTest から直接確かめられる。周期は {@link HandWorkMotion} の各 CYCLES と同じものを使う。
- * レンダラはここが返す姿勢を適用するだけで、動きの形は決めない。
+ * 手作業の間、器具の中に置いた道具が動く様子の純粋な計算。Minecraft やローダー固有の型を持たない。
+ * 周期と物理波形は {@link HandWorkMotion} と共有し、レンダラはここが返す姿勢を適用するだけにする。
  */
 public final class DeviceToolMotion {
 
@@ -18,41 +17,46 @@ public final class DeviceToolMotion {
 
     private static final double TWO_PI = Math.PI * 2.0D;
 
-    /** 混ぜる：器具の中心のまわりを半径 3/16 で回り、道具の向きは円の接線に合わせる。 */
+    /** 混ぜる：器具の中心のまわりを半径 3/16 で回りつつ、茶筅のように小刻みに振る。 */
     private static final double MIX_PIVOT_X = 8.0D / 16.0D;
+    private static final double MIX_PIVOT_Y = 8.0D / 16.0D;
     private static final double MIX_PIVOT_Z = 8.0D / 16.0D;
     private static final double MIX_RADIUS = 3.0D / 16.0D;
+    private static final double MIX_BOUNCE = 0.4D / 16.0D;
+    private static final float MIX_WHISK_PITCH_DEG = 8.0F;
 
-    /** 搗く：柄の付け根を軸に、半周期かけて -30 度まで起こしてから打ち下ろす。 */
+    /** 搗く：柄の付け根を軸に大きく -38 度まで振り上げてから力強く振り下ろす。 */
     private static final double POUND_PIVOT_X = 8.0D / 16.0D;
     private static final double POUND_PIVOT_Y = 11.5D / 16.0D;
     private static final double POUND_PIVOT_Z = 20.0D / 16.0D;
-    private static final float POUND_PITCH_DEG = 30.0F;
+    private static final float POUND_PITCH_DEG = 38.0F;
 
-    /**
-     * 回す：1 周期につき箸先を 25 度起こしながら 1.5/16 浮かせる。箸は z 方向に寝ているので、
-     * z 軸まわり（roll）に回すと箸が自分の長さの軸で回るだけで見えない。手前（z=12）を軸に x 軸まわりで起こす。
-     */
+    /** 回す：手前（z=12）を軸に掬い上げの弧を描き、手首を軽く返して戻す。 */
     private static final double TURN_PIVOT_X = 8.0D / 16.0D;
     private static final double TURN_PIVOT_Y = 6.75D / 16.0D;
     private static final double TURN_PIVOT_Z = 12.0D / 16.0D;
-    private static final double TURN_LIFT = 1.5D / 16.0D;
-    private static final float TURN_PITCH_DEG = 25.0F;
+    private static final double TURN_LIFT = 2.0D / 16.0D;
+    private static final double TURN_SCOOP_Z = 0.6D / 16.0D;
+    private static final float TURN_PITCH_DEG = 28.0F;
+    private static final float TURN_ROLL_DEG = 10.0F;
 
-    /** 持ち上げる：前半は 1/16 沈め、後半は 3/16 浮かせて -10 度傾ける。 */
+    /** 持ち上げる（湯切り）：前半で沈めて掬い、後半で 2 段の振りを入れて水気を切る。 */
     private static final double LIFT_PIVOT_X = 8.0D / 16.0D;
     private static final double LIFT_PIVOT_Y = 7.0D / 16.0D;
     private static final double LIFT_PIVOT_Z = 14.0D / 16.0D;
     private static final double LIFT_SINK = 1.0D / 16.0D;
-    private static final double LIFT_RISE = 3.0D / 16.0D;
-    private static final float LIFT_PITCH_DEG = 10.0F;
+    private static final double LIFT_RISE = 3.2D / 16.0D;
+    private static final float LIFT_PITCH_DEG = 14.0F;
 
-    /** 切る：x 方向へ 2/16 往復し、押す向きだけ 0.5/16 下げる。 */
-    private static final double CUT_PIVOT_X = 8.0D / 16.0D;
+    /**
+     * 切る：刃をまな板に向けたまま柄側（x=13）を軸に振り上げ、真下へトントンッと縦に振り下ろす。
+     * 横スライド（X）や前後ブレ（Z）は行わない。
+     */
+    private static final double CUT_PIVOT_X = 13.0D / 16.0D;
     private static final double CUT_PIVOT_Y = 17.0D / 16.0D;
     private static final double CUT_PIVOT_Z = 8.0D / 16.0D;
-    private static final double CUT_SLIDE = 2.0D / 16.0D;
-    private static final double CUT_DOWN = 0.5D / 16.0D;
+    private static final double CUT_RAISE_Y = 3.5D / 16.0D;
+    private static final float CUT_RAISE_ROLL_DEG = -18.0F;
 
     private DeviceToolMotion() {
     }
@@ -77,44 +81,48 @@ public final class DeviceToolMotion {
         double angle = TWO_PI * HandWorkMotion.MIX_CYCLES * p;
         double x = MIX_RADIUS * Math.cos(angle);
         double z = MIX_RADIUS * Math.sin(angle);
-        // 円の接線。x/z の進む向きをそのまま Y 回転の角度にする。
+        double whisk = Math.sin(TWO_PI * (HandWorkMotion.MIX_CYCLES * 2) * p);
+        double y = MIX_BOUNCE * (0.5D + 0.5D * whisk);
+        float pitch = MIX_WHISK_PITCH_DEG * (float) whisk;
         float yaw = normalizeDegrees(Math.toDegrees(Math.atan2(-Math.sin(angle), Math.cos(angle))));
-        return new Pose(MIX_PIVOT_X, 0.0D, MIX_PIVOT_Z, x, 0.0D, z, 0.0F, 0.0F, yaw);
+        return new Pose(MIX_PIVOT_X, MIX_PIVOT_Y, MIX_PIVOT_Z, x, y, z, pitch, 0.0F, yaw);
     }
 
     private static Pose pound(float p) {
-        double cycles = HandWorkMotion.POUND_CYCLES * (double) p;
-        double fraction = cycles - Math.floor(cycles);
-        float pitch = -POUND_PITCH_DEG * (float) Math.sin(Math.PI * fraction);
+        double fraction = HandWorkMotion.cycleFraction(HandWorkMotion.POUND_CYCLES, p);
+        double raise = HandWorkMotion.poundRaise(fraction);
+        float pitch = -POUND_PITCH_DEG * (float) raise;
         return new Pose(POUND_PIVOT_X, POUND_PIVOT_Y, POUND_PIVOT_Z,
                 0.0D, 0.0D, 0.0D, pitch, 0.0F, 0.0F);
     }
 
     private static Pose turn(float p) {
-        // 1周期で持ち上げて戻る。沈む側は作らないので 0 から 1 の山だけを往復する。
-        double wave = 0.5D - 0.5D * Math.cos(TWO_PI * HandWorkMotion.TURN_CYCLES * p);
+        double fraction = HandWorkMotion.cycleFraction(HandWorkMotion.TURN_CYCLES, p);
+        double wave = 0.5D - 0.5D * Math.cos(TWO_PI * fraction);
+        double arc = Math.pow(wave, 0.85D);
+        double scoop = Math.sin(TWO_PI * fraction);
         return new Pose(TURN_PIVOT_X, TURN_PIVOT_Y, TURN_PIVOT_Z,
-                0.0D, TURN_LIFT * wave, 0.0D, TURN_PITCH_DEG * (float) wave, 0.0F, 0.0F);
+                0.0D, TURN_LIFT * arc, -TURN_SCOOP_Z * scoop,
+                TURN_PITCH_DEG * (float) arc, TURN_ROLL_DEG * (float) scoop, 0.0F);
     }
 
     private static Pose lift(float p) {
-        // 1周期の前半で沈み、後半で上がって傾く。手の LIFT と同じ周期数を使う。
-        double cycles = HandWorkMotion.LIFT_CYCLES * (double) p;
-        double fraction = cycles - Math.floor(cycles);
-        if (fraction < 0.5D) {
-            double wave = Math.sin(TWO_PI * fraction);
+        double fraction = HandWorkMotion.cycleFraction(HandWorkMotion.LIFT_CYCLES, p);
+        double yk = HandWorkMotion.yukiriWave(fraction);
+        if (yk < 0.0D) {
             return new Pose(LIFT_PIVOT_X, LIFT_PIVOT_Y, LIFT_PIVOT_Z,
-                    0.0D, -LIFT_SINK * wave, 0.0D, 0.0F, 0.0F, 0.0F);
+                    0.0D, LIFT_SINK * (yk / 0.35D), 0.0D, 0.0F, 0.0F, 0.0F);
         }
-        double wave = Math.sin(TWO_PI * (fraction - 0.5D));
         return new Pose(LIFT_PIVOT_X, LIFT_PIVOT_Y, LIFT_PIVOT_Z,
-                0.0D, LIFT_RISE * wave, 0.0D, -LIFT_PITCH_DEG * (float) wave, 0.0F, 0.0F);
+                0.0D, LIFT_RISE * yk, 0.0D, -LIFT_PITCH_DEG * (float) yk, 0.0F, 0.0F);
     }
 
     private static Pose cut(float p) {
-        double wave = Math.sin(TWO_PI * HandWorkMotion.CUT_CYCLES * p);
+        double fraction = HandWorkMotion.cycleFraction(HandWorkMotion.CUT_CYCLES, p);
+        double raise = HandWorkMotion.chopRaise(fraction);
         return new Pose(CUT_PIVOT_X, CUT_PIVOT_Y, CUT_PIVOT_Z,
-                CUT_SLIDE * wave, -CUT_DOWN * Math.max(0.0D, wave), 0.0D, 0.0F, 0.0F, 0.0F);
+                0.0D, CUT_RAISE_Y * raise, 0.0D,
+                0.0F, CUT_RAISE_ROLL_DEG * (float) raise, 0.0F);
     }
 
     private static Pose rest() {

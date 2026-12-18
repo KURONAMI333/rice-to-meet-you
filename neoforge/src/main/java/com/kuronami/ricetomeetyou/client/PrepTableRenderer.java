@@ -169,7 +169,9 @@ import net.minecraft.resources.ResourceLocation;
             pose.translate(at.x(), at.y(), at.z());
             float modelScale = (float) at.scale();
             pose.scale(modelScale, modelScale, modelScale);
-            HandWorkClientRenderer.applyForModel(pose, state.blockPos);
+            if (!state.cutting) {
+                HandWorkClientRenderer.applyForModel(pose, state.blockPos);
+            }
             if (horizontal) {
                 // 魚の置きモデルはトロ箱向けの縦向き（頭=+Z, 尾=-Z, 背=-X, 腹=+X）なので、
                 // まな板では -90° 回して和食の正位置（左頭・腹手前・横向き）にする。
@@ -193,7 +195,9 @@ import net.minecraft.resources.ResourceLocation;
         pose.pushPose();
         pose.translate(x, y, z);
         pose.scale(scale, scale, scale);
-        HandWorkClientRenderer.applyFor(pose, state.blockPos);
+        if (!state.cutting) {
+            HandWorkClientRenderer.applyFor(pose, state.blockPos);
+        }
         item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }
@@ -274,7 +278,9 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
             pose.translate(at.x(), at.y(), at.z());
             float modelScale = (float) at.scale();
             pose.scale(modelScale, modelScale, modelScale);
-            HandWorkClientRenderer.applyForModel(pose, table.getBlockPos());
+            if (HandWorkClientRenderer.workingTypeAt(table.getBlockPos()) != HandWorkType.CUT) {
+                HandWorkClientRenderer.applyForModel(pose, table.getBlockPos());
+            }
             if (PrepTags.isFish(stack) || LiveFish.isLiveFish(stack)) {
                 // 魚の置きモデルはトロ箱向けの縦向き（頭=+Z, 尾=-Z, 背=-X, 腹=+X）なので、
                 // まな板では -90° 回して和食の正位置（左頭・腹手前・横向き）にする。
@@ -295,7 +301,9 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         pose.pushPose();
         pose.translate(x, y, z);
         pose.scale(scale, scale, scale);
-        HandWorkClientRenderer.applyFor(pose, table.getBlockPos());
+        if (HandWorkClientRenderer.workingTypeAt(table.getBlockPos()) != HandWorkType.CUT) {
+            HandWorkClientRenderer.applyFor(pose, table.getBlockPos());
+        }
         Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
                 light, overlay, pose, buffer, table.getLevel(), seed);
         pose.popPose();

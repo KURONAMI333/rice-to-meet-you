@@ -2,7 +2,6 @@ package com.kuronami.ricetomeetyou.client;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 
@@ -29,16 +28,29 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 @EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
 public final class EffectTooltipEvents {
 
+    //? if <26.1 {
+    /** 同じフレームで効果ツールチップのイベントが説明を足したか。描画後の広い表示と二重に出さない。 */
+    private static boolean compactDescriptionAdded;
+    //?}
+
     private EffectTooltipEvents() {
     }
 
     @SubscribeEvent
     static void addDescription(GatherEffectScreenTooltipsEvent event) {
+        //? if <26.1 {
+        if (compactDescriptionAdded) {
+            return;
+        }
+        //?}
         MobEffectInstance instance = event.getEffectInstance();
         Font font = Minecraft.getInstance().font;
         List<Component> lines = WashokuEffectTooltip.descriptionLines(instance, font);
         if (!lines.isEmpty()) {
             event.getTooltip().addAll(lines);
+            //? if <26.1 {
+            compactDescriptionAdded = true;
+            //?}
         }
     }
 
@@ -46,6 +58,11 @@ public final class EffectTooltipEvents {
     /** 1.21.1 の NeoForge は幅の広い表示でホバー用イベントを出さないので、描画後に説明だけ添える。 */
     @SubscribeEvent
     static void addWideDescription(ScreenEvent.Render.Post event) {
+        boolean compactAdded = compactDescriptionAdded;
+        compactDescriptionAdded = false;
+        if (compactAdded) {
+            return;
+        }
         Screen screen = event.getScreen();
         if (!(screen instanceof EffectRenderingInventoryScreen<?> effectScreen)) {
             return;
@@ -70,25 +87,27 @@ public final class EffectTooltipEvents {
         }
         visible.sort(Ordering.natural());
         int k = visible.size() > 5 ? 132 / (visible.size() - 1) : 33;
+        if (k <= 0) {
+            return;
+        }
         int mouseX = event.getMouseX();
         int mouseY = event.getMouseY();
         if (mouseX < i || mouseX > i + 120) {
             return;
         }
         int rowTop = effectScreen.getGuiTop();
-        MobEffectInstance hovered = null;
-        for (MobEffectInstance instance : visible) {
-            if (mouseY >= rowTop && mouseY <= rowTop + k) {
-                hovered = instance;
-            }
-            rowTop += k;
-        }
-        if (hovered == null) {
+        if (mouseY < rowTop) {
             return;
         }
+        int row = (mouseY - rowTop) / k;
+        if (row >= visible.size()) {
+            return;
+        }
+        MobEffectInstance hovered = visible.get(row);
         List<Component> lines = WashokuEffectTooltip.descriptionLines(hovered, mc.font);
         if (!lines.isEmpty()) {
-            event.getGuiGraphics().renderTooltip(mc.font, lines, Optional.empty(), mouseX, mouseY);
+            WashokuEffectTooltip.renderClamped(event.getGuiGraphics(), mc.font, lines, i, 120,
+                    rowTop + row * k);
         }
     }
     //?}
