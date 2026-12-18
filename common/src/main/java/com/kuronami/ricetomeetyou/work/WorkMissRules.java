@@ -15,6 +15,11 @@ public final class WorkMissRules {
         return new Penalty(rolled, nowMillis + Math.max(0L, freezeMillis));
     }
 
+    /** スキルチェック失敗時は進捗を 0 へ戻し、最初からやり直させる。 */
+    public static Penalty restartFromBeginning(long nowMillis, long freezeMillis) {
+        return new Penalty(0L, nowMillis + Math.max(0L, freezeMillis));
+    }
+
     public static long remainingFreeze(long frozenUntilMillis, long nowMillis) {
         return Math.max(0L, frozenUntilMillis - nowMillis);
     }

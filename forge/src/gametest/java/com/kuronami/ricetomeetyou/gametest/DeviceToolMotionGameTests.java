@@ -138,10 +138,13 @@ public class DeviceToolMotionGameTests {
         near(helper, 0.0D, start.translateY(), "cut start y");
         near(helper, 0.0D, start.translateZ(), "cut start z");
         DeviceToolMotion.Pose peak = DeviceToolMotion.pose(HandWorkType.CUT, 0.55F / 6.0F);
+        near(helper, 8.0D * SIXTEENTH, peak.pivotX(), "cut pivot x centered");
+        near(helper, 13.0D * SIXTEENTH, peak.pivotZ(), "cut pivot z at handle");
         near(helper, 0.0D, peak.translateX(), "cut peak x stays zero");
         near(helper, 3.5D * SIXTEENTH, peak.translateY(), "cut peak vertical raise");
         near(helper, 0.0D, peak.translateZ(), "cut peak z stays zero");
-        near(helper, -18.0F, peak.rollDeg(), "cut peak roll");
+        near(helper, 18.0F, peak.pitchDeg(), "cut peak pitch");
+        near(helper, 0.0F, peak.rollDeg(), "cut peak roll zero");
         DeviceToolMotion.Pose landed = DeviceToolMotion.pose(HandWorkType.CUT, 0.85F / 6.0F);
         near(helper, 0.0D, landed.translateY(), "cut landed y");
         helper.succeed();

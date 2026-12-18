@@ -5,6 +5,7 @@ import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
 import com.kuronami.ricetomeetyou.prep.PrepTags;
+import com.kuronami.ricetomeetyou.prep.SashimiRules;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -187,7 +188,13 @@ import net.minecraft.resources.ResourceLocation;
     }
 
     private static boolean isHorizontalFish(ItemStack stack) {
-        return PrepTags.isFish(stack) || LiveFish.isLiveFish(stack);
+        if (PrepTags.isFish(stack) || LiveFish.isLiveFish(stack)
+                || PrepTags.isFillet(stack) || SashimiRules.isPiece(stack)) {
+            return true;
+        }
+        String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        return "ara".equals(path) || "daikon".equals(path) || "tamagoyaki".equals(path)
+                || "katsuobushi".equals(path) || "tarako".equals(path);
     }
 
     private static void drawFlat(ItemStackRenderState item, double x, double z, double y, float scale,
@@ -281,9 +288,9 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
             if (HandWorkClientRenderer.workingTypeAt(table.getBlockPos()) != HandWorkType.CUT) {
                 HandWorkClientRenderer.applyForModel(pose, table.getBlockPos());
             }
-            if (PrepTags.isFish(stack) || LiveFish.isLiveFish(stack)) {
-                // 魚の置きモデルはトロ箱向けの縦向き（頭=+Z, 尾=-Z, 背=-X, 腹=+X）なので、
-                // まな板では -90° 回して和食の正位置（左頭・腹手前・横向き）にする。
+            if (isHorizontalPrepItem(stack)) {
+                // 魚・柵・刺身などの縦長モデルはまな板上で -90° 回して横向き（左右方向）に揃え、
+                // 手前から奥へ振り下ろす包丁と直交させる。
                 pose.translate(0.5D, 0.0D, 0.5D);
                 pose.mulPose(Axis.YP.rotationDegrees(-90.0F));
                 pose.translate(-0.5D, 0.0D, -0.5D);
@@ -293,6 +300,16 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
             return;
         }
         drawFlat(stack, flatCell.x(), flatCell.z(), 1.05D, scale, pose, buffer, light, overlay, table, seed);
+    }
+
+    private static boolean isHorizontalPrepItem(ItemStack stack) {
+        if (PrepTags.isFish(stack) || LiveFish.isLiveFish(stack)
+                || PrepTags.isFillet(stack) || SashimiRules.isPiece(stack)) {
+            return true;
+        }
+        String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        return "ara".equals(path) || "daikon".equals(path) || "tamagoyaki".equals(path)
+                || "katsuobushi".equals(path) || "tarako".equals(path);
     }
 
     private static void drawFlat(ItemStack stack, double x, double z, double y, float scale, PoseStack pose,

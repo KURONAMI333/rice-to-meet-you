@@ -12,7 +12,7 @@ public final class SkillCheckConfig {
 
     public static final ForgeConfigSpec.IntValue MISS_FREEZE_MILLIS = BUILDER
             .comment("Milliseconds work is paused after a missed needle.")
-            .defineInRange("missFreezeMillis", 3000, 0, 10000);
+            .defineInRange("missFreezeMillis", 650, 0, 10000);
 
     public static final ForgeConfigSpec.IntValue WARNING_LEAD_MILLIS = BUILDER
             .comment("Time between the warning cue and the needle.")

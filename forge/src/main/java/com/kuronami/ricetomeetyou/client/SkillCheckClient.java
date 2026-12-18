@@ -67,7 +67,7 @@ public final class SkillCheckClient {
     private static final List<CheckOutcome> OUTCOMES = new ArrayList<>();
     private static final Random NEEDLE_RANDOM = new Random();
 
-    private static final float MISS_ROLLBACK_FRACTION = 0.10F;
+    private static final long MISS_RESET_FREEZE_MAX_MILLIS = 650L;
     private static final long GREAT_FEEDBACK_MILLIS = 320L;
     private static final long GOOD_FEEDBACK_MILLIS = 240L;
     private static final long MISS_FEEDBACK_MILLIS = 360L;
@@ -97,16 +97,19 @@ public final class SkillCheckClient {
     private static final int U_FLASH_HALO = 0;
     private static final int V_FLASH_HALO = 512;
 
-    private static final int U_GAUGE_FRAME = 256;
-    private static final int V_GAUGE_FRAME = 512;
-    private static final int SRC_GAUGE_FRAME_W = 420;
-    private static final int SRC_GAUGE_FRAME_H = 48;
-    private static final int U_GAUGE_FILL = 256;
-    private static final int V_GAUGE_FILL_NORMAL = 572;
-    private static final int V_GAUGE_FILL_GREAT = 614;
-    private static final int V_GAUGE_FILL_MISS = 656;
-    private static final int SRC_GAUGE_FILL_W = 396;
-    private static final int SRC_GAUGE_FILL_H = 30;
+    // 1:1 ピクセル描画のマイクラ風進捗バー（textures/gui/skillcheck_bar.png 128x32）
+    private static final int BAR_TEX_W = 128;
+    private static final int BAR_TEX_H = 32;
+    private static final int BAR_W = 110;
+    private static final int BAR_H = 7;
+    private static final int BAR_INNER_W = 108;
+    private static final int BAR_INNER_H = 5;
+    private static final int V_BAR_FRAME_NORMAL = 0;
+    private static final int V_BAR_FRAME_MISS = 8;
+    private static final int V_BAR_FILL_NORMAL = 16;
+    private static final int V_BAR_FILL_GREAT = 22;
+    private static final int U_BAR_NOTCH = 112;
+    private static final int V_BAR_NOTCH = 0;
 
     private static final int U_KEYCAP = 768;
     private static final int V_KEYCAP = 512;
@@ -136,10 +139,15 @@ public final class SkillCheckClient {
 
     //? if >=1.21.11 {
     /*private static final Identifier TEX_HD = Identifier.fromNamespaceAndPath(
+            RiceToMeetYou.MODID, "textures/gui/skillcheck_hd.png");
+    private static final Identifier TEX_BAR = Identifier.fromNamespaceAndPath(
+            RiceToMeetYou.MODID, "textures/gui/skillcheck_bar.png");
     *///?} else {
     private static final ResourceLocation TEX_HD = new ResourceLocation(
-    //?}
             RiceToMeetYou.MODID, "textures/gui/skillcheck_hd.png");
+    private static final ResourceLocation TEX_BAR = new ResourceLocation(
+            RiceToMeetYou.MODID, "textures/gui/skillcheck_bar.png");
+    //?}
 
     private SkillCheckClient() {
     }
@@ -242,16 +250,20 @@ public final class SkillCheckClient {
     }
 
     private static void recordNeedleOutcome(CheckOutcome outcome) {
-        OUTCOMES.add(outcome);
-        lastOutcomeMillis = nowMillis();
+        long now = nowMillis();
+        lastOutcomeMillis = now;
         if (outcome == CheckOutcome.MISS) {
-            WorkMissRules.Penalty penalty = WorkMissRules.apply(
-                    heldMillis, totalMillis(), MISS_ROLLBACK_FRACTION,
-                    nowMillis(), SkillCheckConfig.MISS_FREEZE_MILLIS.get());
+            long freeze = Math.min(MISS_RESET_FREEZE_MAX_MILLIS, SkillCheckConfig.MISS_FREEZE_MILLIS.get());
+            WorkMissRules.Penalty penalty = WorkMissRules.restartFromBeginning(now, freeze);
             heldMillis = penalty.elapsedAfterRollback();
+            nextNeedle = 0;
+            OUTCOMES.clear();
             frozenUntilMillis = penalty.frozenUntilMillis();
             playSound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.9F, 0.65F);
-        } else if (outcome == CheckOutcome.GREAT) {
+            return;
+        }
+        OUTCOMES.add(outcome);
+        if (outcome == CheckOutcome.GREAT) {
             long advance = Math.round((double) totalMillis() * WorkSubmissionCheck.GREAT_ADVANCE_FRACTION);
             heldMillis = Math.min(totalMillis(), heldMillis + advance);
             playNeedleSuccess(0.75F, 1.45F);
@@ -665,24 +677,26 @@ public final class SkillCheckClient {
     *///?} else {
     private static void drawProgressGauge(GuiGraphics graphics, int cx, int y, long now) {
     //?}
-        int frameW = 140;
-        int frameH = 16;
-        int innerW = 132;
-        int innerH = 10;
-        int frameX = cx - frameW / 2;
+        int frameX = cx - BAR_W / 2;
+        boolean missFrozen = WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L;
+        int frameV = missFrozen ? V_BAR_FRAME_MISS : V_BAR_FRAME_NORMAL;
+        blitBar(graphics, frameX, y, 0, frameV, BAR_W, BAR_H);
 
-        blitHd(graphics, frameX, y, frameW, frameH,
-                U_GAUGE_FRAME, V_GAUGE_FRAME, SRC_GAUGE_FRAME_W, SRC_GAUGE_FRAME_H, 0xFFFFFFFF);
-
-        int filled = (int) Math.round(innerW * (double) heldMillis / totalMillis());
-        if (filled > 0) {
-            int clamped = Math.min(innerW, filled);
-            int srcW = Math.max(1, (int) Math.round(SRC_GAUGE_FILL_W * (double) clamped / innerW));
-            boolean missFrozen = WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L;
+        int filled = (int) Math.round(BAR_INNER_W * (double) heldMillis / totalMillis());
+        if (filled > 0 && !missFrozen) {
+            int clamped = Math.min(BAR_INNER_W, filled);
             boolean greatFlash = lastOutcome == CheckOutcome.GREAT && now - lastOutcomeMillis < 420L;
-            int v = missFrozen ? V_GAUGE_FILL_MISS : (greatFlash ? V_GAUGE_FILL_GREAT : V_GAUGE_FILL_NORMAL);
-            blitHd(graphics, frameX + 4, y + 3, clamped, innerH,
-                    U_GAUGE_FILL, v, srcW, SRC_GAUGE_FILL_H, 0xFFFFFFFF);
+            int fillV = greatFlash ? V_BAR_FILL_GREAT : V_BAR_FILL_NORMAL;
+            blitBar(graphics, frameX + 1, y + 1, 1, fillV, clamped, BAR_INNER_H);
+        }
+
+        if (activeWork != null) {
+            for (double frac : activeWork.needleFractions()) {
+                if (frac > 0.05D && frac < 0.95D) {
+                    int nx = frameX + 1 + (int) Math.round(BAR_INNER_W * frac);
+                    blitBar(graphics, nx, y + 1, U_BAR_NOTCH, V_BAR_NOTCH, 1, BAR_INNER_H);
+                }
+            }
         }
     }
 
@@ -735,6 +749,11 @@ public final class SkillCheckClient {
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEX_HD,
                 x, y, (float) u, (float) v, w, h, srcW, srcH, ATLAS_SIZE, ATLAS_SIZE, argb);
     }
+
+    private static void blitBar(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEX_BAR,
+                x, y, (float) u, (float) v, w, h, w, h, BAR_TEX_W, BAR_TEX_H, 0xFFFFFFFF);
+    }
     *///?} else {
     private static void blitRotatedCell(GuiGraphics graphics, float cx, float cy,
                                         float angleDeg, float scale, int u, int v, int argb) {
@@ -764,6 +783,13 @@ public final class SkillCheckClient {
         setTint(graphics, argb);
         graphics.blit(TEX_HD, x, y, w, h, (float) u, (float) v, srcW, srcH, ATLAS_SIZE, ATLAS_SIZE);
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    private static void blitBar(GuiGraphics graphics, int x, int y, int u, int v, int w, int h) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        graphics.blit(TEX_BAR, x, y, w, h, (float) u, (float) v, w, h, BAR_TEX_W, BAR_TEX_H);
     }
 
     private static void setTint(GuiGraphics graphics, int argb) {

@@ -20,4 +20,12 @@ class WorkMissRulesTest {
         assertEquals(0L, penalty.elapsedAfterRollback());
         assertEquals(0L, WorkMissRules.remainingFreeze(4000L, 9000L));
     }
+
+    @Test
+    void restartFromBeginningResetsElapsedToZeroAndAppliesFreeze() {
+        WorkMissRules.Penalty penalty = WorkMissRules.restartFromBeginning(10000L, 650L);
+        assertEquals(0L, penalty.elapsedAfterRollback());
+        assertEquals(10650L, penalty.frozenUntilMillis());
+        assertEquals(650L, WorkMissRules.remainingFreeze(penalty.frozenUntilMillis(), 10000L));
+    }
 }

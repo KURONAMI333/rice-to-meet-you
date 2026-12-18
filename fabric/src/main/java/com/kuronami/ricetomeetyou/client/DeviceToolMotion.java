@@ -49,14 +49,14 @@ public final class DeviceToolMotion {
     private static final float LIFT_PITCH_DEG = 14.0F;
 
     /**
-     * 切る：刃をまな板に向けたまま柄側（x=13）を軸に振り上げ、真下へトントンッと縦に振り下ろす。
-     * 横スライド（X）や前後ブレ（Z）は行わない。
+     * 切る：刃を奥（-Z）、柄を手前（+Z）に向けたまま柄側（z=13）を軸に刃先を振り上げ、
+     * 横置きの魚・柵に対して真下へトントンッと縦に振り下ろす。横スライド（X）や前後ブレ（Z）は行わない。
      */
-    private static final double CUT_PIVOT_X = 13.0D / 16.0D;
+    private static final double CUT_PIVOT_X = 8.0D / 16.0D;
     private static final double CUT_PIVOT_Y = 17.0D / 16.0D;
-    private static final double CUT_PIVOT_Z = 8.0D / 16.0D;
+    private static final double CUT_PIVOT_Z = 13.0D / 16.0D;
     private static final double CUT_RAISE_Y = 3.5D / 16.0D;
-    private static final float CUT_RAISE_ROLL_DEG = -18.0F;
+    private static final float CUT_RAISE_PITCH_DEG = 18.0F;
 
     private DeviceToolMotion() {
     }
@@ -122,7 +122,7 @@ public final class DeviceToolMotion {
         double raise = HandWorkMotion.chopRaise(fraction);
         return new Pose(CUT_PIVOT_X, CUT_PIVOT_Y, CUT_PIVOT_Z,
                 0.0D, CUT_RAISE_Y * raise, 0.0D,
-                0.0F, CUT_RAISE_ROLL_DEG * (float) raise, 0.0F);
+                CUT_RAISE_PITCH_DEG * (float) raise, 0.0F, 0.0F);
     }
 
     private static Pose rest() {
