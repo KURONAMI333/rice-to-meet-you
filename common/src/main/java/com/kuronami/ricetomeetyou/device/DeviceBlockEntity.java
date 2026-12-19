@@ -203,6 +203,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
                         SoundSource.BLOCKS, 0.55F, 1.15F, SoundKit.SPREAD_UI);
             }
             if (this.level instanceof ServerLevel serverLevel) {
+                if (this.deviceKind() == DeviceKind.KAKIGORI_SHAVER) {
+                    serverLevel.sendParticles(ParticleTypes.SNOWFLAKE,
+                            this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.65D,
+                            this.worldPosition.getZ() + 0.5D, 10, 0.2D, 0.15D, 0.2D, 0.02D);
+                }
                 serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                         this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.85D,
                         this.worldPosition.getZ() + 0.5D, 3, 0.2D, 0.12D, 0.2D, 0.02D);

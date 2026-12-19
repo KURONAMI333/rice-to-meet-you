@@ -338,12 +338,6 @@ public class DeviceBlock extends Block implements EntityBlock {
                             x, pos.getY() + 0.65D, z, 0.0D, 0.02D, 0.0D);
                 }
             }
-            case KAKIGORI_SHAVER -> {
-                if (random.nextDouble() < 0.5D) {
-                    level.addParticle(ParticleTypes.SNOWFLAKE,
-                            x, pos.getY() + 0.75D, z, 0.0D, 0.02D, 0.0D);
-                }
-            }
             case GRILL -> {
                 if (random.nextDouble() < 0.55D) {
                     level.addParticle(ParticleTypes.SMOKE,

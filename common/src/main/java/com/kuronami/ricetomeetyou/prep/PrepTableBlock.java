@@ -347,8 +347,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                 //?}
             }
             case START_WORK -> {
-                if (startShave(player, table, pos, stack, auto)
-                        || tryPrepStroke(level, table, pos, stack)
+                if (tryPrepStroke(level, table, pos, stack)
                         || startCut(player, table, pos, stack, auto)) {
                     //? if >=1.21.11 {
                     /* return InteractionResult.SUCCESS;
@@ -607,7 +606,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             return false;
         }
         if (PrepTags.isFish(stack) || PrepTags.isFillet(stack) || SashimiRules.isPiece(stack)
-                || KakigoriShaving.isIce(stack) || PrepTags.isSushiRice(stack)
+                || PrepTags.isSushiRice(stack)
                 || PrepTags.isPrepSecondDish(stack)) {
             return true;
         }
@@ -709,18 +708,6 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         if (!level.isClientSide() && !recipe.byproduct().isEmpty()) {
             Block.popResource(level, pos, recipe.byproduct().copy());
         }
-    }
-
-    private static boolean startShave(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held,
-                                      boolean auto) {
-        if (!KakigoriShaving.canShave(table.material(), held, table.tool())) {
-            return false;
-        }
-        if (auto) {
-            return autoOrStart(player.level(), player.getUUID(), pos, KakigoriShaving.SHAVE_RECIPE,
-                    table, HandWorkType.SPIN, true);
-        }
-        return KakigoriShaving.start(player, pos, table.currentMaterials());
     }
 
     private static boolean startCut(Player player, PrepTableBlockEntity table, BlockPos pos, ItemStack held,

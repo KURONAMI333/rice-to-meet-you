@@ -89,6 +89,10 @@ public class RiceToMeetYouFabric implements ModInitializer {
         net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
                 com.kuronami.ricetomeetyou.register.ModRecipes.POUNDING_SERIALIZER.get());
         net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.SHAVING_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.TAIYAKI_SERIALIZER.get());
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
                 com.kuronami.ricetomeetyou.register.ModRecipes.PREP_TABLE_SERIALIZER.get());
         net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
                 com.kuronami.ricetomeetyou.register.ModRecipes.GRIP_SERIALIZER.get());

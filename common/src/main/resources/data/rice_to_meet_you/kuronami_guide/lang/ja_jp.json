@@ -17,7 +17,6 @@
   "progression.rice_to_meet_you.ch1_basics.serving_vessels.title": "器に盛る",
   "progression.rice_to_meet_you.ch1_basics.serving_vessels.desc": "{item_grid:rice_to_meet_you:sushi_geta,rice_to_meet_you:plate,rice_to_meet_you:donburi,rice_to_meet_you:chawan,rice_to_meet_you:isshobin,rice_to_meet_you:sanpou cols=3 scale=1.15 labels=true}\n\n料理は{item:rice_to_meet_you:plate label}や{item:rice_to_meet_you:donburi label}、{item:rice_to_meet_you:chawan label}など6種の器に盛り付けます。料理を持って器を右クリックすれば盛り付けられ、仕上がった料理は器を右クリックで食べられます。\n\n空の器を素手で右クリックするとお品書きが開き（寿司下駄を除く）、作れる料理を確かめられます。しゃがんで右クリックすると盛り付けた料理を取り出せます。汁物や麺など温かい料理は、器に盛ると湯気が立ちのぼります。\n\n{embed:rice_to_meet_you:sushi_geta}",
 
-  "progression.rice_to_meet_you.ch2_sea_and_sushi.title": "2. 海の恵みと寿司",
   "progression.rice_to_meet_you.ch2_sea_and_sushi.fishing_and_iso.title": "磯の道具と仕掛け",
   "progression.rice_to_meet_you.ch2_sea_and_sushi.fishing_and_iso.desc": "{item_grid:rice_to_meet_you:harpoon,rice_to_meet_you:iso_chisel,rice_to_meet_you:iso_goggles,rice_to_meet_you:iso_wetsuit cols=4 scale=1.3 labels=true}\n\n{item:rice_to_meet_you:harpoon label}は少し構えてから放つと水中の魚介に深く刺さり、手元へ引き寄せられます。{item:rice_to_meet_you:iso_chisel label}は貝や海藻を採るのに向き、水中の岩を右クリックすると時々貝や海藻がついてきます。\n\n{item:rice_to_meet_you:iso_goggles label}と{item:rice_to_meet_you:iso_wetsuit label}を両方身につけると水中での息が長持ちし、泳ぎも速くなります。蛸壺や仕掛け網を水中に沈めておけば、時が経つと獲物が入ります。獲れた魚は{item:rice_to_meet_you:fish_tank label}で生かしておくか、{item:rice_to_meet_you:fish_box label}にしまえます。\n\n{embed:rice_to_meet_you:harpoon}",
 
@@ -27,7 +26,6 @@
   "progression.rice_to_meet_you.ch2_sea_and_sushi.sushi_craft.title": "酢飯と寿司",
   "progression.rice_to_meet_you.ch2_sea_and_sushi.sushi_craft.desc": "{spotlight:rice_to_meet_you:sushi_oke scale=1.6}\n\n{item:rice_to_meet_you:sushi_oke label}に{item:rice_to_meet_you:cooked_rice label}と{item:rice_to_meet_you:vinegar label}を入れて混ぜると、寿司の土台になる{item:rice_to_meet_you:sushi_rice label}ができます。火は要りません。\n\n酢飯に切り身をのせれば握り、刺身の切り身を混ぜれば{item:rice_to_meet_you:chirashi label}になります。海苔と巻き簾を添えれば巻き寿司のもとができ、具を巻けば{item:rice_to_meet_you:tekka_maki label}のような巻き物になります。{item:rice_to_meet_you:tuna_akami_nigiri label}や{item:rice_to_meet_you:tamago_nigiri label}など、具次第で品が増えます。\n\n{embed:rice_to_meet_you:sushi_mixing/sushi_rice}",
 
-  "progression.rice_to_meet_you.ch3_devices_and_dishes.title": "3. 調理器具とごちそう",
   "progression.rice_to_meet_you.ch3_devices_and_dishes.pot_and_noodles.title": "鍋と麺",
   "progression.rice_to_meet_you.ch3_devices_and_dishes.pot_and_noodles.desc": "{item_grid:rice_to_meet_you:pot,rice_to_meet_you:noodle_strainer,rice_to_meet_you:donburi,rice_to_meet_you:chuka_men_thin cols=4 scale=1.25 labels=true}\n\n{item:rice_to_meet_you:pot label}は熱源の上に置いて使います。昆布と鰹節を水から煮出せば{item:rice_to_meet_you:dashi label}が取れ、スープや煮物の土台になります。鍋は持ち上げて別の場所へ移せます。\n\n{item:rice_to_meet_you:chuka_men_thin label}などの麺は、沸いた鍋で茹でて{item:rice_to_meet_you:noodle_strainer label}で湯を切ります。{item:rice_to_meet_you:donburi label}にスープを張り、茹でた麺を足せば、{item:rice_to_meet_you:tonkotsu_ramen label}などラーメンやうどん、そばの一杯になります。\n\n{embed:rice_to_meet_you:pot/boiled_noodles_thin}",
 
@@ -40,7 +38,6 @@
   "progression.rice_to_meet_you.ch3_devices_and_dishes.sweets_and_tea.title": "甘味とお茶",
   "progression.rice_to_meet_you.ch3_devices_and_dishes.sweets_and_tea.desc": "{item_grid:rice_to_meet_you:kakigori_shaver,rice_to_meet_you:taiyaki_mold,rice_to_meet_you:chawan,rice_to_meet_you:chasen cols=4 scale=1.25 labels=true}\n\n台の上に置いた{item:rice_to_meet_you:kakigori_shaver label}へ氷を入れてハンドルを回せば、ふわふわの{item:rice_to_meet_you:shaved_ice label}が削れます。竈の上に置いた{item:rice_to_meet_you:taiyaki_mold label}へ甘い生地とあんこを入れて焼けば、熱々の{item:rice_to_meet_you:taiyaki label}が焼き上がります。\n\n{item:rice_to_meet_you:chawan label}に抹茶の粉とお湯を入れ、{item:rice_to_meet_you:chasen label}を持つと点て始めます。白あんを練って型で抜けば練り切り、あんこと生地を組み合わせれば{item:rice_to_meet_you:daifuku label}や{item:rice_to_meet_you:dorayaki label}、{item:rice_to_meet_you:youkan label}などの甘味も作れます。\n\n{embed:rice_to_meet_you:shaving/shaved_ice}",
 
-  "progression.rice_to_meet_you.ch_decor.title": "和の設えと屋台",
   "progression.rice_to_meet_you.ch_decor.counters_and_yatai.title": "カウンターと屋台",
   "progression.rice_to_meet_you.ch_decor.counters_and_yatai.desc": "{scene:rice_to_meet_you:yatai_shop}\n\n{item:rice_to_meet_you:ramen_counter label}や{item:rice_to_meet_you:sushi_counter label}、{item:rice_to_meet_you:yatai label}は横に並べて店の間口を作ります。向きは客が立つ側を向き、天板には器を置けるので、盛り付けた料理をそのまま店先に出せます。\n\n{item:rice_to_meet_you:endai label}と{item:rice_to_meet_you:zabuton label}は腰を下ろして座れます。暖簾は同じ向きの暖簾と横に繋がり、上に頑丈なブロックを渡すと吊り下げられます。\n\n{embed:rice_to_meet_you:yatai}",
 

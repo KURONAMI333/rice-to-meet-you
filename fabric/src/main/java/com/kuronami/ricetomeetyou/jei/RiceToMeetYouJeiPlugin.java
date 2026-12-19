@@ -194,6 +194,8 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
             case "drying" -> ModRecipes.DRYING_TYPE.get();
             case "steaming" -> ModRecipes.STEAMING_TYPE.get();
             case "pounding" -> ModRecipes.POUNDING_TYPE.get();
+            case "shaving" -> ModRecipes.SHAVING_TYPE.get();
+            case "taiyaki" -> ModRecipes.TAIYAKI_TYPE.get();
             default -> throw new IllegalArgumentException("unknown device recipe type: " + id);
         };
     }

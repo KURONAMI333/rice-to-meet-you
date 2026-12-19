@@ -305,15 +305,6 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
 
     public void finish(Quality quality) {
         playFinishFeedback(quality);
-        if (KakigoriShaving.isIce(this.material)) {
-            ItemStack shaved = KakigoriShaving.result(quality);
-            this.material = ItemStack.EMPTY;
-            changed();
-            if (!shaved.isEmpty() && this.level != null && !this.level.isClientSide()) {
-                Block.popResource(this.level, this.worldPosition, shaved);
-            }
-            return;
-        }
         if (LiveFish.isLiveFish(this.material)) {
             this.material = LiveFish.ikejime(this.material, quality != Quality.POOR);
             changed();

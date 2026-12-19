@@ -30,6 +30,8 @@ public final class RecipeSyncEvents {
                 ModRecipes.DRYING_TYPE.get(),
                 ModRecipes.STEAMING_TYPE.get(),
                 ModRecipes.POUNDING_TYPE.get(),
+                ModRecipes.SHAVING_TYPE.get(),
+                ModRecipes.TAIYAKI_TYPE.get(),
                 ModRecipes.PREP_TABLE_TYPE.get(),
                 ModRecipes.GRIP_TYPE.get());
     }
