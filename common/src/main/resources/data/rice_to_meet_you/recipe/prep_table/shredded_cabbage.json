@@ -1,6 +1,12 @@
 {
   "type": "rice_to_meet_you:prep_table",
-  "input": { "tag": "rice_to_meet_you:cabbage" },
+  "input": {
+    "tag": "rice_to_meet_you:cabbage"
+  },
+  "tool": "rice_to_meet_you:knives",
   "strokes": 1,
-  "result": { "id": "rice_to_meet_you:shredded_cabbage", "count": 1 }
+  "result": {
+    "id": "rice_to_meet_you:shredded_cabbage",
+    "count": 1
+  }
 }

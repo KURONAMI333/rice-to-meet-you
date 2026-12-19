@@ -281,6 +281,29 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         };
     }
 
+    // 器具へ手で入れられる材料か。この器具のレシピ材料に一致する物だけを受け付ける。
+    public boolean acceptsPlayerInput(ItemStack stack) {
+        if (this.level == null || stack.isEmpty()) {
+            return false;
+        }
+        DeviceKind kind = this.deviceKind();
+        if (kind == null) {
+            return false;
+        }
+        RecipeType<DeviceRecipe> type = this.recipeType(kind);
+        if (type == null) {
+            return false;
+        }
+        for (RecipeHolder<DeviceRecipe> holder : RecipeQueries.allOf(this.level, type)) {
+            for (net.minecraft.world.item.crafting.Ingredient ingredient : holder.value().ingredients()) {
+                if (ingredient.test(stack)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public boolean startHandWork(UUID worker) {
         DeviceKind kind = this.deviceKind();
         DeviceRecipe recipe = this.currentRecipe();

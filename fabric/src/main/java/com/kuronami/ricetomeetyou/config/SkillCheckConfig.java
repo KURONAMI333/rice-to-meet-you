@@ -7,7 +7,7 @@ public final class SkillCheckConfig {
     public static final ConfigValues.IntValue MISS_FREEZE_MILLIS =
             new ConfigValues.IntValue("missFreezeMillis", 650);
     public static final ConfigValues.IntValue WARNING_LEAD_MILLIS =
-            new ConfigValues.IntValue("warningLeadMillis", 600);
+            new ConfigValues.IntValue("warningLeadMillis", 0);
 
     private SkillCheckConfig() {
     }

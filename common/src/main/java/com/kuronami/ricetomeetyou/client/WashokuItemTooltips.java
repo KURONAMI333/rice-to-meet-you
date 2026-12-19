@@ -19,7 +19,7 @@ public final class WashokuItemTooltips {
     }
 
     private static final Map<String, Entry> ENTRIES = Map.of(
-            "harpoon", new Entry(ChatFormatting.AQUA, true),
+            "harpoon", new Entry(ChatFormatting.AQUA, false),
             "iso_chisel", new Entry(ChatFormatting.AQUA, true),
             "iso_goggles", new Entry(ChatFormatting.AQUA, true),
             "iso_wetsuit", new Entry(ChatFormatting.AQUA, true),

@@ -111,9 +111,10 @@ public class P4bGameTests {
         BlockPos abs = helper.absolutePos(TABLE);
         placeOnTable(helper, state, abs, 0.625D, new ItemStack(ModItems.RAW_OCTOPUS.get()));
         placeOnTable(helper, state, abs, 0.875D, new ItemStack(ModItems.RED_GINGER.get()));
-        check(helper, ForgeTestSupport.noItemUse(state, helper.getLevel(), player(helper), secondHit(abs))
+        check(helper, ForgeTestSupport.useItemOn(state, new ItemStack(ModItems.KNIFE.get()),
+                        helper.getLevel(), player(helper), InteractionHand.MAIN_HAND, secondHit(abs))
                         == InteractionResult.SUCCESS,
-                "the bare hand did not chop the octopus");
+                "the knife did not chop the octopus");
         ItemStack chopped = takeDrop(helper, ModItems.CHOPPED_OCTOPUS.get());
         check(helper, chopped.getItem() == ModItems.CHOPPED_OCTOPUS.get(),
                 "the prep table did not make chopped octopus");

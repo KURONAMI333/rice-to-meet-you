@@ -5,13 +5,13 @@ import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModParticles;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResult;
 //? if >=1.21 && <1.21.11 {
 import net.minecraft.world.ItemInteractionResult;
@@ -21,21 +21,37 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+//? if >=1.21.11 {
+/*import net.minecraft.world.level.block.state.properties.EnumProperty;
+*///?} else {
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+//?}
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class DeviceBlock extends Block implements EntityBlock {
+
+    //? if >=1.21.11 {
+    /*public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    *///?} else {
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    //?}
 
     private final DeviceKind kind;
 
@@ -43,14 +59,42 @@ public class DeviceBlock extends Block implements EntityBlock {
         super(Properties.of().strength(2.5F).sound(net.minecraft.world.level.block.SoundType.STONE)
                 .noOcclusion());
         this.kind = kind;
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.SOUTH));
     }
 
     public DeviceKind kind() {
         return this.kind;
     }
 
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
+    }
+
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(this.kind.modelName());
+        // 外形モデルは南向き（pan/takoyaki_plate は東向き）を基準に作ってあり、
+        // ブロックモデルの回転は北向き基準の変換と逆回りになる。
+        Direction facing = state.getValue(FACING);
+        Direction modelFacing = this.kind == DeviceKind.PAN || this.kind == DeviceKind.TAKOYAKI_PLATE
+                ? facing.getCounterClockWise()
+                : facing.getOpposite();
+        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel(
+                this.kind.modelName(), modelFacing);
     }
 
     // 開いた器具は下へ影を落とさない。水に浸かっている間は水と同じく光を弱める。
@@ -147,7 +191,7 @@ public class DeviceBlock extends Block implements EntityBlock {
             return ItemInteractionResult.SUCCESS;
             //?}
         }
-        if (!stack.isEmpty() && !stack.is(Items.BUCKET)) {
+        if (!stack.isEmpty() && !stack.is(Items.BUCKET) && device.acceptsPlayerInput(stack)) {
             int slot = DeviceBlockEntity.INPUT_A;
             while (slot < DeviceBlockEntity.OUTPUT && !device.stackInSlot(slot).isEmpty()) {
                 slot++;
@@ -207,7 +251,8 @@ public class DeviceBlock extends Block implements EntityBlock {
                 return InteractionResult.PASS;
             }
         }
-        if (this.kind.usesHandWork() && this.kind != DeviceKind.POT && !level.isClientSide()) {
+        if (this.kind.usesHandWork() && this.kind != DeviceKind.POT
+                && player.getMainHandItem().isEmpty() && !level.isClientSide()) {
             boolean started = Services.PLATFORM.isFakePlayer(player)
                     ? device.autoWork() : device.startHandWork(player.getUUID());
             if (started) {

@@ -16,7 +16,7 @@ public final class SkillCheckConfig {
 
     public static final ForgeConfigSpec.IntValue WARNING_LEAD_MILLIS = BUILDER
             .comment("Time between the warning cue and the needle.")
-            .defineInRange("warningLeadMillis", 600, 0, 10000);
+            .defineInRange("warningLeadMillis", 0, 0, 10000);
 
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 

@@ -223,16 +223,18 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public boolean hasRiceAndFillet() {
-        boolean pair = (PrepTags.isSushiRice(this.material) && PrepTags.isFillet(this.second))
-                || (PrepTags.isFillet(this.material) && PrepTags.isSushiRice(this.second));
+        boolean topping = PrepTags.isFillet(this.material) || SashimiRules.isPiece(this.material);
+        boolean secondTopping = PrepTags.isFillet(this.second) || SashimiRules.isPiece(this.second);
+        boolean pair = (PrepTags.isSushiRice(this.material) && secondTopping)
+                || (topping && PrepTags.isSushiRice(this.second));
         return pair && NigiriRecipes.accepts(filletStack());
     }
 
     public ItemStack filletStack() {
-        if (PrepTags.isFillet(this.material)) {
+        if (PrepTags.isFillet(this.material) || SashimiRules.isPiece(this.material)) {
             return this.material;
         }
-        if (PrepTags.isFillet(this.second)) {
+        if (PrepTags.isFillet(this.second) || SashimiRules.isPiece(this.second)) {
             return this.second;
         }
         return ItemStack.EMPTY;
@@ -319,7 +321,9 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             changed();
             return;
         }
-        if (hasRiceAndFillet()) {
+        var gripHolder = GripRecipes.find(this.level, this.material, this.second,
+                ItemStack.EMPTY, this.tool);
+        if (gripHolder == null && hasRiceAndFillet()) {
             ItemStack nigiri = NigiriRecipes.create(filletStack(), quality);
             this.material = ItemStack.EMPTY;
             this.second = ItemStack.EMPTY;
@@ -329,8 +333,6 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             }
             return;
         }
-        var gripHolder = GripRecipes.find(this.level, this.material, this.second,
-                ItemStack.EMPTY, this.tool);
         if (gripHolder != null) {
             GripRecipe grip = gripHolder.value();
             ItemStack partStack = PrepTags.isMochi(this.material) ? this.material : this.second;

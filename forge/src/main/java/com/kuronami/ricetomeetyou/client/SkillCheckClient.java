@@ -39,6 +39,7 @@ import com.kuronami.ricetomeetyou.work.HandWorkSoundPhase;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkMissRules;
 import com.kuronami.ricetomeetyou.work.WorkProgress;
+import com.kuronami.ricetomeetyou.work.WorkStartPlanner;
 import com.kuronami.ricetomeetyou.work.WorkSubmissionCheck;
 
 import net.minecraft.client.Minecraft;
@@ -108,8 +109,6 @@ public final class SkillCheckClient {
     private static final int V_BAR_FRAME_MISS = 8;
     private static final int V_BAR_FILL_NORMAL = 16;
     private static final int V_BAR_FILL_GREAT = 22;
-    private static final int U_BAR_NOTCH = 112;
-    private static final int V_BAR_NOTCH = 0;
 
     private static final int U_KEYCAP = 768;
     private static final int V_KEYCAP = 512;
@@ -118,6 +117,7 @@ public final class SkillCheckClient {
     private static final int SRC_KEYCAP_H = 54;
 
     private static WorkStartPayload activeWork;
+    private static List<Float> activeNeedleFractions = List.of();
     private static long heldMillis;
     private static long lastTickMillis;
     private static int nextNeedle;
@@ -173,6 +173,7 @@ public final class SkillCheckClient {
             cancelActive();
         }
         activeWork = payload;
+        activeNeedleFractions = List.copyOf(payload.needleFractions());
         heldMillis = 0L;
         lastTickMillis = 0L;
         nextNeedle = 0;
@@ -194,7 +195,7 @@ public final class SkillCheckClient {
     public static void begin(double clockwiseCenterDegrees, SkillCheckSpec spec) {
         currentSpec = spec != null ? spec : SkillCheckSpec.DEFAULT;
         bandCenter = SkillCheckJudge.bandCenterForDirection(clockwiseCenterDegrees, currentSpec);
-        needleStartMillis = nowMillis() + SkillCheckConfig.WARNING_LEAD_MILLIS.get();
+        needleStartMillis = nowMillis();
         lastOutcome = null;
         playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.55F, currentSpec.clockwise() ? 1.85F : 1.55F);
         playWorkSound(HandWorkSoundPhase.NEEDLE);
@@ -257,6 +258,10 @@ public final class SkillCheckClient {
             WorkMissRules.Penalty penalty = WorkMissRules.restartFromBeginning(now, freeze);
             heldMillis = penalty.elapsedAfterRollback();
             nextNeedle = 0;
+            if (activeWork != null) {
+                activeNeedleFractions = WorkStartPlanner.randomFractions(
+                        activeWork.needleFractions().size(), NEEDLE_RANDOM);
+            }
             OUTCOMES.clear();
             frozenUntilMillis = penalty.frozenUntilMillis();
             playSound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.9F, 0.65F);
@@ -302,6 +307,7 @@ public final class SkillCheckClient {
         long workId = activeWork.workId();
         stopNeedle();
         activeWork = null;
+        activeNeedleFractions = List.of();
         OUTCOMES.clear();
         heldMillis = 0L;
         nextNeedle = 0;
@@ -320,6 +326,7 @@ public final class SkillCheckClient {
         BlockPos pos = activeWork.pos();
         List<CheckOutcome> results = List.copyOf(OUTCOMES);
         activeWork = null;
+        activeNeedleFractions = List.of();
         OUTCOMES.clear();
         stopNeedle();
         heldMillis = 0L;
@@ -341,6 +348,7 @@ public final class SkillCheckClient {
     @SubscribeEvent
     static void onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         activeWork = null;
+        activeNeedleFractions = List.of();
         OUTCOMES.clear();
         stopNeedle();
         heldMillis = 0L;
@@ -447,7 +455,7 @@ public final class SkillCheckClient {
         }
 
         if (WorkMissRules.remainingFreeze(frozenUntilMillis, now) <= 0L
-                && nextNeedle >= activeWork.needleFractions().size()
+                && nextNeedle >= activeNeedleFractions.size()
                 && heldMillis >= totalMillis()) {
             completeActive();
             return;
@@ -459,8 +467,8 @@ public final class SkillCheckClient {
         }
 
         heldMillis = Math.min(totalMillis(), heldMillis + delta);
-        if (nextNeedle < activeWork.needleFractions().size()
-                && heldMillis >= activeWork.needleFractions().get(nextNeedle) * totalMillis()) {
+        if (nextNeedle < activeNeedleFractions.size()
+                && heldMillis >= activeNeedleFractions.get(nextNeedle) * totalMillis()) {
             double center = nextNeedle < activeWork.bandCenters().size()
                     ? activeWork.bandCenters().get(nextNeedle) : 180.0D;
             SkillCheckSpec spec = SkillCheckSpec.forNeedle(NEEDLE_RANDOM, nextNeedle);
@@ -688,15 +696,6 @@ public final class SkillCheckClient {
             boolean greatFlash = lastOutcome == CheckOutcome.GREAT && now - lastOutcomeMillis < 420L;
             int fillV = greatFlash ? V_BAR_FILL_GREAT : V_BAR_FILL_NORMAL;
             blitBar(graphics, frameX + 1, y + 1, 1, fillV, clamped, BAR_INNER_H);
-        }
-
-        if (activeWork != null) {
-            for (double frac : activeWork.needleFractions()) {
-                if (frac > 0.05D && frac < 0.95D) {
-                    int nx = frameX + 1 + (int) Math.round(BAR_INNER_W * frac);
-                    blitBar(graphics, nx, y + 1, U_BAR_NOTCH, V_BAR_NOTCH, 1, BAR_INNER_H);
-                }
-            }
         }
     }
 

@@ -10,6 +10,7 @@ import java.util.Set;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.client.DeviceRenderMath.FluidBounds;
+import com.kuronami.ricetomeetyou.device.DeviceBlock;
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
@@ -57,6 +58,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.Direction;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -105,6 +107,50 @@ public final class DeviceRenderers {
     private DeviceRenderers() {
     }
 
+    /** 設置向きに合わせて中身と道具を回す角度。blockstate の y 回転と逆符号にする。 */
+    static float facingDegrees(Direction facing) {
+        return switch (facing) {
+            case EAST -> 90.0F;
+            case SOUTH -> 0.0F;
+            case WEST -> -90.0F;
+            case NORTH -> 180.0F;
+            default -> 0.0F;
+        };
+    }
+
+    /** pan/takoyaki_plate はモデル自体が東向き基準なので、他の南向きモデルより 90 度ずらす。 */
+    static float facingDegrees(Direction facing, DeviceKind kind) {
+        float degrees = facingDegrees(facing);
+        if (kind == DeviceKind.PAN || kind == DeviceKind.TAKOYAKI_PLATE) {
+            degrees -= 90.0F;
+        }
+        return degrees;
+    }
+
+    static void rotateForFacing(PoseStack pose, Direction facing, DeviceKind kind) {
+        float degrees = facingDegrees(facing, kind);
+        if (degrees == 0.0F) {
+            return;
+        }
+        pose.translate(0.5D, 0.0D, 0.5D);
+        //? if >=1.21.11 {
+        /*pose.rotate(Axis.YP.rotationDegrees(degrees));
+        *///?} else {
+        pose.mulPose(Axis.YP.rotationDegrees(degrees));
+        //?}
+        pose.translate(-0.5D, 0.0D, -0.5D);
+    }
+
+    private static float[] cellFor(PlacementShape shape, int slot, int slotCount, int filledInputs) {
+        if (shape == null) {
+            return new float[]{0.5F + (slot - 1) * 0.28F, 0.5F};
+        }
+        if (filledInputs <= 1) {
+            return new float[]{0.5F, 0.5F};
+        }
+        return shape.cell(slot, slotCount, 1);
+    }
+
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.DEVICE_TYPE.get(), DeviceItemRenderer::new);
@@ -120,6 +166,8 @@ public final class DeviceRenderers {
 
         public static class State extends BlockEntityRenderState {
             public int light;
+            public Direction facing = Direction.SOUTH;
+            public DeviceKind kind;
             public boolean hasSurface;
             public boolean outputSurface;
             public FluidBounds bounds;
@@ -153,8 +201,10 @@ public final class DeviceRenderers {
             if (level == null) {
                 return;
             }
+            state.facing = device.getBlockState().getValue(DeviceBlock.FACING);
             int seed = (int) device.getBlockPos().asLong();
             DeviceKind kind = device.deviceKind();
+            state.kind = kind;
             PlacementShape shape = kind == null ? null : kind.placement();
             FluidBounds bounds = DeviceRenderMath.fluidBounds(kind);
             boolean pot = kind == DeviceKind.POT;
@@ -183,6 +233,15 @@ public final class DeviceRenderers {
             }
 
             long time = level.getGameTime();
+            int filledInputs = 0;
+            for (int slot = 0; slot < device.slotCount(); slot++) {
+                if (pot && slot == DeviceBlockEntity.OUTPUT) {
+                    continue;
+                }
+                if (!device.stackInSlot(slot).isEmpty()) {
+                    filledInputs++;
+                }
+            }
             Set<Identifier> drawnDeviceModels = new HashSet<>();
             var draws = new java.util.ArrayList<Draw>();
             for (int slot = 0; slot < device.slotCount(); slot++) {
@@ -209,8 +268,7 @@ public final class DeviceRenderers {
                     continue;
                 }
 
-                float[] at = shape == null
-                        ? new float[]{0.5F + (slot - 1) * 0.28F, 0.5F} : shape.cell(slot, device.slotCount(), 1);
+                float[] at = cellFor(shape, slot, device.slotCount(), filledInputs);
                 float bob = hasFluid ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
                 BlockStateModel placed = PlacedModels.baked(itemId);
                 if (placed != null) {
@@ -221,7 +279,7 @@ public final class DeviceRenderers {
                 } else {
                     double itemY = hasFluid
                             ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
-                            : (shape == null ? 1.05D : shape.surfaceY() + 0.225D);
+                            : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D);
                     draws.add(new Draw(null, itemState(stack, seed + slot, level, device), at, itemY,
                             0.4F, 90.0F, true, false));
                 }
@@ -245,6 +303,8 @@ public final class DeviceRenderers {
 
         @Override
         public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+            poseStack.pushPose();
+            rotateForFacing(poseStack, state.facing, state.kind);
             if (state.hasSurface) {
                 renderSurface(state, poseStack, collector);
             }
@@ -279,6 +339,7 @@ public final class DeviceRenderers {
                 PlacedModels.submit(state.tool, poseStack, collector, state.light, OverlayTexture.NO_OVERLAY);
                 poseStack.popPose();
             }
+            poseStack.popPose();
         }
 
         private static void renderSurface(State state, PoseStack pose, SubmitNodeCollector collector) {
@@ -369,8 +430,10 @@ public final class DeviceRenderers {
             if (level == null) {
                 return;
             }
-            int seed = (int) device.getBlockPos().asLong();
+            poseStack.pushPose();
             DeviceKind kind = device.deviceKind();
+            rotateForFacing(poseStack, device.getBlockState().getValue(DeviceBlock.FACING), kind);
+            int seed = (int) device.getBlockPos().asLong();
             PlacementShape shape = kind == null ? null : kind.placement();
             FluidBounds bounds = DeviceRenderMath.fluidBounds(kind);
             boolean pot = kind == DeviceKind.POT;
@@ -394,6 +457,15 @@ public final class DeviceRenderers {
             }
 
             long time = level.getGameTime();
+            int filledInputs = 0;
+            for (int slot = 0; slot < device.slotCount(); slot++) {
+                if (pot && slot == DeviceBlockEntity.OUTPUT) {
+                    continue;
+                }
+                if (!device.stackInSlot(slot).isEmpty()) {
+                    filledInputs++;
+                }
+            }
             Set<ResourceLocation> drawnDeviceModels = new HashSet<>();
             for (int slot = 0; slot < device.slotCount(); slot++) {
                 ItemStack stack = device.stackInSlot(slot);
@@ -422,8 +494,7 @@ public final class DeviceRenderers {
                     continue;
                 }
 
-                float[] at = shape == null
-                        ? new float[]{0.5F + (slot - 1) * 0.28F, 0.5F} : shape.cell(slot, device.slotCount(), 1);
+                float[] at = cellFor(shape, slot, device.slotCount(), filledInputs);
                 float bob = hasFluid ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
                 BakedModel placed = PlacedModels.baked(itemId);
                 poseStack.pushPose();
@@ -438,7 +509,7 @@ public final class DeviceRenderers {
                 } else {
                     double itemY = hasFluid
                             ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
-                            : (shape == null ? 1.05D : shape.surfaceY() + 0.225D);
+                            : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D);
                     poseStack.translate(at[0], itemY, at[1]);
                     poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                     poseStack.scale(0.4F, 0.4F, 0.4F);
@@ -450,6 +521,7 @@ public final class DeviceRenderers {
             }
 
             drawWorkingTool(device, kind, poseStack, buffer, packedLight, packedOverlay);
+            poseStack.popPose();
         }
 
         /** 自分がこの器具で手作業中の時だけ、器具の中の道具を動かして描く。 */

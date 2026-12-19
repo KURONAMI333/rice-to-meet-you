@@ -27,7 +27,6 @@ import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResult;
 //? if >=1.21 && <1.21.11 {
 import net.minecraft.world.ItemInteractionResult;
 //?} else {
@@ -196,8 +195,11 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         }
         PrepTableActions.Held held = heldKind(stack);
         PrepTableActions.Hit hit = hitKind(state, table, level, pos, hitResult);
-        if (held == PrepTableActions.Held.DISH && hit == PrepTableActions.Hit.SECOND
-                && PrepTags.isPrepSecondDish(stack)) {
+        boolean secondDish = PrepTags.isPrepSecondDish(stack);
+        boolean emptySecondSlot = !table.material().isEmpty() && table.second().isEmpty()
+                && hit != PrepTableActions.Hit.VESSEL;
+        if (held == PrepTableActions.Held.DISH && secondDish
+                && (hit == PrepTableActions.Hit.SECOND || (!player.isCrouching() && emptySecondSlot))) {
             held = PrepTableActions.Held.MATERIAL;
         }
         PrepTableActions.Action action = PrepTableActions.actionFor(held, player.isCrouching(), hit);
@@ -209,10 +211,23 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                 && table.material().isEmpty() && hit != PrepTableActions.Hit.VESSEL) {
             action = PrepTableActions.Action.PLACE_MATERIAL;
         }
+        // 2つ目の材料は決まった隅を狙わなくても、1つ目が置いてあれば空いている2つ目の枠へ置ける。
+        if (held == PrepTableActions.Held.MATERIAL && !player.isCrouching() && emptySecondSlot) {
+            action = PrepTableActions.Action.PLACE_MATERIAL;
+        }
         boolean auto = Services.PLATFORM.isFakePlayer(player);
         switch (action) {
             case PLACE_MATERIAL -> {
-                if (hit == PrepTableActions.Hit.SECOND && !table.material().isEmpty()) {
+                if (!isValidPrepMaterial(level, stack)) {
+                    //? if >=1.21.11 {
+                    /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                    *///?} else {
+                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    //?}
+                }
+                boolean toSecond = !table.material().isEmpty()
+                        && (hit == PrepTableActions.Hit.SECOND || !player.isCrouching());
+                if (toSecond) {
                     if (!table.second().isEmpty()) {
                         //? if >=1.21.11 {
                         /* return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -333,8 +348,8 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             }
             case START_WORK -> {
                 if (startShave(player, table, pos, stack, auto)
-                        || startCut(player, table, pos, stack, auto)
-                        || tryPrepStroke(level, table, pos, stack)) {
+                        || tryPrepStroke(level, table, pos, stack)
+                        || startCut(player, table, pos, stack, auto)) {
                     //? if >=1.21.11 {
                     /* return InteractionResult.SUCCESS;
                     *///?} else {
@@ -431,12 +446,13 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             return InteractionResult.SUCCESS;
         }
         boolean auto = Services.PLATFORM.isFakePlayer(player);
-        if (action == PrepTableActions.Action.START_WORK
-                && (startCut(player, table, pos, ItemStack.EMPTY, auto)
-                || tryPrepStroke(level, table, pos, ItemStack.EMPTY))) {
+        boolean bareHand = player.getMainHandItem().isEmpty();
+        if (bareHand && action == PrepTableActions.Action.START_WORK
+                && (tryPrepStroke(level, table, pos, ItemStack.EMPTY)
+                || startCut(player, table, pos, ItemStack.EMPTY, auto))) {
             return InteractionResult.SUCCESS;
         }
-        if (action == PrepTableActions.Action.START_GRIP
+        if (bareHand && action == PrepTableActions.Action.START_GRIP
                 && (startGrip(player, level, table, pos, ItemStack.EMPTY, auto)
                 || tryPrepStroke(level, table, pos, ItemStack.EMPTY))) {
             return InteractionResult.SUCCESS;
@@ -444,7 +460,6 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         if (!auto && bareHandTake(level, pos, player, table, hitKind(state, table, level, pos, hitResult))) {
             return InteractionResult.SUCCESS;
         }
-        boolean bareHand = player.getMainHandItem().isEmpty();
         if (bareHand && action == PrepTableActions.Action.VESSEL_INTERACT) {
             return com.kuronami.ricetomeetyou.serving.TableSurface.eatFromAbove(level, pos, player, hitResult)
                     ? InteractionResult.SUCCESS : InteractionResult.PASS;
@@ -576,10 +591,37 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
 
     private static boolean toolSatisfied(PrepTableRecipe recipe, ItemStack held, ItemStack tableTool) {
         if (!recipe.needsTool()) {
-            return held.isEmpty() || tableTool.isEmpty();
+            return held.isEmpty();
         }
         var tag = recipe.toolTag();
         return (!held.isEmpty() && held.is(tag)) || (!tableTool.isEmpty() && tableTool.is(tag));
+    }
+
+    /** 調理台へ置いてよい材料か。魚・切り身・刺身・酢飯・氷と、調理台／握りのレシピ材料だけを受け付ける。 */
+    private static boolean isValidPrepMaterial(Level level, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (PrepTags.isFish(stack) || PrepTags.isFillet(stack) || SashimiRules.isPiece(stack)
+                || KakigoriShaving.isIce(stack) || PrepTags.isSushiRice(stack)
+                || PrepTags.isPrepSecondDish(stack)) {
+            return true;
+        }
+        for (RecipeHolder<PrepTableRecipe> holder
+                : RecipeQueries.allOf(level, ModRecipes.PREP_TABLE_TYPE.get())) {
+            PrepTableRecipe recipe = holder.value();
+            if (recipe.input().test(stack) || recipe.second().test(stack)) {
+                return true;
+            }
+        }
+        for (RecipeHolder<GripRecipe> holder
+                : RecipeQueries.allOf(level, ModRecipes.GRIP_TYPE.get())) {
+            GripRecipe recipe = holder.value();
+            if (recipe.input().test(stack) || recipe.second().test(stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static int strokesOf(ItemStack stack) {

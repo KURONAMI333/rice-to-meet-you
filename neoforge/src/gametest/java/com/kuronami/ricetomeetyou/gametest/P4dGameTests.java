@@ -12,6 +12,7 @@ import com.kuronami.ricetomeetyou.dish.DishCatalog;
 import com.kuronami.ricetomeetyou.dish.FixedDish;
 import com.kuronami.ricetomeetyou.dish.P4dDishes;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
+import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
@@ -127,6 +128,8 @@ public class P4dGameTests {
             clearDrops(helper);
             helper.getLevel().destroyBlock(helper.absolutePos(TABLE), false);
             faceTable(helper);
+            PrepTableBlockEntity table = helper.getBlockEntity(TABLE);
+            table.setTool(new ItemStack(ModItems.KNIFE.get()));
             placeOnTable(helper, new ItemStack(inputs[i]), false);
             if (seconds[i] != null) {
                 placeOnTable(helper, new ItemStack(seconds[i]), true);

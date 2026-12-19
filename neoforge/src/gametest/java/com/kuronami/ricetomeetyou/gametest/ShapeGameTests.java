@@ -149,7 +149,7 @@ public class ShapeGameTests {
     /** モデル由来の当たり判定。タコヤキ鉄板と擂鉢は配置用セルよりモデルが小さい／高い。 */
     private static AABB deviceExpected(DeviceKind kind) {
         return switch (kind) {
-            case TAKOYAKI_PLATE -> new AABB(3, 0, 3, 16, 2, 13);
+            case TAKOYAKI_PLATE -> new AABB(3, 0, 3, 13, 2, 16);
             case MORTAR -> new AABB(2, 0, 2, 15, 16, 14);
             default -> sixteenths(kind.placement());
         };

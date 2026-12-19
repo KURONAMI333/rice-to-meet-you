@@ -35,7 +35,38 @@ class WorkStartPlannerTest {
                 5000L, new Random(1L), SkillCheckSpec.DEFAULT);
         assertEquals(3, longWork.needleFractions().size());
         assertEquals(3, longWork.bandCenters().size());
-        assertEquals(1.0F, longWork.needleFractions().get(2));
+    }
+
+    @Test
+    void needleFractionsAreRandomInsideRangeAndIncreasing() {
+        for (int count = 1; count <= 5; count++) {
+            for (long seed = 0L; seed < 20L; seed++) {
+                java.util.List<Float> fractions = WorkStartPlanner.randomFractions(count, new Random(seed));
+                assertEquals(count, fractions.size());
+                float previous = -1.0F;
+                for (float fraction : fractions) {
+                    assertTrue(fraction > 0.10F && fraction < 0.96F);
+                    assertTrue(fraction > previous);
+                    previous = fraction;
+                }
+            }
+        }
+        assertTrue(WorkStartPlanner.randomFractions(0, new Random(1L)).isEmpty());
+        assertTrue(WorkStartPlanner.randomFractions(-2, new Random(1L)).isEmpty());
+        float single = WorkStartPlanner.randomFractions(1, new Random(1L)).get(0);
+        assertTrue(single >= 0.25F && single <= 0.85F);
+    }
+
+    @Test
+    void needleFractionsVaryAcrossSeeds() {
+        java.util.List<Float> a = WorkStartPlanner.randomFractions(3, new Random(1L));
+        java.util.List<Float> b = WorkStartPlanner.randomFractions(3, new Random(2L));
+        assertTrue(!a.equals(b));
+        WorkStartInfo planA = WorkStartPlanner.plan(WORKER, 1L, POS, HandWorkType.GRIP,
+                5000L, new Random(1L), SkillCheckSpec.DEFAULT);
+        WorkStartInfo planB = WorkStartPlanner.plan(WORKER, 1L, POS, HandWorkType.GRIP,
+                5000L, new Random(2L), SkillCheckSpec.DEFAULT);
+        assertTrue(!planA.needleFractions().equals(planB.needleFractions()));
     }
 
     @Test

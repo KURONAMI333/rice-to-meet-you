@@ -154,7 +154,7 @@ import net.minecraft.resources.ResourceLocation;
                     0.45F, pose, collector, state.light, state);
         }
         if (!state.tool.isEmpty()) {
-            drawFlat(state.tool, PrepTableRenderMath.TOOL.x(), PrepTableRenderMath.TOOL.z(), 1.05D,
+            drawFlat(state.tool, PrepTableRenderMath.TOOL.x(), PrepTableRenderMath.TOOL.z(), 1.015D,
                     0.45F, pose, collector, state.light, state);
         }
         pose.popPose();
@@ -182,7 +182,7 @@ import net.minecraft.resources.ResourceLocation;
             pose.popPose();
             return;
         }
-        drawFlat(item, flatCell.x(), flatCell.z(), 1.05D, scale, pose, collector, light, state);
+        drawFlat(item, flatCell.x(), flatCell.z(), 1.015D, scale, pose, collector, light, state);
     }
 
     private static boolean isHorizontalFish(ItemStack stack) {
@@ -199,6 +199,7 @@ import net.minecraft.resources.ResourceLocation;
             PoseStack pose, SubmitNodeCollector collector, int light, State state) {
         pose.pushPose();
         pose.translate(x, y, z);
+        pose.rotate(Axis.XP.rotationDegrees(90.0F));
         pose.scale(scale, scale, scale);
         if (!state.cutting) {
             HandWorkClientRenderer.applyFor(pose, state.blockPos);
@@ -263,7 +264,7 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
             draw(second, flat, placed, 0.45F, pose, buffer, light, overlay, table, seed + 2);
         }
         if (!tool.isEmpty()) {
-            drawFlat(tool, PrepTableRenderMath.TOOL.x(), PrepTableRenderMath.TOOL.z(), 1.05D, 0.45F,
+            drawFlat(tool, PrepTableRenderMath.TOOL.x(), PrepTableRenderMath.TOOL.z(), 1.015D, 0.45F,
                     pose, buffer, light, overlay, table, seed + 1);
         }
         pose.popPose();
@@ -295,7 +296,7 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
             pose.popPose();
             return;
         }
-        drawFlat(stack, flatCell.x(), flatCell.z(), 1.05D, scale, pose, buffer, light, overlay, table, seed);
+        drawFlat(stack, flatCell.x(), flatCell.z(), 1.015D, scale, pose, buffer, light, overlay, table, seed);
     }
 
     private static boolean isHorizontalPrepItem(ItemStack stack) {
@@ -313,6 +314,7 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
                                  PrepTableBlockEntity table, int seed) {
         pose.pushPose();
         pose.translate(x, y, z);
+        pose.mulPose(Axis.XP.rotationDegrees(90.0F));
         pose.scale(scale, scale, scale);
         if (HandWorkClientRenderer.workingTypeAt(table.getBlockPos()) != HandWorkType.CUT) {
             HandWorkClientRenderer.applyFor(pose, table.getBlockPos());

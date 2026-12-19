@@ -1,7 +1,15 @@
 {
   "type": "rice_to_meet_you:prep_table",
-  "input": { "tag": "rice_to_meet_you:onion" },
-  "second": { "item": "minecraft:carrot" },
+  "input": {
+    "tag": "rice_to_meet_you:onion"
+  },
+  "tool": "rice_to_meet_you:knives",
+  "second": {
+    "item": "minecraft:carrot"
+  },
   "strokes": 1,
-  "result": { "id": "rice_to_meet_you:kakiage_vegetables", "count": 1 }
+  "result": {
+    "id": "rice_to_meet_you:kakiage_vegetables",
+    "count": 1
+  }
 }

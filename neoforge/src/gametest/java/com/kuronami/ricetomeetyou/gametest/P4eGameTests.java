@@ -14,6 +14,7 @@ import com.kuronami.ricetomeetyou.dish.P4eDishes;
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
 import com.kuronami.ricetomeetyou.prep.GripRecipes;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlock;
+import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.quality.QualityData;
@@ -295,6 +296,8 @@ public class P4eGameTests {
         clearDrops(helper);
         helper.setBlock(PREP, ModBlocks.PREP_TABLE.get().defaultBlockState()
                 .setValue(PrepTableBlock.HORIZONTAL_FACING, Direction.SOUTH));
+        PrepTableBlockEntity table = helper.getBlockEntity(PREP);
+        table.setTool(new ItemStack(ModItems.KNIFE.get()));
         Player first = player(helper);
         BlockState state = helper.getBlockState(PREP);
         BlockPos abs = helper.absolutePos(PREP);

@@ -31,12 +31,35 @@ public final class WorkStartPlanner {
         List<Double> centers = new ArrayList<>();
         int needles = needleCount(type, totalMillis, withCheck);
         if (needles > 0) {
-            fractions.addAll(progress.needleFractions());
+            fractions.addAll(randomFractions(needles, random));
             for (int i = 0; i < needles; i++) {
                 centers.add(SkillCheckJudge.randomBandCenter(random, spec));
             }
         }
         return new WorkStartInfo(worker, id, pos.immutable(), type, totalMillis, fractions, centers);
+    }
+
+    /**
+     * 針が出る時刻（作業時間に対する割合）を毎回ランダムに決める。
+     * count == 1 は [0.25, 0.85]、count >= 2 は [0.16, 0.94] を count 分割し各帯の内側で抽出する。
+     */
+    public static List<Float> randomFractions(int count, Random random) {
+        if (count <= 0) {
+            return List.of();
+        }
+        List<Float> fractions = new ArrayList<>(count);
+        if (count == 1) {
+            fractions.add(0.25F + random.nextFloat() * (0.85F - 0.25F));
+            return List.copyOf(fractions);
+        }
+        float low = 0.16F;
+        float high = 0.94F;
+        float band = (high - low) / count;
+        for (int i = 0; i < count; i++) {
+            float bandStart = low + band * i;
+            fractions.add(bandStart + band * (0.15F + random.nextFloat() * 0.70F));
+        }
+        return List.copyOf(fractions);
     }
 
     /** この作業で出す針の数。サーバーが完了申告を検査する時にも同じ数を使う。 */

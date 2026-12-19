@@ -1,5 +1,20 @@
 {
   "variants": {
-    "": { "model": "rice_to_meet_you:block/takoyaki_plate" }
+    "facing=south": {
+      "model": "rice_to_meet_you:block/takoyaki_plate",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "rice_to_meet_you:block/takoyaki_plate",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "rice_to_meet_you:block/takoyaki_plate",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "rice_to_meet_you:block/takoyaki_plate",
+      "y": 0
+    }
   }
 }

@@ -1,7 +1,15 @@
 {
   "type": "rice_to_meet_you:prep_table",
-  "input": { "tag": "rice_to_meet_you:chicken" },
-  "second": { "tag": "rice_to_meet_you:onion" },
+  "input": {
+    "tag": "rice_to_meet_you:chicken"
+  },
+  "tool": "rice_to_meet_you:knives",
+  "second": {
+    "tag": "rice_to_meet_you:onion"
+  },
   "strokes": 1,
-  "result": { "id": "rice_to_meet_you:chicken_and_onion", "count": 1 }
+  "result": {
+    "id": "rice_to_meet_you:chicken_and_onion",
+    "count": 1
+  }
 }

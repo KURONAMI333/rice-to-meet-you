@@ -1,5 +1,20 @@
 {
   "variants": {
-    "": { "model": "rice_to_meet_you:block/pot" }
+    "facing=south": {
+      "model": "rice_to_meet_you:block/pot",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "rice_to_meet_you:block/pot",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "rice_to_meet_you:block/pot",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "rice_to_meet_you:block/pot",
+      "y": 270
+    }
   }
 }

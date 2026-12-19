@@ -35,13 +35,13 @@ public enum DeviceKind {
     *///?} else {
     POT("pot", "pot", true, true, HandWorkType.LIFT, com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "water"),
     //?}
-            new PlacementShape(1, 0, 3, 15, 7, 13, 7.0D / 16.0D, 3, 5, 13, 11)),
+            new PlacementShape(1, 0, 3, 15, 7, 13, 1.5D / 16.0D, 3, 5, 13, 11)),
     PAN("pan", "pan", false, true, HandWorkType.TURN, null,
-            new PlacementShape(3, 0, 3, 16, 3, 13, 2.0D / 16.0D, 5, 5, 14, 11)),
+            new PlacementShape(3, 0, 3, 13, 3, 16, 1.0D / 16.0D, 4, 4, 12, 12)),
     TAKOYAKI_PLATE("takoyaki", "takoyaki_plate", false, true, HandWorkType.TURN, null,
-            new PlacementShape(3, 0, 3, 16, 3, 13, 2.0D / 16.0D, 5, 5, 14, 11)),
+            new PlacementShape(3, 0, 3, 13, 3, 16, 2.0D / 16.0D, 4, 4, 12, 12)),
     FRYER("fryer", "fryer", true, true, HandWorkType.LIFT, null,
-            new PlacementShape(2, 0, 2, 14, 8, 14, 8.0D / 16.0D, 4, 4, 12, 12)),
+            new PlacementShape(2, 0, 2, 14, 8, 14, 1.5D / 16.0D, 4, 4, 12, 12)),
     GRILL("grill", "grill", false, true, HandWorkType.TURN, null,
             new PlacementShape(1, 0, 4, 15, 6, 12, 6.0D / 16.0D, 3, 6, 13, 10)),
     STONE_MILL("grinding", "stone_mill", false, false, HandWorkType.SPIN, null,

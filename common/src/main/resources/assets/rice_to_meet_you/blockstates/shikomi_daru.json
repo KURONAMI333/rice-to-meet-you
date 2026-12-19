@@ -1,5 +1,20 @@
 {
   "variants": {
-    "": { "model": "rice_to_meet_you:block/shikomi_daru" }
+    "facing=south": {
+      "model": "rice_to_meet_you:block/shikomi_daru",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "rice_to_meet_you:block/shikomi_daru",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "rice_to_meet_you:block/shikomi_daru",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "rice_to_meet_you:block/shikomi_daru",
+      "y": 270
+    }
   }
 }
