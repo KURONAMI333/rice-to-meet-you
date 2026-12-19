@@ -30,6 +30,8 @@ public final class ModRecipes {
     public static final RegistryHolder<RecipeType<DeviceRecipe>> DRYING_TYPE = recipeType("drying");
     public static final RegistryHolder<RecipeType<DeviceRecipe>> STEAMING_TYPE = recipeType("steaming");
     public static final RegistryHolder<RecipeType<DeviceRecipe>> POUNDING_TYPE = recipeType("pounding");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> SHAVING_TYPE = recipeType("shaving");
+    public static final RegistryHolder<RecipeType<DeviceRecipe>> TAIYAKI_TYPE = recipeType("taiyaki");
     public static final RegistryHolder<RecipeType<PrepTableRecipe>> PREP_TABLE_TYPE =
             RECIPE_TYPES.register("prep_table", () -> new RecipeType<PrepTableRecipe>() {
             });
@@ -61,6 +63,10 @@ public final class ModRecipes {
             serializer("steaming", STEAMING_TYPE);
     public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> POUNDING_SERIALIZER =
             serializer("pounding", POUNDING_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> SHAVING_SERIALIZER =
+            serializer("shaving", SHAVING_TYPE);
+    public static final RegistryHolder<RecipeSerializer<DeviceRecipe>> TAIYAKI_SERIALIZER =
+            serializer("taiyaki", TAIYAKI_TYPE);
     public static final RegistryHolder<RecipeSerializer<PrepTableRecipe>> PREP_TABLE_SERIALIZER =
             //? if >=1.21.11 {
             /*RECIPE_SERIALIZERS.register("prep_table",

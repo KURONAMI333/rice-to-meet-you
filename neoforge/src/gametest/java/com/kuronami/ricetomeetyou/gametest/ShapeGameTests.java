@@ -85,7 +85,8 @@ public class ShapeGameTests {
                 ModBlocks.KAMA.get(), ModBlocks.PAN.get(), ModBlocks.POT.get(),
                 ModBlocks.BASKET.get(), ModBlocks.HANGING.get(), ModBlocks.TOOL_RACK.get(),
                 ModBlocks.ISO_TUB.get(), ModBlocks.FISH_TANK.get(),
-                ModBlocks.OCTOPUS_POT.get(), ModBlocks.FISHING_NET.get(), ModBlocks.SEA_URCHIN.get()
+                ModBlocks.OCTOPUS_POT.get(), ModBlocks.FISHING_NET.get(), ModBlocks.SEA_URCHIN.get(),
+                ModBlocks.KAKIGORI_SHAVER.get(), ModBlocks.TAIYAKI_MOLD.get()
         };
         for (Block block : blocks) {
             check(helper, !block.defaultBlockState().canOcclude(),
@@ -123,7 +124,7 @@ public class ShapeGameTests {
                 ModBlocks.POT.get(), ModBlocks.PAN.get(), ModBlocks.TAKOYAKI_PLATE.get(),
                 ModBlocks.FRYER.get(), ModBlocks.GRILL.get(),
                 ModBlocks.STONE_MILL.get(), ModBlocks.DRYING_BASKET.get(), ModBlocks.STEAMER.get(),
-                ModBlocks.MORTAR.get());
+                ModBlocks.MORTAR.get(), ModBlocks.KAKIGORI_SHAVER.get(), ModBlocks.TAIYAKI_MOLD.get());
     }
 
     private static List<Block> storageBlocks() {
@@ -146,11 +147,12 @@ public class ShapeGameTests {
         helper.getLevel().destroyBlock(helper.absolutePos(pos), false);
     }
 
-    /** モデル由来の当たり判定。タコヤキ鉄板と擂鉢は配置用セルよりモデルが小さい／高い。 */
+    /** モデル由来の当たり判定。タコヤキ鉄板・擂鉢・たい焼き器は配置用セルよりモデルが小さい／高い／長い。 */
     private static AABB deviceExpected(DeviceKind kind) {
         return switch (kind) {
             case TAKOYAKI_PLATE -> new AABB(3, 0, 3, 13, 2, 16);
             case MORTAR -> new AABB(2, 0, 2, 15, 16, 14);
+            case TAIYAKI_MOLD -> new AABB(3, 0, 2, 13, 2.5, 16);
             default -> sixteenths(kind.placement());
         };
     }

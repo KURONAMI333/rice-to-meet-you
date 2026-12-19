@@ -1,0 +1,34 @@
+{
+  "book": "washoku",
+  "group": "rice_to_meet_you",
+  "icon": {
+    "id": "rice_to_meet_you:yatai"
+  },
+  "order": 3,
+  "layout": "index",
+  "autofocus": "counters_and_yatai",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "counters_and_yatai": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "rice_to_meet_you:yatai"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "lanterns_and_storage": {
+      "x": 0,
+      "y": 1,
+      "icon": {
+        "id": "rice_to_meet_you:red_lantern"
+      },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}

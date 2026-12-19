@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:book" },
+    { "item": "rice_to_meet_you:rice" }
+  ],
+  "result": {
+    "id": "rice_to_meet_you:washoku_guide",
+    "count": 1
+  }
+}

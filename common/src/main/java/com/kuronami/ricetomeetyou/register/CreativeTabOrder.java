@@ -18,13 +18,15 @@ import net.minecraft.world.item.Item;
 public final class CreativeTabOrder {
 
     private static final List<String> TIER1 = List.of(
+            "washoku_guide",
             "kamado", "prep_table", "kama", "shikomi_daru", "sushi_oke", "pot", "pan",
-            "takoyaki_plate", "fryer", "grill", "stone_mill", "drying_basket", "steamer", "mortar");
+            "takoyaki_plate", "fryer", "grill", "stone_mill", "drying_basket", "steamer", "mortar",
+            "kakigori_shaver", "taiyaki_mold");
 
     private static final List<String> TIER2 = List.of(
-            "knife", "noodle_strainer", "chasen", "makisu", "kakigori_shaver",
+            "knife", "noodle_strainer", "chasen", "makisu",
             "nerikiri_mold_sakura", "nerikiri_mold_asagao", "nerikiri_mold_momiji",
-            "nerikiri_mold_tsubaki", "taiyaki_mold",
+            "nerikiri_mold_tsubaki",
             "iso_chisel", "harpoon", "iso_goggles", "iso_wetsuit");
 
     private static final List<String> TIER3 = List.of(

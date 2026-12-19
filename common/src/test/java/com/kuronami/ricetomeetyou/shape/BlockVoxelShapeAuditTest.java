@@ -31,7 +31,7 @@ class BlockVoxelShapeAuditTest {
     /** BlockModelVoxelShapes.forModel に移行したブロックのモデル（DeviceBlock・TableFurnitureBlock 経由を含む）。 */
     private static final List<String> MIGRATED_MODELS = List.of(
             "kama", "shikomi_daru", "sushi_oke", "pot", "pan", "takoyaki_plate", "fryer", "grill",
-            "stone_mill", "drying_basket", "steamer", "mortar",
+            "stone_mill", "drying_basket", "steamer", "mortar", "kakigori_shaver", "taiyaki_mold",
             "basket", "rice_bin", "jar", "fish_box", "hanging", "dish_cabinet", "tool_rack",
             "sushi_geta", "plate", "donburi", "chawan", "isshobin", "sanpou",
             "endai", "yatai", "sushi_counter", "ramen_counter", "partition", "sink",
@@ -90,11 +90,12 @@ class BlockVoxelShapeAuditTest {
 
     @Test
     void modelsThatDifferFromTheirOldHandShapesKeepTheModelBounds() {
-        // 旧手書き当たり判定とモデル由来で違う4つ。モデルJSONの要素の外接矩形（0〜16を16で割る）。
+        // 旧手書き当たり判定とモデル由来で違う5つ。モデルJSONの要素の外接矩形（0〜16を16で割る）。
         assertBounds("takoyaki_plate", new AABB(3.0D / 16, 0, 3.0D / 16, 1.0D, 2.0D / 16, 13.0D / 16));
         assertBounds("mortar", new AABB(2.0D / 16, 0, 2.0D / 16, 15.0D / 16, 1.0D, 14.0D / 16));
         assertBounds("basket", new AABB(2.0D / 16, 0, 2.0D / 16, 14.0D / 16, 14.0D / 16, 14.0D / 16));
         assertBounds("octopus_pot", new AABB(3.0D / 16, 0, 3.0D / 16, 13.0D / 16, 10.5D / 16, 13.0D / 16));
+        assertBounds("taiyaki_mold", new AABB(3.0D / 16, 0, 2.0D / 16, 13.0D / 16, 2.5D / 16, 1.0D));
     }
 
     @Test

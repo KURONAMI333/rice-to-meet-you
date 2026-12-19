@@ -1,0 +1,29 @@
+{
+  "title": "和食の料理帳",
+  "icon": {
+    "id": "rice_to_meet_you:washoku_guide"
+  },
+  "preset": "guidebook",
+  "theme": "paper",
+  "accent": "#C84B31",
+  "order": 0,
+  "chapters": [
+    "ch1_basics",
+    "ch2_sea_and_sushi",
+    "ch3_devices_and_dishes",
+    "ch_decor"
+  ],
+  "backdrop": {
+    "blur": false,
+    "scrim": "#48000000"
+  },
+  "sounds": {
+    "open": "minecraft:item.book.page_turn",
+    "flip": "minecraft:item.book.page_turn",
+    "click": "minecraft:ui.button.click"
+  },
+  "features": {
+    "recipe_embeds": true,
+    "unread_marks": false
+  }
+}

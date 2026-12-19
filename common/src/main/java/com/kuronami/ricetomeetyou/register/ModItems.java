@@ -11,6 +11,7 @@ import com.kuronami.ricetomeetyou.gather.IsoChiselItem;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.gather.IsoGogglesItem;
 import com.kuronami.ricetomeetyou.gather.IsoWetsuitItem;
+import com.kuronami.ricetomeetyou.guide.WashokuGuideItem;
 import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
@@ -798,7 +799,7 @@ public final class ModItems {
     public static final RegistryHolder<Item> NERIKIRI_MOLD_TSUBAKI = ITEMS.register("nerikiri_mold_tsubaki",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> TAIYAKI_MOLD = ITEMS.register("taiyaki_mold",
-            () -> new Item(new Item.Properties()));
+            () -> new BlockItem(ModBlocks.TAIYAKI_MOLD.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> SWEET_BATTER = ITEMS.register("sweet_batter",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> GYUHI = ITEMS.register("gyuhi",
@@ -835,7 +836,7 @@ public final class ModItems {
     public static final RegistryHolder<Item> KATAKURIKO = ITEMS.register("katakuriko",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> KAKIGORI_SHAVER = ITEMS.register("kakigori_shaver",
-            () -> new Item(new Item.Properties().stacksTo(1)));
+            () -> new BlockItem(ModBlocks.KAKIGORI_SHAVER.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> SHAVED_ICE = ITEMS.register("shaved_ice",
             () -> new Item(new Item.Properties()));
     public static final RegistryHolder<Item> KANTEN_CUT = ITEMS.register("kanten_cut",
@@ -856,6 +857,10 @@ public final class ModItems {
             () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> WARABI_MOCHI = ITEMS.register("warabi_mochi",
             () -> new DishItem(new Item.Properties()));
+
+    // 和食の料理帳（Kuronami's Guide 連携のガイドブック。未導入時は案内だけ出す）
+    public static final RegistryHolder<Item> WASHOKU_GUIDE = ITEMS.register("washoku_guide",
+            () -> new WashokuGuideItem(new Item.Properties().stacksTo(1)));
 
     private ModItems() {
     }

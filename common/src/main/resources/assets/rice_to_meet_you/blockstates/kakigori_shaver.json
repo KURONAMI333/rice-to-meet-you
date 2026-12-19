@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "rice_to_meet_you:block/kakigori_shaver",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "rice_to_meet_you:block/kakigori_shaver",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "rice_to_meet_you:block/kakigori_shaver",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "rice_to_meet_you:block/kakigori_shaver",
+      "y": 270
+    }
+  }
+}

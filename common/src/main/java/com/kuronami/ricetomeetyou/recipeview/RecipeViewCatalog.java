@@ -60,7 +60,9 @@ public final class RecipeViewCatalog {
             new DeviceView(id("grinding"), id("stone_mill"), DeviceKind.STONE_MILL),
             new DeviceView(id("drying"), id("drying_basket"), DeviceKind.DRYING_BASKET),
             new DeviceView(id("steaming"), id("steamer"), DeviceKind.STEAMER),
-            new DeviceView(id("pounding"), id("mortar"), DeviceKind.MORTAR));
+            new DeviceView(id("pounding"), id("mortar"), DeviceKind.MORTAR),
+            new DeviceView(id("shaving"), id("kakigori_shaver"), DeviceKind.KAKIGORI_SHAVER),
+            new DeviceView(id("taiyaki"), id("taiyaki_mold"), DeviceKind.TAIYAKI_MOLD));
 
     private RecipeViewCatalog() {
     }

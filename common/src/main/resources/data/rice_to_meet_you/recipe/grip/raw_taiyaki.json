@@ -1,7 +1,0 @@
-{
-  "type": "rice_to_meet_you:grip",
-  "input": { "item": "rice_to_meet_you:sweet_batter" },
-  "second": { "tag": "rice_to_meet_you:adzuki_paste" },
-  "tool": "rice_to_meet_you:taiyaki_mold",
-  "result": { "id": "rice_to_meet_you:raw_taiyaki", "count": 1 }
-}

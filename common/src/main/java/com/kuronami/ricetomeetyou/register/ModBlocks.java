@@ -88,6 +88,10 @@ public final class ModBlocks {
             BLOCKS.register("steamer", () -> new DeviceBlock(DeviceKind.STEAMER));
     public static final RegistryHolder<Block> MORTAR =
             BLOCKS.register("mortar", () -> new DeviceBlock(DeviceKind.MORTAR));
+    public static final RegistryHolder<Block> KAKIGORI_SHAVER =
+            BLOCKS.register("kakigori_shaver", () -> new DeviceBlock(DeviceKind.KAKIGORI_SHAVER));
+    public static final RegistryHolder<Block> TAIYAKI_MOLD =
+            BLOCKS.register("taiyaki_mold", () -> new DeviceBlock(DeviceKind.TAIYAKI_MOLD));
     public static final RegistryHolder<Block> SUSHI_GETA =
             BLOCKS.register("sushi_geta", () -> new VesselBlock(VesselCatalog.SUSHI_GETA));
     public static final RegistryHolder<Block> PLATE =

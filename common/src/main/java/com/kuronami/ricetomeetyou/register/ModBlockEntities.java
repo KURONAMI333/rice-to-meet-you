@@ -33,7 +33,8 @@ public final class ModBlockEntities {
                             ModBlocks.POT.get(), ModBlocks.PAN.get(), ModBlocks.TAKOYAKI_PLATE.get(),
                             ModBlocks.FRYER.get(), ModBlocks.GRILL.get(),
                             ModBlocks.STONE_MILL.get(), ModBlocks.DRYING_BASKET.get(),
-                            ModBlocks.STEAMER.get(), ModBlocks.MORTAR.get())));
+                            ModBlocks.STEAMER.get(), ModBlocks.MORTAR.get(),
+                            ModBlocks.KAKIGORI_SHAVER.get(), ModBlocks.TAIYAKI_MOLD.get())));
             *///?} else {
             BLOCK_ENTITY_TYPES.register("device", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new DeviceBlockEntity(pos, state),
@@ -41,7 +42,8 @@ public final class ModBlockEntities {
                     ModBlocks.POT.get(), ModBlocks.PAN.get(), ModBlocks.TAKOYAKI_PLATE.get(),
                     ModBlocks.FRYER.get(), ModBlocks.GRILL.get(),
                     ModBlocks.STONE_MILL.get(), ModBlocks.DRYING_BASKET.get(),
-                    ModBlocks.STEAMER.get(), ModBlocks.MORTAR.get()
+                    ModBlocks.STEAMER.get(), ModBlocks.MORTAR.get(),
+                    ModBlocks.KAKIGORI_SHAVER.get(), ModBlocks.TAIYAKI_MOLD.get()
             ).build(null));
             //?}
 

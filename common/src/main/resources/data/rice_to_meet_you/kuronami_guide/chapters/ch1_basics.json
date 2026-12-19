@@ -1,0 +1,52 @@
+{
+  "book": "washoku",
+  "group": "rice_to_meet_you",
+  "icon": {
+    "id": "rice_to_meet_you:washoku_guide"
+  },
+  "order": 0,
+  "layout": "index",
+  "autofocus": "welcome",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "welcome": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "rice_to_meet_you:washoku_guide"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "kamado_and_kama": {
+      "x": 0,
+      "y": 1,
+      "icon": {
+        "id": "rice_to_meet_you:kamado"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "prep_table": {
+      "x": 0,
+      "y": 2,
+      "icon": {
+        "id": "rice_to_meet_you:prep_table"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "serving_vessels": {
+      "x": 0,
+      "y": 3,
+      "icon": {
+        "id": "rice_to_meet_you:plate"
+      },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}

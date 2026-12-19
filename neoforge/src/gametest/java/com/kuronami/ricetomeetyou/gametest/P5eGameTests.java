@@ -10,7 +10,6 @@ import com.kuronami.ricetomeetyou.dish.BowlAssembly;
 import com.kuronami.ricetomeetyou.dish.FixedDish;
 import com.kuronami.ricetomeetyou.dish.P5eDishes;
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
-import com.kuronami.ricetomeetyou.prep.KakigoriShaving;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
 import com.kuronami.ricetomeetyou.prep.PrepTags;
 import com.kuronami.ricetomeetyou.quality.Quality;
@@ -35,7 +34,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -90,53 +88,51 @@ public class P5eGameTests {
         helper.succeed();
     }
 
-    /** (b) 削り器を持って氷を回すとチェックが出て、削った氷に出来が付く。削り器が無いと削れない。 */
+    /** (b) かき氷機に氷を入れて回すとチェックが出て、削った氷に出来が付く。氷が無ければ削れない。 */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void shavingIceNeedsTheShaverAndCarriesTheCheck(GameTestHelper helper) {
+        DeviceRecipe recipe = deviceRecipe(helper, "shaving/shaved_ice");
+        check(helper, recipe.result().getItem() == ModItems.SHAVED_ICE.get(),
+                "shaving/shaved_ice has the wrong result");
+        check(helper, recipe.requiresHandWork() && recipe.resultCarriesQuality(),
+                "shaved ice must have a check and carry its quality");
+        check(helper, recipe.ingredients().get(0).test(new ItemStack(Items.ICE)),
+                "shaving/shaved_ice does not take ice");
+
         BlockPos abs = helper.absolutePos(POS);
-        helper.setBlock(POS, ModBlocks.PREP_TABLE.get().defaultBlockState());
-        PrepTableBlockEntity table = helper.getBlockEntity(POS);
-        table.setMaterial(new ItemStack(Items.ICE));
+        helper.getLevel().destroyBlock(abs, false);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.KAKIGORI_SHAVER.get());
 
         WorkStartInfo[] started = new WorkStartInfo[1];
         WorkRecordManager.StartListener previous = WorkRecordManager.getStartListener();
         WorkRecordManager.setStartListener(info -> started[0] = info);
+        UUID worker = UUID.randomUUID();
         try {
-            Player shaver = mockPlayer(helper, new ItemStack(ModItems.KAKIGORI_SHAVER.get()));
+            check(helper, !device.startHandWork(worker), "the shaver started without ice");
+            handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.ICE), false);
             int before = WorkRecordManager.recordCount();
-            check(helper, helper.getBlockState(POS).useItemOn(shaver.getItemInHand(InteractionHand.MAIN_HAND),
-                    helper.getLevel(), shaver, InteractionHand.MAIN_HAND, hitAt(abs))
-                    == ItemInteractionResult.SUCCESS, "the prep table refused the shaver on the ice");
+            check(helper, device.startHandWork(worker), "the shaver refused to start shaving ice");
             check(helper, WorkRecordManager.recordCount() == before + 1, "shaving did not start a work record");
             check(helper, started[0] != null && started[0].type() == HandWorkType.SPIN,
                     "shaving did not use the spin work type");
             check(helper, started[0] != null && !started[0].needleFractions().isEmpty(),
                     "shaving must show a skill check like the other dishes");
-            check(helper, KakigoriShaving.isShaver(new ItemStack(ModItems.KAKIGORI_SHAVER.get()))
-                    && PrepTags.isPlaceableTool(new ItemStack(ModItems.KAKIGORI_SHAVER.get())),
-                    "the shaver is not tagged as a prep table hand tool");
 
-            UUID worker = shaver.getUUID();
             WorkRecordManager.Outcome outcome = WorkRecordManager.complete(worker, Vec3.atCenterOf(abs), abs,
-                    List.of(CheckOutcome.GREAT), table);
+                    List.of(CheckOutcome.GREAT), device);
             check(helper, outcome.result() == WorkResult.COMPLETED, "shaving was discarded");
             check(helper, outcome.quality() == Quality.SUPERB, "shaving did not grade the check");
-            ItemEntity dropped = shavedIceDrop(helper);
-            check(helper, dropped != null, "the prep table did not drop shaved ice");
-            check(helper, ModDataComponents.getQuality(dropped.getItem()) == Quality.SUPERB,
+            tick(device, 5);
+            ItemStack shaved = device.stackInSlot(DeviceBlockEntity.OUTPUT);
+            check(helper, shaved.getItem() == ModItems.SHAVED_ICE.get(),
+                    "the shaver did not produce shaved ice");
+            check(helper, ModDataComponents.getQuality(shaved) == Quality.SUPERB,
                     "shaved ice did not carry the shaving quality");
         } finally {
             WorkRecordManager.setStartListener(previous);
-            WorkRecordManager.discard(UUID.randomUUID(), abs);
+            WorkRecordManager.discard(worker, abs);
         }
-
-        table.setMaterial(new ItemStack(Items.ICE));
-        Player bare = mockPlayer(helper, ItemStack.EMPTY);
-        int before = WorkRecordManager.recordCount();
-        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), bare, hitAt(abs))
-                == InteractionResult.SUCCESS, "bare hands did not take the ice back");
-        check(helper, WorkRecordManager.recordCount() == before, "bare hands started a shaving record");
         helper.succeed();
     }
 
@@ -345,15 +341,6 @@ public class P5eGameTests {
         } finally {
             WaitTime.setSpeedMultiplierOverride(null);
         }
-    }
-
-    private static ItemEntity shavedIceDrop(GameTestHelper helper) {
-        for (ItemEntity entity : helper.getEntities(EntityType.ITEM)) {
-            if (entity.getItem().getItem() == ModItems.SHAVED_ICE.get()) {
-                return entity;
-            }
-        }
-        return null;
     }
 
     private static void assembled(GameTestHelper helper, VesselDefinition definition, List<ItemStack> parts,

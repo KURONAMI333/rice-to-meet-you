@@ -55,7 +55,11 @@ public enum DeviceKind {
     //?}
             new PlacementShape(2, 0, 2, 14, 12, 14, 12.0D / 16.0D, 4, 4, 12, 12)),
     MORTAR("pounding", "mortar", false, false, HandWorkType.POUND, null,
-            new PlacementShape(2, 0, 2, 14, 10, 14, 7.0D / 16.0D, 4, 4, 12, 12));
+            new PlacementShape(2, 0, 2, 14, 10, 14, 7.0D / 16.0D, 4, 4, 12, 12)),
+    KAKIGORI_SHAVER("shaving", "kakigori_shaver", false, false, HandWorkType.SPIN, null,
+            new PlacementShape(2, 0, 2, 14, 15, 14, 7.5D / 16.0D, 4, 4, 12, 12)),
+    TAIYAKI_MOLD("taiyaki", "taiyaki_mold", false, true, HandWorkType.TURN, null,
+            new PlacementShape(3, 0, 3, 13, 3, 16, 2.0D / 16.0D, 4, 4, 12, 12));
 
     private static final Set<DeviceKind> SKY_REQUIRED = EnumSet.of(DRYING_BASKET);
     private static final Set<DeviceKind> SHARED_WORK = EnumSet.of(MORTAR);

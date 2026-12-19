@@ -100,26 +100,50 @@ public class P5dGameTests {
         helper.succeed();
     }
 
-    /** (b) たい焼きは型が無いと作れず、型で形にした物をフライパンで返して出来を引き継ぐ。 */
+    /** (b) たい焼きは竈の上のたい焼き器で生地とあんこを返して焼き、チェックの出来を引き継ぐ。 */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void taiyakiNeedsTheMoldAndBakesInThePan(GameTestHelper helper) {
-        GripRecipe shape = gripRecipe(helper, "grip/raw_taiyaki");
-        check(helper, shape != null, "grip/raw_taiyaki is missing");
-        check(helper, shape.needsTool() && shape.tool().equals(rl("taiyaki_mold")),
-                "taiyaki does not require the taiyaki mold");
-        ItemStack batter = new ItemStack(ModItems.SWEET_BATTER.get());
-        ItemStack an = new ItemStack(ModItems.ADZUKI_PASTE.get());
-        ItemStack mold = new ItemStack(ModItems.TAIYAKI_MOLD.get());
-        check(helper, !shape.matches(batter, an, ItemStack.EMPTY, ItemStack.EMPTY),
-                "taiyaki can be shaped without the mold");
-        check(helper, shape.matches(batter, an, mold, ItemStack.EMPTY), "the taiyaki mold does not shape the batter");
-        ItemStack shaped = GripRecipes.create(shape, Quality.FINE);
-        check(helper, shaped.getItem() == ModItems.RAW_TAIYAKI.get(), "the mold did not make a raw taiyaki");
-        check(helper, ModDataComponents.getQuality(shaped) == Quality.FINE,
-                "shaping taiyaki did not carry the grip quality");
+    public static void taiyakiNeedsTheMakerAndBakesOnTheKamado(GameTestHelper helper) {
+        DeviceRecipe recipe = deviceRecipe(helper, "taiyaki/taiyaki");
+        check(helper, recipe != null, "taiyaki/taiyaki is missing");
+        check(helper, recipe.result().getItem() == ModItems.TAIYAKI.get(), "taiyaki/taiyaki has the wrong result");
+        check(helper, checked(recipe), "taiyaki has no checked turn work");
+        check(helper, recipe.ingredients().size() == 2
+                && recipe.ingredients().get(0).test(new ItemStack(ModItems.SWEET_BATTER.get()))
+                && recipe.ingredients().get(1).test(new ItemStack(ModItems.ADZUKI_PASTE.get())),
+                "taiyaki/taiyaki does not take sweet batter and red bean paste");
+        DeviceRecipe fromRaw = deviceRecipe(helper, "taiyaki/taiyaki_from_raw");
+        check(helper, fromRaw != null && fromRaw.result().getItem() == ModItems.TAIYAKI.get()
+                && fromRaw.ingredients().get(0).test(new ItemStack(ModItems.RAW_TAIYAKI.get())),
+                "taiyaki/taiyaki_from_raw no longer bakes a raw taiyaki");
 
-        bake(helper, shaped, ModItems.TAIYAKI.get(), "pan/taiyaki", Quality.SUPERB);
+        BlockPos abs = helper.absolutePos(POS);
+        helper.getLevel().destroyBlock(abs, false);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.TAIYAKI_MOLD.get());
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_A,
+                new ItemStack(ModItems.SWEET_BATTER.get()), false);
+        handler(helper, abs).insertItem(DeviceBlockEntity.INPUT_B,
+                new ItemStack(ModItems.ADZUKI_PASTE.get()), false);
+        check(helper, !device.startHandWork(UUID.randomUUID()),
+                "the taiyaki maker started without heat from the kamado");
+        helper.setBlock(POS.below(), Blocks.CAMPFIRE.defaultBlockState());
+        UUID worker = UUID.randomUUID();
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            check(helper, device.startHandWork(worker), "the taiyaki maker did not start taiyaki");
+            WorkRecordManager.complete(worker, Vec3.atCenterOf(abs), abs,
+                    List.of(CheckOutcome.GREAT), device);
+            tick(device, 30);
+            ItemStack out = device.stackInSlot(DeviceBlockEntity.OUTPUT);
+            check(helper, out.getItem() == ModItems.TAIYAKI.get(), "the taiyaki maker did not bake taiyaki");
+            check(helper, ModDataComponents.getQuality(out) != null,
+                    "the taiyaki maker did not carry the turn quality");
+            check(helper, ModDataComponents.getQuality(out) == Quality.SUPERB,
+                    "the taiyaki maker carried the wrong turn quality: " + ModDataComponents.getQuality(out));
+        } finally {
+            WorkRecordManager.discard(worker, abs);
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
         helper.succeed();
     }
 
@@ -235,7 +259,7 @@ public class P5dGameTests {
             check(helper, recipe != null && recipe.needsTool(),
                     "nerikiri " + name + " has no checked mold work");
         }
-        check(helper, checked(deviceRecipe(helper, "pan/taiyaki")), "taiyaki has no checked pan work");
+        check(helper, checked(deviceRecipe(helper, "taiyaki/taiyaki")), "taiyaki has no checked maker work");
         check(helper, checked(deviceRecipe(helper, "pan/dorayaki_shell")), "dorayaki has no checked pan work");
         check(helper, checked(deviceRecipe(helper, "pot/gyuhi")), "gyuhi has no checked pot work");
         check(helper, gripRecipe(helper, "grip/dorayaki").partQuality(), "dorayaki has no checked filling work");

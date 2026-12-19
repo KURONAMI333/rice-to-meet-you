@@ -1,0 +1,52 @@
+{
+  "book": "washoku",
+  "group": "rice_to_meet_you",
+  "icon": {
+    "id": "rice_to_meet_you:pot"
+  },
+  "order": 2,
+  "layout": "index",
+  "autofocus": "pot_and_noodles",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "pot_and_noodles": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "rice_to_meet_you:pot"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "pan_grill_fryer": {
+      "x": 0,
+      "y": 1,
+      "icon": {
+        "id": "rice_to_meet_you:fryer"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "ferment_and_mill": {
+      "x": 0,
+      "y": 2,
+      "icon": {
+        "id": "rice_to_meet_you:shikomi_daru"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "sweets_and_tea": {
+      "x": 0,
+      "y": 3,
+      "icon": {
+        "id": "rice_to_meet_you:taiyaki_mold"
+      },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}

@@ -278,6 +278,8 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             case DRYING_BASKET -> ModRecipes.DRYING_TYPE.get();
             case STEAMER -> ModRecipes.STEAMING_TYPE.get();
             case MORTAR -> ModRecipes.POUNDING_TYPE.get();
+            case KAKIGORI_SHAVER -> ModRecipes.SHAVING_TYPE.get();
+            case TAIYAKI_MOLD -> ModRecipes.TAIYAKI_TYPE.get();
         };
     }
 
@@ -318,12 +320,14 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             // 2026-11-23 W11 の2人試験で、搗き終えた直後の右クリックが2回目の餅つきを始めるのを見つけた）。
             return false;
         }
+        // 石臼はチェックなしの「回す」、かき氷機だけは削る時にスキルチェックを出す。
+        boolean withCheck = kind == DeviceKind.KAKIGORI_SHAVER;
         if (kind.usesSharedWork()) {
             WorkRecordManager.startShared(worker, this.dimension(), this.worldPosition, kind.recipeTypeId(),
                     this.currentMaterials(), kind.handWorkType());
         } else {
             WorkRecordManager.start(worker, this.dimension(), this.worldPosition, kind.recipeTypeId(),
-                    this.currentMaterials(), kind.handWorkType());
+                    this.currentMaterials(), kind.handWorkType(), withCheck);
         }
         return true;
     }
