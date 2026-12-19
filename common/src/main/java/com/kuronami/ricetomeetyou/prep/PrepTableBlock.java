@@ -420,6 +420,10 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         if (!(level.getBlockEntity(pos) instanceof PrepTableBlockEntity table)) {
             return InteractionResult.PASS;
         }
+        boolean auto = Services.PLATFORM.isFakePlayer(player);
+        if (!auto && !player.getMainHandItem().isEmpty()) {
+            return InteractionResult.PASS;
+        }
         PrepTableActions.Action action = PrepTableActions.actionFor(
                 PrepTableActions.Held.EMPTY, player.isCrouching(), hitKind(state, table, level, pos, hitResult));
         if (action == PrepTableActions.Action.TAKE_TOOL) {
@@ -445,14 +449,14 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             giveToPlayer(player, prepResult.isEmpty() ? onTable : prepResult);
             return InteractionResult.SUCCESS;
         }
-        boolean auto = Services.PLATFORM.isFakePlayer(player);
-        boolean bareHand = player.getMainHandItem().isEmpty();
-        if (bareHand && action == PrepTableActions.Action.START_WORK
+        if (action == PrepTableActions.Action.START_WORK
                 && (tryPrepStroke(level, table, pos, ItemStack.EMPTY)
-                || startCut(player, table, pos, ItemStack.EMPTY, auto))) {
+                || startCut(player, table, pos, ItemStack.EMPTY, auto)
+                || (!table.second().isEmpty()
+                    && startGrip(player, level, table, pos, ItemStack.EMPTY, auto)))) {
             return InteractionResult.SUCCESS;
         }
-        if (bareHand && action == PrepTableActions.Action.START_GRIP
+        if (action == PrepTableActions.Action.START_GRIP
                 && (startGrip(player, level, table, pos, ItemStack.EMPTY, auto)
                 || tryPrepStroke(level, table, pos, ItemStack.EMPTY))) {
             return InteractionResult.SUCCESS;
@@ -460,11 +464,11 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         if (!auto && bareHandTake(level, pos, player, table, hitKind(state, table, level, pos, hitResult))) {
             return InteractionResult.SUCCESS;
         }
-        if (bareHand && action == PrepTableActions.Action.VESSEL_INTERACT) {
+        if (action == PrepTableActions.Action.VESSEL_INTERACT) {
             return com.kuronami.ricetomeetyou.serving.TableSurface.eatFromAbove(level, pos, player, hitResult)
                     ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
-        if (bareHand && action == PrepTableActions.Action.TAKE_FROM_VESSEL) {
+        if (action == PrepTableActions.Action.TAKE_FROM_VESSEL) {
             return com.kuronami.ricetomeetyou.serving.TableSurface.takeVesselAbove(level, pos, player)
                     ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }

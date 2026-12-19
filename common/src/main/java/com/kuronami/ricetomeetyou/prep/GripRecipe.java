@@ -139,13 +139,20 @@ public final class GripRecipe implements Recipe<CraftingInput> {
     }
 
     public boolean matches(ItemStack material, ItemStack second) {
-        if (!this.input.test(material)) {
-            return false;
+        if (this.second.isEmpty()) {
+            return second.isEmpty()
+                    && this.input.test(material)
+                    && material.getCount() >= this.materialCount;
         }
-        if (material.getCount() < this.materialCount) {
-            return false;
+        boolean direct = this.input.test(material)
+                && material.getCount() >= this.materialCount
+                && this.second.test(second);
+        if (direct) {
+            return true;
         }
-        return this.second.isEmpty() ? second.isEmpty() : this.second.test(second);
+        return this.materialCount == 1
+                && this.input.test(second)
+                && this.second.test(material);
     }
 
     public boolean matches(ItemStack material, ItemStack second, ItemStack held, ItemStack tableTool) {

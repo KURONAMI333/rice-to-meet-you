@@ -26,7 +26,6 @@ public final class WorkStartPlanner {
      */
     public static WorkStartInfo plan(UUID worker, long id, BlockPos pos, HandWorkType type,
                                      long totalMillis, Random random, SkillCheckSpec spec, boolean withCheck) {
-        WorkProgress progress = WorkProgress.of(totalMillis);
         List<Float> fractions = new ArrayList<>();
         List<Double> centers = new ArrayList<>();
         int needles = needleCount(type, totalMillis, withCheck);

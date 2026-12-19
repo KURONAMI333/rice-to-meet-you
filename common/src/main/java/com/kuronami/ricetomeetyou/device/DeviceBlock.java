@@ -236,7 +236,7 @@ public class DeviceBlock extends Block implements EntityBlock {
             }
             return InteractionResult.PASS;
         }
-        if (player.isCrouching()) {
+        if (player.isCrouching() && player.getMainHandItem().isEmpty()) {
             int slot = retrievalSlot(device);
             if (slot >= 0) {
                 if (level.isClientSide()) {
@@ -259,7 +259,8 @@ public class DeviceBlock extends Block implements EntityBlock {
                 return InteractionResult.SUCCESS;
             }
         }
-        if (!this.kind.usesHandWork() && !player.isCrouching() && !Services.PLATFORM.isFakePlayer(player)
+        if (!this.kind.usesHandWork() && !player.isCrouching() && player.getMainHandItem().isEmpty()
+                && !Services.PLATFORM.isFakePlayer(player)
                 && device.progress() == 0) {
             int slot = retrievalSlot(device);
             if (slot >= 0) {

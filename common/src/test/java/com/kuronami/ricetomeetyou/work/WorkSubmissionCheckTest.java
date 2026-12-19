@@ -23,8 +23,8 @@ class WorkSubmissionCheckTest {
 
     @Test
     void greatHitsMakeTheShortestTimeShorter() {
-        // GREAT 2回ぶん（2%×2）だけ早く最後の針に届く。許容幅を超えて早ければ通さない。
-        long shortest = TOTAL - Math.round(WorkSubmissionCheck.GREAT_ADVANCE_FRACTION * 2 * TOTAL)
+        // 全3針が作業完了前に出るため、GREAT 3回ぶん（2%×3）だけ早く完了しうる。許容幅を超えて早ければ通さない。
+        long shortest = TOTAL - Math.round(WorkSubmissionCheck.GREAT_ADVANCE_FRACTION * 3 * TOTAL)
                 - WorkSubmissionCheck.TOLERANCE_MILLIS;
         assertTrue(WorkSubmissionCheck.plausible(3, TOTAL, START, HONEST, START + shortest));
         assertFalse(WorkSubmissionCheck.plausible(3, TOTAL, START, HONEST, START + shortest - 1));
@@ -34,7 +34,7 @@ class WorkSubmissionCheckTest {
     void shortestTimeScalesWithTheRecordsTotalMillis() {
         // 記録の実 totalMillis が大きいほど最短時間も長くなる（既定値決め打ちなら 5 秒の申告が通ってしまう）。
         long total = 20_000L;
-        long shortest = total - Math.round(WorkSubmissionCheck.GREAT_ADVANCE_FRACTION * 2 * total)
+        long shortest = total - Math.round(WorkSubmissionCheck.GREAT_ADVANCE_FRACTION * 3 * total)
                 - WorkSubmissionCheck.TOLERANCE_MILLIS;
         assertFalse(WorkSubmissionCheck.plausible(3, total, START, HONEST, START + TOTAL));
         assertTrue(WorkSubmissionCheck.plausible(3, total, START, HONEST, START + shortest));

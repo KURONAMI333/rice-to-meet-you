@@ -42,7 +42,7 @@ public final class WorkSubmissionCheck {
         }
         long total = Math.max(1L, totalMillis);
         long lastNeedleMillis = total;
-        long mostAdvance = Math.round((double) GREAT_ADVANCE_FRACTION * (needleCount - 1) * total);
+        long mostAdvance = Math.round((double) GREAT_ADVANCE_FRACTION * needleCount * total);
         long shortestMillis = Math.max(0L, lastNeedleMillis - mostAdvance - TOLERANCE_MILLIS);
         return nowMillis - startedMillis >= shortestMillis;
     }

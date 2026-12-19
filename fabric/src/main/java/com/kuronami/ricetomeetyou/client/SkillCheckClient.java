@@ -185,7 +185,7 @@ public final class SkillCheckClient {
     public static void begin(double clockwiseCenterDegrees, SkillCheckSpec spec) {
         currentSpec = spec != null ? spec : SkillCheckSpec.DEFAULT;
         bandCenter = SkillCheckJudge.bandCenterForDirection(clockwiseCenterDegrees, currentSpec);
-        needleStartMillis = nowMillis();
+        needleStartMillis = nowMillis() + SkillCheckConfig.WARNING_LEAD_MILLIS.get();
         lastOutcome = null;
         while (SkillCheckKeyMappings.SKILL_CHECK.consumeClick()) {
             // drain

@@ -223,18 +223,16 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public boolean hasRiceAndFillet() {
-        boolean topping = PrepTags.isFillet(this.material) || SashimiRules.isPiece(this.material);
-        boolean secondTopping = PrepTags.isFillet(this.second) || SashimiRules.isPiece(this.second);
-        boolean pair = (PrepTags.isSushiRice(this.material) && secondTopping)
-                || (topping && PrepTags.isSushiRice(this.second));
+        boolean pair = (PrepTags.isSushiRice(this.material) && PrepTags.isFillet(this.second))
+                || (PrepTags.isFillet(this.material) && PrepTags.isSushiRice(this.second));
         return pair && NigiriRecipes.accepts(filletStack());
     }
 
     public ItemStack filletStack() {
-        if (PrepTags.isFillet(this.material) || SashimiRules.isPiece(this.material)) {
+        if (PrepTags.isFillet(this.material)) {
             return this.material;
         }
-        if (PrepTags.isFillet(this.second) || SashimiRules.isPiece(this.second)) {
+        if (PrepTags.isFillet(this.second)) {
             return this.second;
         }
         return ItemStack.EMPTY;
@@ -335,7 +333,17 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         }
         if (gripHolder != null) {
             GripRecipe grip = gripHolder.value();
-            ItemStack partStack = PrepTags.isMochi(this.material) ? this.material : this.second;
+            ItemStack partStack;
+            if (PrepTags.isMochi(this.material)) {
+                partStack = this.material;
+            } else if (PrepTags.isMochi(this.second)) {
+                partStack = this.second;
+            } else if (!grip.second().isEmpty()
+                    && !grip.second().test(this.second) && grip.second().test(this.material)) {
+                partStack = this.material;
+            } else {
+                partStack = this.second;
+            }
             com.kuronami.ricetomeetyou.quality.Quality part =
                     grip.partQuality()
                             ? com.kuronami.ricetomeetyou.register.ModDataComponents.peekQuality(partStack)

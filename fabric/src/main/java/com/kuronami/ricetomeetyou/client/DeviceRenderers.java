@@ -333,13 +333,14 @@ public final class DeviceRenderers {
                 }
                 poseStack.popPose();
             }
+            poseStack.popPose();
             if (state.working != null && state.tool != null) {
                 poseStack.pushPose();
+                rotateForFacing(poseStack, state.facing, null);
                 HandWorkClientRenderer.applyDeviceTool(poseStack, state.working, state.progress);
                 PlacedModels.submit(state.tool, poseStack, collector, state.light, OverlayTexture.NO_OVERLAY);
                 poseStack.popPose();
             }
-            poseStack.popPose();
         }
 
         private static void renderSurface(State state, PoseStack pose, SubmitNodeCollector collector) {
@@ -520,6 +521,9 @@ public final class DeviceRenderers {
                 poseStack.popPose();
             }
 
+            poseStack.popPose();
+            poseStack.pushPose();
+            rotateForFacing(poseStack, device.getBlockState().getValue(DeviceBlock.FACING), null);
             drawWorkingTool(device, kind, poseStack, buffer, packedLight, packedOverlay);
             poseStack.popPose();
         }

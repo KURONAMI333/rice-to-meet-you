@@ -24,22 +24,6 @@ public final class NigiriRecipes {
 
     private static final String NAMESPACE = "rice_to_meet_you";
     private static final Map<String, String> EXTRA_OUTPUTS = new HashMap<>();
-    /** 刺身の具の source ID → 握りの出力名。刺身を酢飯と合わせた時だけ使う。 */
-    private static final Map<String, String> OUTPUT_BY_SOURCE = Map.ofEntries(
-            Map.entry("rice_to_meet_you:tuna_akami", "tuna_akami_nigiri"),
-            Map.entry("rice_to_meet_you:tuna_toro", "tuna_toro_nigiri"),
-            Map.entry("minecraft:salmon", "salmon_nigiri"),
-            Map.entry("minecraft:pufferfish", "pufferfish_nigiri"),
-            Map.entry("rice_to_meet_you:zuke", "zuke_nigiri"),
-            Map.entry("rice_to_meet_you:yellowtail", "hamachi_nigiri"),
-            Map.entry("rice_to_meet_you:sea_bream", "sea_bream_nigiri"),
-            Map.entry("rice_to_meet_you:shime_saba", "shime_saba_nigiri"),
-            Map.entry("rice_to_meet_you:katsuo_tataki", "katsuo_tataki_nigiri"),
-            Map.entry("rice_to_meet_you:seared_salmon", "seared_salmon_nigiri"),
-            Map.entry("rice_to_meet_you:raw_shrimp", "shrimp_nigiri"),
-            Map.entry("rice_to_meet_you:raw_squid", "squid_nigiri"),
-            Map.entry("rice_to_meet_you:raw_octopus", "octopus_nigiri"),
-            Map.entry("rice_to_meet_you:scallop", "scallop_nigiri"));
 
     private NigiriRecipes() {
     }
@@ -50,9 +34,6 @@ public final class NigiriRecipes {
      * 握られ、マグロの握りの効果が付くのを見つけた）。元の魚の記録が無い切り身は握れる。
      */
     public static boolean accepts(ItemStack fillet) {
-        if (SashimiRules.isPiece(fillet)) {
-            return !outputIdForPiece(fillet).isEmpty();
-        }
         for (com.kuronami.ricetomeetyou.dish.Ingredient ingredient
                 : com.kuronami.ricetomeetyou.register.ModDataComponents.getIngredients(fillet)) {
             if (!FilletRegistry.isKnownSource(ingredient.id())) {
@@ -60,18 +41,6 @@ public final class NigiriRecipes {
             }
         }
         return true;
-    }
-
-    /** 刺身の具が握れるネタなら、その握りの出力 ID を返す。知らない魚の刺身は空。 */
-    private static String outputIdForPiece(ItemStack piece) {
-        for (com.kuronami.ricetomeetyou.dish.Ingredient ingredient
-                : com.kuronami.ricetomeetyou.register.ModDataComponents.getIngredients(piece)) {
-            String name = OUTPUT_BY_SOURCE.get(ingredient.id());
-            if (name != null) {
-                return NAMESPACE + ":" + name;
-            }
-        }
-        return "";
     }
 
     public static void registerOutput(String filletId, String outputId) {
@@ -94,7 +63,7 @@ public final class NigiriRecipes {
     public static ItemStack create(ItemStack fillet, Quality workQuality) {
         Quality quality = QualityRules.dishQuality(workQuality, LiveFish.hasIkejime(fillet),
                 ModDataComponents.peekQuality(fillet));
-        String id = SashimiRules.isPiece(fillet) ? outputIdForPiece(fillet) : outputId(fillet.getItem());
+        String id = outputId(fillet.getItem());
         if (id.isEmpty()) {
             return ItemStack.EMPTY;
         }

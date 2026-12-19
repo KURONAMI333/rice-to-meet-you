@@ -195,7 +195,7 @@ public final class SkillCheckClient {
     public static void begin(double clockwiseCenterDegrees, SkillCheckSpec spec) {
         currentSpec = spec != null ? spec : SkillCheckSpec.DEFAULT;
         bandCenter = SkillCheckJudge.bandCenterForDirection(clockwiseCenterDegrees, currentSpec);
-        needleStartMillis = nowMillis();
+        needleStartMillis = nowMillis() + SkillCheckConfig.WARNING_LEAD_MILLIS.get();
         lastOutcome = null;
         playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.55F, currentSpec.clockwise() ? 1.85F : 1.55F);
         playWorkSound(HandWorkSoundPhase.NEEDLE);
