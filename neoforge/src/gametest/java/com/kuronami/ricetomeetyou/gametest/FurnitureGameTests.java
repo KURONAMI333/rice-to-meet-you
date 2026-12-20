@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.gametest;
 
+import com.kuronami.ricetomeetyou.furniture.NodateGasaPartBlock;
 import com.kuronami.ricetomeetyou.furniture.NorenBlock;
 import com.kuronami.ricetomeetyou.furniture.RedLanternBlock;
 import com.kuronami.ricetomeetyou.furniture.TatamiBlock;
@@ -8,11 +9,14 @@ import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.storage.FoodContainerBlockEntity;
 import com.kuronami.ricetomeetyou.storage.StorageKind;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -223,6 +227,139 @@ public class FurnitureGameTests {
         helper.setBlock(pos.below(), Blocks.AIR);
         helper.assertBlockPresent(Blocks.AIR, pos);
         helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nodateGasaPlacesPartsAndCoversUmbrella(GameTestHelper helper) {
+        Block root = ModBlocks.NODATE_GASA.get();
+        BlockPos pos = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(pos);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack stack = new ItemStack(root);
+        BlockPlaceContext context = contextAt(player, stack, absolute);
+
+        helper.setBlock(pos.above(), Blocks.STONE);
+        check(helper, root.getStateForPlacement(context) == null,
+                "nodate parasol could be placed with a block above it");
+        helper.setBlock(pos.above(), Blocks.AIR);
+        helper.setBlock(pos.offset(1, 1, 0), Blocks.STONE);
+
+        BlockState state = root.getStateForPlacement(context);
+        check(helper, state != null, "nodate parasol could not be placed on open ground");
+        helper.setBlock(pos, state);
+        root.setPlacedBy(helper.getLevel(), absolute, state, null, stack);
+
+        BlockState center = helper.getBlockState(pos.above());
+        check(helper, center.getBlock() == ModBlocks.NODATE_GASA_PART.get(),
+                "the block above a nodate parasol is not its center part");
+        check(helper, center.getValue(NodateGasaPartBlock.SLOT) == NodateGasaPartBlock.PartSlot.CENTER,
+                "the block above a nodate parasol is not the center slot");
+        check(helper, helper.getBlockState(pos.offset(0, 1, -1)).getBlock() == ModBlocks.NODATE_GASA_PART.get()
+                        && helper.getBlockState(pos.offset(0, 1, -1)).getValue(NodateGasaPartBlock.SLOT)
+                        == NodateGasaPartBlock.PartSlot.NORTH,
+                "the northern canopy part was not placed");
+        check(helper, helper.getBlockState(pos.offset(-1, 1, 1)).getBlock() == ModBlocks.NODATE_GASA_PART.get()
+                        && helper.getBlockState(pos.offset(-1, 1, 1)).getValue(NodateGasaPartBlock.SLOT)
+                        == NodateGasaPartBlock.PartSlot.SOUTH_WEST,
+                "the south-western canopy part was not placed");
+        check(helper, helper.getBlockState(pos.offset(1, 1, 0)).getBlock() == Blocks.STONE,
+                "a wall next to the parasol was overwritten by a part");
+
+        AABB centerBounds = center.getShape(helper.getLevel(), helper.absolutePos(pos.above())).bounds();
+        check(helper, !center.getShape(helper.getLevel(), helper.absolutePos(pos.above())).isEmpty()
+                        && near(centerBounds.minY, 0.0D) && near(centerBounds.maxY, 1.0D),
+                "the center part does not cover the pole and canopy: " + centerBounds);
+        BlockState north = helper.getBlockState(pos.offset(0, 1, -1));
+        AABB northBounds = north.getShape(helper.getLevel(), helper.absolutePos(pos.offset(0, 1, -1))).bounds();
+        check(helper, near(northBounds.minZ, 10.0D / 16.0D) && near(northBounds.maxZ, 1.0D)
+                        && near(northBounds.minY, 11.0D / 16.0D) && near(northBounds.maxY, 13.0D / 16.0D),
+                "the northern canopy part has the wrong hitbox: " + northBounds);
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nodateGasaPartBreakDropsSingleRootInSurvival(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        placeParasol(helper, pos);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos centerPos = pos.above();
+        BlockState center = helper.getBlockState(centerPos);
+        center.getBlock().playerWillDestroy(helper.getLevel(), helper.absolutePos(centerPos), center, player);
+
+        assertAllPartsGone(helper, pos);
+        check(helper, countDroppedParasols(helper, pos) == 1,
+                "breaking a part in survival did not drop exactly one parasol");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nodateGasaPartBreakInCreativeDropsNothing(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        placeParasol(helper, pos);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        BlockPos northPos = pos.offset(0, 1, -1);
+        BlockState north = helper.getBlockState(northPos);
+        check(helper, north.getBlock() == ModBlocks.NODATE_GASA_PART.get(), "the northern part is missing");
+        north.getBlock().playerWillDestroy(helper.getLevel(), helper.absolutePos(northPos), north, player);
+
+        assertAllPartsGone(helper, pos);
+        check(helper, countDroppedParasols(helper, pos) == 0,
+                "breaking a part in creative dropped a parasol");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nodateGasaRootBreakRemovesAllParts(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        placeParasol(helper, pos);
+        helper.getLevel().destroyBlock(helper.absolutePos(pos), true);
+
+        assertAllPartsGone(helper, pos);
+        check(helper, countDroppedParasols(helper, pos) == 1,
+                "breaking the root did not leave exactly one parasol drop");
+        helper.succeed();
+    }
+
+    private static BlockPlaceContext contextAt(Player player, ItemStack stack, BlockPos absolute) {
+        return new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack,
+                new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false));
+    }
+
+    private static void placeParasol(GameTestHelper helper, BlockPos pos) {
+        Block root = ModBlocks.NODATE_GASA.get();
+        BlockPos absolute = helper.absolutePos(pos);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack stack = new ItemStack(root);
+        BlockState state = root.getStateForPlacement(contextAt(player, stack, absolute));
+        check(helper, state != null, "nodate parasol could not be placed");
+        helper.setBlock(pos, state);
+        root.setPlacedBy(helper.getLevel(), absolute, state, null, stack);
+    }
+
+    private static void assertAllPartsGone(GameTestHelper helper, BlockPos pos) {
+        check(helper, helper.getBlockState(pos).isAir(), "the nodate parasol root was left behind");
+        for (NodateGasaPartBlock.PartSlot slot : NodateGasaPartBlock.PartSlot.values()) {
+            BlockPos partPos = pos.offset(slot.dx, 1, slot.dz);
+            check(helper, helper.getBlockState(partPos).isAir(),
+                    "a nodate parasol part was left behind at " + partPos);
+        }
+    }
+
+    private static int countDroppedParasols(GameTestHelper helper, BlockPos pos) {
+        Vec3 center = Vec3.atCenterOf(helper.absolutePos(pos));
+        List<ItemEntity> items = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                new AABB(center, center).inflate(4.0D));
+        int count = 0;
+        for (ItemEntity item : items) {
+            if (item.getItem().is(ModItems.NODATE_GASA.get())) {
+                count += item.getItem().getCount();
+            }
+        }
+        return count;
     }
 
     private static void check(GameTestHelper helper, boolean condition, String message) {

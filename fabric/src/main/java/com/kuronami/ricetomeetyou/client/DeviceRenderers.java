@@ -141,6 +141,29 @@ public final class DeviceRenderers {
         pose.translate(-0.5D, 0.0D, -0.5D);
     }
 
+    /**
+     * 器具の中に置いた道具の姿勢を、器具ごとの回転中心で掛ける。
+     * まな板の CUT は HandWorkClientRenderer#applyDeviceTool を使い、器具はこちらを使う。
+     */
+    static void applyDeviceTool(PoseStack pose, DeviceKind kind, HandWorkType type, float progress) {
+        if (type == null) {
+            return;
+        }
+        DeviceToolMotion.Pose motion = DeviceToolMotion.pose(kind, type, progress);
+        pose.translate(motion.translateX(), motion.translateY(), motion.translateZ());
+        pose.translate(motion.pivotX(), motion.pivotY(), motion.pivotZ());
+        //? if >=1.21.11 {
+        /*pose.rotate(Axis.XP.rotationDegrees(motion.pitchDeg()));
+        pose.rotate(Axis.YP.rotationDegrees(motion.yawDeg()));
+        pose.rotate(Axis.ZP.rotationDegrees(motion.rollDeg()));
+        *///?} else {
+        pose.mulPose(Axis.XP.rotationDegrees(motion.pitchDeg()));
+        pose.mulPose(Axis.YP.rotationDegrees(motion.yawDeg()));
+        pose.mulPose(Axis.ZP.rotationDegrees(motion.rollDeg()));
+        //?}
+        pose.translate(-motion.pivotX(), -motion.pivotY(), -motion.pivotZ());
+    }
+
     private static float[] cellFor(PlacementShape shape, int slot, int slotCount, int filledInputs) {
         if (shape == null) {
             return new float[]{0.5F + (slot - 1) * 0.28F, 0.5F};
@@ -287,11 +310,9 @@ public final class DeviceRenderers {
             state.draws = draws;
             HandWorkType working = HandWorkClientRenderer.workingTypeAt(device.getBlockPos());
             state.working = working;
-            if (working != null) {
-                state.progress = SkillCheckClient.workProgress();
-                Identifier toolId = DeviceRenderMath.toolModelId(kind);
-                state.tool = toolId == null ? null : PlacedModels.bakedAt(toolId);
-            }
+            state.progress = working == null ? 0.0F : SkillCheckClient.workProgress();
+            Identifier toolId = DeviceRenderMath.toolModelId(kind);
+            state.tool = toolId == null ? null : PlacedModels.bakedAt(toolId);
         }
 
         private ItemStackRenderState itemState(ItemStack stack, int seed, Level level, DeviceBlockEntity device) {
@@ -323,7 +344,7 @@ public final class DeviceRenderers {
                 if (draw.scale() != 1.0F) {
                     poseStack.scale(draw.scale(), draw.scale(), draw.scale());
                 }
-                if (draw.hand()) {
+                if (draw.hand() && !DeviceRenderMath.hasToolModel(state.kind)) {
                     HandWorkClientRenderer.applyFor(poseStack, state.blockPos);
                 }
                 if (draw.model() != null) {
@@ -334,10 +355,14 @@ public final class DeviceRenderers {
                 poseStack.popPose();
             }
             poseStack.popPose();
-            if (state.working != null && state.tool != null) {
+            boolean drawTool = state.tool != null
+                    && (state.working != null
+                            || (state.kind != null && DeviceRenderMath.isPersistentMechanism(state.kind)));
+            if (drawTool) {
                 poseStack.pushPose();
                 rotateForFacing(poseStack, state.facing, null);
-                HandWorkClientRenderer.applyDeviceTool(poseStack, state.working, state.progress);
+                HandWorkType toolType = state.working != null ? state.working : state.kind.handWorkType();
+                applyDeviceTool(poseStack, state.kind, toolType, state.progress);
                 PlacedModels.submit(state.tool, poseStack, collector, state.light, OverlayTexture.NO_OVERLAY);
                 poseStack.popPose();
             }
@@ -504,7 +529,9 @@ public final class DeviceRenderers {
                             ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
                             : (shape == null ? 0.75D : shape.surfaceY());
                     poseStack.translate(at[0] - 0.5D, baseY + bob, at[1] - 0.5D);
-                    HandWorkClientRenderer.applyForModel(poseStack, device.getBlockPos());
+                    if (!DeviceRenderMath.hasToolModel(kind)) {
+                        HandWorkClientRenderer.applyForModel(poseStack, device.getBlockPos());
+                    }
                     PlacedModels.render(placed, poseStack, buffer.getBuffer(RenderType.cutout()),
                             packedLight, packedOverlay);
                 } else {
@@ -514,7 +541,9 @@ public final class DeviceRenderers {
                     poseStack.translate(at[0], itemY, at[1]);
                     poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                     poseStack.scale(0.4F, 0.4F, 0.4F);
-                    HandWorkClientRenderer.applyFor(poseStack, device.getBlockPos());
+                    if (!DeviceRenderMath.hasToolModel(kind)) {
+                        HandWorkClientRenderer.applyFor(poseStack, device.getBlockPos());
+                    }
                     Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
                             packedLight, packedOverlay, poseStack, buffer, level, seed + slot);
                 }
@@ -528,20 +557,25 @@ public final class DeviceRenderers {
             poseStack.popPose();
         }
 
-        /** 自分がこの器具で手作業中の時だけ、器具の中の道具を動かして描く。 */
+        /**
+         * 手作業中は器具の中の道具を動かし、手を止めた後も回る機械（かき氷機・石臼）は
+         * 止まった姿勢で描き続ける。作業外の回す機械は進み 0 の姿勢で置く。
+         */
         private static void drawWorkingTool(DeviceBlockEntity device, DeviceKind kind, PoseStack poseStack,
                                             MultiBufferSource buffer, int light, int overlay) {
-            HandWorkType working = HandWorkClientRenderer.workingTypeAt(device.getBlockPos());
-            if (working == null) {
-                return;
-            }
             ResourceLocation toolId = DeviceRenderMath.toolModelId(kind);
             BakedModel tool = toolId == null ? null : PlacedModels.bakedAt(toolId);
             if (tool == null) {
                 return;
             }
+            HandWorkType working = HandWorkClientRenderer.workingTypeAt(device.getBlockPos());
+            if (working == null && !DeviceRenderMath.isPersistentMechanism(kind)) {
+                return;
+            }
+            HandWorkType toolType = working != null ? working : kind.handWorkType();
+            float progress = working == null ? 0.0F : SkillCheckClient.workProgress();
             poseStack.pushPose();
-            HandWorkClientRenderer.applyDeviceTool(poseStack, working, SkillCheckClient.workProgress());
+            applyDeviceTool(poseStack, kind, toolType, progress);
             PlacedModels.render(tool, poseStack, buffer.getBuffer(RenderType.cutout()), light, overlay);
             poseStack.popPose();
         }

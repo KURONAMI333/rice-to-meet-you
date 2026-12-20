@@ -84,7 +84,9 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
             data.putBoolean(NO_SKY, true);
         }
         JadeStacks.put(data, OUTPUT, device.stackInSlot(DeviceBlockEntity.OUTPUT), registries);
-        if (progress > 0 && recipe != null) {
+        boolean instantHandWork = recipe != null && recipe.requiresHandWork()
+                && kind.handWorkType() != null && !kind.waitsAfterHandWork();
+        if (progress > 0 && recipe != null && !instantHandWork) {
             long required = WaitTime.requiredTicks(recipe.durationTicks());
             float fraction = Math.min(1.0F, (float) progress / (float) required);
             data.putFloat(PROGRESS, fraction);

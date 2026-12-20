@@ -19,6 +19,7 @@ public final class HandWorkMotion {
     public static final int LIFT_CYCLES = 3;
     public static final int MIX_CYCLES = 5;
     public static final int POUND_CYCLES = 4;
+    public static final int SPIN_CYCLES = 2;
 
     private static final float GRIP_PITCH_DEG = 16.0F;
     private static final float GRIP_ROLL_DEG = 8.0F;
@@ -109,11 +110,11 @@ public final class HandWorkMotion {
                         MIX_SPIN_DEG * p);
             }
             case SPIN -> new Pose(
-                    SPIN_PITCH_DEG * (float) Math.cos(TWO_PI * 2.0D * p),
+                    SPIN_PITCH_DEG * (float) Math.cos(TWO_PI * SPIN_CYCLES * p),
                     0.0F,
                     0.0F,
                     0.0F,
-                    SPIN_SLIDE * (float) Math.sin(TWO_PI * 2.0D * p),
+                    SPIN_SLIDE * (float) Math.sin(TWO_PI * SPIN_CYCLES * p),
                     SPIN_SPIN_DEG * p);
             case POUND -> {
                 // 杵の重い振り上げ→力強い振り下ろし→わずかな餅の弾み

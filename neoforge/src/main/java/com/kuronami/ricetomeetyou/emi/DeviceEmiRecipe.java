@@ -89,7 +89,10 @@ final class DeviceEmiRecipe extends BasicEmiRecipe {
         if (recipe.requiresHandWork() && kind.handWorkType() != null) {
             parts.add(EmiText.handWork(kind.handWorkType().id()));
         }
-        parts.add(Component.literal(recipe.durationTicks() / 20 + "s"));
+        // 手作業だけで終わるレシピは待ち時間が無いので、時間を出さない。
+        if (!recipe.requiresHandWork() || kind.handWorkType() == null || kind.waitsAfterHandWork()) {
+            parts.add(Component.literal(recipe.durationTicks() / 20 + "s"));
+        }
         widgets.addText(EmiText.join(parts), 6, 68, 0xFF404040, false);
     }
 

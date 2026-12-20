@@ -157,6 +157,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             this.resetProgress();
             return;
         }
+        if (this.handWorkDone && !kind.waitsAfterHandWork()) {
+            // 仕込み樽以外の手作業は終わった時点で出来上がる。旧セーブや条件待ちで残った分もここで拾う。
+            this.produce(recipe);
+            return;
+        }
         this.activeRecipe = kind.recipeTypeId();
         boolean wasIdle = this.progress == 0;
         this.progress++;
@@ -394,8 +399,9 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public void finish(Quality quality) {
+        DeviceKind kind = this.deviceKind();
         DeviceRecipe recipe = this.currentRecipe();
-        if (recipe == null || !recipe.requiresHandWork() || !this.items.get(OUTPUT).isEmpty()) {
+        if (kind == null || recipe == null || !recipe.requiresHandWork() || !this.items.get(OUTPUT).isEmpty()) {
             return;
         }
         if (this.handWorkDone) {
@@ -406,10 +412,26 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         this.pendingAuto = QualityRules.isAutoPath();
         this.handWorkDone = true;
         this.resetProgress();
-        if (WaitTime.requiredTicks(recipe.durationTicks()) <= 1L) {
+        if (!kind.waitsAfterHandWork()) {
+            // 手作業・スキルチェックの完了と同時に出来上がる（熱・液体の条件が崩れていたら serverTick で拾う）。
+            if (this.canRunNow(kind, recipe)) {
+                this.produce(recipe);
+            }
+        } else if (WaitTime.requiredTicks(recipe.durationTicks()) <= 1L) {
             this.produce(recipe);
         }
         this.setChanged();
+    }
+
+    /** 熱・天気・液体の条件が今そろっているか。手作業完了時に即座に仕上げてよいかの判定。 */
+    private boolean canRunNow(DeviceKind kind, DeviceRecipe recipe) {
+        if (kind.needsHeat() && !this.hasHeatSource()) {
+            return false;
+        }
+        if (kind.requiresSky() && !this.hasSkyAccess()) {
+            return false;
+        }
+        return this.water >= recipe.water() && recipe.fluid().equals(this.fluidId);
     }
 
     public int slotCount() {

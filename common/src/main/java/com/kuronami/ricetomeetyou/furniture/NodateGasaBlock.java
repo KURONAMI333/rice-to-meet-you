@@ -1,18 +1,27 @@
 package com.kuronami.ricetomeetyou.furniture;
 
+import com.kuronami.ricetomeetyou.register.ModBlocks;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 野点傘。置く飾りで、当たり判定は柄の細い箱だけ。光は出さない。
+ * 野点傘。置く飾りで、光は出さない。
  *
- * <p>傘はモデルで上へ伸ばす。モデルの座標は -16〜32 までなので、柄の上端（y 16）から
- * 天板の上限（y 32）までに収める。
+ * <p>傘はモデルで上へ伸ばす（モデルの座標は y 32 まで）。根本のマスには柱の下半分の当たり判定だけを
+ * 持ち、傘と柱の上半分は真上と周囲 8 マスの {@link NodateGasaPartBlock} が見えない当たり判定を
+ * 受け持つ。根本を置くと、真上のマスに CENTER、周囲の空いたマスに方角ごとのパーツを置く。
  */
 public final class NodateGasaBlock extends Block {
 
@@ -22,7 +31,65 @@ public final class NodateGasaBlock extends Block {
         super(Properties.of().strength(0.8F).sound(SoundType.WOOD).noOcclusion());
     }
 
+    @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel("nodate_gasa");
+        return SHAPE;
     }
+
+    /** 真上のマス（傘の中央）が置換でき、ワールドの上端を越えない時だけ置ける。 */
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Level level = context.getLevel();
+        BlockPos above = context.getClickedPos().above();
+        if (level.isOutsideBuildHeight(above)) {
+            return null;
+        }
+        if (!level.getBlockState(above).canBeReplaced(context)) {
+            return null;
+        }
+        return this.defaultBlockState();
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level.isClientSide()) {
+            return;
+        }
+        Block partBlock = ModBlocks.NODATE_GASA_PART.get();
+        BlockPos above = pos.above();
+        level.setBlock(above, partBlock.defaultBlockState()
+                .setValue(NodateGasaPartBlock.SLOT, NodateGasaPartBlock.PartSlot.CENTER), Block.UPDATE_ALL);
+        for (NodateGasaPartBlock.PartSlot slot : NodateGasaPartBlock.PartSlot.values()) {
+            if (slot == NodateGasaPartBlock.PartSlot.CENTER) {
+                continue;
+            }
+            BlockPos partPos = pos.offset(slot.dx, 1, slot.dz);
+            if (level.isOutsideBuildHeight(partPos)) {
+                continue;
+            }
+            BlockState existing = level.getBlockState(partPos);
+            if (existing.isAir() || existing.canBeReplaced()) {
+                level.setBlock(partPos, partBlock.defaultBlockState()
+                        .setValue(NodateGasaPartBlock.SLOT, slot), Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos,
+            boolean movedByPiston) {
+        NodateGasaPartBlock.clearOwnParts(level, pos);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+    }
+    *///?} else {
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide() && !state.is(newState.getBlock())) {
+            NodateGasaPartBlock.clearOwnParts(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+    //?}
 }

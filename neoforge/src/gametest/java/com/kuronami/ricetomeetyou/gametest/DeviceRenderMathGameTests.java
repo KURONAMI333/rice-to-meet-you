@@ -129,12 +129,22 @@ public class DeviceRenderMathGameTests {
                 "rice_to_meet_you:placed/tool/pot");
         check(helper, DeviceRenderMath.toolModelId(DeviceKind.FRYER),
                 "rice_to_meet_you:placed/tool/fryer");
+        check(helper, DeviceRenderMath.toolModelId(DeviceKind.STONE_MILL),
+                "rice_to_meet_you:placed/tool/stone_mill");
+        check(helper, DeviceRenderMath.toolModelId(DeviceKind.KAKIGORI_SHAVER),
+                "rice_to_meet_you:placed/tool/kakigori_shaver");
+        check(helper, DeviceRenderMath.toolModelId(DeviceKind.TAKOYAKI_PLATE),
+                "rice_to_meet_you:placed/tool/takoyaki_plate");
+        check(helper, DeviceRenderMath.toolModelId(DeviceKind.TAIYAKI_MOLD),
+                "rice_to_meet_you:placed/tool/taiyaki_mold");
         check(helper, DeviceRenderMath.PREP_TABLE_TOOL_MODEL,
                 "rice_to_meet_you:placed/tool/prep_table");
         for (DeviceKind kind : DeviceKind.values()) {
             boolean hasTool = kind == DeviceKind.MORTAR || kind == DeviceKind.SUSHI_OKE
                     || kind == DeviceKind.PAN || kind == DeviceKind.GRILL
-                    || kind == DeviceKind.POT || kind == DeviceKind.FRYER;
+                    || kind == DeviceKind.POT || kind == DeviceKind.FRYER
+                    || kind == DeviceKind.STONE_MILL || kind == DeviceKind.KAKIGORI_SHAVER
+                    || kind == DeviceKind.TAKOYAKI_PLATE || kind == DeviceKind.TAIYAKI_MOLD;
             if (hasTool && DeviceRenderMath.toolModelId(kind) == null) {
                 helper.fail(kind + " lost its hand tool model");
             }
@@ -153,7 +163,9 @@ public class DeviceRenderMathGameTests {
     @GameTest(template = "empty3x3x3")
     public static void toolModelIdMatchesRegisteredFile(GameTestHelper helper) {
         for (DeviceKind kind : new DeviceKind[]{DeviceKind.SUSHI_OKE, DeviceKind.MORTAR, DeviceKind.PAN,
-                DeviceKind.GRILL, DeviceKind.POT, DeviceKind.FRYER}) {
+                DeviceKind.GRILL, DeviceKind.POT, DeviceKind.FRYER,
+                DeviceKind.STONE_MILL, DeviceKind.KAKIGORI_SHAVER,
+                DeviceKind.TAKOYAKI_PLATE, DeviceKind.TAIYAKI_MOLD}) {
             ResourceLocation fileId = PlacedModels.modelIdForFile(ResourceLocation.fromNamespaceAndPath(
                     "rice_to_meet_you", "models/placed/tool/" + kind.name().toLowerCase(java.util.Locale.ROOT)
                             + ".json"));

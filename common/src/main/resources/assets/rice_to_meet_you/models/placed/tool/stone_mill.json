@@ -1,0 +1,46 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "side": "rice_to_meet_you:block/stone_mill_side",
+    "top": "rice_to_meet_you:block/stone_mill_top",
+    "handle": "rice_to_meet_you:block/stone_mill_handle",
+    "particle": "rice_to_meet_you:block/stone_mill_side"
+  },
+  "elements": [
+    {
+      "from": [3, 5, 3],
+      "to": [13, 10, 13],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [13, 6, 7],
+      "to": [15, 8, 9],
+      "faces": {
+        "north": { "texture": "#handle" },
+        "south": { "texture": "#handle" },
+        "west": { "texture": "#handle" },
+        "east": { "texture": "#handle" },
+        "up": { "texture": "#handle" },
+        "down": { "texture": "#handle" }
+      }
+    },
+    {
+      "from": [14, 8, 7],
+      "to": [15, 13, 9],
+      "faces": {
+        "north": { "texture": "#handle" },
+        "south": { "texture": "#handle" },
+        "west": { "texture": "#handle" },
+        "east": { "texture": "#handle" },
+        "up": { "texture": "#handle" },
+        "down": { "texture": "#handle" }
+      }
+    }
+  ]
+}

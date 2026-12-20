@@ -10,6 +10,7 @@ import com.kuronami.ricetomeetyou.gather.ShellfishBlock;
 import com.kuronami.ricetomeetyou.gather.TrapBlock;
 import com.kuronami.ricetomeetyou.furniture.EndaiBlock;
 import com.kuronami.ricetomeetyou.furniture.NodateGasaBlock;
+import com.kuronami.ricetomeetyou.furniture.NodateGasaPartBlock;
 import com.kuronami.ricetomeetyou.furniture.NorenBlock;
 import com.kuronami.ricetomeetyou.furniture.PartitionBlock;
 import com.kuronami.ricetomeetyou.furniture.RedLanternBlock;
@@ -136,6 +137,8 @@ public final class ModBlocks {
     public static final RegistryHolder<Block> ENDAI = BLOCKS.register("endai", EndaiBlock::new);
     public static final RegistryHolder<Block> NODATE_GASA =
             BLOCKS.register("nodate_gasa", NodateGasaBlock::new);
+    public static final RegistryHolder<Block> NODATE_GASA_PART =
+            BLOCKS.register("nodate_gasa_part", NodateGasaPartBlock::new);
     public static final RegistryHolder<Block> ZATAKU = BLOCKS.register("zataku", ZatakuBlock::new);
     public static final RegistryHolder<Block> SINK = BLOCKS.register("sink", SinkBlock::new);
     public static final RegistryHolder<Block> ZABUTON = BLOCKS.register("zabuton", ZabutonBlock::new);

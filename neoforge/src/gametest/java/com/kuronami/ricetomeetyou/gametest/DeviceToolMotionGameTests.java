@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.gametest;
 
 import com.kuronami.ricetomeetyou.client.DeviceToolMotion;
+import com.kuronami.ricetomeetyou.device.DeviceKind;
 import com.kuronami.ricetomeetyou.work.HandWorkMotion;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 
@@ -152,6 +153,101 @@ public class DeviceToolMotionGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void spinTurnsOnlyTheMachineToolsAroundTheirAxis(GameTestHelper helper) {
+        DeviceToolMotion.Pose kakigori = DeviceToolMotion.pose(DeviceKind.KAKIGORI_SHAVER, HandWorkType.SPIN, 0.25F);
+        near(helper, 8.0D * SIXTEENTH, kakigori.pivotX(), "kakigori spin pivot x");
+        near(helper, 14.0D * SIXTEENTH, kakigori.pivotY(), "kakigori spin pivot y");
+        near(helper, 8.0D * SIXTEENTH, kakigori.pivotZ(), "kakigori spin pivot z");
+        near(helper, 180.0F, kakigori.yawDeg(), "kakigori quarter turn");
+        near(helper, 0.0F, kakigori.pitchDeg(), "kakigori spin pitch stays zero");
+        near(helper, 0.0F, kakigori.rollDeg(), "kakigori spin roll stays zero");
+        near(helper, 0.0D, kakigori.translateY(), "kakigori spin does not move vertically");
+
+        DeviceToolMotion.Pose mill = DeviceToolMotion.pose(DeviceKind.STONE_MILL, HandWorkType.SPIN, 0.25F);
+        near(helper, 8.0D * SIXTEENTH, mill.pivotX(), "stone mill spin pivot x");
+        near(helper, 7.5D * SIXTEENTH, mill.pivotY(), "stone mill spin pivot y");
+        near(helper, 8.0D * SIXTEENTH, mill.pivotZ(), "stone mill spin pivot z");
+        near(helper, 180.0F, mill.yawDeg(), "stone mill quarter turn");
+        near(helper, 720.0F, DeviceToolMotion.pose(DeviceKind.STONE_MILL, HandWorkType.SPIN, 1.0F).yawDeg(),
+                "stone mill full spin cycles");
+        near(helper, 720.0F, DeviceToolMotion.pose(DeviceKind.KAKIGORI_SHAVER, HandWorkType.SPIN, 1.0F).yawDeg(),
+                "kakigori full spin cycles");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void spinOnOtherDevicesStaysAtRest(GameTestHelper helper) {
+        for (DeviceKind kind : new DeviceKind[]{null, DeviceKind.MORTAR, DeviceKind.PAN, DeviceKind.SHIKOMI_DARU}) {
+            for (float progress : new float[]{0.0F, 0.25F, 0.5F, 0.75F}) {
+                DeviceToolMotion.Pose pose = DeviceToolMotion.pose(kind, HandWorkType.SPIN, progress);
+                if (pose.translateX() != 0.0D || pose.translateY() != 0.0D || pose.translateZ() != 0.0D
+                        || pose.pitchDeg() != 0.0F || pose.rollDeg() != 0.0F || pose.yawDeg() != 0.0F) {
+                    helper.fail(kind + " spin at " + progress + " must not move");
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void turnUsesPerDevicePivotsAndLiftHeights(GameTestHelper helper) {
+        // 3周期。1/4 周期目（progress=1/12）の弧は 0.5、山（progress=1/6）で持ち上がり量いっぱいになる。
+        near(helper, 3.25D * SIXTEENTH, DeviceToolMotion.pose(DeviceKind.PAN, HandWorkType.TURN, 0.0F).pivotY(),
+                "pan turn pivot y");
+        near(helper, 3.0D * SIXTEENTH, DeviceToolMotion.pose(DeviceKind.TAKOYAKI_PLATE, HandWorkType.TURN, 0.0F).pivotY(),
+                "takoyaki turn pivot y");
+        near(helper, 2.5D * SIXTEENTH, DeviceToolMotion.pose(DeviceKind.TAIYAKI_MOLD, HandWorkType.TURN, 0.0F).pivotY(),
+                "taiyaki turn pivot y");
+        near(helper, 7.0D * SIXTEENTH, DeviceToolMotion.pose(DeviceKind.GRILL, HandWorkType.TURN, 0.0F).pivotY(),
+                "grill turn pivot y");
+        near(helper, 6.75D * SIXTEENTH, DeviceToolMotion.pose(HandWorkType.TURN, 0.0F).pivotY(),
+                "default turn pivot y");
+
+        near(helper, 1.4D * SIXTEENTH, DeviceToolMotion.pose(DeviceKind.PAN, HandWorkType.TURN, 1.0F / 6.0F).translateY(),
+                "pan turn peak lift");
+        near(helper, 1.0D * SIXTEENTH, DeviceToolMotion.pose(DeviceKind.TAKOYAKI_PLATE, HandWorkType.TURN, 1.0F / 6.0F).translateY(),
+                "takoyaki turn peak lift");
+        near(helper, 1.2D * SIXTEENTH, DeviceToolMotion.pose(DeviceKind.TAIYAKI_MOLD, HandWorkType.TURN, 1.0F / 6.0F).translateY(),
+                "taiyaki turn peak lift");
+        near(helper, 1.8D * SIXTEENTH, DeviceToolMotion.pose(DeviceKind.GRILL, HandWorkType.TURN, 1.0F / 6.0F).translateY(),
+                "grill turn peak lift");
+        nearAngle(helper, 28.0F, DeviceToolMotion.pose(DeviceKind.PAN, HandWorkType.TURN, 1.0F / 6.0F).pitchDeg(),
+                "pan turn peak pitch");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void liftUsesPerDeviceHandleHeights(GameTestHelper helper) {
+        near(helper, 6.75D * SIXTEENTH, DeviceToolMotion.pose(DeviceKind.POT, HandWorkType.LIFT, 0.0F).pivotY(),
+                "pot lift pivot y");
+        near(helper, 7.75D * SIXTEENTH, DeviceToolMotion.pose(DeviceKind.FRYER, HandWorkType.LIFT, 0.0F).pivotY(),
+                "fryer lift pivot y");
+        near(helper, 7.0D * SIXTEENTH, DeviceToolMotion.pose(HandWorkType.LIFT, 0.0F).pivotY(),
+                "default lift pivot y");
+        near(helper, 14.0D * SIXTEENTH, DeviceToolMotion.pose(DeviceKind.POT, HandWorkType.LIFT, 0.0F).pivotZ(),
+                "pot lift pivot z");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void mixShallowsForTheSushiOke(GameTestHelper helper) {
+        DeviceToolMotion.Pose oke = DeviceToolMotion.pose(DeviceKind.SUSHI_OKE, HandWorkType.MIX, 0.0F);
+        near(helper, 4.25D * SIXTEENTH, oke.pivotY(), "sushi oke mix pivot y");
+        near(helper, 2.2D * SIXTEENTH, oke.translateX(), "sushi oke mix radius");
+        near(helper, 0.0D, oke.translateZ(), "sushi oke mix start z");
+
+        DeviceToolMotion.Pose pot = DeviceToolMotion.pose(DeviceKind.POT, HandWorkType.MIX, 0.0F);
+        near(helper, 8.0D * SIXTEENTH, pot.pivotY(), "default mix pivot y");
+        near(helper, 3.0D * SIXTEENTH, pot.translateX(), "default mix radius");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void typesWithoutAToolModelDoNotMove(GameTestHelper helper) {
         for (HandWorkType type : new HandWorkType[]{HandWorkType.GRIP, HandWorkType.SPIN}) {
             for (float progress : new float[]{0.0F, 0.25F, 0.5F, 0.75F}) {
@@ -175,7 +271,7 @@ public class DeviceToolMotionGameTests {
         // 周期を手の動きと別に持つと見た目がずれるので、同じ定数を使っていることを確かめる
         if (HandWorkMotion.MIX_CYCLES != 5 || HandWorkMotion.POUND_CYCLES != 4
                 || HandWorkMotion.TURN_CYCLES != 3 || HandWorkMotion.LIFT_CYCLES != 3
-                || HandWorkMotion.CUT_CYCLES != 6) {
+                || HandWorkMotion.CUT_CYCLES != 6 || HandWorkMotion.SPIN_CYCLES != 2) {
             helper.fail("hand work cycles changed without the tool motion");
         }
         helper.succeed();

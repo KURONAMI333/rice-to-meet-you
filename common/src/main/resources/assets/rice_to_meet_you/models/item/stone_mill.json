@@ -1,1 +1,3 @@
-{ "parent": "rice_to_meet_you:block/stone_mill" }
+{
+  "parent": "rice_to_meet_you:block/stone_mill_full"
+}

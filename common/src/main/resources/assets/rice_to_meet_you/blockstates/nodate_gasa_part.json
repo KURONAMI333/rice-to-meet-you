@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "slot=center": {
+      "model": "rice_to_meet_you:block/nodate_gasa_part"
+    },
+    "slot=north": {
+      "model": "rice_to_meet_you:block/nodate_gasa_part"
+    },
+    "slot=south": {
+      "model": "rice_to_meet_you:block/nodate_gasa_part"
+    },
+    "slot=east": {
+      "model": "rice_to_meet_you:block/nodate_gasa_part"
+    },
+    "slot=west": {
+      "model": "rice_to_meet_you:block/nodate_gasa_part"
+    },
+    "slot=north_west": {
+      "model": "rice_to_meet_you:block/nodate_gasa_part"
+    },
+    "slot=north_east": {
+      "model": "rice_to_meet_you:block/nodate_gasa_part"
+    },
+    "slot=south_west": {
+      "model": "rice_to_meet_you:block/nodate_gasa_part"
+    },
+    "slot=south_east": {
+      "model": "rice_to_meet_you:block/nodate_gasa_part"
+    }
+  }
+}

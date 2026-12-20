@@ -90,32 +90,33 @@ public class P6ReviewPortGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void toppingUpTheSameInputKeepsTheFinishedHandWork(GameTestHelper helper) {
-        helper.setBlock(POS.below(), Blocks.CAMPFIRE.defaultBlockState());
-        helper.setBlock(POS, ModBlocks.PAN.get().defaultBlockState());
-        DeviceBlockEntity pan = ForgeTestSupport.blockEntity(helper, POS);
-        pan.setStackInSlot(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.RICE.get()));
+        helper.setBlock(POS, ModBlocks.SHIKOMI_DARU.get().defaultBlockState());
+        DeviceBlockEntity barrel = ForgeTestSupport.blockEntity(helper, POS);
+        barrel.setStackInSlot(DeviceBlockEntity.INPUT_A, new ItemStack(ModItems.SQUID_GUTS.get()));
+        barrel.setStackInSlot(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.RAW_SQUID.get()));
+        barrel.setStackInSlot(DeviceBlockEntity.INPUT_C, new ItemStack(ModItems.SALT.get()));
         BlockPos abs = helper.absolutePos(POS);
         var deployer = FakePlayerFactory.get((ServerLevel) helper.getLevel(),
                 new GameProfile(UUID.randomUUID(), "[deployer]"));
         check(helper, ForgeTestSupport.noItemUse(helper.getBlockState(POS), helper.getLevel(), deployer, new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false)) == InteractionResult.SUCCESS,
-                "a fake player did not start the pan");
-        check(helper, pan.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
-                "the pan finished at once, so this test cannot see a reset");
+                "a fake player did not start the fermentation barrel");
+        check(helper, barrel.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
+                "the fermentation barrel finished at once, so this test cannot see a reset");
         IItemHandler port = itemPort(helper, POS);
-        check(helper, port.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.RICE.get()), false)
-                .isEmpty(), "the port did not top up the rice");
-        WaitTime.setSpeedMultiplierOverride(20.0D);
+        check(helper, port.insertItem(DeviceBlockEntity.INPUT_C, new ItemStack(ModItems.SALT.get()), false)
+                .isEmpty(), "the port did not top up the salt");
+        WaitTime.setSpeedMultiplierOverride(40.0D);
         try {
-            for (int i = 0; i < 40; i++) {
-                pan.serverTick();
+            for (int i = 0; i < 60; i++) {
+                barrel.serverTick();
             }
         } finally {
             WaitTime.setSpeedMultiplierOverride(null);
         }
-        ItemStack roasted = pan.stackInSlot(DeviceBlockEntity.OUTPUT);
-        check(helper, roasted.getItem() == ModItems.ROASTED_RICE.get(),
-                "topping up the rice threw away the finished hand work");
-        check(helper, ModDataComponents.getQuality(roasted) == Quality.REGULAR, "the roasted rice was not regular");
+        ItemStack shiozuke = barrel.stackInSlot(DeviceBlockEntity.OUTPUT);
+        check(helper, shiozuke.getItem() == ModItems.IKA_SHIOZUKE.get(),
+                "topping up the salt threw away the finished hand work");
+        check(helper, ModDataComponents.getQuality(shiozuke) == Quality.REGULAR, "the ika shiozuke was not regular");
         helper.succeed();
     }
 

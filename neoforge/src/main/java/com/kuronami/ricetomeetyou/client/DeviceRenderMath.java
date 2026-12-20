@@ -50,7 +50,9 @@ public final class DeviceRenderMath {
     /** 手の作業中に器具の中で動かす道具のモデルを持つ器具。 */
     private static final Set<DeviceKind> TOOL_MODEL_KINDS = EnumSet.of(
             DeviceKind.SUSHI_OKE, DeviceKind.MORTAR, DeviceKind.PAN,
-            DeviceKind.GRILL, DeviceKind.POT, DeviceKind.FRYER);
+            DeviceKind.GRILL, DeviceKind.POT, DeviceKind.FRYER,
+            DeviceKind.KAKIGORI_SHAVER, DeviceKind.STONE_MILL,
+            DeviceKind.TAKOYAKI_PLATE, DeviceKind.TAIYAKI_MOLD);
 
     /** まな板の CUT 用。器具ではなくブロックなので、器具の種類からは引かない。 */
     //? if >=1.21.11 {
@@ -131,6 +133,16 @@ public final class DeviceRenderMath {
         return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID,
         //?}
                 "placed/tool/" + kind.name().toLowerCase(Locale.ROOT));
+    }
+
+    /** 器具の中で動かす道具のモデルを持つ器具か。持つ器具は器具ごとの姿勢計算で描く。 */
+    public static boolean hasToolModel(DeviceKind kind) {
+        return kind != null && TOOL_MODEL_KINDS.contains(kind);
+    }
+
+    /** 手を止めた後も回る部分を描き続ける機械か。 */
+    public static boolean isPersistentMechanism(DeviceKind kind) {
+        return kind == DeviceKind.KAKIGORI_SHAVER || kind == DeviceKind.STONE_MILL;
     }
 
     /** NativeImage#getPixelRGBA は名前に反して ABGR で返す。ARGB に並べ替える。 */

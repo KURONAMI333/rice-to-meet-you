@@ -117,7 +117,10 @@ public final class DeviceRecipeCategory extends AbstractRecipeCategory<RecipeHol
         if (recipe.water() > 0) {
             parts.add(Component.literal(recipe.water() + "mB"));
         }
-        parts.add(Component.literal(recipe.durationTicks() / 20 + "s"));
+        // 手作業だけで終わるレシピは待ち時間が無いので、時間を出さない。
+        if (!recipe.requiresHandWork() || kind.handWorkType() == null || kind.waitsAfterHandWork()) {
+            parts.add(Component.literal(recipe.durationTicks() / 20 + "s"));
+        }
         this.draw.text(guiGraphics, JeiText.join(parts), iconX, 10);
         this.draw.arrow().draw(guiGraphics, 92, SLOT_Y);
     }
