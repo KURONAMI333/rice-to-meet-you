@@ -9,7 +9,10 @@ import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 public final class RecipeSyncEvents {
 
     public static void onRecipesReceived(RecipesReceivedEvent event) {
-        ClientRecipeSync.set(event.getRecipeMap().values());
+        ClientRecipeSync.set(event.getRecipeMap().values().stream()
+                .filter(holder -> com.kuronami.ricetomeetyou.RiceToMeetYou.MODID.equals(
+                        holder.id().identifier().getNamespace()))
+                .toList());
     }
 
     public static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {

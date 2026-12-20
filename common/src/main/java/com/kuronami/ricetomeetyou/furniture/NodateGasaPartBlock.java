@@ -27,6 +27,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -75,7 +77,12 @@ public final class NodateGasaPartBlock extends Block {
     private static final Map<PartSlot, VoxelShape> SHAPES = createShapes();
 
     public NodateGasaPartBlock() {
-        super(Properties.of().strength(0.8F).sound(SoundType.WOOD).noOcclusion().noLootTable());
+        super(Properties.of().strength(0.8F).sound(SoundType.WOOD).noOcclusion().noLootTable()
+                //? if >=26.1 {
+                /*.pushReaction(PushReaction.IMMOVEABLE));
+                *///?} else {
+                .pushReaction(PushReaction.BLOCK));
+                //?}
         this.registerDefaultState(this.stateDefinition.any().setValue(SLOT, PartSlot.CENTER));
     }
 
@@ -128,6 +135,11 @@ public final class NodateGasaPartBlock extends Block {
     @Override
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
+    }
+
+    @Override
+    public boolean canBeReplaced(BlockState state, Fluid fluid) {
+        return false;
     }
 
     /** パーツの位置から根本の座標を求める。 */
@@ -202,7 +214,9 @@ public final class NodateGasaPartBlock extends Block {
             return;
         }
         BlockPos rootPos = rootPos(state, pos);
-        if (level.getBlockState(rootPos).getBlock() instanceof NodateGasaBlock) {
+        BlockState rootState = level.getBlockState(rootPos);
+        if (rootState.getBlock() instanceof NodateGasaBlock) {
+            Block.popResource(level, rootPos, FurnitureColors.stackFromState(rootState));
             removeRootAndParts(level, rootPos);
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
@@ -212,7 +226,9 @@ public final class NodateGasaPartBlock extends Block {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!level.isClientSide() && !state.is(newState.getBlock())) {
             BlockPos rootPos = rootPos(state, pos);
-            if (level.getBlockState(rootPos).getBlock() instanceof NodateGasaBlock) {
+            BlockState rootState = level.getBlockState(rootPos);
+            if (rootState.getBlock() instanceof NodateGasaBlock) {
+                Block.popResource(level, rootPos, FurnitureColors.stackFromState(rootState));
                 removeRootAndParts(level, rootPos);
             }
         }

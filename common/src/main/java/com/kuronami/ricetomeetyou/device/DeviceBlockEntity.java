@@ -157,7 +157,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             this.resetProgress();
             return;
         }
-        if (this.handWorkDone && !kind.waitsAfterHandWork()) {
+        if (this.handWorkDone && recipe.requiresHandWork() && !kind.waitsAfterHandWork()) {
             // 仕込み樽以外の手作業は終わった時点で出来上がる。旧セーブや条件待ちで残った分もここで拾う。
             this.produce(recipe);
             return;

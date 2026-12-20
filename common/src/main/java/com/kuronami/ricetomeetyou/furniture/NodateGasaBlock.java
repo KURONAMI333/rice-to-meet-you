@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -41,7 +42,12 @@ public final class NodateGasaBlock extends Block {
     private static final VoxelShape SHAPE = Block.box(7, 0, 7, 9, 16, 9);
 
     public NodateGasaBlock() {
-        super(Properties.of().strength(0.8F).sound(SoundType.WOOD).noOcclusion());
+        super(Properties.of().strength(0.8F).sound(SoundType.WOOD).noOcclusion()
+                //? if >=26.1 {
+                /*.pushReaction(PushReaction.IMMOVEABLE));
+                *///?} else {
+                .pushReaction(PushReaction.BLOCK));
+                //?}
         this.registerDefaultState(this.stateDefinition.any().setValue(FurnitureColors.COLOR, DyeColor.RED));
     }
 

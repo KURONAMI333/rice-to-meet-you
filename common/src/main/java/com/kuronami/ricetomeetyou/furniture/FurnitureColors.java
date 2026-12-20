@@ -190,7 +190,7 @@ public final class FurnitureColors {
      * 染めるのは染め色を持つブロックだけで、同じ色の染料は消費しない。
      */
     public static boolean tryDye(Level level, BlockPos pos, BlockState state, Player player, ItemStack stack) {
-        if (!state.hasProperty(COLOR)) {
+        if (!state.hasProperty(COLOR) || player == null || !player.getAbilities().mayBuild) {
             return false;
         }
         DyeColor dye = dyeOf(stack);
