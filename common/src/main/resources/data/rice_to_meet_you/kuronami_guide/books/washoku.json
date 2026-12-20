@@ -8,10 +8,8 @@
   "accent": "#C84B31",
   "order": 0,
   "chapters": [
-    "menu_sushi",
-    "menu_meals",
-    "menu_izakaya",
-    "menu_sweets",
+    "menu_sushi_noodles",
+    "menu_dishes_sweets",
     "effect_index",
     "ingredient_atlas",
     "kitchen_guide"

@@ -1,0 +1,70 @@
+{
+  "book": "washoku",
+  "group": "rice_to_meet_you",
+  "icon": {
+    "id": "rice_to_meet_you:sanshoku_dango"
+  },
+  "order": 1,
+  "layout": "index",
+  "autofocus": "donburi_chazuke",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "donburi_chazuke": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "rice_to_meet_you:kaisendon"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "onigiri_soups": {
+      "x": 0,
+      "y": 1,
+      "icon": {
+        "id": "rice_to_meet_you:salmon_onigiri"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "yakitori": {
+      "x": 0,
+      "y": 2,
+      "icon": {
+        "id": "rice_to_meet_you:yakitori_negima_tare"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "tempura_katsu_grill": {
+      "x": 0,
+      "y": 3,
+      "icon": {
+        "id": "rice_to_meet_you:shrimp_tempura"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "teppan_sides": {
+      "x": 0,
+      "y": 4,
+      "icon": {
+        "id": "rice_to_meet_you:okonomiyaki"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "sweets_drinks": {
+      "x": 0,
+      "y": 5,
+      "icon": {
+        "id": "rice_to_meet_you:sanshoku_dango"
+      },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}

@@ -4,7 +4,7 @@
   "icon": {
     "id": "rice_to_meet_you:ichigo_daifuku"
   },
-  "order": 4,
+  "order": 2,
   "layout": "index",
   "autofocus": "effects_combat",
   "defaults": {
