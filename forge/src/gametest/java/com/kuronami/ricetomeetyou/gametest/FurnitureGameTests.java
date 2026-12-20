@@ -271,6 +271,7 @@ public class FurnitureGameTests {
                         && near(centerBounds.minY, 0.0D) && near(centerBounds.maxY, 1.0D),
                 "the center part does not cover the pole and canopy: " + centerBounds);
         BlockState north = helper.getBlockState(pos.offset(0, 1, -1));
+        check(helper, north.blocksMotion(), "the northern canopy part must resist flowing water");
         AABB northBounds = north.getShape(helper.getLevel(), helper.absolutePos(pos.offset(0, 1, -1))).bounds();
         check(helper, near(northBounds.minZ, 10.0D / 16.0D) && near(northBounds.maxZ, 1.0D)
                         && near(northBounds.minY, 11.0D / 16.0D) && near(northBounds.maxY, 13.0D / 16.0D),

@@ -52,7 +52,10 @@ public class RiceToMeetYouFabricClient implements ClientModInitializer {
         //? if >=26.1 {
         /*// レシピの同期は JEI の有無に依らず必要。JEI プラグイン側で登録すると JEI 無しで空のままになる
         ClientRecipeSynchronizedEvent.EVENT.register(
-                (client, synced) -> ClientRecipeSync.set(synced.recipes()));
+                (client, synced) -> ClientRecipeSync.set(synced.recipes().stream()
+                        .filter(holder -> com.kuronami.ricetomeetyou.RiceToMeetYou.MODID.equals(
+                                holder.id().identifier().getNamespace()))
+                        .toList()));
         ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> ClientRecipeSync.clear());
         *///?}

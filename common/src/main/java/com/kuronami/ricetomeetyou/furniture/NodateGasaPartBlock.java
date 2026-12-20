@@ -81,7 +81,7 @@ public final class NodateGasaPartBlock extends Block {
                 //? if >=26.1 {
                 /*.pushReaction(PushReaction.IMMOVEABLE));
                 *///?} else {
-                .pushReaction(PushReaction.BLOCK));
+                .pushReaction(PushReaction.BLOCK).forceSolidOn());
                 //?}
         this.registerDefaultState(this.stateDefinition.any().setValue(SLOT, PartSlot.CENTER));
     }
