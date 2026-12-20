@@ -62,6 +62,16 @@ public class RiceToMeetYouFabricClient implements ClientModInitializer {
                         stack.getItem(), tintIndex),
                 com.kuronami.ricetomeetyou.register.SpawnEggColors.registeredItems().toArray(new net.minecraft.world.item.Item[0]));
         //?}
+        // 羊毛で作る染め直せる家具（野点傘・座布団・無地のれん・屋台・ラーメンカウンター）の色づけ。
+        //? if >=1.21.11 {
+        /*net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry.register(
+                FurnitureTints.blockTintSources(), FurnitureTints.blocks());
+        *///?} else {
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register(
+                FurnitureTints.blockColor(), FurnitureTints.blocks());
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
+                FurnitureTints.itemColor(), FurnitureTints.items());
+        //?}
         WorkNetwork.registerClient();
     }
 }

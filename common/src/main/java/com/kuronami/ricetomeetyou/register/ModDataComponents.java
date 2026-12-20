@@ -106,6 +106,16 @@ public final class ModDataComponents {
             *///?}
     );
 
+    /** 染め直せる家具アイテムの色（DyeColor の serializedName）。既定色のアイテムは持たない。 */
+    public static final ComponentKey<String> FURNITURE_COLOR = ComponentKey.of(
+            RiceToMeetYou.MODID + ":furniture_color", Codec.STRING,
+            //? if >=1.21 {
+            ByteBufCodecs.STRING_UTF8
+            //?} else {
+            /*null
+            *///?}
+    );
+
     private ModDataComponents() {
     }
 
@@ -119,6 +129,7 @@ public final class ModDataComponents {
         DATA_COMPONENTS.register("live_fish", () -> LIVE_FISH);
         DATA_COMPONENTS.register("prep_strokes", () -> PREP_STROKES);
         DATA_COMPONENTS.register("ramen_order", () -> RAMEN_ORDER);
+        DATA_COMPONENTS.register("furniture_color", () -> FURNITURE_COLOR);
         //?} else {
         /*// 1.20.1 はレジストリが無く、同名の NBT キーへ直接書くため登録は不要。
         *///?}

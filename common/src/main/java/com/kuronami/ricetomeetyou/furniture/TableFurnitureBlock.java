@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.furniture;
 
+import java.util.List;
+
 import com.kuronami.ricetomeetyou.serving.TableSurface;
 import com.kuronami.ricetomeetyou.serving.TableSurfaceBlock;
 
@@ -20,6 +22,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -28,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
 //? if >=1.21.11 {
 /* import net.minecraft.world.level.block.state.properties.EnumProperty;
 *///?} else {
@@ -89,7 +93,8 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction facing = context.getHorizontalDirection().getOpposite();
-        BlockState state = this.defaultBlockState().setValue(FACING, facing);
+        BlockState state = FurnitureColors.withPlacementColor(
+                this.defaultBlockState().setValue(FACING, facing), context);
         return this.connected(state, context.getLevel(), context.getClickedPos());
     }
 
@@ -188,6 +193,16 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
     private InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?}
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+        // 染め色を持つ家具（屋台・ラーメンカウンター）は、染料の右クリックを器の操作より先に判定する。
+        if (FurnitureColors.tryDye(level, pos, state, player, stack)) {
+            //? if >=1.21.11 {
+            /*return InteractionResult.SUCCESS;
+            *///?} elif >=1.21 {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+            //?} else {
+            /*return InteractionResult.sidedSuccess(level.isClientSide());
+            *///?}
+        }
         return TableSurface.useWithItem(level, pos, stack, player, hit);
     }
 
@@ -200,6 +215,26 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
         }
         return TableSurface.useWithBareHand(level, pos, player);
     }
+
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return FurnitureColors.colorDrops(state, super.getDrops(state, params));
+    }
+
+    @Override
+    //? if >=1.21.11 {
+    /*public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        return FurnitureColors.stackFromState(state);
+    }
+    *///?} elif >=1.21 {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return FurnitureColors.stackFromState(state);
+    }
+    //?} else {
+    /*public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return FurnitureColors.stackFromState(state);
+    }
+    *///?}
 
     //? if >=1.21.11 {
     /*    @SuppressWarnings("deprecation")

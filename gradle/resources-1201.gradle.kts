@@ -59,7 +59,10 @@ fun washoku1201ConvertRecipe(json: MutableMap<String, Any?>, where: String) {
     }
 
     val type = json["type"] as? String ?: ""
-    if (type.startsWith("rice_to_meet_you:")) {
+    // dyed_wool_furniture はバニラの定形レシピ（ShapedRecipe）を継ぎ、1.20.1 では
+    // ShapedRecipe.Serializer#fromJson がそのまま読む。result は vanilla 型の {item, count} へ変換する。
+    // 自前 codec の {id, Count} へ変換すると、バニラの itemStackFromJson が item を見つけられず読込に失敗する。
+    if (type.startsWith("rice_to_meet_you:") && type != "rice_to_meet_you:dyed_wool_furniture") {
         // 自前 codec は 1.20.1 では ItemStack.CODEC をそのまま使う。
         listOf("result", "byproduct", "poor_result").forEach { key ->
             stack(key)?.let { convertOwn(it, key) }

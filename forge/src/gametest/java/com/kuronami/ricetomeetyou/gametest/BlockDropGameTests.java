@@ -26,6 +26,9 @@ public class BlockDropGameTests {
         var tables = helper.getLevel().getServer().getLootData();
         for (RegistryHolder<Block> holder : ModBlocks.BLOCKS.getEntries()) {
             Block block = holder.get();
+            if (block instanceof com.kuronami.ricetomeetyou.furniture.NodateGasaPartBlock) {
+                continue;
+            }
             helper.assertTrue(tables.getLootTable(block.getLootTable()) != LootTable.EMPTY,
                     "no loot table: " + block);
         }

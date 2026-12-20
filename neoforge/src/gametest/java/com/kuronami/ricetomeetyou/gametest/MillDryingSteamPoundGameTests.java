@@ -288,13 +288,9 @@ public class MillDryingSteamPoundGameTests {
                 "first player's submission produced the result early");
         check(helper, device.completeSharedWork(second.getUUID(), Vec3.atCenterOf(abs),
                 List.of(CheckOutcome.MISS, CheckOutcome.MISS)), "second player did not finish the shared work");
-        // 搗き終えて出来上がりを待つ間に右クリックしても、2回目の作業は始まらない（出来の引き直しにならない）
-        check(helper, rightClickEmpty(helper, abs, first) != InteractionResult.SUCCESS
-                        && WorkRecordManager.sharedRecordCount() == before,
-                "a finished pounding could be started again while waiting for the result");
-        tick(device, 5);
+        // 搗き終えると追加待ちなしで即完成し、2人の結果が合算されている
         ItemStack mochi = device.stackInSlot(DeviceBlockEntity.OUTPUT);
-        check(helper, mochi.getItem() == Items.HAY_BLOCK, "mortar did not produce its result");
+        check(helper, mochi.getItem() == Items.HAY_BLOCK, "mortar did not produce its result immediately");
         check(helper, ModDataComponents.getQuality(mochi) == Quality.REGULAR,
                 "two players' results were not combined into one record");
         check(helper, WorkRecordManager.sharedRecordCount() == before, "shared work record was not cleared");

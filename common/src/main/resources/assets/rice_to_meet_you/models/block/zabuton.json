@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "all": "rice_to_meet_you:block/furniture/zabuton",
-    "particle": "rice_to_meet_you:block/furniture/mat_zabuton"
+    "particle": "rice_to_meet_you:block/furniture/mat_white"
   },
   "elements": [
     {
@@ -25,7 +25,8 @@
             3.75,
             4.0
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -34,7 +35,8 @@
             7.75,
             4.0
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "west": {
           "uv": [
@@ -43,7 +45,8 @@
             11.75,
             4.0
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "east": {
           "uv": [
@@ -52,7 +55,8 @@
             15.75,
             4.0
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "up": {
           "uv": [
@@ -61,7 +65,8 @@
             3.75,
             7.75
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "down": {
           "uv": [
@@ -70,7 +75,8 @@
             7.75,
             7.75
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         }
       }
     },

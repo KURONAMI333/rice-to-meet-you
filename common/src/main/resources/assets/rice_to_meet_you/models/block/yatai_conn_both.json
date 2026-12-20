@@ -175,7 +175,8 @@
             3.0,
             0.75
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -184,7 +185,8 @@
             7.0,
             0.75
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "up": {
           "uv": [
@@ -193,7 +195,8 @@
             3.0,
             5.125
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "down": {
           "uv": [
@@ -202,7 +205,8 @@
             7.0,
             7.0
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         }
       }
     }

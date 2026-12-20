@@ -1,5 +1,9 @@
 {
-  "variants": {
-    "": { "model": "rice_to_meet_you:block/zabuton" }
-  }
+  "multipart": [
+    {
+      "apply": {
+        "model": "rice_to_meet_you:block/zabuton"
+      }
+    }
+  ]
 }

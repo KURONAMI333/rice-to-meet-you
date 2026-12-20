@@ -21,6 +21,16 @@ val washoku26Parent = Regex("\"parent\"\\s*:\\s*\"([^\"]+)\"")
 val washoku26OrderSheets = setOf("ichiran_ramen", "jiro_ramen")
 val washoku26SpawnEggs = setOf("wagyu_spawn_egg", "tuna_spawn_egg", "bonito_spawn_egg", "mackerel_spawn_egg", "yellowtail_spawn_egg", "sea_bream_spawn_egg", "eel_spawn_egg", "octopus_spawn_egg", "shrimp_spawn_egg")
 val washoku26EggSrc: File = rootProject.file("common/src/main/resources-26.3/assets")
+// 羊毛で作る染め直せる家具。26.x のアイテム定義は minecraft:dye の tint で、アイテムの染色成分
+// （FurnitureColors#setColor が既定色以外の時だけ DYED_COLOR へ刻む）を読む。既定色は成分が無い時の色。
+// 値は DyeColor の textureDiffuseColor（WHITE=0xF9FFFE / RED=0xB02E26）に不透明の α を足した ARGB。
+val washoku26DyedFurniture = mapOf(
+    "nodate_gasa" to (0xFF000000L or 0xB02E26L).toInt(),
+    "zabuton" to (0xFF000000L or 0xB02E26L).toInt(),
+    "noren_plain" to (0xFF000000L or 0xF9FFFEL).toInt(),
+    "yatai" to (0xFF000000L or 0xB02E26L).toInt(),
+    "ramen_counter" to (0xFF000000L or 0xB02E26L).toInt()
+)
 
 // Tier 2 の条件付きレシピは相手MODの 26.3 版が無いため 26.3 の jar へ入れない。
 // generate26Data で生成しないだけでは共有 resources がそのままコピーされてしまうので、
@@ -104,7 +114,14 @@ val generate26Items = tasks.register("generate26Items") {
                 val keys = (overrides.first()["predicate"] as Map<String, Any>).keys.toList()
                 orderDispatch(overrides, keys, model)
             } else {
-                mapOf("type" to "minecraft:model", "model" to model)
+                washoku26DyedFurniture[id]?.let { default ->
+                    // 家具モデルの tintindex 0（布）を、染色成分（無ければ既定色）で染める。
+                    mapOf(
+                        "type" to "minecraft:model",
+                        "model" to model,
+                        "tints" to listOf(mapOf("type" to "minecraft:dye", "default" to default))
+                    )
+                } ?: mapOf("type" to "minecraft:model", "model" to model)
             }
             if (id in washoku26SpawnEggs) {
                 // 26.3 は描き下ろしPNGの専用スポーンエッグ。tint無しの generated モデルにする

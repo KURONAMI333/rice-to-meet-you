@@ -164,9 +164,11 @@ public final class NodateGasaPartBlock extends Block {
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide()) {
             BlockPos rootPos = rootPos(state, pos);
-            if (level.getBlockState(rootPos).getBlock() instanceof NodateGasaBlock) {
+            BlockState rootState = level.getBlockState(rootPos);
+            if (rootState.getBlock() instanceof NodateGasaBlock) {
                 if (!player.isCreative()) {
-                    Block.popResource(level, rootPos, new ItemStack(ModBlocks.NODATE_GASA.get()));
+                    // 染め直した傘は、根本の色を保ったまま落とす。
+                    Block.popResource(level, rootPos, FurnitureColors.stackFromState(rootState));
                 }
                 removeRootAndParts(level, rootPos);
             }
@@ -178,9 +180,11 @@ public final class NodateGasaPartBlock extends Block {
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide()) {
             BlockPos rootPos = rootPos(state, pos);
-            if (level.getBlockState(rootPos).getBlock() instanceof NodateGasaBlock) {
+            BlockState rootState = level.getBlockState(rootPos);
+            if (rootState.getBlock() instanceof NodateGasaBlock) {
                 if (!player.isCreative()) {
-                    Block.popResource(level, rootPos, new ItemStack(ModBlocks.NODATE_GASA.get()));
+                    // 染め直した傘は、根本の色を保ったまま落とす。
+                    Block.popResource(level, rootPos, FurnitureColors.stackFromState(rootState));
                 }
                 removeRootAndParts(level, rootPos);
             }
@@ -252,18 +256,27 @@ public final class NodateGasaPartBlock extends Block {
     }
     *///?}
 
+    /** 中クリックでは、根本の野点傘の色を保ったアイテムを返す。 */
+    private static ItemStack cloneStack(BlockGetter level, BlockPos pos, BlockState state) {
+        BlockState rootState = level.getBlockState(rootPos(state, pos));
+        if (rootState.getBlock() instanceof NodateGasaBlock) {
+            return FurnitureColors.stackFromState(rootState);
+        }
+        return new ItemStack(ModBlocks.NODATE_GASA.get());
+    }
+
     @Override
     //? if >=1.21.11 {
     /*public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
-        return new ItemStack(ModBlocks.NODATE_GASA.get());
+        return cloneStack(level, pos, state);
     }
     *///?} elif >=1.21 {
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return new ItemStack(ModBlocks.NODATE_GASA.get());
+        return cloneStack(level, pos, state);
     }
     //?} else {
     /*public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
-        return new ItemStack(ModBlocks.NODATE_GASA.get());
+        return cloneStack(level, pos, state);
     }
     *///?}
 }

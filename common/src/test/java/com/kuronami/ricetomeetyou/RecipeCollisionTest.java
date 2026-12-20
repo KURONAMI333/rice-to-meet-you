@@ -33,6 +33,11 @@ class RecipeCollisionTest {
     private static final List<String> PLANKS = List.of(
             "oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
             "mangrove", "cherry", "bamboo", "crimson", "warped");
+    private static final List<String> WOOL_COLORS = List.of(
+            "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
+            "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black");
+    /** 羊毛の色ごとの定形レシピ（グリッド上の羊毛が同じ色の時だけ成立する）。 */
+    private static final String DYED_WOOL_TYPE = "rice_to_meet_you:dyed_wool_furniture";
 
     @Test
     void shapedRecipesDoNotCollideWithEachOther() throws IOException {
@@ -67,6 +72,34 @@ class RecipeCollisionTest {
         assertTrue(collisions.isEmpty(), () -> "vanilla recipe collisions:\n" + String.join("\n", collisions));
     }
 
+    @Test
+    void dyedWoolRecipesAreCheckedAsShapedRecipes() throws IOException {
+        Map<String, Shaped> recipes = modShapedRecipes();
+        for (String name : List.of("nodate_gasa", "zabuton", "noren_plain", "yatai", "ramen_counter")) {
+            assertTrue(recipes.containsKey(name + ".json"), name + " must be a checked shaped recipe");
+        }
+    }
+
+    /** 無地のれんは羊毛の全色を受けるので、同じ形の柄のれん（赤・青・桃）を除外色で避ける。 */
+    @Test
+    void plainNorenExcludesTheColorsOfThePatternedNoren() throws IOException {
+        Map<String, Shaped> recipes = modShapedRecipes();
+        Shaped plain = recipes.get("noren_plain.json");
+        for (String patterned : List.of("noren_ramen.json", "noren_sushi.json", "noren_sweets.json")) {
+            assertTrue(!plain.collidesWith(recipes.get(patterned)),
+                    "noren_plain must not collide with " + patterned);
+        }
+        // 除外色を外すと、この検査が赤・青・桃の衝突を実際に見つけることを確かめる。
+        JsonObject unrestricted = parse(commonRoot().resolve(
+                "src/main/resources/data/" + MODID + "/recipe/noren_plain.json"));
+        unrestricted.remove("excluded_colors");
+        Shaped open = Shaped.of(unrestricted);
+        for (String patterned : List.of("noren_ramen.json", "noren_sushi.json", "noren_sweets.json")) {
+            assertTrue(open.collidesWith(recipes.get(patterned)),
+                    "the collision check must notice noren_plain without excluded_colors vs " + patterned);
+        }
+    }
+
     private static Map<String, Shaped> modShapedRecipes() throws IOException {
         Path recipes = commonRoot().resolve("src/main/resources/data/" + MODID + "/recipe");
         Map<String, Shaped> shaped = new LinkedHashMap<>();
@@ -74,7 +107,11 @@ class RecipeCollisionTest {
             for (Path file : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
                 JsonObject json = parse(file);
                 JsonElement type = json.get("type");
-                if (type == null || !"minecraft:crafting_shaped".equals(type.getAsString())) {
+                if (type == null) {
+                    continue;
+                }
+                String typeId = type.getAsString();
+                if (!"minecraft:crafting_shaped".equals(typeId) && !DYED_WOOL_TYPE.equals(typeId)) {
                     continue;
                 }
                 shaped.put(rel(recipes, file), Shaped.of(json));
@@ -160,37 +197,45 @@ class RecipeCollisionTest {
         return true;
     }
 
-    private record Ingredient(boolean tag, String id) {
+    /** excluded は、タグの展開から外すアイテム（染め色レシピの excluded_colors の羊毛）。 */
+    private record Ingredient(boolean tag, String id, Set<String> excluded) {
 
         static Ingredient item(String id) {
-            return new Ingredient(false, id);
+            return new Ingredient(false, id, Set.of());
         }
 
         static Ingredient tag(String id) {
-            return new Ingredient(true, id);
+            return new Ingredient(true, id, Set.of());
         }
 
         static Ingredient parse(JsonObject json) {
+            return parse(json, Set.of());
+        }
+
+        static Ingredient parse(JsonObject json, Set<String> excluded) {
             if (json.has("item")) {
                 return item(json.get("item").getAsString());
             }
             if (json.has("tag")) {
-                return tag(json.get("tag").getAsString());
+                return new Ingredient(true, json.get("tag").getAsString(), excluded);
             }
             throw new IllegalArgumentException("ingredient has neither item nor tag: " + json);
         }
 
+        private Set<String> items() {
+            if (!this.tag) {
+                return Set.of(this.id);
+            }
+            Set<String> items = new LinkedHashSet<>(concreteItems(this.id));
+            items.removeAll(this.excluded);
+            return items;
+        }
+
         boolean overlaps(Ingredient other) {
-            if (!this.tag && !other.tag) {
-                return this.id.equals(other.id);
+            if (this.tag && other.tag && this.id.equals(other.id) && this.excluded.equals(other.excluded)) {
+                return true;
             }
-            if (this.tag && other.tag) {
-                return this.id.equals(other.id)
-                        || !java.util.Collections.disjoint(concreteItems(this.id), concreteItems(other.id));
-            }
-            Ingredient tag = this.tag ? this : other;
-            Ingredient item = this.tag ? other : this;
-            return concreteItems(tag.id).contains(item.id);
+            return !java.util.Collections.disjoint(this.items(), other.items());
         }
 
         private static Set<String> concreteItems(String tagId) {
@@ -198,6 +243,13 @@ class RecipeCollisionTest {
                 Set<String> ids = new LinkedHashSet<>();
                 for (String plank : PLANKS) {
                     ids.add("minecraft:" + plank + "_planks");
+                }
+                return ids;
+            }
+            if ("minecraft:wool".equals(tagId)) {
+                Set<String> ids = new LinkedHashSet<>();
+                for (String color : WOOL_COLORS) {
+                    ids.add("minecraft:" + color + "_wool");
                 }
                 return ids;
             }
@@ -225,9 +277,15 @@ class RecipeCollisionTest {
                     grid[y][x] = symbol == ' ' ? null : symbol + "";
                 }
             }
+            Set<String> excluded = new LinkedHashSet<>();
+            if (json.has("excluded_colors")) {
+                for (JsonElement color : json.getAsJsonArray("excluded_colors")) {
+                    excluded.add("minecraft:" + color.getAsString() + "_wool");
+                }
+            }
             Map<String, Ingredient> key = new LinkedHashMap<>();
             for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("key").entrySet()) {
-                key.put(entry.getKey(), Ingredient.parse(entry.getValue().getAsJsonObject()));
+                key.put(entry.getKey(), Ingredient.parse(entry.getValue().getAsJsonObject(), excluded));
             }
             return new Shaped(trim(grid), key);
         }

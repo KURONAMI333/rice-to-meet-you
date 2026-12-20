@@ -33,7 +33,9 @@ public final class RecipeSyncEvents {
                 ModRecipes.SHAVING_TYPE.get(),
                 ModRecipes.TAIYAKI_TYPE.get(),
                 ModRecipes.PREP_TABLE_TYPE.get(),
-                ModRecipes.GRIP_TYPE.get());
+                ModRecipes.GRIP_TYPE.get(),
+                // 染め直せる家具の定形レシピ（dyed_wool_furniture）はバニラの crafting 種類に属する。
+                net.minecraft.world.item.crafting.RecipeType.CRAFTING);
     }
 
     private RecipeSyncEvents() {

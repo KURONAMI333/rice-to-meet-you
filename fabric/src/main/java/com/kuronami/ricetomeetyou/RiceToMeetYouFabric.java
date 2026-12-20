@@ -96,6 +96,9 @@ public class RiceToMeetYouFabric implements ModInitializer {
                 com.kuronami.ricetomeetyou.register.ModRecipes.PREP_TABLE_SERIALIZER.get());
         net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
                 com.kuronami.ricetomeetyou.register.ModRecipes.GRIP_SERIALIZER.get());
+        // 染め直せる家具の定形レシピ（レシピ種類はバニラの crafting なので、シリアライザ単位で同期する）。
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                com.kuronami.ricetomeetyou.register.ModRecipes.DYED_WOOL_FURNITURE_SERIALIZER.get());
         *///?}
         //? if >=26.1 {
         /* FabricDefaultAttributeRegistry.register(net.minecraft.world.entity.EntityTypes.PLAYER,

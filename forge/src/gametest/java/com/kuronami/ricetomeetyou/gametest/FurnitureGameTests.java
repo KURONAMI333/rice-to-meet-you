@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.gametest;
 
+import com.kuronami.ricetomeetyou.furniture.FurnitureColors;
 import com.kuronami.ricetomeetyou.furniture.NodateGasaPartBlock;
 import com.kuronami.ricetomeetyou.furniture.NorenBlock;
 import com.kuronami.ricetomeetyou.furniture.RedLanternBlock;
@@ -18,6 +19,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -320,6 +322,138 @@ public class FurnitureGameTests {
         check(helper, countDroppedParasols(helper, pos) == 1,
                 "breaking the root did not leave exactly one parasol drop");
         helper.succeed();
+    }
+
+    // ---- 羊毛で作る染め直せる家具（野点傘・座布団）----------------------------------------------
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nodateGasaDyeThroughAPartRecolorsTheRoot(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        placeParasol(helper, pos);
+        check(helper, helper.getBlockState(pos).getValue(FurnitureColors.COLOR) == DyeColor.RED,
+                "a freshly placed parasol is not red");
+        Player player = helper.makeMockSurvivalPlayer();
+        ItemStack dye = new ItemStack(Items.BLUE_DYE, 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, dye);
+
+        // 傘の布（真上の中央パーツ）を染料で右クリックしても、根本の傘が染まる。
+        BlockPos centerPos = pos.above();
+        check(helper, useOn(helper, centerPos, player, dye), "right-clicking the canopy with dye did nothing");
+        check(helper, helper.getBlockState(pos).getValue(FurnitureColors.COLOR) == DyeColor.BLUE,
+                "the parasol root was not recolored through its canopy part");
+        check(helper, dye.getCount() == 1, "the dye was not consumed exactly once");
+
+        // 同じ色の染料は受け付けず、消費もしない。
+        check(helper, !useOn(helper, centerPos, player, dye), "dye of the current color was accepted");
+        check(helper, dye.getCount() == 1, "dye of the current color was consumed");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nodateGasaKeepsItsColorWhenBrokenOrPicked(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        placeParasol(helper, pos);
+        Player player = helper.makeMockSurvivalPlayer();
+        ItemStack dye = new ItemStack(Items.LIME_DYE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, dye);
+        check(helper, useOn(helper, pos, player, dye), "right-clicking the parasol root with dye did nothing");
+
+        // 中クリックは、根本からも傘のパーツからも染め色つきの野点傘を返す。
+        ItemStack fromRoot = pick(helper, pos);
+        ItemStack fromPart = pick(helper, pos.above());
+        check(helper, FurnitureColors.getColor(fromRoot, DyeColor.RED) == DyeColor.LIME,
+                "picking the root lost the color");
+        check(helper, FurnitureColors.getColor(fromPart, DyeColor.RED) == DyeColor.LIME,
+                "picking a canopy part lost the color");
+
+        // 傘のパーツを壊すと、根本の色を保った野点傘が1つ落ちる。
+        BlockPos northPos = pos.offset(0, 1, -1);
+        BlockState north = helper.getBlockState(northPos);
+        north.getBlock().playerWillDestroy(helper.getLevel(), helper.absolutePos(northPos), north, player);
+        ItemStack dropped = droppedParasol(helper, pos);
+        check(helper, dropped != null, "breaking a canopy part dropped no parasol");
+        check(helper, FurnitureColors.getColor(dropped, DyeColor.RED) == DyeColor.LIME,
+                "the dropped parasol lost its color");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void zabutonDyeKeepsSeatingAndColor(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModBlocks.ZABUTON.get());
+        Player player = helper.makeMockSurvivalPlayer();
+        ItemStack dye = new ItemStack(Items.YELLOW_DYE, 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, dye);
+
+        check(helper, useOn(helper, pos, player, dye), "right-clicking the zabuton with dye did nothing");
+        check(helper, helper.getBlockState(pos).getValue(FurnitureColors.COLOR) == DyeColor.YELLOW,
+                "the zabuton was not recolored");
+        check(helper, dye.getCount() == 2, "the dye was not consumed exactly once");
+        check(helper, !player.isPassenger(), "the player sat down instead of dyeing the zabuton");
+
+        // 染料を持たなければ、色を替えた後でもこれまでどおり座れる。
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        check(helper, sitOn(helper, pos, player), "the dyed zabuton did not seat the player");
+        check(helper, player.isPassenger(), "the player is not riding the dyed zabuton");
+
+        // 破壊ドロップと中クリックは色を保つ。
+        ItemStack picked = pick(helper, pos);
+        check(helper, FurnitureColors.getColor(picked, DyeColor.RED) == DyeColor.YELLOW,
+                "picking the zabuton lost the color");
+        List<ItemStack> drops = Block.getDrops(helper.getBlockState(pos), helper.getLevel(),
+                helper.absolutePos(pos), null);
+        check(helper, drops.size() == 1 && drops.get(0).is(ModItems.ZABUTON.get())
+                        && FurnitureColors.getColor(drops.get(0), DyeColor.RED) == DyeColor.YELLOW,
+                "the zabuton drop lost its color: " + drops);
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void defaultColoredFurnitureDropsAPlainStack(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModBlocks.ZABUTON.get());
+        List<ItemStack> drops = Block.getDrops(helper.getBlockState(pos), helper.getLevel(),
+                helper.absolutePos(pos), null);
+        check(helper, drops.size() == 1
+                        && ItemStack.isSameItemSameTags(drops.get(0), new ItemStack(ModItems.ZABUTON.get())),
+                "a red zabuton must drop a stack identical to a crafted red zabuton: " + drops);
+        helper.succeed();
+    }
+
+    /** 染料などを手に持って、ブロックの面を右クリックした時の結果（腕を振るなら true）。 */
+    private static boolean useOn(GameTestHelper helper, BlockPos pos, Player player, ItemStack held) {
+        BlockPos absolute = helper.absolutePos(pos);
+        BlockState state = helper.getBlockState(pos);
+        return state.use(helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false)).consumesAction();
+    }
+
+    private static boolean sitOn(GameTestHelper helper, BlockPos pos, Player player) {
+        BlockPos absolute = helper.absolutePos(pos);
+        player.moveTo(absolute.getX() + 0.5D, absolute.getY(), absolute.getZ() + 0.5D, 0.0F, 0.0F);
+        return helper.getBlockState(pos).use(helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false)).consumesAction();
+    }
+
+    private static ItemStack pick(GameTestHelper helper, BlockPos pos) {
+        BlockPos absolute = helper.absolutePos(pos);
+        return helper.getBlockState(pos).getBlock().getCloneItemStack(helper.getLevel(), absolute,
+                helper.getBlockState(pos));
+    }
+
+    private static ItemStack droppedParasol(GameTestHelper helper, BlockPos pos) {
+        Vec3 center = Vec3.atCenterOf(helper.absolutePos(pos));
+        for (ItemEntity item : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                new AABB(center, center).inflate(4.0D))) {
+            if (item.getItem().is(ModItems.NODATE_GASA.get())) {
+                return item.getItem();
+            }
+        }
+        return null;
     }
 
     private static BlockPlaceContext contextAt(Player player, ItemStack stack, BlockPos absolute) {

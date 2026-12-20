@@ -4,6 +4,7 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
+import com.kuronami.ricetomeetyou.recipe.DyedWoolFurnitureRecipe;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 
@@ -80,6 +81,10 @@ public final class ModRecipes {
             *///?} else {
             RECIPE_SERIALIZERS.register("grip", () -> new GripRecipe.Serializer(GRIP_TYPE.get()));
             //?}
+
+    /** 羊毛の色を刻んで作る家具（野点傘・座布団・無地のれん・屋台・ラーメンカウンター）の定形レシピ。 */
+    public static final RegistryHolder<RecipeSerializer<DyedWoolFurnitureRecipe>> DYED_WOOL_FURNITURE_SERIALIZER =
+            RECIPE_SERIALIZERS.register(DyedWoolFurnitureRecipe.NAME, () -> DyedWoolFurnitureRecipe.SERIALIZER);
 
     private static RegistryHolder<RecipeType<DeviceRecipe>> recipeType(String name) {
         return RECIPE_TYPES.register(name, () -> new RecipeType<DeviceRecipe>() {

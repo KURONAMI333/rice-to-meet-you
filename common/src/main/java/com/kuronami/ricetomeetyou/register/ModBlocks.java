@@ -13,6 +13,8 @@ import com.kuronami.ricetomeetyou.furniture.NodateGasaBlock;
 import com.kuronami.ricetomeetyou.furniture.NodateGasaPartBlock;
 import com.kuronami.ricetomeetyou.furniture.NorenBlock;
 import com.kuronami.ricetomeetyou.furniture.PartitionBlock;
+import com.kuronami.ricetomeetyou.furniture.PlainNorenBlock;
+import com.kuronami.ricetomeetyou.furniture.RamenCounterBlock;
 import com.kuronami.ricetomeetyou.furniture.RedLanternBlock;
 import com.kuronami.ricetomeetyou.furniture.SinkBlock;
 import com.kuronami.ricetomeetyou.furniture.SushiCounterBlock;
@@ -123,12 +125,12 @@ public final class ModBlocks {
     public static final RegistryHolder<Block> NOREN_SUSHI = BLOCKS.register("noren_sushi", () -> new NorenBlock("noren_sushi"));
     public static final RegistryHolder<Block> NOREN_RAMEN = BLOCKS.register("noren_ramen", () -> new NorenBlock("noren_ramen"));
     public static final RegistryHolder<Block> NOREN_SWEETS = BLOCKS.register("noren_sweets", () -> new NorenBlock("noren_sweets"));
-    public static final RegistryHolder<Block> NOREN_PLAIN = BLOCKS.register("noren_plain", () -> new NorenBlock("noren_plain"));
+    public static final RegistryHolder<Block> NOREN_PLAIN = BLOCKS.register("noren_plain", PlainNorenBlock::new);
     public static final RegistryHolder<Block> RED_LANTERN = BLOCKS.register("red_lantern", RedLanternBlock::new);
     public static final RegistryHolder<Block> SUSHI_COUNTER =
             BLOCKS.register("sushi_counter", () -> new SushiCounterBlock("sushi_counter"));
     public static final RegistryHolder<Block> RAMEN_COUNTER =
-            BLOCKS.register("ramen_counter", () -> new SushiCounterBlock("ramen_counter"));
+            BLOCKS.register("ramen_counter", RamenCounterBlock::new);
     public static final RegistryHolder<Block> YATAI = BLOCKS.register("yatai", YataiBlock::new);
     public static final RegistryHolder<Block> TICKET_MACHINE =
             BLOCKS.register("ticket_machine", TicketMachineBlock::new);

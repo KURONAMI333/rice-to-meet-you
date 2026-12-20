@@ -1,8 +1,20 @@
 package com.kuronami.ricetomeetyou.furniture;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+//? if >=1.21 && <1.21.11 {
+import net.minecraft.world.ItemInteractionResult;
+//?}
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -28,8 +40,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 店の入口を通り抜ける用途に合わない）。柄はテクスチャだけで、ブロックは柄ごとに別。
  *
  * <p>同じ向きの暖簾が左右に並ぶと {@code left} / {@code right} が立ち、布が繋がって見える。
+ *
+ * <p>染め色を持つ暖簾（{@link PlainNorenBlock}）だけ、染料の右クリックで色が替わり、
+ * 壊しても中クリックしても色を保つ。柄入りの暖簾は {@code color} を持たず何も変わらない。
  */
-public final class NorenBlock extends Block {
+public class NorenBlock extends Block {
 
     //? if >=1.21.11 {
     /* public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -87,10 +102,60 @@ public final class NorenBlock extends Block {
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockState state = this.defaultBlockState()
-                .setValue(FACING, context.getHorizontalDirection().getOpposite());
+        BlockState state = FurnitureColors.withPlacementColor(this.defaultBlockState()
+                .setValue(FACING, context.getHorizontalDirection().getOpposite()), context);
         return this.connected(state, context.getLevel(), context.getClickedPos());
     }
+
+    /** 染め色を持つ暖簾は、染料の右クリックで色を替える。 */
+    //? if >=1.21.11 {
+    /*@Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        if (FurnitureColors.tryDye(level, pos, state, player, stack)) {
+            return InteractionResult.SUCCESS;
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+    *///?} elif >=1.21 {
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        if (FurnitureColors.tryDye(level, pos, state, player, stack)) {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+    //?} else {
+    /*@Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+            InteractionHand hand, BlockHitResult hit) {
+        if (FurnitureColors.tryDye(level, pos, state, player, player.getItemInHand(hand))) {
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
+        return super.use(state, level, pos, player, hand, hit);
+    }
+    *///?}
+
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return FurnitureColors.colorDrops(state, super.getDrops(state, params));
+    }
+
+    @Override
+    //? if >=1.21.11 {
+    /*public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        return FurnitureColors.stackFromState(state);
+    }
+    *///?} elif >=1.21 {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return FurnitureColors.stackFromState(state);
+    }
+    //?} else {
+    /*public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return FurnitureColors.stackFromState(state);
+    }
+    *///?}
 
     private BlockState connected(BlockState state, BlockGetter level, BlockPos pos) {
         Direction facing = state.getValue(FACING);

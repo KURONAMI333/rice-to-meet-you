@@ -1,14 +1,23 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "rice_to_meet_you:dyed_wool_furniture",
   "pattern": [
     "RRR",
     "WWW",
     "S S"
   ],
   "key": {
-    "R": { "item": "minecraft:red_wool" },
-    "W": { "item": "minecraft:birch_planks" },
-    "S": { "item": "minecraft:stick" }
+    "R": {
+      "tag": "minecraft:wool"
+    },
+    "W": {
+      "item": "minecraft:birch_planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
   },
-  "result": { "id": "rice_to_meet_you:yatai", "count": 1 }
+  "result": {
+    "id": "rice_to_meet_you:yatai",
+    "count": 1
+  }
 }

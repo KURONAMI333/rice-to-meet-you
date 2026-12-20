@@ -166,12 +166,27 @@ public class RiceToMeetYouForge {
                     com.kuronami.ricetomeetyou.client.MachineSoundPool::stopDevice);
             modEventBus.addListener(SquidRenderers::registerLayers);
             modEventBus.addListener(RiceToMeetYouForge::registerSpawnEggColors);
+            modEventBus.addListener(RiceToMeetYouForge::registerFurnitureBlockColors);
+            modEventBus.addListener(RiceToMeetYouForge::registerFurnitureItemColors);
         }
         SquidAppearance.setConfigured(SquidConfig::replaceSquid);
         com.kuronami.ricetomeetyou.device.WaitTime.setConfiguredMultiplier(
                 () -> DevFastForwardConfig.fermentMultiplier());
         FishParams.set(FishConfig::params);
         MinecraftForge.EVENT_BUS.addGenericListener(BlockEntity.class, RiceToMeetYouForge::attachCapabilities);
+    }
+
+    // 羊毛で作る染め直せる家具（野点傘・座布団・無地のれん・屋台・ラーメンカウンター）の色づけ。
+    private static void registerFurnitureBlockColors(
+            net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) {
+        event.register(com.kuronami.ricetomeetyou.client.FurnitureTints.blockColor(),
+                com.kuronami.ricetomeetyou.client.FurnitureTints.blocks());
+    }
+
+    private static void registerFurnitureItemColors(
+            net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
+        event.register(com.kuronami.ricetomeetyou.client.FurnitureTints.itemColor(),
+                com.kuronami.ricetomeetyou.client.FurnitureTints.items());
     }
 
     private static void registerSpawnEggColors(

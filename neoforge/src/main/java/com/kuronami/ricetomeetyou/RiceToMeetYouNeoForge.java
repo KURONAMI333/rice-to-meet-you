@@ -151,6 +151,12 @@ public class RiceToMeetYouNeoForge {
             //? if <1.21.11 {
             modEventBus.addListener(RiceToMeetYouNeoForge::registerSpawnEggColors);
             //?}
+            //? if >=1.21.11 {
+            /*modEventBus.addListener(RiceToMeetYouNeoForge::registerFurnitureTints);
+            *///?} else {
+            modEventBus.addListener(RiceToMeetYouNeoForge::registerFurnitureBlockColors);
+            modEventBus.addListener(RiceToMeetYouNeoForge::registerFurnitureItemColors);
+            //?}
         }
         SquidAppearance.setConfigured(SquidConfig::replaceSquid);
         com.kuronami.ricetomeetyou.device.WaitTime.setConfiguredMultiplier(
@@ -158,6 +164,27 @@ public class RiceToMeetYouNeoForge {
         FishParams.set(FishConfig::params);
         modEventBus.addListener(this::registerCapabilities);
     }
+
+    // 羊毛で作る染め直せる家具の色づけ。26.x はブロックの色だけ（アイテムはアイテム定義の minecraft:dye）。
+    //? if >=1.21.11 {
+    /*private static void registerFurnitureTints(
+            net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) {
+        event.register(com.kuronami.ricetomeetyou.client.FurnitureTints.blockTintSources(),
+                com.kuronami.ricetomeetyou.client.FurnitureTints.blocks());
+    }
+    *///?} else {
+    private static void registerFurnitureBlockColors(
+            net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) {
+        event.register(com.kuronami.ricetomeetyou.client.FurnitureTints.blockColor(),
+                com.kuronami.ricetomeetyou.client.FurnitureTints.blocks());
+    }
+
+    private static void registerFurnitureItemColors(
+            net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+        event.register(com.kuronami.ricetomeetyou.client.FurnitureTints.itemColor(),
+                com.kuronami.ricetomeetyou.client.FurnitureTints.items());
+    }
+    //?}
 
     //? if <1.21.11 {
     private static void registerSpawnEggColors(

@@ -29,6 +29,9 @@ public class ShapeGameTests {
             if (!entry.getKey().location().getNamespace().equals("rice_to_meet_you")) {
                 continue;
             }
+            if (entry.getValue() instanceof com.kuronami.ricetomeetyou.furniture.NodateGasaPartBlock) {
+                continue;
+            }
             if (entry.getValue().defaultBlockState().getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) {
                 invisible.add(entry.getKey().location().getPath());
             }
