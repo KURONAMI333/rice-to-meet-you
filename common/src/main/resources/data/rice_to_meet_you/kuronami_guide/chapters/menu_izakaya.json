@@ -2,48 +2,39 @@
   "book": "washoku",
   "group": "rice_to_meet_you",
   "icon": {
-    "id": "rice_to_meet_you:pot"
+    "id": "rice_to_meet_you:yakitori_negima_tare"
   },
   "order": 2,
   "layout": "index",
-  "autofocus": "pot_and_noodles",
+  "autofocus": "yakitori",
   "defaults": {
     "shape": "square",
     "size": 1
   },
   "nodes": {
-    "pot_and_noodles": {
+    "yakitori": {
       "x": 0,
       "y": 0,
       "icon": {
-        "id": "rice_to_meet_you:pot"
+        "id": "rice_to_meet_you:yakitori_negima_tare"
       },
       "tasks": [],
       "rewards": []
     },
-    "pan_grill_fryer": {
+    "tempura_katsu_grill": {
       "x": 0,
       "y": 1,
       "icon": {
-        "id": "rice_to_meet_you:fryer"
+        "id": "rice_to_meet_you:shrimp_tempura"
       },
       "tasks": [],
       "rewards": []
     },
-    "ferment_and_mill": {
+    "teppan_sides": {
       "x": 0,
       "y": 2,
       "icon": {
-        "id": "rice_to_meet_you:shikomi_daru"
-      },
-      "tasks": [],
-      "rewards": []
-    },
-    "sweets_and_tea": {
-      "x": 0,
-      "y": 3,
-      "icon": {
-        "id": "rice_to_meet_you:taiyaki_mold"
+        "id": "rice_to_meet_you:okonomiyaki"
       },
       "tasks": [],
       "rewards": []

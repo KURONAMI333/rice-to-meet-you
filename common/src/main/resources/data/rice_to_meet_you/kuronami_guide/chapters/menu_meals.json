@@ -1,0 +1,52 @@
+{
+  "book": "washoku",
+  "group": "rice_to_meet_you",
+  "icon": {
+    "id": "rice_to_meet_you:tonkotsu_ramen"
+  },
+  "order": 1,
+  "layout": "index",
+  "autofocus": "ramen",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "ramen": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "rice_to_meet_you:tonkotsu_ramen"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "soba_udon": {
+      "x": 0,
+      "y": 1,
+      "icon": {
+        "id": "rice_to_meet_you:zaru_soba"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "donburi_chazuke": {
+      "x": 0,
+      "y": 2,
+      "icon": {
+        "id": "rice_to_meet_you:kaisendon"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "onigiri_soups": {
+      "x": 0,
+      "y": 3,
+      "icon": {
+        "id": "rice_to_meet_you:salmon_onigiri"
+      },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "book": "washoku",
+  "group": "rice_to_meet_you",
+  "icon": {
+    "id": "rice_to_meet_you:kamado"
+  },
+  "order": 6,
+  "layout": "index",
+  "autofocus": "kitchen_vessels",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "kitchen_vessels": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "rice_to_meet_you:kamado"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "heat_cookware": {
+      "x": 0,
+      "y": 1,
+      "icon": {
+        "id": "rice_to_meet_you:pot"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "prep_ferment_cookware": {
+      "x": 0,
+      "y": 2,
+      "icon": {
+        "id": "rice_to_meet_you:shikomi_daru"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "sweets_cookware": {
+      "x": 0,
+      "y": 3,
+      "icon": {
+        "id": "rice_to_meet_you:kakigori_shaver"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "shop_and_yatai": {
+      "x": 0,
+      "y": 4,
+      "icon": {
+        "id": "rice_to_meet_you:yatai"
+      },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}

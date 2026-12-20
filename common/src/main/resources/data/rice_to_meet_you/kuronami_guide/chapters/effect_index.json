@@ -1,0 +1,52 @@
+{
+  "book": "washoku",
+  "group": "rice_to_meet_you",
+  "icon": {
+    "id": "rice_to_meet_you:ichigo_daifuku"
+  },
+  "order": 4,
+  "layout": "index",
+  "autofocus": "effects_combat",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "effects_combat": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "rice_to_meet_you:okonomiyaki"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "effects_ocean": {
+      "x": 0,
+      "y": 1,
+      "icon": {
+        "id": "rice_to_meet_you:saikyo_grilled_salmon"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "effects_mining_explore": {
+      "x": 0,
+      "y": 2,
+      "icon": {
+        "id": "rice_to_meet_you:hiyayakko"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "effects_craft_life": {
+      "x": 0,
+      "y": 3,
+      "icon": {
+        "id": "rice_to_meet_you:hamachi_nigiri"
+      },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}

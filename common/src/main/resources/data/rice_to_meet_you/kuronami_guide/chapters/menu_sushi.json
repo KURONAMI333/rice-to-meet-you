@@ -1,0 +1,43 @@
+{
+  "book": "washoku",
+  "group": "rice_to_meet_you",
+  "icon": {
+    "id": "rice_to_meet_you:tuna_toro_nigiri"
+  },
+  "order": 0,
+  "layout": "index",
+  "autofocus": "nigiri",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "nigiri": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "rice_to_meet_you:tuna_toro_nigiri"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "gunkan_maki": {
+      "x": 0,
+      "y": 1,
+      "icon": {
+        "id": "rice_to_meet_you:ikura_gunkan"
+      },
+      "tasks": [],
+      "rewards": []
+    },
+    "sashimi_chirashi": {
+      "x": 0,
+      "y": 2,
+      "icon": {
+        "id": "rice_to_meet_you:sashimi"
+      },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}

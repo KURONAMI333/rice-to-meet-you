@@ -2,39 +2,39 @@
   "book": "washoku",
   "group": "rice_to_meet_you",
   "icon": {
-    "id": "rice_to_meet_you:harpoon"
+    "id": "rice_to_meet_you:sanshoku_dango"
   },
-  "order": 1,
+  "order": 3,
   "layout": "index",
-  "autofocus": "fishing_and_iso",
+  "autofocus": "dango_mochi",
   "defaults": {
     "shape": "square",
     "size": 1
   },
   "nodes": {
-    "fishing_and_iso": {
+    "dango_mochi": {
       "x": 0,
       "y": 0,
       "icon": {
-        "id": "rice_to_meet_you:harpoon"
+        "id": "rice_to_meet_you:sanshoku_dango"
       },
       "tasks": [],
       "rewards": []
     },
-    "fish_fillet_and_sashimi": {
+    "stall_sweets": {
       "x": 0,
       "y": 1,
       "icon": {
-        "id": "rice_to_meet_you:knife"
+        "id": "rice_to_meet_you:kakigori_matcha"
       },
       "tasks": [],
       "rewards": []
     },
-    "sushi_craft": {
+    "tea_sake": {
       "x": 0,
       "y": 2,
       "icon": {
-        "id": "rice_to_meet_you:sushi_oke"
+        "id": "rice_to_meet_you:matcha"
       },
       "tasks": [],
       "rewards": []

@@ -8,10 +8,13 @@
   "accent": "#C84B31",
   "order": 0,
   "chapters": [
-    "ch1_basics",
-    "ch2_sea_and_sushi",
-    "ch3_devices_and_dishes",
-    "ch_decor"
+    "menu_sushi",
+    "menu_meals",
+    "menu_izakaya",
+    "menu_sweets",
+    "effect_index",
+    "ingredient_atlas",
+    "kitchen_guide"
   ],
   "backdrop": {
     "blur": false,
