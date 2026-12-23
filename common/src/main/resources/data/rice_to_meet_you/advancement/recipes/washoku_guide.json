@@ -6,9 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "rice_to_meet_you:rice"
-            ]
+            "items": "#rice_to_meet_you:guide_craft_materials"
           }
         ]
       }

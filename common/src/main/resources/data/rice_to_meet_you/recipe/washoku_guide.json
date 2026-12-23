@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     { "item": "minecraft:book" },
-    { "item": "rice_to_meet_you:rice" }
+    { "tag": "rice_to_meet_you:guide_craft_materials" }
   ],
   "result": {
     "id": "rice_to_meet_you:washoku_guide",
