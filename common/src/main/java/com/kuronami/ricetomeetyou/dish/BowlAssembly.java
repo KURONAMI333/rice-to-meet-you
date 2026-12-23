@@ -86,15 +86,108 @@ public final class BowlAssembly {
     }
 
     public static FixedDish match(String vesselId, List<ItemStack> placed) {
+        FixedDish direct = matchIds(vesselId, ids(placed));
+        if (direct != null) {
+            return direct;
+        }
+        if (placed.size() >= 2) {
+            List<String> expanded = expandSingleUpgradeBase(vesselId, placed);
+            if (expanded != null) {
+                return matchIds(vesselId, expanded);
+            }
+        }
+        return null;
+    }
+
+    private static FixedDish matchIds(String vesselId, List<String> actual) {
         for (FixedDish dish : DishCatalog.FIXED) {
             if (!BOWL_DISH_IDS.contains(dish.id()) || !dish.vessel().equals(vesselId)) {
                 continue;
             }
-            if (sameItems(dish.ingredients(), ids(placed))) {
+            if (sameItems(dish.ingredients(), actual)) {
                 return dish;
             }
         }
         return null;
+    }
+
+    /**
+     * 器の上で既に組み上がった基本料理（釜揚げうどん・ざるそば・緑茶など）を元の部品へ展開し、
+     * 追い具による上位料理への変化（月見うどん・天ざる・玄米茶など）を判定できるようにする。
+     */
+    private static List<String> expandSingleUpgradeBase(String vesselId, List<ItemStack> placed) {
+        for (int i = 0; i < placed.size(); i++) {
+            String itemId = idOf(placed.get(i));
+            FixedDish base = upgradeBaseFor(vesselId, itemId);
+            if (base == null) {
+                continue;
+            }
+            List<String> expanded = new ArrayList<>(placed.size() - 1 + base.ingredients().size());
+            for (int j = 0; j < placed.size(); j++) {
+                if (j == i) {
+                    expanded.addAll(base.ingredients());
+                } else {
+                    expanded.add(normalizePart(idOf(placed.get(j))));
+                }
+            }
+            return expanded;
+        }
+        return null;
+    }
+
+    private static FixedDish upgradeBaseFor(String vesselId, String itemId) {
+        if (!BOWL_DISH_IDS.contains(itemId)) {
+            return null;
+        }
+        for (FixedDish dish : DishCatalog.FIXED) {
+            if (dish.id().equals(itemId) && dish.vessel().equals(vesselId)) {
+                // 自分自身を部品に持つ品（焼き餅など）は展開せずそのまま照合する。
+                if (dish.ingredients().size() == 1 && dish.ingredients().get(0).equals(itemId)) {
+                    return null;
+                }
+                return dish;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 丼・茶碗など1杯用の器に既に完成料理が入っている時、追加の具を足して上位料理へ変化させられるか。
+     * 直接の部品（例: 緑茶＋ご飯＋焼き鮭＝鮭茶漬け）と、基本料理の展開（例: 釜揚げ＋つゆ＋卵＝月見うどん）の両方を見る。
+     */
+    public static boolean canExtendFinishedDish(String vesselId, List<ItemStack> current, ItemStack candidate) {
+        List<ItemStack> combined = new ArrayList<>(current.size() + 1);
+        combined.addAll(current);
+        combined.add(candidate);
+        if (isSubsetOfAnyBowlDish(vesselId, ids(combined))) {
+            return true;
+        }
+        List<String> expanded = expandSingleUpgradeBase(vesselId, combined);
+        return expanded != null && isSubsetOfAnyBowlDish(vesselId, expanded);
+    }
+
+    private static boolean isSubsetOfAnyBowlDish(String vesselId, List<String> haveIds) {
+        Map<String, Integer> have = tally(haveIds);
+        for (FixedDish dish : DishCatalog.FIXED) {
+            if (!BOWL_DISH_IDS.contains(dish.id()) || !dish.vessel().equals(vesselId)) {
+                continue;
+            }
+            if (haveIds.size() > dish.ingredients().size()) {
+                continue;
+            }
+            Map<String, Integer> need = tally(dish.ingredients());
+            boolean fits = true;
+            for (Map.Entry<String, Integer> entry : have.entrySet()) {
+                if (need.getOrDefault(entry.getKey(), 0) < entry.getValue()) {
+                    fits = false;
+                    break;
+                }
+            }
+            if (fits) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

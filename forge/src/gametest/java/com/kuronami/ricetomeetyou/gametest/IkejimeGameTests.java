@@ -203,7 +203,7 @@ public class IkejimeGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void breakingTheTableDropsTheLiveFishAsABucket(GameTestHelper helper) {
+    public static void breakingTheTableDropsTheFishWithoutBucket(GameTestHelper helper) {
         BlockPos local = new BlockPos(1, 1, 1);
         face(helper, local);
         ItemStack bucket = new ItemStack(ModItems.TUNA_BUCKET.get());
@@ -213,13 +213,19 @@ public class IkejimeGameTests {
         ForgeTestSupport.useItemOn(state(helper, local), bucket, helper.getLevel(), player, InteractionHand.MAIN_HAND, hitAt(absolute(helper, local), 0.625D));
         helper.getLevel().destroyBlock(absolute(helper, local), true);
         ItemStack dropped = ItemStack.EMPTY;
+        int buckets = 0;
         for (var entity : ForgeTestSupport.items(helper)) {
-            if (entity.getItem().getItem() == ModItems.TUNA_BUCKET.get()) {
+            if (entity.getItem().getItem() == ModItems.RAW_TUNA.get()) {
                 dropped = entity.getItem();
             }
+            if (entity.getItem().getItem() == ModItems.TUNA_BUCKET.get()) {
+                buckets++;
+            }
         }
-        check(helper, !dropped.isEmpty(), "the live fish was lost when the table broke");
-        check(helper, size.equals(FishSizes.data(dropped)), "the dropped bucket lost the size");
+        check(helper, !dropped.isEmpty(), "the fish was lost when the table broke");
+        check(helper, size.equals(FishSizes.data(dropped)), "the dropped fish lost the size");
+        check(helper, !LiveFish.isLiveFish(dropped), "the dropped fish was still alive");
+        check(helper, buckets == 0, "breaking the table dropped a tuna bucket");
         helper.succeed();
     }
 

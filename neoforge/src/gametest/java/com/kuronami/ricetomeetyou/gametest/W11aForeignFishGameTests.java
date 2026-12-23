@@ -187,7 +187,7 @@ public class W11aForeignFishGameTests {
 
     private static boolean assembleKaisendon(GameTestHelper helper, ItemStack piece, String fishId) {
         freshVessel(helper, ModBlocks.DONBURI.get().defaultBlockState());
-        placeOnVessel(helper, new ItemStack(ModItems.SUSHI_RICE.get()), 0.2F, 0.2F);
+        placeOnVessel(helper, new ItemStack(ModItems.COOKED_RICE.get()), 0.2F, 0.2F);
         placeOnVessel(helper, piece.copy(), 0.5F, 0.5F);
         VesselBlockEntity vessel = helper.getBlockEntity(VESSEL);
         if (vessel.contents().count() != 1) {

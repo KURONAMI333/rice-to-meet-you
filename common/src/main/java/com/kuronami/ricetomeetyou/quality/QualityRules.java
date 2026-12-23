@@ -60,4 +60,35 @@ public final class QualityRules {
         Quality base = weakest(parts);
         return ikejime && !AUTO_PATH.get() ? applyIkejime(base) : base;
     }
+
+    /**
+     * 綺麗に捌いた切り身などの上物素材を使った時の出来ボーナス。
+     * 不出来は救済しないが、上以上の素材なら「並→上」、特上の素材なら「上→特上」へ1段引き上げる。
+     */
+    public static Quality applyIngredientBonus(Quality dishQuality, Quality... ingredientQualities) {
+        if (dishQuality == null || dishQuality == Quality.POOR || dishQuality == Quality.SUPERB || AUTO_PATH.get()) {
+            return dishQuality;
+        }
+        Quality best = highest(ingredientQualities);
+        if (best == null) {
+            return dishQuality;
+        }
+        if (dishQuality == Quality.REGULAR && best.isAtLeast(Quality.FINE)) {
+            return Quality.FINE;
+        }
+        if (dishQuality == Quality.FINE && best == Quality.SUPERB) {
+            return Quality.SUPERB;
+        }
+        return dishQuality;
+    }
+
+    public static Quality highest(Quality... qualities) {
+        Quality result = null;
+        for (Quality quality : qualities) {
+            if (quality != null && (result == null || quality.getId() > result.getId())) {
+                result = quality;
+            }
+        }
+        return result;
+    }
 }

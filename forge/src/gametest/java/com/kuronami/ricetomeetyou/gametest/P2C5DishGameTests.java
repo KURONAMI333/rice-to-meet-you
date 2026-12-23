@@ -261,27 +261,36 @@ public class P2C5DishGameTests {
         }
         PrepTableBlockEntity table = ForgeTestSupport.blockEntity(helper, pos);
         table.setTool(new ItemStack(ModItems.KNIFE.get()));
-        table.setMaterial(new ItemStack(Items.COD));
         BlockPos absolute = helper.absolutePos(pos);
-        cutWith(table, absolute, Quality.SUPERB);
-        check(helper, countDrops(helper, ModItems.ARA.get()) == 1, "butchering cod must give exactly one ara");
-        check(helper, countDrops(helper, Items.COD) == 0, "the cod was not consumed");
-        check(helper, countFilletDrops(helper) == 0, "cod must not give a fish fillet");
-        check(helper, countDrops(helper, ModItems.TUNA_AKAMI_FILLET.get()) == 0
-                && countDrops(helper, ModItems.SEA_BREAM_FILLET.get()) == 0,
-                "cod gave another fish's fillet");
-        int sashimi = 0;
-        for (var drop : ForgeTestSupport.items(helper)) {
-            ItemStack stack = drop.getItem();
-            if (stack.is(ModItems.SASHIMI_PIECE.get())) {
-                sashimi += stack.getCount();
-                var ingredients = ModDataComponents.getIngredients(stack);
-                check(helper, ingredients.size() == 1 && ingredients.get(0).id().equals("minecraft:cod"),
-                        "cod sashimi must carry minecraft:cod as its ingredient: " + ingredients);
+        Quality[] qualities = {Quality.FINE, Quality.SUPERB};
+        int[] expectedSashimiCounts = {2, 3};
+        for (int round = 0; round < qualities.length; round++) {
+            Quality quality = qualities[round];
+            int expectedSashimi = expectedSashimiCounts[round];
+            ForgeTestSupport.clearDroppedItems(helper);
+            table.setMaterial(new ItemStack(Items.COD));
+            cutWith(table, absolute, quality);
+            check(helper, countDrops(helper, ModItems.ARA.get()) == 1,
+                    quality + " cod cut must give exactly one ara");
+            check(helper, countDrops(helper, Items.COD) == 0, quality + " cod was not consumed");
+            check(helper, countFilletDrops(helper) == 0, "cod must not give a fish fillet");
+            check(helper, countDrops(helper, ModItems.TUNA_AKAMI_FILLET.get()) == 0
+                    && countDrops(helper, ModItems.SEA_BREAM_FILLET.get()) == 0,
+                    "cod gave another fish's fillet");
+            int sashimi = 0;
+            for (var drop : ForgeTestSupport.items(helper)) {
+                ItemStack stack = drop.getItem();
+                if (stack.is(ModItems.SASHIMI_PIECE.get())) {
+                    sashimi += stack.getCount();
+                    var ingredients = ModDataComponents.getIngredients(stack);
+                    check(helper, ingredients.size() == 1 && ingredients.get(0).id().equals("minecraft:cod"),
+                            "cod sashimi must carry minecraft:cod as its ingredient: " + ingredients);
+                }
             }
+            check(helper, sashimi == expectedSashimi,
+                    quality + " medium cod must give " + expectedSashimi + " sashimi pieces, got " + sashimi);
+            check(helper, table.material().isEmpty(), "the cod is still on the table");
         }
-        check(helper, sashimi == 2, "medium cod must give two sashimi pieces, got " + sashimi);
-        check(helper, table.material().isEmpty(), "the cod is still on the table");
         helper.succeed();
     }
 
@@ -460,9 +469,12 @@ public class P2C5DishGameTests {
         UUID worker = UUID.randomUUID();
         WorkRecordManager.start(worker, absolute, PrepTableBlock.CUT_RECIPE,
                 table.currentMaterials(), HandWorkType.CUT);
-        List<CheckOutcome> outcomes = quality == Quality.POOR
-                ? List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS)
-                : List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT);
+        List<CheckOutcome> outcomes = switch (quality) {
+            case POOR -> List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS);
+            case REGULAR -> List.of(CheckOutcome.GREAT, CheckOutcome.GOOD, CheckOutcome.MISS);
+            case FINE -> List.of(CheckOutcome.GOOD, CheckOutcome.GOOD, CheckOutcome.GOOD);
+            case SUPERB -> List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT);
+        };
         WorkRecordManager.complete(worker, Vec3.atCenterOf(absolute), absolute, outcomes, table);
     }
 

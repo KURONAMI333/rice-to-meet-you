@@ -61,8 +61,8 @@ public final class NigiriRecipes {
     }
 
     public static ItemStack create(ItemStack fillet, Quality workQuality) {
-        Quality quality = QualityRules.dishQuality(workQuality, LiveFish.hasIkejime(fillet),
-                ModDataComponents.peekQuality(fillet));
+        Quality base = QualityRules.dishQuality(workQuality, LiveFish.hasIkejime(fillet));
+        Quality quality = QualityRules.applyIngredientBonus(base, ModDataComponents.peekQuality(fillet));
         String id = outputId(fillet.getItem());
         if (id.isEmpty()) {
             return ItemStack.EMPTY;

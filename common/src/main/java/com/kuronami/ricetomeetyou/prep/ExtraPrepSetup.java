@@ -43,9 +43,10 @@ public final class ExtraPrepSetup {
         });
     }
 
-    /** 捌いたフグの切り身を包丁で切っててっさにする。出来は作業と活け締めから決め、毒の印を写す。 */
+    /** 捌いたフグの切り身を包丁で切っててっさにする。出来は作業・活け締め・切り身の出来ボーナスから決め、毒の印を写す。 */
     public static ItemStack createTessa(ItemStack fillet, Quality workQuality) {
-        Quality quality = QualityRules.dishQuality(workQuality, LiveFish.hasIkejime(fillet));
+        Quality base = QualityRules.dishQuality(workQuality, LiveFish.hasIkejime(fillet));
+        Quality quality = QualityRules.applyIngredientBonus(base, ModDataComponents.peekQuality(fillet));
         ItemStack dish = new ItemStack(ModItems.TESSA.get(), fillet.getCount());
         ModDataComponents.setQuality(dish, quality);
         return carryPoison(fillet, dish);

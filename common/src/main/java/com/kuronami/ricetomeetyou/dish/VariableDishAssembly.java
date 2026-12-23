@@ -38,8 +38,17 @@ public final class VariableDishAssembly {
         if (!donburi && !"plate".equals(vesselId)) {
             return ItemStack.EMPTY;
         }
+        boolean hasSushiRice = placed.stream().anyMatch(PrepTags::isSushiRice);
+        boolean hasPlainRice = placed.stream()
+                .anyMatch(stack -> PrepTags.isCookedRice(stack) && !PrepTags.isSushiRice(stack));
+        boolean hasChirashi = placed.stream().anyMatch(stack -> stack.is(ModItems.CHIRASHI.get()));
+        boolean hasKaisendon = placed.stream().anyMatch(stack -> stack.is(ModItems.KAISENDON.get()));
+        if (hasSushiRice && hasPlainRice) {
+            return ItemStack.EMPTY;
+        }
         boolean chirashi = donburi && (DishCatalog.CHIRASHI.id().equals(selectedDish)
-                || placed.stream().anyMatch(stack -> stack.is(ModItems.CHIRASHI.get())));
+                || hasChirashi
+                || (hasSushiRice && !hasKaisendon));
         List<ItemStack> pieces = new ArrayList<>();
         int rice = 0;
         for (ItemStack stack : placed) {

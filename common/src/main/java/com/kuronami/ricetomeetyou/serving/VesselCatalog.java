@@ -4,8 +4,10 @@ import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.kuronami.ricetomeetyou.dish.BowlAssembly;
 import com.kuronami.ricetomeetyou.dish.DishCatalog;
 import com.kuronami.ricetomeetyou.dish.FixedDish;
+import com.kuronami.ricetomeetyou.dish.RamenStyles;
 import com.kuronami.ricetomeetyou.dish.VariableDish;
 
 public final class VesselCatalog {
@@ -74,5 +76,50 @@ public final class VesselCatalog {
             }
         }
         return null;
+    }
+
+    /**
+     * 指定の器が受け付けてよいアイテム ID か。
+     * 各器は「その器専用の完成料理」と「その器の上で組み立てる料理の材料」だけを受け付ける。
+     * 異なる器の料理（例: 茶碗のぜんざいを寿司げた・皿・丼へ載せる）や無関係なアイテムは拒否する。
+     */
+    public static boolean acceptsItem(String vesselId, String itemId) {
+        if (vesselId == null || vesselId.isEmpty() || itemId == null || itemId.isEmpty()) {
+            return false;
+        }
+        VesselDefinition def = byId(vesselId);
+        if (def != null && !def.acceptedItem().isEmpty()) {
+            return def.acceptedItem().equals(itemId);
+        }
+        for (FixedDish dish : DishCatalog.FIXED) {
+            if (!dish.vessel().equals(vesselId)) {
+                continue;
+            }
+            if (dish.id().equals(itemId)) {
+                return true;
+            }
+            if (BowlAssembly.BOWL_DISH_IDS.contains(dish.id()) && dish.ingredients().contains(itemId)) {
+                return true;
+            }
+        }
+        for (VariableDish dish : DishCatalog.VARIABLE) {
+            if (dish.vessel().equals(vesselId) && dish.id().equals(itemId)) {
+                return true;
+            }
+        }
+        if ("plate".equals(vesselId)) {
+            return "rice_to_meet_you:sashimi_piece".equals(itemId);
+        }
+        if ("donburi".equals(vesselId)) {
+            return "rice_to_meet_you:sashimi_piece".equals(itemId)
+                    || "rice_to_meet_you:cooked_rice".equals(itemId)
+                    || "rice_to_meet_you:sushi_rice".equals(itemId)
+                    || !RamenStyles.widthOfNoodle(itemId).isEmpty();
+        }
+        if ("chawan".equals(vesselId)) {
+            return "rice_to_meet_you:matcha_powder".equals(itemId)
+                    || "rice_to_meet_you:hot_water".equals(itemId);
+        }
+        return false;
     }
 }

@@ -80,7 +80,7 @@ public class TableSurfaceGameTests {
 
         helper.setBlock(vesselPos, ModBlocks.PLATE.get());
         BlockHitResult hit = hitAt(helper.absolutePos(tablePos));
-        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALT_ONIGIRI.get()), false);
         check(helper, ForgeTestSupport.useItemOn(state, serving.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), serving, InteractionHand.MAIN_HAND, hit) == InteractionResult.SUCCESS,
                 "the zataku did not forward the dish to the vessel above");
         VesselBlockEntity plate = ForgeTestSupport.blockEntity(helper, vesselPos);

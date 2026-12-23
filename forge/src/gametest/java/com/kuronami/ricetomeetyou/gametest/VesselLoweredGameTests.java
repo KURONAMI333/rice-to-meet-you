@@ -135,7 +135,7 @@ public class VesselLoweredGameTests {
         check(helper, ForgeTestSupport.blockEntity(helper, VESSEL) instanceof VesselBlockEntity,
                 "fixing the sink lost the plate's contents holder");
 
-        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()));
+        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALT_ONIGIRI.get()));
         check(helper, serveOnVessel(helper, serving, 0.5D) == InteractionResult.SUCCESS,
                 "a directly placed plate refused a dish");
         helper.succeed();
@@ -148,7 +148,7 @@ public class VesselLoweredGameTests {
         helper.setBlock(VESSEL, place(helper, helper.absolutePos(TABLE), ModBlocks.PLATE.get()));
         check(helper, sink(helper) == 8, "the plate on the zataku was not sunk");
         for (int i = 0; i < 2; i++) {
-            Player player = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()));
+            Player player = mockPlayer(helper, new ItemStack(ModItems.SALT_ONIGIRI.get()));
             check(helper, serveOnVessel(helper, player, (i + 0.5D) / 3.0D) == InteractionResult.SUCCESS,
                     "the sunk plate refused dish " + i);
         }
@@ -161,7 +161,7 @@ public class VesselLoweredGameTests {
             if (drop.getItem().getItem() == ModItems.PLATE.get()) {
                 plates += drop.getItem().getCount();
             }
-            if (drop.getItem().getItem() == ModItems.SALMON_NIGIRI.get()) {
+            if (drop.getItem().getItem() == ModItems.SALT_ONIGIRI.get()) {
                 dishes += drop.getItem().getCount();
             }
         }
@@ -177,7 +177,7 @@ public class VesselLoweredGameTests {
         check(helper, sink(helper) == 8, "the plate on the zataku was not sunk");
 
         // 天板の上面の高さで右クリックする。器のマスの底より下を指しても、升目は x・z だけで決まる。
-        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()));
+        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALT_ONIGIRI.get()));
         BlockHitResult hit = new BlockHitResult(
                 new Vec3(helper.absolutePos(VESSEL).getX() + 0.5D, helper.absolutePos(TABLE).getY() + HALF,
                         helper.absolutePos(VESSEL).getZ() + 0.5D),

@@ -44,10 +44,10 @@ public class BlockDropGameTests {
             helper.fail("plate has no block entity");
             return;
         }
-        helper.assertTrue(vessel.contents().place(0.2f, 0.2f, new ItemStack(Items.SALMON)), "could not place");
+        helper.assertTrue(vessel.contents().place(0.2f, 0.2f, new ItemStack(ModItems.SALT_ONIGIRI.get())), "could not place");
         helper.getLevel().destroyBlock(helper.absolutePos(pos), true);
         helper.assertItemEntityPresent(ModItems.PLATE.get(), pos, 2.0);
-        helper.assertItemEntityPresent(Items.SALMON, pos, 2.0);
+        helper.assertItemEntityPresent(ModItems.SALT_ONIGIRI.get(), pos, 2.0);
         helper.succeed();
     }
 

@@ -31,4 +31,17 @@ class CuttingRulesTest {
         assertFalse(CuttingRules.cut(FishTier.MEDIUM, Quality.SUPERB, true, p).poison());
         assertFalse(CuttingRules.cut(FishTier.MEDIUM, Quality.POOR, false, p).poison());
     }
+
+    @Test
+    void superbCutGrantsOneBonusFilletAndTunaToro() {
+        FishSizeRules.Params p = FishSizeRules.DEFAULT;
+        assertEquals(new Result(2, false, FishTier.SMALL, true),
+                CuttingRules.cut(FishTier.SMALL, Quality.SUPERB, false, p));
+        assertEquals(new Result(3, false, FishTier.MEDIUM, true),
+                CuttingRules.cut(FishTier.MEDIUM, Quality.SUPERB, false, p));
+        assertEquals(new Result(4, false, FishTier.LARGE, true),
+                CuttingRules.cut(FishTier.LARGE, Quality.SUPERB, false, p));
+        assertEquals(new TunaCutRules.Split(3, 2), TunaCutRules.split(FishTier.MEDIUM, true));
+        assertEquals(new TunaCutRules.Split(4, 3), TunaCutRules.split(FishTier.LARGE, true));
+    }
 }

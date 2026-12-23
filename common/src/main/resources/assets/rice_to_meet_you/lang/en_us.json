@@ -454,6 +454,8 @@
   "item.rice_to_meet_you.boiled_udon": "Boiled Udon",
   "item.rice_to_meet_you.boiled_noodles_medium": "Boiled Medium Noodles",
   "quality.rice_to_meet_you.poor": "Poor",
+  "quality.rice_to_meet_you.fine_ingredient": "Fine Cut (Raises Dish Quality +1)",
+  "quality.rice_to_meet_you.superb_ingredient": "Superb Cut (Raises Dish Quality +1)",
   "screen.rice_to_meet_you.order_sheet": "Order Sheet",
   "screen.rice_to_meet_you.order_sheet.done": "Place Order",
   "screen.rice_to_meet_you.order_sheet.form.jiro": "Jiro",

@@ -248,14 +248,18 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     public void dropContents() {
         if (this.level != null && !this.level.isClientSide()) {
             if (!this.material.isEmpty()) {
-                ItemStack dropped = LiveFish.isLiveFish(this.material)
-                        ? LiveFish.bucketFromFish(this.material) : this.material.copy();
+                // 置いた時点で空バケツは手元へ返しているため、破壊時に魚入りバケツを落とすとバケツが増殖する。
+                // 台上の内部印（LIVE_FISH / PREP_STROKES）を外して素のアイテムとして落とす。
+                ItemStack dropped = sanitizeForReturn(this.material);
                 if (!dropped.isEmpty()) {
                     Block.popResource(this.level, this.worldPosition, dropped);
                 }
             }
             if (!this.second.isEmpty()) {
-                Block.popResource(this.level, this.worldPosition, this.second.copy());
+                ItemStack dropped = sanitizeForReturn(this.second);
+                if (!dropped.isEmpty()) {
+                    Block.popResource(this.level, this.worldPosition, dropped);
+                }
             }
             if (!this.tool.isEmpty()) {
                 Block.popResource(this.level, this.worldPosition, this.tool.copy());
@@ -265,6 +269,14 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         this.second = ItemStack.EMPTY;
         this.tool = ItemStack.EMPTY;
         changed();
+    }
+
+    /** 調理台から未完成のまま外す・壊す時に、台専用の内部フラグを外して通常アイテムへ戻す。 */
+    public static ItemStack sanitizeForReturn(ItemStack stack) {
+        ItemStack copy = stack.copy();
+        ModDataComponents.remove(copy, ModDataComponents.LIVE_FISH);
+        ModDataComponents.remove(copy, ModDataComponents.PREP_STROKES);
+        return copy;
     }
 
     public boolean canCutHere() {
@@ -342,6 +354,12 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             boolean ikejime = LiveFish.hasIkejime(this.material) || LiveFish.hasIkejime(this.second);
             com.kuronami.ricetomeetyou.quality.Quality resultQuality =
                     com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(quality, ikejime, part);
+            if (!grip.partQuality()) {
+                resultQuality = com.kuronami.ricetomeetyou.quality.QualityRules.applyIngredientBonus(
+                        resultQuality,
+                        ModDataComponents.peekQuality(this.material),
+                        ModDataComponents.peekQuality(this.second));
+            }
             List<com.kuronami.ricetomeetyou.dish.Ingredient> toppings = new java.util.ArrayList<>();
             for (ItemStack input : List.of(this.material, this.second)) {
                 if (SashimiRules.isPiece(input)) {
@@ -380,6 +398,8 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         CuttingRules.Result result = CuttingRules.cut(tier, quality, toxic, FishParams.get());
         List<ItemStack> fillets = FilletRegistry.produceAll(this.material.getItem(), result);
         String source = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this.material.getItem()).toString();
+        Quality filletQuality = com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(
+                quality, LiveFish.hasIkejime(this.material));
         for (ItemStack fillet : fillets) {
             if (!ModDataComponents.has(fillet, com.kuronami.ricetomeetyou.register.ModDataComponents.INGREDIENTS)) {
                 ModDataComponents.set(fillet, com.kuronami.ricetomeetyou.register.ModDataComponents.INGREDIENTS,
@@ -389,12 +409,15 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             if (SashimiRules.isPiece(fillet)) {
                 // 未知魚と鱈はここで直接刺身片になる。捌きの出来を刺身の品質へ反映し、活け締めの印は切り身用なので付けない。
                 if (ModDataComponents.peekQuality(fillet) == null) {
-                    ModDataComponents.setQuality(fillet,
-                            com.kuronami.ricetomeetyou.quality.QualityRules.dishQuality(
-                                    quality, LiveFish.hasIkejime(this.material)));
+                    ModDataComponents.setQuality(fillet, filletQuality);
                 }
-            } else if (LiveFish.hasIkejime(this.material)) {
-                LiveFish.markFillet(fillet);
+            } else {
+                if (LiveFish.hasIkejime(this.material)) {
+                    LiveFish.markFillet(fillet);
+                }
+                if (PrepTags.isFillet(fillet) && ModDataComponents.peekQuality(fillet) == null) {
+                    ModDataComponents.setQuality(fillet, filletQuality);
+                }
             }
         }
         this.material = ItemStack.EMPTY;

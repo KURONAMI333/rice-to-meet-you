@@ -38,7 +38,7 @@ public class GatherGameTests {
 
     private static final BlockPos TRAP = new BlockPos(1, 2, 1);
     private static final BlockPos PLAYER = new BlockPos(1, 2, 1);
-    private static final BlockPos FISH = new BlockPos(1, 2, 3);
+    private static final BlockPos FISH = new BlockPos(1, 2, 2);
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
@@ -110,6 +110,16 @@ public class GatherGameTests {
         helper.assertTrue(harpoon.isRemoved(), "the returning harpoon should reach the owner and be picked up");
         helper.assertTrue(player.getMainHandItem().getItem() == ModItems.HARPOON.get(),
                 "the returning harpoon should come back to the owner's hand");
+        int reeled = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(ModItems.RAW_MACKEREL.get())) {
+                reeled += stack.getCount();
+            }
+        }
+        if (player.getOffhandItem().is(ModItems.RAW_MACKEREL.get())) {
+            reeled += player.getOffhandItem().getCount();
+        }
+        helper.assertTrue(reeled > 0, "the returning harpoon should bring the fish to the owner's inventory");
         helper.succeed();
     }
 

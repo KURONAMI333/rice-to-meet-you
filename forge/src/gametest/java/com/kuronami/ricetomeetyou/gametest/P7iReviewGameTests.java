@@ -197,7 +197,7 @@ public class P7iReviewGameTests {
     /** ご飯と刺身を丼に載せ、組み上がった海鮮丼を返す。 */
     private static ItemStack kaisendonOf(GameTestHelper helper, ItemStack piece) {
         freshVessel(helper, ModBlocks.DONBURI.get().defaultBlockState());
-        placeOnVessel(helper, new ItemStack(ModItems.SUSHI_RICE.get()), 0.2F, 0.2F);
+        placeOnVessel(helper, new ItemStack(ModItems.COOKED_RICE.get()), 0.2F, 0.2F);
         placeOnVessel(helper, piece.copy(), 0.5F, 0.5F);
         VesselBlockEntity vessel = ForgeTestSupport.blockEntity(helper, VESSEL);
         verify(helper, vessel.contents().count() == 1, "the donburi did not assemble one dish");

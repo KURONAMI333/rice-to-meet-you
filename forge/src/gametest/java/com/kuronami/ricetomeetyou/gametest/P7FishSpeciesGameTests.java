@@ -120,7 +120,7 @@ public class P7FishSpeciesGameTests {
                 "the sashimi lost the tuna neta: " + ingredientsOf(piece));
 
         freshVessel(helper, ModBlocks.DONBURI.get().defaultBlockState());
-        placeOnVessel(helper, new ItemStack(ModItems.SUSHI_RICE.get()), 0.2F, 0.2F);
+        placeOnVessel(helper, new ItemStack(ModItems.COOKED_RICE.get()), 0.2F, 0.2F);
         placeOnVessel(helper, piece.copy(), 0.5F, 0.5F);
         VesselBlockEntity vessel = ForgeTestSupport.blockEntity(helper, VESSEL);
         verify(helper, vessel.contents().count() == 1, "the donburi did not assemble one kaisendon");
@@ -178,7 +178,7 @@ public class P7FishSpeciesGameTests {
                 "the fish in no species tag was accepted by the prep table as nigiri: item=" + fishId);
 
         freshVessel(helper, ModBlocks.DONBURI.get().defaultBlockState());
-        placeOnVessel(helper, new ItemStack(ModItems.SUSHI_RICE.get()), 0.2F, 0.2F);
+        placeOnVessel(helper, new ItemStack(ModItems.COOKED_RICE.get()), 0.2F, 0.2F);
         placeOnVessel(helper, piece.copy(), 0.5F, 0.5F);
         VesselBlockEntity vessel = ForgeTestSupport.blockEntity(helper, VESSEL);
         verify(helper, vessel.contents().count() == 1, "the donburi did not assemble one kaisendon");

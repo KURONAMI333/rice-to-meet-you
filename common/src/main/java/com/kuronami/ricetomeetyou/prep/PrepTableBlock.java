@@ -445,7 +445,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             } else {
                 table.takeMaterial();
             }
-            giveToPlayer(player, prepResult.isEmpty() ? onTable : prepResult);
+            giveToPlayer(player, prepResult.isEmpty() ? PrepTableBlockEntity.sanitizeForReturn(onTable) : prepResult);
             return InteractionResult.SUCCESS;
         }
         if (action == PrepTableActions.Action.START_WORK
@@ -520,7 +520,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             } else {
                 ItemStack prepResult = prepTake(level, pos, onTable, table.second());
                 table.takeMaterial();
-                taken = prepResult.isEmpty() ? onTable : prepResult;
+                taken = prepResult.isEmpty() ? PrepTableBlockEntity.sanitizeForReturn(onTable) : prepResult;
             }
             if (!taken.isEmpty()) {
                 giveToPlayer(player, taken);
@@ -638,6 +638,10 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             result.setCount(KatsuobushiRules.count(FishSizes.tier(material)));
         }
         LiveFish.carryIkejime(material, result);
+        com.kuronami.ricetomeetyou.quality.Quality materialQuality = ModDataComponents.peekQuality(material);
+        if (materialQuality != null && ModDataComponents.peekQuality(result) == null) {
+            ModDataComponents.setQuality(result, materialQuality);
+        }
         return result;
     }
 

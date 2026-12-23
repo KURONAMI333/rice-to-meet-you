@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
     "all": "rice_to_meet_you:block/furniture/ticket_machine",

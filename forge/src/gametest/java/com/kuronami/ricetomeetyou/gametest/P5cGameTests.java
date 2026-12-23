@@ -132,9 +132,16 @@ public class P5cGameTests {
         assembled(helper, List.of(quality(new ItemStack(ModItems.SENCHA_LEAVES.get()), Quality.SUPERB),
                 quality(new ItemStack(ModItems.ROASTED_RICE.get()), Quality.FINE),
                 new ItemStack(ModItems.HOT_WATER.get())), P5cDishes.GENMAICHA, Quality.FINE);
-        VesselContents amazakeParts = contents(helper, List.of(new ItemStack(ModItems.SAKE_LEES.get()),
-                new ItemStack(net.minecraft.world.item.Items.SUGAR)), "amazake");
-        check(helper, BowlAssembly.match("chawan", amazakeParts.placedItems()) == null,
+        VesselContents rejectedSakeLees = new VesselContents(VesselCatalog.CHAWAN);
+        check(helper, !rejectedSakeLees.place(0.2F, 0.2F, new ItemStack(ModItems.SAKE_LEES.get())),
+                "the chawan accepted sake lees");
+        check(helper, rejectedSakeLees.count() == 0, "the chawan kept sake lees");
+        VesselContents rejectedSugar = new VesselContents(VesselCatalog.CHAWAN);
+        check(helper, !rejectedSugar.place(0.2F, 0.2F, new ItemStack(net.minecraft.world.item.Items.SUGAR)),
+                "the chawan accepted sugar");
+        check(helper, rejectedSugar.count() == 0, "the chawan kept sugar");
+        check(helper, BowlAssembly.match("chawan", List.of(new ItemStack(ModItems.SAKE_LEES.get()),
+                new ItemStack(net.minecraft.world.item.Items.SUGAR))) == null,
                 "amazake still assembles on the chawan without a check");
         helper.succeed();
     }
@@ -239,10 +246,15 @@ public class P5cGameTests {
                 new ItemStack(ModItems.MENTAIKO.get()), new ItemStack(ModItems.GREEN_TEA.get())),
                 P4eDishes.MENTAIKO_CHAZUKE, Quality.REGULAR);
 
-        VesselContents wrong = contents(helper, List.of(new ItemStack(ModItems.COOKED_RICE.get()),
-                new ItemStack(ModItems.GRILLED_SALMON.get()),
-                new ItemStack(com.kuronami.ricetomeetyou.world.ModCrops.produce("tea").asItem())), "tea leaves");
-        check(helper, wrong.count() == 3, "the wrong tea leaves were not kept as loose parts");
+        VesselContents wrong = new VesselContents(VesselCatalog.CHAWAN);
+        check(helper, wrong.place(0.2F, 0.2F, new ItemStack(ModItems.COOKED_RICE.get())),
+                "the chawan refused cooked rice");
+        check(helper, wrong.place(0.7F, 0.2F, new ItemStack(ModItems.GRILLED_SALMON.get())),
+                "the chawan refused grilled salmon");
+        check(helper, !wrong.place(0.2F, 0.7F,
+                new ItemStack(com.kuronami.ricetomeetyou.world.ModCrops.produce("tea").asItem())),
+                "the chawan accepted tea leaves");
+        check(helper, wrong.count() == 2, "the refused tea leaves changed the placed parts");
         check(helper, BowlAssembly.match("chawan", wrong.placedItems()) == null,
                 "tea leaves still make chazuke");
         helper.succeed();

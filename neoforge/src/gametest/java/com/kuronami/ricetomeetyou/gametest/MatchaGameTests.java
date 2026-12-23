@@ -225,7 +225,7 @@ public class MatchaGameTests {
         }
         check(helper, bowls == 1, "breaking the chawan did not drop one bowl");
         check(helper, powder == 1, "the powder did not drop from the broken chawan");
-        check(helper, water == 1, "the water did not drop from the broken chawan");
+        check(helper, water == 0, "the hot water must not drop from the broken chawan: " + water);
         helper.succeed();
     }
 

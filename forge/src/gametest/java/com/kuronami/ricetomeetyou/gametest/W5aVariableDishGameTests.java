@@ -90,7 +90,7 @@ public class W5aVariableDishGameTests {
     @GameTest(template = "empty3x3x3")
     public static void tunaOnlyDonburiIsTekkaAndUsesLowestQuality(GameTestHelper helper) {
         freshVessel(helper, ModBlocks.DONBURI.get().defaultBlockState());
-        placeOnVessel(helper, new ItemStack(ModItems.SUSHI_RICE.get()), 0.2F, 0.2F);
+        placeOnVessel(helper, new ItemStack(ModItems.COOKED_RICE.get()), 0.2F, 0.2F);
         placeOnVessel(helper, piece("rice_to_meet_you:raw_tuna", Quality.FINE), 0.5F, 0.5F);
         placeOnVessel(helper, piece("rice_to_meet_you:tuna_toro", Quality.REGULAR), 0.8F, 0.8F);
         VesselBlockEntity vessel = ForgeTestSupport.blockEntity(helper, VESSEL);
@@ -110,7 +110,7 @@ public class W5aVariableDishGameTests {
     @GameTest(template = "empty3x3x3")
     public static void unknownFishFromTagCanBeAnIngredient(GameTestHelper helper) {
         freshVessel(helper, ModBlocks.DONBURI.get().defaultBlockState());
-        placeOnVessel(helper, new ItemStack(ModItems.SUSHI_RICE.get()), 0.2F, 0.2F);
+        placeOnVessel(helper, new ItemStack(ModItems.COOKED_RICE.get()), 0.2F, 0.2F);
         placeOnVessel(helper, piece("rice_to_meet_you_gametest:unknown_fish", Quality.FINE), 0.5F, 0.5F);
         VesselBlockEntity vessel = ForgeTestSupport.blockEntity(helper, VESSEL);
         verify(helper, vessel.contents().count() == 1, "unknown fish did not assemble a dish");

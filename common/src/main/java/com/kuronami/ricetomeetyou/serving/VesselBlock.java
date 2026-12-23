@@ -232,10 +232,12 @@ public class VesselBlock extends Block implements EntityBlock {
     //?} else {
     /*public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hitResult) {
-        InteractionResult result = useItemOn(player.getItemInHand(hand), state, level, pos, player,
-                hand, hitResult);
-        if (result != InteractionResult.PASS || hand != InteractionHand.MAIN_HAND) {
-            return result;
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.isEmpty()) {
+            return useItemOn(held, state, level, pos, player, hand, hitResult);
+        }
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
         }
         return useWithoutItem(state, level, pos, player, hitResult);
     }
@@ -329,13 +331,7 @@ public class VesselBlock extends Block implements EntityBlock {
             return InteractionResult.PASS;
         }
         if (vessel.contents().isEmpty()) {
-            // 空の器でも、お品書きのある器（寿司下駄を除く）は素手で右クリックするとお品書きを開く。
-            if (!vessel.definition().id().equals(VesselCatalog.SUSHI_GETA.id())
-                    && !VesselCatalog.menuFor(vessel.definition()).isEmpty()) {
-                openMenu(level, pos, vessel, player);
-                return InteractionResult.SUCCESS;
-            }
-            // 空の寿司下駄を素手で右クリックしても何もしない（料理を持った右クリックで直接盛り付ける）。
+            // 空の器を素手で右クリックしてもお品書き画面は開かない（料理や具材を直接盛り付ける）。
             return InteractionResult.PASS;
         }
         if (player.isCrouching()) {
@@ -652,6 +648,9 @@ public class VesselBlock extends Block implements EntityBlock {
         BlockState newState = Blocks.AIR.defaultBlockState();
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VesselBlockEntity vessel) {
             for (ItemStack stack : vessel.contents().placedItems()) {
+                if (MatchaMixing.isHotWater(stack) || BowlAssembly.isBroth(stack)) {
+                    continue;
+                }
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.copy());
             }
         }
@@ -660,6 +659,9 @@ public class VesselBlock extends Block implements EntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VesselBlockEntity vessel) {
             for (ItemStack stack : vessel.contents().placedItems()) {
+                if (MatchaMixing.isHotWater(stack) || BowlAssembly.isBroth(stack)) {
+                    continue;
+                }
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.copy());
             }
         }

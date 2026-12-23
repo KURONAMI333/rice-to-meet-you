@@ -56,11 +56,28 @@ public class W5aAcceptanceGameTests {
         Player bare = mockPlayer(helper, ItemStack.EMPTY, false);
         verify(helper, ForgeTestSupport.noItemUse(state, helper.getLevel(), bare, hit(abs, 0.625D, 1.0D)) == InteractionResult.SUCCESS, "cutting did not start");
         var outcome = WorkRecordManager.complete(bare.getUUID(), Vec3.atCenterOf(abs), abs,
-                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), ForgeTestSupport.blockEntity(helper, TABLE));
+                List.of(CheckOutcome.GOOD, CheckOutcome.GOOD), ForgeTestSupport.blockEntity(helper, TABLE));
         verify(helper, outcome.result() == WorkResult.COMPLETED, "the cut was discarded");
         int akami = count(helper, ModItems.TUNA_AKAMI_FILLET.get());
         int toro = count(helper, ModItems.TUNA_TORO_FILLET.get());
-        verify(helper, akami == 3 && toro == 1, "tuna did not split into 3 akami and 1 toro: " + akami + "/" + toro);
+        verify(helper, akami == 3 && toro == 1, "a good cut did not give 3 akami and 1 toro: " + akami + "/" + toro);
+
+        ForgeTestSupport.clearDroppedItems(helper);
+        ItemStack secondTuna = new ItemStack(ModItems.RAW_TUNA.get());
+        Player secondCook = mockPlayer(helper, secondTuna, true);
+        verify(helper, ForgeTestSupport.useItemOn(state, secondTuna, helper.getLevel(), secondCook,
+                InteractionHand.MAIN_HAND, hit(abs, 0.625D, 1.0D)) == InteractionResult.SUCCESS,
+                "the second tuna was not placed");
+        Player secondBare = mockPlayer(helper, ItemStack.EMPTY, false);
+        verify(helper, ForgeTestSupport.noItemUse(state, helper.getLevel(), secondBare,
+                hit(abs, 0.625D, 1.0D)) == InteractionResult.SUCCESS, "the second cut did not start");
+        var superb = WorkRecordManager.complete(secondBare.getUUID(), Vec3.atCenterOf(abs), abs,
+                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), ForgeTestSupport.blockEntity(helper, TABLE));
+        verify(helper, superb.result() == WorkResult.COMPLETED, "the second cut was discarded");
+        int superbAkami = count(helper, ModItems.TUNA_AKAMI_FILLET.get());
+        int superbToro = count(helper, ModItems.TUNA_TORO_FILLET.get());
+        verify(helper, superbAkami == 3 && superbToro == 2,
+                "a superb cut did not give 3 akami and 2 toro: " + superbAkami + "/" + superbToro);
         helper.succeed();
     }
 

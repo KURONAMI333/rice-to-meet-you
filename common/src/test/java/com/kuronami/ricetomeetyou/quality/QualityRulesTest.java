@@ -92,4 +92,14 @@ class QualityRulesTest {
         assertEquals(Quality.FINE,
                 QualityRules.dishQuality(Quality.FINE, true, Quality.SUPERB, null));
     }
+
+    @Test
+    void ingredientBonusPromotesDishByOneStepWithoutRescuingPoor() {
+        assertEquals(Quality.FINE, QualityRules.applyIngredientBonus(Quality.REGULAR, Quality.FINE));
+        assertEquals(Quality.FINE, QualityRules.applyIngredientBonus(Quality.REGULAR, Quality.SUPERB));
+        assertEquals(Quality.SUPERB, QualityRules.applyIngredientBonus(Quality.FINE, Quality.SUPERB));
+        assertEquals(Quality.FINE, QualityRules.applyIngredientBonus(Quality.FINE, Quality.FINE));
+        assertEquals(Quality.POOR, QualityRules.applyIngredientBonus(Quality.POOR, Quality.SUPERB));
+        assertEquals(Quality.REGULAR, QualityRules.applyIngredientBonus(Quality.REGULAR, Quality.REGULAR, null));
+    }
 }

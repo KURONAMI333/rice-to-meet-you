@@ -60,7 +60,7 @@ public class TableSurfaceTagGameTests {
     public static void taggedTableServesABareHand(GameTestHelper helper) {
         helper.setBlock(TABLE, Blocks.SMOOTH_STONE);
         helper.setBlock(TABLE.above(), ModBlocks.PLATE.get());
-        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()));
+        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALT_ONIGIRI.get()));
         rightClick(helper, serving, TABLE);
 
         Player eater = mockPlayer(helper, ItemStack.EMPTY);

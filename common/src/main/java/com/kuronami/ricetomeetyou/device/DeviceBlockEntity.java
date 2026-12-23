@@ -183,10 +183,19 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     private void produce(DeviceRecipe recipe) {
-        // 活け締めは締めた魚を使う料理すべてに効く（DESIGN l.913）。焼き台など器具を通る魚（焼き鮭・鮭の塩焼き）にも渡す。
+        // 活け締めと上物切り身の品質は、焼き台・鍋・揚げ鍋など器具を通る料理すべてへ引き継ぐ。
         boolean ikejime = false;
+        Quality bestInputQuality = null;
+        Quality bestFishQuality = null;
         for (int slot = INPUT_A; slot < OUTPUT; slot++) {
-            ikejime |= LiveFish.hasIkejime(this.items.get(slot));
+            ItemStack inputStack = this.items.get(slot);
+            ikejime |= LiveFish.hasIkejime(inputStack);
+            Quality q = ModDataComponents.peekQuality(inputStack);
+            bestInputQuality = QualityRules.highest(bestInputQuality, q);
+            if (q != null && (com.kuronami.ricetomeetyou.prep.PrepTags.isFillet(inputStack)
+                    || com.kuronami.ricetomeetyou.prep.PrepTags.isFish(inputStack))) {
+                bestFishQuality = QualityRules.highest(bestFishQuality, q);
+            }
         }
         for (int slot = INPUT_A; slot < OUTPUT; slot++) {
             this.items.get(slot).shrink(1);
@@ -196,10 +205,17 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         ItemStack result = (quality == Quality.POOR && recipe.hasPoorResult()
                 ? recipe.poorResult() : recipe.result()).copy();
         if (recipe.resultCarriesQuality() && quality != null) {
-            ModDataComponents.setQuality(result, this.pendingAuto
-                    ? quality : QualityRules.dishQuality(quality, ikejime));
-        } else if (ikejime) {
-            ModDataComponents.set(result, ModDataComponents.IKEJIME, true);
+            Quality finalQuality = this.pendingAuto
+                    ? quality
+                    : QualityRules.applyIngredientBonus(QualityRules.dishQuality(quality, ikejime), bestInputQuality);
+            ModDataComponents.setQuality(result, finalQuality);
+        } else {
+            if (ikejime) {
+                ModDataComponents.set(result, ModDataComponents.IKEJIME, true);
+            }
+            if (bestFishQuality != null) {
+                ModDataComponents.setQuality(result, bestFishQuality);
+            }
         }
         this.items.set(OUTPUT, result);
         if (this.level != null) {

@@ -5,6 +5,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.kuronami.ricetomeetyou.dish.BowlAssembly;
+import com.kuronami.ricetomeetyou.dish.DishEffects;
+import com.kuronami.ricetomeetyou.prep.SashimiRules;
+import com.kuronami.ricetomeetyou.register.ModItems;
+
 import net.minecraft.world.item.ItemStack;
 
 public final class VesselContents {
@@ -24,6 +29,9 @@ public final class VesselContents {
         if (!this.definition.acceptsItem(idOf(stack))) {
             return false;
         }
+        if (!allowsWithCurrent(stack)) {
+            return false;
+        }
         int cell;
         if (this.definition.isStacking()) {
             cell = this.placed.size();
@@ -33,7 +41,14 @@ public final class VesselContents {
         } else {
             cell = grid.cellFor(u, v);
             if (this.placed.containsKey(cell)) {
-                return false;
+                if (isSingleBowlVessel()) {
+                    cell = firstFreeCell(grid);
+                    if (cell < 0) {
+                        return false;
+                    }
+                } else {
+                    return false;
+                }
             }
         }
         this.placed.put(cell, stack.copy());
@@ -42,18 +57,56 @@ public final class VesselContents {
 
     /** 口から部品を1つ入れられるか。置く場所は右クリックと同じ升目なので、空きが無ければ受けない。 */
     public boolean canPlace(ItemStack stack) {
-        if (!this.definition.acceptsItem(idOf(stack)) || !this.definition.grid().accepts(this.placed.size())) {
+        if (!this.definition.acceptsItem(idOf(stack))
+                || !this.definition.grid().accepts(this.placed.size())
+                || !allowsWithCurrent(stack)) {
             return false;
         }
         if (this.definition.isStacking()) {
             return true;
         }
-        for (int cell = 0; cell < this.definition.grid().totalCells(); cell++) {
-            if (!this.placed.containsKey(cell)) {
-                return true;
+        return firstFreeCell(this.definition.grid()) >= 0;
+    }
+
+    private boolean isSingleBowlVessel() {
+        String id = this.definition.id();
+        return "donburi".equals(id) || "chawan".equals(id);
+    }
+
+    /**
+     * 丼・茶碗は1杯分の器。既に完成料理が入っている時は、追い具で上位料理へ変化できる組み合わせか
+     * 海鮮丼・ちらしへの刺身追加だけを受け付け、無関係な料理や材料の重ね置きを防ぐ。
+     */
+    private boolean allowsWithCurrent(ItemStack candidate) {
+        if (!isSingleBowlVessel() || this.placed.isEmpty()) {
+            return true;
+        }
+        boolean hasFinishedDish = false;
+        boolean hasVariableBowl = false;
+        for (ItemStack existing : this.placed.values()) {
+            if (DishEffects.isCatalogDish(existing)) {
+                hasFinishedDish = true;
+            }
+            if (existing.is(ModItems.KAISENDON.get()) || existing.is(ModItems.CHIRASHI.get())) {
+                hasVariableBowl = true;
             }
         }
-        return false;
+        if (!hasFinishedDish) {
+            return true;
+        }
+        if (hasVariableBowl) {
+            return SashimiRules.isPiece(candidate);
+        }
+        return BowlAssembly.canExtendFinishedDish(this.definition.id(), placedItems(), candidate);
+    }
+
+    private int firstFreeCell(PlacementGrid grid) {
+        for (int cell = 0; cell < grid.totalCells(); cell++) {
+            if (!this.placed.containsKey(cell)) {
+                return cell;
+            }
+        }
+        return -1;
     }
 
     private static String idOf(ItemStack stack) {

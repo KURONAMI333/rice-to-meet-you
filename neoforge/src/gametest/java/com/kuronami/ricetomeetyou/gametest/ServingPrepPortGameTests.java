@@ -152,8 +152,8 @@ public class ServingPrepPortGameTests {
         check(helper, port.extractItem(0, 1, false).getItem() == ModItems.CHIRASHI.get(),
                 "the selected chirashi could not be taken out");
 
-        check(helper, plainPort.insertItem(0, new ItemStack(ModItems.SUSHI_RICE.get()), false).isEmpty(),
-                "the plain vessel refused the sushi rice");
+        check(helper, plainPort.insertItem(0, new ItemStack(ModItems.COOKED_RICE.get()), false).isEmpty(),
+                "the plain vessel refused the cooked rice");
         check(helper, plainPort.insertItem(0, sashimiPiece(), false).isEmpty(),
                 "the plain vessel refused the topping");
         ItemStack plain = plainPort.getStackInSlot(0).copy();

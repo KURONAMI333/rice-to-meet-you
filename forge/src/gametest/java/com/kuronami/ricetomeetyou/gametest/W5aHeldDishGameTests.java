@@ -143,11 +143,10 @@ public class W5aHeldDishGameTests {
         helper.succeed();
     }
 
-    @SuppressWarnings("unchecked")
-    /** 器に置いた食べ物でない物（石）は「食べる」で消えず、手元へ返る（2026-11-23 R1 C）。 */
+    /** 器に置けない物（石）は受け付けず、消費もされない（2026-11-23 R1 C → 器ごとの受入品だけに厳格化）。 */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void nonFoodOnAPlateIsReturnedInsteadOfEaten(GameTestHelper helper) {
+    public static void nonFoodIsRejectedByAPlate(GameTestHelper helper) {
         helper.setBlock(VESSEL, ModBlocks.PLATE.get().defaultBlockState());
         BlockPos abs = helper.absolutePos(VESSEL);
         VesselBlockEntity vessel = ForgeTestSupport.blockEntity(helper, VESSEL);
@@ -155,13 +154,15 @@ public class W5aHeldDishGameTests {
         Player placer = mockPlayer(helper, stone, false);
         BlockHitResult hit = new BlockHitResult(new Vec3(abs.getX() + 0.5D, abs.getY() + 0.1D, abs.getZ() + 0.5D),
                 Direction.UP, abs, false);
-        verify(helper, com.kuronami.ricetomeetyou.serving.VesselBlock.placeOn(
-                helper.getLevel(), abs, vessel, stone, placer, hit), "stone was not placed on the plate");
+        verify(helper, !com.kuronami.ricetomeetyou.serving.VesselBlock.placeOn(
+                helper.getLevel(), abs, vessel, stone, placer, hit), "stone was accepted by the plate");
+        verify(helper, vessel.contents().isEmpty(), "stone was left on the plate");
+        verify(helper, stone.getCount() == 1, "the stone was consumed by the plate");
         Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
-        verify(helper, com.kuronami.ricetomeetyou.serving.VesselBlock.eatFrom(
-                helper.getLevel(), abs, vessel, eater), "eating from the plate did nothing");
-        verify(helper, eater.getInventory().countItem(net.minecraft.world.item.Items.STONE) == 1,
-                "the stone was eaten away instead of returned");
+        verify(helper, !com.kuronami.ricetomeetyou.serving.VesselBlock.eatFrom(
+                helper.getLevel(), abs, vessel, eater), "eating from the empty plate did something");
+        verify(helper, eater.getInventory().countItem(net.minecraft.world.item.Items.STONE) == 0,
+                "the stone was returned from the plate instead of never being placed");
         helper.succeed();
     }
 

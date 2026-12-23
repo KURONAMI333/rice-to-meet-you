@@ -36,6 +36,7 @@ public final class DishTooltipEvents {
         ItemStack stack = event.getItemStack();
         WashokuItemTooltips.append(stack, event.getToolTip());
         if (!DishEffects.isCatalogDish(stack)) {
+            event.getToolTip().addAll(DishTooltip.ingredientQualityLines(stack));
             return;
         }
         List<EffectApplication> effects = DishEffects.effectsFor(stack);

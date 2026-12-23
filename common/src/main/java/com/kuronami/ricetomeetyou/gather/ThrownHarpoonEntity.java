@@ -1,6 +1,10 @@
 package com.kuronami.ricetomeetyou.gather;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.register.ModEntities;
@@ -46,6 +50,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
             "cod", "salmon", "tropical_fish", "pufferfish", "tadpole");
 
     private ItemStack harpoonStack = new ItemStack(ModItems.HARPOON.get());
+    private final List<UUID> reeledDropIds = new ArrayList<>();
     private int flightTicks;
     private int stuckTicks;
     private boolean returning;
@@ -160,6 +165,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         Player owner = ownerEntity instanceof Player player ? player : null;
         if (owner == null || !owner.isAlive() || owner.level() != this.level()) {
             if (!this.level().isClientSide()) {
+                this.releaseReeledDrops();
                 if (this.pickup != AbstractArrow.Pickup.CREATIVE_ONLY) {
                     this.dropHarpoon();
                 }
@@ -176,6 +182,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
                 if (this.pickup != AbstractArrow.Pickup.CREATIVE_ONLY) {
                     this.giveBack(owner);
                 }
+                this.deliverReeledDrops(owner);
                 this.playSound(SoundEvents.ITEM_PICKUP, 0.5F, 1.3F);
                 this.discard();
             }
@@ -186,8 +193,71 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         this.setDeltaMovement(direction.scale(1.65));
         this.setPos(this.getX() + direction.x * 1.65, this.getY() + direction.y * 1.65,
                 this.getZ() + direction.z * 1.65);
+        if (!this.level().isClientSide()) {
+            this.pullReeledDrops();
+        }
         this.setYRot((float) (Mth.atan2(-direction.x, -direction.z) * 180.0F / (float) Math.PI));
         this.setXRot((float) (Mth.atan2(direction.y, direction.horizontalDistance()) * 180.0F / (float) Math.PI));
+    }
+
+    private void pullReeledDrops() {
+        if (this.reeledDropIds.isEmpty() || !(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        this.reeledDropIds.removeIf(id -> {
+            Entity entity = serverLevel.getEntity(id);
+            if (!(entity instanceof ItemEntity item) || !item.isAlive()) {
+                return true;
+            }
+            item.setNoPickUpDelay();
+            item.setNoGravity(true);
+            item.setDeltaMovement(Vec3.ZERO);
+            item.setPos(this.getX(), this.getY(), this.getZ());
+            //? if <1.21.11 {
+            item.hasImpulse = true;
+            //?}
+            return false;
+        });
+    }
+
+    private void deliverReeledDrops(Player owner) {
+        if (this.reeledDropIds.isEmpty() || !(this.level() instanceof ServerLevel serverLevel)) {
+            this.reeledDropIds.clear();
+            return;
+        }
+        for (UUID id : this.reeledDropIds) {
+            Entity entity = serverLevel.getEntity(id);
+            if (!(entity instanceof ItemEntity item) || !item.isAlive()) {
+                continue;
+            }
+            item.setNoGravity(false);
+            item.setNoPickUpDelay();
+            item.setDeltaMovement(Vec3.ZERO);
+            item.setPos(owner.getX(), owner.getY() + 0.5, owner.getZ());
+            //? if <1.21.11 {
+            item.hasImpulse = true;
+            //?}
+            item.playerTouch(owner);
+        }
+        this.reeledDropIds.clear();
+    }
+
+    private void releaseReeledDrops() {
+        if (this.reeledDropIds.isEmpty() || !(this.level() instanceof ServerLevel serverLevel)) {
+            this.reeledDropIds.clear();
+            return;
+        }
+        for (UUID id : this.reeledDropIds) {
+            Entity entity = serverLevel.getEntity(id);
+            if (entity instanceof ItemEntity item && item.isAlive()) {
+                item.setNoGravity(false);
+                item.setDeltaMovement(Vec3.ZERO);
+                //? if <1.21.11 {
+                item.hasImpulse = true;
+                //?}
+            }
+        }
+        this.reeledDropIds.clear();
     }
 
     @Override
@@ -254,6 +324,11 @@ public class ThrownHarpoonEntity extends AbstractArrow {
 
         if (!this.level().isClientSide()) {
             Entity ownerEntity = this.getOwner();
+            Set<UUID> existingDrops = new HashSet<>();
+            for (ItemEntity item : this.level().getEntitiesOfClass(ItemEntity.class,
+                    target.getBoundingBox().inflate(3.5))) {
+                existingDrops.add(item.getUUID());
+            }
             DamageSource source = this.damageSources().arrow(this, ownerEntity != null ? ownerEntity : this);
             //? if >=1.21.11 {
             /*if (this.level() instanceof ServerLevel serverLevel) {
@@ -278,9 +353,19 @@ public class ThrownHarpoonEntity extends AbstractArrow {
                     target.hurtMarked = true;
                     //?}
                 } else {
+                    // 倒した直後のドロップを吹っ飛ばすと pickupDelay の間にプレイヤー後方へ飛び越えて見失う。
+                    // ロープで戻る銛と一緒に手元まで引き寄せ、到達時にそのまま渡す。
                     for (ItemEntity item : this.level().getEntitiesOfClass(ItemEntity.class,
-                            target.getBoundingBox().inflate(3.0))) {
-                        item.setDeltaMovement(pull.scale(0.95).add(0.0, 0.25, 0.0));
+                            target.getBoundingBox().inflate(3.5))) {
+                        if (!existingDrops.contains(item.getUUID())) {
+                            this.reeledDropIds.add(item.getUUID());
+                            item.setNoPickUpDelay();
+                            item.setNoGravity(true);
+                            item.setDeltaMovement(Vec3.ZERO);
+                            //? if <1.21.11 {
+                            item.hasImpulse = true;
+                            //?}
+                        }
                     }
                 }
             }

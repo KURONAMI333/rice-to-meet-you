@@ -90,7 +90,7 @@ public class P8cShopFurnitureGameTests {
             BlockState state = helper.getBlockState(TABLE);
             BlockHitResult hit = hitAt(helper.absolutePos(TABLE));
 
-            Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+            Player serving = mockPlayer(helper, new ItemStack(ModItems.SALT_ONIGIRI.get()), false);
             check(helper, ForgeTestSupport.useItemOn(state, serving.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), serving, InteractionHand.MAIN_HAND, hit)
                             == InteractionResult.SUCCESS,
                     "a shop table did not forward the dish to the vessel above: " + block);
@@ -166,7 +166,7 @@ public class P8cShopFurnitureGameTests {
             helper.setBlock(TABLE, block);
             helper.setBlock(vesselPos, ModBlocks.PLATE.get());
             BlockState vesselState = helper.getBlockState(vesselPos);
-            Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+            Player serving = mockPlayer(helper, new ItemStack(ModItems.SALT_ONIGIRI.get()), false);
             check(helper, ForgeTestSupport.useItemOn(vesselState, serving.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), serving, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(vesselPos)))
                             == InteractionResult.SUCCESS,
                     "the vessel above a shop table refused a dish: " + block);
@@ -182,7 +182,7 @@ public class P8cShopFurnitureGameTests {
             if (drop.getItem().getItem() == ModBlocks.PLATE.get().asItem()) {
                 vessels += drop.getItem().getCount();
             }
-            if (drop.getItem().getItem() == ModItems.SALMON_NIGIRI.get()) {
+            if (drop.getItem().getItem() == ModItems.SALT_ONIGIRI.get()) {
                 dishes += drop.getItem().getCount();
             }
         }
@@ -203,7 +203,7 @@ public class P8cShopFurnitureGameTests {
         BlockState state = helper.getBlockState(TABLE);
         BlockHitResult hit = hitAt(helper.absolutePos(TABLE));
 
-        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALT_ONIGIRI.get()), false);
         ForgeTestSupport.useItemOn(state, serving.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(), serving, InteractionHand.MAIN_HAND, hit);
         Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
         check(helper, ForgeTestSupport.noItemUse(state, helper.getLevel(), eater, hit) == InteractionResult.SUCCESS,

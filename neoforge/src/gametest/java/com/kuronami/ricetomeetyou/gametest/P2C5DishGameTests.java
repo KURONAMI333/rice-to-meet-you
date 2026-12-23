@@ -265,27 +265,33 @@ public class P2C5DishGameTests {
         }
         PrepTableBlockEntity table = helper.getBlockEntity(pos);
         table.setTool(new ItemStack(ModItems.KNIFE.get()));
-        table.setMaterial(new ItemStack(Items.COD));
         BlockPos absolute = helper.absolutePos(pos);
-        cutWith(table, absolute, Quality.SUPERB);
-        check(helper, countDrops(helper, ModItems.ARA.get()) == 1, "butchering cod must give exactly one ara");
-        check(helper, countDrops(helper, Items.COD) == 0, "the cod was not consumed");
-        check(helper, countFilletDrops(helper) == 0, "cod must not give a fish fillet");
-        check(helper, countDrops(helper, ModItems.TUNA_AKAMI_FILLET.get()) == 0
-                && countDrops(helper, ModItems.SEA_BREAM_FILLET.get()) == 0,
-                "cod gave another fish's fillet");
-        int sashimi = 0;
-        for (var drop : helper.getEntities(EntityType.ITEM)) {
-            ItemStack stack = drop.getItem();
-            if (stack.is(ModItems.SASHIMI_PIECE.get())) {
-                sashimi += stack.getCount();
-                var ingredients = ModDataComponents.getIngredients(stack);
-                check(helper, ingredients.size() == 1 && ingredients.get(0).id().equals("minecraft:cod"),
-                        "cod sashimi must carry minecraft:cod as its ingredient: " + ingredients);
+        for (Quality quality : new Quality[]{ Quality.FINE, Quality.SUPERB }) {
+            clearDrops(helper);
+            table.setMaterial(new ItemStack(Items.COD));
+            cutWith(table, absolute, quality);
+            check(helper, countDrops(helper, ModItems.ARA.get()) == 1,
+                    "butchering cod must give exactly one ara at " + quality);
+            check(helper, countDrops(helper, Items.COD) == 0, "the cod was not consumed at " + quality);
+            check(helper, countFilletDrops(helper) == 0, "cod must not give a fish fillet at " + quality);
+            check(helper, countDrops(helper, ModItems.TUNA_AKAMI_FILLET.get()) == 0
+                    && countDrops(helper, ModItems.SEA_BREAM_FILLET.get()) == 0,
+                    "cod gave another fish's fillet at " + quality);
+            int sashimi = 0;
+            for (var drop : helper.getEntities(EntityType.ITEM)) {
+                ItemStack stack = drop.getItem();
+                if (stack.is(ModItems.SASHIMI_PIECE.get())) {
+                    sashimi += stack.getCount();
+                    var ingredients = ModDataComponents.getIngredients(stack);
+                    check(helper, ingredients.size() == 1 && ingredients.get(0).id().equals("minecraft:cod"),
+                            "cod sashimi must carry minecraft:cod as its ingredient: " + ingredients);
+                }
             }
+            int expected = quality == Quality.SUPERB ? 3 : 2;
+            check(helper, sashimi == expected,
+                    "medium cod at " + quality + " must give " + expected + " sashimi pieces, got " + sashimi);
+            check(helper, table.material().isEmpty(), "the cod is still on the table at " + quality);
         }
-        check(helper, sashimi == 2, "medium cod must give two sashimi pieces, got " + sashimi);
-        check(helper, table.material().isEmpty(), "the cod is still on the table");
         helper.succeed();
     }
 
@@ -464,10 +470,18 @@ public class P2C5DishGameTests {
         UUID worker = UUID.randomUUID();
         WorkRecordManager.start(worker, absolute, PrepTableBlock.CUT_RECIPE,
                 table.currentMaterials(), HandWorkType.CUT);
-        List<CheckOutcome> outcomes = quality == Quality.POOR
-                ? List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS)
-                : List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT);
+        List<CheckOutcome> outcomes = switch (quality) {
+            case POOR -> List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS);
+            case FINE -> List.of(CheckOutcome.GOOD, CheckOutcome.GOOD, CheckOutcome.GOOD);
+            default -> List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT);
+        };
         WorkRecordManager.complete(worker, Vec3.atCenterOf(absolute), absolute, outcomes, table);
+    }
+
+    private static void clearDrops(GameTestHelper helper) {
+        for (var entity : new java.util.ArrayList<>(helper.getEntities(EntityType.ITEM))) {
+            entity.discard();
+        }
     }
 
     private static int countDrops(GameTestHelper helper, Item item) {

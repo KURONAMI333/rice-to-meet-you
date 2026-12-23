@@ -31,7 +31,16 @@ public record VesselDefinition(String id, int capacity, int columns, int rows,
     }
 
     public boolean acceptsItem(String itemId) {
-        return acceptedItem.isEmpty() || acceptedItem.equals(itemId);
+        if (itemId == null || itemId.isEmpty()) {
+            return false;
+        }
+        if (!acceptedItem.isEmpty()) {
+            return acceptedItem.equals(itemId);
+        }
+        if (VesselCatalog.byId(this.id) != null) {
+            return VesselCatalog.acceptsItem(this.id, itemId);
+        }
+        return true;
     }
 
     public boolean isStacking() {

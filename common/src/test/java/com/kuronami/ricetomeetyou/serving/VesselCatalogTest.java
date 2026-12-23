@@ -59,6 +59,38 @@ class VesselCatalogTest {
         assertNotNull(VesselCatalog.byId("plate"));
     }
 
+    @Test
+    void vesselsOnlyAcceptTheirOwnDishesAndAssemblyParts() {
+        assertTrue(VesselCatalog.SUSHI_GETA.acceptsItem("rice_to_meet_you:salmon_nigiri"));
+        assertTrue(VesselCatalog.SUSHI_GETA.acceptsItem("rice_to_meet_you:tuna_toro_nigiri"));
+        assertFalse(VesselCatalog.SUSHI_GETA.acceptsItem("rice_to_meet_you:zenzai"));
+        assertFalse(VesselCatalog.SUSHI_GETA.acceptsItem("rice_to_meet_you:tonkotsu_ramen"));
+        assertFalse(VesselCatalog.SUSHI_GETA.acceptsItem("minecraft:cobblestone"));
+
+        assertTrue(VesselCatalog.PLATE.acceptsItem("rice_to_meet_you:salt_onigiri"));
+        assertTrue(VesselCatalog.PLATE.acceptsItem("rice_to_meet_you:sashimi_piece"));
+        assertFalse(VesselCatalog.PLATE.acceptsItem("rice_to_meet_you:tuna_toro_nigiri"));
+        assertFalse(VesselCatalog.PLATE.acceptsItem("rice_to_meet_you:zenzai"));
+
+        assertTrue(VesselCatalog.DONBURI.acceptsItem("rice_to_meet_you:tonkotsu_ramen"));
+        assertTrue(VesselCatalog.DONBURI.acceptsItem("rice_to_meet_you:sushi_rice"));
+        assertTrue(VesselCatalog.DONBURI.acceptsItem("rice_to_meet_you:cooked_rice"));
+        assertTrue(VesselCatalog.DONBURI.acceptsItem("rice_to_meet_you:sashimi_piece"));
+        assertFalse(VesselCatalog.DONBURI.acceptsItem("rice_to_meet_you:zenzai"));
+        assertFalse(VesselCatalog.DONBURI.acceptsItem("rice_to_meet_you:salmon_nigiri"));
+
+        assertTrue(VesselCatalog.CHAWAN.acceptsItem("rice_to_meet_you:matcha"));
+        assertTrue(VesselCatalog.CHAWAN.acceptsItem("rice_to_meet_you:matcha_powder"));
+        assertTrue(VesselCatalog.CHAWAN.acceptsItem("rice_to_meet_you:hot_water"));
+        assertFalse(VesselCatalog.CHAWAN.acceptsItem("rice_to_meet_you:salmon_nigiri"));
+
+        assertTrue(VesselCatalog.ISSHOBIN.acceptsItem("rice_to_meet_you:sake"));
+        assertFalse(VesselCatalog.ISSHOBIN.acceptsItem("rice_to_meet_you:matcha"));
+
+        assertTrue(VesselCatalog.SANPOU.acceptsItem("rice_to_meet_you:tsukimi_dango"));
+        assertFalse(VesselCatalog.SANPOU.acceptsItem("rice_to_meet_you:sanshoku_dango"));
+    }
+
     private static void assertDefinition(VesselDefinition definition, String id,
                                          int capacity, int columns, int rows) {
         assertEquals(id, definition.id());

@@ -251,12 +251,15 @@ public class P2_5bNigiriGameTests {
                 LiveFish.markFillet(fish);
             }
             table.setMaterial(fish);
-            cut(helper);
+            cut(helper, List.of(CheckOutcome.MISS));
             ItemStack fillet = drop(helper, ModItems.YELLOWTAIL_FILLET.get());
             check(helper, fillet.getItem() == ModItems.YELLOWTAIL_FILLET.get(),
                     "the whole yellowtail did not become a fillet");
             check(helper, LiveFish.hasIkejime(fillet) == marked,
                     "cutting did not carry the whole fish's mark to the fillet");
+            Quality filletQuality = marked ? Quality.FINE : Quality.REGULAR;
+            check(helper, ModDataComponents.getQuality(fillet) == filletQuality,
+                    "the whole fish's fillet had the wrong quality: " + ModDataComponents.getQuality(fillet));
 
             faceTable(helper);
             table = helper.getBlockEntity(TABLE);
@@ -270,6 +273,35 @@ public class P2_5bNigiriGameTests {
                     "the whole fish's mark did not reach the hamachi nigiri");
             helper.getLevel().destroyBlock(helper.absolutePos(TABLE), true);
         }
+
+        // 特上の切り身は、握りが並でも上へ引き上げる。
+        longTable(helper);
+        clearDrops(helper);
+        PrepTableBlockEntity table = helper.getBlockEntity(TABLE);
+        table.setTool(new ItemStack(ModItems.KNIFE.get()));
+        ItemStack fish = new ItemStack(ModItems.RAW_YELLOWTAIL.get());
+        FishSizes.attach(fish, new FishSizeData(1.9f, FishTier.LARGE));
+        table.setMaterial(fish);
+        cut(helper, List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT));
+        ItemStack superbFillet = drop(helper, ModItems.YELLOWTAIL_FILLET.get());
+        check(helper, superbFillet.getItem() == ModItems.YELLOWTAIL_FILLET.get(),
+                "the unmarked whole yellowtail did not become a fillet");
+        check(helper, !LiveFish.hasIkejime(superbFillet), "an unmarked fish gave an ikejime fillet");
+        check(helper, ModDataComponents.getQuality(superbFillet) == Quality.SUPERB,
+                "a great cut did not give a superb fillet: " + ModDataComponents.getQuality(superbFillet));
+
+        faceTable(helper);
+        table = helper.getBlockEntity(TABLE);
+        clearDrops(helper);
+        table.setMaterial(new ItemStack(ModItems.SUSHI_RICE.get()));
+        table.setSecond(superbFillet);
+        finish(helper, PrepTableBlock.GRIP_RECIPE, HandWorkType.GRIP, List.of(CheckOutcome.MISS));
+        ItemStack raised = drop(helper, ModItems.HAMACHI_NIGIRI.get());
+        check(helper, raised.getItem() == ModItems.HAMACHI_NIGIRI.get(),
+                "no hamachi nigiri was made from the superb fillet");
+        check(helper, ModDataComponents.getQuality(raised) == Quality.FINE,
+                "a regular grip with a superb fillet was not raised to fine: "
+                        + ModDataComponents.getQuality(raised));
         helper.succeed();
     }
 
@@ -366,13 +398,16 @@ public class P2_5bNigiriGameTests {
     }
 
     private static void cut(GameTestHelper helper) {
+        cut(helper, List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT));
+    }
+
+    private static void cut(GameTestHelper helper, List<CheckOutcome> outcomes) {
         UUID worker = UUID.randomUUID();
         BlockPos absolute = helper.absolutePos(TABLE);
         PrepTableBlockEntity table = helper.getBlockEntity(TABLE);
         WorkRecordManager.start(worker, absolute, PrepTableBlock.CUT_RECIPE,
                 table.currentMaterials(), HandWorkType.CUT);
-        WorkRecordManager.complete(worker, Vec3.atCenterOf(absolute), absolute,
-                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT), table);
+        WorkRecordManager.complete(worker, Vec3.atCenterOf(absolute), absolute, outcomes, table);
     }
 
     private static void finish(GameTestHelper helper, net.minecraft.resources.ResourceLocation recipe,

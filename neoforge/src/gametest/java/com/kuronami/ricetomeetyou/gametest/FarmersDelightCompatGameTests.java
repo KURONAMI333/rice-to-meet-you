@@ -247,7 +247,7 @@ public class FarmersDelightCompatGameTests {
         helper.setBlock(TABLE, table.defaultBlockState());
         helper.setBlock(TABLE.above(), ModBlocks.PLATE.get().defaultBlockState());
 
-        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
+        Player serving = mockPlayer(helper, new ItemStack(ModItems.SALT_ONIGIRI.get()), false);
         PlayerInteractEvent.RightClickBlock served = rightClick(helper, serving, TABLE);
         verify(helper, served.isCanceled(),
                 "the candlelight table did not take the right click for the vessel above");

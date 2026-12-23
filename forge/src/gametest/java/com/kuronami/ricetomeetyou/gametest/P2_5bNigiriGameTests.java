@@ -249,7 +249,7 @@ public class P2_5bNigiriGameTests {
                 LiveFish.markFillet(fish);
             }
             table.setMaterial(fish);
-            cut(helper);
+            cut(helper, List.of(CheckOutcome.MISS));
             ItemStack fillet = drop(helper, ModItems.YELLOWTAIL_FILLET.get());
             check(helper, fillet.getItem() == ModItems.YELLOWTAIL_FILLET.get(),
                     "the whole yellowtail did not become a fillet");
@@ -266,6 +266,43 @@ public class P2_5bNigiriGameTests {
             check(helper, nigiri.getItem() == ModItems.HAMACHI_NIGIRI.get(), "no hamachi nigiri was made");
             check(helper, ModDataComponents.getQuality(nigiri) == (marked ? Quality.FINE : Quality.REGULAR),
                     "the whole fish's mark did not reach the hamachi nigiri");
+            helper.getLevel().destroyBlock(helper.absolutePos(TABLE), true);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void superbFilletPromotesGripOneStep(GameTestHelper helper) {
+        for (boolean marked : new boolean[] { false, true }) {
+            longTable(helper);
+            clearDrops(helper);
+            PrepTableBlockEntity table = ForgeTestSupport.blockEntity(helper, TABLE);
+            table.setTool(new ItemStack(ModItems.KNIFE.get()));
+            ItemStack fish = new ItemStack(ModItems.RAW_YELLOWTAIL.get());
+            FishSizes.attach(fish, new FishSizeData(1.9f, FishTier.LARGE));
+            if (marked) {
+                LiveFish.markFillet(fish);
+            }
+            table.setMaterial(fish);
+            cut(helper);
+            ItemStack fillet = drop(helper, ModItems.YELLOWTAIL_FILLET.get());
+            check(helper, fillet.getItem() == ModItems.YELLOWTAIL_FILLET.get(),
+                    "the whole yellowtail did not become a fillet");
+            check(helper, ModDataComponents.getQuality(fillet) == Quality.SUPERB,
+                    "a superb cut did not give a superb fillet");
+
+            faceTable(helper);
+            table = ForgeTestSupport.blockEntity(helper, TABLE);
+            clearDrops(helper);
+            table.setMaterial(new ItemStack(ModItems.SUSHI_RICE.get()));
+            table.setSecond(fillet);
+            finish(helper, PrepTableBlock.GRIP_RECIPE, HandWorkType.GRIP, List.of(CheckOutcome.MISS));
+            ItemStack nigiri = drop(helper, ModItems.HAMACHI_NIGIRI.get());
+            check(helper, nigiri.getItem() == ModItems.HAMACHI_NIGIRI.get(), "no hamachi nigiri was made");
+            check(helper, ModDataComponents.getQuality(nigiri) == (marked ? Quality.SUPERB : Quality.FINE),
+                    "a superb fillet did not promote the grip one step from a miss: "
+                            + ModDataComponents.getQuality(nigiri));
             helper.getLevel().destroyBlock(helper.absolutePos(TABLE), true);
         }
         helper.succeed();
@@ -362,13 +399,17 @@ public class P2_5bNigiriGameTests {
     }
 
     private static void cut(GameTestHelper helper) {
+        cut(helper, List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT));
+    }
+
+    private static void cut(GameTestHelper helper, List<CheckOutcome> outcomes) {
         UUID worker = UUID.randomUUID();
         BlockPos absolute = helper.absolutePos(TABLE);
         PrepTableBlockEntity table = ForgeTestSupport.blockEntity(helper, TABLE);
         WorkRecordManager.start(worker, absolute, PrepTableBlock.CUT_RECIPE,
                 table.currentMaterials(), HandWorkType.CUT);
         WorkRecordManager.complete(worker, Vec3.atCenterOf(absolute), absolute,
-                List.of(CheckOutcome.GREAT, CheckOutcome.GREAT, CheckOutcome.GREAT), table);
+                outcomes, table);
     }
 
     private static void finish(GameTestHelper helper, net.minecraft.resources.ResourceLocation recipe,

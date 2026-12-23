@@ -113,7 +113,7 @@ public class P2_7dChirashiGameTests {
         ItemStack bream = cutPiece(helper, ModItems.SEA_BREAM_FILLET.get());
         freshDonburi(helper);
         VesselBlockEntity vessel = helper.getBlockEntity(VESSEL);
-        placeOnVessel(helper, new ItemStack(ModItems.SUSHI_RICE.get()), 0.2D, 0.2D);
+        placeOnVessel(helper, new ItemStack(ModItems.COOKED_RICE.get()), 0.2D, 0.2D);
         placeOnVessel(helper, bream, 0.5D, 0.5D);
         ItemStack dish = vessel.contents().placedItems().get(0);
         check(helper, dish.is(ModItems.KAISENDON.get()), "without choosing chirashi the donburi made " + dish);

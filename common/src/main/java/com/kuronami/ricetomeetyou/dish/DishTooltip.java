@@ -35,6 +35,23 @@ public final class DishTooltip {
         return List.of();
     }
 
+    /** 切り身など料理以外の中間素材に品質が乗っている時、出来の段階を1行で示す。 */
+    public static List<Component> ingredientQualityLines(ItemStack stack) {
+        Quality quality = ModDataComponents.peekQuality(stack);
+        if (quality == null || quality == Quality.REGULAR) {
+            return List.of();
+        }
+        return switch (quality) {
+            case POOR -> List.of(Component.translatable("quality.rice_to_meet_you.poor")
+                    .withStyle(ChatFormatting.GRAY));
+            case FINE -> List.of(Component.translatable("quality.rice_to_meet_you.fine_ingredient")
+                    .withStyle(ChatFormatting.YELLOW));
+            case SUPERB -> List.of(Component.translatable("quality.rice_to_meet_you.superb_ingredient")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+            default -> List.of();
+        };
+    }
+
     public static List<Component> lines(List<EffectApplication> effects, boolean includeShitatsuzumi) {
         List<Component> lines = new ArrayList<>();
         for (EffectApplication effect : effects) {

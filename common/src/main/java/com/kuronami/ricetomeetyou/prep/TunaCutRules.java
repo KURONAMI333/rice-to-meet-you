@@ -17,10 +17,16 @@ public final class TunaCutRules {
     }
 
     public static Split split(FishTier tier) {
-        return switch (FishSizeRules.effective(tier)) {
+        return split(tier, false);
+    }
+
+    /** 特上で捌いた時はトロが1枚多く取れる。 */
+    public static Split split(FishTier tier, boolean superbBonus) {
+        Split base = switch (FishSizeRules.effective(tier)) {
             case SMALL -> SMALL;
             case LARGE -> LARGE;
             default -> MEDIUM;
         };
+        return superbBonus ? new Split(base.akami(), base.toro() + 1) : base;
     }
 }

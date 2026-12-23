@@ -33,7 +33,7 @@ public final class PrepSetup {
             return stack;
         });
         java.util.function.Function<CuttingRules.Result, List<ItemStack>> tunaFillets = result -> {
-            TunaCutRules.Split split = TunaCutRules.split(result.tier());
+            TunaCutRules.Split split = TunaCutRules.split(result.tier(), result.superbBonus());
             List<ItemStack> fillets = new ArrayList<>();
             fillets.add(new ItemStack(ModItems.TUNA_AKAMI_FILLET.get(), split.akami()));
             fillets.add(new ItemStack(ModItems.TUNA_TORO_FILLET.get(), split.toro()));

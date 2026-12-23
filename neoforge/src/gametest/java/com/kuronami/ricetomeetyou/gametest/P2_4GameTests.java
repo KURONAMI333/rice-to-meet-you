@@ -174,7 +174,7 @@ public class P2_4GameTests {
                 "ikejime sashimi did not start at fine");
 
         ItemStack bowl = VariableDishAssembly.assemble("donburi",
-                List.of(new ItemStack(ModItems.SUSHI_RICE.get()), piece));
+                List.of(new ItemStack(ModItems.COOKED_RICE.get()), piece));
         check(helper, bowl.getItem() == ModItems.KAISENDON.get(), "the sashimi did not make kaisendon");
         check(helper, ModDataComponents.getQuality(bowl) == Quality.FINE,
                 "kaisendon from ikejime sashimi did not start at fine");
