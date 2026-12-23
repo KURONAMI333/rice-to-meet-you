@@ -267,6 +267,18 @@ public class ThrownHarpoonEntity extends AbstractArrow {
             return;
         }
         super.playerTouch(player);
+        // 帰還中にバニラの接触回収が returnTick の距離判定より先に走っても、引き寄せたドロップを確実に渡す。
+        if (this.isRemoved() && !this.level().isClientSide()) {
+            this.deliverReeledDrops(player);
+        }
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (!this.level().isClientSide() && !this.reeledDropIds.isEmpty()) {
+            this.releaseReeledDrops();
+        }
+        super.remove(reason);
     }
 
     private void giveBack(Player owner) {

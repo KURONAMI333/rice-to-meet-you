@@ -298,17 +298,28 @@ public class VesselBlock extends Block implements EntityBlock {
                 //?}
             }
         }
-        return placeOn(level, pos, vessel, stack, player, hit)
-                //? if >=1.21.11 {
-                /* ? InteractionResult.SUCCESS
-                *///?} else {
-                ? ItemInteractionResult.SUCCESS
-                //?}
-                //? if >=1.21.11 {
-                /* : InteractionResult.TRY_WITH_EMPTY_HAND;
-                *///?} else {
-                : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-                //?}
+        if (placeOn(level, pos, vessel, stack, player, hit)) {
+            //? if >=1.21.11 {
+            /* return InteractionResult.SUCCESS;
+            *///?} else {
+            return ItemInteractionResult.SUCCESS;
+            //?}
+        }
+        // アイテムを持ったまま配置を拒否された器に中身がある時は、素手扱いへ落ちて誤食しないようにする。
+        if (!stack.isEmpty() && !vessel.contents().isEmpty()) {
+            //? if >=1.21.11 {
+            /* return InteractionResult.PASS;
+            *///?} else if >=1.21 {
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            //?} else {
+            /* return InteractionResult.PASS;
+            *///?}
+        }
+        //? if >=1.21.11 {
+        /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+        *///?} else {
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        //?}
     }
 
     private static boolean pourHotWater(Level level, BlockPos pos, VesselBlockEntity vessel, ItemStack stack,
@@ -359,12 +370,6 @@ public class VesselBlock extends Block implements EntityBlock {
             return false;
         }
         var fixed = BowlAssembly.match(vessel.definition().id(), vessel.contents().placedItems());
-        if (fixed != null && !fixed.id().equals(vessel.selectedDish())
-                && BowlAssembly.isPartwayTo(vessel.selectedDish(), vessel.contents().placedItems())) {
-            // メニューで選んだ品の途中。途中の形が別の品と同じでも、まだ盛り付けを終えない。
-            vessel.markChanged();
-            return true;
-        }
         ItemStack assembled = fixed != null
                 ? BowlAssembly.assemble(fixed, vessel.contents().placedItems())
                 : com.kuronami.ricetomeetyou.dish.VariableDishAssembly.assemble(
@@ -489,8 +494,10 @@ public class VesselBlock extends Block implements EntityBlock {
             return false;
         }
         if (!isEdible(eaten)) {
-            // 器に置いた食べ物でない物（石など）は食べずに手元へ返す（R1 C: 無効果で消えていた）。
-            give(player, eaten);
+            // 注いだ熱湯（注いだ時点で空瓶を返却済み）やラーメンの残汁はアイテムとして返さず器から空けるだけにする。
+            if (!MatchaMixing.isHotWater(eaten) && !BowlAssembly.isBroth(eaten)) {
+                give(player, eaten);
+            }
             vessel.markChanged();
             return true;
         }
@@ -581,7 +588,9 @@ public class VesselBlock extends Block implements EntityBlock {
             return false;
         }
         vessel.markChanged();
-        give(player, taken);
+        if (!MatchaMixing.isHotWater(taken) && !BowlAssembly.isBroth(taken)) {
+            give(player, taken);
+        }
         return true;
     }
 

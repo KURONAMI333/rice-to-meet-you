@@ -63,10 +63,19 @@ public final class QualityRules {
 
     /**
      * 綺麗に捌いた切り身などの上物素材を使った時の出来ボーナス。
-     * 不出来は救済しないが、上以上の素材なら「並→上」、特上の素材なら「上→特上」へ1段引き上げる。
+     * 不出来は作業側・素材側とも救済せず不出来のままにする。
+     * 上以上の素材なら「並→上」、特上の素材なら「上→特上」へ1段引き上げる。
      */
     public static Quality applyIngredientBonus(Quality dishQuality, Quality... ingredientQualities) {
-        if (dishQuality == null || dishQuality == Quality.POOR || dishQuality == Quality.SUPERB || AUTO_PATH.get()) {
+        if (dishQuality == null || dishQuality == Quality.POOR) {
+            return dishQuality;
+        }
+        for (Quality q : ingredientQualities) {
+            if (q == Quality.POOR) {
+                return Quality.POOR;
+            }
+        }
+        if (dishQuality == Quality.SUPERB || AUTO_PATH.get()) {
             return dishQuality;
         }
         Quality best = highest(ingredientQualities);

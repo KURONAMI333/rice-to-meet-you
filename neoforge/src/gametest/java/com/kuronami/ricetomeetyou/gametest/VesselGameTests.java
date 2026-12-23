@@ -167,7 +167,7 @@ public class VesselGameTests {
         Player player = mockPlayer(helper, new ItemStack(ModItems.SALMON_NIGIRI.get()), false);
         check(helper, state.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
                 player, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos),extra))
-                == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION,
+                == ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION,
                 "sushi geta accepted a dish beyond capacity");
         VesselBlockEntity vessel = helper.getBlockEntity(pos);
         check(helper, vessel.contents().count() == VesselCatalog.SUSHI_GETA.capacity(),
@@ -311,7 +311,7 @@ public class VesselGameTests {
         Player second = mockPlayer(helper, new ItemStack(dish), false);
         check(helper, state.useItemOn(second.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
                 second, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(pos), uv(1, definition)))
-                == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION,
+                == ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION,
                 definition.id() + " accepted a second dish");
         check(helper, vessel.contents().count() == 1, definition.id() + " changed count after a refused dish");
         Player eater = mockPlayer(helper, ItemStack.EMPTY, false);

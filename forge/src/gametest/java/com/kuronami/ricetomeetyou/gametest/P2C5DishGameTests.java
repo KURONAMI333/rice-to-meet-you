@@ -367,7 +367,8 @@ public class P2C5DishGameTests {
         check(helper, !tessa.isEmpty(), "cutting a pufferfish fillet gave no tessa");
         check(helper, ModDataComponents.get(tessa, ModDataComponents.POISON) != null
                 && ModDataComponents.get(tessa, ModDataComponents.POISON).poisonous(), "tessa did not inherit the poison mark");
-        check(helper, ModDataComponents.getQuality(tessa) == Quality.SUPERB, "tessa lost the work quality");
+        check(helper, ModDataComponents.getQuality(tessa) == Quality.POOR,
+                "poor poisonous fillet must not be rescued to higher quality");
 
         Player eater = placeAndEat(helper, tessa, ModBlocks.PLATE.get(), VesselCatalog.PLATE);
         check(helper, eater.hasEffect(MobEffects.POISON), "eating poisonous tessa did not apply poison");

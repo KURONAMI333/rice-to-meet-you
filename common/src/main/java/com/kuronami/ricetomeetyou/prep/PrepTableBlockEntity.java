@@ -415,7 +415,8 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
                 if (LiveFish.hasIkejime(this.material)) {
                     LiveFish.markFillet(fillet);
                 }
-                if (PrepTags.isFillet(fillet) && ModDataComponents.peekQuality(fillet) == null) {
+                if (PrepTags.isFillet(fillet) && filletQuality != Quality.REGULAR
+                        && ModDataComponents.peekQuality(fillet) == null) {
                     ModDataComponents.setQuality(fillet, filletQuality);
                 }
             }

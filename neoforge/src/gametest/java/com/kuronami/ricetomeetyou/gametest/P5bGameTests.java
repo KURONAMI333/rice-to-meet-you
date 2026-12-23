@@ -291,12 +291,12 @@ public class P5bGameTests {
         Player extra = mockPlayer(helper, new ItemStack(ModItems.TSUKIMI_DANGO.get()));
         check(helper, state.useItemOn(extra.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
                 extra, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(POS), 0.5F, 0.5F))
-                == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION, "sanpou accepted a sixteenth dango");
+                == ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION, "sanpou accepted a sixteenth dango");
 
         Player foreign = mockPlayer(helper, new ItemStack(ModItems.DANGO.get()));
         check(helper, state.useItemOn(foreign.getItemInHand(InteractionHand.MAIN_HAND), helper.getLevel(),
                 foreign, InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(POS), 0.5F, 0.5F))
-                == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION, "sanpou accepted a plain dango");
+                == ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION, "sanpou accepted a plain dango");
         check(helper, vessel.contents().count() == 15, "a refused placement changed the contents");
 
         Player eater = mockPlayer(helper, ItemStack.EMPTY);

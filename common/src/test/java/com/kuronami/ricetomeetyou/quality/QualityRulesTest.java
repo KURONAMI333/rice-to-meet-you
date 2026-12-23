@@ -100,6 +100,8 @@ class QualityRulesTest {
         assertEquals(Quality.SUPERB, QualityRules.applyIngredientBonus(Quality.FINE, Quality.SUPERB));
         assertEquals(Quality.FINE, QualityRules.applyIngredientBonus(Quality.FINE, Quality.FINE));
         assertEquals(Quality.POOR, QualityRules.applyIngredientBonus(Quality.POOR, Quality.SUPERB));
+        assertEquals(Quality.POOR, QualityRules.applyIngredientBonus(Quality.SUPERB, Quality.POOR));
+        assertEquals(Quality.POOR, QualityRules.applyIngredientBonus(Quality.FINE, Quality.POOR));
         assertEquals(Quality.REGULAR, QualityRules.applyIngredientBonus(Quality.REGULAR, Quality.REGULAR, null));
     }
 }

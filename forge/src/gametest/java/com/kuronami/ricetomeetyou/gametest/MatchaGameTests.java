@@ -140,8 +140,9 @@ public class MatchaGameTests {
         check(helper, vessel.contents().count() == 1, "taking the powder also removed the water");
         taker.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         check(helper, ForgeTestSupport.noItemUse(state, helper.getLevel(), taker, hitAt(helper.absolutePos(CHAWAN), 0.5F, 0.1F)) == InteractionResult.SUCCESS,
-                "the water was not taken back");
-        check(helper, hasItem(taker, ModItems.HOT_WATER.get()), "the water did not reach the hand");
+                "the water was not emptied");
+        check(helper, !hasItem(taker, ModItems.HOT_WATER.get()),
+                "taking poured hot water must not duplicate a bottle");
         check(helper, vessel.contents().isEmpty(), "the chawan was not emptied");
         helper.succeed();
     }

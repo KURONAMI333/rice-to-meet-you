@@ -454,7 +454,7 @@
   "item.rice_to_meet_you.boiled_udon": "ゆでたうどん",
   "item.rice_to_meet_you.boiled_noodles_medium": "ゆでた中太麺",
   "quality.rice_to_meet_you.poor": "不出来",
-  "quality.rice_to_meet_you.fine_ingredient": "上物（料理の出来が1段上がる）",
+  "quality.rice_to_meet_you.fine_ingredient": "上物（並の料理が上になる）",
   "quality.rice_to_meet_you.superb_ingredient": "特上物（料理の出来が1段上がる）",
   "screen.rice_to_meet_you.order_sheet": "注文用紙",
   "screen.rice_to_meet_you.order_sheet.done": "これで注文",
