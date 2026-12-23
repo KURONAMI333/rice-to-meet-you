@@ -13,16 +13,16 @@
       "model": "rice_to_meet_you:block/sushi_geta"
     },
     "facing=north,sink=4": {
-      "model": "rice_to_meet_you:block/sushi_geta"
+      "model": "rice_to_meet_you:block/sushi_geta_sink4"
     },
     "facing=north,sink=5": {
-      "model": "rice_to_meet_you:block/sushi_geta"
+      "model": "rice_to_meet_you:block/sushi_geta_sink5"
     },
     "facing=north,sink=6": {
-      "model": "rice_to_meet_you:block/sushi_geta"
+      "model": "rice_to_meet_you:block/sushi_geta_sink6"
     },
     "facing=north,sink=7": {
-      "model": "rice_to_meet_you:block/sushi_geta"
+      "model": "rice_to_meet_you:block/sushi_geta_sink7"
     },
     "facing=north,sink=8": {
       "model": "rice_to_meet_you:block/sushi_geta_sink8"
@@ -65,19 +65,19 @@
       "y": 90
     },
     "facing=east,sink=4": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink4",
       "y": 90
     },
     "facing=east,sink=5": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink5",
       "y": 90
     },
     "facing=east,sink=6": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink6",
       "y": 90
     },
     "facing=east,sink=7": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink7",
       "y": 90
     },
     "facing=east,sink=8": {
@@ -129,19 +129,19 @@
       "y": 180
     },
     "facing=south,sink=4": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink4",
       "y": 180
     },
     "facing=south,sink=5": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink5",
       "y": 180
     },
     "facing=south,sink=6": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink6",
       "y": 180
     },
     "facing=south,sink=7": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink7",
       "y": 180
     },
     "facing=south,sink=8": {
@@ -193,19 +193,19 @@
       "y": 270
     },
     "facing=west,sink=4": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink4",
       "y": 270
     },
     "facing=west,sink=5": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink5",
       "y": 270
     },
     "facing=west,sink=6": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink6",
       "y": 270
     },
     "facing=west,sink=7": {
-      "model": "rice_to_meet_you:block/sushi_geta",
+      "model": "rice_to_meet_you:block/sushi_geta_sink7",
       "y": 270
     },
     "facing=west,sink=8": {

@@ -169,6 +169,8 @@ public final class ModItems {
             ITEMS.register("dish_cabinet", () -> new BlockItem(ModBlocks.DISH_CABINET.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> TATAMI =
             ITEMS.register("tatami", () -> new BlockItem(ModBlocks.TATAMI.get(), BlockItemProperties.of()));
+    public static final RegistryHolder<Item> TATAMI_BLOCK =
+            ITEMS.register("tatami_block", () -> new BlockItem(ModBlocks.TATAMI_BLOCK.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> NOREN_SUSHI =
             ITEMS.register("noren_sushi", () -> new BlockItem(ModBlocks.NOREN_SUSHI.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> NOREN_RAMEN =

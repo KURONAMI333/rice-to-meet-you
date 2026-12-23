@@ -64,8 +64,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class VesselBlock extends Block implements EntityBlock {
 
-    /** 上面がこの高さ（1/16）以下の台の上では、器を台の上面まで下げる。座卓の天板は 8/16。 */
-    public static final int LOW_TOP_PIXELS = 8;
+    /** 上面がこの高さ（1/16）以下の台の上では、器を台の上面まで下げる。座卓（8/16）・縁台（8.5/16）・重ね座布団（最大12/16）に対応。 */
+    public static final int LOW_TOP_PIXELS = 12;
 
     /** 下げる量の上限（1/16）。上面が 1/16 の敷物の上で 15。 */
     public static final int MAX_SINK = 15;

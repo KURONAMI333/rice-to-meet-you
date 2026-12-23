@@ -1,0 +1,103 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "top": "rice_to_meet_you:block/sushi_geta_top",
+    "side": "rice_to_meet_you:block/sushi_geta_side",
+    "bottom": "rice_to_meet_you:block/sushi_geta_bottom",
+    "particle": "rice_to_meet_you:block/sushi_geta_top"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        -2,
+        4
+      ],
+      "to": [
+        15,
+        -1,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#bottom"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        -4,
+        4
+      ],
+      "to": [
+        4,
+        -2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#bottom",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        -4,
+        4
+      ],
+      "to": [
+        14,
+        -2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#bottom",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

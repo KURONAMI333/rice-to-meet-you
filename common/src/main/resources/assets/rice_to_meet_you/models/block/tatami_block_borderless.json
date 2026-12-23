@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "mat": "rice_to_meet_you:block/furniture/mat_tatami",
+    "wood": "rice_to_meet_you:block/furniture/mat_wood",
+    "particle": "rice_to_meet_you:block/furniture/mat_tatami"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 14, 16],
+      "faces": {
+        "north": {"uv": [0, 2, 16, 16], "texture": "#wood", "cullface": "north"},
+        "south": {"uv": [0, 2, 16, 16], "texture": "#wood", "cullface": "south"},
+        "west":  {"uv": [0, 2, 16, 16], "texture": "#wood", "cullface": "west"},
+        "east":  {"uv": [0, 2, 16, 16], "texture": "#wood", "cullface": "east"},
+        "down":  {"uv": [0, 0, 16, 16], "texture": "#wood", "cullface": "down"}
+      }
+    },
+    {
+      "from": [0, 14, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 2], "texture": "#mat", "cullface": "north"},
+        "south": {"uv": [0, 0, 16, 2], "texture": "#mat", "cullface": "south"},
+        "west":  {"uv": [0, 0, 16, 2], "texture": "#mat", "cullface": "west"},
+        "east":  {"uv": [0, 0, 16, 2], "texture": "#mat", "cullface": "east"},
+        "up":    {"uv": [0, 0, 16, 16], "texture": "#mat", "cullface": "up"}
+      }
+    }
+  ]
+}

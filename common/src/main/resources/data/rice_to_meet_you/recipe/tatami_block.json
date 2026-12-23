@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "PPP"
+  ],
+  "key": {
+    "W": { "item": "minecraft:wheat" },
+    "P": { "tag": "minecraft:planks" }
+  },
+  "result": { "id": "rice_to_meet_you:tatami_block", "count": 3 }
+}

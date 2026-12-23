@@ -26,10 +26,12 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 薄い床。畳の縁（heri）は向かい合う2辺にだけ走るので、置いた向きで縁の向きが変わる。
+ * 畳。薄型のカーペット型（{@code fullBlock=false}）とフルブロック型（{@code fullBlock=true}）の両方を扱う。
+ * 畳の縁（heri）は向かい合う2辺にだけ走るので、置いた向きで縁の向きが変わる。
  * ハサミまたはしゃがみ素手右クリックで縁あり／縁なし（琉球畳）を切り替えられる。
  */
 public final class TatamiBlock extends Block {
@@ -37,13 +39,24 @@ public final class TatamiBlock extends Block {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     public static final BooleanProperty BORDERLESS = BooleanProperty.create("borderless");
 
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 2, 16);
+    private final boolean fullBlock;
 
     public TatamiBlock() {
-        super(Properties.of().strength(0.4F).sound(SoundType.GRASS).noOcclusion());
+        this(false);
+    }
+
+    public TatamiBlock(boolean fullBlock) {
+        super(fullBlock
+                ? Properties.of().strength(0.6F).sound(SoundType.GRASS)
+                : Properties.of().strength(0.4F).sound(SoundType.GRASS).noOcclusion());
+        this.fullBlock = fullBlock;
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(AXIS, Direction.Axis.X)
                 .setValue(BORDERLESS, false));
+    }
+
+    public boolean isFullBlockTatami() {
+        return this.fullBlock;
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -51,7 +64,9 @@ public final class TatamiBlock extends Block {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel("tatami");
+        return this.fullBlock
+                ? Shapes.block()
+                : com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes.forModel("tatami");
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {

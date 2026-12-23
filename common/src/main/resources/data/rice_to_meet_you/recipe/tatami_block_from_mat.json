@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "T",
+    "P"
+  ],
+  "key": {
+    "T": { "item": "rice_to_meet_you:tatami" },
+    "P": { "tag": "minecraft:planks" }
+  },
+  "result": { "id": "rice_to_meet_you:tatami_block", "count": 1 }
+}

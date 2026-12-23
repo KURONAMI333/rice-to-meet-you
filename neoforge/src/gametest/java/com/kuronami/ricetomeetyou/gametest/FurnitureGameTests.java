@@ -443,11 +443,22 @@ public class FurnitureGameTests {
         check(helper, useOn(helper, ePos, player, shears), "shearing endai cloth failed");
         check(helper, !helper.getBlockState(ePos).getValue(EndaiBlock.CLOTH), "endai cloth was not removed");
 
-        // 4. 畳の縁なし切替
+        // 4. 畳カーペット & 畳フルブロックの形状・回転・縁なし切替
         BlockPos tPos = new BlockPos(2, 1, 2);
         helper.setBlock(tPos, ModBlocks.TATAMI.get().defaultBlockState());
-        check(helper, useOn(helper, tPos, player, shears), "toggling tatami borderless failed");
-        check(helper, helper.getBlockState(tPos).getValue(TatamiBlock.BORDERLESS), "tatami did not turn borderless");
+        check(helper, useOn(helper, tPos, player, shears), "toggling tatami carpet borderless failed");
+        check(helper, helper.getBlockState(tPos).getValue(TatamiBlock.BORDERLESS), "tatami carpet did not turn borderless");
+        BlockPos tbPos = new BlockPos(2, 1, 0);
+        helper.setBlock(tbPos, ModBlocks.TATAMI_BLOCK.get().defaultBlockState());
+        AABB tbBounds = helper.getBlockState(tbPos).getShape(helper.getLevel(), helper.absolutePos(tbPos)).bounds();
+        check(helper, near(tbBounds.maxY, 1.0D) && near(tbBounds.maxX, 1.0D) && near(tbBounds.maxZ, 1.0D),
+                "tatami_block is not a full cube: " + tbBounds);
+        check(helper, helper.getBlockState(tbPos).rotate(Rotation.CLOCKWISE_90).getValue(TatamiBlock.AXIS) == Direction.Axis.Z,
+                "tatami_block did not rotate axis");
+        check(helper, useOn(helper, tbPos, player, shears), "toggling tatami_block borderless failed");
+        check(helper, helper.getBlockState(tbPos).getValue(TatamiBlock.BORDERLESS), "tatami_block did not turn borderless");
+        helper.getLevel().destroyBlock(helper.absolutePos(tbPos), true);
+        helper.assertItemEntityPresent(ModItems.TATAMI_BLOCK.get(), tbPos, 2.0);
 
         // 5. 赤ちょうちん点灯/消灯＆染色
         BlockPos lPos = new BlockPos(0, 1, 2);

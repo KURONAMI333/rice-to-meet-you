@@ -35,7 +35,7 @@ public final class CreativeTabOrder {
     private static final List<String> TIER5 = List.of(
             "sushi_counter", "ramen_counter", "yatai", "ticket_machine",
             "noren_sushi", "noren_ramen", "noren_sweets", "noren_plain",
-            "red_lantern", "partition", "tatami", "zataku", "zabuton",
+            "red_lantern", "partition", "tatami_block", "tatami", "zataku", "zabuton",
             "endai", "nodate_gasa", "sink", "tool_rack",
             "basket", "rice_bin", "jar", "fish_box", "hanging", "dish_cabinet",
             "fish_tank", "iso_tub", "octopus_pot", "fishing_net");

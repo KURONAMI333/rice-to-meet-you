@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "axis=x,borderless=false": { "model": "rice_to_meet_you:block/tatami_block" },
+    "axis=z,borderless=false": { "model": "rice_to_meet_you:block/tatami_block", "y": 90 },
+    "axis=x,borderless=true":  { "model": "rice_to_meet_you:block/tatami_block_borderless" },
+    "axis=z,borderless=true":  { "model": "rice_to_meet_you:block/tatami_block_borderless", "y": 90 }
+  }
+}
