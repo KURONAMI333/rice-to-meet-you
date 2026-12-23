@@ -54,12 +54,16 @@ public abstract class EffectTooltipMixin {
         MobEffectInstance hovered = riceToMeetYou$findEffect(lines);
         if (hovered != null) {
             List<Component> description = WashokuEffectTooltip.descriptionLines(hovered, Minecraft.getInstance().font);
+            List<Component> augmented = new ArrayList<>(lines);
+            if (!augmented.isEmpty()) {
+                augmented.set(0, WashokuEffectTooltip.styleWashokuTitle(hovered, augmented.get(0)));
+            }
             if (!description.isEmpty()) {
-                List<Component> augmented = new ArrayList<>(lines);
                 augmented.addAll(description);
                 riceToMeetYou$compactDescriptionAdded = true;
                 return augmented;
             }
+            return augmented;
         }
         return lines;
     }
@@ -106,7 +110,7 @@ public abstract class EffectTooltipMixin {
             return;
         }
         MobEffectInstance hovered = visible.get(row);
-        List<Component> lines = WashokuEffectTooltip.descriptionLines(hovered, mc.font);
+        List<Component> lines = WashokuEffectTooltip.wideTooltipLines(hovered, mc.font);
         if (!lines.isEmpty()) {
             WashokuEffectTooltip.renderClamped(graphics, mc.font, lines, i, 120, rowTop + row * k);
         }

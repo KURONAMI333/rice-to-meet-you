@@ -44,10 +44,17 @@ public final class EffectTooltipEvents {
         }
         //?}
         MobEffectInstance instance = event.getEffectInstance();
+        if (!WashokuEffectTooltip.isWashokuEffect(instance)) {
+            return;
+        }
+        List<Component> tooltip = event.getTooltip();
+        if (!tooltip.isEmpty()) {
+            tooltip.set(0, WashokuEffectTooltip.styleWashokuTitle(instance, tooltip.get(0)));
+        }
         Font font = Minecraft.getInstance().font;
         List<Component> lines = WashokuEffectTooltip.descriptionLines(instance, font);
         if (!lines.isEmpty()) {
-            event.getTooltip().addAll(lines);
+            tooltip.addAll(lines);
             //? if <26.1 {
             compactDescriptionAdded = true;
             //?}
@@ -104,7 +111,7 @@ public final class EffectTooltipEvents {
             return;
         }
         MobEffectInstance hovered = visible.get(row);
-        List<Component> lines = WashokuEffectTooltip.descriptionLines(hovered, mc.font);
+        List<Component> lines = WashokuEffectTooltip.wideTooltipLines(hovered, mc.font);
         if (!lines.isEmpty()) {
             WashokuEffectTooltip.renderClamped(event.getGuiGraphics(), mc.font, lines, i, 120,
                     rowTop + row * k);

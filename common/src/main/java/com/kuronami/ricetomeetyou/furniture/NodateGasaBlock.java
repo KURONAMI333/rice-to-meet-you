@@ -28,18 +28,20 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 野点傘。置く飾りで、光は出さない。
+ * のだて傘。高さ 3 ブロック・幅 3×3 フルサイズの大傘。
  *
- * <p>傘はモデルで上へ伸ばす（モデルの座標は y 32 まで）。根本のマスには柱の下半分の当たり判定だけを
- * 持ち、傘と柱の上半分は真上と周囲 8 マスの {@link NodateGasaPartBlock} が見えない当たり判定を
- * 受け持つ。根本を置くと、真上のマスに CENTER、周囲の空いたマスに方角ごとのパーツを置く。
+ * <p>根本（y+0）は台座と下柱、y+1 は中柱（{@link NodateGasaPartBlock.PartSlot#POLE}、周囲は空洞で人が余裕で下に入れる）、
+ * y+2 の中央（{@code CENTER}）が大傘本体を描画し、周囲 8 マスが見えない当たり判定を受け持つ。
  */
 public final class NodateGasaBlock extends Block {
 
-    private static final VoxelShape SHAPE = Block.box(7, 0, 7, 9, 16, 9);
+    private static final VoxelShape SHAPE = Shapes.or(
+            Block.box(5, 0, 5, 11, 2, 11),
+            Block.box(7, 2, 7, 9, 16, 9)).optimize();
 
     public NodateGasaBlock() {
         super(Properties.of().strength(0.8F).sound(SoundType.WOOD).noOcclusion()
@@ -61,26 +63,40 @@ public final class NodateGasaBlock extends Block {
         return SHAPE;
     }
 
-    /** 真上のマス（傘の中央）が置換でき、ワールドの上端を越えない時だけ置ける。 */
+    /** 中柱（y+1）と傘中央（y+2）の両方が置換でき、ワールドの上端を越えない時だけ置ける。 */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
-        BlockPos above = context.getClickedPos().above();
-        if (level.isOutsideBuildHeight(above)) {
+        BlockPos mid = context.getClickedPos().above(1);
+        BlockPos top = context.getClickedPos().above(2);
+        if (level.isOutsideBuildHeight(mid) || level.isOutsideBuildHeight(top)) {
             return null;
         }
-        if (!level.getBlockState(above).canBeReplaced(context)) {
+        if (!level.getBlockState(mid).canBeReplaced(context) || !level.getBlockState(top).canBeReplaced(context)) {
             return null;
         }
         return FurnitureColors.withPlacementColor(this.defaultBlockState(), context);
     }
 
     /** 染料の右クリックで傘の色を替える（傘のパーツからの右クリックも根本のここへ転送される）。 */
+    private static boolean tryDyeAndSync(Level level, BlockPos pos, BlockState state, Player player, ItemStack stack) {
+        if (!FurnitureColors.tryDye(level, pos, state, player, stack)) {
+            return false;
+        }
+        if (!level.isClientSide()) {
+            BlockState updated = level.getBlockState(pos);
+            if (updated.getBlock() instanceof NodateGasaBlock) {
+                NodateGasaPartBlock.syncOwnPartsColor(level, pos, updated.getValue(FurnitureColors.COLOR));
+            }
+        }
+        return true;
+    }
+
     //? if >=1.21.11 {
     /*@Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
-        if (FurnitureColors.tryDye(level, pos, state, player, stack)) {
+        if (tryDyeAndSync(level, pos, state, player, stack)) {
             return InteractionResult.SUCCESS;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
@@ -89,7 +105,7 @@ public final class NodateGasaBlock extends Block {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
-        if (FurnitureColors.tryDye(level, pos, state, player, stack)) {
+        if (tryDyeAndSync(level, pos, state, player, stack)) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
@@ -98,7 +114,7 @@ public final class NodateGasaBlock extends Block {
     /*@Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        if (FurnitureColors.tryDye(level, pos, state, player, player.getItemInHand(hand))) {
+        if (tryDyeAndSync(level, pos, state, player, player.getItemInHand(hand))) {
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
         return super.use(state, level, pos, player, hand, hit);
@@ -131,22 +147,31 @@ public final class NodateGasaBlock extends Block {
         if (level.isClientSide()) {
             return;
         }
+        DyeColor color = state.getValue(FurnitureColors.COLOR);
         Block partBlock = ModBlocks.NODATE_GASA_PART.get();
-        BlockPos above = pos.above();
-        level.setBlock(above, partBlock.defaultBlockState()
-                .setValue(NodateGasaPartBlock.SLOT, NodateGasaPartBlock.PartSlot.CENTER), Block.UPDATE_ALL);
+        BlockState poleState = partBlock.defaultBlockState()
+                .setValue(NodateGasaPartBlock.SLOT, NodateGasaPartBlock.PartSlot.POLE)
+                .setValue(FurnitureColors.COLOR, color);
+        level.setBlock(pos.above(1), poleState, Block.UPDATE_ALL);
+
+        BlockState centerState = partBlock.defaultBlockState()
+                .setValue(NodateGasaPartBlock.SLOT, NodateGasaPartBlock.PartSlot.CENTER)
+                .setValue(FurnitureColors.COLOR, color);
+        level.setBlock(pos.above(2), centerState, Block.UPDATE_ALL);
+
         for (NodateGasaPartBlock.PartSlot slot : NodateGasaPartBlock.PartSlot.values()) {
-            if (slot == NodateGasaPartBlock.PartSlot.CENTER) {
+            if (slot == NodateGasaPartBlock.PartSlot.POLE || slot == NodateGasaPartBlock.PartSlot.CENTER) {
                 continue;
             }
-            BlockPos partPos = pos.offset(slot.dx, 1, slot.dz);
+            BlockPos partPos = pos.offset(slot.dx, slot.dy, slot.dz);
             if (level.isOutsideBuildHeight(partPos)) {
                 continue;
             }
             BlockState existing = level.getBlockState(partPos);
             if (existing.isAir() || existing.canBeReplaced()) {
                 level.setBlock(partPos, partBlock.defaultBlockState()
-                        .setValue(NodateGasaPartBlock.SLOT, slot), Block.UPDATE_ALL);
+                        .setValue(NodateGasaPartBlock.SLOT, slot)
+                        .setValue(FurnitureColors.COLOR, color), Block.UPDATE_ALL);
             }
         }
     }

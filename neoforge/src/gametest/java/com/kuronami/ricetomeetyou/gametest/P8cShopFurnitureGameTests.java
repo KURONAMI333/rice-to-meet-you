@@ -295,10 +295,10 @@ public class P8cShopFurnitureGameTests {
         helper.setBlock(TABLE, block);
         BlockState state = helper.getBlockState(TABLE);
         AABB bounds = state.getCollisionShape(helper.getLevel(), helper.absolutePos(TABLE)).bounds();
-        check(helper, near(bounds.maxX - bounds.minX, 2.0D / 16.0D),
-                "the nodate parasol collision is wider than its pole: " + bounds);
-        check(helper, near(bounds.maxZ - bounds.minZ, 2.0D / 16.0D),
-                "the nodate parasol collision is deeper than its pole: " + bounds);
+        check(helper, near(bounds.maxX - bounds.minX, 6.0D / 16.0D),
+                "the nodate parasol base stand width does not match 6/16: " + bounds);
+        check(helper, near(bounds.maxZ - bounds.minZ, 6.0D / 16.0D),
+                "the nodate parasol base stand depth does not match 6/16: " + bounds);
         check(helper, near(bounds.maxY, 1.0D), "the nodate parasol collision is taller than one block: " + bounds);
         check(helper, state.getLightEmission() == 0, "the nodate parasol emits light");
 

@@ -17,7 +17,7 @@ public final class FabricRenderLayers {
     private static final Set<String> CUTOUT = Set.of(
             "adzuki_crop", "amanori", "buckwheat_crop", "cabbage_crop", "chili_crop",
             "clam", "daikon_crop", "dish_cabinet", "endai", "fishing_net",
-            "garlic_crop", "ginger_crop", "glutinous_rice_crop", "grill", "nodate_gasa",
+            "garlic_crop", "ginger_crop", "glutinous_rice_crop", "grill", "nodate_gasa", "nodate_gasa_part",
             "noren_plain", "noren_ramen", "noren_sushi", "noren_sweets", "onion_crop",
             "partition", "ramen_counter", "red_lantern", "rice_crop", "scallion_crop",
             "scallop", "sink", "soybean_crop", "strawberry_crop", "sushi_counter",

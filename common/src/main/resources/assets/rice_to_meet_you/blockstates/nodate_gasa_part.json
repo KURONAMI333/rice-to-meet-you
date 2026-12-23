@@ -1,31 +1,27 @@
 {
-  "variants": {
-    "slot=center": {
-      "model": "rice_to_meet_you:block/nodate_gasa_part"
+  "multipart": [
+    {
+      "when": { "slot": "pole" },
+      "apply": { "model": "rice_to_meet_you:block/nodate_gasa_pole" }
     },
-    "slot=north": {
-      "model": "rice_to_meet_you:block/nodate_gasa_part"
+    {
+      "when": { "slot": "center" },
+      "apply": { "model": "rice_to_meet_you:block/nodate_gasa_canopy" }
     },
-    "slot=south": {
-      "model": "rice_to_meet_you:block/nodate_gasa_part"
-    },
-    "slot=east": {
-      "model": "rice_to_meet_you:block/nodate_gasa_part"
-    },
-    "slot=west": {
-      "model": "rice_to_meet_you:block/nodate_gasa_part"
-    },
-    "slot=north_west": {
-      "model": "rice_to_meet_you:block/nodate_gasa_part"
-    },
-    "slot=north_east": {
-      "model": "rice_to_meet_you:block/nodate_gasa_part"
-    },
-    "slot=south_west": {
-      "model": "rice_to_meet_you:block/nodate_gasa_part"
-    },
-    "slot=south_east": {
-      "model": "rice_to_meet_you:block/nodate_gasa_part"
+    {
+      "when": {
+        "OR": [
+          { "slot": "north" },
+          { "slot": "south" },
+          { "slot": "east" },
+          { "slot": "west" },
+          { "slot": "north_west" },
+          { "slot": "north_east" },
+          { "slot": "south_west" },
+          { "slot": "south_east" }
+        ]
+      },
+      "apply": { "model": "rice_to_meet_you:block/nodate_gasa_part" }
     }
-  }
+  ]
 }

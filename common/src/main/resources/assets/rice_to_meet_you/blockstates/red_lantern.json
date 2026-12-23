@@ -1,6 +1,61 @@
 {
-  "variants": {
-    "hanging=false": { "model": "rice_to_meet_you:block/red_lantern" },
-    "hanging=true": { "model": "rice_to_meet_you:block/red_lantern_hanging" }
-  }
+  "multipart": [
+    {
+      "when": {
+        "wall": "false",
+        "hanging": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/red_lantern"
+      }
+    },
+    {
+      "when": {
+        "wall": "false",
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/red_lantern_hanging"
+      }
+    },
+    {
+      "when": {
+        "wall": "true",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/red_lantern_wall"
+      }
+    },
+    {
+      "when": {
+        "wall": "true",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/red_lantern_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "wall": "true",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/red_lantern_wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "wall": "true",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/red_lantern_wall",
+        "y": 270
+      }
+    }
+  ]
 }

@@ -37,6 +37,10 @@ public final class PartitionBlock extends Block {
     //?}
     public static final BooleanProperty LEFT = BooleanProperty.create("left");
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
+    public static final BooleanProperty FRONT = BooleanProperty.create("front");
+    public static final BooleanProperty BACK = BooleanProperty.create("back");
+    public static final BooleanProperty UP = BooleanProperty.create("up");
+    public static final BooleanProperty DOWN = BooleanProperty.create("down");
 
     /** 面が北／南を向く板（z 方向に 2/16）。 */
     private static final VoxelShape Z_THIN_BOARD = Block.box(0, 0, 7, 16, 16, 9);
@@ -48,11 +52,15 @@ public final class PartitionBlock extends Block {
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(LEFT, false)
-                .setValue(RIGHT, false));
+                .setValue(RIGHT, false)
+                .setValue(FRONT, false)
+                .setValue(BACK, false)
+                .setValue(UP, false)
+                .setValue(DOWN, false));
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LEFT, RIGHT);
+        builder.add(FACING, LEFT, RIGHT, FRONT, BACK, UP, DOWN);
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -66,12 +74,15 @@ public final class PartitionBlock extends Block {
         return state
                 .setValue(LEFT, this.connects(level.getBlockState(pos.relative(facing.getClockWise())), facing))
                 .setValue(RIGHT, this.connects(level.getBlockState(pos.relative(facing.getCounterClockWise())),
-                        facing));
+                        facing))
+                .setValue(FRONT, this.connects(level.getBlockState(pos.relative(facing)), facing))
+                .setValue(BACK, this.connects(level.getBlockState(pos.relative(facing.getOpposite())), facing))
+                .setValue(UP, this.connects(level.getBlockState(pos.above()), facing))
+                .setValue(DOWN, this.connects(level.getBlockState(pos.below()), facing));
     }
 
     private boolean connects(BlockState neighbour, Direction facing) {
-        return neighbour.getBlock() instanceof PartitionBlock
-                && neighbour.getValue(FACING).getAxis() == facing.getAxis();
+        return neighbour.getBlock() instanceof PartitionBlock;
     }
 
     //? if >=1.21.11 {
@@ -79,26 +90,12 @@ public final class PartitionBlock extends Block {
     public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
             net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
             BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
-        Direction facing = state.getValue(FACING);
-        if (direction == facing.getClockWise()) {
-            return state.setValue(LEFT, this.connects(neighborState, facing));
-        }
-        if (direction == facing.getCounterClockWise()) {
-            return state.setValue(RIGHT, this.connects(neighborState, facing));
-        }
-        return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
+        return this.connected(level, pos, state);
     }
     *///?} else {
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
                                   LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        Direction facing = state.getValue(FACING);
-        if (direction == facing.getClockWise()) {
-            return state.setValue(LEFT, this.connects(neighborState, facing));
-        }
-        if (direction == facing.getCounterClockWise()) {
-            return state.setValue(RIGHT, this.connects(neighborState, facing));
-        }
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+        return this.connected(level, pos, state);
     }
     //?}
 
@@ -120,15 +117,37 @@ public final class PartitionBlock extends Block {
     private String variantModel(BlockState state) {
         boolean left = state.getValue(LEFT);
         boolean right = state.getValue(RIGHT);
-        if (left && right) {
-            return "partition_conn_both";
+        boolean front = state.getValue(FRONT);
+        boolean back = state.getValue(BACK);
+        boolean up = state.getValue(UP);
+        if (!up && !front && !back) {
+            if (left && right) {
+                return "partition_conn_both";
+            }
+            if (left) {
+                return "partition_conn_left";
+            }
+            if (right) {
+                return "partition_conn_right";
+            }
+            return "partition";
+        }
+        String name = "partition";
+        if (up) {
+            name += "_up";
         }
         if (left) {
-            return "partition_conn_left";
+            name += "_left";
         }
         if (right) {
-            return "partition_conn_right";
+            name += "_right";
         }
-        return "partition";
+        if (front) {
+            name += "_front";
+        }
+        if (back) {
+            name += "_back";
+        }
+        return name;
     }
 }

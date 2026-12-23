@@ -16,13 +16,13 @@ import net.minecraft.world.ItemInteractionResult;
 /*import com.kuronami.ricetomeetyou.compat.ItemInteractionResult;
 *///?}
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -35,34 +35,35 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 野点傘の上のマスに広がる、見えない当たり判定用のパーツ。
+ * のだて傘の上部（y+1 中柱・y+2 3×3 大傘）を受け持つパーツブロック。
  *
- * <p>傘のモデルは根本のブロックから y 32 まで伸びるため、根本のマスだけでは傘に触れない。
- * 根本（{@link NodateGasaBlock}）の真上を CENTER、その周囲 8 マスを方角ごとのスロットにして、
- * モデルの傘と柱を 1 ブロック分ずつ切り出した当たり判定を持たせる。パーツの位置から
- * {@code (-dx, -1, -dz)} で根本の座標が一意に決まるので BlockEntity は要らない。
+ * <p>{@link PartSlot#POLE} は y+1 の中柱モデル、{@link PartSlot#CENTER} は y+2 の 3×3 大傘モデルを描画し、
+ * 外周 8 スロットは空モデルで実寸ドームの当たり判定と操作転送（破壊・染色・中クリック）を受け持つ。
  */
 public final class NodateGasaPartBlock extends Block {
 
-    /** 根本からの相対位置（dx, dz）と、そのマスのモデル切り出し形状。 */
+    /** 根本からの相対位置（dx, dy, dz）と、そのマスのモデル切り出し形状。 */
     public enum PartSlot implements StringRepresentable {
-        CENTER("center", 0, 0),
-        NORTH("north", 0, -1),
-        SOUTH("south", 0, 1),
-        EAST("east", 1, 0),
-        WEST("west", -1, 0),
-        NORTH_WEST("north_west", -1, -1),
-        NORTH_EAST("north_east", 1, -1),
-        SOUTH_WEST("south_west", -1, 1),
-        SOUTH_EAST("south_east", 1, 1);
+        POLE("pole", 0, 1, 0),
+        CENTER("center", 0, 2, 0),
+        NORTH("north", 0, 2, -1),
+        SOUTH("south", 0, 2, 1),
+        EAST("east", 1, 2, 0),
+        WEST("west", -1, 2, 0),
+        NORTH_WEST("north_west", -1, 2, -1),
+        NORTH_EAST("north_east", 1, 2, -1),
+        SOUTH_WEST("south_west", -1, 2, 1),
+        SOUTH_EAST("south_east", 1, 2, 1);
 
         private final String name;
         public final int dx;
+        public final int dy;
         public final int dz;
 
-        PartSlot(String name, int dx, int dz) {
+        PartSlot(String name, int dx, int dy, int dz) {
             this.name = name;
             this.dx = dx;
+            this.dy = dy;
             this.dz = dz;
         }
 
@@ -83,58 +84,63 @@ public final class NodateGasaPartBlock extends Block {
                 *///?} else {
                 .pushReaction(PushReaction.BLOCK).forceSolidOn());
                 //?}
-        this.registerDefaultState(this.stateDefinition.any().setValue(SLOT, PartSlot.CENTER));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(SLOT, PartSlot.CENTER)
+                .setValue(FurnitureColors.COLOR, DyeColor.RED));
     }
 
     private static Map<PartSlot, VoxelShape> createShapes() {
         EnumMap<PartSlot, VoxelShape> shapes = new EnumMap<>(PartSlot.class);
-        // models/block/nodate_gasa.json の柱 [7,0,7]->[9,28,9] と傘の各段を y-16 で切り出した形。
+        shapes.put(PartSlot.POLE, Block.box(7, 0, 7, 9, 16, 9));
+        // nodate_gasa_canopy.json（y=0..16、x/z=-16..32）の 3×3 各マス切り出し。
         shapes.put(PartSlot.CENTER, Shapes.or(
                 Block.box(7, 0, 7, 9, 12, 9),
-                Block.box(0, 11, 0, 16, 13, 16),
-                Block.box(1, 13, 1, 15, 14, 15),
-                Block.box(5, 14, 5, 11, 15, 11),
-                Block.box(7, 15, 7, 9, 16, 9)).optimize());
+                Block.box(0, 4, 0, 16, 12, 16),
+                Block.box(4, 12, 4, 12, 14, 12),
+                Block.box(7, 14, 7, 9, 16, 9)).optimize());
         shapes.put(PartSlot.NORTH, Shapes.or(
-                Block.box(0, 11, 10, 16, 12, 16),
-                Block.box(0, 12, 13, 16, 13, 16)).optimize());
+                Block.box(0, 4, 0, 16, 6, 16),
+                Block.box(0, 6, 4, 16, 8, 16),
+                Block.box(0, 8, 10, 16, 10, 16)).optimize());
         shapes.put(PartSlot.SOUTH, Shapes.or(
-                Block.box(0, 11, 0, 16, 12, 6),
-                Block.box(0, 12, 0, 16, 13, 3)).optimize());
+                Block.box(0, 4, 0, 16, 6, 16),
+                Block.box(0, 6, 0, 16, 8, 12),
+                Block.box(0, 8, 0, 16, 10, 6)).optimize());
         shapes.put(PartSlot.WEST, Shapes.or(
-                Block.box(10, 11, 0, 16, 12, 16),
-                Block.box(13, 12, 0, 16, 13, 16)).optimize());
+                Block.box(0, 4, 0, 16, 6, 16),
+                Block.box(4, 6, 0, 16, 8, 16),
+                Block.box(10, 8, 0, 16, 10, 16)).optimize());
         shapes.put(PartSlot.EAST, Shapes.or(
-                Block.box(0, 11, 0, 6, 12, 16),
-                Block.box(0, 12, 0, 3, 13, 16)).optimize());
+                Block.box(0, 4, 0, 16, 6, 16),
+                Block.box(0, 6, 0, 12, 8, 16),
+                Block.box(0, 8, 0, 6, 10, 16)).optimize());
         shapes.put(PartSlot.NORTH_WEST, Shapes.or(
-                Block.box(10, 11, 10, 16, 12, 16),
-                Block.box(13, 12, 13, 16, 13, 16)).optimize());
+                Block.box(0, 4, 0, 16, 6, 16),
+                Block.box(4, 6, 4, 16, 8, 16),
+                Block.box(10, 8, 10, 16, 10, 16)).optimize());
         shapes.put(PartSlot.NORTH_EAST, Shapes.or(
-                Block.box(0, 11, 10, 6, 12, 16),
-                Block.box(0, 12, 13, 3, 13, 16)).optimize());
+                Block.box(0, 4, 0, 16, 6, 16),
+                Block.box(0, 6, 4, 12, 8, 16),
+                Block.box(0, 8, 10, 6, 10, 16)).optimize());
         shapes.put(PartSlot.SOUTH_WEST, Shapes.or(
-                Block.box(10, 11, 0, 16, 12, 6),
-                Block.box(13, 12, 0, 16, 13, 3)).optimize());
+                Block.box(0, 4, 0, 16, 6, 16),
+                Block.box(4, 6, 0, 16, 8, 12),
+                Block.box(10, 8, 0, 16, 10, 6)).optimize());
         shapes.put(PartSlot.SOUTH_EAST, Shapes.or(
-                Block.box(0, 11, 0, 6, 12, 6),
-                Block.box(0, 12, 0, 3, 13, 3)).optimize());
+                Block.box(0, 4, 0, 16, 6, 16),
+                Block.box(0, 6, 0, 12, 8, 12),
+                Block.box(0, 8, 0, 6, 10, 6)).optimize());
         return shapes;
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SLOT);
+        builder.add(SLOT, FurnitureColors.COLOR);
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES.get(state.getValue(SLOT));
-    }
-
-    @Override
-    public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.INVISIBLE;
     }
 
     @Override
@@ -145,13 +151,29 @@ public final class NodateGasaPartBlock extends Block {
     /** パーツの位置から根本の座標を求める。 */
     public static BlockPos rootPos(BlockState state, BlockPos pos) {
         PartSlot slot = state.getValue(SLOT);
-        return pos.offset(-slot.dx, -1, -slot.dz);
+        return pos.offset(-slot.dx, -slot.dy, -slot.dz);
+    }
+
+    /** 根本が持つ全パーツの色を同期する。 */
+    public static void syncOwnPartsColor(Level level, BlockPos rootPos, DyeColor color) {
+        for (PartSlot slot : PartSlot.values()) {
+            BlockPos partPos = rootPos.offset(slot.dx, slot.dy, slot.dz);
+            if (level.isOutsideBuildHeight(partPos)) {
+                continue;
+            }
+            BlockState partState = level.getBlockState(partPos);
+            if (partState.getBlock() instanceof NodateGasaPartBlock
+                    && partState.getValue(SLOT) == slot
+                    && partState.getValue(FurnitureColors.COLOR) != color) {
+                level.setBlock(partPos, partState.setValue(FurnitureColors.COLOR, color), Block.UPDATE_ALL);
+            }
+        }
     }
 
     /** 根本が持つ野点傘のパーツだけを撤去する。別の野点傘のパーツは残す。 */
     public static void clearOwnParts(Level level, BlockPos rootPos) {
         for (PartSlot slot : PartSlot.values()) {
-            BlockPos partPos = rootPos.offset(slot.dx, 1, slot.dz);
+            BlockPos partPos = rootPos.offset(slot.dx, slot.dy, slot.dz);
             if (level.isOutsideBuildHeight(partPos)) {
                 continue;
             }

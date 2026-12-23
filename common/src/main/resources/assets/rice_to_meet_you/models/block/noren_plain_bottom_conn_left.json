@@ -1,0 +1,232 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "rice_to_meet_you:block/furniture/noren_plain",
+    "particle": "rice_to_meet_you:block/furniture/mat_white"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        7.5
+      ],
+      "to": [
+        5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.75,
+            0.25,
+            3.75,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.25,
+            5.25,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            9.875,
+            0.25,
+            10.125,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            13.875,
+            0.25,
+            14.125,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            0.25,
+            5.875,
+            1.25,
+            6.125
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.25,
+            5.875,
+            5.25,
+            6.125
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        1,
+        7.5
+      ],
+      "to": [
+        10,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.5,
+            0.25,
+            2.5,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            5.5,
+            0.25,
+            6.5,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            9.875,
+            0.25,
+            10.125,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            13.875,
+            0.25,
+            14.125,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            1.5,
+            5.875,
+            2.5,
+            6.125
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            5.5,
+            5.875,
+            6.5,
+            6.125
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        1,
+        7.5
+      ],
+      "to": [
+        15.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.25,
+            1.25,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            6.75,
+            0.25,
+            7.75,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            9.875,
+            0.25,
+            10.125,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            13.875,
+            0.25,
+            14.125,
+            0.5
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            2.75,
+            5.875,
+            3.75,
+            6.125
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            6.75,
+            5.875,
+            7.75,
+            6.125
+          ],
+          "texture": "#all",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

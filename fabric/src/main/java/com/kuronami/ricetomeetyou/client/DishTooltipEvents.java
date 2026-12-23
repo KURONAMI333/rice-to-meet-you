@@ -47,10 +47,10 @@ public final class DishTooltipEvents {
         List<Component> lines = DishTooltip.lines(effects, superb);
         Font font = Minecraft.getInstance().font;
         for (int i = 0; i < lines.size(); i++) {
-            // 効果名の行は青、説明の行は灰（ポーションの見た目に合わせる）
+            // 効果名の行は DishTooltip が付けた山吹黄金色をそのまま使う
             Component line = lines.get(i);
             if (i % 2 == 0) {
-                tooltip.add(line.copy().withStyle(ChatFormatting.BLUE));
+                tooltip.add(line);
                 continue;
             }
             // 説明は長いと画面の端で切れる（2026-11-20 ツアー v2 のスクショ）ので、幅で折り返す

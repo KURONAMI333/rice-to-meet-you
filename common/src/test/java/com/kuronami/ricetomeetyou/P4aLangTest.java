@@ -34,7 +34,7 @@ class P4aLangTest {
         JAPANESE.put("chicken_bonjiri", "ぼんじり");
         JAPANESE.put("chicken_gizzard", "砂肝");
         JAPANESE.put("chicken_heart", "ハツ");
-        JAPANESE.put("kombu_tsukudani", "昆布の佃煮");
+        JAPANESE.put("kombu_tsukudani", "昆布のつくだ煮");
         JAPANESE.put("soy_milk", "豆乳");
         JAPANESE.put("yuba", "湯葉");
     }

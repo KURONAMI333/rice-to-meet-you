@@ -1,0 +1,205 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "rice_to_meet_you:block/furniture/endai",
+    "particle": "rice_to_meet_you:block/furniture/mat_shu"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        6,
+        1
+      ],
+      "to": [
+        15,
+        8,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            2.0,
+            3.75,
+            2.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            2.0,
+            7.75,
+            2.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            2.0,
+            15.75,
+            2.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            4.25,
+            3.75,
+            7.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            4.25,
+            7.75,
+            7.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        6,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            2.5,
+            0.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.25,
+            2.5,
+            7.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            2.5,
+            8.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            15.25,
+            2.5,
+            15.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            4.25,
+            3.75,
+            4.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            7.25,
+            7.75,
+            7.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        13
+      ],
+      "to": [
+        15,
+        6,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            2.5,
+            0.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.25,
+            2.5,
+            7.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            11.25,
+            2.5,
+            11.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            2.5,
+            12.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            7.25,
+            3.75,
+            7.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            4.25,
+            7.75,
+            4.75
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

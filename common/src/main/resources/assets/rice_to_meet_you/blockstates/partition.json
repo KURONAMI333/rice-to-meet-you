@@ -1,20 +1,3780 @@
 {
-  "variants": {
-    "facing=north,left=false,right=false": { "model": "rice_to_meet_you:block/partition" },
-    "facing=north,left=false,right=true": { "model": "rice_to_meet_you:block/partition_conn_right" },
-    "facing=north,left=true,right=false": { "model": "rice_to_meet_you:block/partition_conn_left" },
-    "facing=north,left=true,right=true": { "model": "rice_to_meet_you:block/partition_conn_both" },
-    "facing=east,left=false,right=false": { "model": "rice_to_meet_you:block/partition", "y": 90 },
-    "facing=east,left=false,right=true": { "model": "rice_to_meet_you:block/partition_conn_right", "y": 90 },
-    "facing=east,left=true,right=false": { "model": "rice_to_meet_you:block/partition_conn_left", "y": 90 },
-    "facing=east,left=true,right=true": { "model": "rice_to_meet_you:block/partition_conn_both", "y": 90 },
-    "facing=south,left=false,right=false": { "model": "rice_to_meet_you:block/partition", "y": 180 },
-    "facing=south,left=false,right=true": { "model": "rice_to_meet_you:block/partition_conn_right", "y": 180 },
-    "facing=south,left=true,right=false": { "model": "rice_to_meet_you:block/partition_conn_left", "y": 180 },
-    "facing=south,left=true,right=true": { "model": "rice_to_meet_you:block/partition_conn_both", "y": 180 },
-    "facing=west,left=false,right=false": { "model": "rice_to_meet_you:block/partition", "y": 270 },
-    "facing=west,left=false,right=true": { "model": "rice_to_meet_you:block/partition_conn_right", "y": 270 },
-    "facing=west,left=true,right=false": { "model": "rice_to_meet_you:block/partition_conn_left", "y": 270 },
-    "facing=west,left=true,right=true": { "model": "rice_to_meet_you:block/partition_conn_both", "y": 270 }
-  }
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_both"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_both"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_both",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_both",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_right_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_right_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_both",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_conn_both",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "false",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_left_right_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "front": "true",
+        "back": "true",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/partition_up_left_right_front_back",
+        "y": 270
+      }
+    }
+  ]
 }

@@ -33,10 +33,13 @@ public final class FurnitureTints {
     public static Block[] blocks() {
         return new Block[] {
                 ModBlocks.NODATE_GASA.get(),
+                ModBlocks.NODATE_GASA_PART.get(),
                 ModBlocks.ZABUTON.get(),
                 ModBlocks.NOREN_PLAIN.get(),
                 ModBlocks.YATAI.get(),
-                ModBlocks.RAMEN_COUNTER.get()
+                ModBlocks.RAMEN_COUNTER.get(),
+                ModBlocks.RED_LANTERN.get(),
+                ModBlocks.ENDAI.get()
         };
     }
 
@@ -46,7 +49,8 @@ public final class FurnitureTints {
                 ModItems.ZABUTON.get(),
                 ModItems.NOREN_PLAIN.get(),
                 ModItems.YATAI.get(),
-                ModItems.RAMEN_COUNTER.get()
+                ModItems.RAMEN_COUNTER.get(),
+                ModItems.RED_LANTERN.get()
         };
     }
 

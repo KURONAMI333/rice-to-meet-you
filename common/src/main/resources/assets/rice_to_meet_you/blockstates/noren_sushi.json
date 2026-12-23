@@ -1,20 +1,1764 @@
 {
-  "variants": {
-    "facing=north,left=false,right=false": { "model": "rice_to_meet_you:block/noren_sushi" },
-    "facing=north,left=false,right=true": { "model": "rice_to_meet_you:block/noren_sushi_conn_right" },
-    "facing=north,left=true,right=false": { "model": "rice_to_meet_you:block/noren_sushi_conn_left" },
-    "facing=north,left=true,right=true": { "model": "rice_to_meet_you:block/noren_sushi_conn_both" },
-    "facing=east,left=false,right=false": { "model": "rice_to_meet_you:block/noren_sushi", "y": 90 },
-    "facing=east,left=false,right=true": { "model": "rice_to_meet_you:block/noren_sushi_conn_right", "y": 90 },
-    "facing=east,left=true,right=false": { "model": "rice_to_meet_you:block/noren_sushi_conn_left", "y": 90 },
-    "facing=east,left=true,right=true": { "model": "rice_to_meet_you:block/noren_sushi_conn_both", "y": 90 },
-    "facing=south,left=false,right=false": { "model": "rice_to_meet_you:block/noren_sushi", "y": 180 },
-    "facing=south,left=false,right=true": { "model": "rice_to_meet_you:block/noren_sushi_conn_right", "y": 180 },
-    "facing=south,left=true,right=false": { "model": "rice_to_meet_you:block/noren_sushi_conn_left", "y": 180 },
-    "facing=south,left=true,right=true": { "model": "rice_to_meet_you:block/noren_sushi_conn_both", "y": 180 },
-    "facing=west,left=false,right=false": { "model": "rice_to_meet_you:block/noren_sushi", "y": 270 },
-    "facing=west,left=false,right=true": { "model": "rice_to_meet_you:block/noren_sushi_conn_right", "y": 270 },
-    "facing=west,left=true,right=false": { "model": "rice_to_meet_you:block/noren_sushi_conn_left", "y": 270 },
-    "facing=west,left=true,right=true": { "model": "rice_to_meet_you:block/noren_sushi_conn_both", "y": 270 }
-  }
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_both"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_both"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_both"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_both"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_both"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_both"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_both"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_both"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_both",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_both",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_both",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_both",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_both",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_both",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_both",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_both",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "false",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_conn_both",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_open_conn_both",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_conn_both",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "up": "false",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_top_open_conn_both",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_conn_both",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_bottom_open_conn_both",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "false"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_conn_both",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "right": "true",
+        "up": "true",
+        "down": "true",
+        "open": "true"
+      },
+      "apply": {
+        "model": "rice_to_meet_you:block/noren_sushi_mid_open_conn_both",
+        "y": 270
+      }
+    }
+  ]
 }

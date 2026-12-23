@@ -10,7 +10,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 //?}
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -53,9 +56,9 @@ public class NorenBlock extends Block {
     //?}
     public static final BooleanProperty LEFT = BooleanProperty.create("left");
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
-
-    private static final VoxelShape SHAPE_NORTH_SOUTH = Block.box(0, 0, 7, 16, 16, 9);
-    private static final VoxelShape SHAPE_EAST_WEST = Block.box(7, 0, 0, 9, 16, 16);
+    public static final BooleanProperty UP = BooleanProperty.create("up");
+    public static final BooleanProperty DOWN = BooleanProperty.create("down");
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
     private final String modelName;
 
@@ -73,11 +76,14 @@ public class NorenBlock extends Block {
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(LEFT, false)
-                .setValue(RIGHT, false));
+                .setValue(RIGHT, false)
+                .setValue(UP, false)
+                .setValue(DOWN, false)
+                .setValue(OPEN, false));
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LEFT, RIGHT);
+        builder.add(FACING, LEFT, RIGHT, UP, DOWN, OPEN);
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -89,22 +95,42 @@ public class NorenBlock extends Block {
     private String variantModel(BlockState state) {
         boolean left = state.getValue(LEFT);
         boolean right = state.getValue(RIGHT);
+        boolean up = state.getValue(UP);
+        boolean down = state.getValue(DOWN);
+        boolean open = state.getValue(OPEN);
+        String name = this.modelName;
+        if (up && down) {
+            name += "_mid";
+        } else if (up) {
+            name += "_bottom";
+        } else if (down) {
+            name += "_top";
+        }
+        if (open) {
+            name += "_open";
+        }
         if (left && right) {
-            return this.modelName + "_conn_both";
+            return name + "_conn_both";
         }
         if (left) {
-            return this.modelName + "_conn_left";
+            return name + "_conn_left";
         }
         if (right) {
-            return this.modelName + "_conn_right";
+            return name + "_conn_right";
         }
-        return this.modelName;
+        return name;
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
+        LevelReader level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState above = level.getBlockState(pos.above());
+        Direction facing = above.getBlock() instanceof NorenBlock
+                ? above.getValue(FACING)
+                : context.getHorizontalDirection().getOpposite();
         BlockState state = FurnitureColors.withPlacementColor(this.defaultBlockState()
-                .setValue(FACING, context.getHorizontalDirection().getOpposite()), context);
-        return this.connected(state, context.getLevel(), context.getClickedPos());
+                .setValue(FACING, facing), context);
+        return this.connected(state, level, pos);
     }
 
     /** 染め色を持つ暖簾は、染料の右クリックで色を替える。 */
@@ -113,6 +139,12 @@ public class NorenBlock extends Block {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
         if (FurnitureColors.tryDye(level, pos, state, player, stack)) {
+            return InteractionResult.SUCCESS;
+        }
+        if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof NorenBlock) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        }
+        if (toggle(level, pos, player)) {
             return InteractionResult.SUCCESS;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
@@ -124,6 +156,12 @@ public class NorenBlock extends Block {
         if (FurnitureColors.tryDye(level, pos, state, player, stack)) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
+        if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof NorenBlock) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        }
+        if (toggle(level, pos, player)) {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
     //?} else {
@@ -133,9 +171,34 @@ public class NorenBlock extends Block {
         if (FurnitureColors.tryDye(level, pos, state, player, player.getItemInHand(hand))) {
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
+        if (player.getItemInHand(hand).getItem() instanceof BlockItem item
+                && item.getBlock() instanceof NorenBlock) {
+            return super.use(state, level, pos, player, hand, hit);
+        }
+        if (toggle(level, pos, player)) {
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
         return super.use(state, level, pos, player, hand, hit);
     }
     *///?}
+
+    //? if >=1.21 {
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            Player player, BlockHitResult hit) {
+        if (!player.getMainHandItem().isEmpty()) {
+            return InteractionResult.PASS;
+        }
+        if (toggle(level, pos, player)) {
+            //? if >=1.21.11 {
+            /*return InteractionResult.SUCCESS;
+            *///?} else {
+            return InteractionResult.sidedSuccess(level.isClientSide());
+            //?}
+        }
+        return InteractionResult.PASS;
+    }
+    //?}
 
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
@@ -159,10 +222,57 @@ public class NorenBlock extends Block {
 
     private BlockState connected(BlockState state, BlockGetter level, BlockPos pos) {
         Direction facing = state.getValue(FACING);
+        BlockState above = level.getBlockState(pos.above());
+        boolean up = this.connects(above, facing);
         return state
+                .setValue(UP, up)
+                .setValue(DOWN, this.connects(level.getBlockState(pos.below()), facing))
+                .setValue(OPEN, up ? above.getValue(OPEN) : state.getValue(OPEN))
                 .setValue(LEFT, this.connects(level.getBlockState(pos.relative(facing.getClockWise())), facing))
                 .setValue(RIGHT, this.connects(level.getBlockState(pos.relative(facing.getCounterClockWise())),
                         facing));
+    }
+
+    private boolean toggle(Level level, BlockPos pos, Player player) {
+        if (player == null || !player.getAbilities().mayBuild) {
+            return false;
+        }
+        BlockState origin = level.getBlockState(pos);
+        if (!(origin.getBlock() instanceof NorenBlock)) {
+            return false;
+        }
+        Direction facing = origin.getValue(FACING);
+        boolean open = !origin.getValue(OPEN);
+        if (!level.isClientSide()) {
+            java.util.List<BlockPos> targets = new java.util.ArrayList<>();
+            BlockPos cursor = pos.above();
+            while (targets.size() < 15) {
+                BlockState state = level.getBlockState(cursor);
+                if (!this.connects(state, facing)) {
+                    break;
+                }
+                targets.add(0, cursor);
+                cursor = cursor.above();
+            }
+            targets.add(pos);
+            cursor = pos.below();
+            while (targets.size() < 16) {
+                BlockState state = level.getBlockState(cursor);
+                if (!this.connects(state, facing)) {
+                    break;
+                }
+                targets.add(cursor);
+                cursor = cursor.below();
+            }
+            for (BlockPos target : targets) {
+                BlockState state = level.getBlockState(target);
+                if (state.getBlock() instanceof NorenBlock && state.getValue(FACING) == facing) {
+                    level.setBlock(target, state.setValue(OPEN, open), Block.UPDATE_ALL);
+                }
+            }
+            level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, open ? 1.25F : 0.9F);
+        }
+        return true;
     }
 
     private boolean connects(BlockState neighbour, Direction facing) {
@@ -171,7 +281,9 @@ public class NorenBlock extends Block {
 
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos above = pos.above();
-        return level.getBlockState(above).isFaceSturdy(level, above, Direction.DOWN);
+        BlockState aboveState = level.getBlockState(above);
+        return aboveState.isFaceSturdy(level, above, Direction.DOWN)
+                || this.connects(aboveState, state.getValue(FACING));
     }
 
     //? if >=1.21.11 {
@@ -179,10 +291,20 @@ public class NorenBlock extends Block {
     public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
             net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
             BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
-        if (direction == Direction.UP && !state.canSurvive(level, pos)) {
-            return Blocks.AIR.defaultBlockState();
+        if (direction == Direction.UP) {
+            if (!state.canSurvive(level, pos)) {
+                return Blocks.AIR.defaultBlockState();
+            }
+            Direction facing = state.getValue(FACING);
+            if (this.connects(neighborState, facing)) {
+                return state.setValue(UP, true).setValue(OPEN, neighborState.getValue(OPEN));
+            }
+            return state.setValue(UP, false);
         }
         Direction facing = state.getValue(FACING);
+        if (direction == Direction.DOWN) {
+            return state.setValue(DOWN, this.connects(neighborState, facing));
+        }
         if (direction == facing.getClockWise()) {
             return state.setValue(LEFT, this.connects(neighborState, facing));
         }
@@ -194,10 +316,20 @@ public class NorenBlock extends Block {
     *///?} else {
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
             LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        if (direction == Direction.UP && !state.canSurvive(level, pos)) {
-            return Blocks.AIR.defaultBlockState();
+        if (direction == Direction.UP) {
+            if (!state.canSurvive(level, pos)) {
+                return Blocks.AIR.defaultBlockState();
+            }
+            Direction facing = state.getValue(FACING);
+            if (this.connects(neighborState, facing)) {
+                return state.setValue(UP, true).setValue(OPEN, neighborState.getValue(OPEN));
+            }
+            return state.setValue(UP, false);
         }
         Direction facing = state.getValue(FACING);
+        if (direction == Direction.DOWN) {
+            return state.setValue(DOWN, this.connects(neighborState, facing));
+        }
         if (direction == facing.getClockWise()) {
             return state.setValue(LEFT, this.connects(neighborState, facing));
         }

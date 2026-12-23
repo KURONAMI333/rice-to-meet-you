@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "rice_to_meet_you:block/furniture/nodate_gasa",
+    "particle": "rice_to_meet_you:block/furniture/mat_white"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.875,
+            0.5,
+            2.125,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            5.875,
+            0.5,
+            6.125,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            9.875,
+            0.5,
+            10.125,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            13.875,
+            0.5,
+            14.125,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            1.875,
+            5.875,
+            2.125,
+            6.125
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            5.875,
+            5.875,
+            6.125,
+            6.125
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 package com.kuronami.ricetomeetyou.gametest;
 
+import com.kuronami.ricetomeetyou.furniture.EndaiBlock;
 import com.kuronami.ricetomeetyou.furniture.FurnitureColors;
 import com.kuronami.ricetomeetyou.furniture.NodateGasaPartBlock;
 import com.kuronami.ricetomeetyou.furniture.NorenBlock;
 import com.kuronami.ricetomeetyou.furniture.RedLanternBlock;
 import com.kuronami.ricetomeetyou.furniture.TatamiBlock;
+import com.kuronami.ricetomeetyou.furniture.ZabutonBlock;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.storage.FoodContainerBlockEntity;
@@ -243,40 +245,51 @@ public class FurnitureGameTests {
 
         helper.setBlock(pos.above(), Blocks.STONE);
         check(helper, root.getStateForPlacement(context) == null,
-                "nodate parasol could be placed with a block above it");
+                "nodate parasol could be placed with a block at pole height");
         helper.setBlock(pos.above(), Blocks.AIR);
-        helper.setBlock(pos.offset(1, 1, 0), Blocks.STONE);
+        helper.setBlock(pos.above(2), Blocks.STONE);
+        check(helper, root.getStateForPlacement(context) == null,
+                "nodate parasol could be placed with a block at canopy height");
+        helper.setBlock(pos.above(2), Blocks.AIR);
+        helper.setBlock(pos.offset(1, 2, 0), Blocks.STONE);
 
         BlockState state = root.getStateForPlacement(context);
         check(helper, state != null, "nodate parasol could not be placed on open ground");
         helper.setBlock(pos, state);
         root.setPlacedBy(helper.getLevel(), absolute, state, null, stack);
 
-        BlockState center = helper.getBlockState(pos.above());
+        BlockState pole = helper.getBlockState(pos.above(1));
+        check(helper, pole.getBlock() == ModBlocks.NODATE_GASA_PART.get()
+                        && pole.getValue(NodateGasaPartBlock.SLOT) == NodateGasaPartBlock.PartSlot.POLE,
+                "y+1 is not the middle pole part");
+        check(helper, helper.getBlockState(pos.offset(0, 1, -1)).isAir(),
+                "space under the canopy at y+1 must remain open for players");
+
+        BlockState center = helper.getBlockState(pos.above(2));
         check(helper, center.getBlock() == ModBlocks.NODATE_GASA_PART.get(),
-                "the block above a nodate parasol is not its center part");
+                "the block at y+2 of a nodate parasol is not its center part");
         check(helper, center.getValue(NodateGasaPartBlock.SLOT) == NodateGasaPartBlock.PartSlot.CENTER,
-                "the block above a nodate parasol is not the center slot");
-        check(helper, helper.getBlockState(pos.offset(0, 1, -1)).getBlock() == ModBlocks.NODATE_GASA_PART.get()
-                        && helper.getBlockState(pos.offset(0, 1, -1)).getValue(NodateGasaPartBlock.SLOT)
+                "the block at y+2 of a nodate parasol is not the center slot");
+        check(helper, helper.getBlockState(pos.offset(0, 2, -1)).getBlock() == ModBlocks.NODATE_GASA_PART.get()
+                        && helper.getBlockState(pos.offset(0, 2, -1)).getValue(NodateGasaPartBlock.SLOT)
                         == NodateGasaPartBlock.PartSlot.NORTH,
                 "the northern canopy part was not placed");
-        check(helper, helper.getBlockState(pos.offset(-1, 1, 1)).getBlock() == ModBlocks.NODATE_GASA_PART.get()
-                        && helper.getBlockState(pos.offset(-1, 1, 1)).getValue(NodateGasaPartBlock.SLOT)
+        check(helper, helper.getBlockState(pos.offset(-1, 2, 1)).getBlock() == ModBlocks.NODATE_GASA_PART.get()
+                        && helper.getBlockState(pos.offset(-1, 2, 1)).getValue(NodateGasaPartBlock.SLOT)
                         == NodateGasaPartBlock.PartSlot.SOUTH_WEST,
                 "the south-western canopy part was not placed");
-        check(helper, helper.getBlockState(pos.offset(1, 1, 0)).getBlock() == Blocks.STONE,
-                "a wall next to the parasol was overwritten by a part");
+        check(helper, helper.getBlockState(pos.offset(1, 2, 0)).getBlock() == Blocks.STONE,
+                "a wall next to the parasol canopy was overwritten by a part");
 
-        AABB centerBounds = center.getShape(helper.getLevel(), helper.absolutePos(pos.above())).bounds();
-        check(helper, !center.getShape(helper.getLevel(), helper.absolutePos(pos.above())).isEmpty()
+        AABB centerBounds = center.getShape(helper.getLevel(), helper.absolutePos(pos.above(2))).bounds();
+        check(helper, !center.getShape(helper.getLevel(), helper.absolutePos(pos.above(2))).isEmpty()
                         && near(centerBounds.minY, 0.0D) && near(centerBounds.maxY, 1.0D),
                 "the center part does not cover the pole and canopy: " + centerBounds);
-        BlockState north = helper.getBlockState(pos.offset(0, 1, -1));
+        BlockState north = helper.getBlockState(pos.offset(0, 2, -1));
         check(helper, north.blocksMotion(), "the northern canopy part must resist flowing water");
-        AABB northBounds = north.getShape(helper.getLevel(), helper.absolutePos(pos.offset(0, 1, -1))).bounds();
-        check(helper, near(northBounds.minZ, 10.0D / 16.0D) && near(northBounds.maxZ, 1.0D)
-                        && near(northBounds.minY, 11.0D / 16.0D) && near(northBounds.maxY, 13.0D / 16.0D),
+        AABB northBounds = north.getShape(helper.getLevel(), helper.absolutePos(pos.offset(0, 2, -1))).bounds();
+        check(helper, near(northBounds.minZ, 0.0D) && near(northBounds.maxZ, 1.0D)
+                        && near(northBounds.minY, 4.0D / 16.0D) && near(northBounds.maxY, 10.0D / 16.0D),
                 "the northern canopy part has the wrong hitbox: " + northBounds);
         helper.succeed();
     }
@@ -287,7 +300,7 @@ public class FurnitureGameTests {
         BlockPos pos = new BlockPos(1, 1, 1);
         placeParasol(helper, pos);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        BlockPos centerPos = pos.above();
+        BlockPos centerPos = pos.above(2);
         BlockState center = helper.getBlockState(centerPos);
         center.getBlock().playerWillDestroy(helper.getLevel(), helper.absolutePos(centerPos), center, player);
 
@@ -303,7 +316,7 @@ public class FurnitureGameTests {
         BlockPos pos = new BlockPos(1, 1, 1);
         placeParasol(helper, pos);
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
-        BlockPos northPos = pos.offset(0, 1, -1);
+        BlockPos northPos = pos.offset(0, 2, -1);
         BlockState north = helper.getBlockState(northPos);
         check(helper, north.getBlock() == ModBlocks.NODATE_GASA_PART.get(), "the northern part is missing");
         north.getBlock().playerWillDestroy(helper.getLevel(), helper.absolutePos(northPos), north, player);
@@ -341,10 +354,12 @@ public class FurnitureGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, dye);
 
         // 傘の布（真上の中央パーツ）を染料で右クリックしても、根本の傘が染まる。
-        BlockPos centerPos = pos.above();
+        BlockPos centerPos = pos.above(2);
         check(helper, useOn(helper, centerPos, player, dye), "right-clicking the canopy with dye did nothing");
         check(helper, helper.getBlockState(pos).getValue(FurnitureColors.COLOR) == DyeColor.BLUE,
                 "the parasol root was not recolored through its canopy part");
+        check(helper, helper.getBlockState(centerPos).getValue(FurnitureColors.COLOR) == DyeColor.BLUE,
+                "the parasol canopy part color did not sync");
         check(helper, dye.getCount() == 1, "the dye was not consumed exactly once");
 
         // 同じ色の染料は受け付けず、消費もしない。
@@ -365,20 +380,87 @@ public class FurnitureGameTests {
 
         // 中クリックは、根本からも傘のパーツからも染め色つきの野点傘を返す。
         ItemStack fromRoot = pick(helper, pos);
-        ItemStack fromPart = pick(helper, pos.above());
+        ItemStack fromPart = pick(helper, pos.above(2));
         check(helper, FurnitureColors.getColor(fromRoot, DyeColor.RED) == DyeColor.LIME,
                 "picking the root lost the color");
         check(helper, FurnitureColors.getColor(fromPart, DyeColor.RED) == DyeColor.LIME,
                 "picking a canopy part lost the color");
 
         // 傘のパーツを壊すと、根本の色を保った野点傘が1つ落ちる。
-        BlockPos northPos = pos.offset(0, 1, -1);
+        BlockPos northPos = pos.offset(0, 2, -1);
         BlockState north = helper.getBlockState(northPos);
         north.getBlock().playerWillDestroy(helper.getLevel(), helper.absolutePos(northPos), north, player);
         ItemStack dropped = droppedParasol(helper, pos);
         check(helper, dropped != null, "breaking a canopy part dropped no parasol");
         check(helper, FurnitureColors.getColor(dropped, DyeColor.RED) == DyeColor.LIME,
                 "the dropped parasol lost its color");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void furnitureCustomizationSuiteWorks(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        // 1. のれん縦連結＆連動開閉
+        BlockPos ceiling = new BlockPos(1, 2, 1);
+        helper.setBlock(ceiling, Blocks.STONE);
+        BlockPos nTop = ceiling.below();
+        BlockPos nBot = nTop.below();
+        helper.setBlock(nTop, ModBlocks.NOREN_PLAIN.get().defaultBlockState());
+        BlockState placedBot = ModBlocks.NOREN_PLAIN.get().getStateForPlacement(
+                contextAt(player, new ItemStack(ModBlocks.NOREN_PLAIN.get()), helper.absolutePos(nBot)));
+        check(helper, placedBot != null && placedBot.getValue(NorenBlock.UP), "lower noren did not connect upward");
+        helper.setBlock(nBot, placedBot);
+        check(helper, helper.getBlockState(nTop).getValue(NorenBlock.DOWN), "upper noren did not detect lower");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        sitOn(helper, nTop, player);
+        check(helper, helper.getBlockState(nTop).getValue(NorenBlock.OPEN)
+                        && helper.getBlockState(nBot).getValue(NorenBlock.OPEN),
+                "opening top noren did not open linked lower noren");
+
+        // 2. 座布団 1->2 重ね＆ドロップ数
+        BlockPos zPos = new BlockPos(0, 1, 0);
+        helper.setBlock(zPos, ModBlocks.ZABUTON.get().defaultBlockState());
+        ItemStack zItem = new ItemStack(ModBlocks.ZABUTON.get());
+        BlockState stacked = ModBlocks.ZABUTON.get().getStateForPlacement(
+                contextAt(player, zItem, helper.absolutePos(zPos)));
+        check(helper, stacked != null && stacked.getValue(ZabutonBlock.LAYERS) == 2, "zabuton did not stack to 2");
+        helper.setBlock(zPos, stacked);
+        List<ItemStack> zDrops = Block.getDrops(stacked, helper.getLevel(), helper.absolutePos(zPos), null);
+        check(helper, zDrops.size() == 1 && zDrops.get(0).getCount() == 2, "2-layer zabuton did not drop 2");
+
+        // 3. 縁台毛氈の染色とハサミ除去
+        BlockPos ePos = new BlockPos(2, 1, 0);
+        helper.setBlock(ePos, ModBlocks.ENDAI.get().defaultBlockState());
+        ItemStack blueDye = new ItemStack(Items.BLUE_DYE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, blueDye);
+        check(helper, useOn(helper, ePos, player, blueDye), "dyeing endai cloth failed");
+        check(helper, helper.getBlockState(ePos).getValue(EndaiBlock.CLOTH)
+                        && helper.getBlockState(ePos).getValue(FurnitureColors.COLOR) == DyeColor.BLUE,
+                "endai cloth did not turn blue");
+        ItemStack shears = new ItemStack(Items.SHEARS);
+        player.setItemInHand(InteractionHand.MAIN_HAND, shears);
+        check(helper, useOn(helper, ePos, player, shears), "shearing endai cloth failed");
+        check(helper, !helper.getBlockState(ePos).getValue(EndaiBlock.CLOTH), "endai cloth was not removed");
+
+        // 4. 畳の縁なし切替
+        BlockPos tPos = new BlockPos(2, 1, 2);
+        helper.setBlock(tPos, ModBlocks.TATAMI.get().defaultBlockState());
+        check(helper, useOn(helper, tPos, player, shears), "toggling tatami borderless failed");
+        check(helper, helper.getBlockState(tPos).getValue(TatamiBlock.BORDERLESS), "tatami did not turn borderless");
+
+        // 5. 赤ちょうちん点灯/消灯＆染色
+        BlockPos lPos = new BlockPos(0, 1, 2);
+        helper.setBlock(lPos.below(), Blocks.STONE);
+        helper.setBlock(lPos, ModBlocks.RED_LANTERN.get().defaultBlockState());
+        ItemStack yellowDye = new ItemStack(Items.YELLOW_DYE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, yellowDye);
+        check(helper, useOn(helper, lPos, player, yellowDye), "dyeing lantern failed");
+        check(helper, helper.getBlockState(lPos).getValue(FurnitureColors.COLOR) == DyeColor.YELLOW,
+                "lantern did not turn yellow");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        sitOn(helper, lPos, player);
+        check(helper, !helper.getBlockState(lPos).getValue(RedLanternBlock.LIT), "lantern did not toggle off");
         helper.succeed();
     }
 
@@ -478,7 +560,7 @@ public class FurnitureGameTests {
     private static void assertAllPartsGone(GameTestHelper helper, BlockPos pos) {
         check(helper, helper.getBlockState(pos).isAir(), "the nodate parasol root was left behind");
         for (NodateGasaPartBlock.PartSlot slot : NodateGasaPartBlock.PartSlot.values()) {
-            BlockPos partPos = pos.offset(slot.dx, 1, slot.dz);
+            BlockPos partPos = pos.offset(slot.dx, slot.dy, slot.dz);
             check(helper, helper.getBlockState(partPos).isAir(),
                     "a nodate parasol part was left behind at " + partPos);
         }

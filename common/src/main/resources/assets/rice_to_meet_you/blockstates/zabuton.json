@@ -1,9 +1,20 @@
 {
   "multipart": [
     {
-      "apply": {
-        "model": "rice_to_meet_you:block/zabuton"
-      }
+      "when": { "layers": "1" },
+      "apply": { "model": "rice_to_meet_you:block/zabuton" }
+    },
+    {
+      "when": { "layers": "2" },
+      "apply": { "model": "rice_to_meet_you:block/zabuton_2" }
+    },
+    {
+      "when": { "layers": "3" },
+      "apply": { "model": "rice_to_meet_you:block/zabuton_3" }
+    },
+    {
+      "when": { "layers": "4" },
+      "apply": { "model": "rice_to_meet_you:block/zabuton_4" }
     }
   ]
 }
