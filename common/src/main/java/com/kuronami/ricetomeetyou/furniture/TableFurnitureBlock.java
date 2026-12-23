@@ -157,7 +157,7 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
     }
 
     /** 接続に応じたモデル名。連結の見た目を持たない家具は素のモデルのまま。 */
-    private String variantModel(BlockState state) {
+    protected String variantModel(BlockState state) {
         if (!this.connectedVariants) {
             return this.modelName;
         }

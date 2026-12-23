@@ -30,7 +30,8 @@ val washoku26DyedFurniture = mapOf(
     "noren_plain" to (0xFF000000L or 0xF9FFFEL).toInt(),
     "yatai" to (0xFF000000L or 0xB02E26L).toInt(),
     "ramen_counter" to (0xFF000000L or 0xB02E26L).toInt(),
-    "red_lantern" to (0xFF000000L or 0xB02E26L).toInt()
+    "red_lantern" to (0xFF000000L or 0xB02E26L).toInt(),
+    "endai" to (0xFF000000L or 0xB02E26L).toInt()
 )
 
 // Tier 2 の条件付きレシピは相手MODの 26.3 版が無いため 26.3 の jar へ入れない。

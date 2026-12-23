@@ -50,7 +50,8 @@ public final class FurnitureTints {
                 ModItems.NOREN_PLAIN.get(),
                 ModItems.YATAI.get(),
                 ModItems.RAMEN_COUNTER.get(),
-                ModItems.RED_LANTERN.get()
+                ModItems.RED_LANTERN.get(),
+                ModItems.ENDAI.get()
         };
     }
 

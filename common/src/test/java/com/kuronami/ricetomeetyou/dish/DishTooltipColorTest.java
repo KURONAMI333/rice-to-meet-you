@@ -40,7 +40,7 @@ class DishTooltipColorTest {
 
     private static void assertEffectColor(Style style) {
         assertNotNull(style.getColor(), "effect name line has no color");
-        assertEquals(DishTooltip.EFFECT_COLOR, style.getColor().getValue());
+        assertEquals(0xFFCC4D, style.getColor().getValue());
         assertNotEquals(BLUE_RGB, style.getColor().getValue());
     }
 }

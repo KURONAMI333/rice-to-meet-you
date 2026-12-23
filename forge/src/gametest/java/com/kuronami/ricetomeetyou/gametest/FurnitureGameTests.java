@@ -1,10 +1,13 @@
 package com.kuronami.ricetomeetyou.gametest;
 
+import com.kuronami.ricetomeetyou.furniture.EndaiBlock;
 import com.kuronami.ricetomeetyou.furniture.FurnitureColors;
 import com.kuronami.ricetomeetyou.furniture.NodateGasaPartBlock;
 import com.kuronami.ricetomeetyou.furniture.NorenBlock;
+import com.kuronami.ricetomeetyou.furniture.PartitionBlock;
 import com.kuronami.ricetomeetyou.furniture.RedLanternBlock;
 import com.kuronami.ricetomeetyou.furniture.TatamiBlock;
+import com.kuronami.ricetomeetyou.furniture.ZabutonBlock;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.storage.FoodContainerBlockEntity;
@@ -444,6 +447,110 @@ public class FurnitureGameTests {
         BlockState state = helper.getBlockState(pos);
         return state.use(helper.getLevel(), player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false)).consumesAction();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void furnitureCustomizationSuiteWorks(GameTestHelper helper) {
+        Player player = helper.makeMockSurvivalPlayer();
+        // 1. のれん縦連結＆連動開閉＆上破壊カスケード
+        BlockPos ceiling = new BlockPos(1, 2, 1);
+        helper.setBlock(ceiling, Blocks.STONE);
+        BlockPos nTop = ceiling.below();
+        BlockPos nBot = nTop.below();
+        helper.setBlock(nTop, ModBlocks.NOREN_PLAIN.get().defaultBlockState());
+        BlockState placedBot = ModBlocks.NOREN_PLAIN.get().getStateForPlacement(
+                contextAt(player, new ItemStack(ModBlocks.NOREN_PLAIN.get()), helper.absolutePos(nBot)));
+        check(helper, placedBot != null && placedBot.getValue(NorenBlock.UP), "lower noren did not connect upward");
+        helper.setBlock(nBot, placedBot);
+        check(helper, helper.getBlockState(nTop).getValue(NorenBlock.DOWN), "upper noren did not detect lower");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        sitOn(helper, nTop, player);
+        check(helper, helper.getBlockState(nTop).getValue(NorenBlock.OPEN)
+                        && helper.getBlockState(nBot).getValue(NorenBlock.OPEN),
+                "opening top noren did not open linked lower noren");
+        helper.getLevel().destroyBlock(helper.absolutePos(nTop), true);
+        check(helper, helper.getBlockState(nBot).isAir(), "lower noren did not cascade break when upper broke");
+
+        // 2. 座布団 1->4 重ね上限・しゃがみ素手1段取り・ドロップ数
+        BlockPos zPos = new BlockPos(0, 1, 0);
+        helper.setBlock(zPos, ModBlocks.ZABUTON.get().defaultBlockState());
+        ItemStack zItem = new ItemStack(ModBlocks.ZABUTON.get());
+        BlockState stacked = ModBlocks.ZABUTON.get().getStateForPlacement(
+                contextAt(player, zItem, helper.absolutePos(zPos)));
+        check(helper, stacked != null && stacked.getValue(ZabutonBlock.LAYERS) == 2, "zabuton did not stack to 2");
+        helper.setBlock(zPos, stacked);
+        List<ItemStack> zDrops = Block.getDrops(stacked, helper.getLevel(), helper.absolutePos(zPos), null);
+        check(helper, zDrops.size() == 1 && zDrops.get(0).getCount() == 2, "2-layer zabuton did not drop 2");
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        sitOn(helper, zPos, player);
+        player.setShiftKeyDown(false);
+        check(helper, helper.getBlockState(zPos).getValue(ZabutonBlock.LAYERS) == 1, "sneak pop did not reduce layers");
+        helper.setBlock(zPos, ModBlocks.ZABUTON.get().defaultBlockState().setValue(ZabutonBlock.LAYERS, 4));
+        check(helper, !helper.getBlockState(zPos).canBeReplaced(contextAt(player, zItem, helper.absolutePos(zPos))),
+                "4-layer zabuton accepted a 5th layer");
+
+        // 3. 縁台毛氈の染色・ドロップ色保持・ハサミ除去
+        BlockPos ePos = new BlockPos(2, 1, 0);
+        helper.setBlock(ePos, ModBlocks.ENDAI.get().defaultBlockState());
+        ItemStack blueDye = new ItemStack(Items.BLUE_DYE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, blueDye);
+        check(helper, useOn(helper, ePos, player, blueDye), "dyeing endai cloth failed");
+        BlockState blueEndai = helper.getBlockState(ePos);
+        check(helper, blueEndai.getValue(EndaiBlock.CLOTH)
+                        && blueEndai.getValue(FurnitureColors.COLOR) == DyeColor.BLUE,
+                "endai cloth did not turn blue");
+        List<ItemStack> eDrops = Block.getDrops(blueEndai, helper.getLevel(), helper.absolutePos(ePos), null);
+        check(helper, eDrops.size() == 1 && FurnitureColors.getColor(eDrops.get(0), DyeColor.RED) == DyeColor.BLUE,
+                "dyed endai did not preserve blue color on drop");
+        ItemStack shears = new ItemStack(Items.SHEARS);
+        player.setItemInHand(InteractionHand.MAIN_HAND, shears);
+        check(helper, useOn(helper, ePos, player, shears), "shearing endai cloth failed");
+        check(helper, !helper.getBlockState(ePos).getValue(EndaiBlock.CLOTH), "endai cloth was not removed");
+        check(helper, near(helper.getBlockState(ePos).getShape(helper.getLevel(), helper.absolutePos(ePos)).bounds().maxY,
+                        8.0D / 16.0D),
+                "bare-wood endai shape did not drop to 8/16");
+
+        // 4. 畳カーペット & 畳フルブロック
+        BlockPos tPos = new BlockPos(2, 1, 2);
+        helper.setBlock(tPos, ModBlocks.TATAMI.get().defaultBlockState());
+        check(helper, useOn(helper, tPos, player, shears), "toggling tatami carpet borderless failed");
+        check(helper, helper.getBlockState(tPos).getValue(TatamiBlock.BORDERLESS), "tatami carpet did not turn borderless");
+        BlockPos tbPos = new BlockPos(2, 1, 0);
+        helper.setBlock(tbPos, ModBlocks.TATAMI_BLOCK.get().defaultBlockState());
+        AABB tbBounds = helper.getBlockState(tbPos).getShape(helper.getLevel(), helper.absolutePos(tbPos)).bounds();
+        check(helper, near(tbBounds.maxY, 1.0D) && near(tbBounds.maxX, 1.0D) && near(tbBounds.maxZ, 1.0D),
+                "tatami_block is not a full cube: " + tbBounds);
+        check(helper, useOn(helper, tbPos, player, shears), "toggling tatami_block borderless failed");
+        check(helper, helper.getBlockState(tbPos).getValue(TatamiBlock.BORDERLESS), "tatami_block did not turn borderless");
+
+        // 5. 赤ちょうちん点灯/消灯＆染色＆ドロップ色保持 + L字仕切り席
+        BlockPos lPos = new BlockPos(0, 1, 2);
+        helper.setBlock(lPos.below(), Blocks.STONE);
+        helper.setBlock(lPos, ModBlocks.RED_LANTERN.get().defaultBlockState());
+        ItemStack yellowDye = new ItemStack(Items.YELLOW_DYE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, yellowDye);
+        check(helper, useOn(helper, lPos, player, yellowDye), "dyeing lantern failed");
+        BlockState yellowLantern = helper.getBlockState(lPos);
+        check(helper, yellowLantern.getValue(FurnitureColors.COLOR) == DyeColor.YELLOW,
+                "lantern did not turn yellow");
+        List<ItemStack> lDrops = Block.getDrops(yellowLantern, helper.getLevel(), helper.absolutePos(lPos), null);
+        check(helper, lDrops.size() == 1 && FurnitureColors.getColor(lDrops.get(0), DyeColor.RED) == DyeColor.YELLOW,
+                "dyed lantern did not preserve yellow color on drop");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        sitOn(helper, lPos, player);
+        check(helper, !helper.getBlockState(lPos).getValue(RedLanternBlock.LIT), "lantern did not toggle off");
+
+        BlockState lCorner = ModBlocks.PARTITION.get().defaultBlockState()
+                .setValue(PartitionBlock.FACING, Direction.NORTH)
+                .setValue(PartitionBlock.LEFT, true)
+                .setValue(PartitionBlock.FRONT, true);
+        AABB lBounds = lCorner.getShape(helper.getLevel(), helper.absolutePos(lPos)).bounds();
+        check(helper, near(lBounds.minX, 7.0D / 16.0D) && near(lBounds.maxX, 1.0D)
+                        && near(lBounds.minZ, 0.0D) && near(lBounds.maxZ, 9.0D / 16.0D),
+                "L-corner partition left a protruding stub: " + lBounds);
+        helper.succeed();
     }
 
     private static boolean sitOn(GameTestHelper helper, BlockPos pos, Player player) {

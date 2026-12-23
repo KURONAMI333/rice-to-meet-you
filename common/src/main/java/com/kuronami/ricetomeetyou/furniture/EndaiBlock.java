@@ -30,8 +30,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 縁台。座れる長椅子で、天板としても使える。挙動は天板の共通部品 {@link TableFurnitureBlock}。
@@ -44,18 +42,20 @@ public final class EndaiBlock extends TableFurnitureBlock implements SeatBlock {
     public static final double SEAT_HEIGHT = 8.0D / 16.0D;
     public static final BooleanProperty CLOTH = BooleanProperty.create("cloth");
 
-    private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(1, 6, 1, 15, 8, 15),
-            Block.box(0, 0, 0, 2, 6, 2),
-            Block.box(14, 0, 0, 16, 6, 2),
-            Block.box(0, 0, 14, 2, 6, 16),
-            Block.box(14, 0, 14, 16, 6, 16));
-
     public EndaiBlock() {
         super(Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion(), "endai", true);
         this.registerDefaultState(this.defaultBlockState()
                 .setValue(CLOTH, true)
                 .setValue(FurnitureColors.COLOR, DyeColor.RED));
+    }
+
+    @Override
+    protected String variantModel(BlockState state) {
+        String base = super.variantModel(state);
+        if (!state.getValue(CLOTH)) {
+            return base.replaceFirst("^endai", "endai_wood");
+        }
+        return base;
     }
 
     @Override
@@ -128,21 +128,21 @@ public final class EndaiBlock extends TableFurnitureBlock implements SeatBlock {
 
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        return List.of(new ItemStack(this));
+        return FurnitureColors.colorDrops(state, super.getDrops(state, params));
     }
 
     @Override
     //? if >=1.21.11 {
     /*public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
-        return new ItemStack(this);
+        return FurnitureColors.stackFromState(state);
     }
     *///?} elif >=1.21 {
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return new ItemStack(this);
+        return FurnitureColors.stackFromState(state);
     }
     //?} else {
     /*public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
-        return new ItemStack(this);
+        return FurnitureColors.stackFromState(state);
     }
     *///?}
 

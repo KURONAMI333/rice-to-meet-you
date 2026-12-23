@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.gametest;
 
+import com.kuronami.ricetomeetyou.furniture.EndaiBlock;
+import com.kuronami.ricetomeetyou.furniture.ZabutonBlock;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
@@ -54,6 +56,14 @@ public class VesselLoweredGameTests {
     }
 
     @GameTest(template = "empty3x3x3")
+    public static void plateOnEndaiAndStackedZabutonSinksFlush(GameTestHelper helper) {
+        checkSinksOntoState(helper, ModBlocks.ENDAI.get().defaultBlockState(), 7);
+        checkSinksOntoState(helper, ModBlocks.ENDAI.get().defaultBlockState().setValue(EndaiBlock.CLOTH, false), 8);
+        checkSinksOntoState(helper, ModBlocks.ZABUTON.get().defaultBlockState().setValue(ZabutonBlock.LAYERS, 4), 4);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
     public static void plateOnCarpetSinksToTheCarpet(GameTestHelper helper) {
         checkSinksOnto(helper, Blocks.WHITE_CARPET, 15);
     }
@@ -70,6 +80,11 @@ public class VesselLoweredGameTests {
 
     /** 台を置き、その上に置いた皿の sink と、当たりの下端が台の上面に載ることを確かめる。 */
     private static void checkSinksOnto(GameTestHelper helper, Block below, int expectedSink) {
+        checkSinksOntoState(helper, below.defaultBlockState(), expectedSink);
+        helper.succeed();
+    }
+
+    private static void checkSinksOntoState(GameTestHelper helper, BlockState below, int expectedSink) {
         // カーペットなどは下に支えが無いと消えるので、台の下に床を1つ置く。
         helper.setBlock(TABLE.below(), Blocks.STONE);
         helper.setBlock(TABLE, below);
@@ -88,7 +103,7 @@ public class VesselLoweredGameTests {
                         + " against tabletop " + tableTopWorld);
         check(helper, near(bounds.minY, tableTop - 1.0D),
                 "the plate's hitbox does not move by the tabletop height: " + bounds);
-        helper.succeed();
+        helper.setBlock(VESSEL, Blocks.AIR);
     }
 
     @GameTest(template = "empty3x3x3")

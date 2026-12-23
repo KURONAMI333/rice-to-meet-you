@@ -70,8 +70,8 @@ public abstract class FabricEffectTooltipMixin {
                 List<Component> description = WashokuEffectTooltip.descriptionLines(instance, font);
                 if (!description.isEmpty()) {
                     List<Component> lines = new ArrayList<>();
+                    lines.add(WashokuEffectTooltip.styleWashokuTitle(instance, name));
                     if (compact) {
-                        lines.add(name);
                         lines.add(duration);
                     }
                     lines.addAll(description);
