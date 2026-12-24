@@ -331,7 +331,8 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                 //?}
             }
             case PLACE_TOOL -> {
-                if (!table.tool().isEmpty() || !PrepTags.isPlaceableTool(stack)) {
+                if ((!player.isCrouching() && hand != InteractionHand.MAIN_HAND)
+                        || !table.tool().isEmpty() || !PrepTags.isPlaceableTool(stack)) {
                     //? if >=1.21.11 {
                     /* return InteractionResult.TRY_WITH_EMPTY_HAND;
                     *///?} else {

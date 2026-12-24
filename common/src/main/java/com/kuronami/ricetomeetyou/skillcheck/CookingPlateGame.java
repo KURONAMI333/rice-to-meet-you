@@ -62,9 +62,9 @@ public final class CookingPlateGame {
 
     // SWEEP
     private static final float SWEEP_ZONE_HALF = 0.085F;
-    private static final float SWEEP_GREAT_HALF = 0.034F;
-    private static final float SWEEP_ROUND_TRIP_MIN = 1.15F;
-    private static final float SWEEP_ROUND_TRIP_SPAN = 0.20F;
+    private static final float SWEEP_GREAT_HALF = 0.044F;
+    private static final float SWEEP_ROUND_TRIP_MIN = 1.35F;
+    private static final float SWEEP_ROUND_TRIP_SPAN = 0.25F;
 
     // HOLD_RELEASE
     private static final float HOLD_RISE_SPEED = 0.55F;
@@ -125,6 +125,7 @@ public final class CookingPlateGame {
     private float holdZoneSpeed;
     private float holdZoneDirection = 1.0F;
     private float holdZonePhase;
+    private float holdElapsed;
 
     private SpinPath spinPath = SpinPath.WAVE;
     private float spinPhase;
@@ -417,6 +418,9 @@ public final class CookingPlateGame {
             return;
         }
         if (this.mode == Mode.HOLD_RELEASE) {
+            if (!this.holding) {
+                this.holdElapsed = 0.0F;
+            }
             this.holding = true;
             return;
         }
@@ -458,6 +462,7 @@ public final class CookingPlateGame {
         }
         boolean wasHolding = this.holding;
         this.holding = false;
+        this.holdElapsed = 0.0F;
         if (!wasHolding || isFinished() || this.stepCooldown > 0.0F || !this.holdArmed) {
             return;
         }
@@ -523,7 +528,8 @@ public final class CookingPlateGame {
         this.holdZonePhase += this.holdZoneSpeed * dt;
         this.zoneCenter = holdZoneAt(this.holdZonePhase);
         if (this.holding) {
-            float rise = HOLD_RISE_SPEED + HOLD_RISE_ACCEL * this.stepElapsed;
+            this.holdElapsed += dt;
+            float rise = HOLD_RISE_SPEED + HOLD_RISE_ACCEL * this.holdElapsed;
             this.cursorPos = Math.min(1.0F, this.cursorPos + rise * dt);
             if (this.cursorPos >= HOLD_ARM_THRESHOLD) {
                 this.holdArmed = true;
@@ -634,6 +640,7 @@ public final class CookingPlateGame {
 
     private void prepareNextHold() {
         this.stepElapsed = 0.0F;
+        this.holdElapsed = 0.0F;
         this.holding = false;
         this.holdArmed = false;
         if (!isFinished()) {

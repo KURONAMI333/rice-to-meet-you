@@ -30,7 +30,7 @@
             "state": {
               "Name": "rice_to_meet_you:sea_urchin",
               "Properties": {
-                "waterlogged": true,
+                "waterlogged": "true",
                 "count": "1"
               }
             }

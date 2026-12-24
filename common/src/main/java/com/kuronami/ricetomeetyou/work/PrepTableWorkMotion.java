@@ -78,8 +78,8 @@ public final class PrepTableWorkMotion {
     private static final float MOLD_RISE_START = 0.62F;
     private static final float MOLD_RISE_END = 0.92F;
 
-    private static final float SLICE_SPACING = 0.19F;
-    private static final float SLICE_FIRST_OFFSET = -0.20F;
+    private static final float SLICE_SPACING = 0.11F;
+    private static final float SLICE_FIRST_OFFSET = -0.24F;
 
     private static final float CHASEN_LIFT = 0.012F;
     private static final float CHASEN_PITCH_DEG = 7.0F;

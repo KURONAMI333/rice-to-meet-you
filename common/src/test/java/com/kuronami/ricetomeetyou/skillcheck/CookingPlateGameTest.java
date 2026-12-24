@@ -282,6 +282,20 @@ class CookingPlateGameTest {
     }
 
     @Test
+    void holdReleaseRiseSpeedDependsOnHoldTimeNotWaitTime() {
+        CookingPlateGame immediate = new CookingPlateGame(HandWorkType.LIFT, CookingPlateGame.Mode.HOLD_RELEASE,
+                1, 3000L, new Random(21L));
+        CookingPlateGame delayed = new CookingPlateGame(HandWorkType.LIFT, CookingPlateGame.Mode.HOLD_RELEASE,
+                1, 3000L, new Random(21L));
+        tickSteps(delayed, 40, 0.05F); // wait 2.0s before pressing
+        immediate.onPress();
+        delayed.onPress();
+        tickSteps(immediate, 10, 0.02F);
+        tickSteps(delayed, 10, 0.02F);
+        assertEquals(immediate.cursorPos(), delayed.cursorPos(), 1.0E-4F);
+    }
+
+    @Test
     void speedKeepGradesSweetBandAndLowSpeed() {
         CookingPlateGame game = new CookingPlateGame(HandWorkType.SPIN, CookingPlateGame.Mode.SPEED_KEEP,
                 2, 2200L, new Random(3L));
