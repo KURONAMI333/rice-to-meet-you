@@ -1,7 +1,7 @@
 {
   "parent": "rice_to_meet_you:root",
   "criteria": {
-    "has_both": {
+    "has_item": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -28,13 +28,11 @@
     },
     "description": {
       "translate": "advancements.rice_to_meet_you.rice.kamado.description"
-    },
-    "x": 1,
-    "y": 1
+    }
   },
   "requirements": [
     [
-      "has_both"
+      "has_item"
     ]
   ]
 }

@@ -1,0 +1,38 @@
+{
+  "parent": "rice_to_meet_you:rice/grilling",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:salt_grilled_salmon",
+              "rice_to_meet_you:salt_grilled_mackerel",
+              "rice_to_meet_you:yakitori_negima_tare",
+              "rice_to_meet_you:yakitori_momo_tare",
+              "rice_to_meet_you:dashimaki_tamago",
+              "rice_to_meet_you:saikyo_grilled_salmon"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:yakitori_negima_tare"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.grilled_dish.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.grilled_dish.description"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

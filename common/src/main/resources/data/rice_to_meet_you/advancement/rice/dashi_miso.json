@@ -1,0 +1,34 @@
+{
+  "parent": "rice_to_meet_you:rice/fermentation",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:miso_soup",
+              "rice_to_meet_you:asari_miso"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:miso_soup"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.dashi_miso.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.dashi_miso.description"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

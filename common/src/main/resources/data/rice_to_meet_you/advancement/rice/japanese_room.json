@@ -1,0 +1,38 @@
+{
+  "parent": "rice_to_meet_you:rice/vessels",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:tatami",
+              "rice_to_meet_you:tatami_block",
+              "rice_to_meet_you:zabuton",
+              "rice_to_meet_you:zataku",
+              "rice_to_meet_you:nodate_gasa"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:tatami"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.japanese_room.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.japanese_room.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

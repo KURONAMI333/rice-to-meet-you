@@ -1,13 +1,14 @@
 {
-  "parent": "rice_to_meet_you:rice/prep_table",
+  "parent": "rice_to_meet_you:rice/pot",
   "criteria": {
-    "has_flour": {
+    "has_item": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
             "items": [
               "rice_to_meet_you:wheat_flour",
+              "rice_to_meet_you:buckwheat_flour",
               "rice_to_meet_you:rice_flour"
             ]
           }
@@ -24,13 +25,11 @@
     },
     "description": {
       "translate": "advancements.rice_to_meet_you.rice.flour.description"
-    },
-    "x": 3,
-    "y": 0
+    }
   },
   "requirements": [
     [
-      "has_flour"
+      "has_item"
     ]
   ]
 }

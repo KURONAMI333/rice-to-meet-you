@@ -98,6 +98,10 @@ public class P5eGameTests {
                 "shaved ice must have a check and carry its quality");
         check(helper, recipe.ingredients().get(0).test(new ItemStack(Items.ICE)),
                 "shaving/shaved_ice does not take ice");
+        check(helper, recipe.ingredients().get(0).test(new ItemStack(Items.PACKED_ICE)),
+                "shaving/shaved_ice does not take packed ice");
+        check(helper, recipe.ingredients().get(0).test(new ItemStack(Items.BLUE_ICE)),
+                "shaving/shaved_ice does not take blue ice");
 
         BlockPos abs = helper.absolutePos(POS);
         helper.getLevel().destroyBlock(abs, false);

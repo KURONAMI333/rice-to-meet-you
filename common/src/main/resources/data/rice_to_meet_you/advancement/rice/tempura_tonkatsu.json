@@ -1,0 +1,37 @@
+{
+  "parent": "rice_to_meet_you:rice/frying",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:shrimp_tempura",
+              "rice_to_meet_you:tonkatsu",
+              "rice_to_meet_you:katsudon",
+              "rice_to_meet_you:tempura_don",
+              "rice_to_meet_you:agedashi_tofu"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:shrimp_tempura"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.tempura_tonkatsu.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.tempura_tonkatsu.description"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

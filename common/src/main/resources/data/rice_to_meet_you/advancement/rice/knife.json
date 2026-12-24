@@ -1,7 +1,7 @@
 {
-  "parent": "rice_to_meet_you:root",
+  "parent": "rice_to_meet_you:rice/cooked_rice",
   "criteria": {
-    "has_knife": {
+    "has_item": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -23,13 +23,11 @@
     },
     "description": {
       "translate": "advancements.rice_to_meet_you.rice.knife.description"
-    },
-    "x": 1,
-    "y": 0
+    }
   },
   "requirements": [
     [
-      "has_knife"
+      "has_item"
     ]
   ]
 }

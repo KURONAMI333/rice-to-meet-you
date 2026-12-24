@@ -44,8 +44,8 @@ public enum DeviceKind {
             new PlacementShape(2, 0, 2, 14, 8, 14, 1.5D / 16.0D, 4, 4, 12, 12)),
     GRILL("grill", "grill", false, true, HandWorkType.TURN, null,
             new PlacementShape(1, 0, 4, 15, 6, 12, 6.0D / 16.0D, 3, 6, 13, 10)),
-    STONE_MILL("grinding", "stone_mill_full", false, false, HandWorkType.SPIN, null,
-            new PlacementShape(2, 0, 2, 15, 13, 14, 10.0D / 16.0D, 4, 4, 13, 12)),
+    STONE_MILL("grinding", "stone_mill_shape", false, false, HandWorkType.SPIN, null,
+            new PlacementShape(2, 0, 2, 14, 10, 14, 10.0D / 16.0D, 4, 4, 12, 12)),
     DRYING_BASKET("drying", "drying_basket", false, false, null, null,
             new PlacementShape(1, 0, 1, 15, 5, 15, 4.0D / 16.0D, 3, 3, 13, 13)),
     //? if >=1.21.11 {
@@ -56,8 +56,8 @@ public enum DeviceKind {
             new PlacementShape(2, 0, 2, 14, 12, 14, 12.0D / 16.0D, 4, 4, 12, 12)),
     MORTAR("pounding", "mortar", false, false, HandWorkType.POUND, null,
             new PlacementShape(2, 0, 2, 14, 10, 14, 7.0D / 16.0D, 4, 4, 12, 12)),
-    KAKIGORI_SHAVER("shaving", "kakigori_shaver_full", false, false, HandWorkType.SPIN, null,
-            new PlacementShape(2, 0, 2, 14, 15, 14, 7.5D / 16.0D, 4, 4, 12, 12)),
+    KAKIGORI_SHAVER("shaving", "kakigori_shaver", false, false, HandWorkType.SPIN, null,
+            new PlacementShape(2, 0, 2, 14, 13, 14, 7.5D / 16.0D, 4, 4, 12, 12)),
     TAIYAKI_MOLD("taiyaki", "taiyaki_mold", false, true, HandWorkType.TURN, null,
             new PlacementShape(3, 0, 3, 13, 3, 16, 2.0D / 16.0D, 4, 4, 12, 12));
 

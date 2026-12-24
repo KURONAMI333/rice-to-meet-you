@@ -1,0 +1,40 @@
+{
+  "parent": "rice_to_meet_you:rice/japanese_room",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:yatai",
+              "rice_to_meet_you:noren_plain",
+              "rice_to_meet_you:noren_ramen",
+              "rice_to_meet_you:noren_sushi",
+              "rice_to_meet_you:noren_sweets",
+              "rice_to_meet_you:red_lantern",
+              "rice_to_meet_you:sanpou"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:yatai"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.yatai_shop.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.yatai_shop.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

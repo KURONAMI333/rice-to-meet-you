@@ -1,0 +1,39 @@
+{
+  "parent": "rice_to_meet_you:rice/dango",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:daifuku",
+              "rice_to_meet_you:ichigo_daifuku",
+              "rice_to_meet_you:dorayaki",
+              "rice_to_meet_you:sakura_mochi",
+              "rice_to_meet_you:youkan",
+              "rice_to_meet_you:warabi_mochi",
+              "rice_to_meet_you:anmitsu"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:ichigo_daifuku"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.wagashi.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.wagashi.description"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

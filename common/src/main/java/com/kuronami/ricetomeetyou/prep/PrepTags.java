@@ -183,6 +183,12 @@ public final class PrepTags {
             com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "onigiri"));
             //?}
             //?}
+    public static final TagKey<Item> ICE = TagKey.create(Registries.ITEM,
+            //? if >=1.21.11 {
+            /*Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "ice"));
+            *///?} else {
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "ice"));
+            //?}
 
     private PrepTags() {
     }
@@ -250,5 +256,9 @@ public final class PrepTags {
 
     public static boolean isMochi(ItemStack stack) {
         return !stack.isEmpty() && stack.is(MOCHI);
+    }
+
+    public static boolean isIce(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(ICE);
     }
 }

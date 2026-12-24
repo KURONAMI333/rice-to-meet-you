@@ -1,0 +1,38 @@
+{
+  "parent": "rice_to_meet_you:rice/tempura_tonkatsu",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:kaisendon",
+              "rice_to_meet_you:katsudon",
+              "rice_to_meet_you:oyakodon",
+              "rice_to_meet_you:gyudon",
+              "rice_to_meet_you:tempura_don"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:kaisendon"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.donburi_king.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.donburi_king.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

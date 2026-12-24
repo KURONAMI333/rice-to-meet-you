@@ -1,0 +1,41 @@
+{
+  "parent": "rice_to_meet_you:rice/flour",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:kake_soba",
+              "rice_to_meet_you:zaru_soba",
+              "rice_to_meet_you:kake_udon",
+              "rice_to_meet_you:kamaage_udon",
+              "rice_to_meet_you:bukkake_udon",
+              "rice_to_meet_you:kitsune_udon",
+              "rice_to_meet_you:kitsune_soba",
+              "rice_to_meet_you:tempura_soba",
+              "rice_to_meet_you:tempura_udon"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:zaru_soba"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.soba_udon.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.soba_udon.description"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

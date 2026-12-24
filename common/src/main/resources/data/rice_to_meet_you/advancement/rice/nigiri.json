@@ -1,13 +1,19 @@
 {
   "parent": "rice_to_meet_you:rice/sushi_rice",
   "criteria": {
-    "has_nigiri": {
+    "has_item": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
             "items": [
-              "rice_to_meet_you:salmon_nigiri"
+              "rice_to_meet_you:salmon_nigiri",
+              "rice_to_meet_you:tuna_akami_nigiri",
+              "rice_to_meet_you:tuna_toro_nigiri",
+              "rice_to_meet_you:shrimp_nigiri",
+              "rice_to_meet_you:tamago_nigiri",
+              "rice_to_meet_you:sea_bream_nigiri",
+              "rice_to_meet_you:eel_nigiri"
             ]
           }
         ]
@@ -24,13 +30,11 @@
     "description": {
       "translate": "advancements.rice_to_meet_you.rice.nigiri.description"
     },
-    "frame": "goal",
-    "x": 4,
-    "y": 2
+    "frame": "goal"
   },
   "requirements": [
     [
-      "has_nigiri"
+      "has_item"
     ]
   ]
 }

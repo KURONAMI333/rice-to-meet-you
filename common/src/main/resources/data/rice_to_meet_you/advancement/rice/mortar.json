@@ -1,7 +1,7 @@
 {
-  "parent": "rice_to_meet_you:rice/prep_table",
+  "parent": "rice_to_meet_you:root",
   "criteria": {
-    "has_mortar": {
+    "has_item": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -23,13 +23,11 @@
     },
     "description": {
       "translate": "advancements.rice_to_meet_you.rice.mortar.description"
-    },
-    "x": 2,
-    "y": 1
+    }
   },
   "requirements": [
     [
-      "has_mortar"
+      "has_item"
     ]
   ]
 }

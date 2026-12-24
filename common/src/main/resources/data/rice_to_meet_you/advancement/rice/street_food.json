@@ -1,0 +1,35 @@
+{
+  "parent": "rice_to_meet_you:rice/grilling",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:takoyaki",
+              "rice_to_meet_you:okonomiyaki",
+              "rice_to_meet_you:taiyaki"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:takoyaki"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.street_food.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.street_food.description"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

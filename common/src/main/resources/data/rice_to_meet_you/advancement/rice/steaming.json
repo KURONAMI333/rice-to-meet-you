@@ -1,0 +1,34 @@
+{
+  "parent": "rice_to_meet_you:rice/pot",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:chawanmushi",
+              "rice_to_meet_you:kamaboko"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:chawanmushi"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.steaming.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.steaming.description"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "rice_to_meet_you:rice/cooked_rice",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#rice_to_meet_you:onigiri"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:salt_onigiri"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.onigiri.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.onigiri.description"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

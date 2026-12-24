@@ -1,13 +1,18 @@
 {
   "parent": "rice_to_meet_you:rice/mortar",
   "criteria": {
-    "has_dango": {
+    "has_item": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
             "items": [
-              "rice_to_meet_you:dango"
+              "rice_to_meet_you:dango",
+              "rice_to_meet_you:mitarashi_dango",
+              "rice_to_meet_you:an_dango",
+              "rice_to_meet_you:sanshoku_dango",
+              "rice_to_meet_you:kinako_dango",
+              "rice_to_meet_you:matcha_dango"
             ]
           }
         ]
@@ -16,20 +21,18 @@
   },
   "display": {
     "icon": {
-      "id": "rice_to_meet_you:dango"
+      "id": "rice_to_meet_you:mitarashi_dango"
     },
     "title": {
       "translate": "advancements.rice_to_meet_you.rice.dango.title"
     },
     "description": {
       "translate": "advancements.rice_to_meet_you.rice.dango.description"
-    },
-    "x": 3,
-    "y": 1
+    }
   },
   "requirements": [
     [
-      "has_dango"
+      "has_item"
     ]
   ]
 }

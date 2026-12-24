@@ -1,6 +1,5 @@
 package com.kuronami.ricetomeetyou.client;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -12,20 +11,16 @@ import org.lwjgl.glfw.GLFW;
 //?}
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
-import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
 import com.kuronami.ricetomeetyou.network.WorkCancelPayload;
 import com.kuronami.ricetomeetyou.network.WorkCompletePayload;
 import com.kuronami.ricetomeetyou.network.WorkStartPayload;
 import com.kuronami.ricetomeetyou.register.ModSounds;
-import com.kuronami.ricetomeetyou.sound.SoundKit;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
-import com.kuronami.ricetomeetyou.skillcheck.SkillCheckJudge;
+import com.kuronami.ricetomeetyou.skillcheck.CookingPlateGame;
 import com.kuronami.ricetomeetyou.skillcheck.SkillCheckSpec;
+import com.kuronami.ricetomeetyou.sound.SoundKit;
 import com.kuronami.ricetomeetyou.work.HandWorkSoundPhase;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
-import com.kuronami.ricetomeetyou.work.WorkMissRules;
-import com.kuronami.ricetomeetyou.work.WorkProgress;
-import com.kuronami.ricetomeetyou.work.WorkStartPlanner;
 import com.kuronami.ricetomeetyou.work.WorkSubmissionCheck;
 
 //? if >=26.3 {
@@ -34,18 +29,17 @@ import com.kuronami.ricetomeetyou.work.WorkSubmissionCheck;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 //?}
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 //? if >=26.1 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 *///?} else {
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.gui.GuiGraphics;
 //?}
@@ -63,96 +57,48 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 
+/**
+ * 調理工程ごとに手触りが変わる和風「調理プレート」ミニゲームのクライアント統括（Fabric）。
+ */
 public final class SkillCheckClient {
 
-    private static final List<CheckOutcome> OUTCOMES = new ArrayList<>();
-    private static final Random NEEDLE_RANDOM = new Random();
+    private static final Random GAME_RANDOM = new Random();
 
-    private static final long MISS_RESET_FREEZE_MAX_MILLIS = 650L;
-    private static final long GREAT_FEEDBACK_MILLIS = 320L;
-    private static final long GOOD_FEEDBACK_MILLIS = 240L;
-    private static final long MISS_FEEDBACK_MILLIS = 360L;
+    private static final int ATLAS_W = 256;
+    private static final int ATLAS_H = 128;
+    private static final int PLATE_W = 148;
+    private static final int PLATE_H = 36;
+    private static final int TRACK_OFFSET_X = 28;
+    private static final int TRACK_W = 100;
 
-    private static final int ATLAS_SIZE = 1024;
-    private static final int CELL_SIZE = 256;
-    private static final int RING_DRAW_SIZE = 96;
-
-    private static final int U_BASE_RING = 0;
-    private static final int V_BASE_RING = 0;
-    private static final int U_GOOD_ARC = 256;
-    private static final int V_GOOD_ARC = 0;
-    private static final int U_GREAT_ARC = 512;
-    private static final int V_GREAT_ARC = 0;
-    private static final int U_NEEDLE = 768;
-    private static final int V_NEEDLE = 0;
-
-    private static final int U_DIR_CW = 0;
-    private static final int V_DIR_CW = 256;
-    private static final int U_DIR_CCW = 256;
-    private static final int V_DIR_CCW = 256;
-    private static final int U_TAIL_CW = 512;
-    private static final int V_TAIL_CW = 256;
-    private static final int U_TAIL_CCW = 768;
-    private static final int V_TAIL_CCW = 256;
-
-    private static final int U_FLASH_HALO = 0;
-    private static final int V_FLASH_HALO = 512;
-
-    // 1:1 ピクセル描画のマイクラ風進捗バー（textures/gui/skillcheck_bar.png 128x32）
-    private static final int BAR_TEX_W = 128;
-    private static final int BAR_TEX_H = 32;
-    private static final int BAR_W = 110;
-    private static final int BAR_H = 7;
-    private static final int BAR_INNER_W = 108;
-    private static final int BAR_INNER_H = 5;
-    private static final int V_BAR_FRAME_NORMAL = 0;
-    private static final int V_BAR_FRAME_MISS = 8;
-    private static final int V_BAR_FILL_NORMAL = 16;
-    private static final int V_BAR_FILL_GREAT = 22;
-
-    private static final int U_KEYCAP = 768;
-    private static final int V_KEYCAP = 512;
-    private static final int SRC_KEYCAP_CAP = 24;
-    private static final int SRC_KEYCAP_MID = 96;
-    private static final int SRC_KEYCAP_H = 54;
+    private static final long FINISH_FLASH_MIN_MILLIS = 260L;
+    private static final long SERVER_TIME_SAFETY_MILLIS = 120L;
+    private static final float STAMP_DURATION_SECONDS = 0.28F;
 
     private static WorkStartPayload activeWork;
-    private static List<Float> activeNeedleFractions = List.of();
-    private static long heldMillis;
-    private static long lastTickMillis;
-    private static int nextNeedle;
-    private static long frozenUntilMillis;
+    private static CookingPlateGame activeGame;
+    private static long workStartMillis;
+    private static long lastGameUpdateMillis;
+    private static long finishedAtMillis;
+    private static int seenStepEvents;
     private static int selectedSlotAtStart;
 
-    private static Double bandCenter;
-    private static SkillCheckSpec currentSpec = SkillCheckSpec.DEFAULT;
-    private static long needleStartMillis;
-
+    private static boolean initialUseHeld;
+    private static boolean actionWasDown;
     private static CheckOutcome lastOutcome;
-    private static long lastOutcomeMillis;
-    private static Double lastRingBandCenter;
-    private static SkillCheckSpec lastRingSpec;
-    private static double lastRingAngle;
 
-    private static boolean spaceWasDown;
     private static boolean suppressJumpUntilRelease;
     private static int jumpReleaseGraceTicks;
 
     //? if >=1.21.11 {
-    /*private static final Identifier TEX_HD = Identifier.fromNamespaceAndPath(
-            RiceToMeetYou.MODID, "textures/gui/skillcheck_hd.png");
-    private static final Identifier TEX_BAR = Identifier.fromNamespaceAndPath(
-            RiceToMeetYou.MODID, "textures/gui/skillcheck_bar.png");
+    /*private static final Identifier TEX_PLATE = Identifier.fromNamespaceAndPath(
+            RiceToMeetYou.MODID, "textures/gui/cooking_plate.png");
     *///?} else if >=1.21 {
-    private static final ResourceLocation TEX_HD = ResourceLocation.fromNamespaceAndPath(
-            RiceToMeetYou.MODID, "textures/gui/skillcheck_hd.png");
-    private static final ResourceLocation TEX_BAR = ResourceLocation.fromNamespaceAndPath(
-            RiceToMeetYou.MODID, "textures/gui/skillcheck_bar.png");
+    private static final ResourceLocation TEX_PLATE = ResourceLocation.fromNamespaceAndPath(
+            RiceToMeetYou.MODID, "textures/gui/cooking_plate.png");
     //?} else {
-    /*private static final ResourceLocation TEX_HD = com.kuronami.ricetomeetyou.compat.RL.of(
-            RiceToMeetYou.MODID, "textures/gui/skillcheck_hd.png");
-    private static final ResourceLocation TEX_BAR = com.kuronami.ricetomeetyou.compat.RL.of(
-            RiceToMeetYou.MODID, "textures/gui/skillcheck_bar.png");
+    /*private static final ResourceLocation TEX_PLATE = com.kuronami.ricetomeetyou.compat.RL.of(
+            RiceToMeetYou.MODID, "textures/gui/cooking_plate.png");
     *///?}
 
     private SkillCheckClient() {
@@ -162,69 +108,49 @@ public final class SkillCheckClient {
         if (activeWork != null) {
             cancelActive();
         }
+        long now = nowMillis();
         activeWork = payload;
-        activeNeedleFractions = List.copyOf(payload.needleFractions());
-        heldMillis = 0L;
-        lastTickMillis = 0L;
-        nextNeedle = 0;
-        frozenUntilMillis = 0L;
-        OUTCOMES.clear();
+        workStartMillis = now;
+        lastGameUpdateMillis = now;
+        finishedAtMillis = 0L;
+        seenStepEvents = 0;
+        lastOutcome = null;
+
+        int steps = payload.needleFractions().size();
+        activeGame = steps > 0
+                ? new CookingPlateGame(payload.work(), steps, payload.totalMillis(), GAME_RANDOM)
+                : null;
+
         Minecraft minecraft = Minecraft.getInstance();
         //? if >=1.21.11 {
         /*selectedSlotAtStart = minecraft.player != null ? minecraft.player.getInventory().getSelectedSlot() : 0;
         *///?} else {
         selectedSlotAtStart = minecraft.player != null ? minecraft.player.getInventory().selected : 0;
         //?}
-        stopNeedle();
-    }
-
-    public static void begin(double centerDegrees) {
-        begin(centerDegrees, SkillCheckSpec.DEFAULT);
-    }
-
-    public static void begin(double clockwiseCenterDegrees, SkillCheckSpec spec) {
-        currentSpec = spec != null ? spec : SkillCheckSpec.DEFAULT;
-        bandCenter = SkillCheckJudge.bandCenterForDirection(clockwiseCenterDegrees, currentSpec);
-        needleStartMillis = nowMillis() + SkillCheckConfig.WARNING_LEAD_MILLIS.get();
-        lastOutcome = null;
+        initialUseHeld = minecraft.options != null && minecraft.options.keyUse.isDown();
+        actionWasDown = false;
         while (SkillCheckKeyMappings.SKILL_CHECK.consumeClick()) {
             // drain
         }
-        spaceWasDown = isSpaceDown();
-        playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.55F, currentSpec.clockwise() ? 1.85F : 1.55F);
         playWorkSound(HandWorkSoundPhase.NEEDLE);
     }
 
-    /** KeyboardHandler.keyPress から押下の瞬間に呼ぶ。NeoForge の InputEvent.Key と同じ時機で判定する。 */
+    /** KeyboardHandler.keyPress から押下の瞬間に呼ぶ。 */
     public static void onRawKeyPress() {
-        if (isActive() || activeWork != null) {
-            armJumpSuppression();
-        }
-        if (!isActive() || !canOperate()) {
+        if (activeWork == null) {
             return;
         }
-        long elapsed = nowMillis() - SkillCheckConfig.INPUT_DELAY_COMPENSATION_MILLIS.get() - needleStartMillis;
-        if (elapsed < 0L) {
-            return;
+        armJumpSuppression();
+        if (canOperate()) {
+            syncGameAndInput(Minecraft.getInstance(), nowMillis());
         }
-        lastRingBandCenter = bandCenter;
-        lastRingSpec = currentSpec;
-        lastRingAngle = SkillCheckJudge.angleAt(elapsed, currentSpec);
-        lastOutcome = SkillCheckJudge.judge(elapsed, bandCenter, currentSpec);
-        recordNeedleOutcome(lastOutcome);
-        stopNeedle();
         while (SkillCheckKeyMappings.SKILL_CHECK.consumeClick()) {
             // drain
         }
     }
 
-    public static void stopNeedle() {
-        bandCenter = null;
-    }
-
-    /** 手作業中および最終針押下後、物理的にジャンプキーを離すまで（＋1tick猶予）跳ばせない。 */
     public static boolean suppressesJump() {
-        return isActive() || activeWork != null || suppressJumpUntilRelease || jumpReleaseGraceTicks > 0;
+        return activeWork != null || suppressJumpUntilRelease || jumpReleaseGraceTicks > 0;
     }
 
     public static boolean isJumpingBlocked() {
@@ -237,7 +163,7 @@ public final class SkillCheckClient {
     }
 
     public static boolean isActive() {
-        return bandCenter != null;
+        return activeGame != null && !activeGame.isFinished();
     }
 
     public static boolean isWorking() {
@@ -245,7 +171,7 @@ public final class SkillCheckClient {
     }
 
     public static SkillCheckSpec currentSpec() {
-        return currentSpec;
+        return SkillCheckSpec.DEFAULT;
     }
 
     public static HandWorkType workingType() {
@@ -260,62 +186,30 @@ public final class SkillCheckClient {
         if (activeWork == null) {
             return 0.0F;
         }
-        long total = totalMillis();
-        return total <= 0L ? 0.0F : (float) Math.max(0.0D, Math.min(1.0D, (double) heldMillis / total));
+        if (activeGame != null) {
+            return activeGame.visualProgress();
+        }
+        long total = Math.max(1L, activeWork.totalMillis());
+        long elapsed = Math.max(0L, nowMillis() - workStartMillis);
+        return (float) Math.max(0.0D, Math.min(1.0D, (double) elapsed / total));
     }
 
     public static CheckOutcome lastOutcome() {
         return lastOutcome;
     }
 
-    private static long totalMillis() {
-        return activeWork == null ? WorkProgress.DEFAULT_TOTAL_MILLIS : activeWork.totalMillis();
-    }
-
-    private static void recordNeedleOutcome(CheckOutcome outcome) {
-        long now = nowMillis();
-        lastOutcomeMillis = now;
-        if (outcome == CheckOutcome.MISS) {
-            long freeze = Math.min(MISS_RESET_FREEZE_MAX_MILLIS, SkillCheckConfig.MISS_FREEZE_MILLIS.get());
-            WorkMissRules.Penalty penalty = WorkMissRules.restartFromBeginning(now, freeze);
-            heldMillis = penalty.elapsedAfterRollback();
-            nextNeedle = 0;
-            if (activeWork != null) {
-                activeNeedleFractions = WorkStartPlanner.randomFractions(
-                        activeWork.needleFractions().size(), NEEDLE_RANDOM);
-            }
-            OUTCOMES.clear();
-            frozenUntilMillis = penalty.frozenUntilMillis();
-            playSound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.9F, 0.65F);
-            return;
+    private static long requiredServerMillis() {
+        if (activeWork == null) {
+            return 0L;
         }
-        OUTCOMES.add(outcome);
-        if (outcome == CheckOutcome.GREAT) {
-            long advance = Math.round((double) totalMillis() * WorkSubmissionCheck.GREAT_ADVANCE_FRACTION);
-            heldMillis = Math.min(totalMillis(), heldMillis + advance);
-            playNeedleSuccess(0.75F, 1.45F);
-        } else {
-            playNeedleSuccess(0.50F, 1.05F);
+        int steps = activeWork.needleFractions().size();
+        if (steps <= 0) {
+            return Math.max(1L, activeWork.totalMillis());
         }
-    }
-
-    /** 右クリックを離した場合のみ中断（MISS）にする。押し続けている間は何周でも回り続ける。 */
-    private static void failNeedleIfReleased(long now) {
-        if (!isActive() || bandCenter == null) {
-            return;
-        }
-        long elapsed = now - needleStartMillis;
-        if (elapsed < 0L) {
-            return;
-        }
-        if (!Minecraft.getInstance().options.keyUse.isDown()) {
-            lastRingBandCenter = bandCenter;
-            lastRingSpec = currentSpec;
-            lastRingAngle = SkillCheckJudge.angleAt(elapsed, currentSpec);
-            lastOutcome = CheckOutcome.MISS;
-            recordNeedleOutcome(lastOutcome);
-            stopNeedle();
-        }
+        long total = Math.max(1L, activeWork.totalMillis());
+        long mostAdvance = Math.round((double) WorkSubmissionCheck.GREAT_ADVANCE_FRACTION * steps * total);
+        long shortest = Math.max(0L, total - mostAdvance - WorkSubmissionCheck.TOLERANCE_MILLIS);
+        return shortest + SERVER_TIME_SAFETY_MILLIS;
     }
 
     private static void cancelActive() {
@@ -327,14 +221,7 @@ public final class SkillCheckClient {
         }
         BlockPos pos = activeWork.pos();
         long workId = activeWork.workId();
-        stopNeedle();
-        activeWork = null;
-        activeNeedleFractions = List.of();
-        OUTCOMES.clear();
-        heldMillis = 0L;
-        nextNeedle = 0;
-        frozenUntilMillis = 0L;
-        lastTickMillis = 0L;
+        clearWorkState();
         sendIfConnected(new WorkCancelPayload(pos, workId));
     }
 
@@ -346,20 +233,23 @@ public final class SkillCheckClient {
             armJumpSuppression();
         }
         BlockPos pos = activeWork.pos();
-        List<CheckOutcome> results = List.copyOf(OUTCOMES);
-        activeWork = null;
-        activeNeedleFractions = List.of();
-        OUTCOMES.clear();
-        stopNeedle();
-        heldMillis = 0L;
-        nextNeedle = 0;
-        frozenUntilMillis = 0L;
-        lastTickMillis = 0L;
+        List<CheckOutcome> results = activeGame != null ? activeGame.finalOutcomesForServer() : List.of();
         playWorkSound(HandWorkSoundPhase.COMPLETE);
+        clearWorkState();
         sendIfConnected(new WorkCompletePayload(pos, results));
     }
 
-    /** After a disconnect the next client tick cancels the work; there is no connection to send on then. */
+    private static void clearWorkState() {
+        activeWork = null;
+        activeGame = null;
+        workStartMillis = 0L;
+        lastGameUpdateMillis = 0L;
+        finishedAtMillis = 0L;
+        seenStepEvents = 0;
+        initialUseHeld = false;
+        actionWasDown = false;
+    }
+
     //? if >=1.21 {
     private static void sendIfConnected(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
         if (Minecraft.getInstance().getConnection() != null) {
@@ -384,7 +274,6 @@ public final class SkillCheckClient {
     }
     *///?}
 
-    /** Fabric の入力・HUD・切断のフックを登録する（NeoForge の @EventBusSubscriber と同じ役割）。 */
     public static void registerInput() {
         //? if >=26.1 {
         /*HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "skill_check_hud"),
@@ -393,28 +282,24 @@ public final class SkillCheckClient {
         HudRenderCallback.EVENT.register((gui, delta) -> onRender(gui, delta));
         //?}
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            activeWork = null;
-            activeNeedleFractions = List.of();
-            OUTCOMES.clear();
-            stopNeedle();
-            heldMillis = 0L;
-            nextNeedle = 0;
-            frozenUntilMillis = 0L;
-            lastTickMillis = 0L;
+            clearWorkState();
             lastOutcome = null;
-            lastRingBandCenter = null;
-            lastRingSpec = null;
             suppressJumpUntilRelease = false;
             jumpReleaseGraceTicks = 0;
             MachineSoundPool.clear();
         });
-        UseBlockCallback.EVENT.register((player, level, hand, hit) -> blocksUseAt(hit.getBlockPos())
-                ? InteractionResult.CONSUME : InteractionResult.PASS);
+        UseBlockCallback.EVENT.register((player, level, hand, hit) ->
+                level.isClientSide() && activeWork != null
+                        ? InteractionResult.CONSUME : InteractionResult.PASS);
+        AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
+                level.isClientSide() && activeWork != null
+                        ? InteractionResult.CONSUME : InteractionResult.PASS);
         UseItemCallback.EVENT.register((player, level, hand) -> {
             //? if >=1.21.11 {
-            /*return activeWork == null || !isActive() ? InteractionResult.PASS : InteractionResult.CONSUME;
+            /*return !level.isClientSide() || activeWork == null
+                    ? InteractionResult.PASS : InteractionResult.CONSUME;
             *///?} else {
-            if (activeWork == null || !isActive()) {
+            if (!level.isClientSide() || activeWork == null) {
                 return InteractionResultHolder.pass(player.getItemInHand(hand));
             }
             return InteractionResultHolder.consume(player.getItemInHand(hand));
@@ -422,25 +307,13 @@ public final class SkillCheckClient {
         });
     }
 
-    private static boolean blocksUseAt(BlockPos pos) {
-        return activeWork != null && activeWork.pos().equals(pos);
-    }
-
     public static void onClientTick() {
         Minecraft minecraft = Minecraft.getInstance();
         updateJumpSuppression(minecraft);
 
         if (activeWork == null) {
-            if (!canOperate() && isActive()) {
-                stopNeedle();
-            }
-            pollKey();
             return;
         }
-
-        long now = nowMillis();
-        long delta = lastTickMillis == 0L ? 0L : now - lastTickMillis;
-        lastTickMillis = now;
 
         Player player = minecraft.player;
         boolean lookingAtTarget = minecraft.hitResult instanceof BlockHitResult hit
@@ -455,40 +328,89 @@ public final class SkillCheckClient {
             return;
         }
 
-        if (isActive()) {
-            failNeedleIfReleased(now);
-            pollKey();
+        long now = nowMillis();
+        syncGameAndInput(minecraft, now);
+
+        if (activeGame == null) {
+            long total = Math.max(1L, activeWork.totalMillis());
+            if (now - workStartMillis >= total) {
+                completeActive();
+            }
             return;
         }
 
-        if (WorkMissRules.remainingFreeze(frozenUntilMillis, now) <= 0L
-                && nextNeedle >= activeNeedleFractions.size()
-                && heldMillis >= totalMillis()) {
-            completeActive();
-            return;
+        if (activeGame.isFinished()) {
+            if (finishedAtMillis == 0L) {
+                finishedAtMillis = now;
+            }
+            boolean flashDone = now - finishedAtMillis >= FINISH_FLASH_MIN_MILLIS;
+            boolean serverReady = now - workStartMillis >= requiredServerMillis();
+            if (flashDone && serverReady) {
+                completeActive();
+            }
         }
+    }
 
-        if (!minecraft.options.keyUse.isDown()
-                || WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L) {
+    private static void syncGameAndInput(Minecraft minecraft, long now) {
+        if (activeWork == null || activeGame == null) {
             return;
         }
-        heldMillis = Math.min(totalMillis(), heldMillis + delta);
-        if (nextNeedle < activeNeedleFractions.size()
-                && heldMillis >= activeNeedleFractions.get(nextNeedle) * totalMillis()) {
-            double center = nextNeedle < activeWork.bandCenters().size()
-                    ? activeWork.bandCenters().get(nextNeedle) : 180.0D;
-            SkillCheckSpec spec = SkillCheckSpec.forNeedle(NEEDLE_RANDOM, nextNeedle);
-            begin(center, spec);
-            nextNeedle++;
+        long dtMillis = Math.max(0L, now - lastGameUpdateMillis);
+        lastGameUpdateMillis = now;
+        if (dtMillis > 0L) {
+            activeGame.tick(dtMillis / 1000.0F);
+            drainStepEvents();
+        }
+        if (minecraft.options == null) {
             return;
         }
-        if (heldMillis >= totalMillis()) {
-            completeActive();
+        boolean useDown = minecraft.options.keyUse.isDown();
+        if (initialUseHeld && !useDown) {
+            initialUseHeld = false;
+        }
+        boolean effectiveUse = useDown && !initialUseHeld;
+        boolean attackDown = minecraft.options.keyAttack.isDown();
+        boolean keyDown = isSpaceDown() || SkillCheckKeyMappings.SKILL_CHECK.isDown();
+        boolean actionDown = effectiveUse || attackDown || keyDown;
+
+        if (actionDown && !actionWasDown) {
+            actionWasDown = true;
+            activeGame.onPress();
+            drainStepEvents();
+        } else if (!actionDown && actionWasDown) {
+            actionWasDown = false;
+            activeGame.onRelease();
+            drainStepEvents();
+        }
+        if (activeGame.isFinished() && finishedAtMillis == 0L) {
+            finishedAtMillis = now;
+        }
+    }
+
+    private static void drainStepEvents() {
+        if (activeGame == null || activeGame.stepEventCount() <= seenStepEvents) {
+            return;
+        }
+        seenStepEvents = activeGame.stepEventCount();
+        CheckOutcome out = activeGame.lastOutcome();
+        if (out == null) {
+            return;
+        }
+        lastOutcome = out;
+        if (out == CheckOutcome.GREAT) {
+            float pitch = 1.25F + Math.min(4, Math.max(0, activeGame.greatStreak() - 1)) * 0.14F;
+            playNeedleSuccess(0.78F, pitch);
+            playWorkSound(HandWorkSoundPhase.NEEDLE);
+        } else if (out == CheckOutcome.GOOD) {
+            playNeedleSuccess(0.55F, 1.05F);
+            playWorkSound(HandWorkSoundPhase.NEEDLE);
+        } else {
+            playSound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.85F, 0.65F);
         }
     }
 
     private static void updateJumpSuppression(Minecraft minecraft) {
-        boolean working = isActive() || activeWork != null;
+        boolean working = activeWork != null;
         boolean jumpHeld = isJumpKeyPhysicallyDown(minecraft);
         if (working) {
             if (jumpHeld) {
@@ -544,30 +466,6 @@ public final class SkillCheckClient {
         return false;
     }
 
-    private static void pollKey() {
-        if (!isActive() || !canOperate()) {
-            spaceWasDown = false;
-            return;
-        }
-        boolean spaceDown = isSpaceDown();
-        boolean pressed = SkillCheckKeyMappings.SKILL_CHECK.consumeClick() || (spaceDown && !spaceWasDown);
-        spaceWasDown = spaceDown;
-        if (!pressed) {
-            return;
-        }
-        armJumpSuppression();
-        long elapsed = nowMillis() - SkillCheckConfig.INPUT_DELAY_COMPENSATION_MILLIS.get() - needleStartMillis;
-        if (elapsed < 0L) {
-            return;
-        }
-        lastRingBandCenter = bandCenter;
-        lastRingSpec = currentSpec;
-        lastRingAngle = SkillCheckJudge.angleAt(elapsed, currentSpec);
-        lastOutcome = SkillCheckJudge.judge(elapsed, bandCenter, currentSpec);
-        recordNeedleOutcome(lastOutcome);
-        stopNeedle();
-    }
-
     private static boolean isSpaceDown() {
         Minecraft minecraft = Minecraft.getInstance();
         //? if >=26.3 {
@@ -592,280 +490,260 @@ public final class SkillCheckClient {
     //?} else {
     /*public static void onRender(GuiGraphics graphics, float tickDelta) {
     *///?}
-        long now = nowMillis();
-        long feedbackDuration = feedbackDurationFor(lastOutcome);
-        long feedbackElapsed = now - lastOutcomeMillis;
-        boolean hasHitFeedback = lastOutcome != null && lastRingBandCenter != null && lastRingSpec != null
-                && feedbackElapsed >= 0L && feedbackElapsed < feedbackDuration;
-
-        if (activeWork == null && !isActive() && !hasHitFeedback) {
+        if (activeWork == null) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        int centerX = minecraft.getWindow().getGuiScaledWidth() / 2;
-        int centerY = minecraft.getWindow().getGuiScaledHeight() / 2 + 24;
-
-        if (isActive() && bandCenter != null) {
-            long elapsed = now - needleStartMillis;
-            if (elapsed >= 0L) {
-                float intro = Math.min(1.0F, elapsed / 75.0F);
-                float introScale = 0.93F + 0.07F * easeOutCubic(intro);
-                int alpha = Math.round(255.0F * (0.45F + 0.55F * intro));
-                double angle = SkillCheckJudge.angleAt(elapsed, currentSpec);
-                float tailAlpha = Math.min(1.0F, elapsed / 110.0F) * (alpha / 255.0F);
-                drawSkillCheckRing(graphics, centerX, centerY, bandCenter, currentSpec, angle,
-                        introScale, alpha, tailAlpha);
-                drawKeyBadge(graphics, centerX, centerY);
-            }
-        } else if (hasHitFeedback) {
-            drawHitFeedbackRing(graphics, centerX, centerY, feedbackElapsed, feedbackDuration);
+        if (canOperate()) {
+            syncGameAndInput(minecraft, nowMillis());
         }
-
-        if (activeWork != null) {
-            drawProgressGauge(graphics, centerX, centerY + 54, now);
+        if (activeWork == null) {
+            return;
         }
-    }
-
-    private static long feedbackDurationFor(CheckOutcome outcome) {
-        if (outcome == CheckOutcome.GREAT) {
-            return GREAT_FEEDBACK_MILLIS;
-        }
-        if (outcome == CheckOutcome.GOOD) {
-            return GOOD_FEEDBACK_MILLIS;
-        }
-        if (outcome == CheckOutcome.MISS) {
-            return MISS_FEEDBACK_MILLIS;
-        }
-        return 0L;
+        int cx = minecraft.getWindow().getGuiScaledWidth() / 2;
+        int cy = minecraft.getWindow().getGuiScaledHeight() / 2;
+        drawCookingPlate(graphics, cx, cy + 26);
     }
 
     //? if >=26.1 {
-    /*private static void drawSkillCheckRing(GuiGraphicsExtractor graphics, float cx, float cy,
-                                           double center, SkillCheckSpec spec, double needleDeg,
-                                           float scale, int alpha, float tailStrength) {
+    /*private static void drawCookingPlate(GuiGraphicsExtractor graphics, int cx, int plateY) {
     *///?} else {
-    private static void drawSkillCheckRing(GuiGraphics graphics, float cx, float cy,
-                                           double center, SkillCheckSpec spec, double needleDeg,
-                                           float scale, int alpha, float tailStrength) {
+    private static void drawCookingPlate(GuiGraphics graphics, int cx, int plateY) {
     //?}
-        int tint = withAlpha(0x00FFFFFF, alpha);
-        float goodStart = (float) SkillCheckJudge.goodStartDegrees(center, spec);
-        float greatStart = (float) SkillCheckJudge.greatStartDegrees(center, spec);
-
-        blitRotatedCell(graphics, cx, cy, 0.0F, scale, U_BASE_RING, V_BASE_RING, tint);
-        if (spec.clockwise()) {
-            blitRotatedCell(graphics, cx, cy, 0.0F, scale, U_DIR_CW, V_DIR_CW, tint);
-        } else {
-            blitRotatedCell(graphics, cx, cy, 0.0F, scale, U_DIR_CCW, V_DIR_CCW, tint);
+        CookingPlateGame game = activeGame;
+        int shakeX = 0;
+        int frameV = 0;
+        if (game != null && game.lastOutcome() != null && game.lastHitAgeSeconds() < STAMP_DURATION_SECONDS) {
+            float t = game.lastHitAgeSeconds() / STAMP_DURATION_SECONDS;
+            if (game.lastOutcome() == CheckOutcome.GREAT) {
+                frameV = 40;
+            } else if (game.lastOutcome() == CheckOutcome.MISS) {
+                frameV = 80;
+                shakeX = Math.round((float) Math.sin(t * Math.PI * 6.0D) * (1.0F - t) * 3.0F);
+            }
         }
-        blitRotatedCell(graphics, cx, cy, goodStart, scale, U_GOOD_ARC, V_GOOD_ARC, tint);
-        blitRotatedCell(graphics, cx, cy, greatStart, scale, U_GREAT_ARC, V_GREAT_ARC, tint);
 
-        if (tailStrength > 0.02F) {
-            int tailTint = withAlpha(0x00FFFFFF, Math.round(255.0F * tailStrength));
-            if (spec.clockwise()) {
-                blitRotatedCell(graphics, cx, cy, (float) needleDeg, scale, U_TAIL_CW, V_TAIL_CW, tailTint);
+        int plateX = cx - PLATE_W / 2 + shakeX;
+        blitAtlas(graphics, plateX, plateY, 0, frameV, PLATE_W, PLATE_H);
+
+        drawWorkIcon(graphics, plateX + 10, plateY + 12, activeWork.work());
+
+        int trackX = plateX + TRACK_OFFSET_X;
+        if (game == null) {
+            blitAtlas(graphics, trackX, plateY + 10, 152, 0, TRACK_W, 16);
+            int fillW = Math.max(0, Math.min(98, Math.round(workProgress() * 98.0F)));
+            if (fillW > 0) {
+                blitAtlas(graphics, trackX + 1, plateY + 12, 152, 50, fillW, 12);
+            }
+            return;
+        }
+
+        switch (game.mode()) {
+            case PINCH -> drawPinchTrack(graphics, trackX, plateY, game);
+            case RHYTHM -> drawRhythmTrack(graphics, trackX, plateY, game);
+            case SWEEP -> drawSweepTrack(graphics, trackX, plateY, game);
+            case HOLD_RELEASE -> drawHoldReleaseTrack(graphics, trackX, plateY, game);
+            case SPEED_KEEP -> drawSpeedKeepTrack(graphics, trackX, plateY, game);
+        }
+
+        if (game.lastOutcome() != null && game.lastHitAgeSeconds() < STAMP_DURATION_SECONDS) {
+            float t = game.lastHitAgeSeconds() / STAMP_DURATION_SECONDS;
+            int popY = plateY - 14 - Math.round(t * 3.0F);
+            if (game.lastOutcome() == CheckOutcome.GREAT) {
+                blitAtlas(graphics, cx - 9, popY, 198, 110, 18, 14);
+            } else if (game.lastOutcome() == CheckOutcome.GOOD) {
+                blitAtlas(graphics, cx - 9, popY, 218, 110, 18, 14);
             } else {
-                blitRotatedCell(graphics, cx, cy, (float) needleDeg, scale, U_TAIL_CCW, V_TAIL_CCW, tailTint);
+                blitAtlas(graphics, cx - 8, popY, 238, 110, 16, 14);
             }
         }
-        blitRotatedCell(graphics, cx, cy, (float) needleDeg, scale, U_NEEDLE, V_NEEDLE, tint);
+
+        drawStepDots(graphics, cx, plateY + PLATE_H + 3, game);
     }
 
     //? if >=26.1 {
-    /*private static void drawHitFeedbackRing(GuiGraphicsExtractor graphics, int cx, int cy,
-                                            long elapsed, long duration) {
+    /*private static void drawPinchTrack(GuiGraphicsExtractor g, int trackX, int plateY, CookingPlateGame game) {
     *///?} else {
-    private static void drawHitFeedbackRing(GuiGraphics graphics, int cx, int cy,
-                                            long elapsed, long duration) {
+    private static void drawPinchTrack(GuiGraphics g, int trackX, int plateY, CookingPlateGame game) {
     //?}
-        float t = Math.max(0.0F, Math.min(1.0F, (float) elapsed / (float) duration));
-        float fade = 1.0F - t * t;
-        int ringAlpha = Math.round(255.0F * fade);
-        float drawX = cx;
-        float scale = 1.0F;
-        int haloRgb = 0x00FFFFFF;
-        float haloScale = 1.0F;
-        int haloAlpha = Math.round(230.0F * (1.0F - t));
-
-        if (lastOutcome == CheckOutcome.GREAT) {
-            float pop = (float) Math.sin(Math.min(1.0F, t * 1.45F) * Math.PI);
-            scale = 1.0F + 0.14F * pop;
-            haloScale = 1.02F + 0.22F * easeOutCubic(t);
-            haloRgb = 0x00FFE178;
-            haloAlpha = Math.round(245.0F * (1.0F - t));
-        } else if (lastOutcome == CheckOutcome.GOOD) {
-            scale = 1.0F + 0.05F * (float) Math.sin(t * Math.PI);
-            haloScale = 1.0F + 0.10F * easeOutCubic(t);
-            haloRgb = 0x00FFFBF0;
-            haloAlpha = Math.round(195.0F * (1.0F - t));
-        } else if (lastOutcome == CheckOutcome.MISS) {
-            drawX = cx + (float) (Math.sin(t * Math.PI * 7.0D) * (1.0D - t) * 5.0D);
-            scale = 1.0F - 0.03F * (float) Math.sin(t * Math.PI);
-            haloScale = 1.0F + 0.06F * t;
-            haloRgb = 0x00FF362E;
-            haloAlpha = Math.round(220.0F * (1.0F - t));
-        }
-
-        drawSkillCheckRing(graphics, drawX, cy, lastRingBandCenter, lastRingSpec, lastRingAngle,
-                scale, ringAlpha, 0.0F);
-        if (haloAlpha > 4) {
-            blitRotatedCell(graphics, drawX, cy, 0.0F, haloScale, U_FLASH_HALO, V_FLASH_HALO,
-                    withAlpha(haloRgb, haloAlpha));
-        }
+        blitAtlas(g, trackX, plateY + 10, 152, 0, TRACK_W, 16);
+        drawZoneHighlight(g, trackX, plateY + 11, 14, 0.5F, game.zoneHalfWidth(), game.greatHalfWidth());
+        g.fill(trackX + 49, plateY + 11, trackX + 51, plateY + 25, 0xCCFFF2B2);
+        float p = Math.max(0.0F, Math.min(0.62F, game.cursorPos()));
+        int leftX = trackX + Math.round(p * TRACK_W) - 6;
+        int rightX = trackX + Math.round((1.0F - p) * TRACK_W);
+        blitAtlas(g, leftX, plateY + 8, 152, 80, 6, 20);
+        blitAtlas(g, rightX, plateY + 8, 160, 80, 6, 20);
     }
 
     //? if >=26.1 {
-    /*private static void drawProgressGauge(GuiGraphicsExtractor graphics, int cx, int y, long now) {
+    /*private static void drawRhythmTrack(GuiGraphicsExtractor g, int trackX, int plateY, CookingPlateGame game) {
     *///?} else {
-    private static void drawProgressGauge(GuiGraphics graphics, int cx, int y, long now) {
+    private static void drawRhythmTrack(GuiGraphics g, int trackX, int plateY, CookingPlateGame game) {
     //?}
-        int frameX = cx - BAR_W / 2;
-        boolean missFrozen = WorkMissRules.remainingFreeze(frozenUntilMillis, now) > 0L;
-        int frameV = missFrozen ? V_BAR_FRAME_MISS : V_BAR_FRAME_NORMAL;
-        blitBar(graphics, frameX, y, 0, frameV, BAR_W, BAR_H);
-
-        int filled = (int) Math.round(BAR_INNER_W * (double) heldMillis / totalMillis());
-        if (filled > 0 && !missFrozen) {
-            int clamped = Math.min(BAR_INNER_W, filled);
-            boolean greatFlash = lastOutcome == CheckOutcome.GREAT && now - lastOutcomeMillis < 420L;
-            int fillV = greatFlash ? V_BAR_FILL_GREAT : V_BAR_FILL_NORMAL;
-            blitBar(graphics, frameX + 1, y + 1, 1, fillV, clamped, BAR_INNER_H);
+        boolean isCut = game.workType() == HandWorkType.CUT;
+        if (isCut) {
+            blitAtlas(g, trackX, plateY + 11, 152, 18, TRACK_W, 14);
+        } else {
+            blitAtlas(g, trackX, plateY + 12, 152, 64, TRACK_W, 12);
+        }
+        List<Float> markers = game.markers();
+        List<CheckOutcome> done = game.outcomes();
+        for (int i = 0; i < markers.size(); i++) {
+            int mx = trackX + Math.round(markers.get(i) * TRACK_W);
+            if (i < done.size()) {
+                int col = done.get(i) == CheckOutcome.GREAT ? 0xEEFFE066
+                        : (done.get(i) == CheckOutcome.GOOD ? 0xCC4EA874 : 0xAA8A2C24);
+                g.fill(mx - 1, plateY + 11, mx + 1, plateY + 25, col);
+            } else {
+                g.fill(mx - 4, plateY + 11, mx + 4, plateY + 25, 0x66D99330);
+                g.fill(mx - 1, plateY + 10, mx + 2, plateY + 26, 0xFFFFF0A6);
+            }
+        }
+        int cx = trackX + Math.round(Math.max(0.0F, Math.min(1.0F, game.cursorPos())) * TRACK_W);
+        if (isCut) {
+            blitAtlas(g, cx - 2, plateY + 6, 168, 80, 5, 24);
+        } else {
+            blitAtlas(g, cx - 2, plateY + 9, 176, 80, 5, 18);
         }
     }
 
     //? if >=26.1 {
-    /*private static void drawKeyBadge(GuiGraphicsExtractor graphics, int cx, int cy) {
+    /*private static void drawSweepTrack(GuiGraphicsExtractor g, int trackX, int plateY, CookingPlateGame game) {
     *///?} else {
-    private static void drawKeyBadge(GuiGraphics graphics, int cx, int cy) {
+    private static void drawSweepTrack(GuiGraphics g, int trackX, int plateY, CookingPlateGame game) {
     //?}
-        var font = Minecraft.getInstance().font;
-        var label = keyLabel();
-        int textW = font.width(label);
-        int capW = 8;
-        int badgeW = Math.max(32, textW + 14);
-        int badgeH = 16;
-        int x = cx - badgeW / 2;
-        int y = cy - badgeH / 2;
-        int midW = Math.max(1, badgeW - capW * 2);
-
-        blitHd(graphics, x, y, capW, badgeH,
-                U_KEYCAP, V_KEYCAP, SRC_KEYCAP_CAP, SRC_KEYCAP_H, 0xFFFFFFFF);
-        blitHd(graphics, x + capW, y, midW, badgeH,
-                U_KEYCAP + SRC_KEYCAP_CAP, V_KEYCAP, SRC_KEYCAP_MID, SRC_KEYCAP_H, 0xFFFFFFFF);
-        blitHd(graphics, x + capW + midW, y, capW, badgeH,
-                U_KEYCAP + SRC_KEYCAP_CAP + SRC_KEYCAP_MID, V_KEYCAP, SRC_KEYCAP_CAP, SRC_KEYCAP_H, 0xFFFFFFFF);
-
-        drawKeyText(graphics, cx - textW / 2, y + 4);
+        boolean isTurn = game.workType() == HandWorkType.TURN;
+        if (isTurn) {
+            blitAtlas(g, trackX, plateY + 11, 152, 34, TRACK_W, 14);
+            drawZoneHighlight(g, trackX, plateY + 12, 12, game.zoneCenter(), game.zoneHalfWidth(), game.greatHalfWidth());
+        } else {
+            blitAtlas(g, trackX, plateY + 10, 152, 0, TRACK_W, 16);
+            drawZoneHighlight(g, trackX, plateY + 11, 14, game.zoneCenter(), game.zoneHalfWidth(), game.greatHalfWidth());
+        }
+        int cx = trackX + Math.round(Math.max(0.0F, Math.min(1.0F, game.cursorPos())) * TRACK_W);
+        blitAtlas(g, cx - 2, plateY + 9, 176, 80, 5, 18);
     }
 
     //? if >=26.1 {
-    /*private static void blitRotatedCell(GuiGraphicsExtractor graphics, float cx, float cy,
-                                        float angleDeg, float scale, int u, int v, int argb) {
-        var pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(cx, cy);
-        if (scale != 1.0F) {
-            pose.scale(scale, scale);
+    /*private static void drawHoldReleaseTrack(GuiGraphicsExtractor g, int trackX, int plateY, CookingPlateGame game) {
+    *///?} else {
+    private static void drawHoldReleaseTrack(GuiGraphics g, int trackX, int plateY, CookingPlateGame game) {
+    //?}
+        blitAtlas(g, trackX, plateY + 11, 152, 34, TRACK_W, 14);
+        int fillW = Math.max(0, Math.min(98, Math.round(game.cursorPos() * 98.0F)));
+        if (fillW > 0) {
+            blitAtlas(g, trackX + 1, plateY + 12, 152, 50, fillW, 12);
         }
-        if (angleDeg != 0.0F) {
-            pose.rotate((float) Math.toRadians(angleDeg));
-        }
-        int half = RING_DRAW_SIZE / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEX_HD,
-                -half, -half, (float) u, (float) v,
-                RING_DRAW_SIZE, RING_DRAW_SIZE, CELL_SIZE, CELL_SIZE, ATLAS_SIZE, ATLAS_SIZE, argb);
-        pose.popMatrix();
+        int zMin = trackX + Math.max(1, Math.round((game.zoneCenter() - game.zoneHalfWidth()) * TRACK_W));
+        int zMax = trackX + Math.min(99, Math.round((game.zoneCenter() + game.zoneHalfWidth()) * TRACK_W));
+        int gMin = trackX + Math.max(1, Math.round((game.zoneCenter() - game.greatHalfWidth()) * TRACK_W));
+        int gMax = trackX + Math.min(99, Math.round((game.zoneCenter() + game.greatHalfWidth()) * TRACK_W));
+        g.fill(zMin, plateY + 10, zMax, plateY + 12, 0xFFE6A23C);
+        g.fill(zMin, plateY + 24, zMax, plateY + 26, 0xFFE6A23C);
+        g.fill(gMin, plateY + 10, gMax, plateY + 26, 0x66FFF1A0);
+        int cx = trackX + Math.round(Math.max(0.0F, Math.min(1.0F, game.cursorPos())) * TRACK_W);
+        blitAtlas(g, cx - 2, plateY + 9, 176, 80, 5, 18);
     }
 
-    private static void blitHd(GuiGraphicsExtractor graphics, int x, int y, int w, int h,
-                               int u, int v, int srcW, int srcH, int argb) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEX_HD,
-                x, y, (float) u, (float) v, w, h, srcW, srcH, ATLAS_SIZE, ATLAS_SIZE, argb);
+    //? if >=26.1 {
+    /*private static void drawSpeedKeepTrack(GuiGraphicsExtractor g, int trackX, int plateY, CookingPlateGame game) {
+    *///?} else {
+    private static void drawSpeedKeepTrack(GuiGraphics g, int trackX, int plateY, CookingPlateGame game) {
+    //?}
+        blitAtlas(g, trackX, plateY + 11, 152, 34, TRACK_W, 14);
+        drawZoneHighlight(g, trackX, plateY + 12, 12, game.zoneCenter(), game.zoneHalfWidth(), game.greatHalfWidth());
+        int fillW = Math.max(0, Math.min(98, Math.round(game.cursorPos() * 98.0F)));
+        if (fillW > 0) {
+            boolean inSweet = Math.abs(game.cursorPos() - game.zoneCenter()) <= game.zoneHalfWidth();
+            int barCol = inSweet ? 0xBB7AD7F0 : 0x998DA8B8;
+            g.fill(trackX + 1, plateY + 14, trackX + 1 + fillW, plateY + 22, barCol);
+        }
+        int timerW = Math.max(0, Math.min(98, Math.round(game.stepTimerFraction() * 98.0F)));
+        if (timerW > 0) {
+            g.fill(trackX + 1, plateY + 23, trackX + 1 + timerW, plateY + 25, 0xFFEED37C);
+        }
+        int cx = trackX + Math.round(Math.max(0.0F, Math.min(1.0F, game.cursorPos())) * TRACK_W);
+        blitAtlas(g, cx - 2, plateY + 9, 176, 80, 5, 18);
     }
 
-    private static void blitBar(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEX_BAR,
-                x, y, (float) u, (float) v, w, h, w, h, BAR_TEX_W, BAR_TEX_H, 0xFFFFFFFF);
+    //? if >=26.1 {
+    /*private static void drawZoneHighlight(GuiGraphicsExtractor g, int trackX, int y, int h,
+                                          float center, float goodHalf, float greatHalf) {
+    *///?} else {
+    private static void drawZoneHighlight(GuiGraphics g, int trackX, int y, int h,
+                                          float center, float goodHalf, float greatHalf) {
+    //?}
+        int zMin = trackX + Math.max(1, Math.round((center - goodHalf) * TRACK_W));
+        int zMax = trackX + Math.min(TRACK_W - 1, Math.round((center + goodHalf) * TRACK_W));
+        int gMin = trackX + Math.max(1, Math.round((center - greatHalf) * TRACK_W));
+        int gMax = trackX + Math.min(TRACK_W - 1, Math.round((center + greatHalf) * TRACK_W));
+        g.fill(zMin, y, zMax, y + h, 0x66D99330);
+        g.fill(gMin, y, gMax, y + h, 0xAAFFE26A);
+    }
+
+    //? if >=26.1 {
+    /*private static void drawWorkIcon(GuiGraphicsExtractor g, int x, int y, HandWorkType type) {
+    *///?} else {
+    private static void drawWorkIcon(GuiGraphics g, int x, int y, HandWorkType type) {
+    //?}
+        int u;
+        int v;
+        if (type == null) {
+            u = 184;
+            v = 80;
+        } else {
+            switch (type) {
+                case GRIP -> { u = 184; v = 80; }
+                case CUT -> { u = 198; v = 96; }
+                case TURN -> { u = 198; v = 80; }
+                case LIFT -> { u = 212; v = 80; }
+                case MIX -> { u = 240; v = 80; }
+                case SPIN -> { u = 184; v = 96; }
+                case POUND -> { u = 226; v = 80; }
+                default -> { u = 184; v = 80; }
+            }
+        }
+        blitAtlas(g, x, y, u, v, 12, 12);
+    }
+
+    //? if >=26.1 {
+    /*private static void drawStepDots(GuiGraphicsExtractor g, int cx, int y, CookingPlateGame game) {
+    *///?} else {
+    private static void drawStepDots(GuiGraphics g, int cx, int y, CookingPlateGame game) {
+    //?}
+        int count = game.stepCount();
+        int spacing = 10;
+        int totalW = (count - 1) * spacing + 7;
+        int startX = cx - totalW / 2;
+        List<CheckOutcome> done = game.outcomes();
+        for (int i = 0; i < count; i++) {
+            int dotU;
+            if (i < done.size()) {
+                CheckOutcome o = done.get(i);
+                dotU = o == CheckOutcome.GREAT ? 152 : (o == CheckOutcome.GOOD ? 161 : 170);
+            } else if (i == done.size()) {
+                dotU = 188;
+            } else {
+                dotU = 179;
+            }
+            blitAtlas(g, startX + i * spacing, y, dotU, 106, 7, 7);
+        }
+    }
+
+    //? if >=26.1 {
+    /*private static void blitAtlas(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEX_PLATE,
+                x, y, (float) u, (float) v, w, h, w, h, ATLAS_W, ATLAS_H, 0xFFFFFFFF);
     }
     *///?} else {
-    private static void blitRotatedCell(GuiGraphics graphics, float cx, float cy,
-                                        float angleDeg, float scale, int u, int v, int argb) {
-        var pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(cx, cy, 0.0F);
-        if (scale != 1.0F) {
-            pose.scale(scale, scale, 1.0F);
-        }
-        if (angleDeg != 0.0F) {
-            pose.mulPose(Axis.ZP.rotationDegrees(angleDeg));
-        }
+    private static void blitAtlas(GuiGraphics graphics, int x, int y, int u, int v, int w, int h) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        setTint(graphics, argb);
-        int half = RING_DRAW_SIZE / 2;
-        graphics.blit(TEX_HD, -half, -half, RING_DRAW_SIZE, RING_DRAW_SIZE,
-                (float) u, (float) v, CELL_SIZE, CELL_SIZE, ATLAS_SIZE, ATLAS_SIZE);
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        pose.popPose();
-    }
-
-    private static void blitHd(GuiGraphics graphics, int x, int y, int w, int h,
-                               int u, int v, int srcW, int srcH, int argb) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        setTint(graphics, argb);
-        graphics.blit(TEX_HD, x, y, w, h, (float) u, (float) v, srcW, srcH, ATLAS_SIZE, ATLAS_SIZE);
-        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-    }
-
-    private static void blitBar(GuiGraphics graphics, int x, int y, int u, int v, int w, int h) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        graphics.blit(TEX_BAR, x, y, w, h, (float) u, (float) v, w, h, BAR_TEX_W, BAR_TEX_H);
-    }
-
-    private static void setTint(GuiGraphics graphics, int argb) {
-        float a = ((argb >>> 24) & 0xFF) / 255.0F;
-        float r = ((argb >>> 16) & 0xFF) / 255.0F;
-        float g = ((argb >>> 8) & 0xFF) / 255.0F;
-        float b = (argb & 0xFF) / 255.0F;
-        graphics.setColor(r, g, b, a);
+        graphics.blit(TEX_PLATE, x, y, w, h, (float) u, (float) v, w, h, ATLAS_W, ATLAS_H);
     }
     //?}
-
-    //? if >=26.1 {
-    /*private static void drawKeyText(GuiGraphicsExtractor graphics, int x, int y) {
-    *///?} else {
-    private static void drawKeyText(GuiGraphics graphics, int x, int y) {
-    //?}
-        var font = Minecraft.getInstance().font;
-        var label = keyLabel();
-        //? if >=26.1 {
-        /*graphics.text(font, label, x, y, 0xFFFFFCF5, false);
-        *///?} else {
-        graphics.drawString(font, label, x, y, 0xFFFFFCF5, false);
-        //?}
-    }
-
-    private static int withAlpha(int rgb, int alpha) {
-        int clamped = Math.max(0, Math.min(255, alpha));
-        return (clamped << 24) | (rgb & 0x00FFFFFF);
-    }
-
-    private static float easeOutCubic(float t) {
-        float inv = 1.0F - Math.max(0.0F, Math.min(1.0F, t));
-        return 1.0F - inv * inv * inv;
-    }
-
-    /** 未設定の既定キーでも画面には操作できるキー（Space）を出す。実際の判定も Space を受ける。 */
-    private static Component keyLabel() {
-        if (SkillCheckKeyMappings.SKILL_CHECK.isUnbound()) {
-            return Component.translatable("key.keyboard.space");
-        }
-        return SkillCheckKeyMappings.SKILL_CHECK.getTranslatedKeyMessage();
-    }
 
     private static boolean canOperate() {
         Minecraft minecraft = Minecraft.getInstance();

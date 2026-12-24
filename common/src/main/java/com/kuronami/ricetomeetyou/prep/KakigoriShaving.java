@@ -41,7 +41,8 @@ public final class KakigoriShaving {
     }
 
     public static boolean isIce(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(Items.ICE);
+        return !stack.isEmpty() && (PrepTags.isIce(stack)
+                || stack.is(Items.ICE) || stack.is(Items.PACKED_ICE) || stack.is(Items.BLUE_ICE));
     }
 
     public static boolean isShaver(ItemStack stack) {

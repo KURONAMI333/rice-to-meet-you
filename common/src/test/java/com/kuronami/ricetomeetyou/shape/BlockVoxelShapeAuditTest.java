@@ -31,7 +31,7 @@ class BlockVoxelShapeAuditTest {
     /** BlockModelVoxelShapes.forModel に移行したブロックのモデル（DeviceBlock・TableFurnitureBlock 経由を含む）。 */
     private static final List<String> MIGRATED_MODELS = List.of(
             "kama", "shikomi_daru", "sushi_oke", "pot", "pan", "takoyaki_plate", "fryer", "grill",
-            "stone_mill", "drying_basket", "steamer", "mortar", "kakigori_shaver", "taiyaki_mold",
+            "stone_mill", "stone_mill_shape", "drying_basket", "steamer", "mortar", "kakigori_shaver", "taiyaki_mold",
             "basket", "rice_bin", "jar", "fish_box", "hanging", "dish_cabinet", "tool_rack",
             "sushi_geta", "plate", "donburi", "chawan", "isshobin", "sanpou",
             "endai", "yatai", "sushi_counter", "ramen_counter", "partition", "sink",

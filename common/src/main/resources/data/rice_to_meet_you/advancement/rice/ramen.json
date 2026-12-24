@@ -1,13 +1,16 @@
 {
-  "parent": "rice_to_meet_you:rice/pot",
+  "parent": "rice_to_meet_you:rice/soba_udon",
   "criteria": {
-    "has_ramen": {
+    "has_item": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
             "items": [
-              "rice_to_meet_you:tonkotsu_ramen"
+              "rice_to_meet_you:tonkotsu_ramen",
+              "rice_to_meet_you:shoyu_ramen",
+              "rice_to_meet_you:shio_ramen",
+              "rice_to_meet_you:miso_ramen"
             ]
           }
         ]
@@ -24,13 +27,11 @@
     "description": {
       "translate": "advancements.rice_to_meet_you.rice.ramen.description"
     },
-    "frame": "goal",
-    "x": 3,
-    "y": 3
+    "frame": "goal"
   },
   "requirements": [
     [
-      "has_ramen"
+      "has_item"
     ]
   ]
 }

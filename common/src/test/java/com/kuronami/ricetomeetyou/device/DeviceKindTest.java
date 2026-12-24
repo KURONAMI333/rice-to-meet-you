@@ -22,9 +22,9 @@ class DeviceKindTest {
     }
 
     @Test
-    void devicesWithSplitModelsUseTheFullModelForTheirShape() {
-        assertEquals("kakigori_shaver_full", DeviceKind.KAKIGORI_SHAVER.modelName());
-        assertEquals("stone_mill_full", DeviceKind.STONE_MILL.modelName());
+    void devicesWithMovingPartsUseStaticBodyModelsForTheirShape() {
+        assertEquals("kakigori_shaver", DeviceKind.KAKIGORI_SHAVER.modelName());
+        assertEquals("stone_mill_shape", DeviceKind.STONE_MILL.modelName());
         assertFalse(DeviceKind.KAKIGORI_SHAVER.waitsAfterHandWork());
         assertFalse(DeviceKind.STONE_MILL.waitsAfterHandWork());
         assertTrue(DeviceKind.KAKIGORI_SHAVER.usesHandWork());

@@ -1,0 +1,36 @@
+{
+  "parent": "rice_to_meet_you:rice/kakigori",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:kakigori_matcha",
+              "rice_to_meet_you:kakigori_azuki",
+              "rice_to_meet_you:kakigori_ichigo"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:kakigori_matcha"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.summer_ice.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.summer_ice.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "parent": "rice_to_meet_you:rice/cooked_rice",
   "criteria": {
-    "has_sushi_rice": {
+    "has_item": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -23,13 +23,11 @@
     },
     "description": {
       "translate": "advancements.rice_to_meet_you.rice.sushi_rice.description"
-    },
-    "x": 3,
-    "y": 2
+    }
   },
   "requirements": [
     [
-      "has_sushi_rice"
+      "has_item"
     ]
   ]
 }

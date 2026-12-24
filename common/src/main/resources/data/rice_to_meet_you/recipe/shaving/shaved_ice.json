@@ -1,7 +1,7 @@
 {
   "type": "rice_to_meet_you:shaving",
   "ingredients": [
-    { "item": "minecraft:ice" }
+    { "tag": "rice_to_meet_you:ice" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:shaved_ice", "count": 1 },

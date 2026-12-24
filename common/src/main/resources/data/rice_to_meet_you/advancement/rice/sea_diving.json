@@ -1,0 +1,35 @@
+{
+  "parent": "rice_to_meet_you:root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rice_to_meet_you:iso_wetsuit",
+              "rice_to_meet_you:iso_goggles",
+              "rice_to_meet_you:harpoon"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "rice_to_meet_you:iso_wetsuit"
+    },
+    "title": {
+      "translate": "advancements.rice_to_meet_you.rice.sea_diving.title"
+    },
+    "description": {
+      "translate": "advancements.rice_to_meet_you.rice.sea_diving.description"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

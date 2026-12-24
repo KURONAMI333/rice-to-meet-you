@@ -1,6 +1,6 @@
 {
   "criteria": {
-    "has_rice": {
+    "has_item": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -23,13 +23,13 @@
     "description": {
       "translate": "advancements.rice_to_meet_you.root.description"
     },
-    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "background": "rice_to_meet_you:textures/block/prep_table_top.png",
     "show_toast": false,
     "announce_to_chat": false
   },
   "requirements": [
     [
-      "has_rice"
+      "has_item"
     ]
   ]
 }
