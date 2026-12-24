@@ -138,7 +138,7 @@ class RecipeViewCatalogTest {
     @Test
     void dynamicPrepViewsCoverFishAndSashimi() {
         List<RecipeViewCatalog.DynamicPrepView> views = RecipeViewCatalog.dynamicPrepViews();
-        assertEquals(16, views.size());
+        assertEquals(20, views.size());
         Set<String> ids = new HashSet<>();
         int fish = 0;
         int sashimi = 0;
@@ -158,8 +158,11 @@ class RecipeViewCatalogTest {
             }
         }
         assertEquals(8, fish);
-        assertEquals(8, sashimi);
+        assertEquals(12, sashimi);
         assertEquals("rice_to_meet_you:tuna_toro_fillet", byId.get("fish/tuna").byproductId());
+        assertEquals(100, byId.get("fish/tuna").byproductChancePercent());
+        assertEquals(25, byId.get("fish/salmon").byproductChancePercent());
+        assertEquals(25, byId.get("fish/eel").byproductChancePercent());
         assertEquals("rice_to_meet_you:tessa", byId.get("sashimi/pufferfish").resultId());
     }
 

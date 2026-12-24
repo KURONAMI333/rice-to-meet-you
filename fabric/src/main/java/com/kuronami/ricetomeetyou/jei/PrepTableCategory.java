@@ -52,11 +52,11 @@ public final class PrepTableCategory extends AbstractRecipeCategory<RecipeHolder
         //?}
                 .addItemStack(new ItemStack(ModItems.PREP_TABLE_ITEM.get()))
                 .setBackground(this.draw.blockFrame(), -2, -2);
-        builder.addInputSlot(12, SLOT_Y)
+        builder.addInputSlot(10, SLOT_Y)
                 .addIngredients(recipe.input())
                 .setBackground(this.draw.slotFrame(), -1, -1);
         if (recipe.needsSecond()) {
-            builder.addInputSlot(34, SLOT_Y)
+            builder.addInputSlot(37, SLOT_Y)
                     .addIngredients(recipe.second())
                     .setBackground(this.draw.slotFrame(), -1, -1);
         }
@@ -96,10 +96,19 @@ public final class PrepTableCategory extends AbstractRecipeCategory<RecipeHolder
         if (recipe.strokes() > 1) {
             parts.add(JeiText.count(recipe.strokes()));
         }
-        if (recipe.needsSecond()) {
-            parts.add(Component.literal("+"));
-        }
         this.draw.text(guiGraphics, JeiText.join(parts), 32, 10);
+        if (recipe.needsSecond()) {
+            this.draw.text(guiGraphics, Component.literal("+"), 29, SLOT_Y + 4);
+        }
+        if (!recipe.byproduct().isEmpty()) {
+            String resultId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(recipe.result().getItem()).toString();
+            String byproductId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(recipe.byproduct().getItem()).toString();
+            int chance = com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog
+                    .dynamicByproductChancePercent(resultId, byproductId);
+            if (chance > 0) {
+                this.draw.text(guiGraphics, Component.literal(chance + "%"), 140, SLOT_Y + 19);
+            }
+        }
         this.draw.arrow().draw(guiGraphics, 86, SLOT_Y);
     }
 }

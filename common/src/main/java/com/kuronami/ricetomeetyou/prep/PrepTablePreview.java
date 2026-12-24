@@ -39,23 +39,40 @@ public final class PrepTablePreview {
     }
     //?}
 
+    private static Object cachedToken;
+    private static String cachedKey = "";
+    private static Result cachedValue;
+
     private PrepTablePreview() {
     }
 
     /** Resolved finished dish id and forming mode for a GRIP work, or null when it cannot be resolved. */
     public static Result resolveGrip(Level level, ItemStack material, ItemStack second, ItemStack tool) {
+        return resolveGrip(level, material, second, ItemStack.EMPTY, tool);
+    }
+
+    /** Resolved finished dish id and forming mode for a GRIP work, including the player's held tool. */
+    public static Result resolveGrip(Level level, ItemStack material, ItemStack second,
+                                     ItemStack held, ItemStack tool) {
         try {
             if (level == null) {
                 return null;
             }
             ItemStack first = safe(material);
             ItemStack extra = safe(second);
+            ItemStack heldTool = safe(held);
             ItemStack tableTool = safe(tool);
             if (first.isEmpty()) {
                 return null;
             }
+            Object token = com.kuronami.ricetomeetyou.platform.RecipeQueries.token(level);
+            String key = "G|" + idStringOfStack(first) + "|" + idStringOfStack(extra)
+                    + "|" + idStringOfStack(heldTool) + "|" + idStringOfStack(tableTool);
+            if (token == cachedToken && key.equals(cachedKey)) {
+                return cachedValue;
+            }
             String resultId = null;
-            var holder = GripRecipes.find(level, first, extra, ItemStack.EMPTY, tableTool);
+            var holder = GripRecipes.find(level, first, extra, heldTool, tableTool);
             if (holder != null) {
                 ItemStack result = holder.value().result();
                 if (result != null && !result.isEmpty()) {
@@ -63,9 +80,12 @@ public final class PrepTablePreview {
                 }
             }
             if (resultId == null || resultId.isEmpty()) {
-                String nigiri = NigiriRecipes.outputId(first.getItem());
-                if (nigiri != null && !nigiri.isEmpty()) {
-                    resultId = nigiri;
+                ItemStack fillet = selectNigiriFillet(first, extra);
+                if (!fillet.isEmpty()) {
+                    String nigiri = NigiriRecipes.outputId(fillet.getItem());
+                    if (nigiri != null && !nigiri.isEmpty()) {
+                        resultId = nigiri;
+                    }
                 }
             }
             //? if >=1.21.11 {
@@ -73,32 +93,110 @@ public final class PrepTablePreview {
             *///?} else {
             ResourceLocation parsed = parseId(resultId);
             //?}
-            if (parsed == null) {
-                return null;
-            }
-            return new Result(parsed, gripMode(first, extra, tableTool, resultId));
+            Result resolved = parsed == null ? null
+                    : new Result(parsed, gripMode(first, extra, heldTool, tableTool, resultId));
+            cachedToken = token;
+            cachedKey = key;
+            cachedValue = resolved;
+            return resolved;
         } catch (RuntimeException ignored) {
             return null;
         }
     }
 
+    private static ItemStack selectNigiriFillet(ItemStack first, ItemStack extra) {
+        if (PrepTags.isSushiRice(first) && PrepTags.isFillet(extra) && NigiriRecipes.accepts(extra)) {
+            return extra;
+        }
+        if (PrepTags.isSushiRice(extra) && PrepTags.isFillet(first) && NigiriRecipes.accepts(first)) {
+            return first;
+        }
+        return ItemStack.EMPTY;
+    }
+
     /** Resolved forming mode for a GRIP work. Never returns null. */
     public static GripMode gripMode(ItemStack material, ItemStack second, ItemStack tool, String resultId) {
+        return gripMode(material, second, ItemStack.EMPTY, tool, resultId);
+    }
+
+    /** Resolved forming mode for a GRIP work considering both held and table tools. Never returns null. */
+    public static GripMode gripMode(ItemStack material, ItemStack second,
+                                    ItemStack held, ItemStack tool, String resultId) {
         String toolPath = pathOf(idStringOfStack(tool));
+        String heldPath = pathOf(idStringOfStack(held));
         String materialPath = pathOf(idStringOfStack(material));
+        String secondPath = pathOf(idStringOfStack(second));
         String resultPath = pathOf(resultId);
         if (containsAny(toolPath, ROLL_TOKENS)
+                || containsAny(heldPath, ROLL_TOKENS)
                 || containsAny(materialPath, ROLL_TOKENS)
+                || containsAny(secondPath, ROLL_TOKENS)
                 || containsAny(resultPath, ROLL_TOKENS)) {
             return GripMode.ROLL;
         }
-        if (toolPath.contains("nerikiri_mold")) {
+        if (toolPath.contains("nerikiri_mold") || heldPath.contains("nerikiri_mold")) {
             return GripMode.MOLD;
         }
         if (resultPath.endsWith("_nigiri")) {
             return GripMode.NIGIRI;
         }
         return GripMode.SHAPE;
+    }
+
+    /**
+     * Resolved model item id shown while a CUT work slices the material.
+     * Supports fish/fillets as well as knife-based grip/prep recipes (e.g. youkan, kanten, noodles).
+     * Never substitutes fish sashimi for unrelated sweets or vegetables.
+     */
+    public static Result resolveCut(Level level, ItemStack material, ItemStack second,
+                                    ItemStack held, ItemStack tool) {
+        Result fishCut = resolveCut(material);
+        if (fishCut != null || level == null) {
+            return fishCut;
+        }
+        try {
+            ItemStack first = safe(material);
+            ItemStack extra = safe(second);
+            ItemStack heldTool = safe(held);
+            ItemStack tableTool = safe(tool);
+            if (first.isEmpty()) {
+                return null;
+            }
+            Object token = com.kuronami.ricetomeetyou.platform.RecipeQueries.token(level);
+            String key = "C|" + idStringOfStack(first) + "|" + idStringOfStack(extra)
+                    + "|" + idStringOfStack(heldTool) + "|" + idStringOfStack(tableTool);
+            if (token == cachedToken && key.equals(cachedKey)) {
+                return cachedValue;
+            }
+            String resultId = null;
+            var grip = GripRecipes.find(level, first, extra, heldTool, tableTool);
+            if (grip != null && grip.value().result() != null && !grip.value().result().isEmpty()) {
+                resultId = idString(grip.value().result().getItem());
+            } else {
+                for (var holder : com.kuronami.ricetomeetyou.platform.RecipeQueries.allOf(
+                        level, com.kuronami.ricetomeetyou.register.ModRecipes.PREP_TABLE_TYPE.get())) {
+                    PrepTableRecipe recipe = holder.value();
+                    var tag = recipe.toolTag();
+                    boolean toolOk = tag == null
+                            || (!heldTool.isEmpty() && heldTool.is(tag))
+                            || (!tableTool.isEmpty() && tableTool.is(tag));
+                    if (recipe.matchesInput(first) && recipe.matchesSecond(extra) && toolOk) {
+                        ItemStack res = recipe.result();
+                        if (res != null && !res.isEmpty()) {
+                            resultId = idString(res.getItem());
+                            break;
+                        }
+                    }
+                }
+            }
+            Result resolved = resultId == null ? null : cutResult(resultId);
+            cachedToken = token;
+            cachedKey = key;
+            cachedValue = resolved;
+            return resolved;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
     }
 
     /**

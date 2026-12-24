@@ -46,7 +46,8 @@ final class GripEmiRecipe extends BasicEmiRecipe {
         GripRecipe recipe = this.holder.value();
         widgets.addSlot(EmiIngredient.of(recipe.input()), 6, 26);
         if (!recipe.second().isEmpty()) {
-            widgets.addSlot(EmiIngredient.of(recipe.second()), 30, 26);
+            widgets.addText(Component.literal("+"), 26, 31, 0xFF404040, false);
+            widgets.addSlot(EmiIngredient.of(recipe.second()), 34, 26);
         }
         if (recipe.toolTag() != null) {
             widgets.addSlot(EmiIngredient.of(Ingredient.of(recipe.toolTag())), 6, 48).catalyst(true);
@@ -61,9 +62,6 @@ final class GripEmiRecipe extends BasicEmiRecipe {
         if (recipe.materialCount() > 1) {
             // 材料の数は値なので文字で出す（材料スロットの下）。
             parts.add(Component.literal("x" + recipe.materialCount()));
-        }
-        if (!recipe.second().isEmpty()) {
-            parts.add(Component.literal("+"));
         }
         widgets.addText(EmiText.join(parts), 6, 68, 0xFF404040, false);
     }

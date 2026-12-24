@@ -42,7 +42,8 @@ final class PrepTableEmiRecipe extends BasicEmiRecipe {
         PrepTableRecipe recipe = this.holder.value();
         widgets.addSlot(EmiIngredient.of(recipe.input()), 6, 26);
         if (recipe.needsSecond()) {
-            widgets.addSlot(EmiIngredient.of(recipe.second()), 30, 26);
+            widgets.addText(Component.literal("+"), 26, 31, 0xFF404040, false);
+            widgets.addSlot(EmiIngredient.of(recipe.second()), 34, 26);
         }
         if (recipe.toolTag() != null) {
             widgets.addSlot(EmiIngredient.of(Ingredient.of(recipe.toolTag())), 6, 48).catalyst(true);
@@ -59,9 +60,16 @@ final class PrepTableEmiRecipe extends BasicEmiRecipe {
         if (recipe.strokes() > 1) {
             parts.add(Component.literal("x" + recipe.strokes()));
         }
-        if (recipe.needsSecond()) {
-            parts.add(Component.literal("+"));
-        }
         widgets.addText(EmiText.join(parts), 6, 68, 0xFF404040, false);
+        if (!recipe.byproduct().isEmpty()) {
+            widgets.addSlot(EmiStack.of(recipe.byproduct()), 146, 26).recipeContext(this);
+            String resultId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(recipe.result().getItem()).toString();
+            String byproductId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(recipe.byproduct().getItem()).toString();
+            int chance = com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog
+                    .dynamicByproductChancePercent(resultId, byproductId);
+            if (chance > 0) {
+                widgets.addText(Component.literal(chance + "%"), 144, 46, 0xFF404040, false);
+            }
+        }
     }
 }

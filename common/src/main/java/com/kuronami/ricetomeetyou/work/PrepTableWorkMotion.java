@@ -132,7 +132,11 @@ public final class PrepTableWorkMotion {
         };
     }
 
-    /** Path of the makisu across the whole GRIP work: flat until combining ends, then curls and lifts. */
+    /**
+     * Path of the makisu across the whole GRIP work: flat until combining ends, then lifts cleanly
+     * above the board while tilting (lift always exceeds half-width * sin(angle) so edges never clip
+     * into the table surface).
+     */
     public static PropPose makisuPose(float progress) {
         float p = clamp01(progress);
         if (p <= FORM_PROGRESS) {
@@ -141,9 +145,11 @@ public final class PrepTableWorkMotion {
         float t = (p - FORM_PROGRESS) / (1.0F - FORM_PROGRESS);
         float arc = (float) Math.sin(Math.PI * t);
         float curl = arc * arc;
-        float lift = 0.075F * arc;
-        float pitch = -16.0F * arc;
-        float roll = -155.0F * curl;
+        float pitch = -14.0F * arc;
+        float roll = -32.0F * curl;
+        float clearance = 0.25F * (float) (Math.sin(Math.toRadians(Math.abs(roll)))
+                + Math.sin(Math.toRadians(Math.abs(pitch))));
+        float lift = clearance + 0.02F * arc;
         return new PropPose(0.0F, lift, 0.0F, pitch, roll, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 

@@ -65,6 +65,12 @@ class DeviceIngredientMotionTest {
                 kind + " must switch to the result model at " + resultAt);
         assertFalse(DeviceIngredientMotion.pose(kind, Math.max(0.0F, resultAt - 0.05F)).useResultModel(),
                 kind + " must not switch before " + resultAt);
+        DeviceIngredientMotion.Pose end = DeviceIngredientMotion.pose(kind, 1.0F);
+        assertEquals(0.0D, end.translateY(), 1e-4D, kind + " must land cleanly at p=1");
+        if (kind != DeviceKind.TAKOYAKI_PLATE) {
+            assertEquals(0.0F, end.pitchDeg(), 1e-3F, kind + " must end upright (pitch=0) at p=1");
+            assertEquals(0.0F, end.rollDeg(), 1e-3F, kind + " must end upright (roll=0) at p=1");
+        }
     }
 
     @Test

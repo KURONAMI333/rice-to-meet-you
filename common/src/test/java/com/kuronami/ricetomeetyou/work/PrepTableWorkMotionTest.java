@@ -91,6 +91,11 @@ class PrepTableWorkMotionTest {
                 assertTrue(Math.abs(prop.rollDeg()) <= 180.0F, "prop roll stays bounded");
                 assertTrue(prop.scaleX() > 0.2F && prop.scaleX() < 2.0F, "prop scale stays bounded");
             }
+            double makisuClearance = makisu.translateY()
+                    - 0.25D * (Math.sin(Math.toRadians(Math.abs(makisu.rollDeg())))
+                            + Math.sin(Math.toRadians(Math.abs(makisu.pitchDeg()))));
+            assertTrue(makisuClearance >= -1e-4D,
+                    "makisu edge must never dip below the table surface at p=" + p + " (clearance=" + makisuClearance + ")");
         }
         PrepTableWorkMotion.PropPose moldStart = PrepTableWorkMotion.moldPose(0.0F);
         PrepTableWorkMotion.PropPose moldPress = PrepTableWorkMotion.moldPose(0.55F);

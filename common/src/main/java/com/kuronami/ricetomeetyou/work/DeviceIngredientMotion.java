@@ -55,8 +55,8 @@ public final class DeviceIngredientMotion {
     public static final float MORTAR_RESULT_AT = 0.55F;
     public static final float SUSHI_OKE_RESULT_AT = 0.55F;
 
-    /** かき氷機の氷の見た目の高さ（ブロック）と、削り終わりの薄さ。 */
-    public static final double KAKIGORI_ICE_HEIGHT = 0.5D;
+    /** かき氷機の氷の見た目の高さ（ブロック、FIXED 0.4 スケール実寸）と、削り終わりの薄さ。 */
+    public static final double KAKIGORI_ICE_HEIGHT = 0.4D;
     public static final float KAKIGORI_ICE_MIN_SCALE = 0.15F;
     /** 削り氷が積もり始める進みと、積もり始め・満杯の大きさ。 */
     public static final float KAKIGORI_PILE_START = 0.10F;
@@ -84,7 +84,7 @@ public final class DeviceIngredientMotion {
                 double arc = Math.sin(Math.PI * f);
                 yield new Pose(
                         0.0D, PAN_LIFT * arc, 0.0D,
-                        180.0F * p, 0.0F, 0.0F,
+                        flipAngle(p, PAN_RESULT_AT), 0.0F, 0.0F,
                         1.0F, 1.0F, 1.0F,
                         p >= PAN_RESULT_AT);
             }
@@ -93,7 +93,7 @@ public final class DeviceIngredientMotion {
                 double arc = Math.sin(Math.PI * f);
                 yield new Pose(
                         0.0D, GRILL_LIFT * arc, 0.0D,
-                        0.0F, 180.0F * p, 0.0F,
+                        0.0F, flipAngle(p, GRILL_RESULT_AT), 0.0F,
                         1.0F, 1.0F, 1.0F,
                         p >= GRILL_RESULT_AT);
             }
@@ -113,7 +113,7 @@ public final class DeviceIngredientMotion {
                 double arc = Math.sin(Math.PI * f);
                 yield new Pose(
                         0.0D, TAIYAKI_LIFT * arc, 0.0D,
-                        0.0F, 180.0F * p, 0.0F,
+                        0.0F, flipAngle(p, TAIYAKI_RESULT_AT), 0.0F,
                         1.0F, 1.0F, 1.0F,
                         p >= TAIYAKI_RESULT_AT);
             }
@@ -165,6 +165,17 @@ public final class DeviceIngredientMotion {
             }
             default -> IDENTITY;
         };
+    }
+
+    /**
+     * 前半（生食材）で 0°→180° へひっくり返し、完成モデルへ切り替わった後半で -180°→0° へ戻して正立着地させる。
+     * 切替点では 180° ≡ -180° で連続し、完了時（p=1）は必ず正立（0°）になる。
+     */
+    private static float flipAngle(float p, float switchAt) {
+        if (p < switchAt) {
+            return 180.0F * (p / switchAt);
+        }
+        return -180.0F * ((1.0F - p) / (1.0F - switchAt));
     }
 
     /**

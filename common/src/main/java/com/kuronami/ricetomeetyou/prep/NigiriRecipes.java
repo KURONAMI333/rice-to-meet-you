@@ -25,14 +25,14 @@ import net.minecraft.world.item.Items;
 public final class NigiriRecipes {
 
     private static final String NAMESPACE = "rice_to_meet_you";
-    private static final Map<String, String> EXTRA_OUTPUTS = new HashMap<>();
-    /** 切り身 → 握りの固定表。MOD 初期化前に JEI / EMI が読めるよう、登録処理に依存しない。 */
-    private static final Map<String, String> FIXED_OUTPUTS = fixedOutputs();
+    private static final Map<String, String> EXTRA_OUTPUTS = new LinkedHashMap<>();
+    /** 単体テスト等（PrepSetup 未実行）向けの既定表。実行時は registerOutput の実登録を唯一の正本にする。 */
+    private static final Map<String, String> DEFAULT_OUTPUTS = defaultOutputs();
 
     private NigiriRecipes() {
     }
 
-    private static Map<String, String> fixedOutputs() {
+    private static Map<String, String> defaultOutputs() {
         Map<String, String> table = new LinkedHashMap<>();
         table.put("rice_to_meet_you:salmon_fillet", "rice_to_meet_you:salmon_nigiri");
         table.put("rice_to_meet_you:tuna_akami_fillet", "rice_to_meet_you:tuna_akami_nigiri");
@@ -51,9 +51,13 @@ public final class NigiriRecipes {
         return Collections.unmodifiableMap(table);
     }
 
-    /** 固定表と追加登録をまとめた、切り身 ID → 握り ID の全一覧（JEI / EMI 用）。 */
+    /** 登録済みの切り身 ID → 握り ID の全一覧（JEI / EMI 用）。 */
     public static Map<String, String> allOutputs() {
-        Map<String, String> outputs = new LinkedHashMap<>(FIXED_OUTPUTS);
+        if (EXTRA_OUTPUTS.isEmpty()) {
+            return DEFAULT_OUTPUTS;
+        }
+        Map<String, String> outputs = new LinkedHashMap<>();
+        outputs.put("rice_to_meet_you:salmon_fillet", "rice_to_meet_you:salmon_nigiri");
         for (Map.Entry<String, String> entry : EXTRA_OUTPUTS.entrySet()) {
             outputs.put(normalizeId(entry.getKey()), normalizeId(entry.getValue()));
         }

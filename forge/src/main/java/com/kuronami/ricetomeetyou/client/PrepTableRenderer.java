@@ -115,20 +115,17 @@ import net.minecraft.resources.ResourceLocation;
             default -> 0.0F;
         };
         state.seed = (int) table.getBlockPos().asLong();
+        ItemStack held = localHeldItem();
         if (state.cutting) {
             state.cuttingModel = PlacedModels.bakedAt(DeviceRenderMath.PREP_TABLE_TOOL_MODEL);
-            PrepTablePreview.Result cut = PrepTablePreview.resolveCut(material);
-            BlockStateModel slice = cut == null || cut.itemId() == null ? null : PlacedModels.baked(cut.itemId());
-            if (slice == null) {
-                slice = PlacedModels.baked(RL.of("rice_to_meet_you", "sashimi_piece"));
-            }
-            state.cutSliceModel = slice;
+            PrepTablePreview.Result cut = PrepTablePreview.resolveCut(table.getLevel(), material, second, held, tool);
+            state.cutSliceModel = cut == null || cut.itemId() == null ? null : PlacedModels.baked(cut.itemId());
         }
         if (state.gripping) {
-            PrepTablePreview.Result preview = PrepTablePreview.resolveGrip(table.getLevel(), material, second, tool);
+            PrepTablePreview.Result preview = PrepTablePreview.resolveGrip(table.getLevel(), material, second, held, tool);
             PrepTableWorkMotion.GripMode mode = preview != null
                     ? preview.mode()
-                    : PrepTablePreview.gripMode(material, second, tool, null);
+                    : PrepTablePreview.gripMode(material, second, held, tool, null);
             state.gripMode = mode;
             if (mode == PrepTableWorkMotion.GripMode.ROLL) {
                 state.gripPropModel = PlacedModels.bakedAt(RL.of("rice_to_meet_you", "placed/tool/makisu"));
@@ -197,7 +194,8 @@ import net.minecraft.resources.ResourceLocation;
         } else if (state.cutting) {
             drawCut(state, progress, pose, collector);
             if (!state.second.isEmpty()) {
-                draw(state.second, state.secondModel, state.secondHorizontal, state.secondFlat, state.secondPlaced,
+                PrepTableRenderMath.Cell cutSecondCell = new PrepTableRenderMath.Cell(0.22D, 0.24D);
+                draw(state.second, state.secondModel, state.secondHorizontal, cutSecondCell, cutSecondCell,
                         0.45F, pose, collector, state.light, state);
             }
         } else {
@@ -298,7 +296,7 @@ import net.minecraft.resources.ResourceLocation;
                 float modelScale = (float) at.scale();
                 pose.scale(modelScale, modelScale, modelScale);
                 pose.translate(0.5D, 0.0D, 0.5D);
-                pose.scale(1.0F, 1.0F, mainScaleX);
+                pose.scale(mainScaleX, 1.0F, 1.0F);
                 if (state.materialHorizontal) {
                     pose.rotate(Axis.YP.rotationDegrees(-90.0F));
                 }
@@ -379,6 +377,11 @@ import net.minecraft.resources.ResourceLocation;
         pose.popPose();
     }
 
+    private static ItemStack localHeldItem() {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        return player == null ? ItemStack.EMPTY : player.getMainHandItem();
+    }
+
     private static void drawFlatAt(ItemStackRenderState item, double x, double z, double y, float scale,
             PoseStack pose, SubmitNodeCollector collector, State state) {
         pose.pushPose();
@@ -424,9 +427,10 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         BakedModel gripProp = null;
         BakedModel formed = null;
         BakedModel cutSlice = null;
+        ItemStack held = localHeldItem();
         if (working == HandWorkType.GRIP) {
-            PrepTablePreview.Result preview = PrepTablePreview.resolveGrip(table.getLevel(), material, second, tool);
-            mode = preview != null ? preview.mode() : PrepTablePreview.gripMode(material, second, tool, null);
+            PrepTablePreview.Result preview = PrepTablePreview.resolveGrip(table.getLevel(), material, second, held, tool);
+            mode = preview != null ? preview.mode() : PrepTablePreview.gripMode(material, second, held, tool, null);
             if (mode == PrepTableWorkMotion.GripMode.ROLL) {
                 gripProp = PlacedModels.bakedAt(RL.of("rice_to_meet_you", "placed/tool/makisu"));
             } else if (mode == PrepTableWorkMotion.GripMode.MOLD) {
@@ -437,12 +441,8 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
             }
         }
         if (working == HandWorkType.CUT) {
-            PrepTablePreview.Result cut = PrepTablePreview.resolveCut(material);
-            BakedModel slice = cut == null || cut.itemId() == null ? null : PlacedModels.baked(cut.itemId());
-            if (slice == null) {
-                slice = PlacedModels.baked(RL.of("rice_to_meet_you", "sashimi_piece"));
-            }
-            cutSlice = slice;
+            PrepTablePreview.Result cut = PrepTablePreview.resolveCut(table.getLevel(), material, second, held, tool);
+            cutSlice = cut == null || cut.itemId() == null ? null : PlacedModels.baked(cut.itemId());
         }
         boolean propShown = working == HandWorkType.GRIP && gripProp != null
                 && (mode == PrepTableWorkMotion.GripMode.ROLL || mode == PrepTableWorkMotion.GripMode.MOLD);
@@ -500,11 +500,8 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
             }
         }
         if (working == HandWorkType.CUT && !second.isEmpty()) {
-            PrepTableRenderMath.Cell placed = material.isEmpty()
-                    ? PrepTableRenderMath.PLACED_CENTER : PrepTableRenderMath.PLACED_SECOND;
-            PrepTableRenderMath.Cell flat = material.isEmpty()
-                    ? PrepTableRenderMath.MATERIAL : PrepTableRenderMath.SECOND;
-            draw(second, flat, placed, 0.45F, pose, buffer, light, overlay, table, seed + 2);
+            PrepTableRenderMath.Cell cutSecondCell = new PrepTableRenderMath.Cell(0.22D, 0.24D);
+            draw(second, cutSecondCell, cutSecondCell, 0.45F, pose, buffer, light, overlay, table, seed + 2);
         }
         if (propShown) {
             PrepTableWorkMotion.PropPose prop = mode == PrepTableWorkMotion.GripMode.ROLL
@@ -585,7 +582,7 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
                 float modelScale = (float) at.scale();
                 pose.scale(modelScale, modelScale, modelScale);
                 pose.translate(0.5D, 0.0D, 0.5D);
-                pose.scale(1.0F, 1.0F, mainScaleX);
+                pose.scale(mainScaleX, 1.0F, 1.0F);
                 if (isHorizontalPrepItem(material)) {
                     pose.mulPose(Axis.YP.rotationDegrees(-90.0F));
                 }
@@ -670,6 +667,11 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
                 light, overlay, pose, buffer, table.getLevel(), seed);
         pose.popPose();
+    }
+
+    private static ItemStack localHeldItem() {
+        var player = Minecraft.getInstance().player;
+        return player == null ? ItemStack.EMPTY : player.getMainHandItem();
     }
 
     private static void drawFlatAt(ItemStack stack, double x, double z, double y, float scale, PoseStack pose,

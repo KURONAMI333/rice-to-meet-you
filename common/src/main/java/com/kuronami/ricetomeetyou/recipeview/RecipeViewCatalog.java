@@ -37,7 +37,13 @@ public final class RecipeViewCatalog {
 
     /** 魚を捌く・刺身に引くなど、MOD 側で結果を組み立てる調理台レシピの表示用。 */
     public record DynamicPrepView(String id, String inputId, String toolTagId,
-                                  String resultId, int resultCount, String byproductId) {
+                                  String resultId, int resultCount, String byproductId,
+                                  int byproductChancePercent) {
+        public DynamicPrepView(String id, String inputId, String toolTagId,
+                               String resultId, int resultCount, String byproductId) {
+            this(id, inputId, toolTagId, resultId, resultCount, byproductId,
+                    byproductId == null || byproductId.isEmpty() ? 0 : 100);
+        }
     }
 
     /** 切り身から握りを作る、結果を組み立てる握りレシピの表示用。 */
@@ -122,43 +128,65 @@ public final class RecipeViewCatalog {
         return true;
     }
 
-    /** 包丁で魚を捌く8種と、切り身を刺身・てっさに引く8種。 */
+    /** 包丁で魚を捌く8種と、切り身を刺身・てっさに引く12種。 */
     public static List<DynamicPrepView> dynamicPrepViews() {
         String knives = "rice_to_meet_you:knives";
         List<DynamicPrepView> views = new ArrayList<>();
         views.add(new DynamicPrepView("fish/salmon", "minecraft:salmon", knives,
-                "rice_to_meet_you:salmon_fillet", 2, "rice_to_meet_you:ikura"));
+                "rice_to_meet_you:salmon_fillet", 2, "rice_to_meet_you:ikura", 25));
         views.add(new DynamicPrepView("fish/cod", "minecraft:cod", knives,
-                "rice_to_meet_you:sashimi_piece", 2, "rice_to_meet_you:ara"));
+                "rice_to_meet_you:sashimi_piece", 2, "rice_to_meet_you:ara", 100));
         views.add(new DynamicPrepView("fish/pufferfish", "minecraft:pufferfish", knives,
-                "rice_to_meet_you:pufferfish_fillet", 2, ""));
+                "rice_to_meet_you:pufferfish_fillet", 2, "", 0));
         views.add(new DynamicPrepView("fish/tuna", "rice_to_meet_you:raw_tuna", knives,
-                "rice_to_meet_you:tuna_akami_fillet", 2, "rice_to_meet_you:tuna_toro_fillet"));
+                "rice_to_meet_you:tuna_akami_fillet", 2, "rice_to_meet_you:tuna_toro_fillet", 100));
         views.add(new DynamicPrepView("fish/yellowtail", "rice_to_meet_you:raw_yellowtail", knives,
-                "rice_to_meet_you:yellowtail_fillet", 2, ""));
+                "rice_to_meet_you:yellowtail_fillet", 2, "", 0));
         views.add(new DynamicPrepView("fish/sea_bream", "rice_to_meet_you:raw_sea_bream", knives,
-                "rice_to_meet_you:sea_bream_fillet", 2, ""));
+                "rice_to_meet_you:sea_bream_fillet", 2, "", 0));
         views.add(new DynamicPrepView("fish/mackerel", "rice_to_meet_you:raw_mackerel", knives,
-                "rice_to_meet_you:mackerel_fillet", 2, ""));
+                "rice_to_meet_you:mackerel_fillet", 2, "", 0));
         views.add(new DynamicPrepView("fish/eel", "rice_to_meet_you:raw_eel", knives,
-                "rice_to_meet_you:eel_fillet", 2, "rice_to_meet_you:eel_liver"));
+                "rice_to_meet_you:eel_fillet", 2, "rice_to_meet_you:eel_liver", 25));
         views.add(new DynamicPrepView("sashimi/salmon", "rice_to_meet_you:salmon_fillet", knives,
-                "rice_to_meet_you:sashimi_piece", 1, ""));
+                "rice_to_meet_you:sashimi_piece", 1, "", 0));
         views.add(new DynamicPrepView("sashimi/tuna_akami", "rice_to_meet_you:tuna_akami_fillet", knives,
-                "rice_to_meet_you:sashimi_piece", 1, ""));
+                "rice_to_meet_you:sashimi_piece", 1, "", 0));
         views.add(new DynamicPrepView("sashimi/tuna_toro", "rice_to_meet_you:tuna_toro_fillet", knives,
-                "rice_to_meet_you:sashimi_piece", 1, ""));
+                "rice_to_meet_you:sashimi_piece", 1, "", 0));
+        views.add(new DynamicPrepView("sashimi/zuke_tuna", "rice_to_meet_you:zuke_tuna_fillet", knives,
+                "rice_to_meet_you:sashimi_piece", 1, "", 0));
         views.add(new DynamicPrepView("sashimi/yellowtail", "rice_to_meet_you:yellowtail_fillet", knives,
-                "rice_to_meet_you:sashimi_piece", 1, ""));
+                "rice_to_meet_you:sashimi_piece", 1, "", 0));
         views.add(new DynamicPrepView("sashimi/sea_bream", "rice_to_meet_you:sea_bream_fillet", knives,
-                "rice_to_meet_you:sashimi_piece", 1, ""));
+                "rice_to_meet_you:sashimi_piece", 1, "", 0));
         views.add(new DynamicPrepView("sashimi/mackerel", "rice_to_meet_you:mackerel_fillet", knives,
-                "rice_to_meet_you:sashimi_piece", 1, ""));
+                "rice_to_meet_you:sashimi_piece", 1, "", 0));
+        views.add(new DynamicPrepView("sashimi/shime_saba", "rice_to_meet_you:shime_saba_fillet", knives,
+                "rice_to_meet_you:sashimi_piece", 1, "", 0));
+        views.add(new DynamicPrepView("sashimi/katsuo_tataki", "rice_to_meet_you:katsuo_tataki_fillet", knives,
+                "rice_to_meet_you:sashimi_piece", 1, "", 0));
+        views.add(new DynamicPrepView("sashimi/seared_salmon", "rice_to_meet_you:seared_salmon_fillet", knives,
+                "rice_to_meet_you:sashimi_piece", 1, "", 0));
         views.add(new DynamicPrepView("sashimi/eel", "rice_to_meet_you:eel_fillet", knives,
-                "rice_to_meet_you:sashimi_piece", 1, ""));
+                "rice_to_meet_you:sashimi_piece", 1, "", 0));
         views.add(new DynamicPrepView("sashimi/pufferfish", "rice_to_meet_you:pufferfish_fillet", knives,
-                "rice_to_meet_you:tessa", 1, ""));
+                "rice_to_meet_you:tessa", 1, "", 0));
         return List.copyOf(views);
+    }
+
+    /** 副産物が出現確率付き（100%未満）の動的調理レシピか。該当しなければ 0。 */
+    public static int dynamicByproductChancePercent(String resultId, String byproductId) {
+        if (resultId == null || byproductId == null || byproductId.isEmpty()) {
+            return 0;
+        }
+        for (DynamicPrepView view : dynamicPrepViews()) {
+            if (view.resultId().equals(resultId) && view.byproductId().equals(byproductId)
+                    && view.byproductChancePercent() > 0 && view.byproductChancePercent() < 100) {
+                return view.byproductChancePercent();
+            }
+        }
+        return 0;
     }
 
     /** 酢飯に切り身を載せて握る全品（握りレシピの表から作る）。 */

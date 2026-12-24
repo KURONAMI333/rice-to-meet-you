@@ -230,6 +230,15 @@ public final class DeviceRenderers {
     }
     //?}
 
+    /** 立体食材モデルの回転中心高さ（平たい料理・具材の実高さ 1〜2px の中央付近）。 */
+    private static final double ITEM_MODEL_PIVOT_Y = 1.0D / 16.0D;
+
+    /** 鍋・揚げ鍋・フライパンの液体モデル（器いっぱいに広がるため移動・回転させない）。 */
+    private static boolean isLiquidDeviceModel(DeviceKind kind, String itemPath) {
+        return kind == DeviceKind.POT || kind == DeviceKind.FRYER
+                || (kind == DeviceKind.PAN && "dashi".equals(itemPath));
+    }
+
     private static float[] cellFor(PlacementShape shape, int slot, int slotCount, int filledInputs) {
         if (shape == null) {
             return new float[]{0.5F + (slot - 1) * 0.28F, 0.5F};
@@ -249,7 +258,8 @@ public final class DeviceRenderers {
             implements BlockEntityRenderer<DeviceBlockEntity, DeviceItemRenderer.State> {
 
         private record Draw(BlockStateModel model, ItemStackRenderState item, float[] at, double y,
-                            float scale, float pitchDeg, boolean hand, boolean centered, boolean ice) {
+                            float scale, float pitchDeg, boolean hand, boolean centered, boolean ice,
+                            boolean animate) {
         }
 
         public static class State extends BlockEntityRenderState {
@@ -371,13 +381,14 @@ public final class DeviceRenderers {
             if (resultModel != null) {
                 // 仕上がりが近づいたら、複数入力を1つの完成モデル（中央）へ統合して見せる。
                 if (resultBlock) {
-                    draws.add(new Draw(resultModel, null, null, 0.0D, 1.0F, 0.0F, false, false, false));
+                    boolean animate = !isLiquidDeviceModel(kind, resultId.getPath());
+                    draws.add(new Draw(resultModel, null, null, 0.0D, 1.0F, 0.0F, false, false, false, animate));
                 } else {
                     double baseY = hasFluid
                             ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
                             : (shape == null ? 0.75D : shape.surfaceY());
                     draws.add(new Draw(resultModel, null, new float[]{0.5F, 0.5F}, baseY,
-                            1.0F, 0.0F, true, true, false));
+                            1.0F, 0.0F, true, true, false, true));
                 }
             } else {
                 Set<Identifier> drawnDeviceModels = new HashSet<>();
@@ -398,9 +409,10 @@ public final class DeviceRenderers {
                     BlockStateModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
                     if (deviceModel != null) {
                         // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
-                        // 手の作業中は食材そのものの姿勢（DeviceIngredientMotion）だけを掛ける。
+                        // 液体モデル（だし・油・にがり等）は動かすと壁を貫通するため静止させる。
                         if (drawnDeviceModels.add(deviceModelId)) {
-                            draws.add(new Draw(deviceModel, null, null, 0.0D, 1.0F, 0.0F, false, false, kakigori));
+                            boolean animate = !isLiquidDeviceModel(kind, itemId.getPath());
+                            draws.add(new Draw(deviceModel, null, null, 0.0D, 1.0F, 0.0F, false, false, kakigori, animate));
                         }
                         continue;
                     }
@@ -412,13 +424,13 @@ public final class DeviceRenderers {
                         double baseY = hasFluid
                                 ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
                                 : (shape == null ? 0.75D : shape.surfaceY());
-                        draws.add(new Draw(placed, null, at, baseY + bob, 1.0F, 0.0F, true, true, kakigori));
+                        draws.add(new Draw(placed, null, at, baseY + bob, 1.0F, 0.0F, true, true, kakigori, true));
                     } else {
                         double itemY = hasFluid
                                 ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
                                 : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D);
                         draws.add(new Draw(null, itemState(stack, seed + slot, level, device), at, itemY,
-                                0.4F, 90.0F, true, false, kakigori));
+                                0.4F, 90.0F, true, false, kakigori, true));
                     }
                 }
             }
@@ -470,12 +482,14 @@ public final class DeviceRenderers {
                 if (draw.ice() && state.kakigori) {
                     applyIceShrink(poseStack, state.pivotY - draw.y(), state.progress);
                 }
-                if (draw.at() == null) {
-                    applyIngredientPose(poseStack, state.motion, 0.5D, state.pivotY, 0.5D);
-                } else if (draw.centered()) {
-                    applyIngredientPose(poseStack, state.motion, 0.5D, 0.25D, 0.5D);
-                } else {
-                    applyIngredientPose(poseStack, state.motion, 0.0D, 0.0D, 0.0D);
+                if (draw.animate()) {
+                    if (draw.at() == null) {
+                        applyIngredientPose(poseStack, state.motion, 0.5D, state.pivotY, 0.5D);
+                    } else if (draw.centered()) {
+                        applyIngredientPose(poseStack, state.motion, 0.5D, ITEM_MODEL_PIVOT_Y, 0.5D);
+                    } else {
+                        applyIngredientPose(poseStack, state.motion, 0.0D, 0.0D, 0.0D);
+                    }
                 }
                 if (draw.pitchDeg() != 0.0F) {
                     poseStack.rotate(Axis.XP.rotationDegrees(draw.pitchDeg()));
@@ -667,16 +681,20 @@ public final class DeviceRenderers {
             if (resultModel != null) {
                 // 仕上がりが近づいたら、複数入力を1つの完成モデル（中央）へ統合して見せる。
                 poseStack.pushPose();
-                double pivotModelY = 0.25D;
+                double pivotModelY = ITEM_MODEL_PIVOT_Y;
+                boolean animate = true;
                 if (resultBlock) {
                     pivotModelY = pivotY;
+                    animate = !isLiquidDeviceModel(kind, resultId.getPath());
                 } else {
                     double baseY = hasFluid
                             ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
                             : (shape == null ? 0.75D : shape.surfaceY());
                     poseStack.translate(0.0D, baseY, 0.0D);
                 }
-                applyIngredientPose(poseStack, motion, 0.5D, pivotModelY, 0.5D);
+                if (animate) {
+                    applyIngredientPose(poseStack, motion, 0.5D, pivotModelY, 0.5D);
+                }
                 PlacedModels.render(resultModel, poseStack, buffer.getBuffer(RenderType.cutout()),
                         packedLight, packedOverlay);
                 poseStack.popPose();
@@ -699,13 +717,15 @@ public final class DeviceRenderers {
                     BakedModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
                     if (deviceModel != null) {
                         // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
-                        // 手の作業中は食材そのものの姿勢（DeviceIngredientMotion）だけを掛ける。
+                        // 液体モデル（だし・油・にがり等）は動かすと壁を貫通するため静止させる。
                         if (drawnDeviceModels.add(deviceModelId)) {
                             poseStack.pushPose();
                             if (kakigori) {
                                 applyIceShrink(poseStack, pivotY, progress);
                             }
-                            applyIngredientPose(poseStack, motion, 0.5D, pivotY, 0.5D);
+                            if (!isLiquidDeviceModel(kind, itemId.getPath())) {
+                                applyIngredientPose(poseStack, motion, 0.5D, pivotY, 0.5D);
+                            }
                             PlacedModels.render(deviceModel, poseStack, buffer.getBuffer(RenderType.cutout()),
                                     packedLight, packedOverlay);
                             poseStack.popPose();
@@ -725,7 +745,7 @@ public final class DeviceRenderers {
                         if (kakigori) {
                             applyIceShrink(poseStack, pivotY - (baseY + bob), progress);
                         }
-                        applyIngredientPose(poseStack, motion, 0.5D, 0.25D, 0.5D);
+                        applyIngredientPose(poseStack, motion, 0.5D, ITEM_MODEL_PIVOT_Y, 0.5D);
                         if (!DeviceRenderMath.hasToolModel(kind)) {
                             HandWorkClientRenderer.applyForModel(poseStack, device.getBlockPos());
                         }

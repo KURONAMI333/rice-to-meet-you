@@ -27,6 +27,14 @@ import net.minecraft.world.level.Level;
  */
 public final class DeviceWorkPreview {
 
+    private static Object cachedToken;
+    private static String cachedKey = "";
+    //? if >=1.21.11 {
+    /*private static Identifier cachedResult;
+    *///?} else {
+    private static ResourceLocation cachedResult;
+    //?}
+
     private DeviceWorkPreview() {
     }
 
@@ -48,40 +56,56 @@ public final class DeviceWorkPreview {
             if (kind == null) {
                 return null;
             }
+            ItemStack a = device.stackInSlot(DeviceBlockEntity.INPUT_A);
+            ItemStack b = device.stackInSlot(DeviceBlockEntity.INPUT_B);
+            ItemStack c = device.stackInSlot(DeviceBlockEntity.INPUT_C);
+            if (a.isEmpty() && b.isEmpty() && c.isEmpty()) {
+                return null;
+            }
+            Object token = RecipeQueries.token(level);
+            String key = kind.name() + "|" + itemKey(a) + "|" + itemKey(b) + "|" + itemKey(c);
+            if (token == cachedToken && key.equals(cachedKey)) {
+                return cachedResult;
+            }
             RecipeType<DeviceRecipe> type = recipeType(kind);
             if (type == null) {
                 return null;
             }
             //? if >=1.21 {
-            CraftingInput input = CraftingInput.of(3, 1, List.of(
-                    device.stackInSlot(DeviceBlockEntity.INPUT_A),
-                    device.stackInSlot(DeviceBlockEntity.INPUT_B),
-                    device.stackInSlot(DeviceBlockEntity.INPUT_C)));
+            CraftingInput input = CraftingInput.of(3, 1, List.of(a, b, c));
             //?} else {
             /*SimpleContainer input = new SimpleContainer(3);
-            input.setItem(0, device.stackInSlot(DeviceBlockEntity.INPUT_A));
-            input.setItem(1, device.stackInSlot(DeviceBlockEntity.INPUT_B));
-            input.setItem(2, device.stackInSlot(DeviceBlockEntity.INPUT_C));
+            input.setItem(0, a);
+            input.setItem(1, b);
+            input.setItem(2, c);
             *///?}
-            if (input.isEmpty()) {
-                return null;
-            }
             var matches = RecipeQueries.allOf(level, type).stream()
                     .filter(holder -> holder.value().matches(input, level))
                     .sorted(java.util.Comparator.comparing(
                             holder -> !holder.value().usesOnlyItemIngredients()));
             var first = matches.findFirst();
-            if (first.isEmpty()) {
-                return null;
+            //? if >=1.21.11 {
+            /*Identifier resolved = null;
+            *///?} else {
+            ResourceLocation resolved = null;
+            //?}
+            if (first.isPresent()) {
+                ItemStack result = first.get().value().result();
+                if (result != null && !result.isEmpty()) {
+                    resolved = BuiltInRegistries.ITEM.getKey(result.getItem());
+                }
             }
-            ItemStack result = first.get().value().result();
-            if (result == null || result.isEmpty()) {
-                return null;
-            }
-            return BuiltInRegistries.ITEM.getKey(result.getItem());
+            cachedToken = token;
+            cachedKey = key;
+            cachedResult = resolved;
+            return resolved;
         } catch (RuntimeException ignored) {
             return null;
         }
+    }
+
+    private static String itemKey(ItemStack stack) {
+        return stack == null || stack.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
     private static RecipeType<DeviceRecipe> recipeType(DeviceKind kind) {

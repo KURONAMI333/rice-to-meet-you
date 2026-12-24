@@ -48,11 +48,11 @@ public final class GripCategory extends AbstractRecipeCategory<RecipeHolder<Grip
         //?}
                 .addItemStack(new ItemStack(ModItems.PREP_TABLE_ITEM.get()))
                 .setBackground(this.draw.blockFrame(), -2, -2);
-        builder.addInputSlot(12, SLOT_Y)
+        builder.addInputSlot(10, SLOT_Y)
                 .addIngredients(recipe.input())
                 .setBackground(this.draw.slotFrame(), -1, -1);
         if (!recipe.second().isEmpty()) {
-            builder.addInputSlot(34, SLOT_Y)
+            builder.addInputSlot(37, SLOT_Y)
                     .addIngredients(recipe.second())
                     .setBackground(this.draw.slotFrame(), -1, -1);
         }
@@ -85,10 +85,10 @@ public final class GripCategory extends AbstractRecipeCategory<RecipeHolder<Grip
         if (recipe.materialCount() > 1) {
             parts.add(JeiText.count(recipe.materialCount()));
         }
-        if (!recipe.second().isEmpty()) {
-            parts.add(Component.literal("+"));
-        }
         this.draw.text(guiGraphics, JeiText.join(parts), 46, 10);
+        if (!recipe.second().isEmpty()) {
+            this.draw.text(guiGraphics, Component.literal("+"), 29, SLOT_Y + 4);
+        }
         this.draw.arrow().draw(guiGraphics, 86, SLOT_Y);
     }
 
