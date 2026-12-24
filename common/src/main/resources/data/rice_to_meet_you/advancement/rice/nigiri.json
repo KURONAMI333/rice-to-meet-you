@@ -10,10 +10,20 @@
               "rice_to_meet_you:salmon_nigiri",
               "rice_to_meet_you:tuna_akami_nigiri",
               "rice_to_meet_you:tuna_toro_nigiri",
+              "rice_to_meet_you:zuke_nigiri",
               "rice_to_meet_you:shrimp_nigiri",
               "rice_to_meet_you:tamago_nigiri",
               "rice_to_meet_you:sea_bream_nigiri",
-              "rice_to_meet_you:eel_nigiri"
+              "rice_to_meet_you:eel_nigiri",
+              "rice_to_meet_you:hamachi_nigiri",
+              "rice_to_meet_you:shime_saba_nigiri",
+              "rice_to_meet_you:katsuo_tataki_nigiri",
+              "rice_to_meet_you:squid_nigiri",
+              "rice_to_meet_you:octopus_nigiri",
+              "rice_to_meet_you:scallop_nigiri",
+              "rice_to_meet_you:seared_salmon_nigiri",
+              "rice_to_meet_you:pufferfish_nigiri",
+              "rice_to_meet_you:seared_wagyu_nigiri"
             ]
           }
         ]

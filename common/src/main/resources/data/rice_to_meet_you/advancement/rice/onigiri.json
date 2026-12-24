@@ -6,7 +6,16 @@
       "conditions": {
         "items": [
           {
-            "items": "#rice_to_meet_you:onigiri"
+            "items": [
+              "rice_to_meet_you:salt_onigiri",
+              "rice_to_meet_you:salmon_onigiri",
+              "rice_to_meet_you:tunamayo_onigiri",
+              "rice_to_meet_you:mentaiko_onigiri",
+              "rice_to_meet_you:kombu_onigiri",
+              "rice_to_meet_you:okaka_onigiri",
+              "rice_to_meet_you:shigure_onigiri",
+              "rice_to_meet_you:yaki_onigiri"
+            ]
           }
         ]
       }

@@ -9,7 +9,18 @@
             "items": [
               "rice_to_meet_you:wakame",
               "rice_to_meet_you:tengusa",
-              "rice_to_meet_you:raw_tuna"
+              "rice_to_meet_you:raw_tuna",
+              "rice_to_meet_you:raw_bonito",
+              "rice_to_meet_you:raw_eel",
+              "rice_to_meet_you:raw_mackerel",
+              "rice_to_meet_you:raw_octopus",
+              "rice_to_meet_you:raw_sea_bream",
+              "rice_to_meet_you:raw_shrimp",
+              "rice_to_meet_you:raw_squid",
+              "rice_to_meet_you:raw_yellowtail",
+              "rice_to_meet_you:sea_urchin",
+              "rice_to_meet_you:scallop",
+              "rice_to_meet_you:clam"
             ]
           }
         ]

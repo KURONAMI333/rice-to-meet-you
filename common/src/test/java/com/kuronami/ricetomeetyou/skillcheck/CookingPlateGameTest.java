@@ -105,12 +105,18 @@ class CookingPlateGameTest {
         assertFalse(game.isHolding());
         assertEquals(CheckOutcome.GREAT, game.outcomes().get(0));
 
-        // Second step: hold until overflow -> auto MISS
-        tickSteps(game, 5, 0.05F);
+        // Second step: press during cooldown and keep holding -> starts rising smoothly right after cooldown
         game.onPress();
+        assertTrue(game.isHolding());
+        tickUntil(game, CookingPlateGameTest.isCursorAtOrAbove(game, 0.25F), 40);
+        assertTrue(game.cursorPos() >= 0.25F, "holding pressed during cooldown must rise after cooldown");
         tickUntil(game, game::isFinished, 120);
         assertEquals(CheckOutcome.MISS, game.outcomes().get(1));
         assertEquals(2, game.finalOutcomesForServer().size());
+    }
+
+    private static java.util.function.BooleanSupplier isCursorAtOrAbove(CookingPlateGame game, float threshold) {
+        return () -> game.cursorPos() >= threshold;
     }
 
     @Test

@@ -89,6 +89,8 @@ public final class SkillCheckClient {
 
     private static boolean suppressJumpUntilRelease;
     private static int jumpReleaseGraceTicks;
+    private static boolean suppressInteractUntilRelease;
+    private static int interactReleaseGraceTicks;
 
     //? if >=1.21.11 {
     /*private static final Identifier TEX_PLATE = Identifier.fromNamespaceAndPath(
@@ -157,9 +159,21 @@ public final class SkillCheckClient {
         return suppressesJump();
     }
 
+    private static boolean suppressesInteract() {
+        return activeWork != null || suppressInteractUntilRelease || interactReleaseGraceTicks > 0;
+    }
+
     private static void armJumpSuppression() {
         suppressJumpUntilRelease = true;
         jumpReleaseGraceTicks = 2;
+    }
+
+    private static void armInteractSuppression(Minecraft minecraft) {
+        if (minecraft.options != null
+                && (minecraft.options.keyUse.isDown() || minecraft.options.keyAttack.isDown())) {
+            suppressInteractUntilRelease = true;
+        }
+        interactReleaseGraceTicks = 4;
     }
 
     public static boolean isActive() {
@@ -216,9 +230,11 @@ public final class SkillCheckClient {
         if (activeWork == null) {
             return;
         }
-        if (isJumpKeyPhysicallyDown(Minecraft.getInstance())) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (isJumpKeyPhysicallyDown(minecraft)) {
             armJumpSuppression();
         }
+        armInteractSuppression(minecraft);
         BlockPos pos = activeWork.pos();
         long workId = activeWork.workId();
         clearWorkState();
@@ -229,9 +245,11 @@ public final class SkillCheckClient {
         if (activeWork == null) {
             return;
         }
-        if (isJumpKeyPhysicallyDown(Minecraft.getInstance())) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (isJumpKeyPhysicallyDown(minecraft)) {
             armJumpSuppression();
         }
+        armInteractSuppression(minecraft);
         BlockPos pos = activeWork.pos();
         List<CheckOutcome> results = activeGame != null ? activeGame.finalOutcomesForServer() : List.of();
         playWorkSound(HandWorkSoundPhase.COMPLETE);
@@ -286,20 +304,22 @@ public final class SkillCheckClient {
             lastOutcome = null;
             suppressJumpUntilRelease = false;
             jumpReleaseGraceTicks = 0;
+            suppressInteractUntilRelease = false;
+            interactReleaseGraceTicks = 0;
             MachineSoundPool.clear();
         });
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
-                level.isClientSide() && activeWork != null
+                level.isClientSide() && suppressesInteract()
                         ? InteractionResult.CONSUME : InteractionResult.PASS);
         AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
-                level.isClientSide() && activeWork != null
+                level.isClientSide() && suppressesInteract()
                         ? InteractionResult.CONSUME : InteractionResult.PASS);
         UseItemCallback.EVENT.register((player, level, hand) -> {
             //? if >=1.21.11 {
-            /*return !level.isClientSide() || activeWork == null
+            /*return !level.isClientSide() || !suppressesInteract()
                     ? InteractionResult.PASS : InteractionResult.CONSUME;
             *///?} else {
-            if (!level.isClientSide() || activeWork == null) {
+            if (!level.isClientSide() || !suppressesInteract()) {
                 return InteractionResultHolder.pass(player.getItemInHand(hand));
             }
             return InteractionResultHolder.consume(player.getItemInHand(hand));
@@ -310,22 +330,31 @@ public final class SkillCheckClient {
     public static void onClientTick() {
         Minecraft minecraft = Minecraft.getInstance();
         updateJumpSuppression(minecraft);
+        updateInteractSuppression(minecraft);
 
         if (activeWork == null) {
             return;
         }
 
         Player player = minecraft.player;
-        boolean lookingAtTarget = minecraft.hitResult instanceof BlockHitResult hit
-                && hit.getBlockPos().equals(activeWork.pos());
-        //? if >=1.21.11 {
-        /*boolean sameSlot = player != null && player.getInventory().getSelectedSlot() == selectedSlotAtStart;
-        *///?} else {
-        boolean sameSlot = player != null && player.getInventory().selected == selectedSlotAtStart;
-        //?}
-        if (!canOperate() || player == null || !sameSlot || !lookingAtTarget) {
+        if (player == null) {
             cancelActive();
             return;
+        }
+
+        boolean gameFinished = activeGame != null && activeGame.isFinished();
+        if (!gameFinished) {
+            boolean lookingAtTarget = minecraft.hitResult instanceof BlockHitResult hit
+                    && hit.getBlockPos().equals(activeWork.pos());
+            //? if >=1.21.11 {
+            /*boolean sameSlot = player.getInventory().getSelectedSlot() == selectedSlotAtStart;
+            *///?} else {
+            boolean sameSlot = player.getInventory().selected == selectedSlotAtStart;
+            //?}
+            if (!canOperate() || !sameSlot || !lookingAtTarget) {
+                cancelActive();
+                return;
+            }
         }
 
         long now = nowMillis();
@@ -430,6 +459,26 @@ public final class SkillCheckClient {
             suppressJumpUntilRelease = false;
             if (jumpReleaseGraceTicks > 0) {
                 jumpReleaseGraceTicks--;
+            }
+        }
+    }
+
+    private static void updateInteractSuppression(Minecraft minecraft) {
+        if (activeWork != null) {
+            return;
+        }
+        if (!suppressInteractUntilRelease && interactReleaseGraceTicks <= 0) {
+            return;
+        }
+        boolean held = minecraft.options != null
+                && (minecraft.options.keyUse.isDown() || minecraft.options.keyAttack.isDown());
+        if (held) {
+            suppressInteractUntilRelease = true;
+            interactReleaseGraceTicks = 2;
+        } else {
+            suppressInteractUntilRelease = false;
+            if (interactReleaseGraceTicks > 0) {
+                interactReleaseGraceTicks--;
             }
         }
     }
@@ -727,7 +776,7 @@ public final class SkillCheckClient {
             } else {
                 dotU = 179;
             }
-            blitAtlas(g, startX + i * spacing, y, dotU, 106, 7, 7);
+            blitAtlas(g, startX + i * spacing, y, dotU, 112, 7, 7);
         }
     }
 

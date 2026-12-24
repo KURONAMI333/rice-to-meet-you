@@ -99,7 +99,8 @@ public final class CookingPlateGame {
 
         if (this.mode == Mode.RHYTHM) {
             this.markers = generateRhythmMarkers(this.stepCount, this.random);
-            float durationSec = Math.max(1.8F, this.stepCount * 0.95F);
+            float targetSec = Math.max(1.8F, (totalMillis / 1000.0F) * 0.85F);
+            float durationSec = Math.max(this.stepCount * 0.95F, Math.min(4.6F, targetSec));
             this.rhythmSpeed = 1.0F / durationSec;
             this.spinCheckpointDuration = 1.0F;
             this.cursorPos = 0.0F;
@@ -136,7 +137,7 @@ public final class CookingPlateGame {
             this.markers = List.of();
             this.rhythmSpeed = 0.0F;
             float totalSec = Math.max(1.0F, totalMillis / 1000.0F);
-            this.spinCheckpointDuration = Math.max(0.85F, Math.min(1.25F, totalSec / this.stepCount));
+            this.spinCheckpointDuration = Math.max(0.85F, Math.min(1.55F, (totalSec * 0.92F) / this.stepCount));
             this.cursorPos = SPIN_INITIAL_SPEED;
             this.zoneCenter = SPIN_ZONE_CENTER;
             this.zoneHalfWidth = SPIN_ZONE_HALF;
@@ -275,6 +276,10 @@ public final class CookingPlateGame {
         }
         if (this.mode == Mode.SPEED_KEEP) {
             this.cursorPos = Math.min(1.0F, this.cursorPos + SPIN_PUMP_BOOST);
+            return;
+        }
+        if (this.mode == Mode.HOLD_RELEASE) {
+            this.holding = true;
             return;
         }
         if (this.stepCooldown > 0.0F) {
