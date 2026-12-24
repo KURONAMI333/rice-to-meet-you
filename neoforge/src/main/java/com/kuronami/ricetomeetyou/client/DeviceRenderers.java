@@ -13,8 +13,11 @@ import com.kuronami.ricetomeetyou.client.DeviceRenderMath.FluidBounds;
 import com.kuronami.ricetomeetyou.device.DeviceBlock;
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
+import com.kuronami.ricetomeetyou.device.DeviceWorkPreview;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.shape.PlacementShape;
+import com.kuronami.ricetomeetyou.work.DeviceIngredientMotion;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -104,6 +107,12 @@ public final class DeviceRenderers {
             ResourceLocation.fromNamespaceAndPath("minecraft", "block/water_still");
             //?}
 
+    /**
+     * かき氷機の削り氷が載る受け皿の上面。kakigori_shaver.json の受け皿は y=0..2（1/16 単位）
+     * なので、上面は 2/16 ブロック。ここに載せると皿に沈まず、刃（y=7.5/16）の真下に収まる。
+     */
+    private static final double KAKIGORI_PILE_BASE_Y = 2.0D / 16.0D;
+
     private DeviceRenderers() {
     }
 
@@ -164,6 +173,64 @@ public final class DeviceRenderers {
         pose.translate(-motion.pivotX(), -motion.pivotY(), -motion.pivotZ());
     }
 
+    /**
+     * 食材そのものの移動・回転・伸縮を、指定した回転中心まわりに掛ける。
+     * 移動は回転・伸縮の前に掛けるので、ブロック単位の浮き上がり量のまま届く。
+     */
+    static void applyIngredientPose(PoseStack pose, DeviceIngredientMotion.Pose motion,
+                                    double pivotX, double pivotY, double pivotZ) {
+        if (motion == null) {
+            return;
+        }
+        boolean identity = motion.translateX() == 0.0D && motion.translateY() == 0.0D
+                && motion.translateZ() == 0.0D
+                && motion.pitchDeg() == 0.0F && motion.rollDeg() == 0.0F && motion.yawDeg() == 0.0F
+                && motion.scaleX() == 1.0F && motion.scaleY() == 1.0F && motion.scaleZ() == 1.0F;
+        if (identity) {
+            return;
+        }
+        pose.translate(motion.translateX(), motion.translateY(), motion.translateZ());
+        pose.translate(pivotX, pivotY, pivotZ);
+        //? if >=1.21.11 {
+        /*pose.rotate(Axis.XP.rotationDegrees(motion.pitchDeg()));
+        pose.rotate(Axis.YP.rotationDegrees(motion.yawDeg()));
+        pose.rotate(Axis.ZP.rotationDegrees(motion.rollDeg()));
+        *///?} else {
+        pose.mulPose(Axis.XP.rotationDegrees(motion.pitchDeg()));
+        pose.mulPose(Axis.YP.rotationDegrees(motion.yawDeg()));
+        pose.mulPose(Axis.ZP.rotationDegrees(motion.rollDeg()));
+        //?}
+        pose.scale(motion.scaleX(), motion.scaleY(), motion.scaleZ());
+        pose.translate(-pivotX, -pivotY, -pivotZ);
+    }
+
+    /**
+     * かき氷機の氷を上から薄く縮める。底面（刃の位置）が動かないよう、
+     * 氷の高さの中央を kakigoriIceYOffset の分だけ下げてから Y 方向に縮める。
+     * iceBaseY は現在の姿勢原点から見た氷の底面の高さ。
+     */
+    static void applyIceShrink(PoseStack pose, double iceBaseY, float progress) {
+        float scaleY = DeviceIngredientMotion.kakigoriIceScaleY(progress);
+        if (scaleY >= 1.0F) {
+            return;
+        }
+        double half = DeviceIngredientMotion.KAKIGORI_ICE_HEIGHT * 0.5D;
+        double centerY = iceBaseY + half + DeviceIngredientMotion.kakigoriIceYOffset(progress);
+        pose.translate(0.0D, centerY, 0.0D);
+        pose.scale(1.0F, scaleY, 1.0F);
+        pose.translate(0.0D, -(iceBaseY + half), 0.0D);
+    }
+
+    //? if >=1.21.11 {
+    /*private static Identifier shavedIceId() {
+        return Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "shaved_ice");
+    }
+    *///?} else {
+    private static ResourceLocation shavedIceId() {
+        return ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, "shaved_ice");
+    }
+    //?}
+
     private static float[] cellFor(PlacementShape shape, int slot, int slotCount, int filledInputs) {
         if (shape == null) {
             return new float[]{0.5F + (slot - 1) * 0.28F, 0.5F};
@@ -184,7 +251,7 @@ public final class DeviceRenderers {
             implements BlockEntityRenderer<DeviceBlockEntity, DeviceItemRenderer.State> {
 
         private record Draw(BlockStateModel model, ItemStackRenderState item, float[] at, double y,
-                            float scale, float pitchDeg, boolean hand, boolean centered) {
+                            float scale, float pitchDeg, boolean hand, boolean centered, boolean ice) {
         }
 
         public static class State extends BlockEntityRenderState {
@@ -201,6 +268,12 @@ public final class DeviceRenderers {
             public BlockStateModel tool;
             public HandWorkType working;
             public float progress;
+            public DeviceIngredientMotion.Pose motion = DeviceIngredientMotion.identity();
+            public double pivotY = 0.5D;
+            public boolean kakigori;
+            public BlockStateModel pile;
+            public ItemStackRenderState pileItem;
+            public float pileScale;
         }
 
         private final Map<Identifier, Integer> outputColors = new HashMap<>();
@@ -224,6 +297,11 @@ public final class DeviceRenderers {
             if (level == null) {
                 return;
             }
+            state.pile = null;
+            state.pileItem = null;
+            state.pileScale = 0.0F;
+            state.kakigori = false;
+            state.motion = DeviceIngredientMotion.identity();
             state.facing = device.getBlockState().getValue(DeviceBlock.FACING);
             int seed = (int) device.getBlockPos().asLong();
             DeviceKind kind = device.deviceKind();
@@ -255,6 +333,18 @@ public final class DeviceRenderers {
                 state.uv = new float[]{sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1()};
             }
 
+            HandWorkType working = HandWorkClientRenderer.workingTypeAt(device.getBlockPos());
+            state.working = working;
+            float progress = working == null ? 0.0F : SkillCheckClient.workProgress();
+            state.progress = progress;
+            DeviceIngredientMotion.Pose motion = working == null
+                    ? DeviceIngredientMotion.identity()
+                    : DeviceIngredientMotion.pose(kind, progress);
+            state.motion = motion;
+            state.pivotY = shape == null ? 0.5D : shape.surfaceY();
+            boolean kakigori = working != null && kind == DeviceKind.KAKIGORI_SHAVER;
+            state.kakigori = kakigori;
+
             long time = level.getGameTime();
             int filledInputs = 0;
             for (int slot = 0; slot < device.slotCount(); slot++) {
@@ -265,52 +355,92 @@ public final class DeviceRenderers {
                     filledInputs++;
                 }
             }
-            Set<Identifier> drawnDeviceModels = new HashSet<>();
+
+            Identifier resultId = working != null && motion.useResultModel()
+                    ? DeviceWorkPreview.resultItemId(device) : null;
+            BlockStateModel resultModel = null;
+            boolean resultBlock = false;
+            if (resultId != null) {
+                Identifier resultDeviceId = DeviceRenderMath.deviceModelId(kind, resultId);
+                resultModel = resultDeviceId == null ? null : PlacedModels.baked(resultDeviceId);
+                resultBlock = resultModel != null;
+                if (resultModel == null) {
+                    resultModel = PlacedModels.baked(resultId);
+                }
+            }
             var draws = new java.util.ArrayList<Draw>();
-            for (int slot = 0; slot < device.slotCount(); slot++) {
-                ItemStack stack = device.stackInSlot(slot);
-                if (stack.isEmpty()) {
-                    continue;
-                }
-                if (pot && slot == DeviceBlockEntity.OUTPUT) {
-                    continue;
-                }
-                if (covered) {
-                    continue;
-                }
-
-                Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-                Identifier deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
-                BlockStateModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
-                if (deviceModel != null) {
-                    // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
-                    // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の壁を抜ける）。作業は道具の動きで見せる。
-                    if (drawnDeviceModels.add(deviceModelId)) {
-                        draws.add(new Draw(deviceModel, null, null, 0.0D, 1.0F, 0.0F, false, false));
-                    }
-                    continue;
-                }
-
-                float[] at = cellFor(shape, slot, device.slotCount(), filledInputs);
-                float bob = hasFluid ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
-                BlockStateModel placed = PlacedModels.baked(itemId);
-                if (placed != null) {
+            if (resultModel != null) {
+                // 仕上がりが近づいたら、複数入力を1つの完成モデル（中央）へ統合して見せる。
+                if (resultBlock) {
+                    draws.add(new Draw(resultModel, null, null, 0.0D, 1.0F, 0.0F, false, false, false));
+                } else {
                     double baseY = hasFluid
                             ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
                             : (shape == null ? 0.75D : shape.surfaceY());
-                    draws.add(new Draw(placed, null, at, baseY + bob, 1.0F, 0.0F, true, true));
-                } else {
-                    double itemY = hasFluid
-                            ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
-                            : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D);
-                    draws.add(new Draw(null, itemState(stack, seed + slot, level, device), at, itemY,
-                            0.4F, 90.0F, true, false));
+                    draws.add(new Draw(resultModel, null, new float[]{0.5F, 0.5F}, baseY,
+                            1.0F, 0.0F, true, true, false));
+                }
+            } else {
+                Set<Identifier> drawnDeviceModels = new HashSet<>();
+                for (int slot = 0; slot < device.slotCount(); slot++) {
+                    ItemStack stack = device.stackInSlot(slot);
+                    if (stack.isEmpty()) {
+                        continue;
+                    }
+                    if (pot && slot == DeviceBlockEntity.OUTPUT) {
+                        continue;
+                    }
+                    if (covered) {
+                        continue;
+                    }
+
+                    Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                    Identifier deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
+                    BlockStateModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
+                    if (deviceModel != null) {
+                        // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
+                        // 手の作業中は食材そのものの姿勢（DeviceIngredientMotion）だけを掛ける。
+                        if (drawnDeviceModels.add(deviceModelId)) {
+                            draws.add(new Draw(deviceModel, null, null, 0.0D, 1.0F, 0.0F, false, false, kakigori));
+                        }
+                        continue;
+                    }
+
+                    float[] at = cellFor(shape, slot, device.slotCount(), filledInputs);
+                    float bob = hasFluid ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
+                    BlockStateModel placed = PlacedModels.baked(itemId);
+                    if (placed != null) {
+                        double baseY = hasFluid
+                                ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
+                                : (shape == null ? 0.75D : shape.surfaceY());
+                        draws.add(new Draw(placed, null, at, baseY + bob, 1.0F, 0.0F, true, true, kakigori));
+                    } else {
+                        double itemY = hasFluid
+                                ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
+                                : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D);
+                        draws.add(new Draw(null, itemState(stack, seed + slot, level, device), at, itemY,
+                                0.4F, 90.0F, true, false, kakigori));
+                    }
                 }
             }
             state.draws = draws;
-            HandWorkType working = HandWorkClientRenderer.workingTypeAt(device.getBlockPos());
-            state.working = working;
-            state.progress = working == null ? 0.0F : SkillCheckClient.workProgress();
+
+            if (kakigori) {
+                float pileScale = DeviceIngredientMotion.kakigoriPileScale(progress);
+                if (pileScale > 0.0F) {
+                    state.pileScale = pileScale;
+                    BlockStateModel pileModel = PlacedModels.baked(shavedIceId());
+                    if (pileModel != null) {
+                        state.pile = pileModel;
+                    } else {
+                        ItemStackRenderState pileItem = new ItemStackRenderState();
+                        itemModelResolver.updateForTopItem(pileItem, new ItemStack(ModItems.SHAVED_ICE.get()),
+                                ItemDisplayContext.FIXED, level, null, seed);
+                        state.pileItem = pileItem;
+                    }
+                }
+            }
+
             Identifier toolId = DeviceRenderMath.toolModelId(kind);
             state.tool = toolId == null ? null : PlacedModels.bakedAt(toolId);
         }
@@ -338,6 +468,16 @@ public final class DeviceRenderers {
                         poseStack.translate(draw.at()[0], draw.y(), draw.at()[1]);
                     }
                 }
+                if (draw.ice() && state.kakigori) {
+                    applyIceShrink(poseStack, state.pivotY - draw.y(), state.progress);
+                }
+                if (draw.at() == null) {
+                    applyIngredientPose(poseStack, state.motion, 0.5D, state.pivotY, 0.5D);
+                } else if (draw.centered()) {
+                    applyIngredientPose(poseStack, state.motion, 0.5D, 0.25D, 0.5D);
+                } else {
+                    applyIngredientPose(poseStack, state.motion, 0.0D, 0.0D, 0.0D);
+                }
                 if (draw.pitchDeg() != 0.0F) {
                     poseStack.rotate(Axis.XP.rotationDegrees(draw.pitchDeg()));
                 }
@@ -351,6 +491,18 @@ public final class DeviceRenderers {
                     PlacedModels.submit(draw.model(), poseStack, collector, state.light, OverlayTexture.NO_OVERLAY);
                 } else {
                     draw.item().submit(poseStack, collector, state.light, OverlayTexture.NO_OVERLAY, 0);
+                }
+                poseStack.popPose();
+            }
+            if (state.kakigori && state.pileScale > 0.0F) {
+                poseStack.pushPose();
+                poseStack.translate(0.5D, KAKIGORI_PILE_BASE_Y, 0.5D);
+                poseStack.scale(state.pileScale, state.pileScale, state.pileScale);
+                poseStack.translate(-0.5D, 0.0D, -0.5D);
+                if (state.pile != null) {
+                    PlacedModels.submit(state.pile, poseStack, collector, state.light, OverlayTexture.NO_OVERLAY);
+                } else if (state.pileItem != null) {
+                    state.pileItem.submit(poseStack, collector, state.light, OverlayTexture.NO_OVERLAY, 0);
                 }
                 poseStack.popPose();
             }
@@ -482,6 +634,27 @@ public final class DeviceRenderers {
                 renderSurface(device, bounds, poseStack, buffer, packedLight, packedOverlay, y, color, showOutput);
             }
 
+            HandWorkType working = HandWorkClientRenderer.workingTypeAt(device.getBlockPos());
+            float progress = working == null ? 0.0F : SkillCheckClient.workProgress();
+            DeviceIngredientMotion.Pose motion = working == null
+                    ? DeviceIngredientMotion.identity()
+                    : DeviceIngredientMotion.pose(kind, progress);
+            double pivotY = shape == null ? 0.5D : shape.surfaceY();
+            boolean kakigori = working != null && kind == DeviceKind.KAKIGORI_SHAVER;
+
+            ResourceLocation resultId = working != null && motion.useResultModel()
+                    ? DeviceWorkPreview.resultItemId(device) : null;
+            BakedModel resultModel = null;
+            boolean resultBlock = false;
+            if (resultId != null) {
+                ResourceLocation resultDeviceId = DeviceRenderMath.deviceModelId(kind, resultId);
+                resultModel = resultDeviceId == null ? null : PlacedModels.baked(resultDeviceId);
+                resultBlock = resultModel != null;
+                if (resultModel == null) {
+                    resultModel = PlacedModels.baked(resultId);
+                }
+            }
+
             long time = level.getGameTime();
             int filledInputs = 0;
             for (int slot = 0; slot < device.slotCount(); slot++) {
@@ -492,62 +665,112 @@ public final class DeviceRenderers {
                     filledInputs++;
                 }
             }
-            Set<ResourceLocation> drawnDeviceModels = new HashSet<>();
-            for (int slot = 0; slot < device.slotCount(); slot++) {
-                ItemStack stack = device.stackInSlot(slot);
-                if (stack.isEmpty()) {
-                    continue;
-                }
-                if (pot && slot == DeviceBlockEntity.OUTPUT) {
-                    continue;
-                }
-                if (covered) {
-                    continue;
-                }
-
-                ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-                ResourceLocation deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
-                BakedModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
-                if (deviceModel != null) {
-                    // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
-                    // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の壁を抜ける）。作業は道具の動きで見せる。
-                    if (drawnDeviceModels.add(deviceModelId)) {
-                        poseStack.pushPose();
-                        PlacedModels.render(deviceModel, poseStack, buffer.getBuffer(RenderType.cutout()),
-                                packedLight, packedOverlay);
-                        poseStack.popPose();
-                    }
-                    continue;
-                }
-
-                float[] at = cellFor(shape, slot, device.slotCount(), filledInputs);
-                float bob = hasFluid ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
-                BakedModel placed = PlacedModels.baked(itemId);
+            if (resultModel != null) {
+                // 仕上がりが近づいたら、複数入力を1つの完成モデル（中央）へ統合して見せる。
                 poseStack.pushPose();
-                if (placed != null) {
+                double pivotModelY = 0.25D;
+                if (resultBlock) {
+                    pivotModelY = pivotY;
+                } else {
                     double baseY = hasFluid
                             ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
                             : (shape == null ? 0.75D : shape.surfaceY());
-                    poseStack.translate(at[0] - 0.5D, baseY + bob, at[1] - 0.5D);
-                    if (!DeviceRenderMath.hasToolModel(kind)) {
-                        HandWorkClientRenderer.applyForModel(poseStack, device.getBlockPos());
-                    }
-                    PlacedModels.render(placed, poseStack, buffer.getBuffer(RenderType.cutout()),
-                            packedLight, packedOverlay);
-                } else {
-                    double itemY = hasFluid
-                            ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
-                            : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D);
-                    poseStack.translate(at[0], itemY, at[1]);
-                    poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-                    poseStack.scale(0.4F, 0.4F, 0.4F);
-                    if (!DeviceRenderMath.hasToolModel(kind)) {
-                        HandWorkClientRenderer.applyFor(poseStack, device.getBlockPos());
-                    }
-                    Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
-                            packedLight, packedOverlay, poseStack, buffer, level, seed + slot);
+                    poseStack.translate(0.0D, baseY, 0.0D);
                 }
+                applyIngredientPose(poseStack, motion, 0.5D, pivotModelY, 0.5D);
+                PlacedModels.render(resultModel, poseStack, buffer.getBuffer(RenderType.cutout()),
+                        packedLight, packedOverlay);
                 poseStack.popPose();
+            } else {
+                Set<ResourceLocation> drawnDeviceModels = new HashSet<>();
+                for (int slot = 0; slot < device.slotCount(); slot++) {
+                    ItemStack stack = device.stackInSlot(slot);
+                    if (stack.isEmpty()) {
+                        continue;
+                    }
+                    if (pot && slot == DeviceBlockEntity.OUTPUT) {
+                        continue;
+                    }
+                    if (covered) {
+                        continue;
+                    }
+
+                    ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                    ResourceLocation deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
+                    BakedModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
+                    if (deviceModel != null) {
+                        // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
+                        // 手の作業中は食材そのものの姿勢（DeviceIngredientMotion）だけを掛ける。
+                        if (drawnDeviceModels.add(deviceModelId)) {
+                            poseStack.pushPose();
+                            if (kakigori) {
+                                applyIceShrink(poseStack, pivotY, progress);
+                            }
+                            applyIngredientPose(poseStack, motion, 0.5D, pivotY, 0.5D);
+                            PlacedModels.render(deviceModel, poseStack, buffer.getBuffer(RenderType.cutout()),
+                                    packedLight, packedOverlay);
+                            poseStack.popPose();
+                        }
+                        continue;
+                    }
+
+                    float[] at = cellFor(shape, slot, device.slotCount(), filledInputs);
+                    float bob = hasFluid ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
+                    BakedModel placed = PlacedModels.baked(itemId);
+                    poseStack.pushPose();
+                    if (placed != null) {
+                        double baseY = hasFluid
+                                ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
+                                : (shape == null ? 0.75D : shape.surfaceY());
+                        poseStack.translate(at[0] - 0.5D, baseY + bob, at[1] - 0.5D);
+                        if (kakigori) {
+                            applyIceShrink(poseStack, pivotY - (baseY + bob), progress);
+                        }
+                        applyIngredientPose(poseStack, motion, 0.5D, 0.25D, 0.5D);
+                        if (!DeviceRenderMath.hasToolModel(kind)) {
+                            HandWorkClientRenderer.applyForModel(poseStack, device.getBlockPos());
+                        }
+                        PlacedModels.render(placed, poseStack, buffer.getBuffer(RenderType.cutout()),
+                                packedLight, packedOverlay);
+                    } else {
+                        double itemY = hasFluid
+                                ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
+                                : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D);
+                        poseStack.translate(at[0], itemY, at[1]);
+                        if (kakigori) {
+                            applyIceShrink(poseStack, pivotY - itemY, progress);
+                        }
+                        applyIngredientPose(poseStack, motion, 0.0D, 0.0D, 0.0D);
+                        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+                        poseStack.scale(0.4F, 0.4F, 0.4F);
+                        if (!DeviceRenderMath.hasToolModel(kind)) {
+                            HandWorkClientRenderer.applyFor(poseStack, device.getBlockPos());
+                        }
+                        Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
+                                packedLight, packedOverlay, poseStack, buffer, level, seed + slot);
+                    }
+                    poseStack.popPose();
+                }
+            }
+
+            if (kakigori) {
+                float pileScale = DeviceIngredientMotion.kakigoriPileScale(progress);
+                if (pileScale > 0.0F) {
+                    BakedModel pileModel = PlacedModels.baked(shavedIceId());
+                    poseStack.pushPose();
+                    poseStack.translate(0.5D, KAKIGORI_PILE_BASE_Y, 0.5D);
+                    poseStack.scale(pileScale, pileScale, pileScale);
+                    poseStack.translate(-0.5D, 0.0D, -0.5D);
+                    if (pileModel != null) {
+                        PlacedModels.render(pileModel, poseStack, buffer.getBuffer(RenderType.cutout()),
+                                packedLight, packedOverlay);
+                    } else {
+                        Minecraft.getInstance().getItemRenderer().renderStatic(
+                                new ItemStack(ModItems.SHAVED_ICE.get()), ItemDisplayContext.FIXED,
+                                packedLight, packedOverlay, poseStack, buffer, level, seed);
+                    }
+                    poseStack.popPose();
+                }
             }
 
             poseStack.popPose();

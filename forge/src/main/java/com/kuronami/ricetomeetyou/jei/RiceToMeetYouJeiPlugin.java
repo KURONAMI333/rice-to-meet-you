@@ -4,14 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.compat.RL;
 import com.kuronami.ricetomeetyou.compat.RecipeHolder;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
-import com.kuronami.ricetomeetyou.dish.DishCatalog;
-import com.kuronami.ricetomeetyou.dish.FixedDish;
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DeviceView;
+import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DynamicGripView;
+import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DynamicPrepView;
+import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.ServingView;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
 import com.kuronami.ricetomeetyou.serving.VesselCatalog;
@@ -25,13 +27,22 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if >=26.1 {
+/* import net.minecraft.core.registries.BuiltInRegistries;
+*///?}
+import net.minecraft.core.registries.Registries;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
+//? if >=26.1 {
+/* import net.minecraft.resources.ResourceKey;
+*///?}
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeManager;
 
 @JeiPlugin
@@ -75,7 +86,7 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
         RecipeType<RecipeHolder<GripRecipe>> gripType =
                 holderType(RecipeViewCatalog.GRIP_TYPE_ID);
         registration.addRecipeCategories(new GripCategory(gripType,
-                guiHelper.createDrawableItemLike(ModItems.SALMON_NIGIRI.get()), guiHelper));
+                guiHelper.createDrawableItemLike(ModItems.PREP_TABLE_ITEM.get()), guiHelper));
         registration.addRecipeCategories(new ServingCategory(SERVING_TYPE,
                 guiHelper.createDrawableItemLike(ModItems.PLATE.get()), guiHelper));
     }
@@ -106,20 +117,28 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
             registration.addRecipes(holderType(view.typeId()),
                     recipes(level, deviceType(view.typeId())));
         }
-        registration.addRecipes(holderType(PrepTableRecipe.TYPE_ID),
+        List<RecipeHolder<PrepTableRecipe>> prep = new ArrayList<>(
                 recipes(level, ModRecipes.PREP_TABLE_TYPE.get()));
-        registration.addRecipes(holderType(RecipeViewCatalog.GRIP_TYPE_ID),
+        prep.addAll(syntheticPrepRecipes());
+        registration.addRecipes(holderType(PrepTableRecipe.TYPE_ID), prep);
+        List<RecipeHolder<GripRecipe>> grip = new ArrayList<>(
                 recipes(level, ModRecipes.GRIP_TYPE.get()));
+        grip.addAll(syntheticGripRecipes());
+        registration.addRecipes(holderType(RecipeViewCatalog.GRIP_TYPE_ID), grip);
         *///?} else {
         RecipeManager recipeManager = level.getRecipeManager();
         for (DeviceView view : RecipeViewCatalog.deviceViews()) {
             registration.addRecipes(holderType(view.typeId()),
                     holders(recipeManager, deviceType(view.typeId())));
         }
-        registration.addRecipes(holderType(PrepTableRecipe.TYPE_ID),
+        List<RecipeHolder<PrepTableRecipe>> prep = new ArrayList<>(
                 holders(recipeManager, ModRecipes.PREP_TABLE_TYPE.get()));
-        registration.addRecipes(holderType(RecipeViewCatalog.GRIP_TYPE_ID),
+        prep.addAll(syntheticPrepRecipes());
+        registration.addRecipes(holderType(PrepTableRecipe.TYPE_ID), prep);
+        List<RecipeHolder<GripRecipe>> grip = new ArrayList<>(
                 holders(recipeManager, ModRecipes.GRIP_TYPE.get()));
+        grip.addAll(syntheticGripRecipes());
+        registration.addRecipes(holderType(RecipeViewCatalog.GRIP_TYPE_ID), grip);
         //?}
         registration.addRecipes(SERVING_TYPE, servingDisplays());
     }
@@ -142,16 +161,45 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
 
     private static List<ServingDisplay> servingDisplays() {
         List<ServingDisplay> displays = new ArrayList<>();
-        for (FixedDish dish : DishCatalog.FIXED) {
-            String work = dish.workType() == null ? "" : dish.workType().id();
-            displays.add(new ServingDisplay(dish.id(), dish.vessel(), dish.ingredients(), dish.id(), work));
+        for (ServingView view : RecipeViewCatalog.servingViews()) {
+            displays.add(new ServingDisplay(view.id(), view.vesselId(), view.ingredientIds(),
+                    view.resultId(), view.workId()));
         }
-        displays.add(new ServingDisplay("sample/sashimi", "plate",
-                List.of("rice_to_meet_you:sashimi_piece"), "rice_to_meet_you:sashimi", "cut"));
-        displays.add(new ServingDisplay("sample/kaisendon", "donburi",
-                List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:sashimi_piece"),
-                "rice_to_meet_you:kaisendon", "cut"));
         return displays;
+    }
+
+    private static ItemStack itemStack(String id, int count) {
+        return new ItemStack(JeiItems.item(id), count);
+    }
+
+    private static Ingredient tagIngredient(String tagId) {
+        TagKey<Item> tag = TagKey.create(Registries.ITEM, RL.of(tagId));
+        return Ingredient.of(tag);
+    }
+
+    private static List<RecipeHolder<PrepTableRecipe>> syntheticPrepRecipes() {
+        List<RecipeHolder<PrepTableRecipe>> holders = new ArrayList<>();
+        for (DynamicPrepView view : RecipeViewCatalog.dynamicPrepViews()) {
+            PrepTableRecipe recipe = new PrepTableRecipe(
+                    ModRecipes.PREP_TABLE_TYPE.get(), ModRecipes.PREP_TABLE_SERIALIZER.get(),
+                    Ingredient.of(JeiItems.item(view.inputId())), RL.of(view.toolTagId()), null, 1,
+                    itemStack(view.resultId(), view.resultCount()),
+                    view.byproductId().isEmpty() ? ItemStack.EMPTY : itemStack(view.byproductId(), 1));
+            holders.add(new RecipeHolder<>(RL.of(RiceToMeetYou.MODID, "jei/prep/" + view.id()), recipe));
+        }
+        return holders;
+    }
+
+    private static List<RecipeHolder<GripRecipe>> syntheticGripRecipes() {
+        List<RecipeHolder<GripRecipe>> holders = new ArrayList<>();
+        for (DynamicGripView view : RecipeViewCatalog.dynamicGripViews()) {
+            GripRecipe recipe = new GripRecipe(
+                    ModRecipes.GRIP_TYPE.get(), ModRecipes.GRIP_SERIALIZER.get(),
+                    tagIngredient(view.firstTagId()), Ingredient.of(JeiItems.item(view.secondItemId())),
+                    1, itemStack(view.resultId(), 1), false);
+            holders.add(new RecipeHolder<>(RL.of(RiceToMeetYou.MODID, "jei/grip/" + view.id()), recipe));
+        }
+        return holders;
     }
 
     @SuppressWarnings("unchecked")

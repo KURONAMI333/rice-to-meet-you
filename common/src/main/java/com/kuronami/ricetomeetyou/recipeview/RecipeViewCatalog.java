@@ -2,11 +2,14 @@ package com.kuronami.ricetomeetyou.recipeview;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
+import com.kuronami.ricetomeetyou.dish.BowlAssembly;
 import com.kuronami.ricetomeetyou.dish.DishCatalog;
 import com.kuronami.ricetomeetyou.dish.FixedDish;
+import com.kuronami.ricetomeetyou.prep.NigiriRecipes;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 
 //? if >=1.21.11 {
@@ -30,6 +33,15 @@ public final class RecipeViewCatalog {
         public ServingView {
             ingredientIds = List.copyOf(ingredientIds);
         }
+    }
+
+    /** 魚を捌く・刺身に引くなど、MOD 側で結果を組み立てる調理台レシピの表示用。 */
+    public record DynamicPrepView(String id, String inputId, String toolTagId,
+                                  String resultId, int resultCount, String byproductId) {
+    }
+
+    /** 切り身から握りを作る、結果を組み立てる握りレシピの表示用。 */
+    public record DynamicGripView(String id, String firstTagId, String secondItemId, String resultId) {
     }
 
     //? if >=1.21.11 {
@@ -74,14 +86,92 @@ public final class RecipeViewCatalog {
     public static List<ServingView> servingViews() {
         List<ServingView> views = new ArrayList<>();
         for (FixedDish dish : DishCatalog.FIXED) {
-            String work = dish.workType() == null ? "" : dish.workType().id();
+            boolean bowl = BowlAssembly.BOWL_DISH_IDS.contains(dish.id());
+            if (!bowl && !dish.id().equals(DishCatalog.MATCHA.id())) {
+                continue;
+            }
+            // 料理そのものを材料に載せるだけの固定料理（握り・おにぎり・焼き鳥など）は
+            // 盛り付けで作らず、器具や別の手作業が作る。盛り付けのカードにしない。
+            if (selfReferentialOnly(dish)) {
+                continue;
+            }
+            // 手作業の表示は料理を作る時ではなく盛り付け時の作業。抹茶だけは茶碗で立てる手作業が盛り付け。
+            String work = dish.id().equals(DishCatalog.MATCHA.id()) ? "mix" : "";
             views.add(new ServingView(dish.id(), dish.vessel(), dish.ingredients(), dish.id(), work));
         }
         views.add(new ServingView("sample/sashimi", "plate",
-                List.of("rice_to_meet_you:sashimi_piece"), "rice_to_meet_you:sashimi", "cut"));
+                List.of("rice_to_meet_you:sashimi_piece"), "rice_to_meet_you:sashimi", ""));
         views.add(new ServingView("sample/kaisendon", "donburi",
                 List.of("rice_to_meet_you:cooked_rice", "rice_to_meet_you:sashimi_piece"),
-                "rice_to_meet_you:kaisendon", "cut"));
+                "rice_to_meet_you:kaisendon", ""));
+        views.add(new ServingView("sample/chirashi", "donburi",
+                List.of("rice_to_meet_you:sushi_rice", "rice_to_meet_you:sashimi_piece"),
+                "rice_to_meet_you:chirashi", ""));
+        return List.copyOf(views);
+    }
+
+    private static boolean selfReferentialOnly(FixedDish dish) {
+        if (dish.ingredients().isEmpty()) {
+            return false;
+        }
+        for (String ingredient : dish.ingredients()) {
+            if (!ingredient.equals(dish.id())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 包丁で魚を捌く8種と、切り身を刺身・てっさに引く8種。 */
+    public static List<DynamicPrepView> dynamicPrepViews() {
+        String knives = "rice_to_meet_you:knives";
+        List<DynamicPrepView> views = new ArrayList<>();
+        views.add(new DynamicPrepView("fish/salmon", "minecraft:salmon", knives,
+                "rice_to_meet_you:salmon_fillet", 2, "rice_to_meet_you:ikura"));
+        views.add(new DynamicPrepView("fish/cod", "minecraft:cod", knives,
+                "rice_to_meet_you:sashimi_piece", 2, "rice_to_meet_you:ara"));
+        views.add(new DynamicPrepView("fish/pufferfish", "minecraft:pufferfish", knives,
+                "rice_to_meet_you:pufferfish_fillet", 2, ""));
+        views.add(new DynamicPrepView("fish/tuna", "rice_to_meet_you:raw_tuna", knives,
+                "rice_to_meet_you:tuna_akami_fillet", 2, "rice_to_meet_you:tuna_toro_fillet"));
+        views.add(new DynamicPrepView("fish/yellowtail", "rice_to_meet_you:raw_yellowtail", knives,
+                "rice_to_meet_you:yellowtail_fillet", 2, ""));
+        views.add(new DynamicPrepView("fish/sea_bream", "rice_to_meet_you:raw_sea_bream", knives,
+                "rice_to_meet_you:sea_bream_fillet", 2, ""));
+        views.add(new DynamicPrepView("fish/mackerel", "rice_to_meet_you:raw_mackerel", knives,
+                "rice_to_meet_you:mackerel_fillet", 2, ""));
+        views.add(new DynamicPrepView("fish/eel", "rice_to_meet_you:raw_eel", knives,
+                "rice_to_meet_you:eel_fillet", 2, "rice_to_meet_you:eel_liver"));
+        views.add(new DynamicPrepView("sashimi/salmon", "rice_to_meet_you:salmon_fillet", knives,
+                "rice_to_meet_you:sashimi_piece", 1, ""));
+        views.add(new DynamicPrepView("sashimi/tuna_akami", "rice_to_meet_you:tuna_akami_fillet", knives,
+                "rice_to_meet_you:sashimi_piece", 1, ""));
+        views.add(new DynamicPrepView("sashimi/tuna_toro", "rice_to_meet_you:tuna_toro_fillet", knives,
+                "rice_to_meet_you:sashimi_piece", 1, ""));
+        views.add(new DynamicPrepView("sashimi/yellowtail", "rice_to_meet_you:yellowtail_fillet", knives,
+                "rice_to_meet_you:sashimi_piece", 1, ""));
+        views.add(new DynamicPrepView("sashimi/sea_bream", "rice_to_meet_you:sea_bream_fillet", knives,
+                "rice_to_meet_you:sashimi_piece", 1, ""));
+        views.add(new DynamicPrepView("sashimi/mackerel", "rice_to_meet_you:mackerel_fillet", knives,
+                "rice_to_meet_you:sashimi_piece", 1, ""));
+        views.add(new DynamicPrepView("sashimi/eel", "rice_to_meet_you:eel_fillet", knives,
+                "rice_to_meet_you:sashimi_piece", 1, ""));
+        views.add(new DynamicPrepView("sashimi/pufferfish", "rice_to_meet_you:pufferfish_fillet", knives,
+                "rice_to_meet_you:tessa", 1, ""));
+        return List.copyOf(views);
+    }
+
+    /** 酢飯に切り身を載せて握る全品（握りレシピの表から作る）。 */
+    public static List<DynamicGripView> dynamicGripViews() {
+        List<DynamicGripView> views = new ArrayList<>();
+        for (Map.Entry<String, String> entry : NigiriRecipes.allOutputs().entrySet()) {
+            String resultId = entry.getValue();
+            String path = resultId.startsWith(RiceToMeetYou.MODID + ":")
+                    ? resultId.substring(RiceToMeetYou.MODID.length() + 1)
+                    : resultId;
+            views.add(new DynamicGripView("nigiri/" + path, "rice_to_meet_you:sushi_rice",
+                    entry.getKey(), resultId));
+        }
         return List.copyOf(views);
     }
 

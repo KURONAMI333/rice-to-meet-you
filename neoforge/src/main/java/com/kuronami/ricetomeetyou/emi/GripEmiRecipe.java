@@ -1,6 +1,10 @@
 package com.kuronami.ricetomeetyou.emi;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
+import com.kuronami.ricetomeetyou.prep.PrepTags;
 
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.render.EmiTexture;
@@ -48,9 +52,31 @@ final class GripEmiRecipe extends BasicEmiRecipe {
         if (!result.isEmpty()) {
             widgets.addSlot(result, 122, 26).recipeContext(this);
         }
+        List<Component> parts = new ArrayList<>();
+        parts.add(Component.translatable(gripLabelKey(recipe)));
         if (recipe.materialCount() > 1) {
             // 材料の数は値なので文字で出す（材料スロットの下）。
-            widgets.addText(Component.literal("x" + recipe.materialCount()), 6, 68, 0xFF404040, false);
+            parts.add(Component.literal("x" + recipe.materialCount()));
         }
+        if (!recipe.second().isEmpty()) {
+            parts.add(Component.literal("+"));
+        }
+        widgets.addText(EmiText.join(parts), 6, 68, 0xFF404040, false);
+    }
+
+    private static String gripLabelKey(GripRecipe recipe) {
+        if (recipe.tool() == null) {
+            return "rice_to_meet_you.jei.handwork.grip";
+        }
+        if (recipe.tool().equals(PrepTags.KNIVES.location())) {
+            return "rice_to_meet_you.jei.handwork.cut";
+        }
+        if (recipe.tool().equals(PrepTags.MAKISU.location())) {
+            return "rice_to_meet_you.jei.handwork.roll";
+        }
+        if (recipe.tool().getPath().startsWith("nerikiri_mold")) {
+            return "rice_to_meet_you.jei.handwork.mold";
+        }
+        return "rice_to_meet_you.jei.handwork.grip";
     }
 }

@@ -1,6 +1,8 @@
 package com.kuronami.ricetomeetyou.prep;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import com.kuronami.ricetomeetyou.fish.LiveFish;
@@ -24,8 +26,42 @@ public final class NigiriRecipes {
 
     private static final String NAMESPACE = "rice_to_meet_you";
     private static final Map<String, String> EXTRA_OUTPUTS = new HashMap<>();
+    /** 切り身 → 握りの固定表。MOD 初期化前に JEI / EMI が読めるよう、登録処理に依存しない。 */
+    private static final Map<String, String> FIXED_OUTPUTS = fixedOutputs();
 
     private NigiriRecipes() {
+    }
+
+    private static Map<String, String> fixedOutputs() {
+        Map<String, String> table = new LinkedHashMap<>();
+        table.put("rice_to_meet_you:salmon_fillet", "rice_to_meet_you:salmon_nigiri");
+        table.put("rice_to_meet_you:tuna_akami_fillet", "rice_to_meet_you:tuna_akami_nigiri");
+        table.put("rice_to_meet_you:tuna_toro_fillet", "rice_to_meet_you:tuna_toro_nigiri");
+        table.put("rice_to_meet_you:zuke_tuna_fillet", "rice_to_meet_you:zuke_nigiri");
+        table.put("rice_to_meet_you:yellowtail_fillet", "rice_to_meet_you:hamachi_nigiri");
+        table.put("rice_to_meet_you:sea_bream_fillet", "rice_to_meet_you:sea_bream_nigiri");
+        table.put("rice_to_meet_you:shime_saba_fillet", "rice_to_meet_you:shime_saba_nigiri");
+        table.put("rice_to_meet_you:katsuo_tataki_fillet", "rice_to_meet_you:katsuo_tataki_nigiri");
+        table.put("rice_to_meet_you:raw_shrimp", "rice_to_meet_you:shrimp_nigiri");
+        table.put("rice_to_meet_you:raw_squid", "rice_to_meet_you:squid_nigiri");
+        table.put("rice_to_meet_you:raw_octopus", "rice_to_meet_you:octopus_nigiri");
+        table.put("rice_to_meet_you:scallop", "rice_to_meet_you:scallop_nigiri");
+        table.put("rice_to_meet_you:seared_salmon_fillet", "rice_to_meet_you:seared_salmon_nigiri");
+        table.put("rice_to_meet_you:pufferfish_fillet", "rice_to_meet_you:pufferfish_nigiri");
+        return Collections.unmodifiableMap(table);
+    }
+
+    /** 固定表と追加登録をまとめた、切り身 ID → 握り ID の全一覧（JEI / EMI 用）。 */
+    public static Map<String, String> allOutputs() {
+        Map<String, String> outputs = new LinkedHashMap<>(FIXED_OUTPUTS);
+        for (Map.Entry<String, String> entry : EXTRA_OUTPUTS.entrySet()) {
+            outputs.put(normalizeId(entry.getKey()), normalizeId(entry.getValue()));
+        }
+        return Collections.unmodifiableMap(outputs);
+    }
+
+    private static String normalizeId(String id) {
+        return id.contains(":") ? id : NAMESPACE + ":" + id;
     }
 
     /**

@@ -49,6 +49,7 @@ public class RiceToMeetYouFabricClient implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(SkillCheckKeyMappings.SKILL_CHECK);
         //?}
         ClientTickEvents.END_CLIENT_TICK.register(client -> SkillCheckClient.onClientTick());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> CookingWorkParticles.onClientTick());
         //? if >=26.1 {
         /*// レシピの同期は JEI の有無に依らず必要。JEI プラグイン側で登録すると JEI 無しで空のままになる
         ClientRecipeSynchronizedEvent.EVENT.register(

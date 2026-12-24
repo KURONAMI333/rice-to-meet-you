@@ -1,7 +1,11 @@
 package com.kuronami.ricetomeetyou.emi;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.kuronami.ricetomeetyou.compat.RecipeHolder;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
+import com.kuronami.ricetomeetyou.prep.PrepTags;
 
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.render.EmiTexture;
@@ -48,6 +52,16 @@ final class PrepTableEmiRecipe extends BasicEmiRecipe {
         if (!result.isEmpty()) {
             widgets.addSlot(result, 122, 26).recipeContext(this);
         }
-        widgets.addText(Component.literal(recipe.strokes() + "x"), 6, 68, 0xFF404040, false);
+        boolean knife = recipe.tool() != null && recipe.tool().equals(PrepTags.KNIVES.location());
+        List<Component> parts = new ArrayList<>();
+        parts.add(knife ? EmiText.handWork("cut")
+                : Component.translatable("rice_to_meet_you.jei.category.prep_table"));
+        if (recipe.strokes() > 1) {
+            parts.add(Component.literal("x" + recipe.strokes()));
+        }
+        if (recipe.needsSecond()) {
+            parts.add(Component.literal("+"));
+        }
+        widgets.addText(EmiText.join(parts), 6, 68, 0xFF404040, false);
     }
 }

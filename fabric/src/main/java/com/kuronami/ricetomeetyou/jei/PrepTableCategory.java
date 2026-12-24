@@ -1,6 +1,10 @@
 package com.kuronami.ricetomeetyou.jei;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
+import com.kuronami.ricetomeetyou.prep.PrepTags;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -84,13 +88,18 @@ public final class PrepTableCategory extends AbstractRecipeCategory<RecipeHolder
                      //?}
         this.draw.cardA().draw(guiGraphics, 0, 0);
         PrepTableRecipe recipe = holder.value();
-        Component title = Component.translatable("rice_to_meet_you.jei.category.prep_table");
+        boolean knife = recipe.tool() != null && recipe.tool().equals(PrepTags.KNIVES.location());
+        List<Component> parts = new ArrayList<>();
+        parts.add(Component.translatable(knife
+                ? "rice_to_meet_you.jei.handwork.cut"
+                : "rice_to_meet_you.jei.category.prep_table"));
         if (recipe.strokes() > 1) {
-            this.draw.text(guiGraphics, JeiText.join(java.util.List.of(
-                    title, JeiText.count(recipe.strokes()))), 32, 10);
-        } else {
-            this.draw.text(guiGraphics, title, 32, 10);
+            parts.add(JeiText.count(recipe.strokes()));
         }
+        if (recipe.needsSecond()) {
+            parts.add(Component.literal("+"));
+        }
+        this.draw.text(guiGraphics, JeiText.join(parts), 32, 10);
         this.draw.arrow().draw(guiGraphics, 86, SLOT_Y);
     }
 }

@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.jei;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
@@ -83,14 +84,31 @@ public final class GripCategory extends AbstractRecipeCategory<RecipeHolder<Grip
         this.draw.cardA().draw(guiGraphics, 0, 0);
         GripRecipe recipe = holder.value();
         this.draw.hand().draw(guiGraphics, 30, 7);
-        boolean knife = recipe.tool() != null && recipe.tool().equals(PrepTags.KNIVES.location());
-        Component label = Component.translatable(
-                knife ? "rice_to_meet_you.jei.handwork.cut" : "rice_to_meet_you.jei.handwork.grip");
+        List<Component> parts = new ArrayList<>();
+        parts.add(Component.translatable(gripLabelKey(recipe)));
         if (recipe.materialCount() > 1) {
-            this.draw.text(guiGraphics, JeiText.join(List.of(label, JeiText.count(recipe.materialCount()))), 46, 10);
-        } else {
-            this.draw.text(guiGraphics, label, 46, 10);
+            parts.add(JeiText.count(recipe.materialCount()));
         }
+        if (!recipe.second().isEmpty()) {
+            parts.add(Component.literal("+"));
+        }
+        this.draw.text(guiGraphics, JeiText.join(parts), 46, 10);
         this.draw.arrow().draw(guiGraphics, 86, SLOT_Y);
+    }
+
+    private static String gripLabelKey(GripRecipe recipe) {
+        if (recipe.tool() == null) {
+            return "rice_to_meet_you.jei.handwork.grip";
+        }
+        if (recipe.tool().equals(PrepTags.KNIVES.location())) {
+            return "rice_to_meet_you.jei.handwork.cut";
+        }
+        if (recipe.tool().equals(PrepTags.MAKISU.location())) {
+            return "rice_to_meet_you.jei.handwork.roll";
+        }
+        if (recipe.tool().getPath().startsWith("nerikiri_mold")) {
+            return "rice_to_meet_you.jei.handwork.mold";
+        }
+        return "rice_to_meet_you.jei.handwork.grip";
     }
 }

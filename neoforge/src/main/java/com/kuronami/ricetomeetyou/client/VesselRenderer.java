@@ -3,9 +3,12 @@ package com.kuronami.ricetomeetyou.client;
 import java.util.List;
 import java.util.Map;
 
+import com.kuronami.ricetomeetyou.compat.RL;
 import com.kuronami.ricetomeetyou.serving.ServingVesselBlockEntity;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
 import com.kuronami.ricetomeetyou.serving.VesselShape;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
+import com.kuronami.ricetomeetyou.work.PrepTableWorkMotion;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -58,6 +61,10 @@ import net.minecraft.world.item.Items;
         public Direction facing;
         public List<Cell> cells = List.of();
         public List<Ghost> ghosts = List.of();
+        public boolean mixing;
+        public float progress;
+        public BlockStateModel chasenModel;
+        public BlockStateModel matchaModel;
     }
 
     private record Cell(float[] position, double raised, BlockStateModel whole, BlockStateModel placed,
@@ -98,6 +105,15 @@ import net.minecraft.world.item.Items;
         state.dishY = shape.serveY() + 0.225D;
         state.shadowY = shape.serveY() + 0.19D;
         state.light = TopLight.of(vessel, state.lightCoords);
+        state.mixing = HandWorkClientRenderer.workingTypeAt(vessel.getBlockPos()) == HandWorkType.MIX;
+        state.progress = state.mixing ? SkillCheckClient.workProgress() : 0.0F;
+        state.chasenModel = state.mixing
+                ? PlacedModels.bakedAt(RL.of("rice_to_meet_you", "placed/tool/chawan")) : null;
+        state.matchaModel = null;
+        if (state.mixing && PrepTableWorkMotion.isMatchaFormed(state.progress)) {
+            BlockStateModel matcha = PlacedModels.bakedWhole(RL.of("rice_to_meet_you", "matcha"));
+            state.matchaModel = matcha != null ? matcha : PlacedModels.baked(RL.of("rice_to_meet_you", "matcha"));
+        }
         var prepared = new java.util.ArrayList<Cell>();
         for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
             float[] position = vessel.definition().isStacking()
@@ -149,35 +165,51 @@ import net.minecraft.world.item.Items;
         pose.translate(0.5D, 0.0D, 0.5D);
         pose.rotate(Axis.YP.rotationDegrees(facingDegrees(state.facing)));
         pose.translate(-0.5D, 0.0D, -0.5D);
-        for (Cell cell : state.cells) {
-            pose.pushPose();
-            if (cell.whole() != null) {
-                // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
-                // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
-                PlacedModels.submit(cell.whole(), pose, collector, cell.light(), OverlayTexture.NO_OVERLAY);
-            } else if (cell.placed() != null) {
-                pose.translate(cell.position()[0] - 0.5D, state.serveY + cell.raised(), cell.position()[1] - 0.5D);
-                HandWorkClientRenderer.applyForModel(pose, state.blockPos);
-                PlacedModels.submit(cell.placed(), pose, collector, cell.light(), OverlayTexture.NO_OVERLAY);
-            } else {
-                pose.translate(cell.position()[0], state.dishY + cell.raised(), cell.position()[1]);
-                pose.scale(0.45F, 0.45F, 0.45F);
-                HandWorkClientRenderer.applyFor(pose, state.blockPos);
-                cell.item().submit(pose, collector, cell.light(), OverlayTexture.NO_OVERLAY, 0);
+        if (state.mixing && state.matchaModel != null) {
+            PlacedModels.submit(state.matchaModel, pose, collector, state.light, OverlayTexture.NO_OVERLAY);
+        } else {
+            for (Cell cell : state.cells) {
+                pose.pushPose();
+                if (cell.whole() != null) {
+                    // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
+                    // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
+                    PlacedModels.submit(cell.whole(), pose, collector, cell.light(), OverlayTexture.NO_OVERLAY);
+                } else if (cell.placed() != null) {
+                    pose.translate(cell.position()[0] - 0.5D, state.serveY + cell.raised(), cell.position()[1] - 0.5D);
+                    HandWorkClientRenderer.applyForModel(pose, state.blockPos);
+                    PlacedModels.submit(cell.placed(), pose, collector, cell.light(), OverlayTexture.NO_OVERLAY);
+                } else {
+                    pose.translate(cell.position()[0], state.dishY + cell.raised(), cell.position()[1]);
+                    pose.scale(0.45F, 0.45F, 0.45F);
+                    HandWorkClientRenderer.applyFor(pose, state.blockPos);
+                    cell.item().submit(pose, collector, cell.light(), OverlayTexture.NO_OVERLAY, 0);
+                }
+                pose.popPose();
             }
-            pose.popPose();
+            for (Ghost ghost : state.ghosts) {
+                pose.pushPose();
+                if (ghost.placed() != null) {
+                    pose.translate(ghost.position()[0] - 0.5D, state.serveY, ghost.position()[1] - 0.5D);
+                    PlacedModels.submitGhost(ghost.placed(), pose, collector, state.light, OverlayTexture.NO_OVERLAY);
+                } else {
+                    pose.translate(ghost.position()[0], state.shadowY, ghost.position()[1]);
+                    pose.scale(0.38F, 0.38F, 0.38F);
+                    ghost.item().submit(pose, new GhostItemSubmit(collector, PlacedModels.GHOST_ALPHA), state.light,
+                            OverlayTexture.NO_OVERLAY, 0);
+                }
+                pose.popPose();
+            }
         }
-        for (Ghost ghost : state.ghosts) {
+        if (state.mixing && state.chasenModel != null) {
+            PrepTableWorkMotion.ChasenPose chasen = PrepTableWorkMotion.chasenPose(state.progress);
             pose.pushPose();
-            if (ghost.placed() != null) {
-                pose.translate(ghost.position()[0] - 0.5D, state.serveY, ghost.position()[1] - 0.5D);
-                PlacedModels.submitGhost(ghost.placed(), pose, collector, state.light, OverlayTexture.NO_OVERLAY);
-            } else {
-                pose.translate(ghost.position()[0], state.shadowY, ghost.position()[1]);
-                pose.scale(0.38F, 0.38F, 0.38F);
-                ghost.item().submit(pose, new GhostItemSubmit(collector, PlacedModels.GHOST_ALPHA), state.light,
-                        OverlayTexture.NO_OVERLAY, 0);
-            }
+            pose.translate(0.5D, 0.35D, 0.5D);
+            pose.translate(chasen.translateX(), chasen.translateY(), chasen.translateZ());
+            pose.rotate(Axis.XP.rotationDegrees(chasen.pitchDeg()));
+            pose.rotate(Axis.ZP.rotationDegrees(chasen.rollDeg()));
+            pose.rotate(Axis.YP.rotationDegrees(chasen.yawDeg()));
+            pose.translate(-0.5D, -0.35D, -0.5D);
+            PlacedModels.submit(state.chasenModel, pose, collector, state.light, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
         pose.popPose();
@@ -218,6 +250,17 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         // 座卓など低い天板の上では、器のブロックモデル（*_sink<N>）と同じ分だけ中身も下げる。
         double sink = VesselBlock.sinkOffset(vessel.getBlockState());
         Direction facing = vessel.getBlockState().getValue(VesselBlock.FACING);
+        boolean mixing = HandWorkClientRenderer.workingTypeAt(vessel.getBlockPos()) == HandWorkType.MIX;
+        float progress = mixing ? SkillCheckClient.workProgress() : 0.0F;
+        BakedModel chasenModel = mixing
+                ? PlacedModels.bakedAt(RL.of("rice_to_meet_you", "placed/tool/chawan")) : null;
+        BakedModel matchaModel = null;
+        if (mixing && PrepTableWorkMotion.isMatchaFormed(progress)) {
+            matchaModel = PlacedModels.bakedWhole(RL.of("rice_to_meet_you", "matcha"));
+            if (matchaModel == null) {
+                matchaModel = PlacedModels.baked(RL.of("rice_to_meet_you", "matcha"));
+            }
+        }
         pose.pushPose();
         pose.translate(0.0D, sink, 0.0D);
         pose.translate(0.5D, 0.0D, 0.5D);
@@ -227,34 +270,50 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         VesselShape shape = vessel.definition().shape();
         double dishY = shape.serveY() + 0.225D;
         ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
-        for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
-            float[] position = vessel.definition().isStacking()
-                    ? vessel.definition().stackCell(entry.getKey())
-                    : shape.cell(entry.getKey(), grid.columns(), grid.rows());
-            double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
-            int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(light) : light;
-            pose.pushPose();
-            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
-            BakedModel whole = PlacedModels.bakedWhole(itemId);
-            BakedModel placed = whole == null ? PlacedModels.baked(itemId) : null;
-            if (whole != null) {
-                // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
-                // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
-                PlacedModels.render(whole, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
-            } else if (placed != null) {
-                pose.translate(position[0] - 0.5D, shape.serveY() + raised, position[1] - 0.5D);
-                HandWorkClientRenderer.applyForModel(pose, vessel.getBlockPos());
-                PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
-            } else {
-                pose.translate(position[0], dishY + raised, position[1]);
-                pose.scale(0.45F, 0.45F, 0.45F);
-                HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
-                itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
-                        cellLight, overlay, pose, buffer, vessel.getLevel(), 0);
+        if (matchaModel != null) {
+            PlacedModels.render(matchaModel, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
+        } else {
+            for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
+                float[] position = vessel.definition().isStacking()
+                        ? vessel.definition().stackCell(entry.getKey())
+                        : shape.cell(entry.getKey(), grid.columns(), grid.rows());
+                double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
+                int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(light) : light;
+                pose.pushPose();
+                ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
+                BakedModel whole = PlacedModels.bakedWhole(itemId);
+                BakedModel placed = whole == null ? PlacedModels.baked(itemId) : null;
+                if (whole != null) {
+                    // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
+                    // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
+                    PlacedModels.render(whole, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
+                } else if (placed != null) {
+                    pose.translate(position[0] - 0.5D, shape.serveY() + raised, position[1] - 0.5D);
+                    HandWorkClientRenderer.applyForModel(pose, vessel.getBlockPos());
+                    PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
+                } else {
+                    pose.translate(position[0], dishY + raised, position[1]);
+                    pose.scale(0.45F, 0.45F, 0.45F);
+                    HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
+                    itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
+                            cellLight, overlay, pose, buffer, vessel.getLevel(), 0);
+                }
+                pose.popPose();
             }
+            renderShadow(vessel, grid.columns(), grid.rows(), cells, itemRenderer, pose, buffer, light, overlay);
+        }
+        if (mixing && chasenModel != null) {
+            PrepTableWorkMotion.ChasenPose chasen = PrepTableWorkMotion.chasenPose(progress);
+            pose.pushPose();
+            pose.translate(0.5D, 0.35D, 0.5D);
+            pose.translate(chasen.translateX(), chasen.translateY(), chasen.translateZ());
+            pose.mulPose(Axis.XP.rotationDegrees(chasen.pitchDeg()));
+            pose.mulPose(Axis.ZP.rotationDegrees(chasen.rollDeg()));
+            pose.mulPose(Axis.YP.rotationDegrees(chasen.yawDeg()));
+            pose.translate(-0.5D, -0.35D, -0.5D);
+            PlacedModels.render(chasenModel, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
             pose.popPose();
         }
-        renderShadow(vessel, grid.columns(), grid.rows(), cells, itemRenderer, pose, buffer, light, overlay);
         pose.popPose();
     }
 

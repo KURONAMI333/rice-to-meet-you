@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.jei;
 
+import java.util.List;
+
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -63,7 +65,9 @@ public final class ServingCategory extends AbstractRecipeCategory<ServingDisplay
             this.draw.text(guiGraphics, JeiText.handWork(display.workId()), 46, 10);
         } else {
             ItemStack vessel = JeiItems.stack(display.vesselId());
-            this.draw.text(guiGraphics, vessel.getHoverName(), 32, 10);
+            Component label = JeiText.join(List.of(vessel.getHoverName(),
+                    Component.translatable("rice_to_meet_you.jei.handwork.serve")));
+            this.draw.text(guiGraphics, label, 32, 10);
         }
         this.draw.arrow().draw(guiGraphics, 132, SLOT_Y);
     }

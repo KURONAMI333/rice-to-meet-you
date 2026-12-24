@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.emi;
 
+import java.util.List;
+
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.ServingView;
 
@@ -7,6 +9,7 @@ import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
+import net.minecraft.network.chat.Component;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
 *///?} else {
@@ -59,6 +62,10 @@ final class ServingEmiRecipe extends BasicEmiRecipe {
         // 器はスロットで見えるので、文字は手作業の種類だけ。
         if (!this.view.workId().isEmpty()) {
             widgets.addText(EmiText.handWork(this.view.workId()), 6, 68, 0xFF404040, false);
+        } else {
+            widgets.addText(EmiText.join(List.of(vessel.getName(),
+                    Component.translatable("rice_to_meet_you.jei.handwork.serve"))),
+                    6, 68, 0xFF404040, false);
         }
     }
 

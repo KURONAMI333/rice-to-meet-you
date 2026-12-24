@@ -4,12 +4,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.compat.RL;
 import com.kuronami.ricetomeetyou.compat.RecipeHolder;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DeviceView;
+import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DynamicGripView;
+import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DynamicPrepView;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.ServingView;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
@@ -21,11 +24,16 @@ import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -60,12 +68,31 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
         registry.addWorkstation(prepTable, EmiStack.of(ModItems.PREP_TABLE_ITEM.get()));
         recipesOf(recipeManager, ModRecipes.PREP_TABLE_TYPE.get()).forEach((id, recipe) ->
                 registry.addRecipe(new PrepTableEmiRecipe(prepTable, new RecipeHolder<>(id, recipe))));
+        for (DynamicPrepView view : RecipeViewCatalog.dynamicPrepViews()) {
+            PrepTableRecipe recipe = new PrepTableRecipe(
+                    ModRecipes.PREP_TABLE_TYPE.get(), ModRecipes.PREP_TABLE_SERIALIZER.get(),
+                    Ingredient.of(EmiStacks.item(view.inputId())), RL.of(view.toolTagId()), null, 1,
+                    new ItemStack(EmiStacks.item(view.resultId()), view.resultCount()),
+                    view.byproductId().isEmpty() ? ItemStack.EMPTY
+                            : new ItemStack(EmiStacks.item(view.byproductId()), 1));
+            registry.addRecipe(new PrepTableEmiRecipe(prepTable, new RecipeHolder<>(
+                    RL.of(RiceToMeetYou.MODID, "/prep/" + view.id()), recipe)));
+        }
 
         ModEmiCategory grip = new ModEmiCategory(
-                RecipeViewCatalog.GRIP_TYPE_ID, EmiStack.of(ModItems.SALMON_NIGIRI.get()), "grip");
+                RecipeViewCatalog.GRIP_TYPE_ID, EmiStack.of(ModItems.PREP_TABLE_ITEM.get()), "grip");
         registry.addCategory(grip);
+        registry.addWorkstation(grip, EmiStack.of(ModItems.PREP_TABLE_ITEM.get()));
         recipesOf(recipeManager, ModRecipes.GRIP_TYPE.get()).forEach((id, recipe) ->
                 registry.addRecipe(new GripEmiRecipe(grip, new RecipeHolder<>(id, recipe))));
+        for (DynamicGripView view : RecipeViewCatalog.dynamicGripViews()) {
+            GripRecipe recipe = new GripRecipe(
+                    ModRecipes.GRIP_TYPE.get(), ModRecipes.GRIP_SERIALIZER.get(),
+                    tagIngredient(view.firstTagId()), Ingredient.of(EmiStacks.item(view.secondItemId())),
+                    1, new ItemStack(EmiStacks.item(view.resultId()), 1), false);
+            registry.addRecipe(new GripEmiRecipe(grip, new RecipeHolder<>(
+                    RL.of(RiceToMeetYou.MODID, "/grip/" + view.id()), recipe)));
+        }
 
         ModEmiCategory serving = new ModEmiCategory(
                 RecipeViewCatalog.SERVING_TYPE_ID, EmiStack.of(ModItems.PLATE.get()), "serving");
@@ -76,6 +103,11 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
         for (ServingView view : RecipeViewCatalog.servingViews()) {
             registry.addRecipe(new ServingEmiRecipe(serving, view));
         }
+    }
+
+    private static Ingredient tagIngredient(String tagId) {
+        TagKey<Item> tag = TagKey.create(Registries.ITEM, RL.of(tagId));
+        return Ingredient.of(tag);
     }
 
     /** 1.20.1 の {@link RecipeManager} は id 付きのレシピを返さないため、id を引き直して包む。 */

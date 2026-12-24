@@ -1,11 +1,14 @@
 package com.kuronami.ricetomeetyou.emi;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.compat.RL;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DeviceView;
+import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DynamicGripView;
+import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.DynamicPrepView;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog.ServingView;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
@@ -17,11 +20,16 @@ import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -59,12 +67,31 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
                 : recipeManager.getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get())) {
             registry.addRecipe(new PrepTableEmiRecipe(prepTable, holder));
         }
+        for (DynamicPrepView view : RecipeViewCatalog.dynamicPrepViews()) {
+            PrepTableRecipe recipe = new PrepTableRecipe(
+                    ModRecipes.PREP_TABLE_TYPE.get(), ModRecipes.PREP_TABLE_SERIALIZER.get(),
+                    Ingredient.of(EmiStacks.item(view.inputId())), RL.of(view.toolTagId()), null, 1,
+                    new ItemStack(EmiStacks.item(view.resultId()), view.resultCount()),
+                    view.byproductId().isEmpty() ? ItemStack.EMPTY
+                            : new ItemStack(EmiStacks.item(view.byproductId()), 1));
+            registry.addRecipe(new PrepTableEmiRecipe(prepTable, new RecipeHolder<>(
+                    RL.of(RiceToMeetYou.MODID, "/prep/" + view.id()), recipe)));
+        }
 
         ModEmiCategory grip = new ModEmiCategory(
-                RecipeViewCatalog.GRIP_TYPE_ID, EmiStack.of(ModItems.SALMON_NIGIRI.get()), "grip");
+                RecipeViewCatalog.GRIP_TYPE_ID, EmiStack.of(ModItems.PREP_TABLE_ITEM.get()), "grip");
         registry.addCategory(grip);
+        registry.addWorkstation(grip, EmiStack.of(ModItems.PREP_TABLE_ITEM.get()));
         for (RecipeHolder<GripRecipe> holder : recipeManager.getAllRecipesFor(ModRecipes.GRIP_TYPE.get())) {
             registry.addRecipe(new GripEmiRecipe(grip, holder));
+        }
+        for (DynamicGripView view : RecipeViewCatalog.dynamicGripViews()) {
+            GripRecipe recipe = new GripRecipe(
+                    ModRecipes.GRIP_TYPE.get(), ModRecipes.GRIP_SERIALIZER.get(),
+                    tagIngredient(view.firstTagId()), Ingredient.of(EmiStacks.item(view.secondItemId())),
+                    1, new ItemStack(EmiStacks.item(view.resultId()), 1), false);
+            registry.addRecipe(new GripEmiRecipe(grip, new RecipeHolder<>(
+                    RL.of(RiceToMeetYou.MODID, "/grip/" + view.id()), recipe)));
         }
 
         ModEmiCategory serving = new ModEmiCategory(
@@ -76,6 +103,15 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
         for (ServingView view : RecipeViewCatalog.servingViews()) {
             registry.addRecipe(new ServingEmiRecipe(serving, view));
         }
+    }
+
+    private static Ingredient tagIngredient(String tagId) {
+        TagKey<Item> tag = TagKey.create(Registries.ITEM, RL.of(tagId));
+        //? if >=26.1 {
+        /* return Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(tag));
+        *///?} else {
+        return Ingredient.of(tag);
+        //?}
     }
 
     /** 器具のレシピ種別を、レシピ種別の ID から登録済みの物で引く（{@code DeviceBlockEntity#recipeType} と同じ）。 */
