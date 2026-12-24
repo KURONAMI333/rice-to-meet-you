@@ -1,49 +1,107 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "scallop": "rice_to_meet_you:item/scallop",
-    "particle": "rice_to_meet_you:item/scallop"
+    "particle": "rice_to_meet_you:block/scallop_shell",
+    "scallop_shell": "rice_to_meet_you:block/scallop_shell"
   },
   "elements": [
     {
       "from": [
-        2,
-        0.1,
-        2
+        4,
+        0,
+        5
       ],
       "to": [
-        14,
-        0.1,
-        14
+        12,
+        1.6,
+        12
       ],
       "faces": {
+        "north": {
+          "texture": "#scallop_shell"
+        },
+        "south": {
+          "texture": "#scallop_shell"
+        },
+        "west": {
+          "texture": "#scallop_shell"
+        },
+        "east": {
+          "texture": "#scallop_shell"
+        },
         "up": {
-          "texture": "#scallop",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#scallop_shell"
         },
         "down": {
-          "texture": "#scallop",
-          "uv": [
-            0,
-            16,
-            16,
-            0
-          ]
+          "texture": "#scallop_shell",
+          "cullface": "down"
         }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          0.1,
-          8
-        ],
-        "axis": "y",
-        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        5,
+        1.6,
+        5.5
+      ],
+      "to": [
+        11,
+        2.9,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallop_shell"
+        },
+        "south": {
+          "texture": "#scallop_shell"
+        },
+        "west": {
+          "texture": "#scallop_shell"
+        },
+        "east": {
+          "texture": "#scallop_shell"
+        },
+        "up": {
+          "texture": "#scallop_shell"
+        },
+        "down": {
+          "texture": "#scallop_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        2.9,
+        3.5
+      ],
+      "to": [
+        9,
+        3.7,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallop_shell"
+        },
+        "south": {
+          "texture": "#scallop_shell"
+        },
+        "west": {
+          "texture": "#scallop_shell"
+        },
+        "east": {
+          "texture": "#scallop_shell"
+        },
+        "up": {
+          "texture": "#scallop_shell"
+        },
+        "down": {
+          "texture": "#scallop_shell",
+          "cullface": "down"
+        }
       }
     }
   ],

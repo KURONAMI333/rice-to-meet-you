@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.gametest;
 import java.util.List;
 
 import com.kuronami.ricetomeetyou.device.DeviceKind;
+import com.kuronami.ricetomeetyou.gather.ShellfishBlock;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 import com.kuronami.ricetomeetyou.shape.PlacementShape;
 import com.kuronami.ricetomeetyou.storage.StorageKind;
@@ -74,9 +75,15 @@ public class ShapeGameTests {
         assertShape(helper, ModBlocks.ISO_TUB.get(), new AABB(1, 0, 2, 15, 9, 14), "iso tub hitbox");
         assertShape(helper, ModBlocks.OCTOPUS_POT.get(), new AABB(3, 0, 3, 13, 10.5, 13), "octopus pot hitbox");
         assertShape(helper, ModBlocks.FISHING_NET.get(), new AABB(2, 0, 2, 14, 11, 14), "fishing net hitbox");
-        assertShape(helper, ModBlocks.CLAM.get(), new AABB(2, 0.1, 2, 14, 1.3, 14.5), "clam hitbox");
-        assertShape(helper, ModBlocks.SCALLOP.get(), new AABB(2, 0.1, 2, 14, 1.1, 14), "scallop hitbox");
-        assertShape(helper, ModBlocks.SEA_URCHIN.get(), new AABB(3, 0, 3, 13, 6, 13), "sea urchin hitbox");
+        assertShellfishShapes(helper, ModBlocks.CLAM.get(),
+                new double[][]{{4, 0, 5, 12, 3.5, 11}, {2, 0, 3, 14.5, 3.0, 13.5}, {1.5, 0, 2, 13, 3.2, 14}},
+                "clam hitboxes");
+        assertShellfishShapes(helper, ModBlocks.SCALLOP.get(),
+                new double[][]{{4, 0, 3.5, 12, 3.7, 12}, {1.5, 0, 1.5, 14.5, 3.4, 13.5}, {1, 0, 0.8, 13, 3.4, 14}},
+                "scallop hitboxes");
+        assertShellfishShapes(helper, ModBlocks.SEA_URCHIN.get(),
+                new double[][]{{3, 0, 3, 13, 6, 13}, {1.5, 0, 1.5, 14.5, 4.6, 14.5}, {0.8, 0, 0.7, 14.2, 4, 14.3}},
+                "sea urchin hitboxes");
         assertShape(helper, ModBlocks.FISH_TANK.get(), new AABB(0, 0, 0, 16, 16, 16), "fish tank stays a cube");
         helper.succeed();
     }
@@ -163,6 +170,23 @@ public class ShapeGameTests {
     private static AABB sixteenths(PlacementShape shape) {
         return new AABB(shape.minX(), shape.minY(), shape.minZ(),
                 shape.maxX(), shape.maxY(), shape.maxZ());
+    }
+
+    private static void assertShellfishShapes(GameTestHelper helper, Block block,
+                                               double[][] expected, String label) {
+        for (int count = 1; count <= expected.length; count++) {
+            BlockState state = block.defaultBlockState().setValue(ShellfishBlock.COUNT, count);
+            BlockPos pos = new BlockPos(1, 2, 1);
+            helper.setBlock(pos, state);
+            VoxelShape shape = helper.getBlockState(pos).getShape(helper.getLevel(), helper.absolutePos(pos));
+            AABB actual = shape.bounds();
+            double[] e = expected[count - 1];
+            check(helper, near(actual.minX, e[0] / 16.0D) && near(actual.minY, e[1] / 16.0D)
+                            && near(actual.minZ, e[2] / 16.0D) && near(actual.maxX, e[3] / 16.0D)
+                            && near(actual.maxY, e[4] / 16.0D) && near(actual.maxZ, e[5] / 16.0D),
+                    label + " count " + count + " shape is " + actual + " expected " + java.util.Arrays.toString(e));
+            helper.getLevel().destroyBlock(helper.absolutePos(pos), false);
+        }
     }
 
     private static void assertShape(GameTestHelper helper, Block block, AABB sixteenths, String label) {

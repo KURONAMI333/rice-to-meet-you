@@ -1,0 +1,19 @@
+{
+  "type": "rice_to_meet_you:grill",
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:scallop"
+    },
+    {
+      "item": "rice_to_meet_you:soy_sauce"
+    }
+  ],
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:grilled_scallop",
+    "count": 1
+  },
+  "duration": 140,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

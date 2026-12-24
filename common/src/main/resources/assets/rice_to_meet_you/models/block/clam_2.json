@@ -1,0 +1,142 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rice_to_meet_you:block/clam_shell",
+    "clam_shell": "rice_to_meet_you:block/clam_shell"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        8,
+        1.8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1.8,
+        4
+      ],
+      "to": [
+        7,
+        3.0,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        0,
+        8.5
+      ],
+      "to": [
+        14.5,
+        1.8,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        9.5,
+        1.8,
+        9.5
+      ],
+      "to": [
+        13.5,
+        3.0,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

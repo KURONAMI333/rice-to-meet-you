@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.work;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -17,15 +18,27 @@ class WorkSubmissionCheckTest {
             List.of(CheckOutcome.GREAT, CheckOutcome.GOOD, CheckOutcome.GREAT);
 
     @Test
+    void shortestWaitUsesTheLongerOfPerNeedleFloorAndRecordShare() {
+        assertEquals(0L, WorkSubmissionCheck.shortestWaitMillis(0, TOTAL));
+        assertEquals(0L, WorkSubmissionCheck.shortestWaitMillis(-1, TOTAL));
+        // 3 needles: 400*3 = 1200 > 0.35*TOTAL
+        assertEquals(Math.max(1200L, Math.round(TOTAL * 0.35D)) - WorkSubmissionCheck.TOLERANCE_MILLIS,
+                WorkSubmissionCheck.shortestWaitMillis(3, TOTAL));
+        // 10 needles on 20s: 4000 < 7000 -> record share wins
+        assertEquals(7000L - WorkSubmissionCheck.TOLERANCE_MILLIS,
+                WorkSubmissionCheck.shortestWaitMillis(10, 20_000L));
+        // Tiny records still enforce the per-needle minimum (400 - 250 = 150)
+        assertEquals(150L, WorkSubmissionCheck.shortestWaitMillis(1, 100L));
+    }
+
+    @Test
     void honestSubmissionAfterTheLastNeedleIsPlausible() {
         assertTrue(WorkSubmissionCheck.plausible(3, TOTAL, START, HONEST, START + TOTAL));
     }
 
     @Test
-    void greatHitsMakeTheShortestTimeShorter() {
-        // 全3針が作業完了前に出るため、GREAT 3回ぶん（2%×3）だけ早く完了しうる。許容幅を超えて早ければ通さない。
-        long shortest = TOTAL - Math.round(WorkSubmissionCheck.GREAT_ADVANCE_FRACTION * 3 * TOTAL)
-                - WorkSubmissionCheck.TOLERANCE_MILLIS;
+    void submissionEarlierThanTheShortestWaitIsRejected() {
+        long shortest = WorkSubmissionCheck.shortestWaitMillis(3, TOTAL);
         assertTrue(WorkSubmissionCheck.plausible(3, TOTAL, START, HONEST, START + shortest));
         assertFalse(WorkSubmissionCheck.plausible(3, TOTAL, START, HONEST, START + shortest - 1));
     }
@@ -34,8 +47,7 @@ class WorkSubmissionCheckTest {
     void shortestTimeScalesWithTheRecordsTotalMillis() {
         // 記録の実 totalMillis が大きいほど最短時間も長くなる（既定値決め打ちなら 5 秒の申告が通ってしまう）。
         long total = 20_000L;
-        long shortest = total - Math.round(WorkSubmissionCheck.GREAT_ADVANCE_FRACTION * 3 * total)
-                - WorkSubmissionCheck.TOLERANCE_MILLIS;
+        long shortest = WorkSubmissionCheck.shortestWaitMillis(3, total);
         assertFalse(WorkSubmissionCheck.plausible(3, total, START, HONEST, START + TOTAL));
         assertTrue(WorkSubmissionCheck.plausible(3, total, START, HONEST, START + shortest));
         assertFalse(WorkSubmissionCheck.plausible(3, total, START, HONEST, START + shortest - 1));

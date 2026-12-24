@@ -56,7 +56,6 @@ public final class PrepTableWorkMotion {
 
     public static final float CUT_SLIDE_MIN = -0.14F;
     public static final float CUT_SLIDE_MAX = 0.14F;
-    public static final float CUT_MAIN_SCALE_MIN = 0.55F;
     public static final float CHASEN_SHAKE = 0.05F;
 
     private static final float GRIP_FIRST_X = 0.28F;
@@ -66,11 +65,11 @@ public final class PrepTableWorkMotion {
     private static final float SECOND_START_LIFT = 0.08F;
     private static final float SECOND_END_LIFT = 0.04F;
 
-    private static final float GRIP_SQUEEZE_Y = 0.18F;
-    private static final float GRIP_SQUEEZE_XZ = 0.08F;
-    private static final float GRIP_POP_LIFT = 0.055F;
-    private static final float GRIP_POP_ROLL_DEG = 14.0F;
-    private static final float GRIP_POP_PITCH_DEG = -5.0F;
+    private static final float GRIP_SQUEEZE_Y = 0.05F;
+    private static final float GRIP_SQUEEZE_XZ = 0.03F;
+    private static final float GRIP_POP_LIFT = 0.015F;
+    private static final float GRIP_POP_ROLL_DEG = 4.0F;
+    private static final float GRIP_POP_PITCH_DEG = -2.0F;
     private static final float GRIP_SETTLE_START = 0.90F;
 
     private static final float MOLD_TOP_Y = 0.22F;
@@ -204,9 +203,9 @@ public final class PrepTableWorkMotion {
         return 3;
     }
 
-    /** Horizontal length factor of the remaining fish/fillet as slices are removed: 1.0 to 0.55. */
+    /** Horizontal length factor of the remaining fish/fillet: always 1.0 so the fish never squashes sideways. */
     public static float cutMainScaleX(float progress) {
-        return lerp(1.0F, CUT_MAIN_SCALE_MIN, smooth01(clamp01(progress)));
+        return 1.0F;
     }
 
     /** X offset (from the main fish cell) where slice {@code index} (0, 1, 2) rests on the left side. */
@@ -264,9 +263,9 @@ public final class PrepTableWorkMotion {
             pop = (float) Math.sin(Math.PI * (f - 0.42F) / 0.26F);
         }
         float sign = (cycle % 2 == 0) ? 1.0F : -1.0F;
-        float scaleY = 1.0F - GRIP_SQUEEZE_Y * squeeze + 0.045F * pop;
-        float scaleXZ = 1.0F + GRIP_SQUEEZE_XZ * squeeze - 0.02F * pop;
-        float translateY = -0.012F * squeeze + GRIP_POP_LIFT * pop;
+        float scaleY = 1.0F - GRIP_SQUEEZE_Y * squeeze + 0.012F * pop;
+        float scaleXZ = 1.0F + GRIP_SQUEEZE_XZ * squeeze - 0.008F * pop;
+        float translateY = -0.004F * squeeze + GRIP_POP_LIFT * pop;
         float rollDeg = sign * GRIP_POP_ROLL_DEG * pop;
         float pitchDeg = GRIP_POP_PITCH_DEG * pop;
         float settle = settleEnvelope(p);
@@ -288,8 +287,8 @@ public final class PrepTableWorkMotion {
         float arc = (float) Math.sin(Math.PI * t);
         float curl = arc * arc;
         float settle = settleEnvelope(p);
-        float scaleY = 1.0F - 0.12F * curl;
-        float scaleXZ = 1.0F + 0.05F * curl;
+        float scaleY = 1.0F - 0.05F * curl;
+        float scaleXZ = 1.0F + 0.025F * curl;
         return new FormedPose(
                 0.015F * curl * settle,
                 lerp(1.0F, scaleXZ, settle),
@@ -307,8 +306,8 @@ public final class PrepTableWorkMotion {
         PropPose mold = moldPose(p);
         float press = 1.0F - clamp01((mold.translateY() - MOLD_PRESS_Y) / (MOLD_TOP_Y - MOLD_PRESS_Y));
         float settle = settleEnvelope(p);
-        float scaleY = 1.0F - 0.16F * press;
-        float scaleXZ = 1.0F + 0.06F * press;
+        float scaleY = 1.0F - 0.05F * press;
+        float scaleXZ = 1.0F + 0.025F * press;
         return new FormedPose(
                 0.0F,
                 lerp(1.0F, scaleXZ, settle),

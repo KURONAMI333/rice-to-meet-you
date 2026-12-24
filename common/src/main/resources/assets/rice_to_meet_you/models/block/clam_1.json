@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rice_to_meet_you:block/clam_shell",
+    "clam_shell": "rice_to_meet_you:block/clam_shell"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        5
+      ],
+      "to": [
+        12,
+        2,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        6
+      ],
+      "to": [
+        11,
+        3.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

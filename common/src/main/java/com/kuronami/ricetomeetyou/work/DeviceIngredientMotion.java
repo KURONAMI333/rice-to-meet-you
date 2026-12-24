@@ -49,7 +49,7 @@ public final class DeviceIngredientMotion {
     public static final float PAN_RESULT_AT = 0.50F;
     public static final float GRILL_RESULT_AT = 0.50F;
     public static final float TAKOYAKI_RESULT_AT = 0.45F;
-    public static final float TAIYAKI_RESULT_AT = 0.55F;
+    public static final float TAIYAKI_RESULT_AT = 0.50F;
     public static final float FRYER_RESULT_AT = 0.50F;
     public static final float POT_RESULT_AT = 0.65F;
     public static final float MORTAR_RESULT_AT = 0.55F;
@@ -61,6 +61,11 @@ public final class DeviceIngredientMotion {
     /** 削り氷が積もり始める進みと、積もり始め・満杯の大きさ。 */
     public static final float KAKIGORI_PILE_START = 0.10F;
     public static final float KAKIGORI_PILE_MIN = 0.20F;
+    /** 中央の返しサイクル（p ∈ [1/3, 2/3]）と、その切替点。 */
+    private static final float FLIP_START = 1.0F / 3.0F;
+    private static final float FLIP_SWITCH = 0.50F;
+    private static final float FLIP_END = 2.0F / 3.0F;
+
     public static final float KAKIGORI_PILE_MAX = 1.00F;
 
     private DeviceIngredientMotion() {
@@ -84,7 +89,7 @@ public final class DeviceIngredientMotion {
                 double arc = Math.sin(Math.PI * f);
                 yield new Pose(
                         0.0D, PAN_LIFT * arc, 0.0D,
-                        flipAngle(p, PAN_RESULT_AT), 0.0F, 0.0F,
+                        flipAngle(p), 0.0F, 0.0F,
                         1.0F, 1.0F, 1.0F,
                         p >= PAN_RESULT_AT);
             }
@@ -93,18 +98,17 @@ public final class DeviceIngredientMotion {
                 double arc = Math.sin(Math.PI * f);
                 yield new Pose(
                         0.0D, GRILL_LIFT * arc, 0.0D,
-                        0.0F, flipAngle(p, GRILL_RESULT_AT), 0.0F,
+                        0.0F, flipAngle(p), 0.0F,
                         1.0F, 1.0F, 1.0F,
                         p >= GRILL_RESULT_AT);
             }
             case TAKOYAKI_PLATE -> {
-                // ピックの突きに合わせて 90°→180°→270°→360° と転がる（pitch と roll の合成で 360°）。
+                // 1軸（pitch）だけで 360° 転がし、p=1 で正立に戻す。
                 double f = HandWorkMotion.cycleFraction(HandWorkMotion.TURN_CYCLES, p);
                 double arc = Math.sin(Math.PI * f);
-                float quarterTurn = 180.0F * p;
                 yield new Pose(
                         0.0D, TAKOYAKI_LIFT * arc, 0.0D,
-                        quarterTurn, quarterTurn, 0.0F,
+                        360.0F * p, 0.0F, 0.0F,
                         1.0F, 1.0F, 1.0F,
                         p >= TAKOYAKI_RESULT_AT);
             }
@@ -113,7 +117,7 @@ public final class DeviceIngredientMotion {
                 double arc = Math.sin(Math.PI * f);
                 yield new Pose(
                         0.0D, TAIYAKI_LIFT * arc, 0.0D,
-                        0.0F, flipAngle(p, TAIYAKI_RESULT_AT), 0.0F,
+                        0.0F, flipAngle(p), 0.0F,
                         1.0F, 1.0F, 1.0F,
                         p >= TAIYAKI_RESULT_AT);
             }
@@ -168,14 +172,17 @@ public final class DeviceIngredientMotion {
     }
 
     /**
-     * 前半（生食材）で 0°→180° へひっくり返し、完成モデルへ切り替わった後半で -180°→0° へ戻して正立着地させる。
-     * 切替点では 180° ≡ -180° で連続し、完了時（p=1）は必ず正立（0°）になる。
+     * 全 TURN_CYCLES のうち中央の1サイクル（p ∈ [1/3, 2/3]）の滞空中だけ 0°→180°→-180°→0° と1回返す。
+     * 切替点（0.50）では 180° ≡ -180° で連続し、前後のサイクルでは 0° のまま、p=1 は必ず正立（0°）。
      */
-    private static float flipAngle(float p, float switchAt) {
-        if (p < switchAt) {
-            return 180.0F * (p / switchAt);
+    private static float flipAngle(float p) {
+        if (p <= FLIP_START || p >= FLIP_END) {
+            return 0.0F;
         }
-        return -180.0F * ((1.0F - p) / (1.0F - switchAt));
+        if (p < FLIP_SWITCH) {
+            return 180.0F * ((p - FLIP_START) / (FLIP_SWITCH - FLIP_START));
+        }
+        return -180.0F * ((FLIP_END - p) / (FLIP_END - FLIP_SWITCH));
     }
 
     /**

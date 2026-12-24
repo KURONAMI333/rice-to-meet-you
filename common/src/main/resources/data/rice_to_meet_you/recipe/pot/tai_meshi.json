@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:rice"
+    },
+    {
+      "item": "rice_to_meet_you:sea_bream_fillet"
+    },
+    {
+      "item": "rice_to_meet_you:dashi"
+    }
+  ],
+  "water": 250,
+  "result": {
+    "id": "rice_to_meet_you:tai_meshi",
+    "count": 1
+  },
+  "duration": 200,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

@@ -36,9 +36,11 @@ class WarmDishCatalogTest {
             "negitako", "cheese_mentaiko_takoyaki",
             "shrimp_tempura", "squid_tempura", "pumpkin_tempura",
             "tonkatsu", "fried_tonkatsu", "gyukatsu", "fried_gyukatsu",
-            "yaki_onigiri", "yaki_mochi", "taiyaki",
+            "yaki_onigiri", "cheese_yaki_onigiri", "yaki_mochi", "kinako_mochi", "taiyaki",
             "okonomiyaki", "kabayaki", "katsu_toji", "isobe_yaki", "tamagoyaki", "chikuwa_tempura",
-            "matcha", "green_tea", "hojicha", "genmaicha", "amazake", "hot_water",
+            "salted_edamame", "takenoko_gohan", "buri_daikon", "tai_meshi",
+            "asari_sake_mushi", "grilled_scallop", "kasu_jiru", "negi_gyutan_don",
+            "matcha", "green_tea", "hojicha", "genmaicha", "amazake", "hojicha_latte", "hot_water",
             "yakitori_momo", "yakitori_momo_tare", "yakitori_negima",
             "yakitori_tsukune", "yakitori_kawa", "yakitori_reba",
             "yakitori_bonjiri", "yakitori_sunagimo", "yakitori_hatsu",
@@ -108,7 +110,7 @@ class WarmDishCatalogTest {
     void noRegisteredItemIsBothWarmAndCold() throws IOException {
         Set<String> registered = registeredItemIds();
         for (String id : registered) {
-            if (id.equals("yaki_onigiri")) {
+            if (id.equals("yaki_onigiri") || id.equals("cheese_yaki_onigiri")) {
                 // 焼きおにぎりは温かい
                 continue;
             }

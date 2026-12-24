@@ -26,6 +26,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -377,6 +379,107 @@ public class DeviceGameTests {
             helper.assertItemEntityPresent(items[i], pos, 2.0);
             helper.assertItemEntityPresent(Items.WHEAT, pos, 2.0);
         }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void hotWaterScoopsFromHeatedPot(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos, ModBlocks.POT.get().defaultBlockState());
+        DeviceBlockEntity device = helper.getBlockEntity(pos);
+        fillByBucket(helper, abs, device);
+        check(helper, device.waterAmount() == 1000, "pot was not filled with water");
+        BlockState state = helper.getLevel().getBlockState(abs);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        Player cold = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack coldBottle = new ItemStack(Items.GLASS_BOTTLE);
+        cold.setItemInHand(InteractionHand.MAIN_HAND, coldBottle);
+        state.useItemOn(coldBottle, helper.getLevel(), cold, InteractionHand.MAIN_HAND, hit);
+        check(helper, device.waterAmount() == 1000 && !cold.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.HOT_WATER.get()),
+                "unheated pot scooped hot water");
+        device.setStackInSlot(DeviceBlockEntity.INPUT_A, ItemStack.EMPTY);
+
+        helper.setBlock(pos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        device.drainWater(800, false);
+        Player shallow = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack shallowBottle = new ItemStack(Items.GLASS_BOTTLE);
+        shallow.setItemInHand(InteractionHand.MAIN_HAND, shallowBottle);
+        state.useItemOn(shallowBottle, helper.getLevel(), shallow, InteractionHand.MAIN_HAND, hit);
+        check(helper, device.waterAmount() == 200 && !shallow.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.HOT_WATER.get()),
+                "heated pot with 200mB scooped hot water");
+        device.setStackInSlot(DeviceBlockEntity.INPUT_A, ItemStack.EMPTY);
+
+        device.fillWater(800, false);
+        device.setStackInSlot(DeviceBlockEntity.INPUT_A, new ItemStack(Items.WHEAT));
+        Player blocked = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack blockedBottle = new ItemStack(Items.GLASS_BOTTLE);
+        blocked.setItemInHand(InteractionHand.MAIN_HAND, blockedBottle);
+        state.useItemOn(blockedBottle, helper.getLevel(), blocked, InteractionHand.MAIN_HAND, hit);
+        check(helper, device.waterAmount() == 1000 && !blocked.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.HOT_WATER.get()),
+                "pot with an input item scooped hot water");
+        device.setStackInSlot(DeviceBlockEntity.INPUT_A, ItemStack.EMPTY);
+        device.setStackInSlot(DeviceBlockEntity.INPUT_B, ItemStack.EMPTY);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, bottle);
+        ItemInteractionResult result = state.useItemOn(bottle, helper.getLevel(), player,
+                InteractionHand.MAIN_HAND, hit);
+        check(helper, result == ItemInteractionResult.SUCCESS,
+                "heated pot did not answer a glass bottle");
+        check(helper, device.waterAmount() == 750, "scooping hot water did not use 250mB");
+        check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.HOT_WATER.get()),
+                "glass bottle did not turn into hot water");
+        check(helper, bottle.isEmpty(), "glass bottle was not consumed");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void waterBottlePoursIntoWaterDevices(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        net.minecraft.world.level.block.Block[] blocks = {
+                ModBlocks.KAMA.get(), ModBlocks.SHIKOMI_DARU.get(), ModBlocks.POT.get(),
+                ModBlocks.STEAMER.get()
+        };
+        for (net.minecraft.world.level.block.Block block : blocks) {
+            helper.getLevel().destroyBlock(abs, false);
+            helper.setBlock(pos, block);
+            BlockState state = helper.getLevel().getBlockState(abs);
+            DeviceBlockEntity device = helper.getBlockEntity(pos);
+            ItemStack bottle = PotionContents.createItemStack(Items.POTION, Potions.WATER);
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND, bottle);
+            ItemInteractionResult result = state.useItemOn(bottle, helper.getLevel(), player,
+                    InteractionHand.MAIN_HAND, hit);
+            check(helper, result == ItemInteractionResult.SUCCESS,
+                    block + " did not answer a water bottle");
+            check(helper, device.waterAmount() == 250,
+                    block + " did not receive 250mB from a water bottle");
+            check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).is(Items.GLASS_BOTTLE),
+                    block + " did not return an empty glass bottle");
+        }
+
+        helper.getLevel().destroyBlock(abs, false);
+        helper.setBlock(pos, ModBlocks.POT.get().defaultBlockState());
+        BlockState state = helper.getLevel().getBlockState(abs);
+        DeviceBlockEntity pot = helper.getBlockEntity(pos);
+        ItemStack potion = PotionContents.createItemStack(Items.POTION, Potions.AWKWARD);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, potion);
+        ItemInteractionResult result = state.useItemOn(potion, helper.getLevel(), player,
+                InteractionHand.MAIN_HAND, hit);
+        check(helper, result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION,
+                "pot answered a non-water potion");
+        check(helper, pot.waterAmount() == 0, "non-water potion added water");
+        check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).is(Items.POTION)
+                        && player.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 1,
+                "non-water potion was consumed");
         helper.succeed();
     }
 

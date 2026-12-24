@@ -1,113 +1,74 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "clam": "rice_to_meet_you:item/clam",
-    "particle": "rice_to_meet_you:item/clam"
+    "particle": "rice_to_meet_you:block/clam_shell",
+    "clam_shell": "rice_to_meet_you:block/clam_shell"
   },
   "elements": [
     {
       "from": [
+        4,
+        0,
+        5
+      ],
+      "to": [
+        12,
         2,
-        0.1,
-        2
-      ],
-      "to": [
-        9,
-        0.1,
-        9
+        11
       ],
       "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
         "up": {
-          "texture": "#clam",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#clam_shell"
         },
         "down": {
-          "texture": "#clam",
-          "uv": [
-            0,
-            16,
-            16,
-            0
-          ]
+          "texture": "#clam_shell",
+          "cullface": "down"
         }
       }
     },
     {
       "from": [
-        7,
-        0.2,
-        6.5
+        5,
+        2,
+        6
       ],
       "to": [
-        14,
-        0.2,
-        13.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#clam",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#clam",
-          "uv": [
-            0,
-            16,
-            16,
-            0
-          ]
-        }
-      }
-    },
-    {
-      "from": [
+        11,
         3.5,
-        0.3,
-        8.5
-      ],
-      "to": [
-        9.5,
-        0.3,
-        14.5
+        10
       ],
       "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
         "up": {
-          "texture": "#clam",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#clam_shell"
         },
         "down": {
-          "texture": "#clam",
-          "uv": [
-            0,
-            16,
-            16,
-            0
-          ]
+          "texture": "#clam_shell",
+          "cullface": "down"
         }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          0.3,
-          8
-        ],
-        "axis": "y",
-        "angle": 22.5
       }
     }
   ],

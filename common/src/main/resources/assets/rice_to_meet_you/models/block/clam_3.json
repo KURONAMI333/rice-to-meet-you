@@ -1,0 +1,208 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rice_to_meet_you:block/clam_shell",
+    "clam_shell": "rice_to_meet_you:block/clam_shell"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        0,
+        2
+      ],
+      "to": [
+        6.5,
+        1.8,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        1.8,
+        3
+      ],
+      "to": [
+        5.5,
+        2.9,
+        5.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        1.8,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        1.8,
+        4
+      ],
+      "to": [
+        12,
+        2.9,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        0,
+        8.5
+      ],
+      "to": [
+        10.5,
+        2.0,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        2.0,
+        9.5
+      ],
+      "to": [
+        9.5,
+        3.2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clam_shell"
+        },
+        "south": {
+          "texture": "#clam_shell"
+        },
+        "west": {
+          "texture": "#clam_shell"
+        },
+        "east": {
+          "texture": "#clam_shell"
+        },
+        "up": {
+          "texture": "#clam_shell"
+        },
+        "down": {
+          "texture": "#clam_shell",
+          "cullface": "down"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

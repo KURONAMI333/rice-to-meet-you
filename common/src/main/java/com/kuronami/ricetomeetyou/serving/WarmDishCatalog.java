@@ -34,19 +34,21 @@ public final class WarmDishCatalog {
             "tsukimi_udon", "wakame_udon", "kamaage_udon", "kamatama_udon",
             "niku_udon", "chikuwa_ten_udon",
             // 丼ぶり
-            "unadon", "gyudon", "oyakodon", "katsudon", "tempura_don",
+            "unadon", "gyudon", "oyakodon", "katsudon", "tempura_don", "negi_gyutan_don",
             // ご飯・汁物・茶碗蒸しなど
             "cooked_rice", "miso_soup", "tonjiru", "tonjiru_vegetables",
             "asari_miso", "ara_jiru", "kimo_sui", "chawanmushi", "zouni", "zenzai",
-            // 揚げ物・焼き物
+            "takenoko_gohan", "tai_meshi", "kasu_jiru",
+            // 揚げ物・焼き物・煮物・蒸し物
             "agedashi_tofu", "fried_agedashi_tofu", "takoyaki", "grilled_takoyaki",
             "negitako", "cheese_mentaiko_takoyaki",
             "shrimp_tempura", "squid_tempura", "pumpkin_tempura",
             "tonkatsu", "fried_tonkatsu", "gyukatsu", "fried_gyukatsu",
-            "yaki_onigiri", "yaki_mochi", "taiyaki",
+            "yaki_onigiri", "cheese_yaki_onigiri", "yaki_mochi", "kinako_mochi", "taiyaki",
             "okonomiyaki", "kabayaki", "katsu_toji", "isobe_yaki", "tamagoyaki", "chikuwa_tempura",
+            "salted_edamame", "buri_daikon", "asari_sake_mushi", "grilled_scallop",
             // 飲み物
-            "matcha", "green_tea", "hojicha", "genmaicha", "amazake", "hot_water");
+            "matcha", "green_tea", "hojicha", "genmaicha", "amazake", "hojicha_latte", "hot_water");
 
     /** 温かい料理候補だが、冷製として扱うもの。 */
     private static final Set<String> COLD_IDS = Set.of(

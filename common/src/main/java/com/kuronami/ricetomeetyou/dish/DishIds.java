@@ -13,7 +13,7 @@ import java.util.List;
  */
 public final class DishIds {
 
-    /** タグ dishes と同じ 121 品。 */
+    /** タグ dishes と同じ 133 品。 */
     public static final List<String> ALL = List.of(
             "salmon_nigiri", "matcha", "tonkotsu_ramen", "miso_ramen",
             "shrimp_tempura", "tempura_don", "yakitori_momo", "salt_grilled_salmon",
@@ -45,7 +45,10 @@ public final class DishIds {
             "nerikiri_asagao", "nerikiri_momiji", "nerikiri_tsubaki", "taiyaki",
             "dorayaki", "ichigo_daifuku", "sakura_mochi", "kakigori_matcha",
             "kakigori_azuki", "kakigori_ichigo", "youkan", "anmitsu",
-            "warabi_mochi"
+            "warabi_mochi",
+            "salted_edamame", "takenoko_gohan", "buri_daikon", "tai_meshi",
+            "asari_sake_mushi", "grilled_scallop", "uni_don", "kasu_jiru",
+            "kinako_mochi", "hojicha_latte", "negi_gyutan_don", "cheese_yaki_onigiri"
     );
 
     /** 料理の一覧には入らないが、MOD が食物として登録する品（いちご）。 */

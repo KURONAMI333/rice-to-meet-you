@@ -1,10 +1,112 @@
 {
   "variants": {
-    "waterlogged=false": {
-      "model": "rice_to_meet_you:block/clam"
-    },
-    "waterlogged=true": {
-      "model": "rice_to_meet_you:block/clam"
-    }
+    "count=1,waterlogged=false": [
+      {
+        "model": "rice_to_meet_you:block/clam_1",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_1",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_1",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_1",
+        "y": 270
+      }
+    ],
+    "count=1,waterlogged=true": [
+      {
+        "model": "rice_to_meet_you:block/clam_1",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_1",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_1",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_1",
+        "y": 270
+      }
+    ],
+    "count=2,waterlogged=false": [
+      {
+        "model": "rice_to_meet_you:block/clam_2",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_2",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_2",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_2",
+        "y": 270
+      }
+    ],
+    "count=2,waterlogged=true": [
+      {
+        "model": "rice_to_meet_you:block/clam_2",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_2",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_2",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_2",
+        "y": 270
+      }
+    ],
+    "count=3,waterlogged=false": [
+      {
+        "model": "rice_to_meet_you:block/clam_3",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_3",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_3",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_3",
+        "y": 270
+      }
+    ],
+    "count=3,waterlogged=true": [
+      {
+        "model": "rice_to_meet_you:block/clam_3",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_3",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_3",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/clam_3",
+        "y": 270
+      }
+    ]
   }
 }

@@ -29,10 +29,10 @@ class DeviceIngredientMotionTest {
 
     @Test
     void turnKindsLiftAndRotateAndSwitchToResultModel() {
-        assertFlip(DeviceKind.PAN, 0.50F, 0.15D, true);
-        assertFlip(DeviceKind.GRILL, 0.50F, 0.07D, true);
-        assertFlip(DeviceKind.TAKOYAKI_PLATE, 0.45F, 0.04D, true);
-        assertFlip(DeviceKind.TAIYAKI_MOLD, 0.55F, 0.09D, true);
+        assertFlip(DeviceKind.PAN, 0.50F, 0.15D);
+        assertFlip(DeviceKind.GRILL, 0.50F, 0.07D);
+        assertTakoyakiSpin(DeviceKind.TAKOYAKI_PLATE);
+        assertFlip(DeviceKind.TAIYAKI_MOLD, 0.50F, 0.09D);
         for (DeviceKind kind : new DeviceKind[]{
                 DeviceKind.PAN, DeviceKind.GRILL, DeviceKind.TAKOYAKI_PLATE, DeviceKind.TAIYAKI_MOLD}) {
             assertFalse(DeviceIngredientMotion.pose(kind, 0.10F).useResultModel(),
@@ -42,35 +42,81 @@ class DeviceIngredientMotionTest {
         }
     }
 
-    private static void assertFlip(DeviceKind kind, float resultAt, double minLift, boolean expectPitchFlip) {
+    private static void assertFlip(DeviceKind kind, float resultAt, double minLift) {
         double maxLift = 0.0D;
-        boolean sawPitch = false;
-        boolean sawRoll = false;
+        boolean sawFlip = false;
         for (int i = 0; i <= 200; i++) {
             float p = i / 200.0F;
             DeviceIngredientMotion.Pose pose = DeviceIngredientMotion.pose(kind, p);
             maxLift = Math.max(maxLift, pose.translateY());
-            if (Math.abs(pose.pitchDeg()) >= 45.0F) {
-                sawPitch = true;
+            float angle = turnAngle(kind, p);
+            if (Math.abs(angle) >= 90.0F) {
+                sawFlip = true;
             }
-            if (Math.abs(pose.rollDeg()) >= 45.0F) {
-                sawRoll = true;
+            float other = kind == DeviceKind.PAN ? pose.rollDeg() : pose.pitchDeg();
+            assertEquals(0.0F, other, 1e-4F, kind + " must turn on a single axis at p=" + p);
+            if (p <= 1.0F / 3.0F + 1e-4F || p >= 2.0F / 3.0F - 1e-4F) {
+                assertEquals(0.0F, angle, 1e-4F,
+                        kind + " must not flip outside the centre turn cycle at p=" + p);
             }
         }
         assertTrue(maxLift >= minLift, kind + " must lift off the surface (max lift " + maxLift + ")");
-        if (expectPitchFlip) {
-            assertTrue(sawPitch || sawRoll, kind + " must flip while turning");
-        }
+        assertTrue(sawFlip, kind + " must flip while turning");
+        float before = turnAngle(kind, 0.5F - 0.001F);
+        float after = turnAngle(kind, 0.5F + 0.001F);
+        assertTrue(Math.abs(wrapDeg(after - before)) < 5.0F,
+                kind + " flip must stay continuous across the switch (before=" + before + ", after=" + after + ")");
+        assertEquals(180.0F, Math.abs(wrapDeg(turnAngle(kind, 0.5F))), 1e-3F,
+                kind + " must pass through upside down at the switch");
         assertTrue(DeviceIngredientMotion.pose(kind, resultAt).useResultModel(),
                 kind + " must switch to the result model at " + resultAt);
         assertFalse(DeviceIngredientMotion.pose(kind, Math.max(0.0F, resultAt - 0.05F)).useResultModel(),
                 kind + " must not switch before " + resultAt);
         DeviceIngredientMotion.Pose end = DeviceIngredientMotion.pose(kind, 1.0F);
         assertEquals(0.0D, end.translateY(), 1e-4D, kind + " must land cleanly at p=1");
-        if (kind != DeviceKind.TAKOYAKI_PLATE) {
-            assertEquals(0.0F, end.pitchDeg(), 1e-3F, kind + " must end upright (pitch=0) at p=1");
-            assertEquals(0.0F, end.rollDeg(), 1e-3F, kind + " must end upright (roll=0) at p=1");
+        assertEquals(0.0F, end.pitchDeg(), 1e-3F, kind + " must end upright (pitch=0) at p=1");
+        assertEquals(0.0F, end.rollDeg(), 1e-3F, kind + " must end upright (roll=0) at p=1");
+    }
+
+    private static void assertTakoyakiSpin(DeviceKind kind) {
+        double maxLift = 0.0D;
+        boolean sawTumble = false;
+        for (int i = 0; i <= 200; i++) {
+            float p = i / 200.0F;
+            DeviceIngredientMotion.Pose pose = DeviceIngredientMotion.pose(kind, p);
+            maxLift = Math.max(maxLift, pose.translateY());
+            assertEquals(0.0F, pose.rollDeg(), 1e-4F, "TAKOYAKI_PLATE must spin on pitch only at p=" + p);
+            assertEquals(wrapDeg(360.0F * p), wrapDeg(pose.pitchDeg()), 1e-2F,
+                    "TAKOYAKI_PLATE pitch must follow 360*p at p=" + p);
+            if (Math.abs(pose.pitchDeg()) >= 90.0F && Math.abs(pose.pitchDeg()) <= 270.0F) {
+                sawTumble = true;
+            }
         }
+        assertTrue(maxLift >= 0.04D, kind + " must lift off the plate (max lift " + maxLift + ")");
+        assertTrue(sawTumble, kind + " must tumble past upside down");
+        assertFalse(DeviceIngredientMotion.pose(kind, 0.40F).useResultModel(),
+                kind + " must not switch before 0.45");
+        assertTrue(DeviceIngredientMotion.pose(kind, 0.45F).useResultModel(),
+                kind + " must switch to the result model at 0.45");
+        DeviceIngredientMotion.Pose end = DeviceIngredientMotion.pose(kind, 1.0F);
+        assertEquals(0.0D, end.translateY(), 1e-4D, kind + " must land cleanly at p=1");
+        assertEquals(0.0F, wrapDeg(end.pitchDeg()), 1e-3F, kind + " must end upright at p=1");
+    }
+
+    private static float turnAngle(DeviceKind kind, float p) {
+        DeviceIngredientMotion.Pose pose = DeviceIngredientMotion.pose(kind, p);
+        return kind == DeviceKind.PAN ? pose.pitchDeg() : pose.rollDeg();
+    }
+
+    private static float wrapDeg(float deg) {
+        float d = deg % 360.0F;
+        if (d >= 180.0F) {
+            d -= 360.0F;
+        }
+        if (d < -180.0F) {
+            d += 360.0F;
+        }
+        return d;
     }
 
     @Test

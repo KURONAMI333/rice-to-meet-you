@@ -59,7 +59,7 @@ public final class PrepTableActions {
             new Row(Held.MATERIAL, true, Hit.TOOL, Action.PLACE_MATERIAL),
             new Row(Held.MATERIAL, true, Hit.VESSEL, Action.NONE),
             // 道具を持つ（包丁はタグで受ける）
-            new Row(Held.TOOL, false, Hit.EMPTY, Action.NONE),
+            new Row(Held.TOOL, false, Hit.EMPTY, Action.PLACE_TOOL),
             new Row(Held.TOOL, false, Hit.MATERIAL, Action.START_WORK),
             new Row(Held.TOOL, false, Hit.SECOND, Action.NONE),
             new Row(Held.TOOL, true, Hit.SECOND, Action.PLACE_TOOL),

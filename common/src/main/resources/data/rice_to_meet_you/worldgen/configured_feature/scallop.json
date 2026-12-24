@@ -2,13 +2,39 @@
   "type": "minecraft:simple_block",
   "config": {
     "to_place": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "rice_to_meet_you:scallop",
-        "Properties": {
-          "waterlogged": "true"
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "rice_to_meet_you:scallop",
+            "Properties": {
+              "count": "1",
+              "waterlogged": "true"
+            }
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "rice_to_meet_you:scallop",
+            "Properties": {
+              "count": "2",
+              "waterlogged": "true"
+            }
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "Name": "rice_to_meet_you:scallop",
+            "Properties": {
+              "count": "3",
+              "waterlogged": "true"
+            }
+          },
+          "weight": 3
         }
-      }
+      ]
     }
   }
 }

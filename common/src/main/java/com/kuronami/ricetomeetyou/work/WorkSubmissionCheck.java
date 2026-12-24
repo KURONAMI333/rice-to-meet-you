@@ -8,7 +8,7 @@ import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
  * サーバーが知っている情報だけで、手作業の完了申告があり得るかを検査する。
  *
  * <p>サーバーは開始時に針の数と配置を作って送っており、開始時刻も覚えている。正直なクライアントは
- * 針の数だけ結果を返し、最後の針を叩くまでに最短でも「最後の針の時刻 − GREAT で進む分」かかる。
+ * 針の数だけ結果を返し、全針を終えるまでに {@link #shortestWaitMillis} の下限以上の時間がかかる。
  * サーバーの時計はクライアントの時計より必ず後（開始はパケット送信の前）なので、この下限を下回る
  * 申告は物理的にあり得ない。通信の遅れは経過時間を増やす方向にしか効かないが、針表示の組み立ての
  * 遅れを見込んで {@link #TOLERANCE_MILLIS} だけ緩める。
@@ -27,6 +27,14 @@ public final class WorkSubmissionCheck {
     private WorkSubmissionCheck() {
     }
 
+    public static long shortestWaitMillis(int needleCount, long totalMillis) {
+        if (needleCount <= 0) {
+            return 0L;
+        }
+        long base = Math.max(400L * needleCount, Math.round(Math.max(1L, totalMillis) * 0.35D));
+        return Math.max(0L, base - TOLERANCE_MILLIS);
+    }
+
     public static boolean plausible(int needleCount, long totalMillis, long startedMillis,
                                     List<CheckOutcome> outcomes, long nowMillis) {
         if (outcomes == null || outcomes.size() != needleCount) {
@@ -40,10 +48,6 @@ public final class WorkSubmissionCheck {
         if (needleCount <= 0) {
             return true;
         }
-        long total = Math.max(1L, totalMillis);
-        long lastNeedleMillis = total;
-        long mostAdvance = Math.round((double) GREAT_ADVANCE_FRACTION * needleCount * total);
-        long shortestMillis = Math.max(0L, lastNeedleMillis - mostAdvance - TOLERANCE_MILLIS);
-        return nowMillis - startedMillis >= shortestMillis;
+        return nowMillis - startedMillis >= shortestWaitMillis(needleCount, totalMillis);
     }
 }

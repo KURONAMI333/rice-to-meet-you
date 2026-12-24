@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:hojicha_leaves"
+    },
+    {
+      "item": "rice_to_meet_you:soy_milk"
+    },
+    {
+      "item": "rice_to_meet_you:hot_water"
+    }
+  ],
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:hojicha_latte",
+    "count": 1
+  },
+  "duration": 120,
+  "requires_hand_work": false,
+  "result_carries_quality": true
+}

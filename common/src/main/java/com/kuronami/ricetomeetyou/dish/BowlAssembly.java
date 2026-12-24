@@ -75,6 +75,10 @@ public final class BowlAssembly {
         for (FixedDish dish : P5eDishes.ALL) {
             ids.add(dish.id());
         }
+        // 丼の上で組み上げる追加メニュー（ウニ丼・ねぎ塩牛タン丼）。
+        for (FixedDish dish : R12Dishes.BOWL_ASSEMBLED) {
+            ids.add(dish.id());
+        }
         return Collections.unmodifiableSet(ids);
     }
 

@@ -806,7 +806,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             return table.tool().isEmpty() ? PrepTableActions.Hit.EMPTY : PrepTableActions.Hit.TOOL;
         }
         if (inSecondArea(state.getValue(HORIZONTAL_FACING), localX, localZ)) {
-            return PrepTableActions.Hit.SECOND;
+            return table.material().isEmpty() ? PrepTableActions.Hit.EMPTY : PrepTableActions.Hit.SECOND;
         }
         return table.material().isEmpty() ? PrepTableActions.Hit.EMPTY : PrepTableActions.Hit.MATERIAL;
     }

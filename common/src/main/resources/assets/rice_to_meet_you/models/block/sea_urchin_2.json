@@ -1,0 +1,406 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rice_to_meet_you:block/sea_urchin",
+    "sea_urchin": "rice_to_meet_you:block/sea_urchin"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        6,
+        3,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        0.8,
+        4
+      ],
+      "to": [
+        7.5,
+        1.6,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0.8,
+        1.5
+      ],
+      "to": [
+        5,
+        1.6,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        3,
+        4
+      ],
+      "to": [
+        5,
+        4.6,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        2.3,
+        2.2,
+        4
+      ],
+      "to": [
+        6.7,
+        3,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2.2,
+        2.3
+      ],
+      "to": [
+        5,
+        3,
+        6.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        0,
+        10
+      ],
+      "to": [
+        13,
+        3,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        0.8,
+        11
+      ],
+      "to": [
+        14.5,
+        1.6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        0.8,
+        8.5
+      ],
+      "to": [
+        12,
+        1.6,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        3,
+        11
+      ],
+      "to": [
+        12,
+        4.6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        9.3,
+        2.2,
+        11
+      ],
+      "to": [
+        13.7,
+        3,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        2.2,
+        9.3
+      ],
+      "to": [
+        12,
+        3,
+        13.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sea_urchin"
+        },
+        "south": {
+          "texture": "#sea_urchin"
+        },
+        "west": {
+          "texture": "#sea_urchin"
+        },
+        "east": {
+          "texture": "#sea_urchin"
+        },
+        "up": {
+          "texture": "#sea_urchin"
+        },
+        "down": {
+          "texture": "#sea_urchin",
+          "cullface": "down"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

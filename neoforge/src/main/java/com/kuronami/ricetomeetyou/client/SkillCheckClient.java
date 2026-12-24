@@ -210,9 +210,7 @@ public final class SkillCheckClient {
             return Math.max(1L, activeWork.totalMillis());
         }
         long total = Math.max(1L, activeWork.totalMillis());
-        long mostAdvance = Math.round((double) WorkSubmissionCheck.GREAT_ADVANCE_FRACTION * steps * total);
-        long shortest = Math.max(0L, total - mostAdvance - WorkSubmissionCheck.TOLERANCE_MILLIS);
-        return shortest + SERVER_TIME_SAFETY_MILLIS;
+        return WorkSubmissionCheck.shortestWaitMillis(steps, total) + SERVER_TIME_SAFETY_MILLIS;
     }
 
     private static void cancelActive() {
@@ -553,13 +551,14 @@ public final class SkillCheckClient {
         CookingPlateGame game = activeGame;
         int shakeX = 0;
         int frameV = 0;
-        if (game != null && game.lastOutcome() != null && game.lastHitAgeSeconds() < STAMP_DURATION_SECONDS) {
-            float t = game.lastHitAgeSeconds() / STAMP_DURATION_SECONDS;
-            if (game.lastOutcome() == CheckOutcome.GREAT) {
+        if (game != null) {
+            if (game.greatFlashSeconds() > 0.0F) {
                 frameV = 40;
-            } else if (game.lastOutcome() == CheckOutcome.MISS) {
+            }
+            if (game.missShakeSeconds() > 0.0F) {
                 frameV = 80;
-                shakeX = Math.round((float) Math.sin(t * Math.PI * 6.0D) * (1.0F - t) * 3.0F);
+                float t = game.missShakeSeconds() / 0.28F;
+                shakeX = Math.round((float) Math.sin(t * Math.PI * 4.0D) * t * 3.0F);
             }
         }
 
@@ -614,7 +613,7 @@ public final class SkillCheckClient {
         drawZoneHighlight(g, trackX, plateY + 11, 14, 0.5F, game.zoneHalfWidth(), game.greatHalfWidth());
         // Center hairline
         g.fill(trackX + 49, plateY + 11, trackX + 51, plateY + 25, 0xCCFFF2B2);
-        float p = Math.max(0.0F, Math.min(0.62F, game.cursorPos()));
+        float p = Math.max(0.0F, Math.min(0.64F, game.cursorPos()));
         int leftX = trackX + Math.round(p * TRACK_W) - 6;
         int rightX = trackX + Math.round((1.0F - p) * TRACK_W);
         blitAtlas(g, leftX, plateY + 8, 152, 80, 6, 20);
@@ -688,6 +687,8 @@ public final class SkillCheckClient {
         g.fill(zMin, plateY + 10, zMax, plateY + 12, 0xFFE6A23C);
         g.fill(zMin, plateY + 24, zMax, plateY + 26, 0xFFE6A23C);
         g.fill(gMin, plateY + 10, gMax, plateY + 26, 0x66FFF1A0);
+        int landX = trackX + Math.round(Math.max(0.0F, Math.min(1.0F, game.releaseLandingPos())) * TRACK_W);
+        g.fill(landX - 1, plateY + 12, landX + 1, plateY + 24, 0x99FFFFFF);
         int cx = trackX + Math.round(Math.max(0.0F, Math.min(1.0F, game.cursorPos())) * TRACK_W);
         blitAtlas(g, cx - 2, plateY + 9, 176, 80, 5, 18);
     }

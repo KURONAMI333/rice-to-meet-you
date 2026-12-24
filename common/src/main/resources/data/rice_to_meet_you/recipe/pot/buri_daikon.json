@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:yellowtail_fillet"
+    },
+    {
+      "item": "rice_to_meet_you:daikon"
+    },
+    {
+      "item": "rice_to_meet_you:soy_sauce"
+    }
+  ],
+  "water": 250,
+  "result": {
+    "id": "rice_to_meet_you:buri_daikon",
+    "count": 1
+  },
+  "duration": 200,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

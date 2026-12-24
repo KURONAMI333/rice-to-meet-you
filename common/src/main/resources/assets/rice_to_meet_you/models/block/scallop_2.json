@@ -1,0 +1,208 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rice_to_meet_you:block/scallop_shell",
+    "scallop_shell": "rice_to_meet_you:block/scallop_shell"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        0,
+        3
+      ],
+      "to": [
+        8,
+        1.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallop_shell"
+        },
+        "south": {
+          "texture": "#scallop_shell"
+        },
+        "west": {
+          "texture": "#scallop_shell"
+        },
+        "east": {
+          "texture": "#scallop_shell"
+        },
+        "up": {
+          "texture": "#scallop_shell"
+        },
+        "down": {
+          "texture": "#scallop_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        1.5,
+        3.5
+      ],
+      "to": [
+        7,
+        2.7,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallop_shell"
+        },
+        "south": {
+          "texture": "#scallop_shell"
+        },
+        "west": {
+          "texture": "#scallop_shell"
+        },
+        "east": {
+          "texture": "#scallop_shell"
+        },
+        "up": {
+          "texture": "#scallop_shell"
+        },
+        "down": {
+          "texture": "#scallop_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2.7,
+        1.5
+      ],
+      "to": [
+        5.5,
+        3.4,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallop_shell"
+        },
+        "south": {
+          "texture": "#scallop_shell"
+        },
+        "west": {
+          "texture": "#scallop_shell"
+        },
+        "east": {
+          "texture": "#scallop_shell"
+        },
+        "up": {
+          "texture": "#scallop_shell"
+        },
+        "down": {
+          "texture": "#scallop_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        0,
+        7.5
+      ],
+      "to": [
+        14.5,
+        1.5,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallop_shell"
+        },
+        "south": {
+          "texture": "#scallop_shell"
+        },
+        "west": {
+          "texture": "#scallop_shell"
+        },
+        "east": {
+          "texture": "#scallop_shell"
+        },
+        "up": {
+          "texture": "#scallop_shell"
+        },
+        "down": {
+          "texture": "#scallop_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        9.5,
+        1.5,
+        8
+      ],
+      "to": [
+        13.5,
+        2.7,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallop_shell"
+        },
+        "south": {
+          "texture": "#scallop_shell"
+        },
+        "west": {
+          "texture": "#scallop_shell"
+        },
+        "east": {
+          "texture": "#scallop_shell"
+        },
+        "up": {
+          "texture": "#scallop_shell"
+        },
+        "down": {
+          "texture": "#scallop_shell",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        2.7,
+        6
+      ],
+      "to": [
+        12.5,
+        3.4,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallop_shell"
+        },
+        "south": {
+          "texture": "#scallop_shell"
+        },
+        "west": {
+          "texture": "#scallop_shell"
+        },
+        "east": {
+          "texture": "#scallop_shell"
+        },
+        "up": {
+          "texture": "#scallop_shell"
+        },
+        "down": {
+          "texture": "#scallop_shell",
+          "cullface": "down"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.device;
 
 import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
+import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModParticles;
 
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.alchemy.Potions;
+//? if >=1.21 {
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.core.component.DataComponents;
+//?} else {
+/*import net.minecraft.world.item.alchemy.PotionUtils;
+*///?}
 //? if >=1.21 && <1.21.11 {
 import net.minecraft.world.ItemInteractionResult;
 //?} else {
@@ -191,6 +199,36 @@ public class DeviceBlock extends Block implements EntityBlock {
             return ItemInteractionResult.SUCCESS;
             //?}
         }
+        if (this.kind == DeviceKind.POT && stack.is(Items.GLASS_BOTTLE) && device.isHeated()
+                && DeviceBlockEntity.WATER_ID.equals(device.fluidId())
+                && device.waterAmount() >= 250 && allInputsEmpty(device)) {
+            // 鍋が加熱済みで水が250mB以上あるとき、水の瓶をすくって湯を得る。
+            if (!level.isClientSide()) {
+                device.drainWater(250, false);
+                com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack, 1, player);
+                giveToPlayer(player, new ItemStack(ModItems.HOT_WATER.get()));
+                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
+            //? if >=1.21.11 {
+            /* return InteractionResult.SUCCESS;
+            *///?} else {
+            return ItemInteractionResult.SUCCESS;
+            //?}
+        }
+        if (this.kind.holdsWater() && isWaterBottle(stack) && device.fillWater(250, true) == 250) {
+            // 水を持つ器具に水の瓶を右クリックすると250mBの水が入り、空の瓶が戻る。
+            if (!level.isClientSide()) {
+                device.fillWater(250, false);
+                com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack, 1, player);
+                giveToPlayer(player, new ItemStack(Items.GLASS_BOTTLE));
+                level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
+            //? if >=1.21.11 {
+            /* return InteractionResult.SUCCESS;
+            *///?} else {
+            return ItemInteractionResult.SUCCESS;
+            //?}
+        }
         if (!stack.isEmpty() && !stack.is(Items.BUCKET) && device.acceptsPlayerInput(stack)) {
             int slot = DeviceBlockEntity.INPUT_A;
             while (slot < DeviceBlockEntity.OUTPUT && !device.stackInSlot(slot).isEmpty()) {
@@ -276,6 +314,27 @@ public class DeviceBlock extends Block implements EntityBlock {
             }
         }
         return InteractionResult.PASS;
+    }
+
+    private static boolean allInputsEmpty(DeviceBlockEntity device) {
+        for (int slot = DeviceBlockEntity.INPUT_A; slot < DeviceBlockEntity.OUTPUT; slot++) {
+            if (!device.stackInSlot(slot).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isWaterBottle(ItemStack stack) {
+        if (!stack.is(Items.POTION)) {
+            return false;
+        }
+        //? if >=1.21 {
+        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+        return contents != null && contents.is(Potions.WATER);
+        //?} else {
+        /*return PotionUtils.getPotion(stack) == Potions.WATER;
+        *///?}
     }
 
     private static int retrievalSlot(DeviceBlockEntity device) {

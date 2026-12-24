@@ -236,6 +236,47 @@ public class PrepTableGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void normalRightClickPlacesToolOnEmptyTable(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        face(helper, local, Direction.SOUTH);
+        BlockState state = helper.getBlockState(local);
+        ItemStack held = new ItemStack(ModItems.KNIFE.get(), 2);
+        Player player = mockPlayer(helper, held, false);
+        ItemInteractionResult result = state.useItemOn(held, helper.getLevel(), player,
+                InteractionHand.MAIN_HAND, hitAt(absolute, false, Direction.SOUTH));
+        check(helper, result == ItemInteractionResult.SUCCESS,
+                "normal right-click did not place a tool on the empty table");
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        check(helper, PrepTags.isKnife(table.tool()), "the knife was not placed on the table");
+        check(helper, table.tool().getCount() == 1, "more than one knife was placed");
+        check(helper, held.getCount() == 1, "the hand stack was not reduced by exactly one");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void normalRightClickOnSecondAreaOfEmptyTablePlacesTool(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 1, 1);
+        BlockPos absolute = helper.absolutePos(local);
+        face(helper, local, Direction.SOUTH);
+        BlockState state = helper.getBlockState(local);
+        ItemStack held = new ItemStack(ModItems.KNIFE.get(), 2);
+        Player player = mockPlayer(helper, held, false);
+        BlockHitResult secondArea = new BlockHitResult(
+                new Vec3(absolute.getX() + 0.5D, absolute.getY() + 1.0D, absolute.getZ() + 0.875D),
+                Direction.UP, absolute, false);
+        ItemInteractionResult result = state.useItemOn(held, helper.getLevel(), player,
+                InteractionHand.MAIN_HAND, secondArea);
+        check(helper, result == ItemInteractionResult.SUCCESS,
+                "second area of an empty table did not behave like an empty table");
+        PrepTableBlockEntity table = helper.getBlockEntity(local);
+        check(helper, PrepTags.isKnife(table.tool()), "the knife was not placed from the second area");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void tableKnifeAndBareHandStartCutting(GameTestHelper helper) {
         for (int x = 0; x < 4; x++) {
             face(helper, new BlockPos(x, 1, 1), Direction.SOUTH);
@@ -434,7 +475,7 @@ public class PrepTableGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void actionTableRow17(GameTestHelper helper) { row(helper, Held.TOOL, false, Hit.EMPTY, Action.NONE); }
+    public static void actionTableRow17(GameTestHelper helper) { row(helper, Held.TOOL, false, Hit.EMPTY, Action.PLACE_TOOL); }
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")

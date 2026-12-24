@@ -955,5 +955,17 @@
   "advancements.rice_to_meet_you.rice.japanese_room.title": "Scent of Rush Mats",
   "advancements.rice_to_meet_you.rice.japanese_room.description": "Furnish a tranquil Japanese room with tatami, cushions, or a low table.",
   "advancements.rice_to_meet_you.rice.yatai_shop.title": "Raising the Shop Curtain",
-  "advancements.rice_to_meet_you.rice.yatai_shop.description": "Hang a noren, light red lanterns, and open your own yatai stall."
+  "advancements.rice_to_meet_you.rice.yatai_shop.description": "Hang a noren, light red lanterns, and open your own yatai stall.",
+  "item.rice_to_meet_you.salted_edamame": "Salted Edamame",
+  "item.rice_to_meet_you.takenoko_gohan": "Bamboo Shoot Rice",
+  "item.rice_to_meet_you.buri_daikon": "Buri Daikon",
+  "item.rice_to_meet_you.tai_meshi": "Sea Bream Rice",
+  "item.rice_to_meet_you.asari_sake_mushi": "Sake-Steamed Clams",
+  "item.rice_to_meet_you.grilled_scallop": "Grilled Scallop",
+  "item.rice_to_meet_you.uni_don": "Sea Urchin Bowl",
+  "item.rice_to_meet_you.kasu_jiru": "Sake Lees Soup",
+  "item.rice_to_meet_you.kinako_mochi": "Kinako Mochi",
+  "item.rice_to_meet_you.hojicha_latte": "Hojicha Latte",
+  "item.rice_to_meet_you.negi_gyutan_don": "Scallion Beef Tongue Bowl",
+  "item.rice_to_meet_you.cheese_yaki_onigiri": "Cheese Grilled Onigiri"
 }

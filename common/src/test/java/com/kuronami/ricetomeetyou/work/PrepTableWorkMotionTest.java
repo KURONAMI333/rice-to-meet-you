@@ -52,16 +52,16 @@ class PrepTableWorkMotionTest {
                 PrepTableWorkMotion.FormedPose pose = PrepTableWorkMotion.formedPose(mode, p);
                 assertFiniteBounded(pose);
                 minScaleY = Math.min(minScaleY, pose.scaleY());
-                if (pose.scaleY() < 0.86F && !compressed) {
+                if (pose.scaleY() < 0.975F && !compressed) {
                     compressed = true;
                     compressions++;
                 }
-                if (pose.scaleY() > 0.98F && compressed) {
+                if (pose.scaleY() > 0.99F && compressed) {
                     compressed = false;
                     recoveries++;
                 }
             }
-            assertTrue(minScaleY <= 0.83F, "squeeze must compress scaleY to about 0.82: " + minScaleY);
+            assertTrue(minScaleY <= 0.951F, "squeeze must compress scaleY to about 0.95: " + minScaleY);
             assertTrue(compressions >= PrepTableWorkMotion.GRIP_CYCLES,
                     "must squeeze once per beat, saw " + compressions);
             assertTrue(recoveries >= PrepTableWorkMotion.GRIP_CYCLES,
@@ -105,7 +105,10 @@ class PrepTableWorkMotionTest {
         assertEquals(0.22F, moldEnd.translateY(), 1e-4F, "mold rises cleanly away");
         PrepTableWorkMotion.FormedPose moldSqueezed = PrepTableWorkMotion.formedPose(
                 PrepTableWorkMotion.GripMode.MOLD, 0.55F);
-        assertTrue(moldSqueezed.scaleY() < 0.9F, "sweet compresses while the mold presses");
+        assertTrue(moldSqueezed.scaleY() < 0.96F, "sweet compresses while the mold presses");
+        assertEquals(0.95F, moldSqueezed.scaleY(), 1e-3F, "mold press squash settles at 5 percent");
+        assertTrue(moldSqueezed.scaleX() > 1.02F && moldSqueezed.scaleX() <= 1.03F,
+                "mold press spreads sideways subtly");
     }
 
     @Test
@@ -131,14 +134,10 @@ class PrepTableWorkMotionTest {
         assertEquals(3, PrepTableWorkMotion.cutSliceCount(0.75F));
         assertEquals(3, PrepTableWorkMotion.cutSliceCount(1.0F));
 
-        assertEquals(1.0F, PrepTableWorkMotion.cutMainScaleX(0.0F), 1e-4F);
-        assertEquals(0.55F, PrepTableWorkMotion.cutMainScaleX(1.0F), 1e-4F);
-        float prevScale = 1.0F;
-        for (int i = 1; i <= 50; i++) {
-            float scale = PrepTableWorkMotion.cutMainScaleX(i / 50.0F);
-            assertTrue(scale <= prevScale + 1e-6F, "main piece shrinks as slices are cut off");
-            assertTrue(scale >= 0.55F - 1e-6F);
-            prevScale = scale;
+        for (int i = 0; i <= 50; i++) {
+            float p = i / 50.0F;
+            assertEquals(1.0F, PrepTableWorkMotion.cutMainScaleX(p), 1e-4F,
+                    "main fish never shrinks sideways at p=" + p);
         }
 
         float previousOffset = PrepTableWorkMotion.cutSliceOffsetX(0);
@@ -176,11 +175,11 @@ class PrepTableWorkMotionTest {
                 && Float.isFinite(pose.scaleY()) && Float.isFinite(pose.scaleZ())
                 && Float.isFinite(pose.rollDeg()) && Float.isFinite(pose.pitchDeg()),
                 "formed pose must stay finite");
-        assertTrue(Math.abs(pose.translateY()) <= 0.15F, "formed lift stays near the board");
-        assertTrue(pose.scaleX() > 0.7F && pose.scaleX() < 1.3F, "formed XZ scale stays bounded");
-        assertTrue(pose.scaleY() > 0.7F && pose.scaleY() < 1.3F, "formed Y scale stays bounded");
-        assertTrue(pose.scaleZ() > 0.7F && pose.scaleZ() < 1.3F, "formed Z scale stays bounded");
-        assertTrue(Math.abs(pose.rollDeg()) <= 16.0F, "wrist roll stays within +-14 degrees");
-        assertTrue(Math.abs(pose.pitchDeg()) <= 8.0F, "wrist pitch stays subtle");
+        assertTrue(Math.abs(pose.translateY()) <= 0.02F, "formed lift stays near the board");
+        assertTrue(pose.scaleX() >= 0.99F && pose.scaleX() <= 1.031F, "formed X scale stays subtle");
+        assertTrue(pose.scaleY() >= 0.949F && pose.scaleY() <= 1.03F, "formed Y scale stays subtle");
+        assertTrue(pose.scaleZ() >= 0.99F && pose.scaleZ() <= 1.031F, "formed Z scale stays subtle");
+        assertTrue(Math.abs(pose.rollDeg()) <= 4.1F, "wrist roll stays within +-4 degrees");
+        assertTrue(Math.abs(pose.pitchDeg()) <= 4.1F, "wrist pitch stays within +-4 degrees");
     }
 }

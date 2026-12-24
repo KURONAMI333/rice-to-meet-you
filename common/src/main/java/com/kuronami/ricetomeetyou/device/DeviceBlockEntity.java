@@ -121,6 +121,11 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return !below.hasProperty(BlockStateProperties.LIT) || below.getValue(BlockStateProperties.LIT);
     }
 
+    public boolean isHeated() {
+        DeviceKind kind = this.deviceKind();
+        return kind != null && kind.needsHeat() && this.hasHeatSource();
+    }
+
     public boolean hasSkyAccess() {
         // 真上に光を遮る物が無い（高さマップの最上の遮る物より上にある）。光の計算を待たずに決まる
         return this.level != null

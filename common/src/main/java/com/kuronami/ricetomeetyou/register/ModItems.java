@@ -860,6 +860,32 @@ public final class ModItems {
     public static final RegistryHolder<Item> WARABI_MOCHI = ITEMS.register("warabi_mochi",
             () -> new DishItem(new Item.Properties()));
 
+    // 定番和食の追加メニュー（12品）
+    public static final RegistryHolder<Item> SALTED_EDAMAME = ITEMS.register("salted_edamame",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> TAKENOKO_GOHAN = ITEMS.register("takenoko_gohan",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> BURI_DAIKON = ITEMS.register("buri_daikon",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> TAI_MESHI = ITEMS.register("tai_meshi",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> ASARI_SAKE_MUSHI = ITEMS.register("asari_sake_mushi",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> GRILLED_SCALLOP = ITEMS.register("grilled_scallop",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> UNI_DON = ITEMS.register("uni_don",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> KASU_JIRU = ITEMS.register("kasu_jiru",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> KINAKO_MOCHI = ITEMS.register("kinako_mochi",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> HOJICHA_LATTE = ITEMS.register("hojicha_latte",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> NEGI_GYUTAN_DON = ITEMS.register("negi_gyutan_don",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> CHEESE_YAKI_ONIGIRI = ITEMS.register("cheese_yaki_onigiri",
+            () -> new DishItem(new Item.Properties()));
+
     // 和食の料理帳（Kuronami's Guide 連携のガイドブック。未導入時は案内だけ出す）
     public static final RegistryHolder<Item> WASHOKU_GUIDE = ITEMS.register("washoku_guide",
             () -> new WashokuGuideItem(new Item.Properties().stacksTo(1)));

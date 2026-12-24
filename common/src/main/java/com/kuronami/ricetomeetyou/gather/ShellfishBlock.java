@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
@@ -35,6 +36,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 水に沈めて置ける（waterlogged）ので、水中でも空気の穴が開かない。
  */
 public final class ShellfishBlock extends BushBlock implements SimpleWaterloggedBlock {
+
+    public static final IntegerProperty COUNT = IntegerProperty.create("count", 1, 3);
 
     //? if <1.21 {
     /*// 1.20.1 はブロックの MapCodec を持たない。
@@ -86,6 +89,7 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
         super(properties);
         this.kind = kind;
         this.registerDefaultState(this.stateDefinition.any()
+                .setValue(COUNT, 1)
                 .setValue(BlockStateProperties.WATERLOGGED, Boolean.FALSE));
     }
 
@@ -102,12 +106,27 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
     //?}
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(COUNT);
         builder.add(BlockStateProperties.WATERLOGGED);
     }
 
+    @Override
+    public boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
+        return !context.isSecondaryUseActive()
+                && context.getItemInHand().is(this.asItem())
+                && state.getValue(COUNT) < 3;
+    }
+
     public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState clicked = context.getLevel().getBlockState(context.getClickedPos());
+        if (clicked.is(this)) {
+            // 同じ貝・ウニへの追加配置は個数を1増やす（sea_pickle と同じ）。
+            return clicked.setValue(COUNT, clicked.getValue(COUNT) + 1);
+        }
         boolean water = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
-        return this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, water);
+        return this.defaultBlockState()
+                .setValue(COUNT, 1)
+                .setValue(BlockStateProperties.WATERLOGGED, water);
     }
 
     public FluidState getFluidState(BlockState state) {
@@ -160,7 +179,7 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
     //?}
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return BlockModelVoxelShapes.forModel(this.kind.getSerializedName());
+        return BlockModelVoxelShapes.forModel(this.kind.getSerializedName() + "_" + state.getValue(COUNT));
     }
 
     // 薄い貝殻は下へ影を落とさない。水に浸かっている間は水と同じく光を弱める。

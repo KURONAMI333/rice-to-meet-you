@@ -1,0 +1,14 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": {
+    "tag": "rice_to_meet_you:mochi"
+  },
+  "second": {
+    "item": "rice_to_meet_you:kinako"
+  },
+  "part_quality": true,
+  "result": {
+    "id": "rice_to_meet_you:kinako_mochi",
+    "count": 1
+  }
+}

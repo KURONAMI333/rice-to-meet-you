@@ -955,5 +955,17 @@
   "advancements.rice_to_meet_you.rice.japanese_room.title": "畳の香る座敷",
   "advancements.rice_to_meet_you.rice.japanese_room.description": "畳や座布団、座卓を整え、くつろぎの和室をしつらえる",
   "advancements.rice_to_meet_you.rice.yatai_shop.title": "暖簾を掲げる夜",
-  "advancements.rice_to_meet_you.rice.yatai_shop.description": "屋台や暖簾、赤提灯を整え、自分の店を開く"
+  "advancements.rice_to_meet_you.rice.yatai_shop.description": "屋台や暖簾、赤提灯を整え、自分の店を開く",
+  "item.rice_to_meet_you.salted_edamame": "塩ゆで枝豆",
+  "item.rice_to_meet_you.takenoko_gohan": "たけのこご飯",
+  "item.rice_to_meet_you.buri_daikon": "ぶり大根",
+  "item.rice_to_meet_you.tai_meshi": "鯛めし",
+  "item.rice_to_meet_you.asari_sake_mushi": "アサリの酒蒸し",
+  "item.rice_to_meet_you.grilled_scallop": "ホタテの浜焼き",
+  "item.rice_to_meet_you.uni_don": "ウニ丼",
+  "item.rice_to_meet_you.kasu_jiru": "粕汁",
+  "item.rice_to_meet_you.kinako_mochi": "きな粉餅",
+  "item.rice_to_meet_you.hojicha_latte": "ほうじ茶ラテ",
+  "item.rice_to_meet_you.negi_gyutan_don": "ねぎ塩牛タン丼",
+  "item.rice_to_meet_you.cheese_yaki_onigiri": "チーズ焼きおにぎり"
 }

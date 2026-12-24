@@ -2,8 +2,12 @@
   "feature": "rice_to_meet_you:clam_shallow",
   "placement": [
     {
+      "type": "minecraft:rarity_filter",
+      "chance": 10
+    },
+    {
       "type": "minecraft:count",
-      "count": 4
+      "count": 1
     },
     {
       "type": "minecraft:in_square"
@@ -26,7 +30,8 @@
             "state": {
               "Name": "rice_to_meet_you:clam",
               "Properties": {
-                "waterlogged": "true"
+                "waterlogged": true,
+                "count": "1"
               }
             }
           }

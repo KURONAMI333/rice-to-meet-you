@@ -61,10 +61,12 @@ public final class CreativeTabOrder {
 
     private static final Set<String> DISH_RICE_SOUP = Set.of(
             "cooked_rice", "tempura_don", "kaisendon", "unadon", "gyudon", "oyakodon", "katsudon",
+            "uni_don", "negi_gyutan_don", "takenoko_gohan", "tai_meshi",
             "salt_onigiri", "salmon_onigiri", "tunamayo_onigiri", "mentaiko_onigiri",
-            "kombu_onigiri", "okaka_onigiri", "shigure_onigiri", "yaki_onigiri",
+            "kombu_onigiri", "okaka_onigiri", "shigure_onigiri", "yaki_onigiri", "cheese_yaki_onigiri",
             "salmon_chazuke", "mentaiko_chazuke",
-            "miso_soup", "tonjiru", "ara_jiru", "asari_miso", "kimo_sui", "zouni", "chawanmushi");
+            "miso_soup", "tonjiru", "ara_jiru", "asari_miso", "kimo_sui", "zouni", "chawanmushi",
+            "kasu_jiru");
 
     private static final Set<String> DISH_GRILLED_FRIED_SIDES = Set.of(
             "shrimp_tempura", "squid_tempura", "pumpkin_tempura", "kakiage",
@@ -78,18 +80,19 @@ public final class CreativeTabOrder {
             "yakitori_sunagimo", "yakitori_sunagimo_tare",
             "yakitori_hatsu", "yakitori_hatsu_tare",
             "salt_grilled_salmon", "salt_grilled_mackerel", "saikyo_grilled_salmon",
-            "grilled_beef_tongue", "dashimaki_tamago",
+            "grilled_beef_tongue", "dashimaki_tamago", "buri_daikon", "grilled_scallop",
             "takoyaki", "negitako", "cheese_mentaiko_takoyaki", "okonomiyaki",
-            "hiyayakko", "yuba_sashi", "itawasa", "ika_shiozuke");
+            "hiyayakko", "yuba_sashi", "itawasa", "ika_shiozuke",
+            "salted_edamame", "asari_sake_mushi");
 
     private static final Set<String> DISH_SWEETS_DRINKS = Set.of(
             "sanshoku_dango", "mitarashi_dango", "kinako_dango", "an_dango",
             "matcha_dango", "tsukimi_dango",
-            "daifuku", "ichigo_daifuku", "sakura_mochi", "yaki_mochi", "isobe_yaki",
+            "daifuku", "ichigo_daifuku", "sakura_mochi", "yaki_mochi", "isobe_yaki", "kinako_mochi",
             "ohagi", "zenzai", "taiyaki", "dorayaki", "youkan", "anmitsu", "warabi_mochi",
             "nerikiri_sakura", "nerikiri_asagao", "nerikiri_momiji", "nerikiri_tsubaki",
             "kakigori_matcha", "kakigori_azuki", "kakigori_ichigo",
-            "green_tea", "hojicha", "genmaicha", "matcha", "amazake", "sake");
+            "green_tea", "hojicha", "genmaicha", "matcha", "amazake", "hojicha_latte", "sake");
 
     private static final List<String> SPAWN_EGGS = List.of(
             "wagyu_spawn_egg", "tuna_spawn_egg", "bonito_spawn_egg", "mackerel_spawn_egg",

@@ -2,13 +2,39 @@
   "type": "minecraft:simple_block",
   "config": {
     "to_place": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "rice_to_meet_you:clam",
-        "Properties": {
-          "waterlogged": "false"
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "rice_to_meet_you:clam",
+            "Properties": {
+              "count": "1",
+              "waterlogged": "false"
+            }
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "rice_to_meet_you:clam",
+            "Properties": {
+              "count": "2",
+              "waterlogged": "false"
+            }
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "Name": "rice_to_meet_you:clam",
+            "Properties": {
+              "count": "3",
+              "waterlogged": "false"
+            }
+          },
+          "weight": 3
         }
-      }
+      ]
     }
   }
 }
