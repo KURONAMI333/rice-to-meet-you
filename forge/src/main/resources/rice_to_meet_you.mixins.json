@@ -31,7 +31,8 @@
   "client": [
     "EffectTooltipMixin",
     "LocalPlayerNoSlowMixin",
-    "TipsyCameraMixin"
+    "TipsyCameraMixin",
+    "GoggleFogMixin"
   ],
   "injectors": {
     "defaultRequire": 1

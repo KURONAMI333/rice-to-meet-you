@@ -7,32 +7,68 @@
   "elements": [
     {
       "from": [
-        4,
+        4.5,
         0,
-        5
+        5.0
       ],
       "to": [
-        12,
-        2,
-        11
+        11.5,
+        1.8,
+        11.0
       ],
       "faces": {
         "north": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "south": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "west": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "east": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ],
           "texture": "#clam_shell"
         },
         "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ],
           "texture": "#clam_shell",
           "cullface": "down"
         }
@@ -40,37 +76,71 @@
     },
     {
       "from": [
-        5,
-        2,
-        6
+        5.48,
+        1.8,
+        5.84
       ],
       "to": [
-        11,
-        3.5,
-        10
+        10.52,
+        3.0,
+        10.16
       ],
       "faces": {
         "north": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "south": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "west": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "east": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "up": {
+          "uv": [
+            2,
+            1,
+            14,
+            10
+          ],
           "texture": "#clam_shell"
         },
         "down": {
-          "texture": "#clam_shell",
-          "cullface": "down"
+          "uv": [
+            2,
+            1,
+            14,
+            10
+          ],
+          "texture": "#clam_shell"
         }
       }
     }
-  ],
-  "render_type": "minecraft:cutout"
+  ]
 }

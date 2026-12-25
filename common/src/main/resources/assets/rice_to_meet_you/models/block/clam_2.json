@@ -7,32 +7,68 @@
   "elements": [
     {
       "from": [
-        2,
+        2.2,
         0,
-        3
+        3.0
       ],
       "to": [
-        8,
+        8.2,
         1.8,
-        8
+        8.2
       ],
       "faces": {
         "north": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "south": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "west": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "east": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ],
           "texture": "#clam_shell"
         },
         "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ],
           "texture": "#clam_shell",
           "cullface": "down"
         }
@@ -40,65 +76,137 @@
     },
     {
       "from": [
-        3,
+        3.04,
         1.8,
-        4
+        3.73
       ],
       "to": [
-        7,
+        7.36,
         3.0,
-        7
+        7.47
       ],
       "faces": {
         "north": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "south": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "west": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "east": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "up": {
+          "uv": [
+            2,
+            1,
+            14,
+            10
+          ],
           "texture": "#clam_shell"
         },
         "down": {
-          "texture": "#clam_shell",
-          "cullface": "down"
+          "uv": [
+            2,
+            1,
+            14,
+            10
+          ],
+          "texture": "#clam_shell"
         }
       }
     },
     {
       "from": [
-        8.5,
+        8.4,
         0,
-        8.5
+        7.6
       ],
       "to": [
-        14.5,
-        1.8,
-        13.5
+        13.8,
+        1.6,
+        13.2
       ],
       "faces": {
         "north": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "south": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "west": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "east": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
           "texture": "#clam_shell"
         },
         "up": {
-          "texture": "#clam_shell"
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ],
+          "texture": "#clam_shell",
+          "rotation": 90
         },
         "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ],
           "texture": "#clam_shell",
           "cullface": "down"
         }
@@ -106,37 +214,72 @@
     },
     {
       "from": [
-        9.5,
-        1.8,
-        9.5
+        9.16,
+        1.6,
+        8.38
       ],
       "to": [
-        13.5,
-        3.0,
-        12.5
+        13.04,
+        2.7,
+        12.42
       ],
       "faces": {
         "north": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "south": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "west": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "east": {
+          "uv": [
+            2,
+            5,
+            14,
+            9
+          ],
           "texture": "#clam_shell"
         },
         "up": {
-          "texture": "#clam_shell"
+          "uv": [
+            2,
+            1,
+            14,
+            10
+          ],
+          "texture": "#clam_shell",
+          "rotation": 90
         },
         "down": {
-          "texture": "#clam_shell",
-          "cullface": "down"
+          "uv": [
+            2,
+            1,
+            14,
+            10
+          ],
+          "texture": "#clam_shell"
         }
       }
     }
-  ],
-  "render_type": "minecraft:cutout"
+  ]
 }

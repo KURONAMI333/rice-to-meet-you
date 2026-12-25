@@ -76,13 +76,13 @@ public class ShapeGameTests {
         assertShape(helper, ModBlocks.OCTOPUS_POT.get(), new AABB(3, 0, 3, 13, 10.5, 13), "octopus pot hitbox");
         assertShape(helper, ModBlocks.FISHING_NET.get(), new AABB(2, 0, 2, 14, 11, 14), "fishing net hitbox");
         assertShellfishShapes(helper, ModBlocks.CLAM.get(),
-                new double[][]{{4, 0, 5, 12, 3.5, 11}, {2, 0, 3, 14.5, 3.0, 13.5}, {1.5, 0, 2, 13, 3.2, 14}},
+                new double[][]{{4.5, 0, 4.5, 11.5, 3.0, 11.5}, {2, 0, 2, 14, 3.0, 14}, {1.5, 0, 1.5, 14.5, 3.2, 14.5}},
                 "clam hitboxes");
         assertShellfishShapes(helper, ModBlocks.SCALLOP.get(),
-                new double[][]{{4, 0, 3.5, 12, 3.7, 12}, {1.5, 0, 1.5, 14.5, 3.4, 13.5}, {1, 0, 0.8, 13, 3.4, 14}},
+                new double[][]{{4, 0, 4, 12, 2.8, 12}, {2, 0, 2, 14, 2.6, 14}, {1.5, 0, 1.5, 14.5, 2.9, 14.5}},
                 "scallop hitboxes");
         assertShellfishShapes(helper, ModBlocks.SEA_URCHIN.get(),
-                new double[][]{{3, 0, 3, 13, 6, 13}, {1.5, 0, 1.5, 14.5, 4.6, 14.5}, {0.8, 0, 0.7, 14.2, 4, 14.3}},
+                new double[][]{{3, 0, 3, 13, 6, 13}, {1.5, 0, 1.5, 14.5, 4.6, 14.5}, {1, 0, 1, 15, 4, 15}},
                 "sea urchin hitboxes");
         assertShape(helper, ModBlocks.FISH_TANK.get(), new AABB(0, 0, 0, 16, 16, 16), "fish tank stays a cube");
         helper.succeed();

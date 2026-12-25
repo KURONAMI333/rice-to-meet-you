@@ -23,7 +23,10 @@ public final class DiveGearRules {
 
     public static final int VANILLA_AIR_TICKS = 300;
     public static final int BOOSTED_AIR_TICKS = 900;
+    public static final int AIR_RECOVERY_BONUS_PER_TICK = 8;
     public static final double SWIM_SPEED_MULTIPLIER = 1.3D;
+    public static final float GOGGLES_FOG_END_MULTIPLIER = 2.2F;
+    public static final float GOGGLES_MIN_WATER_FOG_END = 96.0F;
 
     private DiveGearRules() {
     }
@@ -42,5 +45,17 @@ public final class DiveGearRules {
 
     public static double movementSpeedFor(double base, boolean goggles, boolean wetsuit) {
         return bothEquipped(goggles, wetsuit) ? base * SWIM_SPEED_MULTIPLIER : base;
+    }
+
+    public static int nextAirSupplyAboveWater(int currentAir, boolean both) {
+        if (!both) {
+            return Math.min(VANILLA_AIR_TICKS, currentAir);
+        }
+        return Math.min(BOOSTED_AIR_TICKS, currentAir + AIR_RECOVERY_BONUS_PER_TICK);
+    }
+
+    public static float gogglesWaterFogEnd(float vanillaEnd, float renderDistance) {
+        float boosted = Math.max(vanillaEnd * GOGGLES_FOG_END_MULTIPLIER, GOGGLES_MIN_WATER_FOG_END);
+        return Math.max(vanillaEnd, Math.min(renderDistance, boosted));
     }
 }

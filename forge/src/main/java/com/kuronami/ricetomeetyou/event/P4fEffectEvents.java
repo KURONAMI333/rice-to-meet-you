@@ -53,7 +53,7 @@ public final class P4fEffectEvents {
                     event.getEntity(), event.getState(), event.getNewSpeed()));
         }
         event.setNewSpeed(com.kuronami.ricetomeetyou.gather.IsoChiselItem.compensateWaterPenalty(
-                event.getEntity(), event.getNewSpeed()));
+                event.getEntity(), event.getState(), event.getNewSpeed()));
     }
 
     public static void onIncomingDamage(LivingHurtEvent event) {

@@ -45,4 +45,20 @@ class DiveGearRulesTest {
         assertEquals(0.1D, DiveGearRules.movementSpeedFor(0.1D, false, true), 1.0E-9);
         assertEquals(0.13D, DiveGearRules.movementSpeedFor(0.1D, true, true), 1.0E-9);
     }
+
+    @Test
+    void airRecoversAboveWaterOnlyWhenBothAreWorn() {
+        assertEquals(108, DiveGearRules.nextAirSupplyAboveWater(100, true));
+        assertEquals(900, DiveGearRules.nextAirSupplyAboveWater(895, true));
+        assertEquals(-2, DiveGearRules.nextAirSupplyAboveWater(-10, true));
+        assertEquals(300, DiveGearRules.nextAirSupplyAboveWater(400, false));
+    }
+
+    @Test
+    void gogglesExtendWaterFogWithinRenderDistance() {
+        assertEquals(96.0F, DiveGearRules.gogglesWaterFogEnd(24.0F, 192.0F), 0.001F);
+        assertEquals(192.0F, DiveGearRules.gogglesWaterFogEnd(96.0F, 192.0F), 0.001F);
+        assertEquals(211.2F, DiveGearRules.gogglesWaterFogEnd(96.0F, 256.0F), 0.001F);
+        assertEquals(64.0F, DiveGearRules.gogglesWaterFogEnd(24.0F, 64.0F), 0.001F);
+    }
 }

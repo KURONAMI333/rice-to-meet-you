@@ -146,6 +146,20 @@ public class ShellfishGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void chiselDoesNotMineStoneOrSandFast(GameTestHelper helper) {
+        ItemStack chisel = ModItems.ISO_CHISEL.get().getDefaultInstance();
+        for (Block block : List.of(Blocks.STONE, Blocks.SAND, Blocks.GRAVEL, Blocks.PRISMARINE)) {
+            BlockState state = block.defaultBlockState();
+            helper.assertFalse(chisel.isCorrectToolForDrops(state),
+                    "iso chisel should not be the correct tool for " + block);
+            helper.assertTrue(chisel.getDestroySpeed(state) <= 1.0F,
+                    "iso chisel should not mine " + block + " fast");
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void chiselIsEnchantableWithEfficiencyAndUnbreakingOnly(GameTestHelper helper) {
         ItemStack chisel = ModItems.ISO_CHISEL.get().getDefaultInstance();
         helper.assertTrue(chisel.getMaxDamage() == 250,

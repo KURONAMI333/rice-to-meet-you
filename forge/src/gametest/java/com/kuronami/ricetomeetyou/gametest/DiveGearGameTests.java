@@ -99,9 +99,15 @@ public class DiveGearGameTests {
         double walkBefore = walk.getValue();
         player.setAirSupply(100);
         MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+        helper.assertTrue(player.getAirSupply() == 100 + DiveGearRules.AIR_RECOVERY_BONUS_PER_TICK,
+                "both pieces did not recover air above water");
         helper.assertTrue(speed.getValue() > before * 1.2D, "both pieces did not boost swim speed");
         helper.assertTrue(Math.abs(walk.getValue() - walkBefore) < 1.0E-6D, "both pieces changed walking speed on land");
         helper.assertTrue(player.getAirSupply() < DiveGearRules.BOOSTED_AIR_TICKS, "air refilled instantly on land");
+        player.setAirSupply(895);
+        MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+        helper.assertTrue(player.getAirSupply() == DiveGearRules.BOOSTED_AIR_TICKS,
+                "air recovery was not clamped to the boosted cap");
         helper.succeed();
     }
 

@@ -1,150 +1,128 @@
 package com.kuronami.ricetomeetyou.client;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Random;
+
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.gather.DiveGearRules;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
 import net.minecraft.client.Minecraft;
-//? if >=1.21.11 {
-/*import net.minecraft.client.Camera;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-*///?} else {
-import net.minecraft.client.Camera;
-import net.minecraft.client.gui.GuiGraphics;
-//?}
 import net.minecraft.core.BlockPos;
-//? if >=1.21.11 {
-/* import net.minecraft.resources.Identifier;
-*///?} else {
-import net.minecraft.resources.ResourceLocation;
-//?}
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import org.joml.Vector3f;
-import net.minecraftforge.client.event.RenderGuiEvent;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-
-/** 磯メガネを着けた時、水中の霧越しに貝・ウニのブロックの位置を輪郭で示す。 */
+/** 磯メガネ着用時の水中で、貝・ウニから発光する泡を出す。 */
 @Mod.EventBusSubscriber(modid = RiceToMeetYou.MODID, value = Dist.CLIENT)
 public final class GoggleOverlay {
 
-    //? if >=1.21.11 {
-    /* private static final Identifier STYLE = Identifier.fromNamespaceAndPath(
-    *///?} else {
-    private static final ResourceLocation STYLE = new ResourceLocation(
-    //?}
-            RiceToMeetYou.MODID, "gather/outline.json");
+    private static final int SCAN_RADIUS_XZ = 16;
+    private static final int SCAN_MIN_DY = -10;
+    private static final int SCAN_MAX_DY = 8;
+    private static final int MAX_CACHED = 64;
+    private static final int SCAN_INTERVAL_TICKS = 20;
+    private static final int EMIT_INTERVAL_TICKS = 4;
 
-    private static Integer color;
-    private static int halfSize;
-    private static int radius;
+    private static final List<BlockPos> CACHED = new ArrayList<>();
+    private static final Random RANDOM = new Random();
+    private static Level lastLevel;
+    private static BlockPos lastScanCenter;
+    private static long lastScanTick;
+    private static long tickCounter;
 
     private GoggleOverlay() {
     }
 
+    public static void register() {
+    }
+
     @SubscribeEvent
-    public static void onRender(RenderGuiEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            tick();
+        }
+    }
+
+    private static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
-        if (player == null || minecraft.level == null
+        Level level = minecraft.level;
+        if (level == null || player == null || minecraft.isPaused()
                 || !player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.ISO_GOGGLES.get())
                 || !player.isEyeInFluid(FluidTags.WATER)) {
-            return;
-        }
-        if (!ensureStyle()) {
+            CACHED.clear();
+            lastScanCenter = null;
+            lastLevel = null;
             return;
         }
 
-        var gui = event.getGuiGraphics();
-        //? if >=1.21.11 {
-        /*Camera camera = minecraft.gameRenderer.mainCamera();
-        Vec3 eye = camera.position();
-        Vector3f look = new Vector3f(camera.forwardVector());
-        Vector3f up = new Vector3f(camera.upVector());
-        *///?} else {
-        Camera camera = minecraft.gameRenderer.getMainCamera();
-        Vec3 eye = camera.getPosition();
-        Vector3f look = camera.getLookVector();
-        Vector3f up = camera.getUpVector();
-        //?}
-        Vector3f right = new Vector3f(look).cross(up).normalize();
-        float tanHalf = (float) Math.tan(Math.toRadians(minecraft.options.fov().get()) * 0.5D);
-        float aspect = (float) gui.guiWidth() / Math.max(1, gui.guiHeight());
-        if (tanHalf <= 0.0F) {
-            return;
+        tickCounter++;
+        if (lastLevel != level) {
+            CACHED.clear();
+            lastLevel = level;
+            lastScanCenter = null;
         }
 
         BlockPos center = player.blockPosition();
-        int reach = radius;
-        for (int dx = -reach; dx <= reach; dx++) {
-            for (int dy = -reach; dy <= reach; dy++) {
-                for (int dz = -reach; dz <= reach; dz++) {
-                    BlockPos pos = center.offset(dx, dy, dz);
-                    if (!minecraft.level.getBlockState(pos).is(DiveGearRules.SHELLFISH)) {
-                        continue;
-                    }
-                    Vector3f relative = new Vector3f(
-                            (float) (pos.getX() + 0.5D - eye.x),
-                            (float) (pos.getY() + 0.5D - eye.y),
-                            (float) (pos.getZ() + 0.5D - eye.z));
-                    float depth = relative.dot(look);
-                    if (depth <= 0.1F) {
-                        continue;
-                    }
-                    float sx = relative.dot(right) / (depth * tanHalf * aspect);
-                    float sy = relative.dot(up) / (depth * tanHalf);
-                    if (sx < -1.0F || sx > 1.0F || sy < -1.0F || sy > 1.0F) {
-                        continue;
-                    }
-                    int x = (int) ((sx * 0.5F + 0.5F) * gui.guiWidth());
-                    int y = (int) ((0.5F - sy * 0.5F) * gui.guiHeight());
-                    drawOutline(gui, x, y);
+        boolean moved = lastScanCenter == null || lastScanCenter.distSqr(center) >= 16.0D;
+        if (moved || tickCounter - lastScanTick >= SCAN_INTERVAL_TICKS) {
+            scan(level, center);
+            lastScanCenter = center;
+            lastScanTick = tickCounter;
+        }
+
+        if (tickCounter % EMIT_INTERVAL_TICKS != 0) {
+            return;
+        }
+        Iterator<BlockPos> iterator = CACHED.iterator();
+        while (iterator.hasNext()) {
+            BlockPos pos = iterator.next();
+            BlockState state = level.getBlockState(pos);
+            if (!isShellfish(state)) {
+                iterator.remove();
+                continue;
+            }
+            if (RANDOM.nextFloat() < 0.4F) {
+                double spread = (RANDOM.nextDouble() - 0.5D) * 0.5D;
+                double lift = RANDOM.nextDouble() * 0.18D;
+                level.addParticle(ParticleTypes.GLOW,
+                        pos.getX() + 0.5D + spread, pos.getY() + 0.22D + lift, pos.getZ() + 0.5D + spread,
+                        0.0D, 0.015D, 0.0D);
+                if (RANDOM.nextFloat() < 0.4F) {
+                    level.addParticle(ParticleTypes.BUBBLE,
+                            pos.getX() + 0.5D + spread, pos.getY() + 0.22D + lift, pos.getZ() + 0.5D + spread,
+                            0.0D, 0.04D, 0.0D);
                 }
             }
         }
     }
 
-    //? if >=26.1 {
-    /*private static void drawOutline(GuiGraphicsExtractor gui, int x, int y) {
-    *///?} else {
-    private static void drawOutline(net.minecraft.client.gui.GuiGraphics gui, int x, int y) {
-    //?}
-        int c = color;
-        int h = halfSize;
-        gui.fill(x - h, y - h, x + h, y - h + 1, c);
-        gui.fill(x - h, y + h, x + h, y + h + 1, c);
-        gui.fill(x - h, y - h, x - h + 1, y + h, c);
-        gui.fill(x + h, y - h, x + h + 1, y + h, c);
+    private static void scan(Level level, BlockPos center) {
+        CACHED.clear();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int dx = -SCAN_RADIUS_XZ; dx <= SCAN_RADIUS_XZ && CACHED.size() < MAX_CACHED; dx++) {
+            for (int dz = -SCAN_RADIUS_XZ; dz <= SCAN_RADIUS_XZ && CACHED.size() < MAX_CACHED; dz++) {
+                for (int dy = SCAN_MIN_DY; dy <= SCAN_MAX_DY && CACHED.size() < MAX_CACHED; dy++) {
+                    pos.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (isShellfish(level.getBlockState(pos))) {
+                        CACHED.add(pos.immutable());
+                    }
+                }
+            }
+        }
     }
 
-    private static boolean ensureStyle() {
-        if (color != null) {
-            return color != 0;
-        }
-        color = 0;
-        var resource = Minecraft.getInstance().getResourceManager().getResource(STYLE);
-        if (resource.isEmpty()) {
-            return false;
-        }
-        try (InputStream stream = resource.get().open()) {
-            JsonObject json = JsonParser.parseReader(
-                    new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-            color = (0xFF000000 | Integer.parseInt(json.get("color").getAsString().replace("#", ""), 16));
-            halfSize = json.get("halfSize").getAsInt();
-            radius = json.get("radius").getAsInt();
-        } catch (Exception ignored) {
-            color = 0;
-        }
-        return color != 0;
+    private static boolean isShellfish(BlockState state) {
+        return state.is(DiveGearRules.SHELLFISH);
     }
 }

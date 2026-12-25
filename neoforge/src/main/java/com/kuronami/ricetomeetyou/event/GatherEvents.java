@@ -80,7 +80,11 @@ public final class GatherEvents {
                         DiveGearRules.SWIM_SPEED_MULTIPLIER - 1.0D,
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             }
-            // 陸上での息の回復はバニラ（毎 tick 少しずつ、上限は DiveGearAirMixin の 900）に任せる。
+            if (player.isAlive() && !eyeInWater(player)
+                    && player.getAirSupply() < DiveGearRules.BOOSTED_AIR_TICKS) {
+                player.setAirSupply(
+                        DiveGearRules.nextAirSupplyAboveWater(player.getAirSupply(), true));
+            }
         } else {
             if (speed != null) {
                 speed.removeModifier(SWIM_SPEED_MODIFIER);

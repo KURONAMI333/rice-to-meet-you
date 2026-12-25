@@ -2,7 +2,6 @@ package com.kuronami.ricetomeetyou.gather;
 
 import java.util.function.Predicate;
 
-import com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -52,11 +51,23 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
 
     public enum Kind implements StringRepresentable {
         /** 海底の岩・砂・砂利の上。深さは問わない（素潜りで獲る）。 */
-        SEA_URCHIN("sea_urchin", ShellfishBlock::isSeabed, -1),
+        SEA_URCHIN("sea_urchin", ShellfishBlock::isSeabed, -1, new VoxelShape[] {
+                Block.box(3.0D, 0.0D, 3.0D, 13.0D, 6.0D, 13.0D),
+                Block.box(1.5D, 0.0D, 1.5D, 14.5D, 4.6D, 14.5D),
+                Block.box(1.0D, 0.0D, 1.0D, 15.0D, 4.0D, 15.0D)
+        }),
         /** 海底の岩・砂・砂利の上。深さは問わない（素潜りで獲る）。 */
-        SCALLOP("scallop", ShellfishBlock::isSeabed, -1),
+        SCALLOP("scallop", ShellfishBlock::isSeabed, -1, new VoxelShape[] {
+                Block.box(4.0D, 0.0D, 4.0D, 12.0D, 2.8D, 12.0D),
+                Block.box(2.0D, 0.0D, 2.0D, 14.0D, 2.6D, 14.0D),
+                Block.box(1.5D, 0.0D, 1.5D, 14.5D, 2.9D, 14.5D)
+        }),
         /** 乾いた砂の浜と、水深1ブロックまでの浅瀬だけ（潮干狩り）。 */
-        CLAM("clam", ShellfishBlock::isSand, 1);
+        CLAM("clam", ShellfishBlock::isSand, 1, new VoxelShape[] {
+                Block.box(4.5D, 0.0D, 4.5D, 11.5D, 3.0D, 11.5D),
+                Block.box(2.0D, 0.0D, 2.0D, 14.0D, 3.0D, 14.0D),
+                Block.box(1.5D, 0.0D, 1.5D, 14.5D, 3.2D, 14.5D)
+        });
 
         public static final com.mojang.serialization.Codec<Kind> CODEC =
                 StringRepresentable.fromEnum(Kind::values);
@@ -64,11 +75,13 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
         private final String name;
         private final Predicate<BlockState> floor;
         private final int maxWaterDepth;
+        private final VoxelShape[] shapes;
 
-        Kind(String name, Predicate<BlockState> floor, int maxWaterDepth) {
+        Kind(String name, Predicate<BlockState> floor, int maxWaterDepth, VoxelShape[] shapes) {
             this.name = name;
             this.floor = floor;
             this.maxWaterDepth = maxWaterDepth;
+            this.shapes = shapes;
         }
 
         public String getSerializedName() {
@@ -82,6 +95,12 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
         /** この位置から上に数えた水の最大の深さ。-1 は無制限。 */
         public int maxWaterDepth() {
             return this.maxWaterDepth;
+        }
+
+        /** 4方向ランダム回転にズレない中心対称の選択枠を返す（バニラのシーピクルスと同様）。 */
+        public VoxelShape shapeFor(int count) {
+            int index = Math.max(0, Math.min(this.shapes.length - 1, count - 1));
+            return this.shapes[index];
         }
     }
 
@@ -179,7 +198,7 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
     //?}
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return BlockModelVoxelShapes.forModel(this.kind.getSerializedName() + "_" + state.getValue(COUNT));
+        return this.kind.shapeFor(state.getValue(COUNT));
     }
 
     // 薄い貝殻は下へ影を落とさない。水に浸かっている間は水と同じく光を弱める。
