@@ -49,6 +49,10 @@ public abstract class GoggleFogMixin {
         float boosted = DiveGearRules.gogglesWaterFogEnd(current, renderDistance);
         if (boosted > current) {
             com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(boosted);
+            if (boosted >= renderDistance) {
+                com.mojang.blaze3d.systems.RenderSystem.setShaderFogShape(
+                        com.mojang.blaze3d.shaders.FogShape.CYLINDER);
+            }
         }
     }
     //?}

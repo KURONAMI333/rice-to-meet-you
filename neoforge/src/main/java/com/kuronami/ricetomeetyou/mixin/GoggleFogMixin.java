@@ -26,7 +26,9 @@ public abstract class GoggleFogMixin {
             Camera camera, net.minecraft.client.multiplayer.ClientLevel level, float renderDistance,
             net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci) {
         if (camera.entity() instanceof LocalPlayer player
-                && player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.ISO_GOGGLES.get())) {
+                && player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.ISO_GOGGLES.get())
+                && !player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)
+                && !player.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS)) {
             float boosted = DiveGearRules.gogglesWaterFogEnd(fogData.environmentalEnd, renderDistance);
             fogData.environmentalEnd = boosted;
             fogData.skyEnd = boosted;
@@ -49,6 +51,10 @@ public abstract class GoggleFogMixin {
         float boosted = DiveGearRules.gogglesWaterFogEnd(current, renderDistance);
         if (boosted > current) {
             com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(boosted);
+            if (boosted >= renderDistance) {
+                com.mojang.blaze3d.systems.RenderSystem.setShaderFogShape(
+                        com.mojang.blaze3d.shaders.FogShape.CYLINDER);
+            }
         }
     }
     //?}

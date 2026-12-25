@@ -72,8 +72,10 @@ public final class GoggleOverlay {
         }
 
         BlockPos center = player.blockPosition();
-        boolean moved = lastScanCenter == null || lastScanCenter.distSqr(center) >= 16.0D;
-        if (moved || tickCounter - lastScanTick >= SCAN_INTERVAL_TICKS) {
+        long sinceScan = tickCounter - lastScanTick;
+        boolean moved = lastScanCenter == null
+                || (sinceScan >= 5 && lastScanCenter.distSqr(center) >= 16.0D);
+        if (moved || sinceScan >= SCAN_INTERVAL_TICKS) {
             scan(level, center);
             lastScanCenter = center;
             lastScanTick = tickCounter;
