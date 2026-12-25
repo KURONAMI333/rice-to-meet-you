@@ -891,7 +891,7 @@
   "message.rice_to_meet_you.prep_table_too_short": "調理台の長さが足りません（%sマス必要）",
   "tooltip.rice_to_meet_you.harpoon": "海中で鋭く伸び、獲物を手繰り寄せる漁師のもり",
   "tooltip.rice_to_meet_you.iso_chisel": "海辺の岩肌から貝や海藻をこそぎ取る磯の道具",
-  "tooltip.rice_to_meet_you.iso_chisel.2": "貝や海藻を採ると、ときおり実りが増える",
+  "tooltip.rice_to_meet_you.iso_chisel.2": "天然の貝は増量、海藻は列まるごと増量して刈り取る",
   "tooltip.rice_to_meet_you.iso_goggles": "澄んだ視界で海中の貝やウニを見抜く",
   "tooltip.rice_to_meet_you.iso_goggles.2": "磯着と揃えて海へ潜れば、息も泳ぎも軽やかに",
   "tooltip.rice_to_meet_you.iso_wetsuit": "海中で採った恵みを流さず手元へ収める海女の装い",

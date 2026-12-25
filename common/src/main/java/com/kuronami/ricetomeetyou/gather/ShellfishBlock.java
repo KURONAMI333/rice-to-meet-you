@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -37,6 +38,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class ShellfishBlock extends BushBlock implements SimpleWaterloggedBlock {
 
     public static final IntegerProperty COUNT = IntegerProperty.create("count", 1, 3);
+    public static final BooleanProperty NATURAL = BooleanProperty.create("natural");
 
     //? if <1.21 {
     /*// 1.20.1 はブロックの MapCodec を持たない。
@@ -109,7 +111,8 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
         this.kind = kind;
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(COUNT, 1)
-                .setValue(BlockStateProperties.WATERLOGGED, Boolean.FALSE));
+                .setValue(BlockStateProperties.WATERLOGGED, Boolean.FALSE)
+                .setValue(NATURAL, Boolean.TRUE));
     }
 
     public Kind kind() {
@@ -127,6 +130,7 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(COUNT);
         builder.add(BlockStateProperties.WATERLOGGED);
+        builder.add(NATURAL);
     }
 
     @Override
@@ -140,12 +144,13 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
         BlockState clicked = context.getLevel().getBlockState(context.getClickedPos());
         if (clicked.is(this)) {
             // 同じ貝・ウニへの追加配置は個数を1増やす（sea_pickle と同じ）。
-            return clicked.setValue(COUNT, clicked.getValue(COUNT) + 1);
+            return clicked.setValue(COUNT, clicked.getValue(COUNT) + 1).setValue(NATURAL, Boolean.FALSE);
         }
         boolean water = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
         return this.defaultBlockState()
                 .setValue(COUNT, 1)
-                .setValue(BlockStateProperties.WATERLOGGED, water);
+                .setValue(BlockStateProperties.WATERLOGGED, water)
+                .setValue(NATURAL, Boolean.FALSE);
     }
 
     public FluidState getFluidState(BlockState state) {

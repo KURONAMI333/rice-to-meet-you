@@ -19,8 +19,11 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -41,6 +44,32 @@ public class DiveGearGameTests {
         ForgeHooks.onBlockBreakEvent(helper.getLevel(), GameType.SURVIVAL, player, helper.absolutePos(pos));
         helper.getLevel().destroyBlock(helper.absolutePos(pos), true, player, 1);
         helper.assertTrue(count(player, Items.OAK_LOG) == 1, "wetsuit did not put the drop into the inventory");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void wetsuitCollectsTallSeaweedColumnWithoutFloating(GameTestHelper helper) {
+        ServerPlayer player = submergedPlayer(helper);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
+        BlockPos bottom = new BlockPos(1, 1, 1);
+        helper.setBlock(new BlockPos(1, 0, 1), Blocks.STONE);
+        var wakame = ModBlocks.WAKAME.get().defaultBlockState()
+                .setValue(BlockStateProperties.WATERLOGGED, true);
+        helper.setBlock(bottom, wakame);
+        helper.setBlock(bottom.above(), wakame);
+        ForgeHooks.onBlockBreakEvent(helper.getLevel(), GameType.SURVIVAL, player, helper.absolutePos(bottom));
+        helper.getLevel().destroyBlock(helper.absolutePos(bottom), true, player, 1);
+        for (int i = 0; i < 5; i++) {
+            MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+        }
+        helper.assertTrue(count(player, ModItems.WAKAME.get()) == 2,
+                "the wetsuit should collect both wakame layers (got " + count(player, ModItems.WAKAME.get()) + ")");
+        long floating = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                        new AABB(helper.absolutePos(bottom)).inflate(12.0D))
+                .stream().filter(entity -> entity.getItem().is(ModItems.WAKAME.get())).count();
+        helper.assertTrue(floating == 0,
+                "the wetsuit should not leave wakame floating in the water (found " + floating + ")");
         helper.succeed();
     }
 
@@ -88,6 +117,8 @@ public class DiveGearGameTests {
     @GameTest(template = "empty3x3x3")
     public static void bothPiecesBoostAirAndSwimSpeed(GameTestHelper helper) {
         ServerPlayer player = ForgeTestSupport.mockServerPlayerInLevel(helper);
+        BlockPos land = helper.absolutePos(new BlockPos(1, 0, 1));
+        player.setPos(land.getX() + 0.5D, land.getY(), land.getZ() + 0.5D);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.ISO_GOGGLES.get()));
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
         helper.assertTrue(player.getMaxAirSupply() == DiveGearRules.BOOSTED_AIR_TICKS,

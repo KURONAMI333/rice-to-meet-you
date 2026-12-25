@@ -1,9 +1,15 @@
 {
   "variants": {
-    "waterlogged=false": {
+    "natural=false,waterlogged=false": {
       "model": "rice_to_meet_you:block/amanori"
     },
-    "waterlogged=true": {
+    "natural=false,waterlogged=true": {
+      "model": "rice_to_meet_you:block/amanori"
+    },
+    "natural=true,waterlogged=false": {
+      "model": "rice_to_meet_you:block/amanori"
+    },
+    "natural=true,waterlogged=true": {
       "model": "rice_to_meet_you:block/amanori"
     }
   }

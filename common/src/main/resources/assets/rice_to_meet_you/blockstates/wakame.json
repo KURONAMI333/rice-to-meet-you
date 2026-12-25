@@ -1,6 +1,16 @@
 {
   "variants": {
-    "waterlogged=false": { "model": "rice_to_meet_you:block/wakame" },
-    "waterlogged=true": { "model": "rice_to_meet_you:block/wakame" }
+    "natural=false,waterlogged=false": {
+      "model": "rice_to_meet_you:block/wakame"
+    },
+    "natural=false,waterlogged=true": {
+      "model": "rice_to_meet_you:block/wakame"
+    },
+    "natural=true,waterlogged=false": {
+      "model": "rice_to_meet_you:block/wakame"
+    },
+    "natural=true,waterlogged=true": {
+      "model": "rice_to_meet_you:block/wakame"
+    }
   }
 }

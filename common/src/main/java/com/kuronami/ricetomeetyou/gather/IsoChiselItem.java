@@ -2,6 +2,9 @@ package com.kuronami.ricetomeetyou.gather;
 
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 
+import java.util.ArrayList;
+import java.util.List;
+
 //? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
 //?} else {
@@ -106,11 +109,9 @@ public final class IsoChiselItem extends DiggerItem {
                 || state.is(Blocks.SEA_PICKLE);
     }
 
-    /** 増えて落ちる対象。貝と、自前・バニラの海藻。 */
-    private static boolean isBonusHarvest(BlockState state) {
-        return state.is(ShellfishTags.SHELLFISH)
-                || state.is(ModBlocks.WAKAME.get()) || state.is(ModBlocks.TENGUSA.get())
-                || state.is(ModBlocks.AMANORI.get())
+    /** 縦に伸びる海藻（WAKAME・TENGUSA・バニラのコンブ）。 */
+    private static boolean isTallSeaweed(BlockState state) {
+        return state.is(ModBlocks.WAKAME.get()) || state.is(ModBlocks.TENGUSA.get())
                 || state.is(Blocks.KELP) || state.is(Blocks.KELP_PLANT);
     }
 
@@ -125,17 +126,66 @@ public final class IsoChiselItem extends DiggerItem {
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
         boolean result = super.mineBlock(stack, level, state, pos, entity);
-        if (level.isClientSide() || !isBonusHarvest(state)) {
+        if (level.isClientSide()) {
             return result;
         }
-        ItemStack bonus = bonusDrop(state);
-        if (!bonus.isEmpty()) {
-            Block.popResource(level, pos, bonus);
-            if (level.getRandom().nextFloat() < BONUS_DROP_CHANCE) {
-                Block.popResource(level, pos, bonus.copy());
+        if (isTallSeaweed(state)) {
+            List<BlockPos> positions = new ArrayList<>();
+            List<BlockState> states = new ArrayList<>();
+            BlockPos cursor = pos.above();
+            for (int i = 0; i < 32; i++) {
+                BlockState above = level.getBlockState(cursor);
+                if (!SeaweedColumnCapture.isSameSeaweedColumn(state, above)) {
+                    break;
+                }
+                positions.add(cursor);
+                states.add(above);
+                cursor = cursor.above();
             }
+            int upperCount = positions.size();
+            int wildCount = SeaweedColumnCapture.isWildHarvest(state) ? 1 : 0;
+            for (BlockState above : states) {
+                if (SeaweedColumnCapture.isWildHarvest(above)) {
+                    wildCount++;
+                }
+            }
+            for (int i = upperCount - 1; i >= 0; i--) {
+                BlockPos upperPos = positions.get(i);
+                level.setBlock(upperPos, level.getFluidState(upperPos).createLegacyBlock(),
+                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            if (upperCount > 0) {
+                ItemStack drop = bonusDrop(state);
+                if (!drop.isEmpty()) {
+                    drop.setCount(upperCount);
+                    SeaweedColumnCapture.deliverToWetsuitOrDrop(level, pos, entity, drop);
+                }
+            }
+            if (wildCount > 0) {
+                ItemStack bonus = bonusDrop(state);
+                if (!bonus.isEmpty()) {
+                    bonus.setCount(SeaweedColumnCapture.wildSeaweedBonusCount(wildCount, level.getRandom()));
+                    SeaweedColumnCapture.deliverToWetsuitOrDrop(level, pos, entity, bonus);
+                }
+            }
+            if (upperCount > 0 || wildCount > 0) {
+                level.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.7F, 1.3F);
+            }
+            return result;
         }
-        level.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.7F, 1.3F);
+        if (state.is(ShellfishTags.SHELLFISH) || state.is(ModBlocks.AMANORI.get())) {
+            if (!SeaweedColumnCapture.isWildHarvest(state)) {
+                return result;
+            }
+            ItemStack bonus = bonusDrop(state);
+            if (!bonus.isEmpty()) {
+                SeaweedColumnCapture.deliverToWetsuitOrDrop(level, pos, entity, bonus);
+                if (level.getRandom().nextFloat() < BONUS_DROP_CHANCE) {
+                    SeaweedColumnCapture.deliverToWetsuitOrDrop(level, pos, entity, bonus.copy());
+                }
+            }
+            level.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.7F, 1.3F);
+        }
         return result;
     }
 

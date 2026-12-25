@@ -11,7 +11,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -21,6 +24,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -226,6 +230,114 @@ public class ShellfishGameTests {
             }
         }
         helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void playerPlacedShellfishNeverDupesWithIsoChisel(GameTestHelper helper) {
+        helper.setBlock(FLOOR, Blocks.SAND);
+        helper.setBlock(TARGET, Blocks.WATER);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos absolute = helper.absolutePos(TARGET);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
+        ItemStack clam = new ItemStack(ModBlocks.CLAM.get());
+
+        BlockState placed = ModBlocks.CLAM.get().getStateForPlacement(
+                new BlockPlaceContext(player, InteractionHand.MAIN_HAND, clam, hit));
+        check(helper, placed != null && placed.is(ModBlocks.CLAM.get())
+                        && placed.getValue(ShellfishBlock.COUNT) == 1
+                        && !placed.getValue(ShellfishBlock.NATURAL),
+                "a placed clam should start at count 1 with natural=false (state=" + placed + ")");
+
+        helper.setBlock(TARGET, shellfish(ModBlocks.CLAM.get(), true)
+                .setValue(ShellfishBlock.COUNT, 1)
+                .setValue(ShellfishBlock.NATURAL, true));
+        BlockState stacked = ModBlocks.CLAM.get().getStateForPlacement(
+                new BlockPlaceContext(player, InteractionHand.MAIN_HAND, clam, hit));
+        check(helper, stacked != null && stacked.is(ModBlocks.CLAM.get())
+                        && stacked.getValue(ShellfishBlock.COUNT) == 2
+                        && !stacked.getValue(ShellfishBlock.NATURAL),
+                "stacking onto a natural clam should give count 2 with natural=false (state=" + stacked + ")");
+
+        helper.setBlock(TARGET, shellfish(ModBlocks.CLAM.get(), true)
+                .setValue(ShellfishBlock.COUNT, 1)
+                .setValue(ShellfishBlock.NATURAL, false));
+        ItemStack chisel = new ItemStack(ModItems.ISO_CHISEL.get());
+        chisel.getItem().mineBlock(chisel, helper.getLevel(), helper.getBlockState(TARGET),
+                helper.absolutePos(TARGET), player);
+        check(helper, nearbyItems(helper, TARGET) == 0,
+                "a placed clam should not give extra drops to the iso chisel");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void isoChiselHarvestsWildWakameColumnWithBonus(GameTestHelper helper) {
+        ServerPlayer player = submergedPlayer(helper);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
+        ItemStack chisel = new ItemStack(ModItems.ISO_CHISEL.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, chisel);
+        BlockPos bottom = new BlockPos(2, 1, 2);
+        helper.setBlock(new BlockPos(2, 0, 2), Blocks.STONE);
+        BlockState wild = ModBlocks.WAKAME.get().defaultBlockState()
+                .setValue(BlockStateProperties.WATERLOGGED, true)
+                .setValue(ShellfishBlock.NATURAL, true);
+        helper.setBlock(bottom, wild);
+        helper.setBlock(bottom.above(), wild);
+
+        chisel.getItem().mineBlock(chisel, helper.getLevel(), helper.getBlockState(bottom),
+                helper.absolutePos(bottom), player);
+
+        check(helper, helper.getBlockState(bottom.above()).is(Blocks.WATER),
+                "the chisel should clear the upper wakame layer to water (state="
+                        + helper.getBlockState(bottom.above()) + ")");
+        int collected = countWakame(player);
+        check(helper, collected >= 2,
+                "the wild wakame column should give the upper layer plus a bonus (got " + collected + ")");
+        check(helper, nearbyItems(helper, bottom) == 0,
+                "the wetsuit should collect every wakame drop without floating items");
+
+        helper.setBlock(bottom, ModBlocks.WAKAME.get().defaultBlockState()
+                .setValue(BlockStateProperties.WATERLOGGED, true)
+                .setValue(ShellfishBlock.NATURAL, false));
+        int before = countWakame(player);
+        chisel.getItem().mineBlock(chisel, helper.getLevel(), helper.getBlockState(bottom),
+                helper.absolutePos(bottom), player);
+        check(helper, countWakame(player) == before && nearbyItems(helper, bottom) == 0,
+                "a placed wakame should not give any extra drops");
+        helper.succeed();
+    }
+
+    private static ServerPlayer submergedPlayer(GameTestHelper helper) {
+        for (int x = 0; x < 3; x++) {
+            for (int y = 0; y < 3; y++) {
+                for (int z = 0; z < 3; z++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.WATER);
+                }
+            }
+        }
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos center = helper.absolutePos(new BlockPos(1, 1, 1));
+        player.setPos(center.getX() + 0.5D, center.getY() - 0.5D, center.getZ() + 0.5D);
+        helper.assertTrue(player.level().getFluidState(BlockPos.containing(player.getEyePosition()))
+                .is(net.minecraft.tags.FluidTags.WATER), "mock player eye was not underwater");
+        return player;
+    }
+
+    private static int countWakame(Player player) {
+        int total = player.getOffhandItem().is(ModItems.WAKAME.get()) ? player.getOffhandItem().getCount() : 0;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(ModItems.WAKAME.get())) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    private static long nearbyItems(GameTestHelper helper, BlockPos pos) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                new AABB(helper.absolutePos(pos)).inflate(3.0D)).size();
     }
 
     private static BlockState shellfish(Block block, boolean waterlogged) {

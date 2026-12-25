@@ -22,6 +22,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -121,6 +122,59 @@ public class GatherGameTests {
             reeled += player.getOffhandItem().getCount();
         }
         helper.assertTrue(reeled > 0, "the returning harpoon should bring the fish to the owner's inventory");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void thrownHarpoonReturnsToOriginalHotbarSlotEvenAfterSwitchingHands(GameTestHelper helper) {
+        fillWater(helper);
+        Player player = player(helper);
+        player.getInventory().setItem(0, new ItemStack(Items.COBBLESTONE));
+        player.getInventory().setItem(5, new ItemStack(ModItems.HARPOON.get()));
+        player.getInventory().selected = 5;
+        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        held.getItem().releaseUsing(held, helper.getLevel(), player, 0);
+        player.getInventory().selected = 0;
+        List<ThrownHarpoonEntity> thrown = thrownHarpoons(helper);
+        helper.assertTrue(!thrown.isEmpty(), "a fully charged harpoon should be thrown");
+        ThrownHarpoonEntity harpoon = thrown.get(0);
+        harpoon.setReturning(true);
+        for (int i = 0; i < 80 && !harpoon.isRemoved(); i++) {
+            harpoon.tick();
+        }
+        helper.assertTrue(harpoon.isRemoved(), "the returning harpoon should reach the owner and be picked up");
+        helper.assertTrue(player.getInventory().getItem(5).is(ModItems.HARPOON.get()),
+                "the returning harpoon should come back to its original hotbar slot");
+        helper.assertTrue(player.getInventory().getItem(0).is(Items.COBBLESTONE),
+                "the selected slot item should stay untouched");
+        helper.assertTrue(player.getInventory().getItem(1).isEmpty(),
+                "the returning harpoon should not spill into another hotbar slot");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void thrownHarpoonFromOffhandReturnsToOffhand(GameTestHelper helper) {
+        fillWater(helper);
+        Player player = player(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COBBLESTONE));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.HARPOON.get()));
+        player.startUsingItem(InteractionHand.OFF_HAND);
+        ItemStack held = player.getItemInHand(InteractionHand.OFF_HAND);
+        held.getItem().releaseUsing(held, helper.getLevel(), player, 0);
+        List<ThrownHarpoonEntity> thrown = thrownHarpoons(helper);
+        helper.assertTrue(!thrown.isEmpty(), "an offhand harpoon should be thrown");
+        ThrownHarpoonEntity harpoon = thrown.get(0);
+        harpoon.setReturning(true);
+        for (int i = 0; i < 80 && !harpoon.isRemoved(); i++) {
+            harpoon.tick();
+        }
+        helper.assertTrue(harpoon.isRemoved(), "the returning harpoon should reach the owner and be picked up");
+        helper.assertTrue(player.getOffhandItem().is(ModItems.HARPOON.get()),
+                "the returning offhand harpoon should come back to the offhand");
+        helper.assertTrue(player.getInventory().getItem(0).is(Items.COBBLESTONE),
+                "the main hand item should stay untouched");
         helper.succeed();
     }
 

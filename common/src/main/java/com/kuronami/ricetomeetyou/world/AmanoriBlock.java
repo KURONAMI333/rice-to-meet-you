@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.world;
 
+import com.kuronami.ricetomeetyou.gather.ShellfishBlock;
+
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
@@ -14,11 +16,13 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
 
 public final class AmanoriBlock extends BushBlock {
+    public static final BooleanProperty NATURAL = ShellfishBlock.NATURAL;
 
     //? if <1.21.11 {
 
@@ -37,7 +41,8 @@ public final class AmanoriBlock extends BushBlock {
     public AmanoriBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
-                .setValue(BlockStateProperties.WATERLOGGED, Boolean.FALSE));
+                .setValue(BlockStateProperties.WATERLOGGED, Boolean.FALSE)
+                .setValue(NATURAL, Boolean.TRUE));
     }
 
     //? if <1.21 {
@@ -50,11 +55,14 @@ public final class AmanoriBlock extends BushBlock {
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BlockStateProperties.WATERLOGGED);
+        builder.add(NATURAL);
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         boolean water = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
-        return this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, water);
+        return this.defaultBlockState()
+                .setValue(BlockStateProperties.WATERLOGGED, water)
+                .setValue(NATURAL, Boolean.FALSE);
     }
 
     public FluidState getFluidState(BlockState state) {

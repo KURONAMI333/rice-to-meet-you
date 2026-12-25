@@ -1,6 +1,6 @@
 {
   "variants": {
-    "count=1,waterlogged=false": [
+    "count=1,natural=false,waterlogged=false": [
       {
         "model": "rice_to_meet_you:block/sea_urchin_1",
         "y": 0
@@ -18,7 +18,7 @@
         "y": 270
       }
     ],
-    "count=1,waterlogged=true": [
+    "count=1,natural=false,waterlogged=true": [
       {
         "model": "rice_to_meet_you:block/sea_urchin_1",
         "y": 0
@@ -36,7 +36,43 @@
         "y": 270
       }
     ],
-    "count=2,waterlogged=false": [
+    "count=1,natural=true,waterlogged=false": [
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_1",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_1",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_1",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_1",
+        "y": 270
+      }
+    ],
+    "count=1,natural=true,waterlogged=true": [
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_1",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_1",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_1",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_1",
+        "y": 270
+      }
+    ],
+    "count=2,natural=false,waterlogged=false": [
       {
         "model": "rice_to_meet_you:block/sea_urchin_2",
         "y": 0
@@ -54,7 +90,7 @@
         "y": 270
       }
     ],
-    "count=2,waterlogged=true": [
+    "count=2,natural=false,waterlogged=true": [
       {
         "model": "rice_to_meet_you:block/sea_urchin_2",
         "y": 0
@@ -72,7 +108,43 @@
         "y": 270
       }
     ],
-    "count=3,waterlogged=false": [
+    "count=2,natural=true,waterlogged=false": [
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_2",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_2",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_2",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_2",
+        "y": 270
+      }
+    ],
+    "count=2,natural=true,waterlogged=true": [
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_2",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_2",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_2",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_2",
+        "y": 270
+      }
+    ],
+    "count=3,natural=false,waterlogged=false": [
       {
         "model": "rice_to_meet_you:block/sea_urchin_3",
         "y": 0
@@ -90,7 +162,43 @@
         "y": 270
       }
     ],
-    "count=3,waterlogged=true": [
+    "count=3,natural=false,waterlogged=true": [
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_3",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_3",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_3",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_3",
+        "y": 270
+      }
+    ],
+    "count=3,natural=true,waterlogged=false": [
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_3",
+        "y": 0
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_3",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_3",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/sea_urchin_3",
+        "y": 270
+      }
+    ],
+    "count=3,natural=true,waterlogged=true": [
       {
         "model": "rice_to_meet_you:block/sea_urchin_3",
         "y": 0

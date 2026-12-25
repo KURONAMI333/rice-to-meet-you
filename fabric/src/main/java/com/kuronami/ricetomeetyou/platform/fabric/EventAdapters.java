@@ -404,10 +404,14 @@ public final class EventAdapters {
     public static class BlockDropsEvent {
         private final Entity breaker;
         private final List<ItemEntity> drops;
+        private final BlockPos pos;
+        private final BlockState state;
 
-        public BlockDropsEvent(Entity breaker, List<ItemEntity> drops) {
+        public BlockDropsEvent(Entity breaker, List<ItemEntity> drops, BlockPos pos, BlockState state) {
             this.breaker = breaker;
             this.drops = drops;
+            this.pos = pos;
+            this.state = state;
         }
 
         public Entity getBreaker() {
@@ -416,6 +420,14 @@ public final class EventAdapters {
 
         public List<ItemEntity> getDrops() {
             return this.drops;
+        }
+
+        public BlockPos getPos() {
+            return this.pos;
+        }
+
+        public BlockState getState() {
+            return this.state;
         }
     }
 

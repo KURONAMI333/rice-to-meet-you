@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.event;
 
 import com.kuronami.ricetomeetyou.gather.DiveGearRules;
+import com.kuronami.ricetomeetyou.gather.SeaweedColumnCapture;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
 import net.minecraft.core.BlockPos;
@@ -50,8 +51,8 @@ public final class GatherEvents {
         if (!(event.getBreaker() instanceof Player player) || player.level().isClientSide()) {
             return;
         }
-        if (!eyeInWater(player)
-                || !player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ISO_WETSUIT.get())) {
+        SeaweedColumnCapture.recordBreak(player, event.getPos(), event.getState());
+        if (!SeaweedColumnCapture.isWearingWetsuitInWater(player)) {
             return;
         }
         Iterator<ItemEntity> iterator = event.getDrops().iterator();
@@ -114,5 +115,6 @@ public final class GatherEvents {
                 player.setAirSupply(DiveGearRules.VANILLA_AIR_TICKS);
             }
         }
+        SeaweedColumnCapture.sweepCapturedDrops(player);
     }
 }

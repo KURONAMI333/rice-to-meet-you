@@ -19,7 +19,10 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -36,6 +39,31 @@ public class DiveGearGameTests {
         helper.setBlock(pos, Blocks.OAK_LOG);
         helper.getLevel().destroyBlock(helper.absolutePos(pos), true, player, 1);
         helper.assertTrue(count(player, Items.OAK_LOG) == 1, "wetsuit did not put the drop into the inventory");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void wetsuitCollectsTallSeaweedColumnWithoutFloating(GameTestHelper helper) {
+        Player player = submergedPlayer(helper);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
+        BlockPos bottom = new BlockPos(1, 1, 1);
+        helper.setBlock(new BlockPos(1, 0, 1), Blocks.STONE);
+        var wakame = ModBlocks.WAKAME.get().defaultBlockState()
+                .setValue(BlockStateProperties.WATERLOGGED, true);
+        helper.setBlock(bottom, wakame);
+        helper.setBlock(bottom.above(), wakame);
+        helper.getLevel().destroyBlock(helper.absolutePos(bottom), true, player, 1);
+        for (int i = 0; i < 5; i++) {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
+        }
+        helper.assertTrue(count(player, ModItems.WAKAME.get()) == 2,
+                "the wetsuit should collect both wakame layers (got " + count(player, ModItems.WAKAME.get()) + ")");
+        long floating = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                        new AABB(helper.absolutePos(bottom)).inflate(12.0D))
+                .stream().filter(entity -> entity.getItem().is(ModItems.WAKAME.get())).count();
+        helper.assertTrue(floating == 0,
+                "the wetsuit should not leave wakame floating in the water (found " + floating + ")");
         helper.succeed();
     }
 

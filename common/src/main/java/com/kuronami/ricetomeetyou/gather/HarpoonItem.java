@@ -108,6 +108,7 @@ public final class HarpoonItem extends Item {
         boolean underwater = player.isInWater()
                 || level.getFluidState(BlockPos.containing(player.getEyePosition())).is(FluidTags.WATER);
         boolean creative = player.getAbilities().instabuild;
+        int returnSlot = resolveReturnSlot(player, stack);
 
         ItemStack ammo = stack.copy();
         ammo.setCount(1);
@@ -128,6 +129,7 @@ public final class HarpoonItem extends Item {
         }
 
         ThrownHarpoonEntity thrown = new ThrownHarpoonEntity(level, player, ammo);
+        thrown.setReturnSlot(returnSlot);
         thrown.setThrownUnderwater(underwater);
         if (underwater) {
             thrown.setNoGravity(true);
@@ -146,6 +148,17 @@ public final class HarpoonItem extends Item {
         //?} else {
         /*player.playSound(SoundEvents.TRIDENT_THROW, 0.5F, underwater ? 1.25F : 0.95F);
         *///?}
+    }
+
+    private static int resolveReturnSlot(Player player, ItemStack stack) {
+        if (player.getUsedItemHand() == InteractionHand.OFF_HAND || player.getOffhandItem() == stack) {
+            return ThrownHarpoonEntity.OFFHAND_SLOT;
+        }
+        //? if >=1.21.11 {
+        /*return player.getInventory().getSelectedSlot();
+        *///?} else {
+        return player.getInventory().selected;
+        //?}
     }
 
     //? if >=1.21.11 {

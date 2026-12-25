@@ -65,6 +65,8 @@ public class P2_7cEffectGameTests {
         check(helper, !eater.onClimbable(), "the player still climbed with no wall");
 
         ServerPlayer plain = ForgeTestSupport.mockServerPlayerInLevel(helper);
+        net.minecraft.core.BlockPos center = helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
+        plain.setPos(center.getX() + 0.5D, center.getY(), center.getZ() + 0.5D);
         plain.horizontalCollision = true;
         check(helper, !P2_7cBehaviors.kyubanCanClimb(plain), "the player climbed without kyuban");
         check(helper, !plain.onClimbable(), "the control player was treated as climbing");

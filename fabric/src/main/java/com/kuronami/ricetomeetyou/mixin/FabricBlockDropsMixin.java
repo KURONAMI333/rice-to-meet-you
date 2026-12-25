@@ -41,7 +41,7 @@ public abstract class FabricBlockDropsMixin {
                                                       net.minecraft.world.item.ItemStack tool, CallbackInfo ci) {
         Object breakerEntity = FabricDropCapture.breaker();
         List<ItemEntity> drops = FabricDropCapture.end();
-        EventAdapters.BlockDropsEvent event = new EventAdapters.BlockDropsEvent((net.minecraft.world.entity.Entity) breakerEntity, drops);
+        EventAdapters.BlockDropsEvent event = new EventAdapters.BlockDropsEvent((net.minecraft.world.entity.Entity) breakerEntity, drops, pos, state);
         GatherEvents.onBlockDrops(event);
     }
 }

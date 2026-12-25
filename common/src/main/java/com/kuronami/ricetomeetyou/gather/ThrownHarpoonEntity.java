@@ -43,6 +43,8 @@ public class ThrownHarpoonEntity extends AbstractArrow {
 
     /** 陸で刺さった銛を拾えるまま残す時間（tick、60秒）。過ぎたら落として消す。 */
     private static final int STUCK_TICKS = 1200;
+    /** オフハンドから投げたことを示す返却スロット番号。 */
+    public static final int OFFHAND_SLOT = 40;
 
     /** 水棲とみなすバニラのエンティティ id。パッケージ名が版で変わるクラスを直接参照しない。 */
     private static final Set<String> AQUATIC_IDS = Set.of(
@@ -51,6 +53,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
 
     private ItemStack harpoonStack = new ItemStack(ModItems.HARPOON.get());
     private final List<UUID> reeledDropIds = new ArrayList<>();
+    private int returnSlot = -1;
     private int flightTicks;
     private int stuckTicks;
     private boolean returning;
@@ -89,6 +92,14 @@ public class ThrownHarpoonEntity extends AbstractArrow {
 
     public boolean wasThrownUnderwater() {
         return this.thrownUnderwater;
+    }
+
+    public void setReturnSlot(int slot) {
+        this.returnSlot = slot;
+    }
+
+    public int returnSlot() {
+        return this.returnSlot;
     }
 
     /** 水中抵抗ほぼゼロ。水中をレーザーのように直進させる。 */
@@ -281,14 +292,44 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         super.remove(reason);
     }
 
+    @Override
+    protected boolean tryPickup(Player player) {
+        if (this.pickup == AbstractArrow.Pickup.CREATIVE_ONLY) {
+            return player.getAbilities().instabuild;
+        }
+        if (this.pickup == AbstractArrow.Pickup.ALLOWED) {
+            ItemStack stack = this.returnStack().copy();
+            if (stack.isEmpty()) {
+                return true;
+            }
+            return this.placeInPreferredSlot(player, stack);
+        }
+        return false;
+    }
+
+    private boolean placeInPreferredSlot(Player owner, ItemStack stack) {
+        if (this.returnSlot == OFFHAND_SLOT && owner.getOffhandItem().isEmpty()) {
+            owner.setItemInHand(InteractionHand.OFF_HAND, stack);
+            return true;
+        }
+        if (this.returnSlot >= 0 && this.returnSlot < 9
+                && owner.getInventory().getItem(this.returnSlot).isEmpty()) {
+            owner.getInventory().setItem(this.returnSlot, stack);
+            return true;
+        }
+        if (owner.getMainHandItem().isEmpty()) {
+            owner.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            return true;
+        }
+        return owner.getInventory().add(stack);
+    }
+
     private void giveBack(Player owner) {
         ItemStack stack = this.returnStack().copy();
         if (stack.isEmpty()) {
             return;
         }
-        if (owner.getMainHandItem().isEmpty()) {
-            owner.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        } else if (!owner.getInventory().add(stack)) {
+        if (!this.placeInPreferredSlot(owner, stack)) {
             //? if >=1.21.11 {
             /*if (owner.level() instanceof ServerLevel serverLevel) {
                 owner.spawnAtLocation(serverLevel, stack);
@@ -451,6 +492,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("FlightTicks", this.flightTicks);
+        output.putInt("ReturnSlot", this.returnSlot);
         output.putBoolean("ThrownUnderwater", this.thrownUnderwater);
         output.putBoolean("DealtDamage", this.dealtDamage);
         output.putBoolean("Returning", this.isReturning());
@@ -460,6 +502,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
         super.readAdditionalSaveData(input);
         this.flightTicks = input.getIntOr("FlightTicks", 0);
+        this.returnSlot = input.getIntOr("ReturnSlot", -1);
         this.thrownUnderwater = input.getBooleanOr("ThrownUnderwater", false);
         this.dealtDamage = input.getBooleanOr("DealtDamage", false);
         this.setReturning(input.getBooleanOr("Returning", false));
@@ -470,6 +513,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("FlightTicks", this.flightTicks);
+        compound.putInt("ReturnSlot", this.returnSlot);
         compound.putBoolean("ThrownUnderwater", this.thrownUnderwater);
         compound.putBoolean("DealtDamage", this.dealtDamage);
         compound.putBoolean("Returning", this.isReturning());
@@ -479,6 +523,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.flightTicks = compound.getInt("FlightTicks");
+        this.returnSlot = compound.contains("ReturnSlot") ? compound.getInt("ReturnSlot") : -1;
         this.thrownUnderwater = compound.getBoolean("ThrownUnderwater");
         this.dealtDamage = compound.getBoolean("DealtDamage");
         this.setReturning(compound.getBoolean("Returning"));
@@ -489,6 +534,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("FlightTicks", this.flightTicks);
+        compound.putInt("ReturnSlot", this.returnSlot);
         compound.putBoolean("ThrownUnderwater", this.thrownUnderwater);
         compound.putBoolean("DealtDamage", this.dealtDamage);
         compound.putBoolean("Returning", this.isReturning());
@@ -499,6 +545,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.flightTicks = compound.getInt("FlightTicks");
+        this.returnSlot = compound.contains("ReturnSlot") ? compound.getInt("ReturnSlot") : -1;
         this.thrownUnderwater = compound.getBoolean("ThrownUnderwater");
         this.dealtDamage = compound.getBoolean("DealtDamage");
         this.setReturning(compound.getBoolean("Returning"));
