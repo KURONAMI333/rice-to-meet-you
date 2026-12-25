@@ -41,7 +41,8 @@ public final class VesselContents {
         } else {
             cell = grid.cellFor(u, v);
             if (this.placed.containsKey(cell)) {
-                if (isSingleBowlVessel()) {
+                if (isSingleBowlVessel()
+                        || BowlAssembly.canExtendFinishedDish(this.definition.id(), placedItems(), stack)) {
                     cell = firstFreeCell(grid);
                     if (cell < 0) {
                         return false;
@@ -92,7 +93,7 @@ public final class VesselContents {
             }
         }
         if (!hasFinishedDish) {
-            // 途中材料が入っている丼・茶碗へ無関係な完成料理を重ね置きしない（例: ご飯→一蘭ラーメン）。
+            // 途中材料が入っている丼・茶碗へ無関係な完成料理を重ね置きしない（例: ご飯→博多とんこつ）。
             // ただし緑茶のように別料理の部品になる完成品や、刺身片の上へ海鮮丼/ちらしを合流させる経路は許す。
             if (DishEffects.isCatalogDish(candidate)) {
                 if (candidate.is(ModItems.KAISENDON.get()) || candidate.is(ModItems.CHIRASHI.get())) {

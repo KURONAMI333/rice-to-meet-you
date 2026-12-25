@@ -25,7 +25,7 @@ public final class ExtraDishes {
             List.of(EffectIds.SHIMATSU));
 
     public static final FixedDish CHAWANMUSHI = new FixedDish("rice_to_meet_you:chawanmushi", "chawan",
-            HandWorkType.MIX, List.of("minecraft:egg", "rice_to_meet_you:dashi", "rice_to_meet_you:hot_water"),
+            HandWorkType.MIX, List.of("minecraft:egg", "rice_to_meet_you:dashi", "rice_to_meet_you:kamaboko"),
             List.of(EffectIds.SAKIZUKE));
 
     public static final FixedDish ASARI_MISO = new FixedDish("rice_to_meet_you:asari_miso", "chawan",

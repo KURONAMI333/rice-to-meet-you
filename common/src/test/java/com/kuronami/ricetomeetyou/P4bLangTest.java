@@ -25,11 +25,11 @@ class P4bLangTest {
     static {
         JAPANESE.put("takoyaki_plate", "たこ焼き器");
         JAPANESE.put("takoyaki_batter", "たこ焼きの生地");
-        JAPANESE.put("chopped_octopus", "刻んだたこ");
+        JAPANESE.put("chopped_octopus", "刻んだタコ");
         JAPANESE.put("grilled_takoyaki", "焼いたたこ焼き");
         JAPANESE.put("takoyaki", "たこ焼き");
         JAPANESE.put("negitako", "ねぎだこ");
-        JAPANESE.put("cheese_mentaiko_takoyaki", "チーズ明太子");
+        JAPANESE.put("cheese_mentaiko_takoyaki", "明太チーズたこ焼き");
     }
 
     @Test

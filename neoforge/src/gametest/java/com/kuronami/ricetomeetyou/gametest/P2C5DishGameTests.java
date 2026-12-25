@@ -445,7 +445,7 @@ public class P2C5DishGameTests {
         expectDevice(helper, "pot/kimo_sui", ModItems.KIMO_SUI.get(),
                 ModItems.EEL_LIVER.get(), ModItems.DASHI.get());
         expectDevice(helper, "steaming/chawanmushi", ModItems.CHAWANMUSHI.get(),
-                Items.EGG, ModItems.DASHI.get(), ModItems.HOT_WATER.get());
+                Items.EGG, ModItems.DASHI.get(), ModItems.KAMABOKO.get());
         expectDevice(helper, "steaming/kamaboko", ModItems.KAMABOKO.get(), ModItems.SURIMI.get());
         expectDevice(helper, "fermentation/ika_shiozuke", ModItems.IKA_SHIOZUKE.get(),
                 ModItems.SQUID_GUTS.get(), ModItems.RAW_SQUID.get(), ModItems.SALT.get());

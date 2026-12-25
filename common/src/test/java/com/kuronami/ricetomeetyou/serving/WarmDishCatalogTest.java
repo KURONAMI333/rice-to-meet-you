@@ -40,6 +40,7 @@ class WarmDishCatalogTest {
             "okonomiyaki", "kabayaki", "katsu_toji", "isobe_yaki", "tamagoyaki", "chikuwa_tempura",
             "salted_edamame", "takenoko_gohan", "buri_daikon", "tai_meshi",
             "asari_sake_mushi", "grilled_scallop", "kasu_jiru", "negi_gyutan_don",
+            "salmon_chazuke", "mentaiko_chazuke",
             "matcha", "green_tea", "hojicha", "genmaicha", "amazake", "hojicha_latte", "hot_water",
             "yakitori_momo", "yakitori_momo_tare", "yakitori_negima",
             "yakitori_tsukune", "yakitori_kawa", "yakitori_reba",

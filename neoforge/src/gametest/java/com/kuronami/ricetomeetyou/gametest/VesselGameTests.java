@@ -241,15 +241,15 @@ public class VesselGameTests {
                         && donburi.contents().placedItems().get(0).getItem() == ModItems.TSUKIMI_UDON.get(),
                 "adding tsuyu to kamatama udon did not become tsukimi udon");
 
-        donburi = freshVessel(helper, pos, ModBlocks.DONBURI.get());
+        VesselBlockEntity plate = freshVessel(helper, pos, ModBlocks.PLATE.get());
         place(helper, pos, ModItems.BOILED_SOBA.get());
         place(helper, pos, ModItems.NORI.get());
-        check(helper, donburi.contents().count() == 1
-                        && donburi.contents().placedItems().get(0).getItem() == ModItems.ZARU_SOBA.get(),
+        check(helper, plate.contents().count() == 1
+                        && plate.contents().placedItems().get(0).getItem() == ModItems.ZARU_SOBA.get(),
                 "boiled soba and nori did not become zaru soba");
         place(helper, pos, ModItems.SHRIMP_TEMPURA.get());
-        check(helper, donburi.contents().count() == 1
-                        && donburi.contents().placedItems().get(0).getItem() == ModItems.TEN_ZARU.get(),
+        check(helper, plate.contents().count() == 1
+                        && plate.contents().placedItems().get(0).getItem() == ModItems.TEN_ZARU.get(),
                 "adding shrimp tempura to zaru soba did not become ten zaru");
 
         VesselBlockEntity chawan = freshVessel(helper, pos, ModBlocks.CHAWAN.get());

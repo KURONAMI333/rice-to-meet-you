@@ -158,6 +158,10 @@ class DishCatalogTest {
                 KaisendonNaming.nameKey(List.of("rice_to_meet_you:raw_tuna")));
         assertEquals("rice_to_meet_you:dish.kaisendon.salmon",
                 KaisendonNaming.nameKey(List.of("minecraft:salmon")));
+        assertEquals("rice_to_meet_you:dish.kaisendon.ikura",
+                KaisendonNaming.nameKey(List.of("rice_to_meet_you:ikura")));
+        assertEquals("rice_to_meet_you:dish.kaisendon.salmon_ikura",
+                KaisendonNaming.nameKey(List.of("minecraft:salmon", "rice_to_meet_you:ikura")));
         assertEquals("rice_to_meet_you:dish.kaisendon.many",
                 KaisendonNaming.nameKey(List.of("a", "b", "c")));
         assertEquals("rice_to_meet_you:dish.kaisendon.many",

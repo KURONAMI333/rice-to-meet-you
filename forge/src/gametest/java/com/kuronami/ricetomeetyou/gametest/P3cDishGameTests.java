@@ -46,7 +46,10 @@ public class P3cDishGameTests {
         check(helper, P3cDishes.ALL.size() == 26, "P3-C must register exactly 26 dishes");
         for (FixedDish dish : P3cDishes.ALL) {
             check(helper, DishCatalog.FIXED.contains(dish), dish.id() + " was not registered in the catalog");
-            check(helper, dish.vessel().equals("donburi"), dish.id() + " is not served in a bowl");
+            boolean plated = dish == P3cDishes.ZARU_SOBA || dish == P3cDishes.TEN_ZARU;
+            String expectedVessel = plated ? "plate" : "donburi";
+            var vesselBlock = plated ? ModBlocks.PLATE.get() : ModBlocks.DONBURI.get();
+            check(helper, dish.vessel().equals(expectedVessel), dish.id() + " is not served in " + expectedVessel);
 
             List<ItemStack> parts = parts(dish);
             ItemStack made = BowlAssembly.assemble(dish, parts);
@@ -54,10 +57,10 @@ public class P3cDishGameTests {
             check(helper, ModDataComponents.getQuality(made) == Quality.REGULAR,
                     dish.id() + " did not take the part quality");
 
-            helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
+            helper.setBlock(VESSEL, vesselBlock.defaultBlockState());
             ServerPlayer eater = ForgeTestSupport.mockServerPlayerInLevel(helper);
             place(helper, made, eater);
-            check(helper, vessel(helper).contents().count() == 1, dish.id() + " was not served in the bowl");
+            check(helper, vessel(helper).contents().count() == 1, dish.id() + " was not served in the vessel");
             eat(helper, eater);
             check(helper, !dish.effects().isEmpty(), dish.id() + " has no effect");
             for (String effectId : dish.effects()) {
@@ -65,8 +68,8 @@ public class P3cDishGameTests {
                 check(helper, holder.isPresent() && eater.hasEffect(holder.get().value()),
                         dish.id() + " did not give " + effectId);
             }
-            check(helper, helper.getBlockState(VESSEL).is(ModBlocks.DONBURI.get()),
-                    dish.id() + " removed the bowl");
+            check(helper, helper.getBlockState(VESSEL).is(vesselBlock),
+                    dish.id() + " removed the vessel");
             helper.getLevel().destroyBlock(helper.absolutePos(VESSEL), false);
         }
         helper.succeed();

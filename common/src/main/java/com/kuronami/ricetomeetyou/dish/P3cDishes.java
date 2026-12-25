@@ -22,7 +22,7 @@ public final class P3cDishes {
             "tonkotsu_broth", "ichiran_sauce", "boiled_noodles_thin", "chashu", "scallion");
     public static final FixedDish JIRO_RAMEN = dish("jiro_ramen", EffectIds.MASHIMASHI,
             "tonkotsu_broth", "soy_sauce", "boiled_noodles_thick", "bean_sprouts",
-            "minecraft:porkchop", "garlic");
+            "chashu", "garlic");
 
     public static final FixedDish KAKE_SOBA = noodle("kake_soba", "boiled_soba", EffectIds.TACHIGUI, "tsuyu", "scallion");
     public static final FixedDish KITSUNE_SOBA = noodle("kitsune_soba", "boiled_soba", EffectIds.INARI, "tsuyu", "inari_age");
@@ -30,8 +30,8 @@ public final class P3cDishes {
     public static final FixedDish TEMPURA_SOBA = noodle("tempura_soba", "boiled_soba", EffectIds.BOUNTIFUL, "tsuyu", "shrimp_tempura");
     public static final FixedDish TSUKIMI_SOBA = noodle("tsukimi_soba", "boiled_soba", EffectIds.TSUKIMI, "tsuyu", "minecraft:egg");
     public static final FixedDish WAKAME_SOBA = noodle("wakame_soba", "boiled_soba", EffectIds.WAKAME, "tsuyu", "wakame");
-    public static final FixedDish ZARU_SOBA = noodle("zaru_soba", "boiled_soba", EffectIds.IKI, "nori");
-    public static final FixedDish TEN_ZARU = noodle("ten_zaru", "boiled_soba", EffectIds.BOUNTIFUL, "nori", "shrimp_tempura");
+    public static final FixedDish ZARU_SOBA = platedNoodle("zaru_soba", "boiled_soba", EffectIds.IKI, "nori");
+    public static final FixedDish TEN_ZARU = platedNoodle("ten_zaru", "boiled_soba", EffectIds.BOUNTIFUL, "nori", "shrimp_tempura");
 
     public static final FixedDish KAKE_UDON = noodle("kake_udon", "boiled_udon", EffectIds.TACHIGUI, "tsuyu", "scallion");
     public static final FixedDish KITSUNE_UDON = noodle("kitsune_udon", "boiled_udon", EffectIds.INARI, "tsuyu", "inari_age");
@@ -41,7 +41,7 @@ public final class P3cDishes {
     public static final FixedDish WAKAME_UDON = noodle("wakame_udon", "boiled_udon", EffectIds.WAKAME, "tsuyu", "wakame");
     public static final FixedDish KAMAAGE_UDON = noodle("kamaage_udon", "boiled_udon", EffectIds.YUAGARI);
     public static final FixedDish KAMATAMA_UDON = noodle("kamatama_udon", "boiled_udon", EffectIds.FLUFFY, "minecraft:egg");
-    public static final FixedDish BUKKAKE_UDON = noodle("bukkake_udon", "boiled_udon", EffectIds.BUKKAKE, "grated_daikon");
+    public static final FixedDish BUKKAKE_UDON = noodle("bukkake_udon", "boiled_udon", EffectIds.BUKKAKE, "tsuyu", "grated_daikon");
     public static final FixedDish NIKU_UDON = noodle("niku_udon", "boiled_udon", EffectIds.USHI_NO_CHIKARA, "tsuyu", "simmered_beef");
     public static final FixedDish NIKU_SOBA = noodle("niku_soba", "boiled_soba", EffectIds.USHI_NO_CHIKARA, "tsuyu", "simmered_beef");
     public static final FixedDish CHIKUWA_TEN_UDON = noodle("chikuwa_ten_udon", "boiled_udon", EffectIds.CHIKUWA, "tsuyu", "chikuwa_tempura");
@@ -59,12 +59,16 @@ public final class P3cDishes {
     }
 
     private static FixedDish dish(String id, String effect, String... ingredients) {
+        return dishIn(id, "donburi", effect, ingredients);
+    }
+
+    private static FixedDish dishIn(String id, String vessel, String effect, String... ingredients) {
         List<String> ids = new ArrayList<>();
         ids.add("rice_to_meet_you:" + id);
         for (String ingredient : ingredients) {
             ids.add(ingredient.startsWith("minecraft:") ? ingredient : "rice_to_meet_you:" + ingredient);
         }
-        return new FixedDish(ids.get(0), "donburi", HandWorkType.LIFT,
+        return new FixedDish(ids.get(0), vessel, HandWorkType.LIFT,
                 ids.subList(1, ids.size()), List.of(effect));
     }
 
@@ -75,6 +79,15 @@ public final class P3cDishes {
             ingredients.add(topping);
         }
         return dish(id, effect, ingredients.toArray(String[]::new));
+    }
+
+    private static FixedDish platedNoodle(String id, String noodle, String effect, String... toppings) {
+        List<String> ingredients = new ArrayList<>();
+        ingredients.add(noodle);
+        for (String topping : toppings) {
+            ingredients.add(topping);
+        }
+        return dishIn(id, "plate", effect, ingredients.toArray(String[]::new));
     }
 
     public static void register() {

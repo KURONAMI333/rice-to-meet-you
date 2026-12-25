@@ -26,13 +26,13 @@ class P4dLangTest {
         JAPANESE.put("squid_tempura", "イカの天ぷら");
         JAPANESE.put("pumpkin_tempura", "カボチャの天ぷら");
         JAPANESE.put("kakiage_vegetables", "かき揚げの具");
-        JAPANESE.put("battered_kakiage", "衣を付けたかき揚げ");
+        JAPANESE.put("battered_kakiage", "衣をつけたかき揚げ");
         JAPANESE.put("kakiage", "かき揚げ");
         JAPANESE.put("shredded_cabbage", "千切りキャベツ");
-        JAPANESE.put("breaded_pork", "パン粉を付けた豚肉");
+        JAPANESE.put("breaded_pork", "パン粉をつけた豚肉");
         JAPANESE.put("tonkatsu", "とんかつ");
         JAPANESE.put("fried_tonkatsu", "揚げたとんかつ");
-        JAPANESE.put("breaded_beef", "パン粉を付けた牛肉");
+        JAPANESE.put("breaded_beef", "パン粉をつけた牛肉");
         JAPANESE.put("gyukatsu", "牛カツ");
         JAPANESE.put("fried_gyukatsu", "揚げた牛カツ");
         JAPANESE.put("dusted_tofu", "粉をまぶした豆腐");

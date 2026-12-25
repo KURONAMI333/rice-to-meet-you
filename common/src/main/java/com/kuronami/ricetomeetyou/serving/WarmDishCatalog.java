@@ -38,7 +38,7 @@ public final class WarmDishCatalog {
             // ご飯・汁物・茶碗蒸しなど
             "cooked_rice", "miso_soup", "tonjiru", "tonjiru_vegetables",
             "asari_miso", "ara_jiru", "kimo_sui", "chawanmushi", "zouni", "zenzai",
-            "takenoko_gohan", "tai_meshi", "kasu_jiru",
+            "takenoko_gohan", "tai_meshi", "kasu_jiru", "salmon_chazuke", "mentaiko_chazuke",
             // 揚げ物・焼き物・煮物・蒸し物
             "agedashi_tofu", "fried_agedashi_tofu", "takoyaki", "grilled_takoyaki",
             "negitako", "cheese_mentaiko_takoyaki",

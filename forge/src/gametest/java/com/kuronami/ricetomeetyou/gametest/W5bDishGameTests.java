@@ -335,7 +335,7 @@ public class W5bDishGameTests {
                 new ItemStack(ModItems.SOY_SAUCE.get()),
                 quality(ModItems.BOILED_NOODLES_THICK.get(), Quality.SUPERB),
                 new ItemStack(ModItems.BEAN_SPROUTS.get()),
-                new ItemStack(net.minecraft.world.item.Items.PORKCHOP),
+                new ItemStack(ModItems.CHASHU.get()),
                 new ItemStack(ModCrops.produce("garlic").asItem())));
         ItemStack ramen = vessel(helper).contents().placedItems().get(0);
         RamenOrderData onDish = ModDataComponents.getRamenOrder(ramen);
@@ -380,7 +380,7 @@ public class W5bDishGameTests {
                 "udon placed first became kamaage before the chosen kake udon");
 
         helper.setBlock(VESSEL, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-        helper.setBlock(VESSEL, ModBlocks.DONBURI.get().defaultBlockState());
+        helper.setBlock(VESSEL, ModBlocks.PLATE.get().defaultBlockState());
         vessel(helper).select("rice_to_meet_you:ten_zaru");
         placeAll(helper, List.of(mod("boiled_soba"), mod("nori"), mod("shrimp_tempura")));
         check(helper, "rice_to_meet_you:ten_zaru".equals(
