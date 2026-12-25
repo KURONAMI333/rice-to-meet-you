@@ -31,8 +31,8 @@
   },
   "spawners": {
     "type": "rice_to_meet_you:wagyu",
-    "weight": 1,
-    "minCount": 1,
-    "maxCount": 1
+    "weight": 6,
+    "minCount": 2,
+    "maxCount": 3
   }
 }

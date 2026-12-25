@@ -34,6 +34,30 @@ public class CropGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void riceSurvivesBesideGroundLevelWater(GameTestHelper helper) {
+        BlockPos soil = new BlockPos(1, 0, 1);
+        BlockPos plant = new BlockPos(1, 1, 1);
+        BlockPos adjacentWater = new BlockPos(2, 0, 1);
+        helper.setBlock(soil, Blocks.GRASS_BLOCK);
+        var state = ModCrops.BLOCKS.get("rice").get().defaultBlockState()
+                .setValue(BlockStateProperties.AGE_3, 3);
+        check(helper, !state.canSurvive(helper.getLevel(), helper.absolutePos(plant)),
+                "rice should not survive without adjacent water");
+        helper.setBlock(adjacentWater, Blocks.WATER);
+        check(helper, state.canSurvive(helper.getLevel(), helper.absolutePos(plant)),
+                "rice should survive on shoreline soil beside ground-level water");
+        helper.setBlock(soil, Blocks.FARMLAND);
+        helper.setBlock(plant, state.setValue(BlockStateProperties.AGE_3, 0));
+        ModCropBlock crop = (ModCropBlock) ModCrops.BLOCKS.get("rice").get();
+        BlockPos abs = helper.absolutePos(plant);
+        crop.growCrops(helper.getLevel(), abs, helper.getLevel().getBlockState(abs));
+        check(helper, helper.getBlockState(plant).getValue(BlockStateProperties.AGE_3) > 0,
+                "rice beside ground-level water should grow");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void soybeanPlantGrowHarvest(GameTestHelper helper) {
         cropCycle(helper, "soybean");
     }

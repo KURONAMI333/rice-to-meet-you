@@ -1,14 +1,50 @@
 {
-  "type": "minecraft:simple_block",
+  "type": "minecraft:random_patch",
   "config": {
-    "to_place": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "rice_to_meet_you:chili_crop",
-        "Properties": {
-          "age": "3"
+    "tries": 28,
+    "xz_spread": 5,
+    "y_spread": 2,
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "rice_to_meet_you:chili_crop",
+              "Properties": {
+                "age": "3"
+              }
+            }
+          }
         }
-      }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:replaceable"
+              },
+              {
+                "type": "minecraft:matching_fluids",
+                "fluids": "minecraft:empty"
+              },
+              {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "rice_to_meet_you:chili_crop",
+                  "Properties": {
+                    "age": "3"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   }
 }

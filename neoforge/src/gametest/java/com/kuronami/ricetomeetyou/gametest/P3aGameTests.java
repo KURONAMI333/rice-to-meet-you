@@ -97,8 +97,11 @@ public class P3aGameTests {
         helper.assertTrue(state.canSurvive(helper.getLevel(), helper.absolutePos(above)),
                 "wakame should survive on rock in shallow water");
         helper.setBlock(rock, Blocks.SAND);
+        helper.assertTrue(state.canSurvive(helper.getLevel(), helper.absolutePos(above)),
+                "wakame should survive on sand in shallow water");
+        helper.setBlock(rock, Blocks.DIRT);
         helper.assertFalse(state.canSurvive(helper.getLevel(), helper.absolutePos(above)),
-                "wakame should not survive on sand");
+                "wakame should not survive on dirt");
         helper.setBlock(rock, Blocks.STONE);
         helper.setBlock(above, state);
         var drops = Block.getDrops(helper.getBlockState(above), helper.getLevel(),

@@ -61,9 +61,10 @@ public class P2_4GameTests {
         helper.setBiome(Biomes.COLD_OCEAN);
         boolean salmon = false;
         boolean cod = false;
+        RandomSource random = RandomSource.create(42L);
         for (int i = 0; i < 200; i++) {
             ItemStack fish = TrapBlockEntity.rollFish(helper.getLevel(), helper.absolutePos(NET),
-                    TrapBlock.TrapKind.FISHING_NET, RandomSource.create(i));
+                    TrapBlock.TrapKind.FISHING_NET, random);
             if (fish.getItem() == Items.SALMON) {
                 salmon = true;
                 check(helper, VanillaFish.BODY_SIZE == com.kuronami.ricetomeetyou.fish.FishSizes.data(fish).size(),

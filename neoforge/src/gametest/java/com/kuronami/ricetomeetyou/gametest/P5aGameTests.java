@@ -71,6 +71,9 @@ public class P5aGameTests {
                 helper.absolutePos(above), null);
         check(helper, drops.stream().anyMatch(s -> s.is(ModItems.TENGUSA.get())),
                 "breaking tengusa should drop tengusa");
+        helper.setBlock(rock, Blocks.SAND);
+        check(helper, wet.canSurvive(helper.getLevel(), helper.absolutePos(above)),
+                "tengusa should survive on sand in water");
         helper.setBlock(rock, Blocks.DIRT);
         check(helper, !wet.canSurvive(helper.getLevel(), helper.absolutePos(above)),
                 "tengusa should not survive on dirt");
@@ -132,7 +135,7 @@ public class P5aGameTests {
         assertBiomes(helper, "vanilla_kelp_warm_shores", Set.of());
         assertBiomes(helper, "wakame_shores", Set.of("minecraft:cold_ocean", "minecraft:ocean", "minecraft:lukewarm_ocean"));
         assertBiomes(helper, "tengusa_shores", Set.of("minecraft:ocean", "minecraft:lukewarm_ocean"));
-        assertBiomes(helper, "wild_strawberry", Set.of("minecraft:flower_forest"));
+        assertBiomes(helper, "wild_strawberry", Set.of("minecraft:flower_forest", "minecraft:meadow", "minecraft:forest"));
         helper.succeed();
     }
 

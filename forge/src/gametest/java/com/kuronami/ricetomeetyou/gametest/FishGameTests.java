@@ -214,17 +214,18 @@ public class FishGameTests {
                 net.minecraft.world.level.biome.Biomes.COLD_OCEAN,
                 net.minecraft.world.level.biome.Biomes.DEEP_COLD_OCEAN);
         verifyBiomeTag(helper, biomes, FishTags.SPAWNS_YELLOWTAIL,
-                net.minecraft.world.level.biome.Biomes.OCEAN);
+                net.minecraft.world.level.biome.Biomes.OCEAN,
+                net.minecraft.world.level.biome.Biomes.COLD_OCEAN);
         verifyBiomeTag(helper, biomes, FishTags.SPAWNS_OCTOPUS,
-                net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
+                net.minecraft.world.level.biome.Biomes.WARM_OCEAN,
+                net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN);
         verifyBiomeTag(helper, biomes, FishTags.SPAWNS_EEL,
                 net.minecraft.world.level.biome.Biomes.RIVER);
         helper.succeed();
     }
 
     /**
-     * どの海に何がいるかを DESIGN 4.2.2 の表（l.486-493）と l.830「普通の海＝サバ・ハマチ、深い海＝マグロ・カツオ、
-     * 川＝うなぎ」に合わせる。タコは l.829「暖かい海の底にまれに」で、暖かい海だけ3種になる。
+     * 各海域の魚種分布を検証する（深い海系にマグロ・カツオ、暖かい/ぬるい海に鯛・エビ・タコ、通常/冷たい海にサバ・ブリ、川にうなぎ）。
      */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
@@ -233,11 +234,11 @@ public class FishGameTests {
         var B = new java.util.LinkedHashMap<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>, java.util.Set<String>>();
         B.put(net.minecraft.world.level.biome.Biomes.OCEAN, java.util.Set.of("mackerel", "yellowtail"));
         B.put(net.minecraft.world.level.biome.Biomes.DEEP_OCEAN, java.util.Set.of("tuna", "bonito"));
-        B.put(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN, java.util.Set.of("sea_bream", "shrimp"));
-        B.put(net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN, java.util.Set.of("sea_bream", "shrimp"));
+        B.put(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN, java.util.Set.of("sea_bream", "shrimp", "octopus"));
+        B.put(net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN, java.util.Set.of("sea_bream", "shrimp", "tuna", "bonito"));
         B.put(net.minecraft.world.level.biome.Biomes.WARM_OCEAN, java.util.Set.of("sea_bream", "shrimp", "octopus"));
-        B.put(net.minecraft.world.level.biome.Biomes.COLD_OCEAN, java.util.Set.of("mackerel"));
-        B.put(net.minecraft.world.level.biome.Biomes.DEEP_COLD_OCEAN, java.util.Set.of("mackerel"));
+        B.put(net.minecraft.world.level.biome.Biomes.COLD_OCEAN, java.util.Set.of("mackerel", "yellowtail"));
+        B.put(net.minecraft.world.level.biome.Biomes.DEEP_COLD_OCEAN, java.util.Set.of("mackerel", "tuna"));
         B.put(net.minecraft.world.level.biome.Biomes.FROZEN_OCEAN, java.util.Set.of());
         B.put(net.minecraft.world.level.biome.Biomes.RIVER, java.util.Set.of("eel"));
         StringBuilder wrong = new StringBuilder();
@@ -273,16 +274,30 @@ public class FishGameTests {
                 ModEntities.MACKEREL.get(), 5, 3, 6);
         verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.OCEAN,
                 ModEntities.YELLOWTAIL.get(), 3, 1, 2);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.COLD_OCEAN,
+                ModEntities.YELLOWTAIL.get(), 3, 1, 2);
         verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN,
-                ModEntities.SEA_BREAM.get(), 3, 1, 2);
+                ModEntities.SEA_BREAM.get(), 7, 1, 3);
         verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN,
-                ModEntities.SEA_BREAM.get(), 3, 1, 2);
+                ModEntities.SEA_BREAM.get(), 7, 1, 3);
         verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.WARM_OCEAN,
-                ModEntities.SEA_BREAM.get(), 3, 1, 2);
+                ModEntities.SEA_BREAM.get(), 7, 1, 3);
         verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.WARM_OCEAN,
-                ModEntities.OCTOPUS.get(), 1, 1, 1);
+                ModEntities.SHRIMP.get(), 8, 2, 4);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.WARM_OCEAN,
+                ModEntities.OCTOPUS.get(), 6, 1, 2);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN,
+                ModEntities.OCTOPUS.get(), 6, 1, 2);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.DEEP_COLD_OCEAN,
+                ModEntities.TUNA.get(), 2, 1, 2);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN,
+                ModEntities.TUNA.get(), 2, 1, 2);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN,
+                ModEntities.BONITO.get(), 6, 1, 2);
         verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.RIVER,
                 ModEntities.EEL.get(), 4, 1, 2);
+        verifySpawner(helper, biomes, net.minecraft.world.level.biome.Biomes.PLAINS,
+                ModEntities.WAGYU.get(), 6, 2, 3);
         helper.succeed();
     }
 
@@ -375,8 +390,9 @@ public class FishGameTests {
                                       net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biomeKey,
                                       net.minecraft.world.entity.EntityType<?> type,
                                       int weight, int minCount, int maxCount) {
+        var category = type.getCategory();
         var spawners = biomes.getHolderOrThrow(biomeKey).value().getMobSettings()
-                .getMobs(net.minecraft.world.entity.MobCategory.WATER_AMBIENT).unwrap();
+                .getMobs(category).unwrap();
         net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData found = null;
         for (var spawner : spawners) {
             if (spawner.type == type) {
@@ -390,8 +406,8 @@ public class FishGameTests {
             }
             var modifiers = helper.getLevel().registryAccess()
                     .registryOrThrow(ForgeRegistries.Keys.BIOME_MODIFIERS);
-            helper.fail(type.toShortString() + " has no WATER_AMBIENT spawner in " + biomeKey.location()
-                    + " | WATER_AMBIENT: [" + present + "]"
+            helper.fail(type.toShortString() + " has no " + category + " spawner in " + biomeKey.location()
+                    + " | " + category + ": [" + present + "]"
                     + " | categories: " + biomes.getHolderOrThrow(biomeKey).value().getMobSettings().getSpawnerTypes()
                     + " | our biome modifiers: " + modifiers.keySet().stream()
                     .filter(key -> key.getNamespace().equals("rice_to_meet_you")).toList());

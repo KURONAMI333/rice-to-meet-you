@@ -24,8 +24,8 @@
   },
   "spawners": {
     "type": "rice_to_meet_you:octopus",
-    "weight": 1,
+    "weight": 6,
     "minCount": 1,
-    "maxCount": 1
+    "maxCount": 2
   }
 }

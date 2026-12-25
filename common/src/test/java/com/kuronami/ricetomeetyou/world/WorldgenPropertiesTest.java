@@ -39,6 +39,40 @@ class WorldgenPropertiesTest {
         assertTrue(problems.isEmpty(), () -> "Non-string BlockState Properties in worldgen: " + problems);
     }
 
+    @Test
+    void wildCropsUseRandomPatchAndNoLeavesHeightmap() throws IOException {
+        Path worldgen = resourcesRoot().resolve("data/rice_to_meet_you/worldgen");
+        Path configuredDir = worldgen.resolve("configured_feature");
+        Path placedDir = worldgen.resolve("placed_feature");
+        List<String> problems = new ArrayList<>();
+        try (Stream<Path> walk = Files.list(placedDir)) {
+            List<Path> wildPlaced = walk.filter(p -> p.getFileName().toString().startsWith("wild_")
+                    && p.toString().endsWith(".json")).sorted().toList();
+            assertTrue(wildPlaced.size() == 14, "expected 14 wild crop placed features, got " + wildPlaced.size());
+            for (Path pf : wildPlaced) {
+                String name = pf.getFileName().toString();
+                JsonObject placed = JsonParser.parseString(Files.readString(pf, StandardCharsets.UTF_8)).getAsJsonObject();
+                boolean hasNoLeaves = false;
+                for (JsonElement step : placed.getAsJsonArray("placement")) {
+                    JsonObject obj = step.getAsJsonObject();
+                    if ("minecraft:heightmap".equals(obj.get("type").getAsString())
+                            && "MOTION_BLOCKING_NO_LEAVES".equals(obj.get("heightmap").getAsString())) {
+                        hasNoLeaves = true;
+                    }
+                }
+                if (!hasNoLeaves) {
+                    problems.add("placed_feature/" + name + " missing MOTION_BLOCKING_NO_LEAVES heightmap");
+                }
+                Path cf = configuredDir.resolve(name);
+                JsonObject configured = JsonParser.parseString(Files.readString(cf, StandardCharsets.UTF_8)).getAsJsonObject();
+                if (!"minecraft:random_patch".equals(configured.get("type").getAsString())) {
+                    problems.add("configured_feature/" + name + " must be minecraft:random_patch");
+                }
+            }
+        }
+        assertTrue(problems.isEmpty(), () -> "Wild crop worldgen issues: " + problems);
+    }
+
     private static void inspect(String path, JsonElement element, List<String> problems) {
         if (element == null || element.isJsonNull()) {
             return;

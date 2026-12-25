@@ -27,8 +27,8 @@
   },
   "spawners": {
     "type": "rice_to_meet_you:shrimp",
-    "weight": 4,
-    "minCount": 1,
-    "maxCount": 3
+    "weight": 8,
+    "minCount": 2,
+    "maxCount": 4
   }
 }

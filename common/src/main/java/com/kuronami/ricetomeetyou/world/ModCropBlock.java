@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.material.Fluids;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.material.PushReaction;
 
 public final class ModCropBlock extends CropBlock {
@@ -117,11 +117,13 @@ public final class ModCropBlock extends CropBlock {
     }
 
     private static boolean hasWaterAround(LevelReader level, BlockPos pos) {
-        if (level.getFluidState(pos.below()).getType() == Fluids.WATER) {
+        BlockPos below = pos.below();
+        if (level.getFluidState(below).is(FluidTags.WATER)) {
             return true;
         }
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (level.getFluidState(pos.relative(direction)).getType() == Fluids.WATER) {
+            if (level.getFluidState(pos.relative(direction)).is(FluidTags.WATER)
+                    || level.getFluidState(below.relative(direction)).is(FluidTags.WATER)) {
                 return true;
             }
         }
