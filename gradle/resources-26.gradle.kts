@@ -284,6 +284,7 @@ val generate26Data = tasks.register("generate26Data") {
                 text = text.replace("\"Name\":", "\"id\":")
                     .replace("\"Properties\":", "\"properties\":")
                     .replace("\"minecraft:simple_state_provider\"", "\"minecraft:simple\"")
+                    .replace("\"minecraft:weighted_state_provider\"", "\"minecraft:weighted\"")
                 if (text != beforeState) stateFiles++
             }
             // 26.x の configured feature は worldgen/feature レジストリで、config を
@@ -296,7 +297,8 @@ val generate26Data = tasks.register("generate26Data") {
                     @Suppress("UNCHECKED_CAST")
                     val inner = dataSlurper.parseText(JsonOutput.toJson(patch["feature"])
                         .replace("\"Name\":", "\"id\":").replace("\"Properties\":", "\"properties\":")
-                        .replace("\"minecraft:simple_state_provider\"", "\"minecraft:simple\"")) as Map<String, Any>
+                        .replace("\"minecraft:simple_state_provider\"", "\"minecraft:simple\"")
+                        .replace("\"minecraft:weighted_state_provider\"", "\"minecraft:weighted\"")) as Map<String, Any>
                     val xz = (patch["xz_spread"] as? Number)?.toInt() ?: 7
                     val y = (patch["y_spread"] as? Number)?.toInt() ?: 3
                     @Suppress("UNCHECKED_CAST")

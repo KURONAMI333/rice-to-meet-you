@@ -39,7 +39,7 @@ public final class VillageFarmPlotConverter {
     }
 
     public record CropPlot(List<PlotCrop> cells, int minX, int minY, int minZ,
-                           int centerX, int centerY, int centerZ, boolean anyNearWater) {
+                           int centerX, int centerY, int centerZ, boolean allNearWater) {
     }
 
     private static final List<String> COLD_CROPS = List.of(
@@ -84,7 +84,7 @@ public final class VillageFarmPlotConverter {
             long sumX = 0;
             long sumY = 0;
             long sumZ = 0;
-            boolean anyWater = false;
+            boolean allWater = true;
             while (!queue.isEmpty()) {
                 PlotCrop cur = queue.poll();
                 cells.add(cur);
@@ -94,7 +94,7 @@ public final class VillageFarmPlotConverter {
                 sumX += cur.x();
                 sumY += cur.y();
                 sumZ += cur.z();
-                if (cur.nearWater()) anyWater = true;
+                if (!cur.nearWater()) allWater = false;
                 for (int[] d : CARDINAL) {
                     long nk = packPos(cur.x() + d[0], cur.y(), cur.z() + d[1]);
                     PlotCrop next = byKey.remove(nk);
@@ -107,7 +107,7 @@ public final class VillageFarmPlotConverter {
             plots.add(new CropPlot(
                     cells, minX, minY, minZ,
                     (int) (sumX / n), (int) (sumY / n), (int) (sumZ / n),
-                    anyWater));
+                    allWater));
         }
         plots.sort(Comparator.comparingInt(CropPlot::minY)
                 .thenComparingInt(CropPlot::minX)
@@ -126,11 +126,12 @@ public final class VillageFarmPlotConverter {
 
     /**
      * 変換対象の畑区画に対して気候・水路隣接に応じた和食作物 ID を 1 つ選ぶ。
+     * {@code allNearWater} が true（区画内の全セルが水に隣接）のときだけ稲（rice）を候補に含める。
      */
     public static String pickCropForPlot(long worldSeed, int minX, int minY, int minZ,
-                                         BiomeClimate climate, boolean nearWater) {
+                                         BiomeClimate climate, boolean allNearWater) {
         long h = mixHash(worldSeed, minX, minY, minZ, 0x2F9E4A7C6D38B153L);
-        if (nearWater && climate != BiomeClimate.COLD) {
+        if (allNearWater && climate != BiomeClimate.COLD) {
             int waterRoll = (int) Long.remainderUnsigned(h, 100L);
             if (waterRoll < 40) {
                 return "rice";

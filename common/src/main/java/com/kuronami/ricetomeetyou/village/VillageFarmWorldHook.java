@@ -127,7 +127,7 @@ public final class VillageFarmWorldHook {
             VillageFarmPlotConverter.BiomeClimate climate =
                     VillageFarmPlotConverter.BiomeClimate.fromBaseTemperature(baseTemp);
             String cropId = VillageFarmPlotConverter.pickCropForPlot(
-                    worldSeed, plot.minX(), plot.minY(), plot.minZ(), climate, plot.anyNearWater());
+                    worldSeed, plot.minX(), plot.minY(), plot.minZ(), climate, plot.allNearWater());
             RegistryHolder<Block> holder = ModCrops.BLOCKS.get(cropId);
             if (holder == null) {
                 continue;
