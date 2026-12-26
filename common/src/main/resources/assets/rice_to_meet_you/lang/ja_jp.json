@@ -1,6 +1,11 @@
 {
   "mod.rice_to_meet_you": "Rice to Meet You",
   "key.rice_to_meet_you.skill_check": "調理のタイミング",
+  "hud.rice_to_meet_you.skill_press": "タイミング",
+  "hud.rice_to_meet_you.skill_hold": "長押し",
+  "hud.rice_to_meet_you.skill_mash": "連打",
+  "entity.minecraft.villager.rice_to_meet_you.washoku_chef": "料理人",
+  "entity.minecraft.villager.washoku_chef": "料理人",
   "key.categories.rice_to_meet_you": "Rice to Meet You",
   "key.category.rice_to_meet_you.rice_to_meet_you": "Rice to Meet You",
   "item.rice_to_meet_you.rice": "米",

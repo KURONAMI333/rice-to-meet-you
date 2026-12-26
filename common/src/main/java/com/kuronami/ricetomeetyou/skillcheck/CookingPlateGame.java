@@ -11,24 +11,25 @@ import com.kuronami.ricetomeetyou.work.HandWorkType;
  *
  * <p>特徴:
  * <ul>
+ *   <li>時間切れによる自動ミスを全モードで廃止。押すまでループし続け、プレイヤーのタイミングで狙える。</li>
+ *   <li>全5モードの許容時間幅を揃えた（GREAT ≒ ±0.056秒・GOOD ≒ ±0.125秒）。運による極端な難度差を無くしつつ、極狙いの手応えを保つ。</li>
  *   <li>ミスしても進捗は巻き戻らず、そのまま次の工程へ進む（評価のみ品質へ反映）。</li>
  *   <li>7種の手作業 {@link HandWorkType} を5つの手触りモードへ重み付き抽選で割り当てる（{@link #pickMode}）。</li>
- *   <li>各モードは当たり幅・速度・パターンが毎回変わる。特にリズムは逆走や変拍子を混ぜる。</li>
  *   <li>最終的な結果リスト長はサーバーが開始時に決めた {@code stepCount} と常に一致する。</li>
  * </ul>
  */
 public final class CookingPlateGame {
 
     public enum Mode {
-        /** 両側から寄る2本の朱マーカーが中央で重なる瞬間に押す。 */
+        /** 両側から寄る2本の朱マーカーが中央で重なる瞬間に押す（押すまで往復ループ）。 */
         PINCH,
-        /** 流れるカーソルが並んだ目印を通過するリズムで押す。 */
+        /** 往復するカーソルが現在の目印を通過する瞬間に押す（押すまで往復ループ）。 */
         RHYTHM,
-        /** 振り子のように往復するカーソルを金帯の中で止める。 */
+        /** 等速往復するカーソルを金帯の中で止める（押すまで往復ループ）。 */
         SWEEP,
-        /** 押し続けてゲージを上げ、揺れる金帯の中で離す。 */
+        /** 押し続けてゲージを動かし、揺れる金帯の中で離す（時間切れ無し・端で折り返す）。 */
         HOLD_RELEASE,
-        /** 連打で回転速度を動く適正帯へ保ち、区切りごとに判定。 */
+        /** 初回入力から開始し、連打で針を適正帯へ保って区切りごとに判定。 */
         SPEED_KEEP
     }
 
@@ -42,50 +43,52 @@ public final class CookingPlateGame {
     private static final float MAX_DT_SECONDS = 0.10F;
     private static final float STEP_COOLDOWN_SECONDS = 0.08F;
     private static final float SWEEP_STEP_COOLDOWN_SECONDS = 0.06F;
-    private static final float STEP_ACCEL_PER_STEP = 0.12F;
+    private static final float STEP_ACCEL_PER_STEP = 0.04F;
     private static final float MISS_SHAKE_SECONDS = 0.28F;
     private static final float GREAT_FLASH_SECONDS = 0.22F;
 
-    // PINCH
-    private static final float PINCH_MISS_LIMIT = 0.64F;
-    private static final float PINCH_ZONE_HALF = 0.075F;
-    private static final float PINCH_GREAT_HALF = 0.030F;
-    private static final float PINCH_BASE_DURATION_SECONDS = 1.15F;
-    private static final float PINCH_SPEED_MIN = 0.90F;
-    private static final float PINCH_SPEED_SPAN = 0.28F;
+    // PINCH: p sweeps 0.04 <-> 0.58 at ~0.82/s (half-trip ~0.66s, round-trip ~1.32s)
+    // GREAT ±0.045 (~±0.055s), GOOD ±0.100 (~±0.122s)
+    private static final float PINCH_MIN = 0.04F;
+    private static final float PINCH_MAX = 0.58F;
+    private static final float PINCH_ZONE_HALF = 0.100F;
+    private static final float PINCH_GREAT_HALF = 0.045F;
+    private static final float PINCH_BASE_SPEED = 0.80F;
+    private static final float PINCH_SPEED_SPAN = 0.10F;
 
-    // RHYTHM
-    private static final float RHYTHM_GREAT_HALF = 0.032F;
-    private static final float RHYTHM_GOOD_HALF = 0.080F;
-    private static final float RHYTHM_MIN_DURATION_SECONDS = 1.90F;
-    private static final float RHYTHM_DURATION_SPAN_SECONDS = 0.80F;
+    // RHYTHM: cursor bounces 0.0 <-> 1.0 at ~0.80/s (one-way ~1.25s)
+    // GREAT ±0.045 (~±0.056s), GOOD ±0.100 (~±0.125s)
+    private static final float RHYTHM_GREAT_HALF = 0.045F;
+    private static final float RHYTHM_GOOD_HALF = 0.100F;
+    private static final float RHYTHM_SPEED_MIN = 0.76F;
+    private static final float RHYTHM_SPEED_SPAN = 0.10F;
 
-    // SWEEP
-    private static final float SWEEP_ZONE_HALF = 0.085F;
-    private static final float SWEEP_GREAT_HALF = 0.044F;
-    private static final float SWEEP_ROUND_TRIP_MIN = 1.35F;
-    private static final float SWEEP_ROUND_TRIP_SPAN = 0.25F;
+    // SWEEP: constant-speed triangle wave 0.0 <-> 1.0 at ~0.82/s (one-way ~1.22s)
+    // GREAT ±0.046 (~±0.056s), GOOD ±0.102 (~±0.124s)
+    private static final float SWEEP_ZONE_HALF = 0.102F;
+    private static final float SWEEP_GREAT_HALF = 0.046F;
+    private static final float SWEEP_SPEED_MIN = 0.78F;
+    private static final float SWEEP_SPEED_SPAN = 0.10F;
 
-    // HOLD_RELEASE
-    private static final float HOLD_RISE_SPEED = 0.55F;
-    private static final float HOLD_RISE_ACCEL = 0.90F;
-    private static final float HOLD_DECAY_SPEED = 0.45F;
-    private static final float HOLD_ARM_THRESHOLD = 0.06F;
-    private static final float HOLD_SLIDE = 0.035F;
-    private static final float HOLD_ZONE_HALF = 0.080F;
-    private static final float HOLD_GREAT_HALF = 0.032F;
-    private static final float HOLD_TIMEOUT_SECONDS = 5.00F;
-    private static final float HOLD_ZONE_MIN = 0.15F;
-    private static final float HOLD_ZONE_MAX = 0.90F;
+    // HOLD_RELEASE: constant smooth bounce 0.0 <-> 1.0 while held (~0.80/s), gentle decay when released
+    // GREAT ±0.046 (~±0.057s), GOOD ±0.102 (~±0.127s)
+    private static final float HOLD_MOVE_SPEED = 0.80F;
+    private static final float HOLD_DECAY_SPEED = 0.55F;
+    private static final float HOLD_ARM_THRESHOLD = 0.05F;
+    private static final float HOLD_SLIDE = 0.020F;
+    private static final float HOLD_ZONE_HALF = 0.102F;
+    private static final float HOLD_GREAT_HALF = 0.046F;
+    private static final float HOLD_ZONE_MIN = 0.22F;
+    private static final float HOLD_ZONE_MAX = 0.84F;
 
-    // SPEED_KEEP
-    private static final float SPIN_INITIAL_SPEED = 0.28F;
-    private static final float SPIN_PUMP_BOOST = 0.16F;
-    private static final float SPIN_DECAY_PER_SEC = 0.34F;
-    private static final float SPIN_ZONE_HALF = 0.085F;
-    private static final float SPIN_GREAT_HALF = 0.038F;
-    private static final float SPIN_ZONE_MIN = 0.20F;
-    private static final float SPIN_ZONE_MAX = 0.80F;
+    // SPEED_KEEP: starts checkpoint timer only after first press so player is never blindsided
+    private static final float SPIN_INITIAL_SPEED = 0.30F;
+    private static final float SPIN_PUMP_BOOST = 0.15F;
+    private static final float SPIN_DECAY_PER_SEC = 0.26F;
+    private static final float SPIN_ZONE_HALF = 0.115F;
+    private static final float SPIN_GREAT_HALF = 0.052F;
+    private static final float SPIN_ZONE_MIN = 0.24F;
+    private static final float SPIN_ZONE_MAX = 0.76F;
 
     private enum RhythmPattern {
         EVEN,
@@ -106,32 +109,35 @@ public final class CookingPlateGame {
 
     private float cursorPos;
     private float zoneCenter = 0.5F;
-    private float zoneHalfWidth = 0.13F;
-    private float greatHalfWidth = 0.055F;
+    private float zoneHalfWidth = 0.10F;
+    private float greatHalfWidth = 0.045F;
     private boolean holding;
     private boolean holdArmed;
     private float stepCooldown;
     private float stepElapsed;
     private float visualProgress;
 
-    private float pinchDuration = PINCH_BASE_DURATION_SECONDS;
+    private float pinchSpeed = PINCH_BASE_SPEED;
+    private float pinchDir = 1.0F;
 
-    private float sweepPhase;
-    private float sweepRoundTripSeconds = SWEEP_ROUND_TRIP_MIN;
-    private float sweepStartSign = 1.0F;
+    private float rhythmDir = 1.0F;
 
-    private float holdZoneBase = 0.65F;
+    private float sweepSpeed = SWEEP_SPEED_MIN;
+    private float sweepDir = 1.0F;
+
+    private float holdDir = 1.0F;
+    private float holdZoneBase = 0.62F;
     private float holdZoneAmplitude;
     private float holdZoneSpeed;
     private float holdZoneDirection = 1.0F;
     private float holdZonePhase;
-    private float holdElapsed;
 
     private SpinPath spinPath = SpinPath.WAVE;
     private float spinPhase;
     private float spinAmp;
     private float spinSpeed;
     private float spinDir = 1.0F;
+    private boolean spinStarted;
 
     private CheckOutcome lastOutcome;
     private float lastHitAgeSeconds = 999.0F;
@@ -154,11 +160,10 @@ public final class CookingPlateGame {
 
         if (this.mode == Mode.RHYTHM) {
             this.rhythmReversed = rng.nextBoolean();
+            this.rhythmDir = this.rhythmReversed ? -1.0F : 1.0F;
             this.markers = generateRhythmMarkers(this.stepCount, rng, this.rhythmReversed);
-            float durationSec = RHYTHM_MIN_DURATION_SECONDS
-                    + rng.nextFloat() * RHYTHM_DURATION_SPAN_SECONDS;
-            this.rhythmSpeed = 1.0F / durationSec;
-            this.spinCheckpointDuration = 1.0F;
+            this.rhythmSpeed = RHYTHM_SPEED_MIN + rng.nextFloat() * RHYTHM_SPEED_SPAN;
+            this.spinCheckpointDuration = 1.25F;
             this.cursorPos = this.rhythmReversed ? 1.0F : 0.0F;
             this.zoneCenter = this.markers.get(0);
             this.zoneHalfWidth = RHYTHM_GOOD_HALF;
@@ -167,9 +172,10 @@ public final class CookingPlateGame {
             this.rhythmReversed = false;
             this.markers = List.of();
             this.rhythmSpeed = 0.0F;
-            this.spinCheckpointDuration = 1.0F;
-            this.cursorPos = 0.0F;
-            this.pinchDuration = nextPinchDuration();
+            this.spinCheckpointDuration = 1.25F;
+            this.cursorPos = PINCH_MIN;
+            this.pinchDir = 1.0F;
+            this.pinchSpeed = nextPinchSpeed();
             this.zoneCenter = 0.5F;
             this.zoneHalfWidth = PINCH_ZONE_HALF;
             this.greatHalfWidth = PINCH_GREAT_HALF;
@@ -177,7 +183,7 @@ public final class CookingPlateGame {
             this.rhythmReversed = false;
             this.markers = List.of();
             this.rhythmSpeed = 0.0F;
-            this.spinCheckpointDuration = 1.0F;
+            this.spinCheckpointDuration = 1.25F;
             this.zoneCenter = nextSweepZoneCenter(-1.0F);
             this.zoneHalfWidth = SWEEP_ZONE_HALF;
             this.greatHalfWidth = SWEEP_GREAT_HALF;
@@ -186,8 +192,9 @@ public final class CookingPlateGame {
             this.rhythmReversed = false;
             this.markers = List.of();
             this.rhythmSpeed = 0.0F;
-            this.spinCheckpointDuration = 1.0F;
+            this.spinCheckpointDuration = 1.25F;
             this.cursorPos = 0.0F;
+            this.holdDir = 1.0F;
             this.zoneHalfWidth = HOLD_ZONE_HALF;
             this.greatHalfWidth = HOLD_GREAT_HALF;
             resetHoldZone();
@@ -195,11 +202,12 @@ public final class CookingPlateGame {
             this.rhythmReversed = false;
             this.markers = List.of();
             this.rhythmSpeed = 0.0F;
-            float totalSec = Math.max(1.0F, totalMillis / 1000.0F);
-            this.spinCheckpointDuration = Math.max(0.85F, Math.min(1.55F, (totalSec * 0.92F) / this.stepCount));
+            float totalSec = Math.max(1.2F, totalMillis / 1000.0F);
+            this.spinCheckpointDuration = Math.max(1.15F, Math.min(1.60F, (totalSec * 0.95F) / this.stepCount));
             this.cursorPos = SPIN_INITIAL_SPEED;
             this.zoneHalfWidth = SPIN_ZONE_HALF;
             this.greatHalfWidth = SPIN_GREAT_HALF;
+            this.spinStarted = false;
             resetSpinZone();
         }
     }
@@ -306,13 +314,17 @@ public final class CookingPlateGame {
         return this.holding;
     }
 
+    public boolean isSpinStarted() {
+        return this.spinStarted;
+    }
+
     public float cursorPos() {
         return this.cursorPos;
     }
 
     /** HOLD_RELEASE で離した瞬間に滑り着地する位置。 */
     public float releaseLandingPos() {
-        return clamp01(this.cursorPos + HOLD_SLIDE);
+        return clamp01(this.cursorPos + this.holdDir * HOLD_SLIDE);
     }
 
     public float zoneCenter() {
@@ -331,7 +343,7 @@ public final class CookingPlateGame {
         return this.markers;
     }
 
-    /** RHYTHM が右から左へ逆走するか。 */
+    /** RHYTHM が右から左へ逆走開始するか。 */
     public boolean isReversed() {
         return this.rhythmReversed;
     }
@@ -372,7 +384,7 @@ public final class CookingPlateGame {
     }
 
     public float stepTimerFraction() {
-        if (this.mode != Mode.SPEED_KEEP || this.spinCheckpointDuration <= 0.0F) {
+        if (this.mode != Mode.SPEED_KEEP || !this.spinStarted || this.spinCheckpointDuration <= 0.0F) {
             return 0.0F;
         }
         return clamp01(this.stepElapsed / this.spinCheckpointDuration);
@@ -398,9 +410,8 @@ public final class CookingPlateGame {
             return;
         }
 
-        this.stepElapsed += dt;
         switch (this.mode) {
-            case PINCH -> tickPinch();
+            case PINCH -> tickPinch(dt);
             case RHYTHM -> tickRhythm(dt);
             case SWEEP -> tickSweep(dt);
             case HOLD_RELEASE -> tickHoldRelease(dt);
@@ -414,13 +425,11 @@ public final class CookingPlateGame {
             return;
         }
         if (this.mode == Mode.SPEED_KEEP) {
+            this.spinStarted = true;
             this.cursorPos = Math.min(1.0F, this.cursorPos + SPIN_PUMP_BOOST);
             return;
         }
         if (this.mode == Mode.HOLD_RELEASE) {
-            if (!this.holding) {
-                this.holdElapsed = 0.0F;
-            }
             this.holding = true;
             return;
         }
@@ -462,7 +471,6 @@ public final class CookingPlateGame {
         }
         boolean wasHolding = this.holding;
         this.holding = false;
-        this.holdElapsed = 0.0F;
         if (!wasHolding || isFinished() || this.stepCooldown > 0.0F || !this.holdArmed) {
             return;
         }
@@ -474,85 +482,75 @@ public final class CookingPlateGame {
         updateVisualProgress();
     }
 
-    private void tickPinch() {
-        if (this.pinchDuration <= 0.0F) {
-            return;
+    private void tickPinch(float dt) {
+        this.stepElapsed += dt;
+        this.cursorPos += this.pinchDir * this.pinchSpeed * dt;
+        if (this.cursorPos >= PINCH_MAX) {
+            this.cursorPos = PINCH_MAX - (this.cursorPos - PINCH_MAX);
+            this.pinchDir = -1.0F;
+        } else if (this.cursorPos <= PINCH_MIN) {
+            this.cursorPos = PINCH_MIN + (PINCH_MIN - this.cursorPos);
+            this.pinchDir = 1.0F;
         }
-        float t = this.stepElapsed / this.pinchDuration;
-        if (t >= 1.0F) {
-            this.cursorPos = PINCH_MISS_LIMIT;
-            recordStep(CheckOutcome.MISS);
-            prepareNextPinch();
-            return;
-        }
-        this.cursorPos = PINCH_MISS_LIMIT * t * t;
+        this.cursorPos = clampRange(this.cursorPos, PINCH_MIN, PINCH_MAX);
     }
 
     private void tickRhythm(float dt) {
-        float direction = this.rhythmReversed ? -1.0F : 1.0F;
-        this.cursorPos = clamp01(this.cursorPos + direction * this.rhythmSpeed * dt);
-        while (!isFinished()) {
-            int idx = this.outcomes.size();
-            float target = this.markers.get(idx);
-            boolean past = this.rhythmReversed
-                    ? this.cursorPos < target - RHYTHM_GOOD_HALF
-                    : this.cursorPos > target + RHYTHM_GOOD_HALF;
-            if (past) {
-                recordStep(CheckOutcome.MISS);
-                advanceRhythmZone();
-            } else {
-                break;
-            }
+        this.stepElapsed += dt;
+        float speed = this.rhythmSpeed * (1.0F + STEP_ACCEL_PER_STEP * this.outcomes.size());
+        this.cursorPos += this.rhythmDir * speed * dt;
+        if (this.cursorPos >= 1.0F) {
+            this.cursorPos = 1.0F - (this.cursorPos - 1.0F);
+            this.rhythmDir = -1.0F;
+        } else if (this.cursorPos <= 0.0F) {
+            this.cursorPos = -this.cursorPos;
+            this.rhythmDir = 1.0F;
         }
-        boolean atEnd = this.rhythmReversed ? this.cursorPos <= 0.0F : this.cursorPos >= 1.0F;
-        if (atEnd) {
-            while (!isFinished()) {
-                recordStep(CheckOutcome.MISS);
-                advanceRhythmZone();
-            }
-        }
+        this.cursorPos = clamp01(this.cursorPos);
     }
 
     private void tickSweep(float dt) {
-        this.sweepPhase += dt / this.sweepRoundTripSeconds;
-        if (this.sweepPhase >= 1.0F) {
-            this.cursorPos = sweepPosition(1.0F);
-            recordStep(CheckOutcome.MISS);
-            prepareNextSweep();
-            return;
+        this.stepElapsed += dt;
+        this.cursorPos += this.sweepDir * this.sweepSpeed * dt;
+        if (this.cursorPos >= 1.0F) {
+            this.cursorPos = 1.0F - (this.cursorPos - 1.0F);
+            this.sweepDir = -1.0F;
+        } else if (this.cursorPos <= 0.0F) {
+            this.cursorPos = -this.cursorPos;
+            this.sweepDir = 1.0F;
         }
-        this.cursorPos = sweepPosition(this.sweepPhase);
+        this.cursorPos = clamp01(this.cursorPos);
     }
 
     private void tickHoldRelease(float dt) {
         this.holdZonePhase += this.holdZoneSpeed * dt;
         this.zoneCenter = holdZoneAt(this.holdZonePhase);
         if (this.holding) {
-            this.holdElapsed += dt;
-            float rise = HOLD_RISE_SPEED + HOLD_RISE_ACCEL * this.holdElapsed;
-            this.cursorPos = Math.min(1.0F, this.cursorPos + rise * dt);
+            this.cursorPos += this.holdDir * HOLD_MOVE_SPEED * dt;
+            if (this.cursorPos >= 1.0F) {
+                this.cursorPos = 1.0F - (this.cursorPos - 1.0F);
+                this.holdDir = -1.0F;
+            } else if (this.cursorPos <= 0.0F) {
+                this.cursorPos = -this.cursorPos;
+                this.holdDir = 1.0F;
+            }
+            this.cursorPos = clamp01(this.cursorPos);
             if (this.cursorPos >= HOLD_ARM_THRESHOLD) {
                 this.holdArmed = true;
             }
-            if (this.cursorPos >= 1.0F) {
-                this.holding = false;
-                recordStep(CheckOutcome.MISS);
-                prepareNextHold();
-                return;
-            }
         } else if (this.cursorPos > 0.0F) {
             this.cursorPos = Math.max(0.0F, this.cursorPos - HOLD_DECAY_SPEED * dt);
-        }
-        if (this.stepElapsed >= HOLD_TIMEOUT_SECONDS) {
-            this.holding = false;
-            recordStep(CheckOutcome.MISS);
-            prepareNextHold();
+            this.holdDir = 1.0F;
         }
     }
 
     private void tickSpeedKeep(float dt) {
-        this.cursorPos = Math.max(0.0F, this.cursorPos - SPIN_DECAY_PER_SEC * dt);
         tickSpinZone(dt);
+        if (!this.spinStarted) {
+            return;
+        }
+        this.stepElapsed += dt;
+        this.cursorPos = Math.max(0.0F, this.cursorPos - SPIN_DECAY_PER_SEC * dt);
         if (this.stepElapsed >= this.spinCheckpointDuration) {
             this.stepElapsed -= this.spinCheckpointDuration;
             CheckOutcome out = gradeDistance(Math.abs(this.cursorPos - this.zoneCenter),
@@ -580,17 +578,17 @@ public final class CookingPlateGame {
         }
     }
 
-    private float nextPinchDuration() {
-        float speed = PINCH_SPEED_MIN + this.random.nextFloat() * PINCH_SPEED_SPAN;
-        speed *= 1.0F + STEP_ACCEL_PER_STEP * this.outcomes.size();
-        return PINCH_BASE_DURATION_SECONDS / speed;
+    private float nextPinchSpeed() {
+        float base = PINCH_BASE_SPEED + this.random.nextFloat() * PINCH_SPEED_SPAN;
+        return base * (1.0F + STEP_ACCEL_PER_STEP * this.outcomes.size());
     }
 
     private void prepareNextPinch() {
         this.stepElapsed = 0.0F;
         if (!isFinished()) {
-            this.cursorPos = 0.0F;
-            this.pinchDuration = nextPinchDuration();
+            this.cursorPos = PINCH_MIN;
+            this.pinchDir = 1.0F;
+            this.pinchSpeed = nextPinchSpeed();
             this.stepCooldown = STEP_COOLDOWN_SECONDS;
         }
     }
@@ -599,20 +597,15 @@ public final class CookingPlateGame {
         int next = this.outcomes.size();
         if (next < this.markers.size()) {
             this.zoneCenter = this.markers.get(next);
+            this.stepCooldown = SWEEP_STEP_COOLDOWN_SECONDS;
         }
     }
 
     private void resetSweepStep() {
-        this.sweepPhase = 0.0F;
-        this.sweepStartSign = this.random.nextBoolean() ? 1.0F : -1.0F;
-        float base = SWEEP_ROUND_TRIP_MIN + this.random.nextFloat() * SWEEP_ROUND_TRIP_SPAN;
-        this.sweepRoundTripSeconds = base / (1.0F + STEP_ACCEL_PER_STEP * this.outcomes.size());
-        this.cursorPos = sweepPosition(0.0F);
-    }
-
-    private float sweepPosition(float phase) {
-        return clamp01(0.5F + 0.5F * this.sweepStartSign
-                * (float) Math.cos(phase * Math.PI * 2.0D));
+        this.sweepDir = this.random.nextBoolean() ? 1.0F : -1.0F;
+        this.cursorPos = this.sweepDir > 0.0F ? 0.0F : 1.0F;
+        float base = SWEEP_SPEED_MIN + this.random.nextFloat() * SWEEP_SPEED_SPAN;
+        this.sweepSpeed = base * (1.0F + STEP_ACCEL_PER_STEP * this.outcomes.size());
     }
 
     private void prepareNextSweep() {
@@ -625,9 +618,9 @@ public final class CookingPlateGame {
     }
 
     private void resetHoldZone() {
-        this.holdZoneBase = 0.58F + this.random.nextFloat() * 0.14F;
-        this.holdZoneAmplitude = 0.06F + this.random.nextFloat() * 0.06F;
-        this.holdZoneSpeed = 1.6F + this.random.nextFloat() * 1.0F;
+        this.holdZoneBase = 0.52F + this.random.nextFloat() * 0.18F;
+        this.holdZoneAmplitude = 0.04F + this.random.nextFloat() * 0.04F;
+        this.holdZoneSpeed = 1.0F + this.random.nextFloat() * 0.6F;
         this.holdZoneDirection = this.random.nextBoolean() ? 1.0F : -1.0F;
         this.holdZonePhase = this.random.nextFloat() * (float) (Math.PI * 2.0D);
         this.zoneCenter = holdZoneAt(this.holdZonePhase);
@@ -640,9 +633,9 @@ public final class CookingPlateGame {
 
     private void prepareNextHold() {
         this.stepElapsed = 0.0F;
-        this.holdElapsed = 0.0F;
         this.holding = false;
         this.holdArmed = false;
+        this.holdDir = 1.0F;
         if (!isFinished()) {
             this.cursorPos = 0.0F;
             resetHoldZone();
@@ -655,20 +648,20 @@ public final class CookingPlateGame {
         this.spinPath = paths[this.random.nextInt(paths.length)];
         switch (this.spinPath) {
             case WAVE -> {
-                this.spinSpeed = 1.1F + this.random.nextFloat() * 0.8F;
-                this.spinAmp = 0.22F + this.random.nextFloat() * 0.08F;
+                this.spinSpeed = 0.85F + this.random.nextFloat() * 0.45F;
+                this.spinAmp = 0.16F + this.random.nextFloat() * 0.06F;
                 this.spinPhase = this.random.nextFloat() * (float) (Math.PI * 2.0D);
                 this.zoneCenter = waveZoneAt(this.spinPhase);
             }
             case DRIFT -> {
                 this.spinDir = this.random.nextBoolean() ? 1.0F : -1.0F;
-                this.spinSpeed = 0.14F + this.random.nextFloat() * 0.08F;
-                this.spinPhase = this.random.nextBoolean() ? 0.28F : 0.72F;
+                this.spinSpeed = 0.11F + this.random.nextFloat() * 0.05F;
+                this.spinPhase = this.random.nextBoolean() ? 0.34F : 0.66F;
                 this.zoneCenter = this.spinPhase;
             }
             case FLIP -> {
-                this.spinAmp = 0.22F;
-                this.spinSpeed = 1.0F / (1.8F + this.random.nextFloat() * 0.8F);
+                this.spinAmp = 0.16F;
+                this.spinSpeed = 1.0F / (2.4F + this.random.nextFloat() * 0.7F);
                 this.spinPhase = this.random.nextFloat();
                 this.zoneCenter = flipZoneAt(this.spinPhase);
             }
@@ -693,11 +686,11 @@ public final class CookingPlateGame {
             }
             case DRIFT -> {
                 this.spinPhase += this.spinDir * this.spinSpeed * dt;
-                if (this.spinPhase >= 0.72F) {
-                    this.spinPhase = 0.72F;
+                if (this.spinPhase >= 0.68F) {
+                    this.spinPhase = 0.68F;
                     this.spinDir = -1.0F;
-                } else if (this.spinPhase <= 0.28F) {
-                    this.spinPhase = 0.28F;
+                } else if (this.spinPhase <= 0.32F) {
+                    this.spinPhase = 0.32F;
                     this.spinDir = 1.0F;
                 }
                 this.zoneCenter = this.spinPhase;
@@ -712,7 +705,7 @@ public final class CookingPlateGame {
 
     private float nextSweepZoneCenter(float previous) {
         for (int attempt = 0; attempt < 8; attempt++) {
-            float candidate = 0.25F + this.random.nextFloat() * 0.50F;
+            float candidate = 0.24F + this.random.nextFloat() * 0.52F;
             if (previous < 0.0F || Math.abs(candidate - previous) >= 0.18F) {
                 return candidate;
             }
@@ -724,17 +717,13 @@ public final class CookingPlateGame {
         float target;
         if (isFinished()) {
             target = 1.0F;
-        } else if (this.mode == Mode.RHYTHM) {
-            target = clamp01(this.rhythmReversed ? 1.0F - this.cursorPos : this.cursorPos);
         } else {
             float stepFrac = switch (this.mode) {
-                case PINCH -> clamp01(this.cursorPos / 0.5F);
-                case SWEEP -> clamp01(this.stepElapsed / Math.max(0.01F, this.sweepRoundTripSeconds));
-                case HOLD_RELEASE -> clamp01(this.cursorPos);
                 case SPEED_KEEP -> stepTimerFraction();
-                case RHYTHM -> 0.0F;
+                case HOLD_RELEASE -> this.holding ? clamp01(this.cursorPos) * 0.5F : 0.0F;
+                default -> 0.0F;
             };
-            target = clamp01((this.outcomes.size() + stepFrac * 0.92F) / (float) this.stepCount);
+            target = clamp01((this.outcomes.size() + stepFrac * 0.85F) / (float) this.stepCount);
         }
         if (target > this.visualProgress) {
             this.visualProgress = target;
@@ -753,9 +742,9 @@ public final class CookingPlateGame {
 
     private static List<Float> generateRhythmMarkers(int count, Random random, boolean reversed) {
         float min = 0.22F;
-        float max = 0.88F;
+        float max = 0.84F;
         if (count <= 1) {
-            float single = 0.42F + random.nextFloat() * 0.26F;
+            float single = 0.40F + random.nextFloat() * 0.24F;
             return List.of(reversed ? 1.0F - single : single);
         }
         RhythmPattern[] patterns = RhythmPattern.values();
@@ -768,7 +757,7 @@ public final class CookingPlateGame {
                 case EVEN -> 1.0F;
                 case FRONT_LOADED -> i + 1.0F;
                 case BACK_LOADED -> count - i;
-                case SYNCOPATION -> (i % 2 == 0) ? 1.6F : 0.6F;
+                case SYNCOPATION -> (i % 2 == 0) ? 1.5F : 0.7F;
             };
             weights[i] = w;
             totalWeight += w;

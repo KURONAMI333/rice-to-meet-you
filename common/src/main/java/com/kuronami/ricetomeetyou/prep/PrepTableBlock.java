@@ -672,7 +672,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             table.setMaterial(ItemStack.EMPTY);
             table.setSecond(ItemStack.EMPTY);
             if (!result.isEmpty() && !level.isClientSide()) {
-                Block.popResource(level, pos, result);
+                TableItemDrop.popTowardFront(level, pos, level.getBlockState(pos), result);
             }
             dropByproduct(level, pos, recipes.get(0));
         }
@@ -711,7 +711,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
 
     private static void dropByproduct(Level level, BlockPos pos, PrepTableRecipe recipe) {
         if (!level.isClientSide() && !recipe.byproduct().isEmpty()) {
-            Block.popResource(level, pos, recipe.byproduct().copy());
+            TableItemDrop.popTowardFront(level, pos, level.getBlockState(pos), recipe.byproduct().copy());
         }
     }
 

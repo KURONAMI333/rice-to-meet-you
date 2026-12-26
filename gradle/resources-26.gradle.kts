@@ -359,6 +359,60 @@ val generate26Data = tasks.register("generate26Data") {
             dest.parentFile.mkdirs()
             dest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(tag)) + "\n", Charsets.UTF_8)
         }
-        logger.lifecycle("generate26Data: $spawnFiles spawner + $stateFiles worldgen JSON + $patchFiles patch + $recipeFiles recipe + ${crops.size} seed trades -> ${washoku26DataOut}")
+        // 26.x villager trades (Washoku Chef Lv1-5 + append-only Farmer/Fisherman/Butcher)
+        val tradesFile = rootProject.file("common/src/main/java/com/kuronami/ricetomeetyou/village/WashokuVillagerTrades.java")
+        var villagerTradeFiles = 0
+        if (tradesFile.isFile) {
+            val specRegex = Regex(
+                    """spec\(\s*"([^"]+)"\s*,\s*(\d+)\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*(\d+)\s*,\s*"([^"]+)"\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)F?\s*\)""")
+            val byProfLevel = linkedMapOf<Pair<String, Int>, MutableList<String>>()
+            specRegex.findAll(tradesFile.readText(Charsets.UTF_8)).forEach { m ->
+                val prof = m.groupValues[1]
+                val level = m.groupValues[2].toInt()
+                val key = m.groupValues[3]
+                val wantId = m.groupValues[4]
+                val wantCount = m.groupValues[5].toInt()
+                val giveId = m.groupValues[6]
+                val giveCount = m.groupValues[7].toInt()
+                val maxUses = m.groupValues[8].toInt()
+                val xp = m.groupValues[9].toInt()
+                val mult = m.groupValues[10].toDouble()
+
+                val wants = linkedMapOf<String, Any>("id" to wantId)
+                if (wantCount > 1) wants["count"] = wantCount
+                val gives = linkedMapOf<String, Any>("id" to giveId)
+                if (giveCount > 1) gives["count"] = giveCount
+                val trade = linkedMapOf<String, Any>(
+                        "gives" to gives,
+                        "max_uses" to maxUses,
+                        "reputation_discount" to mult,
+                        "wants" to wants,
+                        "xp" to xp)
+                val tradePath = "$prof/$level/$key"
+                val tradeDest = File(washoku26DataOut, "data/rice_to_meet_you/villager_trade/$tradePath.json")
+                tradeDest.parentFile.mkdirs()
+                tradeDest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(trade)) + "\n", Charsets.UTF_8)
+                byProfLevel.getOrPut(prof to level) { mutableListOf() }.add("rice_to_meet_you:$tradePath")
+                villagerTradeFiles++
+            }
+            byProfLevel.forEach { (profLevel, ids) ->
+                val (prof, level) = profLevel
+                val tagNs = if (prof == "washoku_chef") "rice_to_meet_you" else "minecraft"
+                val tagJson = linkedMapOf<String, Any>("replace" to false, "values" to ids)
+                val tagDest = File(washoku26DataOut, "data/$tagNs/tags/villager_trade/$prof/level_$level.json")
+                tagDest.parentFile.mkdirs()
+                tagDest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(tagJson)) + "\n", Charsets.UTF_8)
+                if (prof == "washoku_chef") {
+                    val setJson = linkedMapOf<String, Any>(
+                            "amount" to 2,
+                            "random_sequence" to "rice_to_meet_you:trade_set/$prof/level_$level",
+                            "trades" to "#rice_to_meet_you:$prof/level_$level")
+                    val setDest = File(washoku26DataOut, "data/rice_to_meet_you/trade_set/$prof/level_$level.json")
+                    setDest.parentFile.mkdirs()
+                    setDest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(setJson)) + "\n", Charsets.UTF_8)
+                }
+            }
+        }
+        logger.lifecycle("generate26Data: $spawnFiles spawner + $stateFiles worldgen JSON + $patchFiles patch + $recipeFiles recipe + ${crops.size} seed trades + $villagerTradeFiles villager trades -> ${washoku26DataOut}")
     }
 }

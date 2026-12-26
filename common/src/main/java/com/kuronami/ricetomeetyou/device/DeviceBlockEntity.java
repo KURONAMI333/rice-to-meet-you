@@ -240,8 +240,8 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             }
         }
         if (!recipe.byproduct().isEmpty() && this.level != null) {
-            Containers.dropItemStack(this.level, this.worldPosition.getX(), this.worldPosition.getY(),
-                    this.worldPosition.getZ(), recipe.byproduct().copy());
+            com.kuronami.ricetomeetyou.prep.TableItemDrop.popTowardFront(
+                    this.level, this.worldPosition, getBlockState(), recipe.byproduct().copy());
         }
         this.pendingQuality = null;
         this.pendingAuto = false;

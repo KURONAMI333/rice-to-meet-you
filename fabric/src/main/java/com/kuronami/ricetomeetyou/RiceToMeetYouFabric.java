@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou;
 
 import com.kuronami.ricetomeetyou.device.FabricCapabilities;
 import com.kuronami.ricetomeetyou.event.WandererTrades;
+import com.kuronami.ricetomeetyou.event.WashokuVillagerEvents;
 import com.kuronami.ricetomeetyou.config.DevFastForwardConfig;
 import com.kuronami.ricetomeetyou.config.FishConfig;
 import com.kuronami.ricetomeetyou.config.SquidConfig;
@@ -63,6 +64,7 @@ public class RiceToMeetYouFabric implements ModInitializer {
         TradeOfferHelper.registerWanderingTraderOffers(1,
                 trades -> WandererTrades.onWandererTrades(new WandererTradesEvent(trades)));
         //?}
+        WashokuVillagerEvents.register();
         //? if >=26.1 {
         /* net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
                 com.kuronami.ricetomeetyou.register.ModRecipes.KAMADO_SERIALIZER.get());

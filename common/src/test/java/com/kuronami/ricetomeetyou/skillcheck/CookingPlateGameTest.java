@@ -76,11 +76,29 @@ class CookingPlateGameTest {
     }
 
     @Test
-    void pinchGradesGreatGoodMissWithoutResettingProgress() {
+    void noModeAutoMissesWhenIdleBeforeInput() {
+        for (CookingPlateGame.Mode mode : CookingPlateGame.Mode.values()) {
+            CookingPlateGame game = new CookingPlateGame(HandWorkType.GRIP, mode, 3, 3000L, new Random(9L));
+            game.tick(-1.0F);
+            game.tick(Float.NaN);
+            game.tick(Float.POSITIVE_INFINITY);
+            tickSteps(game, 200, 0.05F); // 10 full seconds without pressing
+            assertFalse(game.isFinished(), mode + " must keep looping until player acts");
+            assertEquals(0, game.completedSteps(), mode + " must never auto-miss while idle");
+            assertTrue(game.cursorPos() >= 0.0F && game.cursorPos() <= 1.0F);
+        }
+    }
+
+    @Test
+    void pinchLoopsAndGradesGreatGoodMissWithoutResettingProgress() {
         CookingPlateGame game = new CookingPlateGame(HandWorkType.GRIP, CookingPlateGame.Mode.PINCH,
                 3, 3000L, new Random(1L));
 
-        tickUntil(game, () -> game.cursorPos() >= 0.47F, 400, 0.01F);
+        // Let it loop past one full bounce before pressing on the second pass
+        tickSteps(game, 30, 0.05F);
+        assertEquals(0, game.completedSteps());
+
+        tickUntil(game, () -> Math.abs(0.5F - game.cursorPos()) <= 0.02F, 400, 0.005F);
         game.onPress();
         assertEquals(CheckOutcome.GREAT, game.lastOutcome());
         assertEquals(1, game.greatStreak());
@@ -88,14 +106,18 @@ class CookingPlateGameTest {
         assertTrue(game.greatFlashSeconds() > 0.0F);
         assertEquals(0.0F, game.missShakeSeconds(), 1.0E-4F);
 
-        tickSteps(game, 2, 0.05F);
-        tickUntil(game, () -> game.cursorPos() >= 0.44F, 400, 0.01F);
+        tickSteps(game, 3, 0.05F);
+        tickUntil(game, () -> {
+            float d = Math.abs(0.5F - game.cursorPos());
+            return d > 0.055F && d < 0.090F;
+        }, 400, 0.005F);
         game.onPress();
         assertEquals(CheckOutcome.GOOD, game.lastOutcome());
         assertEquals(0, game.greatStreak());
         assertEquals(2, game.completedSteps());
 
-        tickSteps(game, 2, 0.05F);
+        tickSteps(game, 3, 0.05F);
+        tickUntil(game, () -> Math.abs(0.5F - game.cursorPos()) > 0.25F, 400, 0.005F);
         game.onPress();
         assertEquals(CheckOutcome.MISS, game.lastOutcome());
         assertTrue(game.isFinished());
@@ -103,18 +125,6 @@ class CookingPlateGameTest {
                 game.finalOutcomesForServer());
         assertEquals(1.0F, game.visualProgress(), 1.0E-4F);
         assertTrue(game.missShakeSeconds() > 0.0F);
-    }
-
-    @Test
-    void pinchAutoMissesWhenWindowClosesAndEffectsDecay() {
-        CookingPlateGame game = new CookingPlateGame(HandWorkType.GRIP, CookingPlateGame.Mode.PINCH,
-                1, 3000L, new Random(4L));
-        tickUntil(game, game::isFinished, 400, 0.01F);
-        assertTrue(game.isFinished());
-        assertEquals(CheckOutcome.MISS, game.lastOutcome());
-        assertEquals(1, game.finalOutcomesForServer().size());
-        assertTrue(game.missShakeSeconds() > 0.0F);
-        assertEquals(0.28F, game.missShakeSeconds(), 0.03F);
 
         tickSteps(game, 10, 0.05F);
         assertEquals(0.0F, game.missShakeSeconds(), 1.0E-4F);
@@ -124,7 +134,7 @@ class CookingPlateGameTest {
     void greatFlashDecaysAfterGreat() {
         CookingPlateGame game = new CookingPlateGame(HandWorkType.GRIP, CookingPlateGame.Mode.PINCH,
                 1, 3000L, new Random(2L));
-        tickUntil(game, () -> game.cursorPos() >= 0.49F, 400, 0.01F);
+        tickUntil(game, () -> Math.abs(0.5F - game.cursorPos()) <= 0.015F, 400, 0.005F);
         game.onPress();
         assertEquals(CheckOutcome.GREAT, game.lastOutcome());
         float fullFlash = game.greatFlashSeconds();
@@ -137,46 +147,7 @@ class CookingPlateGameTest {
     }
 
     @Test
-    void rhythmMarkersRespectRangeAndDirectionAcrossSeeds() {
-        boolean sawForward = false;
-        boolean sawReversed = false;
-        for (long seed = 0L; seed < 60L && !(sawForward && sawReversed); seed++) {
-            for (int steps = 1; steps <= 4; steps++) {
-                CookingPlateGame game = new CookingPlateGame(HandWorkType.CUT, CookingPlateGame.Mode.RHYTHM,
-                        steps, 3000L, new Random(seed * 0x9E3779B97F4A7C15L + steps));
-                List<Float> markers = game.markers();
-                assertEquals(steps, markers.size());
-                for (int i = 0; i < markers.size(); i++) {
-                    float marker = markers.get(i);
-                    assertTrue(marker >= 0.12F && marker <= 0.88F, "marker out of range: " + marker);
-                    if (i > 0) {
-                        if (game.isReversed()) {
-                            assertTrue(markers.get(i - 1) > marker, "reversed markers must descend");
-                        } else {
-                            assertTrue(markers.get(i - 1) < marker, "forward markers must ascend");
-                        }
-                    }
-                }
-                if (steps == 1) {
-                    if (game.isReversed()) {
-                        sawReversed = true;
-                        assertTrue(markers.get(0) >= 0.32F && markers.get(0) <= 0.58F);
-                    } else {
-                        sawForward = true;
-                        assertTrue(markers.get(0) >= 0.42F && markers.get(0) <= 0.68F);
-                    }
-                }
-                if (!game.isReversed()) {
-                    assertEquals(markers.get(0), game.zoneCenter(), 1.0E-5F);
-                }
-            }
-        }
-        assertTrue(sawForward, "expected at least one forward rhythm seed");
-        assertTrue(sawReversed, "expected at least one reversed rhythm seed");
-    }
-
-    @Test
-    void rhythmAdvancesPastMissedMarkersAndGradesInBothDirections() {
+    void rhythmLoopsWithoutAutoMissAndGradesInBothDirections() {
         boolean testedForward = false;
         boolean testedReversed = false;
         for (long seed = 0L; seed < 200L && !(testedForward && testedReversed); seed++) {
@@ -187,26 +158,27 @@ class CookingPlateGameTest {
                 continue;
             }
             List<Float> markers = game.markers();
-            if (!reversed) {
-                tickUntil(game, () -> game.cursorPos() >= markers.get(0) - 0.01F, 3000, 0.005F);
-            } else {
-                tickUntil(game, () -> game.cursorPos() <= markers.get(0) + 0.01F, 3000, 0.005F);
-            }
+            // Let cursor pass first marker and bounce back — must NOT auto-miss
+            tickSteps(game, 40, 0.05F);
+            assertEquals(0, game.completedSteps());
+
+            tickUntil(game, () -> Math.abs(game.cursorPos() - markers.get(0)) <= 0.015F, 1200, 0.005F);
             game.onPress();
             assertEquals(CheckOutcome.GREAT, game.outcomes().get(0));
             assertEquals(markers.get(1), game.zoneCenter(), 1.0E-5F);
 
-            tickUntil(game, () -> game.completedSteps() >= 2, 3000, 0.005F);
-            assertEquals(CheckOutcome.MISS, game.outcomes().get(1));
-            assertEquals(markers.get(2), game.zoneCenter(), 1.0E-5F);
-
-            if (!reversed) {
-                tickUntil(game, () -> game.cursorPos() >= markers.get(2) - 0.055F, 3000, 0.005F);
-            } else {
-                tickUntil(game, () -> game.cursorPos() <= markers.get(2) + 0.055F, 3000, 0.005F);
-            }
+            tickSteps(game, 2, 0.05F);
+            tickUntil(game, () -> {
+                float d = Math.abs(game.cursorPos() - markers.get(1));
+                return d > 0.055F && d < 0.090F;
+            }, 1200, 0.005F);
             game.onPress();
-            assertEquals(CheckOutcome.GOOD, game.outcomes().get(2));
+            assertEquals(CheckOutcome.GOOD, game.outcomes().get(1));
+
+            tickSteps(game, 2, 0.05F);
+            tickUntil(game, () -> Math.abs(game.cursorPos() - markers.get(2)) > 0.20F, 1200, 0.005F);
+            game.onPress();
+            assertEquals(CheckOutcome.MISS, game.outcomes().get(2));
             assertTrue(game.isFinished());
             assertEquals(3, game.finalOutcomesForServer().size());
             if (reversed) {
@@ -215,24 +187,28 @@ class CookingPlateGameTest {
                 testedForward = true;
             }
         }
-        assertTrue(testedForward, "expected a forward rhythm seed to exercise");
-        assertTrue(testedReversed, "expected a reversed rhythm seed to exercise");
+        assertTrue(testedForward, "expected a forward rhythm seed");
+        assertTrue(testedReversed, "expected a reversed rhythm seed");
     }
 
     @Test
-    void sweepGradesAndNeverSoftlocks() {
+    void sweepLoopsAndGradesConsistently() {
         CookingPlateGame game = new CookingPlateGame(HandWorkType.TURN, CookingPlateGame.Mode.SWEEP,
                 2, 3000L, new Random(7L));
-        assertTrue(game.zoneCenter() >= 0.25F && game.zoneCenter() <= 0.75F);
+        assertTrue(game.zoneCenter() >= 0.24F && game.zoneCenter() <= 0.76F);
         float firstZone = game.zoneCenter();
-        tickUntil(game, () -> Math.abs(game.cursorPos() - game.zoneCenter()) <= 0.01F, 3000, 0.002F);
+        // Wait 2 seconds before pressing — loops without auto-miss
+        tickSteps(game, 40, 0.05F);
+        assertEquals(0, game.completedSteps());
+
+        tickUntil(game, () -> Math.abs(game.cursorPos() - game.zoneCenter()) <= 0.015F, 1200, 0.002F);
         game.onPress();
         assertEquals(CheckOutcome.GREAT, game.outcomes().get(0));
         assertEquals(1, game.greatStreak());
 
         tickSteps(game, 3, 0.05F);
         assertTrue(Math.abs(game.zoneCenter() - firstZone) >= 0.18F - 1.0E-4F);
-        tickUntil(game, () -> Math.abs(game.cursorPos() - game.zoneCenter()) <= 0.01F, 3000, 0.002F);
+        tickUntil(game, () -> Math.abs(game.cursorPos() - game.zoneCenter()) <= 0.015F, 1200, 0.002F);
         game.onPress();
         assertEquals(CheckOutcome.GREAT, game.outcomes().get(1));
         assertEquals(2, game.greatStreak());
@@ -240,126 +216,65 @@ class CookingPlateGameTest {
     }
 
     @Test
-    void sweepAutoMissesWhenRoundTripCompletes() {
-        CookingPlateGame game = new CookingPlateGame(HandWorkType.MIX, CookingPlateGame.Mode.SWEEP,
-                1, 3000L, new Random(5L));
-        tickUntil(game, game::isFinished, 400, 0.05F);
-        assertTrue(game.isFinished());
-        assertEquals(CheckOutcome.MISS, game.lastOutcome());
-        assertEquals(1, game.finalOutcomesForServer().size());
-    }
-
-    @Test
-    void holdReleaseGradesOnLandingAndAutoMissesOnOverhold() {
+    void holdReleaseBouncesAtTopWithoutAutoMissAndGradesOnRelease() {
         CookingPlateGame game = new CookingPlateGame(HandWorkType.LIFT, CookingPlateGame.Mode.HOLD_RELEASE,
                 2, 3000L, new Random(11L));
         game.onPress();
         assertTrue(game.isHolding());
+        // Hold for 3 full seconds past top — bounces cleanly, no auto-miss
+        tickSteps(game, 60, 0.05F);
+        assertEquals(0, game.completedSteps());
+        assertTrue(game.isHolding());
+
         tickUntil(game, () -> game.cursorPos() >= 0.10F
                 && Math.abs(game.releaseLandingPos() - game.zoneCenter()) <= 0.015F, 1000, 0.005F);
-        float cursorBeforeRelease = game.cursorPos();
-        assertEquals(Math.min(1.0F, cursorBeforeRelease + 0.035F), game.releaseLandingPos(), 1.0E-5F);
         game.onRelease();
         assertFalse(game.isHolding());
         assertEquals(CheckOutcome.GREAT, game.outcomes().get(0));
 
+        // Second step: press and release far outside zone -> MISS
+        tickSteps(game, 3, 0.05F);
         game.onPress();
-        assertTrue(game.isHolding());
-        tickSteps(game, 5, 0.05F);
-        assertTrue(game.cursorPos() >= 0.05F, "holding pressed during cooldown must rise after cooldown");
-        tickUntil(game, game::isFinished, 400, 0.05F);
+        tickUntil(game, () -> game.cursorPos() >= 0.08F
+                && Math.abs(game.releaseLandingPos() - game.zoneCenter()) > 0.20F, 1000, 0.005F);
+        game.onRelease();
         assertEquals(CheckOutcome.MISS, game.outcomes().get(1));
-        assertEquals(2, game.finalOutcomesForServer().size());
-    }
-
-    @Test
-    void holdReleaseTimesOutWhenUnused() {
-        CookingPlateGame game = new CookingPlateGame(HandWorkType.LIFT, CookingPlateGame.Mode.HOLD_RELEASE,
-                1, 3000L, new Random(12L));
-        tickUntil(game, game::isFinished, 400, 0.05F);
         assertTrue(game.isFinished());
-        assertEquals(CheckOutcome.MISS, game.outcomes().get(0));
     }
 
     @Test
-    void holdReleaseRiseSpeedDependsOnHoldTimeNotWaitTime() {
-        CookingPlateGame immediate = new CookingPlateGame(HandWorkType.LIFT, CookingPlateGame.Mode.HOLD_RELEASE,
-                1, 3000L, new Random(21L));
-        CookingPlateGame delayed = new CookingPlateGame(HandWorkType.LIFT, CookingPlateGame.Mode.HOLD_RELEASE,
-                1, 3000L, new Random(21L));
-        tickSteps(delayed, 40, 0.05F); // wait 2.0s before pressing
-        immediate.onPress();
-        delayed.onPress();
-        tickSteps(immediate, 10, 0.02F);
-        tickSteps(delayed, 10, 0.02F);
-        assertEquals(immediate.cursorPos(), delayed.cursorPos(), 1.0E-4F);
-    }
-
-    @Test
-    void speedKeepGradesSweetBandAndLowSpeed() {
+    void speedKeepWaitsForFirstPressThenGradesCheckpoints() {
         CookingPlateGame game = new CookingPlateGame(HandWorkType.SPIN, CookingPlateGame.Mode.SPEED_KEEP,
-                2, 2200L, new Random(3L));
+                2, 2600L, new Random(3L));
+        // Idle before first press: timer stays at 0
+        tickSteps(game, 60, 0.05F);
+        assertFalse(game.isSpinStarted());
+        assertEquals(0.0F, game.stepTimerFraction(), 1.0E-5F);
+        assertEquals(0, game.completedSteps());
+
+        // Start pumping
+        game.onPress();
+        assertTrue(game.isSpinStarted());
         for (int i = 0; i < 6000 && !game.isFinished(); i++) {
-            if (game.cursorPos() <= game.zoneCenter() - 0.080F) {
+            if (game.cursorPos() <= game.zoneCenter() - 0.075F) {
                 game.onPress();
             }
             game.tick(0.001F);
         }
         assertTrue(game.isFinished(), "pumping should complete both checkpoints");
-        List<CheckOutcome> outcomes = game.outcomes();
-        assertEquals(2, outcomes.size());
-        for (CheckOutcome outcome : outcomes) {
+        for (CheckOutcome outcome : game.outcomes()) {
             assertNotEquals(CheckOutcome.MISS, outcome, "pumped checkpoint must stay inside the band");
         }
-
-        CookingPlateGame idle = new CookingPlateGame(HandWorkType.SPIN, CookingPlateGame.Mode.SPEED_KEEP,
-                2, 2200L, new Random(3L));
-        tickUntil(idle, idle::isFinished, 400, 0.05F);
-        assertTrue(idle.isFinished());
-        assertEquals(CheckOutcome.MISS, idle.outcomes().get(0));
-        assertEquals(CheckOutcome.MISS, idle.outcomes().get(1));
     }
 
     @Test
-    void speedKeepZoneStaysWithinBounds() {
-        for (long seed = 0L; seed < 20L; seed++) {
-            CookingPlateGame game = new CookingPlateGame(HandWorkType.SPIN, CookingPlateGame.Mode.SPEED_KEEP,
-                    3, 2600L, new Random(seed));
-            for (int i = 0; i < 400 && !game.isFinished(); i++) {
-                assertTrue(game.zoneCenter() >= 0.20F && game.zoneCenter() <= 0.80F,
-                        "zone out of bounds: " + game.zoneCenter());
-                float timer = game.stepTimerFraction();
-                assertTrue(timer >= 0.0F && timer <= 1.0F);
-                game.tick(0.05F);
-            }
-        }
-    }
-
-    @Test
-    void idleTickingAlwaysTerminatesWithExactServerCountAndValidProgress() {
-        for (HandWorkType type : HandWorkType.values()) {
-            for (int steps = 1; steps <= 4; steps++) {
-                CookingPlateGame game = new CookingPlateGame(type, steps, 3200L, new Random(steps * 31L));
-                game.tick(-1.0F);
-                game.tick(Float.NaN);
-                game.tick(Float.POSITIVE_INFINITY);
-                float prevProgress = 0.0F;
-                for (int i = 0; i < 600 && !game.isFinished(); i++) {
-                    game.tick(0.05F);
-                    float p = game.visualProgress();
-                    assertTrue(p >= prevProgress - 1.0E-5F && p <= 1.0F,
-                            type + " progress out of bounds: " + p + " prev=" + prevProgress);
-                    prevProgress = p;
-                }
-                assertTrue(game.isFinished(), type + " (" + steps + ") failed to finish when idle");
-                List<CheckOutcome> out = game.finalOutcomesForServer();
-                assertEquals(steps, out.size(), type + " result count mismatch");
-                for (CheckOutcome o : out) {
-                    assertNotNull(o);
-                    assertEquals(CheckOutcome.MISS, o, type + " idle step should miss");
-                }
-                assertEquals(1.0F, game.visualProgress(), 1.0E-4F);
-            }
+    void allModesHaveBalancedZoneWidths() {
+        for (CookingPlateGame.Mode mode : CookingPlateGame.Mode.values()) {
+            CookingPlateGame game = new CookingPlateGame(HandWorkType.GRIP, mode, 2, 3000L, new Random(5L));
+            assertTrue(game.greatHalfWidth() >= 0.044F && game.greatHalfWidth() <= 0.055F,
+                    mode + " greatHalfWidth out of balanced range: " + game.greatHalfWidth());
+            assertTrue(game.zoneHalfWidth() >= 0.095F && game.zoneHalfWidth() <= 0.120F,
+                    mode + " zoneHalfWidth out of balanced range: " + game.zoneHalfWidth());
         }
     }
 

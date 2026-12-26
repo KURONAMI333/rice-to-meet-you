@@ -1,6 +1,11 @@
 {
   "mod.rice_to_meet_you": "Rice to Meet You",
   "key.rice_to_meet_you.skill_check": "Cooking Action",
+  "hud.rice_to_meet_you.skill_press": "Tap",
+  "hud.rice_to_meet_you.skill_hold": "Hold",
+  "hud.rice_to_meet_you.skill_mash": "Mash",
+  "entity.minecraft.villager.rice_to_meet_you.washoku_chef": "Washoku Chef",
+  "entity.minecraft.villager.washoku_chef": "Washoku Chef",
   "key.categories.rice_to_meet_you": "Rice to Meet You",
   "key.category.rice_to_meet_you.rice_to_meet_you": "Rice to Meet You",
   "item.rice_to_meet_you.rice": "Rice",

@@ -330,7 +330,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             this.second = ItemStack.EMPTY;
             changed();
             if (!nigiri.isEmpty() && this.level != null && !this.level.isClientSide()) {
-                Block.popResource(this.level, this.worldPosition, nigiri);
+                TableItemDrop.popTowardFront(this.level, this.worldPosition, getBlockState(), nigiri);
             }
             return;
         }
@@ -371,7 +371,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             this.second = ItemStack.EMPTY;
             changed();
             if (!dish.isEmpty() && this.level != null && !this.level.isClientSide()) {
-                Block.popResource(this.level, this.worldPosition, dish);
+                TableItemDrop.popTowardFront(this.level, this.worldPosition, getBlockState(), dish);
             }
             return;
         }
@@ -389,7 +389,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             this.material = ItemStack.EMPTY;
             changed();
             if (!piece.isEmpty() && this.level != null && !this.level.isClientSide()) {
-                Block.popResource(this.level, this.worldPosition, piece);
+                TableItemDrop.popTowardFront(this.level, this.worldPosition, getBlockState(), piece);
             }
             return;
         }
@@ -425,7 +425,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         changed();
         if (this.level != null && !this.level.isClientSide()) {
             for (ItemStack fillet : fillets) {
-                Block.popResource(this.level, this.worldPosition, fillet);
+                TableItemDrop.popTowardFront(this.level, this.worldPosition, getBlockState(), fillet);
             }
         }
     }

@@ -55,24 +55,49 @@ public final class FabricRegistrationProvider<T> implements RegistrationProvider
         *///?}
         //? if >=26.1 {
         /*        R obj;
-        @SuppressWarnings("unchecked")
-        ResourceKey<net.minecraft.world.level.block.Block> blockKey =
-                (ResourceKey<net.minecraft.world.level.block.Block>) (ResourceKey<?>) ResourceKey.create(
-                        net.minecraft.core.registries.Registries.BLOCK, id);
-        @SuppressWarnings("unchecked")
-        ResourceKey<net.minecraft.world.item.Item> itemKey =
-                (ResourceKey<net.minecraft.world.item.Item>) (ResourceKey<?>) ResourceKey.create(
-                        net.minecraft.core.registries.Registries.ITEM, id);
-        PENDING_BLOCK_IDS.get().push(blockKey);
-        PENDING_ITEM_IDS.get().push(itemKey);
-        try {
-            obj = Registry.register(this.registry, id, factory.get());
-        } finally {
-            PENDING_BLOCK_IDS.get().pop();
-            PENDING_ITEM_IDS.get().pop();
+        if (this.registry == BuiltInRegistries.POINT_OF_INTEREST_TYPE) {
+            net.minecraft.world.entity.ai.village.poi.PoiType poi =
+                    (net.minecraft.world.entity.ai.village.poi.PoiType) factory.get();
+            net.minecraft.core.Holder.Reference<net.minecraft.world.entity.ai.village.poi.PoiType> poiHolder =
+                    Registry.registerForHolder(BuiltInRegistries.POINT_OF_INTEREST_TYPE, id, poi);
+            for (net.minecraft.world.level.block.state.BlockState state : poi.matchingStates()) {
+                com.kuronami.ricetomeetyou.mixin.PoiTypesAccessor.washoku$typeByState().putIfAbsent(state, poiHolder);
+            }
+            @SuppressWarnings("unchecked")
+            R cast = (R) poiHolder.value();
+            obj = cast;
+        } else {
+            @SuppressWarnings("unchecked")
+            ResourceKey<net.minecraft.world.level.block.Block> blockKey =
+                    (ResourceKey<net.minecraft.world.level.block.Block>) (ResourceKey<?>) ResourceKey.create(
+                            net.minecraft.core.registries.Registries.BLOCK, id);
+            @SuppressWarnings("unchecked")
+            ResourceKey<net.minecraft.world.item.Item> itemKey =
+                    (ResourceKey<net.minecraft.world.item.Item>) (ResourceKey<?>) ResourceKey.create(
+                            net.minecraft.core.registries.Registries.ITEM, id);
+            PENDING_BLOCK_IDS.get().push(blockKey);
+            PENDING_ITEM_IDS.get().push(itemKey);
+            try {
+                obj = Registry.register(this.registry, id, factory.get());
+            } finally {
+                PENDING_BLOCK_IDS.get().pop();
+                PENDING_ITEM_IDS.get().pop();
+            }
         }
         *///?} else {
-        final R obj = Registry.register(this.registry, id, factory.get());
+        final R obj;
+        if (this.registry == BuiltInRegistries.POINT_OF_INTEREST_TYPE) {
+            net.minecraft.world.entity.ai.village.poi.PoiType poi =
+                    (net.minecraft.world.entity.ai.village.poi.PoiType) factory.get();
+            net.minecraft.world.entity.ai.village.poi.PoiType registered =
+                    net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper.register(
+                            id, poi.maxTickets(), poi.validRange(), poi.matchingStates());
+            @SuppressWarnings("unchecked")
+            R cast = (R) registered;
+            obj = cast;
+        } else {
+            obj = Registry.register(this.registry, id, factory.get());
+        }
         //?}
         final RegistryHolder<R> holder = new Holder<>(id, obj);
         @SuppressWarnings("unchecked")

@@ -25,6 +25,7 @@ import com.kuronami.ricetomeetyou.event.P3cEffectEvents;
 import com.kuronami.ricetomeetyou.event.P4fEffectEvents;
 import com.kuronami.ricetomeetyou.event.P5EffectEvents;
 import com.kuronami.ricetomeetyou.event.WandererTrades;
+import com.kuronami.ricetomeetyou.event.WashokuVillagerEvents;
 import com.kuronami.ricetomeetyou.device.DeviceCapabilities;
 import com.kuronami.ricetomeetyou.dish.PufferfishNigiri;
 import com.kuronami.ricetomeetyou.event.PoisonBinderEvents;
@@ -85,7 +86,9 @@ public class RiceToMeetYouNeoForge {
         /* modEventBus.addListener(WandererTrades::register);
         *///?} else {
         NeoForge.EVENT_BUS.addListener(WandererTrades::onWandererTrades);
+        NeoForge.EVENT_BUS.addListener(WashokuVillagerEvents::onVillagerTrades);
         //?}
+        NeoForge.EVENT_BUS.addListener(WashokuVillagerEvents::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onEffectAdded);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(EffectEvents::onPlayerTick);

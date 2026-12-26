@@ -34,6 +34,7 @@ public final class ModRegistries {
         ModSounds.init();
         ModParticles.init();
         ModCreativeTab.init();
+        com.kuronami.ricetomeetyou.village.ModVillagers.init();
         PrepSetup.init();
         ExtraPrepSetup.init();
         ExtraDishes.register();

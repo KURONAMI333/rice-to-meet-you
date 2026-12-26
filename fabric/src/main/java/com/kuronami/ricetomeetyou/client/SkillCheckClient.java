@@ -33,7 +33,9 @@ import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 //? if >=26.1 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -607,6 +609,7 @@ public final class SkillCheckClient {
         }
 
         drawStepDots(graphics, cx, plateY + PLATE_H + 3, game);
+        drawKeyHint(graphics, cx, plateY + PLATE_H + 13, game);
     }
 
     //? if >=26.1 {
@@ -643,9 +646,13 @@ public final class SkillCheckClient {
                 int col = done.get(i) == CheckOutcome.GREAT ? 0xEEFFE066
                         : (done.get(i) == CheckOutcome.GOOD ? 0xCC4EA874 : 0xAA8A2C24);
                 g.fill(mx - 1, plateY + 11, mx + 1, plateY + 25, col);
+            } else if (i == done.size()) {
+                g.fill(mx - 5, plateY + 11, mx + 5, plateY + 25, 0x88E5A235);
+                g.fill(mx - 2, plateY + 10, mx + 2, plateY + 26, 0xCCFFE57A);
+                g.fill(mx - 1, plateY + 9, mx + 1, plateY + 27, 0xFFFFF8D0);
             } else {
-                g.fill(mx - 4, plateY + 11, mx + 4, plateY + 25, 0x66D99330);
-                g.fill(mx - 1, plateY + 10, mx + 2, plateY + 26, 0xFFFFF0A6);
+                g.fill(mx - 3, plateY + 12, mx + 3, plateY + 24, 0x44B88232);
+                g.fill(mx - 1, plateY + 11, mx + 1, plateY + 25, 0xAAD8C48A);
             }
         }
         int cx = trackX + Math.round(Math.max(0.0F, Math.min(1.0F, game.cursorPos())) * TRACK_W);
@@ -779,6 +786,46 @@ public final class SkillCheckClient {
             }
             blitAtlas(g, startX + i * spacing, y, dotU, 112, 7, 7);
         }
+    }
+
+    //? if >=26.1 {
+    /*private static void drawKeyHint(GuiGraphicsExtractor g, int cx, int y, CookingPlateGame game) {
+    *///?} else {
+    private static void drawKeyHint(GuiGraphics g, int cx, int y, CookingPlateGame game) {
+    //?}
+        Font font = Minecraft.getInstance().font;
+        if (font == null) {
+            return;
+        }
+        Component keyLabel = SkillCheckKeyMappings.SKILL_CHECK.isUnbound()
+                ? Component.translatable("key.keyboard.space")
+                : SkillCheckKeyMappings.SKILL_CHECK.getTranslatedKeyMessage();
+        String actionKey = switch (game.mode()) {
+            case HOLD_RELEASE -> "hud.rice_to_meet_you.skill_hold";
+            case SPEED_KEEP -> "hud.rice_to_meet_you.skill_mash";
+            case PINCH, RHYTHM, SWEEP -> "hud.rice_to_meet_you.skill_press";
+        };
+        Component actionLabel = Component.translatable(actionKey);
+        int keyW = font.width(keyLabel);
+        int actionW = font.width(actionLabel);
+        int pillW = keyW + 8;
+        int gap = 4;
+        int totalW = pillW + gap + actionW + 6;
+        int left = cx - totalW / 2;
+        int top = y;
+        int h = 11;
+        g.fill(left, top, left + totalW, top + h, 0xB8211914);
+        g.fill(left + 1, top, left + pillW + 1, top + 1, 0xFFE6C87A);
+        g.fill(left + 1, top + h - 1, left + pillW + 1, top + h, 0xFF9C7B42);
+        g.fill(left + 1, top + 1, left + pillW + 1, top + h - 1, 0xCC3B2D22);
+        int textY = top + 2;
+        //? if >=26.1 {
+        /*g.text(font, keyLabel, left + 5, textY, 0xFFFFEBA8, false);
+        g.text(font, actionLabel, left + pillW + gap + 2, textY, 0xFFF2E8D5, false);
+        *///?} else {
+        g.drawString(font, keyLabel, left + 5, textY, 0xFFFFEBA8, false);
+        g.drawString(font, actionLabel, left + pillW + gap + 2, textY, 0xFFF2E8D5, false);
+        //?}
     }
 
     //? if >=26.1 {
