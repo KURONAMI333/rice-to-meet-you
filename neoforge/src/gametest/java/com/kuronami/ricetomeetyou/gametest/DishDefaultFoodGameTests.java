@@ -80,4 +80,43 @@ public class DishDefaultFoodGameTests {
         }
         helper.succeed();
     }
+
+    /** バニラ相当の可食材料がすべて FOOD 成分を持ち、空腹時に手から食べられる（粉・調味料・道具は非喫食）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void allEdibleIngredientsHaveFoodAndCanBeEaten(GameTestHelper helper) {
+        for (String path : com.kuronami.ricetomeetyou.dish.IngredientFoods.ids()) {
+            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, path);
+            Item item = BuiltInRegistries.ITEM.get(id);
+            ItemStack stack = new ItemStack(item);
+            if (!stack.has(DataComponents.FOOD)) {
+                helper.fail("edible ingredient missing FOOD component: " + path);
+                return;
+            }
+        }
+        for (String inedible : java.util.List.of("rice", "wheat_flour", "soy_sauce", "salt", "knife")) {
+            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(RiceToMeetYou.MODID, inedible);
+            if (new ItemStack(BuiltInRegistries.ITEM.get(id)).has(DataComponents.FOOD)) {
+                helper.fail("non-edible material unexpectedly has FOOD component: " + inedible);
+                return;
+            }
+        }
+        // 実際に手持ちで食べられることを確認（生野菜・生魚・生肉・ご飯）
+        for (Item item : java.util.List.of(
+                com.kuronami.ricetomeetyou.world.ModCrops.produce("cabbage").asItem(),
+                ModItems.RAW_TUNA.get(),
+                ModItems.MARBLED_BEEF.get(),
+                ModItems.COOKED_RICE.get())) {
+            ItemStack stack = new ItemStack(item);
+            var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+            player.getFoodData().setFoodLevel(10);
+            var res = stack.getItem().use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            if (res.getResult() != net.minecraft.world.InteractionResult.CONSUME || !player.isUsingItem()) {
+                helper.fail("hungry player could not eat ingredient " + BuiltInRegistries.ITEM.getKey(item));
+                return;
+            }
+        }
+        helper.succeed();
+    }
 }

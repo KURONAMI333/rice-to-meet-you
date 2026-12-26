@@ -167,12 +167,17 @@ class DishEatTimeTest {
         String crops = Files.readString(
                 commonRoot().resolve("src/main/java/com/kuronami/ricetomeetyou/world/ModCrops.java"),
                 StandardCharsets.UTF_8);
-        for (String id : DishIds.EXTRA_EDIBLE) {
-            assertTrue(crops.contains("new CropData(\"" + id + "\""),
-                    () -> id + " が作物として登録されていない");
-            assertTrue(items.contains("crop.produceId()"),
-                    () -> id + " の作物から item が登録されていない");
+        Set<String> cropProduceIds = new LinkedHashSet<>();
+        Matcher cropMatcher = Pattern.compile("new CropData\\(\"[^\"]+\",\\s*\"[^\"]+\",\\s*\"([a-z0-9_]+)\"").matcher(crops);
+        while (cropMatcher.find()) {
+            cropProduceIds.add(cropMatcher.group(1));
         }
+        for (String id : DishIds.EXTRA_EDIBLE) {
+            assertTrue(registeredIds.contains(id) || cropProduceIds.contains(id),
+                    () -> id + " が ModItems にも ModCrops にも登録されていない");
+        }
+        assertTrue(items.contains("crop.produceId()"),
+                "ModCrops の作物から item が登録されていない");
 
         // 食べる時間を品ごとに変える上書きが入っていないこと。入れるならこの確認と対応表を直す。
         List<String> allowed = List.of("HarpoonItem.java", "TachiguiEatSpeedMixin.java");

@@ -421,6 +421,29 @@ public class FishGameTests {
                 type.toShortString() + " maxCount in " + biomeKey.location() + " is " + found.maxCount);
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vanillaSalmonStacksWithoutSizeAndModFishStacksByTier(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        var salmon = helper.spawn(EntityType.SALMON, pos);
+        salmon.kill();
+        ItemStack vanillaDrop = findDrop(helper, pos, Items.SALMON);
+        verify(helper, vanillaDrop != null, "vanilla salmon dropped nothing");
+        verify(helper, !vanillaDrop.has(com.kuronami.ricetomeetyou.register.ModDataComponents.FISH_SIZE),
+                "vanilla salmon drop must not carry FISH_SIZE component");
+        verify(helper, ItemStack.isSameItemSameComponents(vanillaDrop, new ItemStack(Items.SALMON)),
+                "vanilla salmon drop must stack with plain vanilla salmon");
+
+        ItemStack modA = FishSpecies.MACKEREL.fishStack(new FishSizeData(0.82f, FishTier.MEDIUM));
+        ItemStack modB = FishSpecies.MACKEREL.fishStack(new FishSizeData(1.27f, FishTier.MEDIUM));
+        ItemStack modLarge = FishSpecies.MACKEREL.fishStack(new FishSizeData(1.72f, FishTier.LARGE));
+        verify(helper, ItemStack.isSameItemSameComponents(modA, modB),
+                "same-tier mod fish drops must stack: " + FishSizes.data(modA) + " vs " + FishSizes.data(modB));
+        verify(helper, !ItemStack.isSameItemSameComponents(modA, modLarge),
+                "different-tier mod fish must stay distinct");
+        helper.succeed();
+    }
+
     private static void assertDrop(GameTestHelper helper, net.minecraft.world.entity.EntityType<RiceFish> type,
                                    net.minecraft.world.item.Item expected, float size, FishTier tier) {
         BlockPos pos = new BlockPos(1, 2, 1);
@@ -429,7 +452,10 @@ public class FishGameTests {
         fish.kill();
         ItemStack drop = findDrop(helper, pos, expected);
         verify(helper, drop != null, "fish did not drop " + expected);
-        verify(helper, FishSizes.data(drop).size() == size, "drop lost the individual size");
+        float expectedCanonical = com.kuronami.ricetomeetyou.fish.FishSizeRules.canonicalSize(
+                tier, com.kuronami.ricetomeetyou.fish.FishParams.get());
+        verify(helper, FishSizes.data(drop).size() == expectedCanonical,
+                "drop did not normalize to canonical tier size: got " + FishSizes.data(drop).size() + " expected " + expectedCanonical);
         verify(helper, FishSizes.tier(drop) == tier, "drop lost the tier");
         helper.succeed();
     }

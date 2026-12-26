@@ -79,4 +79,41 @@ public class DishDefaultFoodGameTests {
         }
         helper.succeed();
     }
+
+    /** バニラ相当の可食材料がすべて食物成分を持ち、空腹時に手から食べられる（粉・調味料・道具は非喫食）。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void allEdibleIngredientsHaveFoodAndCanBeEaten(GameTestHelper helper) {
+        for (String path : com.kuronami.ricetomeetyou.dish.IngredientFoods.ids()) {
+            var id = new net.minecraft.resources.ResourceLocation(RiceToMeetYou.MODID, path);
+            Item item = BuiltInRegistries.ITEM.get(id);
+            if (!item.isEdible()) {
+                helper.fail("edible ingredient is not edible: " + path);
+                return;
+            }
+        }
+        for (String inedible : java.util.List.of("rice", "wheat_flour", "soy_sauce", "salt", "knife")) {
+            var id = new net.minecraft.resources.ResourceLocation(RiceToMeetYou.MODID, inedible);
+            if (BuiltInRegistries.ITEM.get(id).isEdible()) {
+                helper.fail("non-edible material unexpectedly is edible: " + inedible);
+                return;
+            }
+        }
+        for (Item item : java.util.List.of(
+                com.kuronami.ricetomeetyou.world.ModCrops.produce("cabbage").asItem(),
+                ModItems.RAW_TUNA.get(),
+                ModItems.MARBLED_BEEF.get(),
+                ModItems.COOKED_RICE.get())) {
+            ItemStack stack = new ItemStack(item);
+            var player = helper.makeMockSurvivalPlayer();
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+            player.getFoodData().setFoodLevel(10);
+            var res = stack.getItem().use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            if (res.getResult() != net.minecraft.world.InteractionResult.CONSUME || !player.isUsingItem()) {
+                helper.fail("hungry player could not eat ingredient " + BuiltInRegistries.ITEM.getKey(item));
+                return;
+            }
+        }
+        helper.succeed();
+    }
 }

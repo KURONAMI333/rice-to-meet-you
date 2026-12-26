@@ -59,4 +59,15 @@ class FishSizeRulesTest {
     void snapRoundsSizeToTier() {
         assertEquals(FishTier.LARGE, FishSizeRules.snap(1.9f, FishSizeRules.DEFAULT));
     }
+
+    @Test
+    void canonicalSizeMapsEachTierToAStableValueInsideItsTier() {
+        FishSizeRules.Params p = FishSizeRules.DEFAULT;
+        for (FishTier tier : new FishTier[]{FishTier.SMALL, FishTier.MEDIUM, FishTier.LARGE}) {
+            FishSizeData data = FishSizeRules.canonical(tier, p);
+            assertEquals(tier, data.tier());
+            assertEquals(tier, FishSizeRules.tierFor(data.size(), p));
+        }
+        assertEquals(FishSizeRules.canonical(FishTier.MEDIUM, p), FishSizeRules.canonical(FishTier.NONE, p));
+    }
 }

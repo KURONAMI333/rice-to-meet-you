@@ -51,8 +51,8 @@ public final class DishIds {
             "kinako_mochi", "hojicha_latte", "negi_gyutan_don", "cheese_yaki_onigiri"
     );
 
-    /** 料理の一覧には入らないが、MOD が食物として登録する品（いちご）。 */
-    public static final List<String> EXTRA_EDIBLE = List.of("strawberry");
+    /** 料理の一覧には入らないが、MOD が食物として登録する材料・中間食材（{@link IngredientFoods} と同期）。 */
+    public static final List<String> EXTRA_EDIBLE = IngredientFoods.ids();
 
     private DishIds() {
     }

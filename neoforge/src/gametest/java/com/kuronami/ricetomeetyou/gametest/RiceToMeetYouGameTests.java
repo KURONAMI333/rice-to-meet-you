@@ -249,14 +249,20 @@ public class RiceToMeetYouGameTests {
     public static void vanillaSalmonDropGetsTier(GameTestHelper helper) {
         var salmon = helper.spawn(EntityType.SALMON, new BlockPos(1, 1, 1));
         salmon.kill();
-        boolean found = false;
+        ItemStack found = ItemStack.EMPTY;
         for (var drop : helper.getEntities(EntityType.ITEM)) {
-            if (drop.getItem().getItem() == Items.SALMON
-                    && FishSizes.tier(drop.getItem()) != FishTier.NONE) {
-                found = true;
+            if (drop.getItem().getItem() == Items.SALMON) {
+                found = drop.getItem();
+                break;
             }
         }
-        check(helper, found, "vanilla salmon drop has no fish tier");
+        check(helper, !found.isEmpty(), "vanilla salmon dropped no salmon item");
+        check(helper, FishSizes.tier(found) == FishTier.NONE,
+                "vanilla salmon drop must stay untiered so it stacks cleanly");
+        check(helper, FishSizes.effectiveTier(found) == FishTier.MEDIUM,
+                "vanilla salmon drop must still default to medium when cut");
+        check(helper, ItemStack.isSameItemSameComponents(found, new ItemStack(Items.SALMON)),
+                "vanilla salmon drop must stack with plain vanilla salmon");
         helper.succeed();
     }
 

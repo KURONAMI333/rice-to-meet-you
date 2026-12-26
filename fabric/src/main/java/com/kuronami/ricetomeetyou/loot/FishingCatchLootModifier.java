@@ -84,8 +84,7 @@ public class FishingCatchLootModifier {
                 return loot;
             }
             FishSpecies species = rollSpecies(random);
-            ItemStack fish = new ItemStack(species.rawItem());
-            FishSizes.attach(fish, species.rollSize(random));
+            ItemStack fish = species.fishStack(species.rollSize(random));
             loot.set(i, fish);
             return loot;
         }

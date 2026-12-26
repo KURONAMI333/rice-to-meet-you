@@ -27,11 +27,11 @@ public final class FishSizes {
     }
 
     public static void attachFromRoll(ItemStack stack, float roll, FishSizeRules.Params params) {
-        attach(stack, new FishSizeData(roll, FishSizeRules.tierFromRoll(roll, params)));
+        attach(stack, FishSizeRules.canonical(FishSizeRules.tierFromRoll(roll, params), params));
     }
 
     public static void snap(ItemStack stack, FishSizeRules.Params params) {
         FishSizeData data = data(stack);
-        attach(stack, new FishSizeData(data.size(), FishSizeRules.snap(data.size(), params)));
+        attach(stack, FishSizeRules.canonical(FishSizeRules.snap(data.size(), params), params));
     }
 }

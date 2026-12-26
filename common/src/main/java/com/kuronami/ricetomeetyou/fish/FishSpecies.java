@@ -77,7 +77,8 @@ public enum FishSpecies {
 
     public ItemStack fishStack(FishSizeData data) {
         ItemStack stack = new ItemStack(this.rawItem());
-        FishSizes.attach(stack, data);
+        FishTier tier = data == null ? FishTier.MEDIUM : data.tier();
+        FishSizes.attach(stack, FishSizeRules.canonical(tier, FishParams.get()));
         return stack;
     }
 
