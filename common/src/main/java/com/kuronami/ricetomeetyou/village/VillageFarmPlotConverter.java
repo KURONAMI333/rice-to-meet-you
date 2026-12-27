@@ -16,8 +16,8 @@ import java.util.Map;
  */
 public final class VillageFarmPlotConverter {
 
-    /** 変換確率（%）。残り約 70% はバニラ作物のまま残す。 */
-    public static final int CONVERSION_PERCENT = 30;
+    /** 変換確率（%）。残り約 50% はバニラ作物のまま残す。 */
+    public static final int CONVERSION_PERCENT = 50;
 
     public enum BiomeClimate {
         COLD,
@@ -116,7 +116,7 @@ public final class VillageFarmPlotConverter {
     }
 
     /**
-     * 畑区画を変換対象にするかを決定論的に判定する（約 30%）。
+     * 畑区画を変換対象にするかを決定論的に判定する（約 50%）。
      */
     public static boolean shouldConvertPlot(long worldSeed, int minX, int minY, int minZ) {
         long h = mixHash(worldSeed, minX, minY, minZ, 0x51A7F3C29B104E7DL);

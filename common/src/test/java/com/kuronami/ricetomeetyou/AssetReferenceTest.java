@@ -162,6 +162,26 @@ class AssetReferenceTest {
                 () -> "the tab name must be the MOD name from mod." + MODID);
     }
 
+    @Test
+    void vanillaCreativeTabAdditionsStayAtMostTwoTabs() throws IOException {
+        Path repoRoot = commonRoot().getParent();
+        List<String> loaders = List.of("neoforge", "forge", "fabric");
+        for (String loader : loaders) {
+            Path filler = repoRoot.resolve(loader)
+                    .resolve("src/main/java/com/kuronami/ricetomeetyou/event/CreativeTabFiller.java");
+            String src = Files.readString(filler, StandardCharsets.UTF_8);
+            Set<String> tabs = new java.util.TreeSet<>();
+            java.util.regex.Matcher m = Pattern.compile("CreativeModeTabs\\.([A-Z_]+)").matcher(src);
+            while (m.find()) {
+                tabs.add(m.group(1));
+            }
+            assertTrue(tabs.size() <= 2,
+                    () -> loader + " CreativeTabFiller should target at most 2 vanilla tabs (total <= 3 with RtMY tab), found " + tabs);
+            org.junit.jupiter.api.Assertions.assertEquals(Set.of("NATURAL_BLOCKS", "FOOD_AND_DRINKS"), tabs,
+                    () -> loader + " CreativeTabFiller expected NATURAL_BLOCKS & FOOD_AND_DRINKS only, found " + tabs);
+        }
+    }
+
     /** Block atlas = textures/block, textures/item, plus directory sources in assets/minecraft/atlases/blocks.json. */
     /**
      * 作物（block/crop）と水草（block/cross）のモデルは透明部分を抜く描き方を指定する。

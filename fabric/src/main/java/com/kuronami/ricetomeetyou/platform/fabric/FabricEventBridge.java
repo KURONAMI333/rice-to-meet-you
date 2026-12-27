@@ -115,28 +115,6 @@ public final class FabricEventBridge {
                         stack -> entries.accept(stack))));
         //?}
 //? if >=26.1 {
-        /* CreativeModeTabEvents.modifyOutputEvent(tabKey("tools_and_utilities")).register(output ->
-                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
-                        tabKey("tools_and_utilities"),
-                        stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS))));
-        *///?} else {
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries ->
-                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
-                        CreativeModeTabs.TOOLS_AND_UTILITIES,
-                        stack -> entries.accept(stack))));
-        //?}
-//? if >=26.1 {
-        /* CreativeModeTabEvents.modifyOutputEvent(tabKey("ingredients")).register(output ->
-                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
-                        tabKey("ingredients"),
-                        stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS))));
-        *///?} else {
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries ->
-                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
-                        CreativeModeTabs.INGREDIENTS,
-                        stack -> entries.accept(stack))));
-        //?}
-//? if >=26.1 {
         /* CreativeModeTabEvents.modifyOutputEvent(tabKey("food_and_drinks")).register(output ->
                 CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
                         tabKey("food_and_drinks"),

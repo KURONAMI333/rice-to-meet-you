@@ -40,7 +40,7 @@ class VillageFarmPlotConverterTest {
     }
 
     @Test
-    void conversionRateStaysCloseTo30PercentPreservingVanillaMajority() {
+    void conversionRateStaysCloseTo50PercentPreservingVanillaHalf() {
         int converted = 0;
         int total = 2000;
         for (int i = 0; i < total; i++) {
@@ -49,8 +49,8 @@ class VillageFarmPlotConverterTest {
             }
         }
         double rate = (double) converted / total;
-        assertTrue(rate >= 0.25 && rate <= 0.35,
-                "Expected ~30% conversion so >=65-70% vanilla crops stay, got " + rate);
+        assertTrue(rate >= 0.45 && rate <= 0.55,
+                "Expected ~50% conversion so roughly half of vanilla crops remain, got " + rate);
     }
 
     @Test

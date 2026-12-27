@@ -20,24 +20,20 @@ public final class CreativeTabFiller {
             ModCreativeTab.forEachDisplayStack(event::accept);
         }
         //?}
-        if (key == CreativeModeTabs.NATURAL_BLOCKS) {
+        if (key.equals(CreativeModeTabs.NATURAL_BLOCKS)) {
+            for (CropData crop : ModCrops.ALL) {
+                event.accept(ModCrops.seed(crop.id()).asItem().getDefaultInstance());
+            }
+            event.accept(ModItems.AMANORI.get().getDefaultInstance());
+            event.accept(ModItems.WAKAME.get().getDefaultInstance());
+            event.accept(ModItems.TENGUSA.get().getDefaultInstance());
             event.accept(ModItems.SEA_URCHIN.get().getDefaultInstance());
             event.accept(ModItems.SCALLOP.get().getDefaultInstance());
             event.accept(ModItems.CLAM.get().getDefaultInstance());
+        } else if (key.equals(CreativeModeTabs.FOOD_AND_DRINKS)) {
+            for (CropData crop : ModCrops.ALL) {
+                event.accept(ModCrops.produce(crop.id()).asItem().getDefaultInstance());
+            }
         }
-        if (key == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(ModItems.ISO_CHISEL.get().getDefaultInstance());
-        }
-        if (key != CreativeModeTabs.INGREDIENTS && key != CreativeModeTabs.FOOD_AND_DRINKS
-                && key != CreativeModeTabs.NATURAL_BLOCKS) {
-            return;
-        }
-        for (CropData crop : ModCrops.ALL) {
-            event.accept(ModCrops.seed(crop.id()).asItem().getDefaultInstance());
-            event.accept(ModCrops.produce(crop.id()).asItem().getDefaultInstance());
-        }
-        event.accept(ModItems.AMANORI.get().getDefaultInstance());
-        event.accept(ModItems.WAKAME.get().getDefaultInstance());
-        event.accept(ModItems.TENGUSA.get().getDefaultInstance());
     }
 }
