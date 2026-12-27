@@ -15,7 +15,7 @@ public final class VesselCatalog {
     public static final VesselDefinition SUSHI_GETA = define("sushi_geta", 3, 3, 1,
             new VesselShape(1, 0, 4, 15, 3, 12, 3.0D / 16.0D, 3, 8, 13, 8));
     public static final VesselDefinition PLATE = define("plate", 8, 4, 2,
-            new VesselShape(1, 0, 2, 15, 3, 14, 3.0D / 16.0D, 3, 4, 13, 12));
+            new VesselShape(1, 0, 2, 15, 3, 14, 3.0D / 16.0D, 4.2D, 5.2D, 11.8D, 10.8D));
     public static final VesselDefinition DONBURI = define("donburi", 6, 3, 3,
             new VesselShape(2, 0, 2, 14, 7, 14, 5.0D / 16.0D, 4, 4, 12, 12));
     public static final VesselDefinition CHAWAN = define("chawan", 3, 2, 2,

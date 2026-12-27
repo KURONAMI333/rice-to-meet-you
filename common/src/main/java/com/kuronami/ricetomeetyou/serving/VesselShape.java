@@ -31,6 +31,14 @@ public record VesselShape(double minX, double minY, double minZ,
         };
     }
 
+    /** 載せる面の中央（ブロック内の x, z）。 */
+    public float[] center() {
+        return new float[]{
+                (float) ((serveMinX + serveMaxX) / 32.0D),
+                (float) ((serveMinZ + serveMaxZ) / 32.0D)
+        };
+    }
+
     private static double lerp(double min, double max, int count, int index) {
         return count == 1 ? (min + max) / 2.0D : min + (max - min) * index / (count - 1);
     }

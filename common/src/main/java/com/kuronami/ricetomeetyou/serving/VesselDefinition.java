@@ -47,6 +47,21 @@ public record VesselDefinition(String id, int capacity, int columns, int rows,
         return !tiers.isEmpty();
     }
 
+    /**
+     * 料理1品の描画位置（ブロック内 x, z、積み物は第3要素に持ち上げ分）。
+     * 皿のように列・行とも偶数で中央セルが存在しない器に料理が1品だけ載っている時は、
+     * 縁へ偏って飛び出さないよう載せる面の中央へ据える。
+     */
+    public float[] renderPosition(int cell, int totalItems) {
+        if (isStacking()) {
+            return stackCell(cell);
+        }
+        if (totalItems == 1 && (columns % 2 == 0) && (rows % 2 == 0)) {
+            return shape.center();
+        }
+        return shape.cell(cell, columns, rows);
+    }
+
     /** 積み物の升目。下の段から埋まり、段ごとに中央へ寄せて高さを変える。3つ目は器の盛る高さ（serveY）からの持ち上げ分で、描く側が serveY を足す。 */
     public float[] stackCell(int cell) {
         if (!isStacking()) {

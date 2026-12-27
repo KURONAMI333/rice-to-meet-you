@@ -120,9 +120,7 @@ import net.minecraft.world.item.Items;
         }
         var prepared = new java.util.ArrayList<Cell>();
         for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
-            float[] position = vessel.definition().isStacking()
-                    ? vessel.definition().stackCell(entry.getKey())
-                    : shape.cell(entry.getKey(), grid.columns(), grid.rows());
+            float[] position = vessel.definition().renderPosition(entry.getKey(), cells.size());
             double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
             Identifier itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
             BlockStateModel whole = PlacedModels.bakedWhole(itemId);
@@ -278,9 +276,7 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             PlacedModels.render(matchaModel, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
         } else {
             for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
-                float[] position = vessel.definition().isStacking()
-                        ? vessel.definition().stackCell(entry.getKey())
-                        : shape.cell(entry.getKey(), grid.columns(), grid.rows());
+                float[] position = vessel.definition().renderPosition(entry.getKey(), cells.size());
                 double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
                 int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(light) : light;
                 pose.pushPose();

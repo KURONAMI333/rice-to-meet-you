@@ -91,6 +91,23 @@ class VesselCatalogTest {
         assertFalse(VesselCatalog.SANPOU.acceptsItem("rice_to_meet_you:sanshoku_dango"));
     }
 
+    @Test
+    void singleItemOnEvenGridPlateRendersAtVesselCenter() {
+        for (int cell = 0; cell < VesselCatalog.PLATE.capacity(); cell++) {
+            float[] single = VesselCatalog.PLATE.renderPosition(cell, 1);
+            assertEquals(0.5F, single[0], 1e-4F, "single dish on plate must center X for cell " + cell);
+            assertEquals(0.5F, single[1], 1e-4F, "single dish on plate must center Z for cell " + cell);
+        }
+        float[] firstOfTwo = VesselCatalog.PLATE.renderPosition(0, 2);
+        float[] lastOfTwo = VesselCatalog.PLATE.renderPosition(7, 2);
+        assertTrue(firstOfTwo[0] < 0.5F && firstOfTwo[1] < 0.5F, "multi-dish plate uses distinct cells");
+        assertTrue(lastOfTwo[0] > 0.5F && lastOfTwo[1] > 0.5F, "multi-dish plate uses distinct cells");
+
+        // 寿司下駄（3x1・奇数グリッド）は1貫だけでも狙った升目（左・中・右）を保つ。
+        float[] leftNigiri = VesselCatalog.SUSHI_GETA.renderPosition(0, 1);
+        assertTrue(leftNigiri[0] < 0.4F, "single nigiri on sushi geta keeps chosen cell");
+    }
+
     private static void assertDefinition(VesselDefinition definition, String id,
                                          int capacity, int columns, int rows) {
         assertEquals(id, definition.id());
