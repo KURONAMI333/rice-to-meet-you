@@ -1,7 +1,7 @@
 modLoader = "javafml" #mandatory
 loaderVersion = "${forge_loader_version_range}" #mandatory
 license = "${license}"
-issueTrackerURL = "https://www.curseforge.com/minecraft/mc-mods/rice-to-meet-you"
+issueTrackerURL = "https://www.curseforge.com/minecraft/mc-mods/rice-to-meet-you/comments"
 [[mods]] #mandatory
 modId = "${mod_id}"
 version = "${version}"

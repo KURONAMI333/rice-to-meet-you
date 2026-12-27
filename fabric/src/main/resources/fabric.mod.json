@@ -9,7 +9,8 @@
   ],
   "contact": {
     "homepage": "https://www.curseforge.com/minecraft/mc-mods/rice-to-meet-you",
-    "issues": "https://www.curseforge.com/minecraft/mc-mods/rice-to-meet-you"
+    "sources": "https://github.com/KURONAMI333/rice-to-meet-you",
+    "issues": "https://www.curseforge.com/minecraft/mc-mods/rice-to-meet-you/comments"
   },
   "license": "${license}",
   "icon": "${mod_id}.png",
