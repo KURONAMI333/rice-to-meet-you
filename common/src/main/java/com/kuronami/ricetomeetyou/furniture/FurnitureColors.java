@@ -60,8 +60,11 @@ public final class FurnitureColors {
 
     // ---- 色の数値 -----------------------------------------------------------------------------
 
-    /** 不透明な ARGB。 */
+    /** 不透明な ARGB。和布家具に馴染むよう、原色寄りの青だけ落ち着いた藍色へ調整する。 */
     public static int tintRgb(DyeColor color) {
+        if (color == DyeColor.BLUE) {
+            return 0xFF43557A;
+        }
         //? if >=1.21 {
         return color.getTextureDiffuseColor() | OPAQUE;
         //?} else {
