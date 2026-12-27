@@ -27,7 +27,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
- * 村構造物と交差する未訪問チャンクが読み込まれた際、バニラ4作物の畑区画を約30%だけ
+ * 村構造物と交差する未訪問チャンクが読み込まれた際、バニラ4作物の畑区画を約50%だけ
  * バイオームに合う和食作物へ変換するサーバー側フック。
  *
  * <p>他チャンクの読み込み・ブロック更新を一切発生させず、チャンク自身のセクションと

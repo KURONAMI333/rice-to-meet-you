@@ -210,6 +210,9 @@ public final class PrepTablePreview {
             if (stack.isEmpty()) {
                 return null;
             }
+            if (LiveFish.isLiveFish(stack)) {
+                return null;
+            }
             Item item = stack.getItem();
             String id = idString(item);
             if (PUFFERFISH_FILLET.equals(id)) {
@@ -218,8 +221,7 @@ public final class PrepTablePreview {
             if (PrepTags.isFillet(stack)) {
                 return cutResult(SASHIMI_PIECE);
             }
-            if (!PrepTags.isFish(stack) || LiveFish.isLiveFish(stack)
-                    || !FilletRegistry.canProduce(item)) {
+            if (!PrepTags.isFish(stack) || !FilletRegistry.canProduce(item)) {
                 return null;
             }
             if (item == Items.SALMON) {

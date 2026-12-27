@@ -271,9 +271,9 @@ class CookingPlateGameTest {
     void allModesHaveBalancedZoneWidths() {
         for (CookingPlateGame.Mode mode : CookingPlateGame.Mode.values()) {
             CookingPlateGame game = new CookingPlateGame(HandWorkType.GRIP, mode, 2, 3000L, new Random(5L));
-            assertTrue(game.greatHalfWidth() >= 0.044F && game.greatHalfWidth() <= 0.055F,
+            assertTrue(game.greatHalfWidth() >= 0.040F && game.greatHalfWidth() <= 0.050F,
                     mode + " greatHalfWidth out of balanced range: " + game.greatHalfWidth());
-            assertTrue(game.zoneHalfWidth() >= 0.095F && game.zoneHalfWidth() <= 0.120F,
+            assertTrue(game.zoneHalfWidth() >= 0.090F && game.zoneHalfWidth() <= 0.110F,
                     mode + " zoneHalfWidth out of balanced range: " + game.zoneHalfWidth());
         }
     }

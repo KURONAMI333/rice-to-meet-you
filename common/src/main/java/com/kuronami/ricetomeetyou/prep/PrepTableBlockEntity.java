@@ -213,13 +213,29 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     public ItemStack takeMaterial() {
         ItemStack taken = this.material;
         this.material = ItemStack.EMPTY;
+        promoteSecondIfMaterialEmpty();
         changed();
         return taken;
     }
 
     public void clearMaterial() {
         this.material = ItemStack.EMPTY;
+        promoteSecondIfMaterialEmpty();
         changed();
+    }
+
+    /**
+     * 1枠目が空になり2枠目に材料が残った場合、自動で1枠目へ繰り上げる。
+     * これにより2枠目の魚・タコ等が「見た目上は中央にあるのに包丁で切れない」状態を防ぎ、
+     * 続けてそのまま捌けるようにする。
+     */
+    private void promoteSecondIfMaterialEmpty() {
+        if (this.material.isEmpty() && !this.second.isEmpty()) {
+            this.material = this.second;
+            this.second = ItemStack.EMPTY;
+            this.materialLeftover = this.secondLeftover;
+            this.secondLeftover = ItemStack.EMPTY;
+        }
     }
 
     public boolean hasRiceAndFillet() {
@@ -387,6 +403,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
                 LiveFish.markFillet(piece);
             }
             this.material = ItemStack.EMPTY;
+            promoteSecondIfMaterialEmpty();
             changed();
             if (!piece.isEmpty() && this.level != null && !this.level.isClientSide()) {
                 TableItemDrop.popTowardFront(this.level, this.worldPosition, getBlockState(), piece);
@@ -422,6 +439,7 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
             }
         }
         this.material = ItemStack.EMPTY;
+        promoteSecondIfMaterialEmpty();
         changed();
         if (this.level != null && !this.level.isClientSide()) {
             for (ItemStack fillet : fillets) {

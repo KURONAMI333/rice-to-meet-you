@@ -151,6 +151,47 @@ public class VillageIntegrationGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void octopusCutDoesNotLeaveStrandedOctopusOnTable(GameTestHelper helper) {
+        BlockPos relPos = new BlockPos(1, 1, 1);
+        BlockPos absPos = helper.absolutePos(relPos);
+        BlockState state = ModBlocks.PREP_TABLE.get().defaultBlockState();
+        helper.setBlock(relPos, state);
+        ServerLevel level = helper.getLevel();
+        var table = (com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity) helper.getBlockEntity(relPos);
+
+        // 1. Live octopus must not preview sashimi slices before ikejime
+        ItemStack liveOctopus = com.kuronami.ricetomeetyou.fish.LiveFish.fishFromBucket(
+                new ItemStack(ModItems.OCTOPUS_BUCKET.get()));
+        helper.assertTrue(com.kuronami.ricetomeetyou.prep.PrepTablePreview.resolveCut(liveOctopus) == null,
+                "live octopus should not preview sashimi slices before ikejime");
+
+        // 2. Cutting raw_octopus promotes any second item into material instead of stranding it
+        table.setMaterial(new ItemStack(ModItems.RAW_OCTOPUS.get()));
+        table.setSecond(new ItemStack(ModItems.RAW_OCTOPUS.get()));
+        table.finish(com.kuronami.ricetomeetyou.quality.Quality.REGULAR);
+        helper.assertTrue(!table.material().isEmpty() && table.second().isEmpty(),
+                "second octopus should promote into material so it can be cut immediately");
+        table.finish(com.kuronami.ricetomeetyou.quality.Quality.REGULAR);
+        helper.assertTrue(table.material().isEmpty() && table.second().isEmpty(),
+                "table should be completely empty after cutting remaining octopus");
+
+        // 3. Reverse-order red_ginger + raw_octopus chops cleanly into chopped_octopus
+        table.setMaterial(new ItemStack(ModItems.RED_GINGER.get()));
+        table.setSecond(new ItemStack(ModItems.RAW_OCTOPUS.get()));
+        var player = helper.makeMockSurvivalPlayer();
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.KNIFE.get()));
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(absPos), net.minecraft.core.Direction.UP, absPos, false);
+        var res = state.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(res.consumesAction(),
+                "reverse-order red_ginger + raw_octopus should chop cleanly");
+        helper.assertTrue(table.material().isEmpty() && table.second().isEmpty(),
+                "both slots should clear after chopping red_ginger + raw_octopus");
+        helper.succeed();
+    }
+
     private static Villager createVillager(GameTestHelper helper, ServerLevel level) {
         Villager villager = EntityType.VILLAGER.create(level);
         helper.assertTrue(villager != null, "could not create villager entity");

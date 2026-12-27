@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 村の畑パッチ（連続したバニラ作物区画）を約 30% の確率で和食作物へ変換する純粋ロジック。
+ * 村の畑パッチ（連続したバニラ作物区画）を約 50% の確率で和食作物へ変換する純粋ロジック。
  *
  * <p>バニラ構造物（NBT / jigsaw pool）を一切書き換えず、バニラ4作物
  * （wheat / carrots / potatoes / beetroots）のみを対象とするため、バニラや他村MODの

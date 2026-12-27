@@ -235,6 +235,15 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
                         //?}
                     }
+                    // 同じ魚・切り身をうっかり2回右クリックしても2枠目に重複配置しない（タコ等が残る事故防止）
+                    if ((PrepTags.isFish(stack) || PrepTags.isFillet(stack))
+                            && com.kuronami.ricetomeetyou.compat.ItemStacks.same(table.material(), stack)) {
+                        //? if >=1.21.11 {
+                        /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+                        *///?} else {
+                        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                        //?}
+                    }
                     table.setSecond(oneOf(stack));
                 } else {
                     if (!table.material().isEmpty()) {
@@ -578,6 +587,14 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         return autoOrStart(player.level(), player.getUUID(), pos, recipe, table, HandWorkType.GRIP, auto);
     }
 
+    private static boolean prepRecipeMatchesPair(PrepTableRecipe recipe, ItemStack first, ItemStack second) {
+        if (recipe.matchesInput(first) && recipe.matchesSecond(second)) {
+            return true;
+        }
+        return !recipe.second().isEmpty() && !second.isEmpty()
+                && recipe.matchesInput(second) && recipe.matchesSecond(first);
+    }
+
     private static List<PrepTableRecipe> matchingPrepRecipes(Level level, ItemStack material,
                                                              ItemStack second, ItemStack held,
                                                              ItemStack tableTool) {
@@ -585,7 +602,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         for (RecipeHolder<PrepTableRecipe> holder
                 : RecipeQueries.allOf(level, ModRecipes.PREP_TABLE_TYPE.get())) {
             PrepTableRecipe recipe = holder.value();
-            if (recipe.matchesInput(material) && recipe.matchesSecond(second)
+            if (prepRecipeMatchesPair(recipe, material, second)
                     && toolSatisfied(recipe, held, tableTool)) {
                 found.add(recipe);
             }
@@ -659,23 +676,26 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         for (PrepTableRecipe recipe : recipes) {
             max = Math.max(max, recipe.strokes());
         }
-        int current = strokesOf(material);
+        PrepTableRecipe primary = recipes.get(0);
+        ItemStack inputMaterial = primary.matchesInput(material) ? material : table.second();
+        int current = strokesOf(inputMaterial);
         if (current >= max) {
             return false;
+        }
+        if (max == 1) {
+            ItemStack result = resultOf(primary, inputMaterial);
+            table.setSecond(ItemStack.EMPTY);
+            table.setMaterial(ItemStack.EMPTY);
+            if (!result.isEmpty() && !level.isClientSide()) {
+                TableItemDrop.popTowardFront(level, pos, level.getBlockState(pos), result);
+            }
+            dropByproduct(level, pos, primary);
+            return true;
         }
         int next = current + 1;
         ItemStack advanced = material.copy();
         ModDataComponents.set(advanced, ModDataComponents.PREP_STROKES, next);
         table.setMaterial(advanced);
-        if (max == 1) {
-            ItemStack result = resultOf(recipes.get(0), material);
-            table.setMaterial(ItemStack.EMPTY);
-            table.setSecond(ItemStack.EMPTY);
-            if (!result.isEmpty() && !level.isClientSide()) {
-                TableItemDrop.popTowardFront(level, pos, level.getBlockState(pos), result);
-            }
-            dropByproduct(level, pos, recipes.get(0));
-        }
         return true;
     }
 

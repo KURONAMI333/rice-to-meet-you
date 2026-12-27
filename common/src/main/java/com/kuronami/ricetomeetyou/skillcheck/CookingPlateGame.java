@@ -12,7 +12,7 @@ import com.kuronami.ricetomeetyou.work.HandWorkType;
  * <p>特徴:
  * <ul>
  *   <li>時間切れによる自動ミスを全モードで廃止。押すまでループし続け、プレイヤーのタイミングで狙える。</li>
- *   <li>全5モードの許容時間幅を揃えた（GREAT ≒ ±0.056秒・GOOD ≒ ±0.125秒）。運による極端な難度差を無くしつつ、極狙いの手応えを保つ。</li>
+ *   <li>全5モードの許容時間幅を揃えた（GREAT ≒ ±0.033秒・GOOD ≒ ±0.075秒）ハイテンポ調整。運による極端な難度差を無くしつつ、目押しの爽快感と手応えを両立する。</li>
  *   <li>ミスしても進捗は巻き戻らず、そのまま次の工程へ進む（評価のみ品質へ反映）。</li>
  *   <li>7種の手作業 {@link HandWorkType} を5つの手触りモードへ重み付き抽選で割り当てる（{@link #pickMode}）。</li>
  *   <li>最終的な結果リスト長はサーバーが開始時に決めた {@code stepCount} と常に一致する。</li>
@@ -41,52 +41,52 @@ public final class CookingPlateGame {
     }
 
     private static final float MAX_DT_SECONDS = 0.10F;
-    private static final float STEP_COOLDOWN_SECONDS = 0.08F;
-    private static final float SWEEP_STEP_COOLDOWN_SECONDS = 0.06F;
-    private static final float STEP_ACCEL_PER_STEP = 0.04F;
+    private static final float STEP_COOLDOWN_SECONDS = 0.07F;
+    private static final float SWEEP_STEP_COOLDOWN_SECONDS = 0.05F;
+    private static final float STEP_ACCEL_PER_STEP = 0.06F;
     private static final float MISS_SHAKE_SECONDS = 0.28F;
     private static final float GREAT_FLASH_SECONDS = 0.22F;
 
-    // PINCH: p sweeps 0.04 <-> 0.58 at ~0.82/s (half-trip ~0.66s, round-trip ~1.32s)
-    // GREAT ±0.045 (~±0.055s), GOOD ±0.100 (~±0.122s)
+    // PINCH: p sweeps 0.04 <-> 0.58 at ~1.32/s (half-trip ~0.41s, round-trip ~0.82s)
+    // GREAT ±0.042 (~±0.032s), GOOD ±0.095 (~±0.072s)
     private static final float PINCH_MIN = 0.04F;
     private static final float PINCH_MAX = 0.58F;
-    private static final float PINCH_ZONE_HALF = 0.100F;
-    private static final float PINCH_GREAT_HALF = 0.045F;
-    private static final float PINCH_BASE_SPEED = 0.80F;
-    private static final float PINCH_SPEED_SPAN = 0.10F;
+    private static final float PINCH_ZONE_HALF = 0.095F;
+    private static final float PINCH_GREAT_HALF = 0.042F;
+    private static final float PINCH_BASE_SPEED = 1.24F;
+    private static final float PINCH_SPEED_SPAN = 0.16F;
 
-    // RHYTHM: cursor bounces 0.0 <-> 1.0 at ~0.80/s (one-way ~1.25s)
-    // GREAT ±0.045 (~±0.056s), GOOD ±0.100 (~±0.125s)
-    private static final float RHYTHM_GREAT_HALF = 0.045F;
-    private static final float RHYTHM_GOOD_HALF = 0.100F;
-    private static final float RHYTHM_SPEED_MIN = 0.76F;
-    private static final float RHYTHM_SPEED_SPAN = 0.10F;
+    // RHYTHM: cursor bounces 0.0 <-> 1.0 at ~1.28/s (one-way ~0.78s)
+    // GREAT ±0.042 (~±0.033s), GOOD ±0.095 (~±0.074s)
+    private static final float RHYTHM_GREAT_HALF = 0.042F;
+    private static final float RHYTHM_GOOD_HALF = 0.095F;
+    private static final float RHYTHM_SPEED_MIN = 1.20F;
+    private static final float RHYTHM_SPEED_SPAN = 0.16F;
 
-    // SWEEP: constant-speed triangle wave 0.0 <-> 1.0 at ~0.82/s (one-way ~1.22s)
-    // GREAT ±0.046 (~±0.056s), GOOD ±0.102 (~±0.124s)
-    private static final float SWEEP_ZONE_HALF = 0.102F;
-    private static final float SWEEP_GREAT_HALF = 0.046F;
-    private static final float SWEEP_SPEED_MIN = 0.78F;
-    private static final float SWEEP_SPEED_SPAN = 0.10F;
+    // SWEEP: constant-speed triangle wave 0.0 <-> 1.0 at ~1.30/s (one-way ~0.77s)
+    // GREAT ±0.043 (~±0.033s), GOOD ±0.096 (~±0.074s)
+    private static final float SWEEP_ZONE_HALF = 0.096F;
+    private static final float SWEEP_GREAT_HALF = 0.043F;
+    private static final float SWEEP_SPEED_MIN = 1.22F;
+    private static final float SWEEP_SPEED_SPAN = 0.16F;
 
-    // HOLD_RELEASE: constant smooth bounce 0.0 <-> 1.0 while held (~0.80/s), gentle decay when released
-    // GREAT ±0.046 (~±0.057s), GOOD ±0.102 (~±0.127s)
-    private static final float HOLD_MOVE_SPEED = 0.80F;
-    private static final float HOLD_DECAY_SPEED = 0.55F;
+    // HOLD_RELEASE: snappy smooth bounce 0.0 <-> 1.0 while held (~1.22/s), brisk decay when released
+    // GREAT ±0.043 (~±0.035s), GOOD ±0.096 (~±0.079s)
+    private static final float HOLD_MOVE_SPEED = 1.22F;
+    private static final float HOLD_DECAY_SPEED = 0.78F;
     private static final float HOLD_ARM_THRESHOLD = 0.05F;
-    private static final float HOLD_SLIDE = 0.020F;
-    private static final float HOLD_ZONE_HALF = 0.102F;
-    private static final float HOLD_GREAT_HALF = 0.046F;
+    private static final float HOLD_SLIDE = 0.024F;
+    private static final float HOLD_ZONE_HALF = 0.096F;
+    private static final float HOLD_GREAT_HALF = 0.043F;
     private static final float HOLD_ZONE_MIN = 0.22F;
     private static final float HOLD_ZONE_MAX = 0.84F;
 
     // SPEED_KEEP: starts checkpoint timer only after first press so player is never blindsided
     private static final float SPIN_INITIAL_SPEED = 0.30F;
-    private static final float SPIN_PUMP_BOOST = 0.15F;
-    private static final float SPIN_DECAY_PER_SEC = 0.26F;
-    private static final float SPIN_ZONE_HALF = 0.115F;
-    private static final float SPIN_GREAT_HALF = 0.052F;
+    private static final float SPIN_PUMP_BOOST = 0.16F;
+    private static final float SPIN_DECAY_PER_SEC = 0.38F;
+    private static final float SPIN_ZONE_HALF = 0.100F;
+    private static final float SPIN_GREAT_HALF = 0.045F;
     private static final float SPIN_ZONE_MIN = 0.24F;
     private static final float SPIN_ZONE_MAX = 0.76F;
 
@@ -619,8 +619,8 @@ public final class CookingPlateGame {
 
     private void resetHoldZone() {
         this.holdZoneBase = 0.52F + this.random.nextFloat() * 0.18F;
-        this.holdZoneAmplitude = 0.04F + this.random.nextFloat() * 0.04F;
-        this.holdZoneSpeed = 1.0F + this.random.nextFloat() * 0.6F;
+        this.holdZoneAmplitude = 0.05F + this.random.nextFloat() * 0.04F;
+        this.holdZoneSpeed = 1.45F + this.random.nextFloat() * 0.75F;
         this.holdZoneDirection = this.random.nextBoolean() ? 1.0F : -1.0F;
         this.holdZonePhase = this.random.nextFloat() * (float) (Math.PI * 2.0D);
         this.zoneCenter = holdZoneAt(this.holdZonePhase);
@@ -648,20 +648,20 @@ public final class CookingPlateGame {
         this.spinPath = paths[this.random.nextInt(paths.length)];
         switch (this.spinPath) {
             case WAVE -> {
-                this.spinSpeed = 0.85F + this.random.nextFloat() * 0.45F;
+                this.spinSpeed = 1.15F + this.random.nextFloat() * 0.55F;
                 this.spinAmp = 0.16F + this.random.nextFloat() * 0.06F;
                 this.spinPhase = this.random.nextFloat() * (float) (Math.PI * 2.0D);
                 this.zoneCenter = waveZoneAt(this.spinPhase);
             }
             case DRIFT -> {
                 this.spinDir = this.random.nextBoolean() ? 1.0F : -1.0F;
-                this.spinSpeed = 0.11F + this.random.nextFloat() * 0.05F;
+                this.spinSpeed = 0.17F + this.random.nextFloat() * 0.07F;
                 this.spinPhase = this.random.nextBoolean() ? 0.34F : 0.66F;
                 this.zoneCenter = this.spinPhase;
             }
             case FLIP -> {
                 this.spinAmp = 0.16F;
-                this.spinSpeed = 1.0F / (2.4F + this.random.nextFloat() * 0.7F);
+                this.spinSpeed = 1.0F / (1.7F + this.random.nextFloat() * 0.5F);
                 this.spinPhase = this.random.nextFloat();
                 this.zoneCenter = flipZoneAt(this.spinPhase);
             }
