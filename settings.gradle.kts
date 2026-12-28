@@ -16,22 +16,26 @@ plugins {
 
 stonecutter {
     create(rootProject) {
+        version("26.4", "26.4")
         version("26.3", "26.3")
         version("1.21.1", "1.21.1")
         version("1.20.1", "1.20.1")
 
         // モジュール = ブランチ。ノードごとに buildscript を差し替える (mod-046 と同じ形)。
         branch("common") {
+            version("26.4", "26.4").buildscript("build-264.gradle.kts")
             version("26.3", "26.3").buildscript("build-263.gradle.kts")
             version("1.21.1", "1.21.1")
             // 1.20.1 は NeoForm が無いので legacyforge + parchment (Mojmap 名) の別 buildscript
             version("1.20.1", "1.20.1").buildscript("build-1201.gradle.kts")
         }
         branch("neoforge") {
+            version("26.4", "26.4").buildscript("build-264.gradle.kts")
             version("26.3", "26.3").buildscript("build-263.gradle.kts")
             version("1.21.1", "1.21.1").buildscript("build-1211.gradle.kts")
         }
         branch("fabric") {
+            version("26.4", "26.4").buildscript("build-264.gradle.kts")
             version("26.3", "26.3").buildscript("build-263.gradle.kts")
             version("1.21.1", "1.21.1").buildscript("build-1211.gradle.kts")
             version("1.20.1", "1.20.1").buildscript("build-1201.gradle.kts")

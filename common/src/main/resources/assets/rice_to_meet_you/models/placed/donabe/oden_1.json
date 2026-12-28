@@ -1,0 +1,109 @@
+{
+  "textures": {
+    "broth": "rice_to_meet_you:block/donabe_broth_oden",
+    "particle": "rice_to_meet_you:block/donabe_broth_oden",
+    "daikon": "rice_to_meet_you:block/donabe_ing_daikon",
+    "egg": "rice_to_meet_you:block/donabe_ing_egg"
+  },
+  "elements": [
+    {
+      "from": [
+        3.05,
+        1.5,
+        3.05
+      ],
+      "to": [
+        12.95,
+        2.3,
+        12.95
+      ],
+      "faces": {
+        "up": {
+          "texture": "#broth",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#broth"
+        },
+        "south": {
+          "texture": "#broth"
+        },
+        "west": {
+          "texture": "#broth"
+        },
+        "east": {
+          "texture": "#broth"
+        }
+      }
+    },
+    {
+      "from": [
+        4.2,
+        1.8,
+        4.4
+      ],
+      "to": [
+        7.4,
+        2.9,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#daikon"
+        },
+        "south": {
+          "texture": "#daikon"
+        },
+        "west": {
+          "texture": "#daikon"
+        },
+        "east": {
+          "texture": "#daikon"
+        },
+        "up": {
+          "texture": "#daikon"
+        },
+        "down": {
+          "texture": "#daikon"
+        }
+      }
+    },
+    {
+      "from": [
+        8.4,
+        1.8,
+        4.6
+      ],
+      "to": [
+        11.2,
+        2.85,
+        7.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#egg"
+        },
+        "south": {
+          "texture": "#egg"
+        },
+        "west": {
+          "texture": "#egg"
+        },
+        "east": {
+          "texture": "#egg"
+        },
+        "up": {
+          "texture": "#egg"
+        },
+        "down": {
+          "texture": "#egg"
+        }
+      }
+    }
+  ]
+}

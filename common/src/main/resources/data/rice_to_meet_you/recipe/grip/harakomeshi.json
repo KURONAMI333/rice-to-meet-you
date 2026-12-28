@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "item": "rice_to_meet_you:salmon_rice" },
+  "second": { "item": "rice_to_meet_you:ikura" },
+  "part_quality": true,
+  "result": { "id": "rice_to_meet_you:harakomeshi", "count": 1 }
+}

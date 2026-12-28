@@ -10,6 +10,9 @@ import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.register.ModParticles;
+import com.kuronami.ricetomeetyou.register.ModSounds;
+import com.kuronami.ricetomeetyou.sound.SoundKit;
 import com.kuronami.ricetomeetyou.storage.ItemPort;
 import com.kuronami.ricetomeetyou.work.WorkSite;
 
@@ -50,7 +53,12 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
     private final ItemPort port;
 
     public PrepTableBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.PREP_TABLE.get(), pos, state);
+        this(ModBlockEntities.PREP_TABLE.get(), pos, state);
+    }
+
+    protected PrepTableBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type,
+                                   BlockPos pos, BlockState state) {
+        super(type, pos, state);
         this.port = new ItemPort(PORT_SLOTS, 1, stack -> true,
                 this::portShown,
                 this::insertThroughPort,
@@ -261,6 +269,13 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
         }
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        dropContents();
+    }
+    *///?}
+
     public void dropContents() {
         if (this.level != null && !this.level.isClientSide()) {
             if (!this.material.isEmpty()) {
@@ -466,7 +481,10 @@ public class PrepTableBlockEntity extends BlockEntity implements WorkSite {
                     0.45F, 1.25F);
             server.sendParticles(ParticleTypes.CLOUD, x, y, z, 4, 0.25D, 0.1D, 0.25D, 0.02D);
             if (quality == Quality.SUPERB) {
-                server.sendParticles(ParticleTypes.WAX_ON, x, y, z, 6, 0.3D, 0.2D, 0.3D, 0.02D);
+                SoundKit.play(server, this.worldPosition, ModSounds.HYOSHIGI_SUPERB.get(),
+                        SoundSource.BLOCKS, 0.7F, 1.0F, SoundKit.SPREAD_UI);
+                server.sendParticles(ModParticles.WASHOKU_SUPERB_GLINT.get(), x, y, z,
+                        4, 0.25D, 0.15D, 0.25D, 0.02D);
             }
         }
     }

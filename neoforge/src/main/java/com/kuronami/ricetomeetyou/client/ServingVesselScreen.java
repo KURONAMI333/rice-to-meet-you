@@ -204,7 +204,28 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
         init();
     }
 
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*@Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        int x = this.leftPos;
+        int y = this.topPos;
+        WashokuGuiPanel.drawPanel(graphics, x, y, this.panelWidth, this.panelHeight);
+        WashokuGuiPanel.drawSealStamp(graphics, x + this.panelWidth - PAD - WashokuGuiPanel.SEAL_SIZE, y + HEADER_SEAL_Y);
+        WashokuGuiPanel.drawDivider(graphics, x + 12, y + DIVIDER_Y, this.panelWidth - 24);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        WashokuGuiPanel.drawInkText(graphics, this.font, this.title, PAD, HEADER_TITLE_Y, WashokuGuiPanel.COLOR_TITLE_INK);
+        if (this.totalPages > 1) {
+            String pageText = (this.page + 1) + " / " + this.totalPages;
+            int tw = this.font.width(pageText);
+            WashokuGuiPanel.drawInkText(graphics, this.font, Component.literal(pageText),
+                    (this.panelWidth - tw) / 2, this.footerY + (FOOTER_H - 8) / 2, WashokuGuiPanel.COLOR_INK);
+        }
+    }
+    *///?} else if >=26.1 {
     /*@Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
@@ -269,13 +290,22 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
             if (!this.active) {
                 return WashokuGuiPanel.WoodButtonState.DISABLED;
             }
-            if (this.isHoveredOrFocused()) {
+            if ((this.isHovered() || this.isFocused())) {
                 return WashokuGuiPanel.WoodButtonState.HOVER;
             }
             return WashokuGuiPanel.WoodButtonState.NORMAL;
         }
 
-        //? if >=26.1 {
+        //? if >=26.4 {
+        /*@Override
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            WashokuGuiPanel.WoodButtonState state = state();
+            WashokuGuiPanel.drawWoodButton(graphics, getX(), getY(), getWidth(), getHeight(), state);
+            WashokuGuiPanel.drawCenteredOrScrollingText(graphics, this.font, getMessage(),
+                    getX() + 2, getY(), getX() + getWidth() - 2, getY() + getHeight(),
+                    WashokuGuiPanel.woodButtonTextColor(state));
+        }
+        *///?} else if >=26.1 {
         /*@Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             WashokuGuiPanel.WoodButtonState state = state();
@@ -317,13 +347,25 @@ public final class ServingVesselScreen extends AbstractContainerScreen<ServingVe
             if (this.selected.getAsBoolean()) {
                 return WashokuGuiPanel.WoodButtonState.SELECTED;
             }
-            if (this.isHoveredOrFocused()) {
+            if ((this.isHovered() || this.isFocused())) {
                 return WashokuGuiPanel.WoodButtonState.HOVER;
             }
             return WashokuGuiPanel.WoodButtonState.NORMAL;
         }
 
-        //? if >=26.1 {
+        //? if >=26.4 {
+        /*@Override
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            WashokuGuiPanel.WoodButtonState state = state();
+            WashokuGuiPanel.drawWoodButton(graphics, getX(), getY(), getWidth(), getHeight(), state);
+            if (!this.icon.isEmpty()) {
+                graphics.item(this.icon, getX() + ICON_X_OFFSET, getY() + (getHeight() - 16) / 2);
+            }
+            WashokuGuiPanel.drawClippedOrScrollingText(graphics, this.font, getMessage(),
+                    getX() + TEXT_LEFT_OFFSET, getY(), getX() + getWidth() - TEXT_RIGHT_PAD, getY() + getHeight(),
+                    WashokuGuiPanel.woodButtonTextColor(state));
+        }
+        *///?} else if >=26.1 {
         /*@Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             WashokuGuiPanel.WoodButtonState state = state();

@@ -41,7 +41,14 @@ public final class WorkRecordManager {
         void onWorkStarted(WorkStartInfo info);
     }
 
+    public interface StopListener {
+        void onWorkStopped(UUID worker);
+    }
+
     private static StartListener startListener = info -> {
+    };
+
+    private static StopListener stopListener = worker -> {
     };
 
     private WorkRecordManager() {
@@ -49,6 +56,11 @@ public final class WorkRecordManager {
 
     public static synchronized void setStartListener(StartListener listener) {
         startListener = listener == null ? info -> {
+        } : listener;
+    }
+
+    public static synchronized void setStopListener(StopListener listener) {
+        stopListener = listener == null ? worker -> {
         } : listener;
     }
 
@@ -213,6 +225,7 @@ public final class WorkRecordManager {
         }
         Quality quality = QualityRules.fromResults(great, good, miss);
         RECORDS.remove(key);
+        notifyStopped(worker);
         site.finish(quality);
         return Outcome.completed(quality);
     }
@@ -224,13 +237,17 @@ public final class WorkRecordManager {
     public static synchronized void cancel(UUID worker, ResourceKey<Level> dimension, BlockPos pos, long id) {
         // 次元移動直後の取消は受信時点の次元で届くため、次元（と座標）で引くと元の記録を消せない。
         // id は NEXT_ID で一意なので、worker と id が一致する記録を次元によらず消す。
-        RECORDS.entrySet().removeIf(entry ->
+        boolean removed = RECORDS.entrySet().removeIf(entry ->
                 entry.getKey().worker().equals(worker) && entry.getValue().id() == id);
         for (SiteKey siteKey : new ArrayList<>(SHARED.keySet())) {
             SharedWork shared = SHARED.get(siteKey);
             if (shared != null && shared.id == id && shared.workers.contains(worker)) {
                 leaveShared(siteKey, shared, worker);
+                removed = true;
             }
+        }
+        if (removed) {
+            notifyStopped(worker);
         }
     }
 
@@ -240,18 +257,29 @@ public final class WorkRecordManager {
     }
 
     public static synchronized void discard(UUID worker, ResourceKey<Level> dimension, BlockPos pos) {
-        RECORDS.remove(new Key(worker, dimension, pos.immutable()));
+        boolean removed = RECORDS.remove(new Key(worker, dimension, pos.immutable())) != null;
         SiteKey siteKey = new SiteKey(dimension, pos.immutable());
         SharedWork shared = SHARED.get(siteKey);
-        if (shared != null) {
+        if (shared != null && shared.workers.contains(worker)) {
             leaveShared(siteKey, shared, worker);
+            removed = true;
+        }
+        if (removed) {
+            notifyStopped(worker);
         }
     }
 
     public static synchronized void onDisconnect(UUID worker) {
-        RECORDS.keySet().removeIf(key -> key.worker().equals(worker));
+        boolean removed = RECORDS.keySet().removeIf(key -> key.worker().equals(worker));
         for (SiteKey key : new ArrayList<>(SHARED.keySet())) {
-            leaveShared(key, SHARED.get(key), worker);
+            SharedWork shared = SHARED.get(key);
+            if (shared != null && shared.workers.contains(worker)) {
+                leaveShared(key, shared, worker);
+                removed = true;
+            }
+        }
+        if (removed) {
+            notifyStopped(worker);
         }
     }
 
@@ -272,6 +300,7 @@ public final class WorkRecordManager {
             return true;
         }
         RECORDS.remove(key);
+        notifyStopped(worker);
         return false;
     }
 
@@ -292,6 +321,7 @@ public final class WorkRecordManager {
             return true;
         }
         leaveShared(key, shared, worker);
+        notifyStopped(worker);
         return false;
     }
 
@@ -307,21 +337,31 @@ public final class WorkRecordManager {
         shared.outcomes.remove(worker);
         shared.workerStartedMillis.remove(worker);
         if (shared.workers.isEmpty()) {
-            SHARED.remove(key);
+            removeShared(key);
             return;
         }
         if (shared.outcomes.keySet().containsAll(shared.workers) && shared.lastSite != null) {
             if (sameMaterials(shared.materials, shared.lastSite.currentMaterials())) {
                 finishShared(key, shared, shared.lastSite);
             } else {
-                SHARED.remove(key);
+                removeShared(key);
             }
         }
     }
 
     public static synchronized void purgeExpired(long nowMillis) {
-        RECORDS.entrySet().removeIf(entry ->
-                nowMillis - entry.getValue().startedMillis() > RECORD_TIMEOUT_MILLIS);
+        Set<UUID> expiredWorkers = new HashSet<>();
+        var iterator = RECORDS.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var entry = iterator.next();
+            if (nowMillis - entry.getValue().startedMillis() > RECORD_TIMEOUT_MILLIS) {
+                expiredWorkers.add(entry.getKey().worker());
+                iterator.remove();
+            }
+        }
+        for (UUID worker : expiredWorkers) {
+            notifyStopped(worker);
+        }
     }
 
     public static synchronized int recordCount() {
@@ -360,6 +400,7 @@ public final class WorkRecordManager {
             return Outcome.discarded();
         }
         RECORDS.remove(key);
+        notifyStopped(worker);
         site.finish(Quality.REGULAR);
         return Outcome.completed(Quality.REGULAR);
     }
@@ -423,6 +464,7 @@ public final class WorkRecordManager {
         shared.outcomes.put(worker, new ArrayList<>(outcomes));
         shared.lastSite = site;
         if (!shared.outcomes.keySet().containsAll(shared.workers)) {
+            notifyStopped(worker);
             return Outcome.pending();
         }
         return Outcome.completed(finishShared(key, shared, site));
@@ -442,9 +484,20 @@ public final class WorkRecordManager {
             }
         }
         Quality quality = QualityRules.fromResults(great, good, miss);
-        SHARED.remove(key);
+        removeShared(key);
         site.finish(quality);
         return quality;
+    }
+
+    /** Removes a shared record and notifies every worker who was on it after it is gone from the map. */
+    private static void removeShared(SiteKey key) {
+        SharedWork removed = SHARED.remove(key);
+        if (removed == null) {
+            return;
+        }
+        for (UUID worker : Set.copyOf(removed.workers)) {
+            notifyStopped(worker);
+        }
     }
 
     public static synchronized int sharedRecordCount() {
@@ -452,7 +505,39 @@ public final class WorkRecordManager {
     }
 
     private static void purgeSharedExpired(long nowMillis) {
-        SHARED.entrySet().removeIf(entry -> nowMillis - entry.getValue().startedMillis > RECORD_TIMEOUT_MILLIS);
+        List<SiteKey> expiredKeys = new ArrayList<>();
+        for (Map.Entry<SiteKey, SharedWork> entry : SHARED.entrySet()) {
+            if (nowMillis - entry.getValue().startedMillis > RECORD_TIMEOUT_MILLIS) {
+                expiredKeys.add(entry.getKey());
+            }
+        }
+        for (SiteKey key : expiredKeys) {
+            removeShared(key);
+        }
+    }
+
+    /**
+     * 作業の記録を消した後に呼ぶ唯一の停止通知。同じ作業者が別の作業記録をまだ持っている間は
+     * 姿勢を消す STOP を送らない（別の作業へ移った時に新しい姿勢が消えないようにする）。
+     */
+    private static void notifyStopped(UUID worker) {
+        if (!hasActiveWork(worker)) {
+            stopListener.onWorkStopped(worker);
+        }
+    }
+
+    private static boolean hasActiveWork(UUID worker) {
+        for (Key key : RECORDS.keySet()) {
+            if (key.worker().equals(worker)) {
+                return true;
+            }
+        }
+        for (SharedWork shared : SHARED.values()) {
+            if (shared.workers.contains(worker) && !shared.outcomes.containsKey(worker)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static List<ItemStack> copyMaterials(List<ItemStack> materials) {

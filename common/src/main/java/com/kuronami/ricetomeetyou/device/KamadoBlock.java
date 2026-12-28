@@ -1,5 +1,7 @@
 package com.kuronami.ricetomeetyou.device;
 
+import com.kuronami.ricetomeetyou.register.ModParticles;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -201,21 +203,13 @@ public class KamadoBlock extends Block {
                     frontZ + (random.nextDouble() - 0.5D) * 0.3D,
                     0.0D, 0.02D, 0.0D);
         }
-        // 火の粉。控えめに、焚口の手前へ散らす。
-        if (random.nextDouble() < 0.08D) {
-            level.addParticle(ParticleTypes.LAVA,
-                    frontX + (random.nextDouble() - 0.5D) * 0.4D,
-                    pos.getY() + 0.35D + random.nextDouble() * 0.25D,
-                    frontZ + (random.nextDouble() - 0.5D) * 0.4D,
-                    0.0D, 0.02D, 0.0D);
-        }
-        // 竈の煙は控えめに残す。
-        if (random.nextDouble() < 0.15D) {
-            level.addParticle(ParticleTypes.SMOKE,
-                    pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D,
-                    pos.getY() + 0.85D,
-                    pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D,
-                    0.0D, 0.02D, 0.0D);
+        // 火の粉。控えめに、焚口の手前へ散らす（黒煙は出さない）。
+        if (random.nextDouble() < 0.18D) {
+            level.addParticle(ModParticles.WASHOKU_EMBER.get(),
+                    frontX + (random.nextDouble() - 0.5D) * 0.35D,
+                    pos.getY() + 0.32D + random.nextDouble() * 0.22D,
+                    frontZ + (random.nextDouble() - 0.5D) * 0.35D,
+                    facing.getStepX() * 0.015D, 0.015D, facing.getStepZ() * 0.015D);
         }
         if (random.nextDouble() < 0.1D) {
             level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,

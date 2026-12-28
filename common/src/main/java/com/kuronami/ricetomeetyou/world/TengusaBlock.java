@@ -4,6 +4,7 @@ import com.kuronami.ricetomeetyou.gather.ShellfishBlock;
 
 import com.mojang.serialization.MapCodec;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -11,7 +12,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -79,7 +79,11 @@ public final class TengusaBlock extends BushBlock {
 
     public FluidState getFluidState(BlockState state) {
         return state.getValue(BlockStateProperties.WATERLOGGED)
+                //? if >=26.4 {
+                /* ? Fluids.WATER.getSource()
+                *///?} else {
                 ? Fluids.WATER.getSource(false)
+                //?}
                 : super.getFluidState(state);
     }
 
@@ -97,7 +101,7 @@ public final class TengusaBlock extends BushBlock {
                 .noCollission()
                 //?}
                 .instabreak()
-                .sound(SoundType.WET_GRASS)
+                .sound(BlockSounds.WET_GRASS)
                 //? if >=1.21.11 {
                 /*.pushReaction(PushReaction.POPPED);
                 *///?} else {

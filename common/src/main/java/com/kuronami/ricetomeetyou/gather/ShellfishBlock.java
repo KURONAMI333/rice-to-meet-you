@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -17,7 +18,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -155,7 +155,11 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
 
     public FluidState getFluidState(BlockState state) {
         return state.getValue(BlockStateProperties.WATERLOGGED)
+                //? if >=26.4 {
+                /* ? Fluids.WATER.getSource()
+                *///?} else {
                 ? Fluids.WATER.getSource(false)
+                //?}
                 : super.getFluidState(state);
     }
 
@@ -237,7 +241,7 @@ public final class ShellfishBlock extends BushBlock implements SimpleWaterlogged
                 //?}
                 .noOcclusion()
                 .destroyTime(0.3F)
-                .sound(SoundType.WET_GRASS)
+                .sound(BlockSounds.WET_GRASS)
                 //? if >=1.21.11 {
                 /*.pushReaction(PushReaction.POPPED);
                 *///?} else {

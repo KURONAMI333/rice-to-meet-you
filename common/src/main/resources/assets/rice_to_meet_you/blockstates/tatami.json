@@ -1,8 +1,68 @@
 {
   "variants": {
-    "axis=x,borderless=false": { "model": "rice_to_meet_you:block/tatami" },
-    "axis=z,borderless=false": { "model": "rice_to_meet_you:block/tatami", "y": 90 },
-    "axis=x,borderless=true": { "model": "rice_to_meet_you:block/tatami_borderless" },
-    "axis=z,borderless=true": { "model": "rice_to_meet_you:block/tatami_borderless", "y": 90 }
+    "axis=x,borderless=false": [
+      {
+        "model": "rice_to_meet_you:block/tatami"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v1"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v2"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v3"
+      }
+    ],
+    "axis=z,borderless=false": [
+      {
+        "model": "rice_to_meet_you:block/tatami",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v1",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v2",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v3",
+        "y": 90
+      }
+    ],
+    "axis=x,borderless=true": [
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v1"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v2"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v3"
+      }
+    ],
+    "axis=z,borderless=true": [
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v1",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v2",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v3",
+        "y": 90
+      }
+    ]
   }
 }

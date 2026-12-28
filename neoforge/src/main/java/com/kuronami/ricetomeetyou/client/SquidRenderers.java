@@ -57,8 +57,8 @@ public final class SquidRenderers {
     public static final ModelLayerLocation SQUID_LAYER = layer("squid");
     public static final ModelLayerLocation GLOW_SQUID_LAYER = layer("glow_squid");
 
-    private static final Identifier SQUID_TEXTURE = texture("squid.png");
-    private static final Identifier GLOW_SQUID_TEXTURE = texture("glow_squid.png");
+    static final Identifier SQUID_TEXTURE = texture("squid.png");
+    static final Identifier GLOW_SQUID_TEXTURE = texture("glow_squid.png");
 
     private SquidRenderers() {
     }
@@ -74,53 +74,6 @@ public final class SquidRenderers {
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(SQUID_LAYER, SquidModelImpl::createBodyLayer);
         event.registerLayerDefinition(GLOW_SQUID_LAYER, SquidModelImpl::createBodyLayer);
-    }
-
-    // 最後に登録してこちらのイカを優先する（DESIGN 4.2「こちらのイカを優先」）。
-    // 上書きする前の描画（バニラ、または先に登録した他MODの物）を取っておき、設定でバニラに戻した時はそれで描く。
-    private static EntityRendererProvider<Squid> previousSquid;
-    private static EntityRendererProvider<GlowSquid> previousGlow;
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void register(EntityRenderersEvent.RegisterRenderers event) {
-        // 2回目以降の登録では、表に入っているのはこちらの描画なので取り直さない（取り直すと自分を呼び続ける）。
-        if (previousSquid == null) {
-            previousSquid = previous(EntityTypes.SQUID,
-                    context -> new SquidRenderer<>(context,
-                            new net.minecraft.client.model.animal.squid.SquidModel(
-                                    context.bakeLayer(ModelLayers.SQUID)),
-                            new net.minecraft.client.model.animal.squid.SquidModel(
-                                    context.bakeLayer(ModelLayers.SQUID_BABY))));
-            previousGlow = previous(EntityTypes.GLOW_SQUID,
-                    context -> new net.minecraft.client.renderer.entity.GlowSquidRenderer(context,
-                            new net.minecraft.client.model.animal.squid.SquidModel(
-                                    context.bakeLayer(ModelLayers.GLOW_SQUID)),
-                            new net.minecraft.client.model.animal.squid.SquidModel(
-                                    context.bakeLayer(ModelLayers.GLOW_SQUID_BABY))));
-        }
-        EntityRendererProvider<Squid> squidFallback = previousSquid;
-        EntityRendererProvider<GlowSquid> glowFallback = previousGlow;
-        event.registerEntityRenderer(EntityTypes.SQUID,
-                context -> new Renderer<Squid>(context, SQUID_LAYER, SQUID_TEXTURE, false, squidFallback));
-        event.registerEntityRenderer(EntityTypes.GLOW_SQUID,
-                context -> new Renderer<GlowSquid>(context, GLOW_SQUID_LAYER, GLOW_SQUID_TEXTURE, true,
-                        glowFallback));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T extends Squid> EntityRendererProvider<T> previous(EntityType<T> type,
-            EntityRendererProvider<T> fallback) {
-        try {
-            Field field = EntityRenderers.class.getDeclaredField("PROVIDERS");
-            field.setAccessible(true);
-            Object found = ((Map<EntityType<?>, EntityRendererProvider<?>>) field.get(null)).get(type);
-            if (found != null) {
-                return (EntityRendererProvider<T>) found;
-            }
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            RiceToMeetYou.LOGGER.warn("Could not read the previous squid renderer; using the vanilla one", e);
-        }
-        return fallback;
     }
 
     static final class SquidState extends net.minecraft.client.renderer.entity.state.SquidRenderState {

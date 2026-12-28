@@ -1,6 +1,6 @@
 package com.kuronami.ricetomeetyou.mixin;
 
-//? if >=1.21.11 {
+//? if >=1.21.11 && <26.4 {
 /*import com.kuronami.ricetomeetyou.client.OrderSheetProperties;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;

@@ -1,7 +1,11 @@
 package com.kuronami.ricetomeetyou.client;
 
 import net.minecraft.client.gui.Font;
-//? if >=26.1 {
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.resources.Identifier;
+*///?} else if >=26.1 {
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -386,7 +390,10 @@ public final class WashokuGuiPanel {
         }
     }
 
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*private static void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h, int srcW, int srcH) {
+        graphics.blit(GuiPipeline.TEXTURED, TEX, x, y, (float) u, (float) v, w, h, srcW, srcH, TEX_SIZE, TEX_SIZE);
+    *///?} else if >=26.1 {
     /*private static void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h, int srcW, int srcH) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEX, x, y, (float) u, (float) v, w, h, srcW, srcH, TEX_SIZE, TEX_SIZE);
     *///?} else {
@@ -395,7 +402,11 @@ public final class WashokuGuiPanel {
     //?}
     }
 
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*private static void blitWidget(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h, int srcW, int srcH) {
+        graphics.blit(GuiPipeline.TEXTURED, WIDGETS_TEX, x, y, (float) u, (float) v, w, h, srcW, srcH,
+                WIDGETS_TEX_SIZE, WIDGETS_TEX_SIZE);
+    *///?} else if >=26.1 {
     /*private static void blitWidget(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h, int srcW, int srcH) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS_TEX, x, y, (float) u, (float) v, w, h, srcW, srcH,
                 WIDGETS_TEX_SIZE, WIDGETS_TEX_SIZE);

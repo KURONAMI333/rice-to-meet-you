@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.furniture;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -7,7 +8,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -55,7 +55,7 @@ public final class TicketMachineBlock extends Block {
             Block.box(2, 0, 1, 3, 3, 15));
 
     public TicketMachineBlock() {
-        super(Properties.of().strength(2.5F).sound(SoundType.METAL).noOcclusion());
+        super(Properties.of().strength(2.5F).sound(BlockSounds.METAL).noOcclusion());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 

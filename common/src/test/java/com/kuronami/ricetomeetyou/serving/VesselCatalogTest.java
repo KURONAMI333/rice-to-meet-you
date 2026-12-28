@@ -6,14 +6,33 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Map;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.kuronami.ricetomeetyou.dish.FixedDish;
 import com.kuronami.ricetomeetyou.dish.VariableDish;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
 class VesselCatalogTest {
+
+    @BeforeAll
+    static void bootstrap() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        //? if >=1.21.11 {
+        /*var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
+        net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries)
+                .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
+        *///?}
+    }
 
     @Test
     void allVesselsCarryTheirGridAndCapacity() {
@@ -23,7 +42,17 @@ class VesselCatalogTest {
         assertDefinition(VesselCatalog.CHAWAN, "chawan", 3, 2, 2);
         assertDefinition(VesselCatalog.ISSHOBIN, "isshobin", 1, 1, 1);
         assertDefinition(VesselCatalog.SANPOU, "sanpou", 15, 3, 5);
-        assertEquals(6, VesselCatalog.ALL.size());
+        assertDefinition(VesselCatalog.DONABE, "donabe", 4, 2, 2);
+        assertEquals(7, VesselCatalog.ALL.size());
+    }
+
+    @Test
+    void everyVesselCanBeCrafted() {
+        for (VesselDefinition definition : VesselCatalog.ALL) {
+            String path = "/data/rice_to_meet_you/recipe/" + definition.id() + ".json";
+            assertNotNull(VesselCatalogTest.class.getResourceAsStream(path),
+                    "missing crafting recipe for vessel: " + definition.id());
+        }
     }
 
     @Test
@@ -89,6 +118,15 @@ class VesselCatalogTest {
 
         assertTrue(VesselCatalog.SANPOU.acceptsItem("rice_to_meet_you:tsukimi_dango"));
         assertFalse(VesselCatalog.SANPOU.acceptsItem("rice_to_meet_you:sanshoku_dango"));
+
+        assertTrue(VesselCatalog.DONABE.acceptsItem("rice_to_meet_you:tonjiru"));
+        assertTrue(VesselCatalog.DONABE.acceptsItem("rice_to_meet_you:sukiyaki"));
+        assertTrue(VesselCatalog.DONABE.acceptsItem("rice_to_meet_you:shabu_shabu"));
+        assertTrue(VesselCatalog.DONABE.acceptsItem("rice_to_meet_you:oden"));
+        assertFalse(VesselCatalog.DONABE.acceptsItem("rice_to_meet_you:zenzai"));
+        assertFalse(VesselCatalog.DONABE.acceptsItem("rice_to_meet_you:tonkotsu_ramen"));
+        assertFalse(VesselCatalog.DONABE.acceptsItem("rice_to_meet_you:matcha"));
+        assertFalse(VesselCatalog.DONABE.acceptsItem("minecraft:cobblestone"));
     }
 
     @Test
@@ -106,6 +144,25 @@ class VesselCatalogTest {
         // 寿司下駄（3x1・奇数グリッド）は1貫だけでも狙った升目（左・中・右）を保つ。
         float[] leftNigiri = VesselCatalog.SUSHI_GETA.renderPosition(0, 1);
         assertTrue(leftNigiri[0] < 0.4F, "single nigiri on sushi geta keeps chosen cell");
+    }
+
+    @Test
+    void donabeAcceptsFourConsecutiveServingsAtSameHitAndRejectsFifthOrDifferentDish() {
+        Map<Item, String> ids = Map.of(
+                Items.MUSHROOM_STEW, "rice_to_meet_you:tonjiru",
+                Items.RABBIT_STEW, "rice_to_meet_you:sukiyaki");
+        VesselContents contents = new VesselContents(
+                VesselCatalog.DONABE, stack -> ids.getOrDefault(stack.getItem(), "minecraft:air"));
+        ItemStack tonjiru = new ItemStack(Items.MUSHROOM_STEW);
+        ItemStack sukiyaki = new ItemStack(Items.RABBIT_STEW);
+
+        assertTrue(contents.place(0.5F, 0.5F, tonjiru), "1st serving should fit");
+        assertTrue(contents.place(0.5F, 0.5F, tonjiru), "2nd serving at same (u, v) should fall back to free cell");
+        assertFalse(contents.place(0.5F, 0.5F, sukiyaki), "different dish must be rejected while tonjiru is inside");
+        assertTrue(contents.place(0.5F, 0.5F, tonjiru), "3rd serving at same (u, v) should fit");
+        assertTrue(contents.place(0.5F, 0.5F, tonjiru), "4th serving at same (u, v) should fit");
+        assertEquals(4, contents.count());
+        assertFalse(contents.place(0.5F, 0.5F, tonjiru), "5th serving must be rejected at capacity");
     }
 
     private static void assertDefinition(VesselDefinition definition, String id,

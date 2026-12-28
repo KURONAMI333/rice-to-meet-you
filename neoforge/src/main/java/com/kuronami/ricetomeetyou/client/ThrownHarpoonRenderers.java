@@ -14,7 +14,13 @@ public final class ThrownHarpoonRenderers {
         event.registerLayerDefinition(ThrownHarpoonModel.LAYER, ThrownHarpoonModel::createLayer);
     }
 
+    //? if >=26.4 {
+    /*public static void register() {
+        NeoForgeClientRegistrar.entityRenderer(ModEntities.THROWN_HARPOON, ThrownHarpoonRenderer::new);
+    }
+    *///?} else {
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.THROWN_HARPOON.get(), ThrownHarpoonRenderer::new);
     }
+    //?}
 }

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "rice_to_meet_you:kanten_cut" },
+    { "item": "rice_to_meet_you:matcha_powder" },
+    { "tag": "rice_to_meet_you:adzuki_paste" }
+  ],
+  "result": {
+    "id": "rice_to_meet_you:matcha_kanten",
+    "count": 1
+  }
+}

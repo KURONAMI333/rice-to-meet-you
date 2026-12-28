@@ -50,7 +50,30 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public void openMenu(Player player, MenuProvider provider, BlockPos pos) {
+        //? if >=26.4 {
+        /*MenuProvider withPos = new MenuProvider() {
+            @Override
+            public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int id,
+                    net.minecraft.world.entity.player.Inventory inventory, Player owner) {
+                return provider.createMenu(id, inventory, owner);
+            }
+
+            @Override
+            public net.minecraft.network.chat.Component getDisplayName() {
+                return provider.getDisplayName();
+            }
+
+            @Override
+            public void writeClientSideData(net.minecraft.world.inventory.AbstractContainerMenu menu,
+                    net.minecraft.network.RegistryFriendlyByteBuf buffer) {
+                provider.writeClientSideData(menu, buffer);
+                buffer.writeBlockPos(pos);
+            }
+        };
+        player.openMenu(withPos);
+        *///?} else {
         player.openMenu(provider, pos);
+        //?}
     }
 
     @Override

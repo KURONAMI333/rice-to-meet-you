@@ -35,13 +35,26 @@ repositories {
         name = "Modrinth"
         content { includeGroup("maven.modrinth") }
     }
+    maven("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/") {
+        name = "GeckoLib"
+        content {
+            includeGroup("software.bernie.geckolib")
+            includeGroup("com.eliotlash.mclib")
+        }
+    }
 }
+
+val kgJar = rootProject.file("../release-jars/kuronami_guide-2.2.0+fabric-1.21.1.jar")
 
 dependencies {
     minecraft("com.mojang:minecraft:$mcVersion")
     mappings(loom.officialMojangMappings())
     modImplementation("net.fabricmc:fabric-loader:$fabricLoaderVersion")
     modImplementation("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
+    modImplementation("software.bernie.geckolib:geckolib-fabric-1.21.1:4.8.4")
+    if (kgJar.isFile) {
+        modLocalRuntime(files(kgJar))
+    }
 
     // 連携MODのAPIだけをコンパイル時に参照する (配布JARには入れない)。
     compileOnly("mezz.jei:jei-1.21.1-common-api:19.70.0.469") { isTransitive = false }
@@ -84,6 +97,8 @@ tasks.named<ProcessResources>("processResources") {
         "minecraft_version_constraint" to ">=$mcVersion <1.21.2",
         "fabric_version" to fabricApiVersion,
         "fabric_loader_version" to fabricLoaderVersion,
+        "kg_version_floor" to "2.2.0",
+        "geckolib_fabric_range" to ">=4.8",
         "mod_name" to rootProject.property("mod_name"),
         "mod_author" to rootProject.property("mod_author"),
         "mod_id" to modId,

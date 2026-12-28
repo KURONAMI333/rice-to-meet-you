@@ -55,12 +55,12 @@ public final class HarpoonItem extends Item {
     //? if >=1.21.11 {
     /*@Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        return ItemUseAnimation.SPEAR;
+        return ItemUseAnimation.BOW;
     }
     *///?} else {
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.SPEAR;
+        return UseAnim.BOW;
     }
     //?}
 

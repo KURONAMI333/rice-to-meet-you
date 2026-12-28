@@ -83,6 +83,27 @@ public final class IsoTubBlockEntity extends BlockEntity {
         return this.contents;
     }
 
+    public void dropContents() {
+        if (this.level != null && !this.level.isClientSide()) {
+            for (int i = 0; i < this.contents.getContainerSize(); i++) {
+                ItemStack stack = this.contents.getItem(i);
+                if (!stack.isEmpty()) {
+                    net.minecraft.world.Containers.dropItemStack(this.level, this.worldPosition.getX() + 0.5D,
+                            this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D, stack.copy());
+                }
+            }
+        }
+        this.contents.clearContent();
+        this.markContentsChanged();
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        dropContents();
+    }
+    *///?}
+
     public void markContentsChanged() {
         this.setChanged();
     }

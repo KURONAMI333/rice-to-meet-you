@@ -70,9 +70,12 @@ public final class HandWorkClientRenderer {
         pose.translate(-motion.pivotX(), -motion.pivotY(), -motion.pivotZ());
     }
 
-    static void apply(PoseStack pose) {
+    public static void apply(PoseStack pose) {
         HandWorkType type = SkillCheckClient.workingType();
         if (type == null) {
+            return;
+        }
+        if (type == HandWorkType.CUT) {
             return;
         }
         HandWorkMotion.Pose motion = HandWorkMotion.pose(type, SkillCheckClient.workProgress());

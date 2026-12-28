@@ -51,6 +51,9 @@ public final class WorkNetwork {
     private static Consumer<WorkStartPayload> clientStartHandler = payload -> {
     };
 
+    private static Consumer<WorkPoseSyncPayload> clientPoseSyncHandler = payload -> {
+    };
+
     private WorkNetwork() {
     }
 
@@ -60,6 +63,11 @@ public final class WorkNetwork {
 
     public static void setClientStartHandler(Consumer<WorkStartPayload> handler) {
         clientStartHandler = handler == null ? payload -> {
+        } : handler;
+    }
+
+    public static void setClientPoseSyncHandler(Consumer<WorkPoseSyncPayload> handler) {
+        clientPoseSyncHandler = handler == null ? payload -> {
         } : handler;
     }
 
@@ -78,7 +86,22 @@ public final class WorkNetwork {
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new WorkStartPayload(
                     info.pos(), info.id(), info.type().ordinal(), info.totalMillis(),
                     new ArrayList<>(info.needleFractions()), new ArrayList<>(info.bandCenters())));
+            CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> player),
+                    new WorkPoseSyncPayload(player.getId(), true, info.type().ordinal()));
             playStartSound(player.serverLevel(), info);
+        });
+
+        WorkRecordManager.setStopListener(worker -> {
+            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            if (server == null) {
+                return;
+            }
+            ServerPlayer player = server.getPlayerList().getPlayer(worker);
+            if (player == null) {
+                return;
+            }
+            CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> player),
+                    new WorkPoseSyncPayload(player.getId(), false, 0));
         });
     }
 
@@ -102,6 +125,11 @@ public final class WorkNetwork {
                 .encoder(RamenOrderPayload::encode)
                 .decoder(RamenOrderPayload::decode)
                 .consumerMainThread(RamenOrderNetwork::handle)
+                .add();
+        CHANNEL.messageBuilder(WorkPoseSyncPayload.class, 4, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(WorkPoseSyncPayload::encode)
+                .decoder(WorkPoseSyncPayload::decode)
+                .consumerMainThread(WorkNetwork::handlePoseSync)
                 .add();
     }
 
@@ -161,6 +189,11 @@ public final class WorkNetwork {
     private static void handleStart(WorkStartPayload payload, Supplier<NetworkEvent.Context> contextSupplier) {
         contextSupplier.get().setPacketHandled(true);
         clientStartHandler.accept(payload);
+    }
+
+    private static void handlePoseSync(WorkPoseSyncPayload payload, Supplier<NetworkEvent.Context> contextSupplier) {
+        contextSupplier.get().setPacketHandled(true);
+        clientPoseSyncHandler.accept(payload);
     }
 
     public static void handleCancelFor(java.util.UUID worker,

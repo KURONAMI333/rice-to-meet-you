@@ -5,6 +5,7 @@ import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModParticles;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -64,7 +65,7 @@ public class DeviceBlock extends Block implements EntityBlock {
     private final DeviceKind kind;
 
     public DeviceBlock(DeviceKind kind) {
-        super(Properties.of().strength(2.5F).sound(net.minecraft.world.level.block.SoundType.STONE)
+        super(Properties.of().strength(2.5F).sound(BlockSounds.STONE)
                 .noOcclusion());
         this.kind = kind;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.SOUTH));
@@ -372,9 +373,9 @@ public class DeviceBlock extends Block implements EntityBlock {
                     level.addParticle(ModParticles.WASHOKU_STEAM.get(),
                             x, steamY, z, 0.0D, 0.0D, 0.0D);
                 }
-                if (random.nextDouble() < 0.06D) {
-                    level.addParticle(ParticleTypes.BUBBLE_POP,
-                            x, steamY + 0.05D, z, 0.0D, 0.02D, 0.0D);
+                if (random.nextDouble() < 0.12D) {
+                    level.addParticle(ModParticles.WASHOKU_SIMMER_BUBBLE.get(),
+                            x, steamY + 0.04D, z, 0.0D, 0.018D, 0.0D);
                 }
             }
             case STEAMER -> {
@@ -391,20 +392,29 @@ public class DeviceBlock extends Block implements EntityBlock {
                             0.0D, 0.0D, 0.0D);
                 }
             }
-            case FRYER, PAN, TAKOYAKI_PLATE, TAIYAKI_MOLD -> {
-                if (random.nextDouble() < 0.5D) {
-                    level.addParticle(ParticleTypes.SMOKE,
-                            x, pos.getY() + 0.65D, z, 0.0D, 0.02D, 0.0D);
+            case FRYER -> {
+                if (random.nextDouble() < 0.35D) {
+                    level.addParticle(ModParticles.WASHOKU_OIL_SPARK.get(),
+                            x, pos.getY() + 0.52D, z,
+                            (random.nextDouble() - 0.5D) * 0.02D,
+                            0.03D + random.nextDouble() * 0.02D,
+                            (random.nextDouble() - 0.5D) * 0.02D);
+                }
+            }
+            case PAN, TAKOYAKI_PLATE, TAIYAKI_MOLD -> {
+                if (random.nextDouble() < 0.35D) {
+                    level.addParticle(ModParticles.WASHOKU_STEAM.get(),
+                            x, pos.getY() + 0.45D, z, 0.0D, 0.015D, 0.0D);
                 }
             }
             case GRILL -> {
-                if (random.nextDouble() < 0.55D) {
-                    level.addParticle(ParticleTypes.SMOKE,
-                            x, pos.getY() + 0.7D, z, 0.0D, 0.02D, 0.0D);
+                if (random.nextDouble() < 0.35D) {
+                    level.addParticle(ModParticles.WASHOKU_EMBER.get(),
+                            x, pos.getY() + 0.45D, z, 0.0D, 0.018D, 0.0D);
                 }
-                if (random.nextDouble() < 0.2D) {
+                if (random.nextDouble() < 0.14D) {
                     level.addParticle(ParticleTypes.FLAME,
-                            x, pos.getY() + 0.7D, z, 0.0D, 0.02D, 0.0D);
+                            x, pos.getY() + 0.45D, z, 0.0D, 0.015D, 0.0D);
                 }
             }
             default -> {
@@ -412,22 +422,10 @@ public class DeviceBlock extends Block implements EntityBlock {
         }
     }
 
-    //? if >=1.21.11 {
-    /*    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        BlockState newState = Blocks.AIR.defaultBlockState();
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DeviceBlockEntity device) {
-            for (int slot = 0; slot < device.slotCount(); slot++) {
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), device.stackInSlot(slot));
-            }
-        }
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-    }    *///?} else {
+    //? if <1.21.11 {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DeviceBlockEntity device) {
-            for (int slot = 0; slot < device.slotCount(); slot++) {
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), device.stackInSlot(slot));
-            }
+            device.dropContents();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

@@ -237,6 +237,7 @@ public final class SkillCheckClient {
     @SubscribeEvent
     static void onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         clearWorkState();
+        CutWorkState.clearAll();
         lastOutcome = null;
         suppressJumpUntilRelease = false;
         jumpReleaseGraceTicks = 0;
@@ -281,6 +282,9 @@ public final class SkillCheckClient {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
+        boolean working = activeWork != null && minecraft.player != null;
+        CutWorkState.set(working, working ? minecraft.player.getId() : -1,
+                working ? activeWork.work() : null, working ? workProgress() : 0.0F);
         updateJumpSuppression(minecraft);
         updateInteractSuppression(minecraft);
 
@@ -374,6 +378,9 @@ public final class SkillCheckClient {
             return;
         }
         lastOutcome = out;
+        if (out == CheckOutcome.GREAT || out == CheckOutcome.GOOD) {
+            CutWorkState.triggerBeatSnap();
+        }
         if (out == CheckOutcome.GREAT) {
             float pitch = 1.25F + Math.min(4, Math.max(0, activeGame.greatStreak() - 1)) * 0.14F;
             playNeedleSuccess(0.78F, pitch);

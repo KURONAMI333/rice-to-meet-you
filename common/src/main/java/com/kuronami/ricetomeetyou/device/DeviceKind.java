@@ -20,14 +20,14 @@ public enum DeviceKind {
     *///?} else {
     KAMA("kamado", "kama", true, true, null, com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "water"),
     //?}
-            new PlacementShape(1, 0, 1, 15, 11, 15, 11.0D / 16.0D, 3, 3, 13, 13)),
+            new PlacementShape(1, 0, 1, 15, 9.2, 15, 9.2D / 16.0D, 3, 3, 13, 13)),
     SHIKOMI_DARU("fermentation", "shikomi_daru", true, false, HandWorkType.MIX,
             //? if >=1.21.11 {
             /*Identifier.fromNamespaceAndPath("minecraft", "water"),
             *///?} else {
             com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "water"),
             //?}
-            new PlacementShape(1, 0, 1, 15, 16, 15, 1.0D, 3, 3, 13, 13)),
+            new PlacementShape(1, 0, 1, 15, 14, 15, 14.0D / 16.0D, 3, 3, 13, 13)),
     SUSHI_OKE("sushi_mixing", "sushi_oke", false, false, HandWorkType.MIX, null,
             new PlacementShape(1, 0, 1, 15, 5, 15, 1.0D / 16.0D, 3, 3, 13, 13)),
     //? if >=1.21.11 {
@@ -35,7 +35,7 @@ public enum DeviceKind {
     *///?} else {
     POT("pot", "pot", true, true, HandWorkType.LIFT, com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "water"),
     //?}
-            new PlacementShape(1, 0, 3, 15, 7, 13, 1.5D / 16.0D, 3, 5, 13, 11)),
+            new PlacementShape(1, 0, 2, 15, 7, 14, 1.5D / 16.0D, 4, 4, 12, 12)),
     PAN("pan", "pan", false, true, HandWorkType.TURN, null,
             new PlacementShape(3, 0, 3, 13, 3, 16, 1.0D / 16.0D, 4, 4, 12, 12)),
     TAKOYAKI_PLATE("takoyaki", "takoyaki_plate", false, true, HandWorkType.TURN, null,
@@ -57,7 +57,7 @@ public enum DeviceKind {
     MORTAR("pounding", "mortar", false, false, HandWorkType.POUND, null,
             new PlacementShape(2, 0, 2, 14, 10, 14, 7.0D / 16.0D, 4, 4, 12, 12)),
     KAKIGORI_SHAVER("shaving", "kakigori_shaver", false, false, HandWorkType.SPIN, null,
-            new PlacementShape(2, 0, 2, 14, 13, 14, 7.5D / 16.0D, 4, 4, 12, 12)),
+            new PlacementShape(2, 0, 2, 14, 15.6, 14, 7.5D / 16.0D, 4, 4, 12, 12)),
     TAIYAKI_MOLD("taiyaki", "taiyaki_mold", false, true, HandWorkType.TURN, null,
             new PlacementShape(3, 0, 3, 13, 3, 16, 2.0D / 16.0D, 4, 4, 12, 12));
 

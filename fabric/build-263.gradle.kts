@@ -38,11 +38,18 @@ repositories {
     }
 }
 
+// 26.3 ガイド連携の dev 実行時のみ載せる (出荷 JAR には入れない)。
+val kgJar = rootProject.file("../release-jars/kuronami_guide-2.2.0+fabric-26.3.jar")
+
 dependencies {
     minecraft("com.mojang:minecraft:$mcVersion")
     // 26.x は難読化解除済み。mappings 宣言は不要 (mod-003 の fabric-26.3 と同じ)。
     implementation("net.fabricmc:fabric-loader:$fabricLoaderVersion")
     implementation("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
+    implementation("maven.modrinth:geckolib:kSxHvs99")
+    if (kgJar.isFile) {
+        runtimeOnly(files(kgJar))
+    }
 
     // 連携MODのAPIだけをコンパイル時に参照する (配布JARには入れない)。
     compileOnly("mezz.jei:jei-26.3-common-api:31.17.0.108") { isTransitive = false }
@@ -89,6 +96,8 @@ tasks.named<ProcessResources>("processResources") {
         "p9_mixins_1201" to "",
         "fabric_version" to fabricApiVersion,
         "fabric_loader_version" to fabricLoaderVersion,
+        "kg_version_floor" to "2.2.0",
+        "geckolib_fabric_range" to ">=5.5",
         "mod_name" to rootProject.property("mod_name"),
         "mod_author" to rootProject.property("mod_author"),
         "mod_id" to modId,

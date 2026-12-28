@@ -10,5 +10,7 @@ public final class WorkClientPackets {
     }
     public static void setup() {
         WorkNetwork.setClientStartHandler(SkillCheckClient::receiveStart);
+        WorkNetwork.setClientPoseSyncHandler(
+                payload -> CutWorkState.setRemote(payload.entityId(), payload.active(), payload.work()));
     }
 }

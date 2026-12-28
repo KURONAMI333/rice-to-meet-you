@@ -103,7 +103,11 @@ public final class WashokuEffectTooltip {
         }
         List<Component> lines = new ArrayList<>();
         for (FormattedText part : font.getSplitter().splitLines(Component.translatable(key), DESCRIPTION_WIDTH, Style.EMPTY)) {
+            //? if >=26.4 {
+            /*lines.add(Component.literal(part.getString(Integer.MAX_VALUE)).withStyle(ChatFormatting.GRAY));
+            *///?} else {
             lines.add(Component.literal(part.getString()).withStyle(ChatFormatting.GRAY));
+            //?}
         }
         return lines;
     }

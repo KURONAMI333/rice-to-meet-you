@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "tag": "rice_to_meet_you:pork" },
+    { "tag": "rice_to_meet_you:cabbage" },
+    { "tag": "rice_to_meet_you:garlic" }
+  ],
+  "result": {
+    "id": "rice_to_meet_you:raw_gyoza",
+    "count": 1
+  }
+}

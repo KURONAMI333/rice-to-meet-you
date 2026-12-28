@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Map;
 
 import com.kuronami.ricetomeetyou.compat.RL;
+import com.kuronami.ricetomeetyou.compat.gecko.DonabeLidRenderer;
 import com.kuronami.ricetomeetyou.serving.ServingVesselBlockEntity;
 import com.kuronami.ricetomeetyou.serving.VesselBlockEntity;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
+import com.kuronami.ricetomeetyou.serving.DonabeBlock;
 import com.kuronami.ricetomeetyou.serving.VesselShape;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.PrepTableWorkMotion;
@@ -66,9 +68,14 @@ import net.minecraft.world.item.Items;
         public List<Cell> cells = List.of();
         public List<Ghost> ghosts = List.of();
         public boolean mixing;
+        public boolean hasLid;
+        public boolean lidOpen;
+        public float lidPartialTick;
         public float progress;
         public BlockStateModel chasenModel;
         public BlockStateModel matchaModel;
+        public BlockStateModel donabeModel;
+        public int donabeLight;
     }
 
     private record Cell(float[] position, double raised, BlockStateModel whole, BlockStateModel placed,
@@ -109,6 +116,9 @@ import net.minecraft.world.item.Items;
         state.dishY = shape.serveY() + 0.225D;
         state.shadowY = shape.serveY() + 0.19D;
         state.light = TopLight.of(vessel, state.lightCoords);
+        state.hasLid = vessel.getBlockState().getBlock() instanceof DonabeBlock;
+        state.lidOpen = state.hasLid && vessel.getBlockState().getValue(DonabeBlock.OPEN);
+        state.lidPartialTick = partialTick;
         state.mixing = HandWorkClientRenderer.workingTypeAt(vessel.getBlockPos()) == HandWorkType.MIX;
         state.progress = state.mixing ? SkillCheckClient.workProgress() : 0.0F;
         state.chasenModel = state.mixing
@@ -118,44 +128,65 @@ import net.minecraft.world.item.Items;
             BlockStateModel matcha = PlacedModels.bakedWhole(RL.of("rice_to_meet_you", "matcha"));
             state.matchaModel = matcha != null ? matcha : PlacedModels.baked(RL.of("rice_to_meet_you", "matcha"));
         }
-        var prepared = new java.util.ArrayList<Cell>();
-        for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
-            float[] position = vessel.definition().renderPosition(entry.getKey(), cells.size());
-            double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
-            Identifier itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
-            BlockStateModel whole = PlacedModels.bakedWhole(itemId);
-            BlockStateModel placed = whole == null ? PlacedModels.baked(itemId) : null;
-            ItemStackRenderState item = new ItemStackRenderState();
-            if (whole == null && placed == null) {
-                itemModelResolver.updateForTopItem(item, entry.getValue(), ItemDisplayContext.FIXED,
-                        vessel.getLevel(), null, (int) vessel.getBlockPos().asLong());
+        state.donabeModel = null;
+        state.donabeLight = state.light;
+        if (state.hasLid && !cells.isEmpty() && cells.size() <= 4) {
+            ItemStack first = cells.values().iterator().next();
+            Identifier firstId = BuiltInRegistries.ITEM.getKey(first.getItem());
+            BlockStateModel donabe = PlacedModels.bakedAt(
+                    RL.of(firstId.getNamespace(), "placed/donabe/" + firstId.getPath() + "_" + cells.size()));
+            if (donabe != null) {
+                state.donabeModel = donabe;
+                for (ItemStack entry : cells.values()) {
+                    if (ModDataComponents.getQuality(entry) == Quality.SUPERB) {
+                        state.donabeLight = superbLight(state.light);
+                        break;
+                    }
+                }
             }
-            int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(state.light) : state.light;
-            prepared.add(new Cell(position, raised, whole, placed, item, cellLight));
+        }
+        var prepared = new java.util.ArrayList<Cell>();
+        if (state.donabeModel == null) {
+            for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
+                float[] position = vessel.definition().renderPosition(entry.getKey(), cells.size());
+                double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
+                Identifier itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
+                BlockStateModel whole = PlacedModels.bakedWhole(itemId);
+                BlockStateModel placed = whole == null ? PlacedModels.baked(itemId) : null;
+                ItemStackRenderState item = new ItemStackRenderState();
+                if (whole == null && placed == null) {
+                    itemModelResolver.updateForTopItem(item, entry.getValue(), ItemDisplayContext.FIXED,
+                            vessel.getLevel(), null, (int) vessel.getBlockPos().asLong());
+                }
+                int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(state.light) : state.light;
+                prepared.add(new Cell(position, raised, whole, placed, item, cellLight));
+            }
         }
         state.cells = prepared;
         var ghosts = new java.util.ArrayList<Ghost>();
-        List<String> shadow = vessel.shadowItems();
-        for (int index = 0; index < shadow.size(); index++) {
-            if (cells.containsKey(index)) {
-                continue;
+        if (!state.hasLid) {
+            List<String> shadow = vessel.shadowItems();
+            for (int index = 0; index < shadow.size(); index++) {
+                if (cells.containsKey(index)) {
+                    continue;
+                }
+                Identifier id = Identifier.tryParse(shadow.get(index));
+                if (id == null) {
+                    continue;
+                }
+                Item item = BuiltInRegistries.ITEM.getValue(id);
+                if (item == Items.AIR) {
+                    continue;
+                }
+                float[] position = shape.cell(index, grid.columns(), grid.rows());
+                BlockStateModel placed = PlacedModels.baked(id);
+                ItemStackRenderState itemState = new ItemStackRenderState();
+                if (placed == null) {
+                    itemModelResolver.updateForTopItem(itemState, new ItemStack(item), ItemDisplayContext.FIXED,
+                            vessel.getLevel(), null, (int) vessel.getBlockPos().asLong());
+                }
+                ghosts.add(new Ghost(position, placed, itemState));
             }
-            Identifier id = Identifier.tryParse(shadow.get(index));
-            if (id == null) {
-                continue;
-            }
-            Item item = BuiltInRegistries.ITEM.getValue(id);
-            if (item == Items.AIR) {
-                continue;
-            }
-            float[] position = shape.cell(index, grid.columns(), grid.rows());
-            BlockStateModel placed = PlacedModels.baked(id);
-            ItemStackRenderState itemState = new ItemStackRenderState();
-            if (placed == null) {
-                itemModelResolver.updateForTopItem(itemState, new ItemStack(item), ItemDisplayContext.FIXED,
-                        vessel.getLevel(), null, (int) vessel.getBlockPos().asLong());
-            }
-            ghosts.add(new Ghost(position, placed, itemState));
         }
         state.ghosts = ghosts;
     }
@@ -169,6 +200,8 @@ import net.minecraft.world.item.Items;
         pose.translate(-0.5D, 0.0D, -0.5D);
         if (state.mixing && state.matchaModel != null) {
             PlacedModels.submit(state.matchaModel, pose, collector, state.light, OverlayTexture.NO_OVERLAY);
+        } else if (state.donabeModel != null) {
+            PlacedModels.submit(state.donabeModel, pose, collector, state.donabeLight, OverlayTexture.NO_OVERLAY);
         } else {
             for (Cell cell : state.cells) {
                 pose.pushPose();
@@ -213,6 +246,9 @@ import net.minecraft.world.item.Items;
             pose.translate(-0.5D, -0.35D, -0.5D);
             PlacedModels.submit(state.chasenModel, pose, collector, state.light, OverlayTexture.NO_OVERLAY);
             pose.popPose();
+        }
+        if (state.hasLid) {
+            DonabeLidRenderer.submit(pose, collector, camera, state.light, state.lidPartialTick, state.lidOpen, state.blockPos);
         }
         pose.popPose();
     }
@@ -275,32 +311,54 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         if (matchaModel != null) {
             PlacedModels.render(matchaModel, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
         } else {
-            for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
-                float[] position = vessel.definition().renderPosition(entry.getKey(), cells.size());
-                double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
-                int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(light) : light;
-                pose.pushPose();
-                ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
-                BakedModel whole = PlacedModels.bakedWhole(itemId);
-                BakedModel placed = whole == null ? PlacedModels.baked(itemId) : null;
-                if (whole != null) {
-                    // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
-                    // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
-                    PlacedModels.render(whole, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
-                } else if (placed != null) {
-                    pose.translate(position[0] - 0.5D, shape.serveY() + raised, position[1] - 0.5D);
-                    HandWorkClientRenderer.applyForModel(pose, vessel.getBlockPos());
-                    PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
-                } else {
-                    pose.translate(position[0], dishY + raised, position[1]);
-                    pose.scale(0.45F, 0.45F, 0.45F);
-                    HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
-                    itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
-                            cellLight, overlay, pose, buffer, vessel.getLevel(), 0);
+            boolean isDonabe = vessel.getBlockState().getBlock() instanceof DonabeBlock;
+            BakedModel donabeModel = null;
+            int donabeLight = light;
+            if (isDonabe && !cells.isEmpty() && cells.size() <= 4) {
+                ResourceLocation firstId = BuiltInRegistries.ITEM.getKey(cells.values().iterator().next().getItem());
+                donabeModel = PlacedModels.bakedAt(
+                        RL.of(firstId.getNamespace(), "placed/donabe/" + firstId.getPath() + "_" + cells.size()));
+                if (donabeModel != null) {
+                    for (ItemStack entry : cells.values()) {
+                        if (ModDataComponents.getQuality(entry) == Quality.SUPERB) {
+                            donabeLight = superbLight(light);
+                            break;
+                        }
+                    }
                 }
-                pose.popPose();
             }
-            renderShadow(vessel, grid.columns(), grid.rows(), cells, itemRenderer, pose, buffer, light, overlay);
+            if (donabeModel != null) {
+                PlacedModels.render(donabeModel, pose, buffer.getBuffer(RenderType.cutout()), donabeLight, overlay);
+            } else {
+                for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
+                    float[] position = vessel.definition().renderPosition(entry.getKey(), cells.size());
+                    double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
+                    int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(light) : light;
+                    pose.pushPose();
+                    ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
+                    BakedModel whole = PlacedModels.bakedWhole(itemId);
+                    BakedModel placed = whole == null ? PlacedModels.baked(itemId) : null;
+                    if (whole != null) {
+                        // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
+                        // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
+                        PlacedModels.render(whole, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
+                    } else if (placed != null) {
+                        pose.translate(position[0] - 0.5D, shape.serveY() + raised, position[1] - 0.5D);
+                        HandWorkClientRenderer.applyForModel(pose, vessel.getBlockPos());
+                        PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
+                    } else {
+                        pose.translate(position[0], dishY + raised, position[1]);
+                        pose.scale(0.45F, 0.45F, 0.45F);
+                        HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
+                        itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
+                                cellLight, overlay, pose, buffer, vessel.getLevel(), 0);
+                    }
+                    pose.popPose();
+                }
+                if (!isDonabe) {
+                    renderShadow(vessel, grid.columns(), grid.rows(), cells, itemRenderer, pose, buffer, light, overlay);
+                }
+            }
         }
         if (mixing && chasenModel != null) {
             PrepTableWorkMotion.ChasenPose chasen = PrepTableWorkMotion.chasenPose(progress);
@@ -313,6 +371,9 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             pose.translate(-0.5D, -0.35D, -0.5D);
             PlacedModels.render(chasenModel, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
             pose.popPose();
+        }
+        if (vessel.getBlockState().getBlock() instanceof DonabeBlock) {
+            DonabeLidRenderer.render(pose, buffer, light, partialTick, vessel.getBlockState().getValue(DonabeBlock.OPEN), vessel.getBlockPos());
         }
         pose.popPose();
     }

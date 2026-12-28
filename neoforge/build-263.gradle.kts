@@ -43,6 +43,7 @@ repositories {
 }
 
 dependencies {
+    implementation("maven.modrinth:geckolib:2s1O42FX")
     // 26.3 の JEI API（mod-046 の 26.3 セルと同じ座標）。
     compileOnly("mezz.jei:jei-26.3-common-api:31.17.0.108") { isTransitive = false }
     // EMI は 26.3 に無い（#172）: コンパイル対象から除外する。
@@ -137,6 +138,8 @@ tasks.named<ProcessResources>("processResources") {
         // 下限は minor まで（開発に使ったパッチ版で古い 21.1.x / 26.3.x の利用者を弾かない）
         "neoforge_version_floor" to neoforgeVersion.split(".").take(2).joinToString("."),
         "neoforge_loader_version_range" to neoforgeLoaderRange,
+        "kg_version_floor" to "2.2.0",
+        "geckolib_version_range" to "[5.5,)",
         "java_version" to javaVersion,
         "logo_line" to "iconFile = \"rice_to_meet_you.png\""
     )
@@ -166,6 +169,20 @@ configurations {
     create("localRuntime")
 }
 configurations.getByName("runtimeClasspath").extendsFrom(configurations.getByName("localRuntime"))
+
+// ガイド MOD は dev 実行時のみクラスパスへ載せる (出荷 JAR には入れない)。
+val kgJar = rootProject.file("../release-jars/kuronami_guide-2.2.0+neoforge-26.3.jar")
+if (kgJar.isFile) {
+    dependencies {
+        add("localRuntime", files(kgJar))
+    }
+}
+dependencies {
+    add("gametestRuntimeOnly", "maven.modrinth:geckolib:2s1O42FX")
+    if (kgJar.isFile) {
+        add("gametestRuntimeOnly", files(kgJar))
+    }
+}
 
 if (rootProject.file("runclient-hosts.gradle").exists()) {
     apply(from = rootProject.file("runclient-hosts.gradle"))

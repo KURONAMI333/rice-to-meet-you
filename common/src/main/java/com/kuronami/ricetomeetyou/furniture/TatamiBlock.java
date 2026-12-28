@@ -1,9 +1,8 @@
 package com.kuronami.ricetomeetyou.furniture;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 //? if >=1.21 && <1.21.11 {
@@ -18,7 +17,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -47,8 +45,8 @@ public final class TatamiBlock extends Block {
 
     public TatamiBlock(boolean fullBlock) {
         super(fullBlock
-                ? Properties.of().strength(0.6F).sound(SoundType.GRASS)
-                : Properties.of().strength(0.4F).sound(SoundType.GRASS).noOcclusion());
+                ? Properties.of().strength(0.6F).sound(BlockSounds.GRASS)
+                : Properties.of().strength(0.4F).sound(BlockSounds.GRASS).noOcclusion());
         this.fullBlock = fullBlock;
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(AXIS, Direction.Axis.X)
@@ -130,7 +128,7 @@ public final class TatamiBlock extends Block {
         }
         if (!level.isClientSide()) {
             level.setBlock(pos, state.setValue(BORDERLESS, !state.getValue(BORDERLESS)), Block.UPDATE_ALL);
-            level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.7F, 1.1F);
+            BlockSounds.playGrassPlace(level, pos, 0.7F, 1.1F);
         }
         return true;
     }

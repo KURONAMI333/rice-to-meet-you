@@ -21,5 +21,7 @@ public final class WorkClientPackets {
     @SubscribeEvent
     static void setup(FMLClientSetupEvent event) {
         WorkNetwork.setClientStartHandler(SkillCheckClient::receiveStart);
+        WorkNetwork.setClientPoseSyncHandler(
+                payload -> CutWorkState.setRemote(payload.entityId(), payload.active(), payload.work()));
     }
 }

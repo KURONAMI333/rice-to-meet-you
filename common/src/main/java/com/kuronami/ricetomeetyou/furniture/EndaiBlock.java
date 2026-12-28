@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.kuronami.ricetomeetyou.serving.TableSurface;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,7 +25,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -43,7 +43,7 @@ public final class EndaiBlock extends TableFurnitureBlock implements SeatBlock {
     public static final BooleanProperty CLOTH = BooleanProperty.create("cloth");
 
     public EndaiBlock() {
-        super(Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion(), "endai", true);
+        super(Properties.of().strength(1.5F).sound(BlockSounds.WOOD).noOcclusion(), "endai", true);
         this.registerDefaultState(this.defaultBlockState()
                 .setValue(CLOTH, true)
                 .setValue(FurnitureColors.COLOR, DyeColor.RED));
@@ -83,7 +83,7 @@ public final class EndaiBlock extends TableFurnitureBlock implements SeatBlock {
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
-                level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+                BlockSounds.playWoolPlace(level, pos, 0.8F, 1.0F);
             }
             return true;
         }

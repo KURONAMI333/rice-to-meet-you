@@ -47,22 +47,27 @@ public final class ModMenus {
         sanpou = type;
     }
 
-    public static MenuType<ServingVesselMenu> menuType(VesselDefinition definition) {
+    public static RegistryHolder<MenuType<ServingVesselMenu>> menuHolder(VesselDefinition definition) {
         if (definition.id().equals(VesselCatalog.SUSHI_GETA.id())) {
-            return sushiGeta == null ? null : sushiGeta.get();
+            return sushiGeta;
         }
         if (definition.id().equals(VesselCatalog.PLATE.id())) {
-            return plate == null ? null : plate.get();
+            return plate;
         }
         if (definition.id().equals(VesselCatalog.DONBURI.id())) {
-            return donburi == null ? null : donburi.get();
+            return donburi;
         }
         if (definition.id().equals(VesselCatalog.CHAWAN.id())) {
-            return chawan == null ? null : chawan.get();
+            return chawan;
         }
         if (definition.id().equals(VesselCatalog.SANPOU.id())) {
-            return sanpou == null ? null : sanpou.get();
+            return sanpou;
         }
         return null;
+    }
+
+    public static MenuType<ServingVesselMenu> menuType(VesselDefinition definition) {
+        RegistryHolder<MenuType<ServingVesselMenu>> holder = menuHolder(definition);
+        return holder == null ? null : holder.get();
     }
 }

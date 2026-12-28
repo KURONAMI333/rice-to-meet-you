@@ -1,0 +1,142 @@
+{
+  "textures": {
+    "broth": "rice_to_meet_you:block/donabe_broth_tonjiru",
+    "particle": "rice_to_meet_you:block/donabe_broth_tonjiru",
+    "pork": "rice_to_meet_you:block/donabe_ing_pork",
+    "daikon": "rice_to_meet_you:block/donabe_ing_daikon",
+    "carrot": "rice_to_meet_you:block/donabe_ing_carrot"
+  },
+  "elements": [
+    {
+      "from": [
+        3.05,
+        1.5,
+        3.05
+      ],
+      "to": [
+        12.95,
+        3.1,
+        12.95
+      ],
+      "faces": {
+        "up": {
+          "texture": "#broth",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#broth"
+        },
+        "south": {
+          "texture": "#broth"
+        },
+        "west": {
+          "texture": "#broth"
+        },
+        "east": {
+          "texture": "#broth"
+        }
+      }
+    },
+    {
+      "from": [
+        4.2,
+        2.55,
+        4.4
+      ],
+      "to": [
+        7.2,
+        3.45,
+        6.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pork"
+        },
+        "south": {
+          "texture": "#pork"
+        },
+        "west": {
+          "texture": "#pork"
+        },
+        "east": {
+          "texture": "#pork"
+        },
+        "up": {
+          "texture": "#pork"
+        },
+        "down": {
+          "texture": "#pork"
+        }
+      }
+    },
+    {
+      "from": [
+        8.0,
+        2.55,
+        4.5
+      ],
+      "to": [
+        10.6,
+        3.4,
+        7.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#daikon"
+        },
+        "south": {
+          "texture": "#daikon"
+        },
+        "west": {
+          "texture": "#daikon"
+        },
+        "east": {
+          "texture": "#daikon"
+        },
+        "up": {
+          "texture": "#daikon"
+        },
+        "down": {
+          "texture": "#daikon"
+        }
+      }
+    },
+    {
+      "from": [
+        5.2,
+        2.55,
+        8.2
+      ],
+      "to": [
+        7.6,
+        3.4,
+        10.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#carrot"
+        },
+        "south": {
+          "texture": "#carrot"
+        },
+        "west": {
+          "texture": "#carrot"
+        },
+        "east": {
+          "texture": "#carrot"
+        },
+        "up": {
+          "texture": "#carrot"
+        },
+        "down": {
+          "texture": "#carrot"
+        }
+      }
+    }
+  ]
+}

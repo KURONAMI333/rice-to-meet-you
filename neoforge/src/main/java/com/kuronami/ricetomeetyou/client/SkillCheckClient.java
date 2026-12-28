@@ -14,7 +14,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 *///?} else {
 import org.lwjgl.glfw.GLFW;
 //?}
-//? if >=26.1 {
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+*///?} else if >=26.1 {
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 *///?} else {
@@ -55,7 +58,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+//? if >=26.4 {
+/*import net.neoforged.neoforge.client.event.RenderHudEvent;
+*///?} else {
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+//?}
 
 /**
  * 調理工程ごとに手触りが変わる和風「調理プレート」ミニゲームのクライアント統括（NeoForge）。
@@ -116,6 +123,13 @@ public final class SkillCheckClient {
             event.setCanceled(true);
             event.setSwingHand(false);
         }
+    }
+
+    private static void syncCutWorkState() {
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean working = activeWork != null && minecraft.player != null;
+        CutWorkState.set(working, working ? minecraft.player.getId() : -1,
+                working ? activeWork.work() : null, working ? workProgress() : 0.0F);
     }
 
     public static void receiveStart(WorkStartPayload payload) {
@@ -270,6 +284,7 @@ public final class SkillCheckClient {
     @SubscribeEvent
     static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         clearWorkState();
+        CutWorkState.clearAll();
         lastOutcome = null;
         suppressJumpUntilRelease = false;
         jumpReleaseGraceTicks = 0;
@@ -324,6 +339,7 @@ public final class SkillCheckClient {
 
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Pre event) {
+        syncCutWorkState();
         Minecraft minecraft = Minecraft.getInstance();
         updateJumpSuppression(minecraft);
         updateInteractSuppression(minecraft);
@@ -422,6 +438,9 @@ public final class SkillCheckClient {
             return;
         }
         lastOutcome = out;
+        if (out == CheckOutcome.GREAT || out == CheckOutcome.GOOD) {
+            CutWorkState.triggerBeatSnap();
+        }
         if (out == CheckOutcome.GREAT) {
             float pitch = 1.25F + Math.min(4, Math.max(0, activeGame.greatStreak() - 1)) * 0.14F;
             playNeedleSuccess(0.78F, pitch);
@@ -524,7 +543,11 @@ public final class SkillCheckClient {
     }
 
     @SubscribeEvent
+    //? if >=26.4 {
+    /*static void onRender(RenderHudEvent.Post event) {
+    *///?} else {
     static void onRender(RenderGuiEvent.Post event) {
+    //?}
         if (activeWork == null) {
             return;
         }
@@ -829,7 +852,12 @@ public final class SkillCheckClient {
         //?}
     }
 
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*private static void blitAtlas(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
+        graphics.blit(GuiPipeline.TEXTURED, TEX_PLATE,
+                x, y, (float) u, (float) v, w, h, w, h, ATLAS_W, ATLAS_H, 0xFFFFFFFF);
+    }
+    *///?} else if >=26.1 {
     /*private static void blitAtlas(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEX_PLATE,
                 x, y, (float) u, (float) v, w, h, w, h, ATLAS_W, ATLAS_H, 0xFFFFFFFF);

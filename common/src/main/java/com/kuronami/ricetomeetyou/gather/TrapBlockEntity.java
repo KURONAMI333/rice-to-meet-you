@@ -84,6 +84,22 @@ public final class TrapBlockEntity extends BlockEntity {
         return result;
     }
 
+    public void dropContents() {
+        for (ItemStack fish : takeCatchesForRemoval()) {
+            if (this.level != null && !this.level.isClientSide()) {
+                net.minecraft.world.Containers.dropItemStack(this.level, this.worldPosition.getX(),
+                        this.worldPosition.getY(), this.worldPosition.getZ(), fish);
+            }
+        }
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        dropContents();
+    }
+    *///?}
+
     /**
      * 壊される途中の仕掛けから魚を取り出す。ブロックの状態は書き換えない
      * （削除中の同じマスへ setBlock すると、外側の削除が止まって仕掛けがアイテムと二重に残る）。
@@ -133,8 +149,13 @@ public final class TrapBlockEntity extends BlockEntity {
      * 仕掛けの判定には使わない。置いた位置のマスをそのまま読む。
      */
     public static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biomeAt(Level level, BlockPos pos) {
+        //? if >=26.4 {
+        /*return level.getBiome(net.minecraft.core.QuartPos.fromBlock(pos.getX()),
+                net.minecraft.core.QuartPos.fromBlock(pos.getY()), net.minecraft.core.QuartPos.fromBlock(pos.getZ()));
+        *///?} else {
         return level.getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(pos.getX()),
                 net.minecraft.core.QuartPos.fromBlock(pos.getY()), net.minecraft.core.QuartPos.fromBlock(pos.getZ()));
+        //?}
     }
 
     /** タコ壺はタコが湧く暖かい海だけ機能する（DESIGN l.829）。 */

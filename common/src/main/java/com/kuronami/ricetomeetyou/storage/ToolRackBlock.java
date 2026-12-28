@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.storage;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -20,7 +21,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -32,7 +32,7 @@ public final class ToolRackBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Block.box(0, 0, 7, 16, 16, 16);
 
     public ToolRackBlock() {
-        super(Block.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion());
+        super(Block.Properties.of().strength(1.0F).sound(BlockSounds.WOOD).noOcclusion());
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -124,36 +124,12 @@ public final class ToolRackBlock extends Block implements EntityBlock {
         return (back ? 2 : 0) + (right ? 1 : 0);
     }
 
-    //? if >=1.21.11 {
-    /*    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
-        BlockState newState = Blocks.AIR.defaultBlockState();
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof ToolRackBlockEntity rack) {
-                for (int slot = 0; slot < rack.itemPort().getSlots(); slot++) {
-                    ItemStack stack = rack.itemPort().getStackInSlot(slot);
-                    if (!stack.isEmpty()) {
-                        Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D,
-                                pos.getZ() + 0.5D, stack.copy());
-                    }
-                }
-            }
-            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
-        }
-    }    *///?} else {
+    //? if <1.21.11 {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof ToolRackBlockEntity rack) {
-                for (int slot = 0; slot < rack.itemPort().getSlots(); slot++) {
-                    ItemStack stack = rack.itemPort().getStackInSlot(slot);
-                    if (!stack.isEmpty()) {
-                        Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D,
-                                pos.getZ() + 0.5D, stack.copy());
-                    }
-                }
-            }
-            super.onRemove(state, level, pos, newState, isMoving);
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ToolRackBlockEntity rack) {
+            rack.dropContents();
         }
+        super.onRemove(state, level, pos, newState, isMoving);
     }
     //?}
 

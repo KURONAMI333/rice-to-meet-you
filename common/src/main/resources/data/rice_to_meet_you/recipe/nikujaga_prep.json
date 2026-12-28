@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:beef" },
+    { "item": "minecraft:potato" },
+    { "tag": "rice_to_meet_you:onion" }
+  ],
+  "result": {
+    "id": "rice_to_meet_you:nikujaga_prep",
+    "count": 1
+  }
+}

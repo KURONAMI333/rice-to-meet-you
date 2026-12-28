@@ -49,10 +49,9 @@ public final class DeviceRenderMath {
 
     /** 手の作業中に器具の中で動かす道具のモデルを持つ器具。 */
     private static final Set<DeviceKind> TOOL_MODEL_KINDS = EnumSet.of(
-            DeviceKind.SUSHI_OKE, DeviceKind.MORTAR, DeviceKind.PAN,
+            DeviceKind.SUSHI_OKE, DeviceKind.PAN,
             DeviceKind.GRILL, DeviceKind.POT, DeviceKind.FRYER,
-            DeviceKind.KAKIGORI_SHAVER, DeviceKind.STONE_MILL,
-            DeviceKind.TAKOYAKI_PLATE, DeviceKind.TAIYAKI_MOLD);
+            DeviceKind.TAKOYAKI_PLATE);
 
     /** まな板の CUT 用。器具ではなくブロックなので、器具の種類からは引かない。 */
     //? if >=1.21.11 {

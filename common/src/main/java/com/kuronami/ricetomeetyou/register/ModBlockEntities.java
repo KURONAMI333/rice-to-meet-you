@@ -58,7 +58,7 @@ public final class ModBlockEntities {
                     },
                     java.util.Set.of(
                             ModBlocks.SUSHI_GETA.get(), ModBlocks.PLATE.get(), ModBlocks.DONBURI.get(),
-                            ModBlocks.CHAWAN.get(), ModBlocks.ISSHOBIN.get(), ModBlocks.SANPOU.get())));
+                            ModBlocks.CHAWAN.get(), ModBlocks.ISSHOBIN.get(), ModBlocks.SANPOU.get(), ModBlocks.DONABE.get())));
             *///?} else {
             BLOCK_ENTITY_TYPES.register("vessel", () -> BlockEntityType.Builder.of(
                     (pos, state) -> {
@@ -68,7 +68,8 @@ public final class ModBlockEntities {
                         return new VesselBlockEntity(pos, state, definition);
                     },
                     ModBlocks.SUSHI_GETA.get(), ModBlocks.PLATE.get(), ModBlocks.DONBURI.get(),
-                    ModBlocks.CHAWAN.get(), ModBlocks.ISSHOBIN.get(), ModBlocks.SANPOU.get()
+                    ModBlocks.CHAWAN.get(), ModBlocks.ISSHOBIN.get(), ModBlocks.SANPOU.get(),
+                    ModBlocks.DONABE.get()
             ).build(null));
             //?}
 

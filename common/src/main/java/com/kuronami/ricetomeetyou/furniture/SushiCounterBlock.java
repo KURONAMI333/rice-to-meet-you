@@ -1,10 +1,10 @@
 package com.kuronami.ricetomeetyou.furniture;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -49,7 +49,7 @@ public final class SushiCounterBlock extends TableFurnitureBlock {
             Block.box(14, 0, 0, 16, 14, 2));
 
     public SushiCounterBlock(String modelName) {
-        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), modelName, true);
+        super(Properties.of().strength(2.0F).sound(BlockSounds.WOOD).noOcclusion(), modelName, true);
     }
 
     public SushiCounterBlock() {

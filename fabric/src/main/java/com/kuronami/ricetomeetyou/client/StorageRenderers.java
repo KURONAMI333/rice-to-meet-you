@@ -1,6 +1,8 @@
 package com.kuronami.ricetomeetyou.client;
 
+//? if <26.4 {
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+//?}
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
@@ -44,8 +46,13 @@ public final class StorageRenderers {
     }
 
     public static void register() {
+        //? if >=26.4 {
+        /*FabricClientRegistrar.blockEntityRenderer(ModBlockEntities.FOOD_STORAGE, FoodRenderer::new);
+        FabricClientRegistrar.blockEntityRenderer(ModBlockEntities.TOOL_RACK, RackRenderer::new);
+        *///?} else {
         BlockEntityRendererRegistry.register(ModBlockEntities.FOOD_STORAGE.get(), FoodRenderer::new);
         BlockEntityRendererRegistry.register(ModBlockEntities.TOOL_RACK.get(), RackRenderer::new);
+        //?}
     }
 
     //? if >=1.21.11 {

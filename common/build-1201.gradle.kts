@@ -25,17 +25,26 @@ legacyForge {
 
 repositories {
     mavenCentral()
+    maven("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/") {
+        content {
+            includeGroup("software.bernie.geckolib")
+            includeGroup("com.eliotlash.mclib")
+        }
+    }
 }
 
 dependencies {
     compileOnly("org.spongepowered:mixin:0.8.5")
     compileOnly("io.github.llamalad7:mixinextras-common:0.3.5")
     annotationProcessor("io.github.llamalad7:mixinextras-common:0.3.5")
+    modCompileOnly("software.bernie.geckolib:geckolib-forge-1.20.1:4.8.6")
 }
 
 dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testCompileOnly("software.bernie.geckolib:geckolib-forge-1.20.1:4.8.6")
+    testRuntimeOnly("software.bernie.geckolib:geckolib-forge-1.20.1:4.8.6")
 }
 
 configurations {

@@ -482,5 +482,57 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "donabe_lid_open": {
+    "subtitle": "subtitles.rice_to_meet_you.donabe_lid_open",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:donabe_lid_open1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "rice_to_meet_you:donabe_lid_open2",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "donabe_lid_close": {
+    "subtitle": "subtitles.rice_to_meet_you.donabe_lid_close",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:donabe_lid_close1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "rice_to_meet_you:donabe_lid_close2",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "harpoon_rope_reel": {
+    "subtitle": "subtitles.rice_to_meet_you.harpoon_rope_reel",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:harpoon_rope_reel1",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "rice_to_meet_you:harpoon_rope_reel2",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "hyoshigi_superb": {
+    "subtitle": "subtitles.rice_to_meet_you.hyoshigi_superb",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:hyoshigi_superb1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rice_to_meet_you:hyoshigi_superb2",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

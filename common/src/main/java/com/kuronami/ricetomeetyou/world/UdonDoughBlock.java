@@ -3,11 +3,11 @@ package com.kuronami.ricetomeetyou.world;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.mojang.serialization.MapCodec;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -40,7 +40,7 @@ public final class UdonDoughBlock extends Block {
     public UdonDoughBlock() {
         this(BlockBehaviour.Properties.of()
                 .instabreak()
-                .sound(SoundType.WOOL));
+                .sound(BlockSounds.WOOL));
     }
 
     //? if <1.21 {

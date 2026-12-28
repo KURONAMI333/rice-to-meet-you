@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.storage;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -20,7 +21,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -32,7 +32,7 @@ public final class FoodContainerBlock extends Block implements EntityBlock {
     private final StorageKind kind;
 
     public FoodContainerBlock(StorageKind kind) {
-        super(Block.Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion());
+        super(Block.Properties.of().strength(1.5F).sound(BlockSounds.WOOD).noOcclusion());
         this.kind = kind;
     }
 
@@ -134,26 +134,13 @@ public final class FoodContainerBlock extends Block implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    //? if >=1.21.11 {
-    /*    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
-        BlockState newState = Blocks.AIR.defaultBlockState();
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof FoodContainerBlockEntity container) {
-                ItemStack contents = container.storedStack().copy();
-                Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, contents);
-            }
-            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
-        }
-    }    *///?} else {
+    //? if <1.21.11 {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof FoodContainerBlockEntity container) {
-                ItemStack contents = container.storedStack().copy();
-                Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, contents);
-            }
-            super.onRemove(state, level, pos, newState, isMoving);
+        if (!state.is(newState.getBlock())
+                && level.getBlockEntity(pos) instanceof FoodContainerBlockEntity container) {
+            container.dropContents();
         }
+        super.onRemove(state, level, pos, newState, isMoving);
     }
     //?}
 

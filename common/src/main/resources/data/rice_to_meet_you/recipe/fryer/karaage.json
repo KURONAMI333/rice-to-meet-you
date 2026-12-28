@@ -1,0 +1,13 @@
+{
+  "type": "rice_to_meet_you:fryer",
+  "ingredients": [
+    { "item": "rice_to_meet_you:seasoned_chicken" },
+    { "item": "rice_to_meet_you:katakuriko" }
+  ],
+  "water": 1000,
+  "fluid": "rice_to_meet_you:soybean_oil",
+  "result": { "id": "rice_to_meet_you:karaage", "count": 1 },
+  "duration": 240,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

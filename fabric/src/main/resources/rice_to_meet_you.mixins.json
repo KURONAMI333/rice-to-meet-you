@@ -44,6 +44,8 @@
     "FabricEffectEventMixin"${p9_mixins_1201}${empty_ingredient_mixin}
   ],
   "client": [
+    "client.CutFirstPersonMixin",
+    "client.CutThirdPersonMixin",
     "LocalPlayerNoSlowMixin",
     "FabricTipsyCameraMixin"${range_select_mixin},
     "SkillCheckKeyPressMixin",

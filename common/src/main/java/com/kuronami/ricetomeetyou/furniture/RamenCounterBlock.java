@@ -1,8 +1,8 @@
 package com.kuronami.ricetomeetyou.furniture;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 public final class RamenCounterBlock extends TableFurnitureBlock {
 
     public RamenCounterBlock() {
-        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), "ramen_counter", true);
+        super(Properties.of().strength(2.0F).sound(BlockSounds.WOOD).noOcclusion(), "ramen_counter", true);
         this.registerDefaultState(this.defaultBlockState().setValue(FurnitureColors.COLOR, DyeColor.RED));
     }
 

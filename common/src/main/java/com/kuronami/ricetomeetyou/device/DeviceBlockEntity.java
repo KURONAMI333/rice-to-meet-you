@@ -11,6 +11,7 @@ import com.kuronami.ricetomeetyou.quality.QualityRules;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
+import com.kuronami.ricetomeetyou.register.ModParticles;
 import com.kuronami.ricetomeetyou.register.ModRecipes;
 import com.kuronami.ricetomeetyou.register.ModSounds;
 import com.kuronami.ricetomeetyou.sound.SoundKit;
@@ -98,7 +99,12 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     private DeviceKind cachedKind;
 
     public DeviceBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.DEVICE_TYPE.get(), pos, state);
+        this(ModBlockEntities.DEVICE_TYPE.get(), pos, state);
+    }
+
+    protected DeviceBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type,
+                                BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     public DeviceKind deviceKind() {
@@ -224,19 +230,27 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
         this.items.set(OUTPUT, result);
         if (this.level != null) {
+            boolean superb = ModDataComponents.peekQuality(result) == Quality.SUPERB;
             if (COMPLETE_SOUND_COOLDOWN.tryAcquire(this.level, this.worldPosition, "device_complete", 4, 2)) {
-                SoundKit.play(this.level, this.worldPosition, ModSounds.HYOSHIGI_COMPLETE.get(),
-                        SoundSource.BLOCKS, 0.55F, 1.15F, SoundKit.SPREAD_UI);
+                SoundKit.play(this.level, this.worldPosition,
+                        superb ? ModSounds.HYOSHIGI_SUPERB.get() : ModSounds.HYOSHIGI_COMPLETE.get(),
+                        SoundSource.BLOCKS, superb ? 0.7F : 0.55F, superb ? 1.0F : 1.15F, SoundKit.SPREAD_UI);
             }
             if (this.level instanceof ServerLevel serverLevel) {
                 if (this.deviceKind() == DeviceKind.KAKIGORI_SHAVER) {
-                    serverLevel.sendParticles(ParticleTypes.SNOWFLAKE,
+                    serverLevel.sendParticles(ModParticles.WASHOKU_ICE_FLAKE.get(),
                             this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.65D,
-                            this.worldPosition.getZ() + 0.5D, 10, 0.2D, 0.15D, 0.2D, 0.02D);
+                            this.worldPosition.getZ() + 0.5D, 8, 0.2D, 0.15D, 0.2D, 0.02D);
                 }
-                serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
-                        this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.85D,
-                        this.worldPosition.getZ() + 0.5D, 3, 0.2D, 0.12D, 0.2D, 0.02D);
+                if (superb) {
+                    serverLevel.sendParticles(ModParticles.WASHOKU_SUPERB_GLINT.get(),
+                            this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.85D,
+                            this.worldPosition.getZ() + 0.5D, 4, 0.22D, 0.12D, 0.22D, 0.02D);
+                } else {
+                    serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                            this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.85D,
+                            this.worldPosition.getZ() + 0.5D, 3, 0.2D, 0.12D, 0.2D, 0.02D);
+                }
             }
         }
         if (!recipe.byproduct().isEmpty() && this.level != null) {
@@ -652,6 +666,34 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
         }
     }
+
+    public void dropContents() {
+        if (this.level != null && !this.level.isClientSide()) {
+            for (int slot = 0; slot < this.items.size(); slot++) {
+                ItemStack stack = this.items.get(slot);
+                if (!stack.isEmpty()) {
+                    net.minecraft.world.Containers.dropItemStack(this.level, this.worldPosition.getX(),
+                            this.worldPosition.getY(), this.worldPosition.getZ(), stack.copy());
+                }
+            }
+        }
+        for (int slot = 0; slot < this.items.size(); slot++) {
+            this.items.set(slot, ItemStack.EMPTY);
+        }
+        this.pendingQuality = null;
+        this.pendingAuto = false;
+        this.handWorkDone = false;
+        this.resetProgress();
+        this.recipeCache.invalidate();
+        this.setChanged();
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        dropContents();
+    }
+    *///?}
 
     @Override
     public void setRemoved() {

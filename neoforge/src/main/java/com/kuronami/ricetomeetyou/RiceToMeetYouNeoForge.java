@@ -1,8 +1,13 @@
 package com.kuronami.ricetomeetyou;
 
+//? if <26.4 {
 import com.kuronami.ricetomeetyou.client.FishRenderers;
+//?}
+import com.kuronami.ricetomeetyou.client.NeoForgeClientRegistrar;
 import com.kuronami.ricetomeetyou.client.SquidRenderers;
+//? if <26.4 {
 import com.kuronami.ricetomeetyou.client.WagyuRenderer;
+//?}
 import com.kuronami.ricetomeetyou.config.DevFastForwardConfig;
 import com.kuronami.ricetomeetyou.config.FishConfig;
 import com.kuronami.ricetomeetyou.config.SkillCheckConfig;
@@ -139,18 +144,22 @@ public class RiceToMeetYouNeoForge {
         *///?} else {
         if (net.neoforged.fml.loading.FMLLoader.getDist().isClient()) {
         //?}
-            modEventBus.addListener(FishRenderers::registerLayers);
-            modEventBus.addListener(FishRenderers::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.ThrownHarpoonRenderers::registerLayers);
+            modEventBus.addListener(SquidRenderers::registerLayers);
+            //? if >=26.4 {
+            /*NeoForgeClientRegistrar.register(modEventBus);
+            modEventBus.addListener(com.kuronami.ricetomeetyou.client.SquidRendererHook264::register);
+            *///?} else {
+            modEventBus.addListener(FishRenderers::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.ThrownHarpoonRenderers::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.FishTankRenderers::register);
             modEventBus.addListener(WagyuRenderer::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.SeatRenderers::register);
+            //?}
             com.kuronami.ricetomeetyou.device.DeviceLoopHook.setClientTick(
                     com.kuronami.ricetomeetyou.client.MachineSoundPool::tickDevice);
             com.kuronami.ricetomeetyou.device.DeviceLoopHook.setRemoved(
                     com.kuronami.ricetomeetyou.client.MachineSoundPool::stopDevice);
-            modEventBus.addListener(SquidRenderers::registerLayers);
             //? if <1.21.11 {
             modEventBus.addListener(RiceToMeetYouNeoForge::registerSpawnEggColors);
             //?}

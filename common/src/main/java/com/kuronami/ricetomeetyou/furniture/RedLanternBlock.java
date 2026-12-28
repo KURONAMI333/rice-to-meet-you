@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.furniture;
 
 import java.util.List;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -54,7 +54,7 @@ public final class RedLanternBlock extends Block {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     public RedLanternBlock() {
-        super(Properties.of().strength(0.6F).sound(SoundType.WOOL).noOcclusion()
+        super(Properties.of().strength(0.6F).sound(BlockSounds.WOOL).noOcclusion()
                 .lightLevel(state -> state.getValue(LIT) ? 13 : 0));
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(HANGING, false)

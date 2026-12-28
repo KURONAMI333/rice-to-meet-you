@@ -1,9 +1,10 @@
 package com.kuronami.ricetomeetyou.guide;
 
+import com.kuronami.ricetomeetyou.RiceToMeetYou;
+
 /**
- * Opens a book in Kuronami's Guide through its client API when the guide mod is installed.
- * Optional dependency: this mod never links against the guide classes directly, so the item
- * still works (and simply reports the guide is missing) without the guide mod installed.
+ * Opens a book in Kuronami's Guide through its client API. The guide mod is a required
+ * dependency; reflection keeps the lookup tolerant of API packaging differences.
  */
 public final class WashokuGuideOpener {
 
@@ -24,6 +25,7 @@ public final class WashokuGuideOpener {
             api.getMethod(OPEN_BOOK_METHOD, String.class).invoke(null, bookId);
             return true;
         } catch (LinkageError | ReflectiveOperationException e) {
+            RiceToMeetYou.LOGGER.error("Failed to open Kuronami's Guide book '{}'", bookId, e);
             return false;
         }
     }

@@ -1,0 +1,12 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "item": "rice_to_meet_you:yuba" },
+    { "item": "rice_to_meet_you:dashi" },
+    { "item": "rice_to_meet_you:katakuriko" }
+  ],
+  "water": 500,
+  "result": { "id": "rice_to_meet_you:yuba_ankake", "count": 1 },
+  "duration": 300,
+  "requires_hand_work": false
+}

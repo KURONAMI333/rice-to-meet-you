@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.serving;
 import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.kuronami.ricetomeetyou.dish.BowlAssembly;
 import com.kuronami.ricetomeetyou.dish.DishCatalog;
@@ -28,8 +29,18 @@ public final class VesselCatalog {
             new VesselShape(2, 0, 2, 14, 4, 14, 4.0D / 16.0D, 3, 3, 13, 13),
             "rice_to_meet_you:tsukimi_dango", List.of(9, 4, 2));
 
+    /** 土鍋。蓋を開けた時だけ完成料理を4杯分まで受け付ける。同じ料理だけを重ねられる。 */
+    public static final VesselDefinition DONABE = define("donabe", 4, 2, 2,
+            new VesselShape(2, 0, 2, 14, 6, 14, 2.0D / 16.0D, 4, 4, 12, 12));
+
+    private static final Set<String> DONABE_DISHES = Set.of(
+            "rice_to_meet_you:tonjiru",
+            "rice_to_meet_you:sukiyaki",
+            "rice_to_meet_you:shabu_shabu",
+            "rice_to_meet_you:oden");
+
     public static final List<VesselDefinition> ALL =
-            List.of(SUSHI_GETA, PLATE, DONBURI, CHAWAN, ISSHOBIN, SANPOU);
+            List.of(SUSHI_GETA, PLATE, DONBURI, CHAWAN, ISSHOBIN, SANPOU, DONABE);
 
     private VesselCatalog() {
     }
@@ -119,6 +130,9 @@ public final class VesselCatalog {
         if ("chawan".equals(vesselId)) {
             return "rice_to_meet_you:matcha_powder".equals(itemId)
                     || "rice_to_meet_you:hot_water".equals(itemId);
+        }
+        if ("donabe".equals(vesselId)) {
+            return DONABE_DISHES.contains(itemId);
         }
         return false;
     }

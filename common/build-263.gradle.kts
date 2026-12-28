@@ -28,12 +28,17 @@ tasks.named("createMinecraftArtifacts") {
 
 repositories {
     mavenCentral()
+    maven("https://api.modrinth.com/maven") {
+        name = "Modrinth"
+        content { includeGroup("maven.modrinth") }
+    }
 }
 
 dependencies {
     compileOnly("org.spongepowered:mixin:0.8.5")
     compileOnly("io.github.llamalad7:mixinextras-common:0.3.5")
     annotationProcessor("io.github.llamalad7:mixinextras-common:0.3.5")
+    compileOnly("maven.modrinth:geckolib:2s1O42FX")
 }
 
 dependencies {

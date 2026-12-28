@@ -1,0 +1,206 @@
+{
+  "textures": {
+    "broth": "rice_to_meet_you:block/donabe_broth_sukiyaki",
+    "particle": "rice_to_meet_you:block/donabe_broth_sukiyaki",
+    "beef": "rice_to_meet_you:block/donabe_ing_beef",
+    "tofu": "rice_to_meet_you:block/donabe_ing_tofu",
+    "scallion": "rice_to_meet_you:block/donabe_ing_scallion"
+  },
+  "elements": [
+    {
+      "from": [
+        3.05,
+        1.5,
+        3.05
+      ],
+      "to": [
+        12.95,
+        3.9,
+        12.95
+      ],
+      "faces": {
+        "up": {
+          "texture": "#broth",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#broth"
+        },
+        "south": {
+          "texture": "#broth"
+        },
+        "west": {
+          "texture": "#broth"
+        },
+        "east": {
+          "texture": "#broth"
+        }
+      }
+    },
+    {
+      "from": [
+        3.8,
+        3.35,
+        4.2
+      ],
+      "to": [
+        7.8,
+        4.35,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beef"
+        },
+        "south": {
+          "texture": "#beef"
+        },
+        "west": {
+          "texture": "#beef"
+        },
+        "east": {
+          "texture": "#beef"
+        },
+        "up": {
+          "texture": "#beef"
+        },
+        "down": {
+          "texture": "#beef"
+        }
+      }
+    },
+    {
+      "from": [
+        8.4,
+        3.35,
+        4.4
+      ],
+      "to": [
+        11.6,
+        4.45,
+        7.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tofu"
+        },
+        "south": {
+          "texture": "#tofu"
+        },
+        "west": {
+          "texture": "#tofu"
+        },
+        "east": {
+          "texture": "#tofu"
+        },
+        "up": {
+          "texture": "#tofu"
+        },
+        "down": {
+          "texture": "#tofu"
+        }
+      }
+    },
+    {
+      "from": [
+        4.2,
+        3.45,
+        8.4
+      ],
+      "to": [
+        8.6,
+        4.35,
+        10.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallion"
+        },
+        "south": {
+          "texture": "#scallion"
+        },
+        "west": {
+          "texture": "#scallion"
+        },
+        "east": {
+          "texture": "#scallion"
+        },
+        "up": {
+          "texture": "#scallion"
+        },
+        "down": {
+          "texture": "#scallion"
+        }
+      }
+    },
+    {
+      "from": [
+        8.0,
+        3.35,
+        7.8
+      ],
+      "to": [
+        11.8,
+        4.4,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beef"
+        },
+        "south": {
+          "texture": "#beef"
+        },
+        "west": {
+          "texture": "#beef"
+        },
+        "east": {
+          "texture": "#beef"
+        },
+        "up": {
+          "texture": "#beef"
+        },
+        "down": {
+          "texture": "#beef"
+        }
+      }
+    },
+    {
+      "from": [
+        5.8,
+        3.55,
+        5.8
+      ],
+      "to": [
+        8.8,
+        4.45,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tofu"
+        },
+        "south": {
+          "texture": "#tofu"
+        },
+        "west": {
+          "texture": "#tofu"
+        },
+        "east": {
+          "texture": "#tofu"
+        },
+        "up": {
+          "texture": "#tofu"
+        },
+        "down": {
+          "texture": "#tofu"
+        }
+      }
+    }
+  ]
+}

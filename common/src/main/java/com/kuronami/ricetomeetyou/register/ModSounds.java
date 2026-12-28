@@ -75,6 +75,10 @@ public final class ModSounds {
     public static final RegistryHolder<SoundEvent> FRY_SIZZLE = handWork("fry_sizzle");
     public static final RegistryHolder<SoundEvent> POT_SIMMER = handWork("pot_simmer");
     public static final RegistryHolder<SoundEvent> HYOSHIGI_COMPLETE = handWork("hyoshigi_complete");
+    public static final RegistryHolder<SoundEvent> DONABE_LID_OPEN = handWork("donabe_lid_open");
+    public static final RegistryHolder<SoundEvent> DONABE_LID_CLOSE = handWork("donabe_lid_close");
+    public static final RegistryHolder<SoundEvent> HARPOON_ROPE_REEL = handWork("harpoon_rope_reel");
+    public static final RegistryHolder<SoundEvent> HYOSHIGI_SUPERB = handWork("hyoshigi_superb");
 
     public static final RegistryHolder<SoundEvent> HANDWORK_GRIP_START_LAYER = handWork("handwork_grip_start_layer");
     public static final RegistryHolder<SoundEvent> HANDWORK_GRIP_NEEDLE_LAYER = handWork("handwork_grip_needle_layer");

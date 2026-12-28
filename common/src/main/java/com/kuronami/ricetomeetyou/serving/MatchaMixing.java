@@ -6,6 +6,7 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.register.ModParticles;
 import com.kuronami.ricetomeetyou.register.ModSounds;
 import com.kuronami.ricetomeetyou.sound.SoundKit;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
@@ -18,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
@@ -105,5 +107,13 @@ public final class MatchaMixing {
         cells.clear();
         cells.put(0, result(quality));
         vessel.markChanged();
+        if (quality == Quality.SUPERB && vessel.getLevel() instanceof ServerLevel serverLevel) {
+            BlockPos pos = vessel.getBlockPos();
+            SoundKit.play(serverLevel, pos, ModSounds.HYOSHIGI_SUPERB.get(),
+                    SoundSource.BLOCKS, 0.7F, 1.0F, SoundKit.SPREAD_UI);
+            serverLevel.sendParticles(ModParticles.WASHOKU_SUPERB_GLINT.get(),
+                    pos.getX() + 0.5D, pos.getY() + 0.45D, pos.getZ() + 0.5D,
+                    4, 0.18D, 0.12D, 0.18D, 0.02D);
+        }
     }
 }

@@ -185,6 +185,54 @@ public class FishTankBlockEntity extends BlockEntity {
         return pieces;
     }
 
+    /** 壊された生け簀から魚を配り直し、入りきらない分を落とす（26.x は preRemoveSideEffects からも呼ぶ）。 */
+    public static void dropOnRemoval(Level level, BlockPos pos) {
+        List<FishTankBlockEntity> oldCluster = cluster(level, pos);
+        List<ItemStack> fish = allFish(oldCluster);
+        for (FishTankBlockEntity tank : oldCluster) {
+            tank.clearFish();
+        }
+        // 1ブロックを壊すと塊が2つ以上に割れることがある。割れた塊ごとに、容量と体の収まりを確かめて振り分ける。
+        List<List<FishTankBlockEntity>> pieces = piecesAfterRemoving(level, pos);
+        List<Integer> counts = new ArrayList<>();
+        for (int i = 0; i < pieces.size(); i++) {
+            counts.add(0);
+        }
+        for (ItemStack stack : fish) {
+            boolean kept = false;
+            for (int i = 0; i < pieces.size() && !kept; i++) {
+                List<FishTankBlockEntity> piece = pieces.get(i);
+                if (canKeepOneMore(piece, counts.get(i), stack)) {
+                    piece.get(0).addFish(stack);
+                    counts.set(i, counts.get(i) + 1);
+                    kept = true;
+                }
+            }
+            if (!kept) {
+                net.minecraft.world.Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+            }
+        }
+        for (List<FishTankBlockEntity> piece : pieces) {
+            sync(piece);
+        }
+    }
+
+    private static boolean canKeepOneMore(List<FishTankBlockEntity> piece, int alreadyKept, ItemStack stack) {
+        FishTankRules.Shape shape = shape(piece);
+        return shape.withinLimit()
+                && alreadyKept < FishTankRules.capacity(waterBlocks(piece))
+                && FishTankRules.fits(FishSizes.data(stack), shape.width(), shape.height(), shape.depth());
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (this.level != null) {
+            dropOnRemoval(this.level, pos);
+        }
+    }
+    *///?}
+
     public static FishTankRules.Shape shape(List<FishTankBlockEntity> cluster) {
         FishTankRules.Shape shape = new FishTankRules.Shape(
                 cluster.get(0).getBlockPos(), cluster.get(0).getBlockPos());

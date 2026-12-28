@@ -18,17 +18,18 @@ public final class WashokuItemTooltips {
     private record Entry(ChatFormatting color, boolean secondLine) {
     }
 
-    private static final Map<String, Entry> ENTRIES = Map.of(
-            "washoku_guide", new Entry(ChatFormatting.GRAY, false),
-            "harpoon", new Entry(ChatFormatting.AQUA, false),
-            "iso_chisel", new Entry(ChatFormatting.AQUA, true),
-            "iso_goggles", new Entry(ChatFormatting.AQUA, true),
-            "iso_wetsuit", new Entry(ChatFormatting.AQUA, true),
-            "knife", new Entry(ChatFormatting.GRAY, false),
-            "noodle_strainer", new Entry(ChatFormatting.GRAY, false),
-            "chasen", new Entry(ChatFormatting.GRAY, false),
-            "kakigori_shaver", new Entry(ChatFormatting.GRAY, false),
-            "taiyaki_mold", new Entry(ChatFormatting.GRAY, false));
+    private static final Map<String, Entry> ENTRIES = Map.ofEntries(
+            Map.entry("washoku_guide", new Entry(ChatFormatting.GRAY, false)),
+            Map.entry("harpoon", new Entry(ChatFormatting.AQUA, false)),
+            Map.entry("iso_chisel", new Entry(ChatFormatting.AQUA, true)),
+            Map.entry("iso_goggles", new Entry(ChatFormatting.AQUA, true)),
+            Map.entry("iso_wetsuit", new Entry(ChatFormatting.AQUA, true)),
+            Map.entry("knife", new Entry(ChatFormatting.GRAY, false)),
+            Map.entry("noodle_strainer", new Entry(ChatFormatting.GRAY, false)),
+            Map.entry("chasen", new Entry(ChatFormatting.GRAY, false)),
+            Map.entry("kakigori_shaver", new Entry(ChatFormatting.GRAY, false)),
+            Map.entry("taiyaki_mold", new Entry(ChatFormatting.GRAY, false)),
+            Map.entry("donabe", new Entry(ChatFormatting.GRAY, false)));
 
     private WashokuItemTooltips() {
     }

@@ -63,16 +63,19 @@ public final class ThrownHarpoonModel extends Model {
     public static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        root.addOrReplaceChild("shaft", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-0.5F, -12.0F, -0.5F, 1.0F, 24.0F, 1.0F), PartPose.ZERO);
-        root.addOrReplaceChild("collar", CubeListBuilder.create().texOffs(6, 0)
-                .addBox(-1.0F, -14.0F, -1.0F, 2.0F, 4.0F, 2.0F), PartPose.ZERO);
+        // -Y = 進行方向（穂先・刺さり側）、+Y = 後方（木柄・ロープ接続側）。
         root.addOrReplaceChild("tip", CubeListBuilder.create().texOffs(6, 8)
-                .addBox(-1.0F, -21.0F, -0.5F, 2.0F, 7.0F, 1.0F), PartPose.ZERO);
+                .addBox(-1.0F, -6.0F, -0.5F, 2.0F, 6.0F, 1.0F), PartPose.ZERO);
         root.addOrReplaceChild("barb_l", CubeListBuilder.create().texOffs(14, 8)
-                .addBox(0.8F, -18.0F, -0.5F, 1.0F, 5.0F, 1.0F), PartPose.rotation(0.0F, 0.0F, -0.35F));
+                .addBox(0.0F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F),
+                PartPose.offsetAndRotation(0.8F, -4.5F, 0.0F, 0.0F, 0.0F, -0.35F));
         root.addOrReplaceChild("barb_r", CubeListBuilder.create().texOffs(14, 8).mirror()
-                .addBox(-1.8F, -18.0F, -0.5F, 1.0F, 5.0F, 1.0F), PartPose.rotation(0.0F, 0.0F, 0.35F));
+                .addBox(-1.0F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F),
+                PartPose.offsetAndRotation(-0.8F, -4.5F, 0.0F, 0.0F, 0.0F, 0.35F));
+        root.addOrReplaceChild("collar", CubeListBuilder.create().texOffs(6, 0)
+                .addBox(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F), PartPose.ZERO);
+        root.addOrReplaceChild("shaft", CubeListBuilder.create().texOffs(0, 0)
+                .addBox(-0.5F, 3.0F, -0.5F, 1.0F, 22.0F, 1.0F), PartPose.ZERO);
         return LayerDefinition.create(mesh, 32, 32);
     }
 }

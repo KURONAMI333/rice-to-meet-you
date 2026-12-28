@@ -10,6 +10,8 @@ import java.util.Set;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.client.DeviceRenderMath.FluidBounds;
+import com.kuronami.ricetomeetyou.compat.gecko.DevicePartRenderer;
+import com.kuronami.ricetomeetyou.compat.gecko.KamaLidRenderer;
 import com.kuronami.ricetomeetyou.device.DeviceBlock;
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
@@ -231,6 +233,31 @@ public final class DeviceRenderers {
     }
     //?}
 
+    /** 器具のいずれかのスロットに物が入っているか（可動部品のアニメ切替に使う）。 */
+    private static boolean hasDeviceContents(DeviceBlockEntity device) {
+        for (int slot = 0; slot < device.slotCount(); slot++) {
+            if (!device.stackInSlot(slot).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * ローカルプレイヤーが一人称でその器具を手作業中の時、手元の道具と重複するブロック側の
+     * 静的道具モデルは描かない（F5 の 3 人称や他プレイヤーからの見た目は残す）。
+     * 回り続ける機構（かき氷機・石臼）はブロック側で動くので対象外。
+     */
+    private static boolean hidesStaticWorkingTool(DeviceBlockEntity device, DeviceKind kind, HandWorkType working) {
+        if (working == null || kind == null || DeviceRenderMath.isPersistentMechanism(kind)) {
+            return false;
+        }
+        if (!SkillCheckClient.isWorking() || !device.getBlockPos().equals(SkillCheckClient.workingPos())) {
+            return false;
+        }
+        return Minecraft.getInstance().options.getCameraType().isFirstPerson();
+    }
+
     /** 立体食材モデルの回転中心高さ（平たい料理・具材の実高さ 1〜2px の中央付近）。 */
     private static final double ITEM_MODEL_PIVOT_Y = 1.0D / 16.0D;
 
@@ -277,6 +304,7 @@ public final class DeviceRenderers {
             public java.util.List<Draw> draws = java.util.List.of();
             public BlockStateModel tool;
             public HandWorkType working;
+            public boolean hidesStaticTool;
             public float progress;
             public DeviceIngredientMotion.Pose motion = DeviceIngredientMotion.identity();
             public double pivotY = 0.5D;
@@ -284,6 +312,9 @@ public final class DeviceRenderers {
             public BlockStateModel pile;
             public ItemStackRenderState pileItem;
             public float pileScale;
+            public boolean kamaCooking;
+            public int partMode;
+            public float partialTick;
         }
 
         private final Map<Identifier, Integer> outputColors = new HashMap<>();
@@ -316,6 +347,8 @@ public final class DeviceRenderers {
             int seed = (int) device.getBlockPos().asLong();
             DeviceKind kind = device.deviceKind();
             state.kind = kind;
+            state.partialTick = partialTick;
+            state.kamaCooking = kind == DeviceKind.KAMA && device.progress() > 0;
             PlacementShape shape = kind == null ? null : kind.placement();
             FluidBounds bounds = DeviceRenderMath.fluidBounds(kind);
             boolean pot = kind == DeviceKind.POT;
@@ -345,6 +378,9 @@ public final class DeviceRenderers {
 
             HandWorkType working = HandWorkClientRenderer.workingTypeAt(device.getBlockPos());
             state.working = working;
+            state.hidesStaticTool = hidesStaticWorkingTool(device, kind, working);
+            state.partMode = DevicePartRenderer.partMode(kind, working != null,
+                    hasDeviceContents(device), device.progress() > 0);
             float progress = working == null ? 0.0F : SkillCheckClient.workProgress();
             state.progress = progress;
             DeviceIngredientMotion.Pose motion = working == null
@@ -520,8 +556,18 @@ public final class DeviceRenderers {
                 }
                 poseStack.popPose();
             }
+            if (state.kind == DeviceKind.KAMA) {
+                KamaLidRenderer.submit(poseStack, collector, camera, state.light, state.partialTick,
+                        state.kamaCooking, state.blockPos);
+            }
+            DevicePartRenderer.Part part = DevicePartRenderer.partFor(state.kind);
+            if (part != null) {
+                DevicePartRenderer.submit(poseStack, collector, camera, state.light, state.partialTick,
+                        part, state.partMode, state.blockPos);
+            }
             poseStack.popPose();
             boolean drawTool = state.tool != null
+                    && !state.hidesStaticTool
                     && (state.working != null
                             || (state.kind != null && DeviceRenderMath.isPersistentMechanism(state.kind)));
             if (drawTool) {
@@ -793,6 +839,18 @@ public final class DeviceRenderers {
                 }
             }
 
+            if (kind == DeviceKind.KAMA) {
+                KamaLidRenderer.render(poseStack, buffer, packedLight, partialTick,
+                        device.progress() > 0, device.getBlockPos());
+            }
+            DevicePartRenderer.Part part = DevicePartRenderer.partFor(kind);
+            if (part != null) {
+                DevicePartRenderer.render(poseStack, buffer, packedLight, partialTick, part,
+                        DevicePartRenderer.partMode(kind, working != null, hasDeviceContents(device),
+                                device.progress() > 0),
+                        device.getBlockPos());
+            }
+
             poseStack.popPose();
             poseStack.pushPose();
             rotateForFacing(poseStack, device.getBlockState().getValue(DeviceBlock.FACING), null);
@@ -813,6 +871,9 @@ public final class DeviceRenderers {
             }
             HandWorkType working = HandWorkClientRenderer.workingTypeAt(device.getBlockPos());
             if (working == null && !DeviceRenderMath.isPersistentMechanism(kind)) {
+                return;
+            }
+            if (hidesStaticWorkingTool(device, kind, working)) {
                 return;
             }
             HandWorkType toolType = working != null ? working : kind.handWorkType();

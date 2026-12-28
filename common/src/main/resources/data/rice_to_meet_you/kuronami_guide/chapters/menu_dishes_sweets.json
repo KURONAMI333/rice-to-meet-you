@@ -65,6 +65,15 @@
       },
       "tasks": [],
       "rewards": []
+    },
+    "washoku_0_2_0": {
+      "x": 1,
+      "y": 0,
+      "icon": {
+        "id": "rice_to_meet_you:sukiyaki"
+      },
+      "tasks": [],
+      "rewards": []
     }
   }
 }

@@ -72,6 +72,26 @@ public final class ToolRackBlockEntity extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
+    public void dropContents() {
+        for (int slot = 0; slot < this.port.getSlots(); slot++) {
+            ItemStack taken = this.port.extractItem(slot, 64, false);
+            if (taken.isEmpty()) {
+                continue;
+            }
+            if (this.level != null && !this.level.isClientSide()) {
+                net.minecraft.world.Containers.dropItemStack(this.level, this.worldPosition.getX() + 0.5D,
+                        this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D, taken.copy());
+            }
+        }
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        dropContents();
+    }
+    *///?}
+
     public int hangingCount() {
         int count = 0;
         for (int slot = 0; slot < this.port.getSlots(); slot++) {

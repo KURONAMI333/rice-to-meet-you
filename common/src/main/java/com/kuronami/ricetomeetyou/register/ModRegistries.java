@@ -14,6 +14,7 @@ import com.kuronami.ricetomeetyou.dish.P5cDishes;
 import com.kuronami.ricetomeetyou.dish.P5dDishes;
 import com.kuronami.ricetomeetyou.dish.P5eDishes;
 import com.kuronami.ricetomeetyou.dish.R12Dishes;
+import com.kuronami.ricetomeetyou.dish.W020Dishes;
 import com.kuronami.ricetomeetyou.prep.PrepSetup;
 
 public final class ModRegistries {
@@ -50,5 +51,6 @@ public final class ModRegistries {
         P5dDishes.register();
         P5eDishes.register();
         R12Dishes.register();
+        W020Dishes.register();
     }
 }

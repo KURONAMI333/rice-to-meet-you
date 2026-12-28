@@ -6,15 +6,23 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import javax.annotation.Nullable;
+
 import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.register.ModEntities;
 import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.register.ModSounds;
+import com.kuronami.ricetomeetyou.sound.SoundKit;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -45,6 +53,12 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     private static final int STUCK_TICKS = 1200;
     /** オフハンドから投げたことを示す返却スロット番号。 */
     public static final int OFFHAND_SLOT = 40;
+    private static final EntityDataAccessor<Boolean> DATA_HAS_HOOKED_LOOT =
+            SynchedEntityData.defineId(ThrownHarpoonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_STUCK_IN_GROUND =
+            SynchedEntityData.defineId(ThrownHarpoonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_OWNER_ID =
+            SynchedEntityData.defineId(ThrownHarpoonEntity.class, EntityDataSerializers.INT);
 
     /** 水棲とみなすバニラのエンティティ id。パッケージ名が版で変わるクラスを直接参照しない。 */
     private static final Set<String> AQUATIC_IDS = Set.of(
@@ -71,6 +85,70 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         /*super(ModEntities.THROWN_HARPOON.get(), shooter, level);
         *///?}
         this.harpoonStack = stack.copy();
+        if (!level.isClientSide()) {
+            this.entityData.set(DATA_OWNER_ID, shooter != null ? shooter.getId() : -1);
+        }
+    }
+
+    //? if >=1.21 {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_HAS_HOOKED_LOOT, false);
+        builder.define(DATA_STUCK_IN_GROUND, false);
+        builder.define(DATA_OWNER_ID, -1);
+    }
+    //?} else {
+    /*@Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_HAS_HOOKED_LOOT, false);
+        this.entityData.define(DATA_STUCK_IN_GROUND, false);
+        this.entityData.define(DATA_OWNER_ID, -1);
+    }
+    *///?}
+
+    @Override
+    public void setOwner(@Nullable Entity owner) {
+        super.setOwner(owner);
+        if (!this.level().isClientSide()) {
+            this.entityData.set(DATA_OWNER_ID, owner != null ? owner.getId() : -1);
+        }
+    }
+
+    /** クライアントでも持ち主を参照できるよう、SynchedEntityData の ID フォールバック込みで解決する。 */
+    public Entity resolveOwner() {
+        Entity owner = this.getOwner();
+        if (owner != null) {
+            return owner;
+        }
+        int id = this.entityData.get(DATA_OWNER_ID);
+        return id >= 0 ? this.level().getEntity(id) : null;
+    }
+
+    /** 水中で獲物やドロップへ命中し、ロープを張って引き寄せているか（クライアント同期）。 */
+    public boolean hasHookedLoot() {
+        return this.entityData.get(DATA_HAS_HOOKED_LOOT);
+    }
+
+    private void setHookedLoot(boolean hooked) {
+        if (this.entityData.get(DATA_HAS_HOOKED_LOOT) != hooked) {
+            this.entityData.set(DATA_HAS_HOOKED_LOOT, hooked);
+        }
+    }
+
+    private boolean isStuckSynced() {
+        return this.entityData.get(DATA_STUCK_IN_GROUND);
+    }
+
+    private void setStuckSynced(boolean stuck) {
+        if (this.entityData.get(DATA_STUCK_IN_GROUND) != stuck) {
+            this.entityData.set(DATA_STUCK_IN_GROUND, stuck);
+        }
+    }
+
+    /** 持ち主から伸びる縄を描くか。陸で刺さって残留中は描かない。 */
+    public boolean shouldShowRope() {
+        return this.resolveOwner() != null && !this.isStuckSynced();
     }
 
     public boolean isReturning() {
@@ -116,6 +194,15 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         }
 
         super.tick();
+        if (!this.level().isClientSide()) {
+            if (this.entityData.get(DATA_OWNER_ID) < 0) {
+                Entity owner = this.getOwner();
+                if (owner != null) {
+                    this.entityData.set(DATA_OWNER_ID, owner.getId());
+                }
+            }
+            this.setStuckSynced(this.isStuckInGround());
+        }
 
         // 陸上投擲はバニラの矢より強い重力で短く落とす（水中の直進は保つ）。
         if (!this.thrownUnderwater && !this.isInWater() && !this.isNoGravity() && !this.isStuckInGround()) {
@@ -171,8 +258,11 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     private void returnTick() {
         this.setNoPhysics(true);
         this.setNoGravity(true);
+        if (this.level().isClientSide() && this.hasHookedLoot() && this.isInWater()) {
+            this.trailParticles();
+        }
 
-        Entity ownerEntity = this.getOwner();
+        Entity ownerEntity = this.resolveOwner();
         Player owner = ownerEntity instanceof Player player ? player : null;
         if (owner == null || !owner.isAlive() || owner.level() != this.level()) {
             if (!this.level().isClientSide()) {
@@ -286,8 +376,12 @@ public class ThrownHarpoonEntity extends AbstractArrow {
 
     @Override
     public void remove(Entity.RemovalReason reason) {
-        if (!this.level().isClientSide() && !this.reeledDropIds.isEmpty()) {
-            this.releaseReeledDrops();
+        if (!this.level().isClientSide()) {
+            this.setHookedLoot(false);
+            this.setStuckSynced(false);
+            if (!this.reeledDropIds.isEmpty()) {
+                this.releaseReeledDrops();
+            }
         }
         super.remove(reason);
     }
@@ -393,12 +487,15 @@ public class ThrownHarpoonEntity extends AbstractArrow {
 
             this.playSound(SoundEvents.TRIDENT_HIT, 1.0F, 1.0F);
             if (inWater) {
+                this.setHookedLoot(true);
                 this.playSound(SoundEvents.PLAYER_SPLASH, 0.7F, 1.15F);
                 this.hitParticles(ParticleTypes.SPLASH, 10);
                 this.hitParticles(ParticleTypes.BUBBLE, 8);
             }
 
             if (GatherRules.harpoonPulls(inWater) && ownerEntity != null) {
+                SoundKit.play(this.level(), this.blockPosition(), ModSounds.HARPOON_ROPE_REEL.get(),
+                        SoundSource.PLAYERS, 0.85F, 1.0F, SoundKit.SPREAD_MECHANISM);
                 Vec3 pull = ownerEntity.position().subtract(target.position()).normalize();
                 if (target.isAlive()) {
                     target.setDeltaMovement(pull.scale(0.85).add(0.0, 0.15, 0.0));

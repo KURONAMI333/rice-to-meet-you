@@ -1,8 +1,8 @@
 package com.kuronami.ricetomeetyou.furniture;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 public final class YataiBlock extends TableFurnitureBlock {
 
     public YataiBlock() {
-        super(Properties.of().strength(2.0F).sound(SoundType.WOOD).noOcclusion(), "yatai", true);
+        super(Properties.of().strength(2.0F).sound(BlockSounds.WOOD).noOcclusion(), "yatai", true);
         this.registerDefaultState(this.defaultBlockState().setValue(FurnitureColors.COLOR, DyeColor.RED));
     }
 

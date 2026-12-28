@@ -144,7 +144,30 @@ val generate26Items = tasks.register("generate26Items") {
             dest.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(definition)) + "\n", Charsets.UTF_8)
             definitions++
         }
-        logger.lifecycle("generate26Items: $definitions definitions ($blockModels block models) -> ${washoku26Out}")
+        // GeckoLib 5.x は geo/ と animations/ を geckolib/models/ と geckolib/animations/ で読む。
+        // 共有側に未配置でもエラーにしない。
+        var geckoFiles = 0
+        val geoDir = File(washoku26Src, "assets/rice_to_meet_you/geo")
+        if (geoDir.isDirectory) {
+            geoDir.walkTopDown().filter { it.isFile }.forEach { file ->
+                val rel = file.relativeTo(geoDir).path.replace('\\', '/')
+                val dest = File(washoku26Out, "assets/rice_to_meet_you/geckolib/models/$rel")
+                dest.parentFile.mkdirs()
+                file.copyTo(dest, overwrite = true)
+                geckoFiles++
+            }
+        }
+        val animationsDir = File(washoku26Src, "assets/rice_to_meet_you/animations")
+        if (animationsDir.isDirectory) {
+            animationsDir.walkTopDown().filter { it.isFile }.forEach { file ->
+                val rel = file.relativeTo(animationsDir).path.replace('\\', '/')
+                val dest = File(washoku26Out, "assets/rice_to_meet_you/geckolib/animations/$rel")
+                dest.parentFile.mkdirs()
+                file.copyTo(dest, overwrite = true)
+                geckoFiles++
+            }
+        }
+        logger.lifecycle("generate26Items: $definitions definitions ($blockModels block models, $geckoFiles geckolib assets) -> ${washoku26Out}")
     }
 }
 

@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
@@ -25,7 +26,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -122,7 +122,11 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
 
     public FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED)
+                //? if >=26.4 {
+                /* ? Fluids.WATER.getSource()
+                *///?} else {
                 ? Fluids.WATER.getSource(false)
+                //?}
                 : super.getFluidState(state);
     }
 
@@ -181,24 +185,11 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
         return InteractionResult.SUCCESS;
     }
 
-    //? if >=1.21.11 {
-    /*    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos,
-                            boolean movedByPiston) {
-        BlockState newState = Blocks.AIR.defaultBlockState();
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TrapBlockEntity trap) {
-            for (ItemStack fish : trap.takeCatchesForRemoval()) {
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), fish);
-            }
-        }
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-    }    *///?} else {
+    //? if <1.21.11 {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
                             boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TrapBlockEntity trap) {
-            for (ItemStack fish : trap.takeCatchesForRemoval()) {
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), fish);
-            }
+            trap.dropContents();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
@@ -226,7 +217,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
         return BlockBehaviour.Properties.of()
                 .noOcclusion()
                 .destroyTime(0.8F)
-                .sound(SoundType.WOOD)
+                .sound(BlockSounds.WOOD)
                 //? if >=1.21.11 {
                 /*.pushReaction(PushReaction.POPPED);
                 *///?} else {

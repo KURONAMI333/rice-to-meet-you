@@ -1,0 +1,13 @@
+{
+  "type": "rice_to_meet_you:pan",
+  "ingredients": [
+    { "item": "rice_to_meet_you:boiled_noodles_medium" },
+    { "tag": "rice_to_meet_you:cabbage" },
+    { "item": "rice_to_meet_you:okonomi_sauce" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:yakisoba", "count": 1 },
+  "duration": 240,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

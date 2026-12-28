@@ -1,35 +1,27 @@
 package com.kuronami.ricetomeetyou.client;
 
-import java.util.EnumMap;
-import java.util.List;
-
+import com.kuronami.ricetomeetyou.compat.gecko.FishTankGeoProxy;
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
-import com.kuronami.ricetomeetyou.fish.RiceFish;
 import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
-import com.kuronami.ricetomeetyou.register.ModEntities;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
 
 //? if >=1.21.11 {
-/*import net.minecraft.client.model.animal.fish.CodModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+/*import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.phys.Vec3;
 *///?} else {
-import net.minecraft.client.model.CodModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 //?}
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -38,24 +30,22 @@ import net.minecraft.core.BlockPos;
 *///?} else {
 import net.minecraft.resources.ResourceLocation;
 //?}
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+//? if <26.4 {
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+//?}
 
 /** 生け簀の窓から見える水面と泳ぐ魚（描画だけ。実体は湧かせない）。 */
 public final class FishTankRenderers {
 
     //? if >=1.21.11 {
-    /* private static final Identifier WATER_TEXTURE =
+    /*private static final Identifier WATER_TEXTURE =
+            Identifier.fromNamespaceAndPath("minecraft", "textures/block/water_still.png");
     *///?} else {
     private static final ResourceLocation WATER_TEXTURE =
-    //?}
-            //? if >=1.21.11 {
-            /* Identifier.fromNamespaceAndPath("minecraft", "textures/block/water_still.png");
-            *///?} else {
             ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/water_still.png");
-            //?}
+    //?}
 
     private FishTankRenderers() {
     }
@@ -96,9 +86,15 @@ public final class FishTankRenderers {
         return MAX_EXTENT / radius;
     }
 
+    //? if >=26.4 {
+    /*public static void register() {
+        NeoForgeClientRegistrar.blockEntityRenderer(ModBlockEntities.FISH_TANK_TYPE, FishTankRenderer::new);
+    }
+    *///?} else {
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.FISH_TANK_TYPE.get(), FishTankRenderer::new);
     }
+    //?}
 
     //? if >=1.21.11 {
     /*public static final class FishTankRenderer
@@ -107,33 +103,16 @@ public final class FishTankRenderers {
         public static class State extends BlockEntityRenderState {
             public int light;
             public boolean hasWater;
+            public float partialTick;
+            public BlockPos tankPos = BlockPos.ZERO;
             public List<Fish> fish = List.of();
         }
 
-        private record Fish(Vec3 position, float yaw, float scale, Identifier texture, float age, FishSpecies species) {
+        private record Fish(Vec3 position, float yaw, float scale, int index, FishSpecies species) {
         }
-
-        private final EnumMap<FishSpecies, EntityModel<LivingEntityRenderState>> models = new EnumMap<>(FishSpecies.class);
-        private final LivingEntityRenderState animation = new LivingEntityRenderState();
 
         public FishTankRenderer(BlockEntityRendererProvider.Context context) {
-            for (FishSpecies species : FishSpecies.values()) {
-                this.models.put(species, FishModels.create(species, context.bakeLayer(layerFor(species))));
-            }
         }
-        private static net.minecraft.client.model.geom.ModelLayerLocation layerFor(FishSpecies species) {
-            return switch (species) {
-                case TUNA -> FishRenderers.TUNA_LAYER;
-                case SHRIMP -> FishRenderers.SHRIMP_LAYER;
-                case BONITO -> FishRenderers.BONITO_LAYER;
-                case SEA_BREAM -> FishRenderers.SEA_BREAM_LAYER;
-                case MACKEREL -> FishRenderers.MACKEREL_LAYER;
-                case YELLOWTAIL -> FishRenderers.YELLOWTAIL_LAYER;
-                case OCTOPUS -> FishRenderers.OCTOPUS_LAYER;
-                case EEL -> FishRenderers.EEL_LAYER;
-            };
-        }
-
 
         @Override
         public State createRenderState() {
@@ -151,6 +130,8 @@ public final class FishTankRenderers {
             }
             state.hasWater = tank.hasWater();
             state.light = TopLight.of(tank, state.lightCoords);
+            state.partialTick = partialTick;
+            state.tankPos = tank.getBlockPos();
             List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, tank.getBlockPos());
             if (cluster.isEmpty() || cluster.get(0) != tank) {
                 return;
@@ -169,16 +150,7 @@ public final class FishTankRenderers {
                 if (species == null) {
                     continue;
                 }
-                EntityType<RiceFish> type = typeFor(species);
-                if (type == null) {
-                    continue;
-                }
-                RiceFish display = type.create(level, EntitySpawnReason.COMMAND);
-                if (display == null) {
-                    continue;
-                }
                 FishSizeData data = FishSizes.data(stack);
-                display.setSizeData(data);
                 BlockPos cell = waterCells.get(i % waterCells.size());
                 float phase = (time * 0.045F) + i * 1.7F;
                 float scale = bodyScale(Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F)), species);
@@ -189,9 +161,7 @@ public final class FishTankRenderers {
                         cell.getZ() - tank.getBlockPos().getZ()
                         + swimCenter((float) Math.cos(phase) * 0.18F, extent));
                 float yaw = (float) Math.cos(phase) * 0.8F;
-                Identifier texture = Identifier.fromNamespaceAndPath("rice_to_meet_you",
-                        "textures/entity/fish/" + species.id() + ".png");
-                prepared.add(new Fish(position, yaw, scale, texture, (float) time + i, species));
+                prepared.add(new Fish(position, yaw, scale, i, species));
             }
             state.fish = prepared;
         }
@@ -206,20 +176,8 @@ public final class FishTankRenderers {
                 poseStack.translate(fish.position());
                 poseStack.rotate(com.mojang.math.Axis.YP.rotation(fish.yaw()));
                 poseStack.scale(fish.scale(), fish.scale(), fish.scale());
-                // エンティティと同じ向きに揃える（上下反転と原点の高さ補正）。
-                poseStack.scale(-1.0F, -1.0F, 1.0F);
-                poseStack.translate(0.0F, -1.5F, 0.0F);
-                animation.ageInTicks = fish.age();
-                animation.isInWater = true;
-                EntityModel<LivingEntityRenderState> model = this.models.get(fish.species());
-                if (model == null) {
-                    poseStack.popPose();
-                    continue;
-                }
-                model.setupAnim(animation);
-                collector.submitModel(model, animation, poseStack,
-                        RenderTypes.entityCutout(fish.texture()), state.light, OverlayTexture.NO_OVERLAY,
-                        0xFFFFFFFF, null, 0);
+                FishTankGeoProxy.submit(poseStack, collector, camera, state.light, state.partialTick,
+                        fish.species(), state.tankPos, fish.index());
                 poseStack.popPose();
             }
         }
@@ -238,44 +196,12 @@ public final class FishTankRenderers {
                 }
             });
         }
-
-        private static EntityType<RiceFish> typeFor(FishSpecies species) {
-            return switch (species) {
-                case TUNA -> ModEntities.TUNA.get();
-                case SHRIMP -> ModEntities.SHRIMP.get();
-                case BONITO -> ModEntities.BONITO.get();
-                case SEA_BREAM -> ModEntities.SEA_BREAM.get();
-                case MACKEREL -> ModEntities.MACKEREL.get();
-                case YELLOWTAIL -> ModEntities.YELLOWTAIL.get();
-                case OCTOPUS -> ModEntities.OCTOPUS.get();
-                case EEL -> ModEntities.EEL.get();
-            };
-        }
     }
-}
-*///?} else {
+    *///?} else {
     public static final class FishTankRenderer implements BlockEntityRenderer<FishTankBlockEntity> {
 
-        private final EnumMap<FishSpecies, EntityModel<RiceFish>> models = new EnumMap<>(FishSpecies.class);
-
         public FishTankRenderer(BlockEntityRendererProvider.Context context) {
-            for (FishSpecies species : FishSpecies.values()) {
-                this.models.put(species, FishModels.create(species, context.bakeLayer(layerFor(species))));
-            }
         }
-        private static net.minecraft.client.model.geom.ModelLayerLocation layerFor(FishSpecies species) {
-            return switch (species) {
-                case TUNA -> FishRenderers.TUNA_LAYER;
-                case SHRIMP -> FishRenderers.SHRIMP_LAYER;
-                case BONITO -> FishRenderers.BONITO_LAYER;
-                case SEA_BREAM -> FishRenderers.SEA_BREAM_LAYER;
-                case MACKEREL -> FishRenderers.MACKEREL_LAYER;
-                case YELLOWTAIL -> FishRenderers.YELLOWTAIL_LAYER;
-                case OCTOPUS -> FishRenderers.OCTOPUS_LAYER;
-                case EEL -> FishRenderers.EEL_LAYER;
-            };
-        }
-
 
         @Override
         public void render(FishTankBlockEntity tank, float partialTick, PoseStack poseStack,
@@ -304,16 +230,7 @@ public final class FishTankRenderers {
                 if (species == null) {
                     continue;
                 }
-                EntityType<RiceFish> type = typeFor(species);
-                if (type == null) {
-                    continue;
-                }
-                RiceFish display = type.create(level);
-                if (display == null) {
-                    continue;
-                }
                 FishSizeData data = FishSizes.data(stack);
-                display.setSizeData(data);
                 BlockPos cell = waterCells.get(i % waterCells.size());
                 float phase = (time * 0.045F) + i * 1.7F;
                 float scale = bodyScale(Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F)), species);
@@ -326,20 +243,7 @@ public final class FishTankRenderers {
                         + swimCenter((float) Math.cos(phase) * 0.18F, extent));
                 poseStack.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.cos(phase) * 0.8F));
                 poseStack.scale(scale, scale, scale);
-                // エンティティと同じ向きに揃える（上下反転と原点の高さ補正）。
-                poseStack.scale(-1.0F, -1.0F, 1.0F);
-                poseStack.translate(0.0F, -1.5F, 0.0F);
-                ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("rice_to_meet_you",
-                        "textures/entity/fish/" + species.id() + ".png");
-                EntityModel<RiceFish> model = this.models.get(species);
-                if (model == null) {
-                    poseStack.popPose();
-                    continue;
-                }
-                model.setupAnim(display, 0.0F, 0.0F, (float) time + i, 0.0F, 0.0F);
-                model.renderToBuffer(poseStack,
-                        buffer.getBuffer(RenderType.entityCutout(texture)),
-                        packedLight, packedOverlay, 0xFFFFFFFF);
+                FishTankGeoProxy.render(poseStack, buffer, packedLight, partialTick, species, tank.getBlockPos(), i);
                 poseStack.popPose();
             }
         }
@@ -359,19 +263,6 @@ public final class FishTankRenderers {
                         .setNormal(pose, 0.0F, 1.0F, 0.0F);
             }
         }
-
-        private static EntityType<RiceFish> typeFor(FishSpecies species) {
-            return switch (species) {
-                case TUNA -> ModEntities.TUNA.get();
-                case SHRIMP -> ModEntities.SHRIMP.get();
-                case BONITO -> ModEntities.BONITO.get();
-                case SEA_BREAM -> ModEntities.SEA_BREAM.get();
-                case MACKEREL -> ModEntities.MACKEREL.get();
-                case YELLOWTAIL -> ModEntities.YELLOWTAIL.get();
-                case OCTOPUS -> ModEntities.OCTOPUS.get();
-                case EEL -> ModEntities.EEL.get();
-            };
-        }
     }
+    //?}
 }
-//?}

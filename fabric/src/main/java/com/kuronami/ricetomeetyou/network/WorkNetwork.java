@@ -41,6 +41,9 @@ public final class WorkNetwork {
     private static Consumer<WorkStartPayload> clientStartHandler = payload -> {
     };
 
+    private static Consumer<WorkPoseSyncPayload> clientPoseSyncHandler = payload -> {
+    };
+
     private static MinecraftServer currentServer;
 
     private WorkNetwork() {
@@ -55,6 +58,11 @@ public final class WorkNetwork {
         } : handler;
     }
 
+    public static void setClientPoseSyncHandler(Consumer<WorkPoseSyncPayload> handler) {
+        clientPoseSyncHandler = handler == null ? payload -> {
+        } : handler;
+    }
+
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> currentServer = server);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -66,6 +74,7 @@ public final class WorkNetwork {
         PayloadTypeRegistry.serverboundPlay().register(WorkCancelPayload.TYPE, WorkCancelPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(RamenOrderPayload.TYPE, RamenOrderPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(WorkStartPayload.TYPE, WorkStartPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(WorkPoseSyncPayload.TYPE, WorkPoseSyncPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(WorkCompletePayload.TYPE,
                 (payload, context) -> handle(payload, context));
@@ -78,6 +87,7 @@ public final class WorkNetwork {
         PayloadTypeRegistry.playC2S().register(WorkCancelPayload.TYPE, WorkCancelPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(RamenOrderPayload.TYPE, RamenOrderPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WorkStartPayload.TYPE, WorkStartPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(WorkPoseSyncPayload.TYPE, WorkPoseSyncPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(WorkCompletePayload.TYPE,
                 (payload, context) -> handle(payload, context.player()));
@@ -105,6 +115,7 @@ public final class WorkNetwork {
         //?}
 
         WorkRecordManager.setStartListener(WorkNetwork::onWorkStarted);
+        WorkRecordManager.setStopListener(WorkNetwork::onWorkStopped);
     }
 
     public static void registerClient() {
@@ -112,12 +123,21 @@ public final class WorkNetwork {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
                 WorkStartPayload.TYPE,
                 (payload, context) -> context.client().execute(() -> clientStartHandler.accept(payload)));
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
+                WorkPoseSyncPayload.TYPE,
+                (payload, context) -> context.client().execute(() -> clientPoseSyncHandler.accept(payload)));
         //?} else {
 /*        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
                 WorkStartPayload.ID,
                 (client, handler, buf, responseSender) -> {
                     WorkStartPayload payload = WorkStartPayload.read(buf);
                     client.execute(() -> clientStartHandler.accept(payload));
+                });
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
+                WorkPoseSyncPayload.ID,
+                (client, handler, buf, responseSender) -> {
+                    WorkPoseSyncPayload payload = WorkPoseSyncPayload.read(buf);
+                    client.execute(() -> clientPoseSyncHandler.accept(payload));
                 });
 */
         //?}
@@ -143,12 +163,41 @@ public final class WorkNetwork {
         ServerPlayNetworking.send(player, WorkStartPayload.ID, buf);
 */
         //?}
+        sendPoseSyncToTrackers(player, new WorkPoseSyncPayload(player.getId(), true, info.type().ordinal()));
         //? if >=26.1 {
         /* playStartSound(player.level(), info);
         *///?} else {
 
         playStartSound(player.serverLevel(), info);
         //?}
+    }
+
+    private static void onWorkStopped(java.util.UUID worker) {
+        MinecraftServer server = currentServer;
+        if (server == null) {
+            return;
+        }
+        ServerPlayer player = server.getPlayerList().getPlayer(worker);
+        if (player == null) {
+            return;
+        }
+        sendPoseSyncToTrackers(player, new WorkPoseSyncPayload(player.getId(), false, 0));
+    }
+
+    private static void sendPoseSyncToTrackers(ServerPlayer player, WorkPoseSyncPayload payload) {
+        for (ServerPlayer tracker : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
+            if (tracker == player) {
+                continue;
+            }
+            //? if >=1.21 {
+            ServerPlayNetworking.send(tracker, payload);
+            //?} else {
+/*            FriendlyByteBuf buf = PacketByteBufs.create();
+            payload.write(buf);
+            ServerPlayNetworking.send(tracker, WorkPoseSyncPayload.ID, buf);
+*/
+            //?}
+        }
     }
 
     /** Plays the type's start sound at the work site; returns the event that was played. */

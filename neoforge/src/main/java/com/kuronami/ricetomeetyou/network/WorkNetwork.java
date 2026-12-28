@@ -37,6 +37,9 @@ public final class WorkNetwork {
     private static Consumer<WorkStartPayload> clientStartHandler = payload -> {
     };
 
+    private static Consumer<WorkPoseSyncPayload> clientPoseSyncHandler = payload -> {
+    };
+
     private WorkNetwork() {
     }
 
@@ -49,6 +52,11 @@ public final class WorkNetwork {
         } : handler;
     }
 
+    public static void setClientPoseSyncHandler(Consumer<WorkPoseSyncPayload> handler) {
+        clientPoseSyncHandler = handler == null ? payload -> {
+        } : handler;
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("2");
         registrar.playToServer(
@@ -58,6 +66,9 @@ public final class WorkNetwork {
         registrar.playToClient(
                 WorkStartPayload.TYPE, WorkStartPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> clientStartHandler.accept(payload)));
+        registrar.playToClient(
+                WorkPoseSyncPayload.TYPE, WorkPoseSyncPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> clientPoseSyncHandler.accept(payload)));
 
         event.registrar("3").playToServer(
                 RamenOrderPayload.TYPE, RamenOrderPayload.CODEC, RamenOrderNetwork::handle);
@@ -74,11 +85,26 @@ public final class WorkNetwork {
             PacketDistributor.sendToPlayer(player, new WorkStartPayload(
                     info.pos(), info.id(), info.type().ordinal(), info.totalMillis(),
                     new ArrayList<>(info.needleFractions()), new ArrayList<>(info.bandCenters())));
+            PacketDistributor.sendToPlayersTrackingEntity(player,
+                    new WorkPoseSyncPayload(player.getId(), true, info.type().ordinal()));
             //? if >=26.1 {
             /* playStartSound(player.level(), info);
             *///?} else {
             playStartSound(player.serverLevel(), info);
             //?}
+        });
+
+        WorkRecordManager.setStopListener(worker -> {
+            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            if (server == null) {
+                return;
+            }
+            ServerPlayer player = server.getPlayerList().getPlayer(worker);
+            if (player == null) {
+                return;
+            }
+            PacketDistributor.sendToPlayersTrackingEntity(player,
+                    new WorkPoseSyncPayload(player.getId(), false, 0));
         });
     }
 

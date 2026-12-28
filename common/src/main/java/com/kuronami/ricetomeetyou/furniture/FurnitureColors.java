@@ -61,19 +61,18 @@ public final class FurnitureColors {
     // ---- 色の数値 -----------------------------------------------------------------------------
 
     /** 不透明な ARGB。和布家具に馴染むよう、原色寄りの青だけ落ち着いた藍色へ調整する。 */
+    private static final int[] TEXTURE_RGB = {
+        0xF9FFFE, 0xF9801D, 0xC74EBD, 0x3AB3DA,
+        0xFED83D, 0x80C71F, 0xF38BAA, 0x474F52,
+        0x9D9D97, 0x169C9C, 0x8932B8, 0x3C44AA,
+        0x835432, 0x5E7C16, 0xB02E26, 0x1D1D21
+    };
+
     public static int tintRgb(DyeColor color) {
         if (color == DyeColor.BLUE) {
             return 0xFF43557A;
         }
-        //? if >=1.21 {
-        return color.getTextureDiffuseColor() | OPAQUE;
-        //?} else {
-        /*float[] rgb = color.getTextureDiffuseColors();
-        int r = Math.round(rgb[0] * 255.0F);
-        int g = Math.round(rgb[1] * 255.0F);
-        int b = Math.round(rgb[2] * 255.0F);
-        return OPAQUE | (r << 16) | (g << 8) | b;
-        *///?}
+        return OPAQUE | TEXTURE_RGB[color.getId()];
     }
 
     /** ブロックの tintindex 0 の色。染め色を持たないステートや他の tintindex は白（無着色）。 */

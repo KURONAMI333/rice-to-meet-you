@@ -99,7 +99,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
 
     public PrepTableBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f));
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).noOcclusion());
         registerDefaultState(this.stateDefinition.any()
                 .setValue(HORIZONTAL_FACING, Direction.NORTH)
                 .setValue(LEFT, false)
@@ -773,25 +773,14 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         }
     }
 
-    //? if >=1.21.11 {
-    /*    @SuppressWarnings("deprecation")
-    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
-        BlockState newState = Blocks.AIR.defaultBlockState();
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof PrepTableBlockEntity table) {
-                table.dropContents();
-            }
-            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
-        }
-    }    *///?} else {
+    //? if <1.21.11 {
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof PrepTableBlockEntity table) {
-                table.dropContents();
-            }
-            super.onRemove(state, level, pos, newState, isMoving);
+        if (!state.is(newState.getBlock())
+                && level.getBlockEntity(pos) instanceof PrepTableBlockEntity table) {
+            table.dropContents();
         }
+        super.onRemove(state, level, pos, newState, isMoving);
     }
     //?}
 

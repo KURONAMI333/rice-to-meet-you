@@ -3,7 +3,9 @@ package com.kuronami.ricetomeetyou.client;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+//? if <26.4 {
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+//?}
 import net.minecraft.client.Minecraft;
 
 public final class VesselRenderers {
@@ -12,7 +14,9 @@ public final class VesselRenderers {
     }
 
     public static void register() {
-        //? if >=1.21.11 {
+        //? if >=26.4 {
+        /*FabricClientRegistrar.blockEntityRenderer(ModBlockEntities.VESSEL_TYPE, VesselRenderer::new);
+        *///?} else if >=1.21.11 {
         /*BlockEntityRendererRegistry.register(ModBlockEntities.VESSEL_TYPE.get(), VesselRenderer::new);
         *///?} else {
         BlockEntityRendererRegistry.register(ModBlockEntities.VESSEL_TYPE.get(),

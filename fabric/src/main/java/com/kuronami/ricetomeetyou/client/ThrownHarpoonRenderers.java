@@ -2,7 +2,9 @@ package com.kuronami.ricetomeetyou.client;
 
 import com.kuronami.ricetomeetyou.register.ModEntities;
 
+//? if <26.4 {
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+//?}
 //? if >=1.21.11 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 *///?} else {
@@ -24,6 +26,10 @@ public final class ThrownHarpoonRenderers {
     }
 
     public static void register() {
+        //? if >=26.4 {
+        /*FabricClientRegistrar.entityRenderer(ModEntities.THROWN_HARPOON, ThrownHarpoonRenderer::new);
+        *///?} else {
         EntityRendererRegistry.register(ModEntities.THROWN_HARPOON.get(), ThrownHarpoonRenderer::new);
+        //?}
     }
 }

@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.gather;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
@@ -19,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -35,7 +35,7 @@ public final class IsoTubBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Block.box(1, 0, 2, 15, 9, 14);
 
     public IsoTubBlock() {
-        super(Block.Properties.of().strength(0.8F).sound(SoundType.WOOD).noOcclusion());
+        super(Block.Properties.of().strength(0.8F).sound(BlockSounds.WOOD).noOcclusion());
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -81,38 +81,12 @@ public final class IsoTubBlock extends Block implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    //? if >=1.21.11 {
-    /*    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
-        BlockState newState = Blocks.AIR.defaultBlockState();
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof IsoTubBlockEntity tub) {
-                for (int i = 0; i < tub.contents().getContainerSize(); i++) {
-                    var stack = tub.contents().getItem(i);
-                    if (!stack.isEmpty()) {
-                        Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D,
-                                pos.getZ() + 0.5D, stack);
-                    }
-                }
-                tub.contents().clearContent();
-            }
-            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
-        }
-    }    *///?} else {
+    //? if <1.21.11 {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof IsoTubBlockEntity tub) {
-                for (int i = 0; i < tub.contents().getContainerSize(); i++) {
-                    var stack = tub.contents().getItem(i);
-                    if (!stack.isEmpty()) {
-                        Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D,
-                                pos.getZ() + 0.5D, stack);
-                    }
-                }
-                tub.contents().clearContent();
-            }
-            super.onRemove(state, level, pos, newState, isMoving);
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof IsoTubBlockEntity tub) {
+            tub.dropContents();
         }
+        super.onRemove(state, level, pos, newState, isMoving);
     }
     //?}
 

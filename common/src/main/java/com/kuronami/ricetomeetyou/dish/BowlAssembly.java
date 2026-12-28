@@ -79,6 +79,10 @@ public final class BowlAssembly {
         for (FixedDish dish : R12Dishes.BOWL_ASSEMBLED) {
             ids.add(dish.id());
         }
+        // 0.2.0: 丼・茶碗の上で部品から組み上がる4品。
+        for (FixedDish dish : W020Dishes.BOWL_ASSEMBLED) {
+            ids.add(dish.id());
+        }
         return Collections.unmodifiableSet(ids);
     }
 

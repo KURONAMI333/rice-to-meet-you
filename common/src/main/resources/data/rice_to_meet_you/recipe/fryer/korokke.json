@@ -1,0 +1,12 @@
+{
+  "type": "rice_to_meet_you:fryer",
+  "ingredients": [
+    { "item": "rice_to_meet_you:raw_korokke" }
+  ],
+  "water": 1000,
+  "fluid": "rice_to_meet_you:soybean_oil",
+  "result": { "id": "rice_to_meet_you:korokke", "count": 1 },
+  "duration": 200,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

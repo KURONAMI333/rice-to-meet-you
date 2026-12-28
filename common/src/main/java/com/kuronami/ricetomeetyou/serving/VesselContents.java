@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import com.kuronami.ricetomeetyou.dish.BowlAssembly;
 import com.kuronami.ricetomeetyou.dish.DishEffects;
@@ -15,10 +16,16 @@ import net.minecraft.world.item.ItemStack;
 public final class VesselContents {
 
     private final VesselDefinition definition;
+    private final Function<ItemStack, String> idResolver;
     private final Map<Integer, ItemStack> placed = new HashMap<>();
 
     public VesselContents(VesselDefinition definition) {
+        this(definition, VesselContents::idOf);
+    }
+
+    VesselContents(VesselDefinition definition, Function<ItemStack, String> idResolver) {
         this.definition = definition;
+        this.idResolver = idResolver;
     }
 
     public boolean place(float u, float v, ItemStack stack) {
@@ -26,7 +33,7 @@ public final class VesselContents {
         if (!grid.accepts(this.placed.size())) {
             return false;
         }
-        if (!this.definition.acceptsItem(idOf(stack))) {
+        if (!this.definition.acceptsItem(resolveId(stack))) {
             return false;
         }
         if (!allowsWithCurrent(stack)) {
@@ -42,6 +49,7 @@ public final class VesselContents {
             cell = grid.cellFor(u, v);
             if (this.placed.containsKey(cell)) {
                 if (isSingleBowlVessel()
+                        || "donabe".equals(this.definition.id())
                         || BowlAssembly.canExtendFinishedDish(this.definition.id(), placedItems(), stack)) {
                     cell = firstFreeCell(grid);
                     if (cell < 0) {
@@ -58,7 +66,7 @@ public final class VesselContents {
 
     /** 口から部品を1つ入れられるか。置く場所は右クリックと同じ升目なので、空きが無ければ受けない。 */
     public boolean canPlace(ItemStack stack) {
-        if (!this.definition.acceptsItem(idOf(stack))
+        if (!this.definition.acceptsItem(resolveId(stack))
                 || !this.definition.grid().accepts(this.placed.size())
                 || !allowsWithCurrent(stack)) {
             return false;
@@ -79,6 +87,18 @@ public final class VesselContents {
      * 海鮮丼・ちらしへの刺身追加だけを受け付け、無関係な料理や材料の重ね置きを防ぐ。
      */
     private boolean allowsWithCurrent(ItemStack candidate) {
+        if ("donabe".equals(this.definition.id())) {
+            if (this.placed.isEmpty()) {
+                return true;
+            }
+            String candidateId = resolveId(candidate);
+            for (ItemStack existing : this.placed.values()) {
+                if (!candidateId.equals(resolveId(existing))) {
+                    return false;
+                }
+            }
+            return true;
+        }
         if (!isSingleBowlVessel() || this.placed.isEmpty()) {
             return true;
         }
@@ -116,6 +136,10 @@ public final class VesselContents {
             }
         }
         return -1;
+    }
+
+    private String resolveId(ItemStack stack) {
+        return this.idResolver.apply(stack);
     }
 
     private static String idOf(ItemStack stack) {

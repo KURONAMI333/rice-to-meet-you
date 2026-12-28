@@ -39,8 +39,30 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
+//? if >=1.21.11 {
+/*import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
+*///?} else if <1.21 {
+/*import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
+*///?} else {
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
+//?}
 
-public class RiceFish extends AbstractSchoolingFish {
+public class RiceFish extends AbstractSchoolingFish implements GeoEntity {
 
     private static final EntityDataAccessor<Float> DATA_SIZE =
             SynchedEntityData.defineId(RiceFish.class, EntityDataSerializers.FLOAT);
@@ -51,10 +73,32 @@ public class RiceFish extends AbstractSchoolingFish {
     private static final String TIER_KEY = "RiceToMeetYouTier";
 
     private final FishSpecies species;
+    private final RawAnimation swimAnim;
+    private final RawAnimation flopAnim;
+    private final AnimatableInstanceCache cache;
 
     public RiceFish(EntityType<? extends RiceFish> type, Level level, FishSpecies species) {
         super(type, level);
         this.species = species;
+        this.swimAnim = RawAnimation.begin().thenLoop("animation." + species.id() + ".swim");
+        this.flopAnim = RawAnimation.begin().thenLoop("animation." + species.id() + ".flop");
+        this.cache = GeckoLibUtil.createInstanceCache(this);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        //? if >=1.21.11 {
+        /*controllers.add(new AnimationController<RiceFish>("controller", 5,
+                state -> state.setAndContinue(this.isInWater() ? this.swimAnim : this.flopAnim)));
+        *///?} else {
+        controllers.add(new AnimationController<>(this, "controller", 5,
+                state -> state.setAndContinue(this.isInWater() ? this.swimAnim : this.flopAnim)));
+        //?}
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     public FishSpecies species() {

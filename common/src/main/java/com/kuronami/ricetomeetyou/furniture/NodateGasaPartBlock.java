@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -78,7 +78,7 @@ public final class NodateGasaPartBlock extends Block {
     private static final Map<PartSlot, VoxelShape> SHAPES = createShapes();
 
     public NodateGasaPartBlock() {
-        super(Properties.of().strength(0.8F).sound(SoundType.WOOD).noOcclusion().noLootTable()
+        super(Properties.of().strength(0.8F).sound(BlockSounds.WOOD).noOcclusion().noLootTable()
                 //? if >=26.1 {
                 /*.pushReaction(PushReaction.IMMOVEABLE));
                 *///?} else {

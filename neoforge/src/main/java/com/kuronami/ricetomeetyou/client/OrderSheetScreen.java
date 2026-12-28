@@ -221,7 +221,19 @@ public final class OrderSheetScreen extends Screen {
         return widths;
     }
 
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*@Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        drawSheetText(graphics);
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        drawSheetBackground(graphics);
+    }
+    *///?} else if >=26.1 {
     /*@Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
@@ -336,12 +348,23 @@ public final class OrderSheetScreen extends Screen {
             this.selected = selected;
         }
 
-        //? if >=26.1 {
+        //? if >=26.4 {
+        /*@Override
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            boolean isSelected = this.selected.getAsBoolean();
+            WashokuGuiPanel.drawCategoryTab(graphics, getX(), getY(), getWidth(), getHeight(), isSelected);
+            int color = (isSelected || (this.isHovered() || this.isFocused()))
+                    ? WashokuGuiPanel.COLOR_VERMILION_INK
+                    : WashokuGuiPanel.COLOR_INK;
+            WashokuGuiPanel.drawCenteredOrScrollingText(graphics, this.font, getMessage(),
+                    getX() + 4, getY(), getX() + getWidth() - 4, getY() + getHeight(), color);
+        }
+        *///?} else if >=26.1 {
         /*@Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             boolean isSelected = this.selected.getAsBoolean();
             WashokuGuiPanel.drawCategoryTab(graphics, getX(), getY(), getWidth(), getHeight(), isSelected);
-            int color = (isSelected || this.isHoveredOrFocused())
+            int color = (isSelected || (this.isHovered() || this.isFocused()))
                     ? WashokuGuiPanel.COLOR_VERMILION_INK
                     : WashokuGuiPanel.COLOR_INK;
             WashokuGuiPanel.drawCenteredOrScrollingText(graphics, this.font, getMessage(),
@@ -352,7 +375,7 @@ public final class OrderSheetScreen extends Screen {
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             boolean isSelected = this.selected.getAsBoolean();
             WashokuGuiPanel.drawCategoryTab(graphics, getX(), getY(), getWidth(), getHeight(), isSelected);
-            int color = (isSelected || this.isHoveredOrFocused())
+            int color = (isSelected || (this.isHovered() || this.isFocused()))
                     ? WashokuGuiPanel.COLOR_VERMILION_INK
                     : WashokuGuiPanel.COLOR_INK;
             WashokuGuiPanel.drawCenteredOrScrollingText(graphics, this.font, getMessage(),
@@ -373,11 +396,11 @@ public final class OrderSheetScreen extends Screen {
             this.selected = selected;
         }
 
-        //? if >=26.1 {
+        //? if >=26.4 {
         /*@Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             boolean isSelected = this.selected.getAsBoolean();
-            if (!isSelected && this.isHoveredOrFocused()) {
+            if (!isSelected && (this.isHovered() || this.isFocused())) {
                 graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1,
                         WashokuGuiPanel.COLOR_CELL_HOVER);
             }
@@ -389,7 +412,29 @@ public final class OrderSheetScreen extends Screen {
                 int cy = getY() + (getHeight() - circleH) / 2;
                 WashokuGuiPanel.drawVermilionCircle(graphics, cx, cy, circleW, circleH);
             }
-            int color = (isSelected || this.isHoveredOrFocused())
+            int color = (isSelected || (this.isHovered() || this.isFocused()))
+                    ? WashokuGuiPanel.COLOR_VERMILION_INK
+                    : WashokuGuiPanel.COLOR_INK;
+            WashokuGuiPanel.drawCenteredOrScrollingText(graphics, this.font, getMessage(),
+                    getX() + 3, getY(), getX() + getWidth() - 3, getY() + getHeight(), color);
+        }
+        *///?} else if >=26.1 {
+        /*@Override
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            boolean isSelected = this.selected.getAsBoolean();
+            if (!isSelected && (this.isHovered() || this.isFocused())) {
+                graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1,
+                        WashokuGuiPanel.COLOR_CELL_HOVER);
+            }
+            if (isSelected) {
+                int textW = this.font.width(getMessage());
+                int circleH = Math.min(getHeight() - 2, 24);
+                int circleW = Math.min(getWidth() - 2, Math.max(circleH + 4, textW + 14));
+                int cx = getX() + (getWidth() - circleW) / 2;
+                int cy = getY() + (getHeight() - circleH) / 2;
+                WashokuGuiPanel.drawVermilionCircle(graphics, cx, cy, circleW, circleH);
+            }
+            int color = (isSelected || (this.isHovered() || this.isFocused()))
                     ? WashokuGuiPanel.COLOR_VERMILION_INK
                     : WashokuGuiPanel.COLOR_INK;
             WashokuGuiPanel.drawCenteredOrScrollingText(graphics, this.font, getMessage(),
@@ -399,7 +444,7 @@ public final class OrderSheetScreen extends Screen {
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             boolean isSelected = this.selected.getAsBoolean();
-            if (!isSelected && this.isHoveredOrFocused()) {
+            if (!isSelected && (this.isHovered() || this.isFocused())) {
                 graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1,
                         WashokuGuiPanel.COLOR_CELL_HOVER);
             }
@@ -411,7 +456,7 @@ public final class OrderSheetScreen extends Screen {
                 int cy = getY() + (getHeight() - circleH) / 2;
                 WashokuGuiPanel.drawVermilionCircle(graphics, cx, cy, circleW, circleH);
             }
-            int color = (isSelected || this.isHoveredOrFocused())
+            int color = (isSelected || (this.isHovered() || this.isFocused()))
                     ? WashokuGuiPanel.COLOR_VERMILION_INK
                     : WashokuGuiPanel.COLOR_INK;
             WashokuGuiPanel.drawCenteredOrScrollingText(graphics, this.font, getMessage(),
@@ -429,14 +474,28 @@ public final class OrderSheetScreen extends Screen {
             this.font = font;
         }
 
-        //? if >=26.1 {
+        //? if >=26.4 {
+        /*@Override
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            WashokuGuiPanel.WoodButtonState state = this.active
+                    ? WashokuGuiPanel.WoodButtonState.SELECTED
+                    : WashokuGuiPanel.WoodButtonState.DISABLED;
+            WashokuGuiPanel.drawWoodButton(graphics, getX(), getY(), getWidth(), getHeight(), state);
+            if (this.active && (this.isHovered() || this.isFocused())) {
+                WashokuGuiPanel.drawSelectionBox(graphics, getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2);
+            }
+            WashokuGuiPanel.drawCenteredOrScrollingText(graphics, this.font, getMessage(),
+                    getX() + 6, getY(), getX() + getWidth() - 6, getY() + getHeight(),
+                    WashokuGuiPanel.woodButtonTextColor(state));
+        }
+        *///?} else if >=26.1 {
         /*@Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             WashokuGuiPanel.WoodButtonState state = this.active
                     ? WashokuGuiPanel.WoodButtonState.SELECTED
                     : WashokuGuiPanel.WoodButtonState.DISABLED;
             WashokuGuiPanel.drawWoodButton(graphics, getX(), getY(), getWidth(), getHeight(), state);
-            if (this.active && this.isHoveredOrFocused()) {
+            if (this.active && (this.isHovered() || this.isFocused())) {
                 WashokuGuiPanel.drawSelectionBox(graphics, getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2);
             }
             WashokuGuiPanel.drawCenteredOrScrollingText(graphics, this.font, getMessage(),
@@ -450,7 +509,7 @@ public final class OrderSheetScreen extends Screen {
                     ? WashokuGuiPanel.WoodButtonState.SELECTED
                     : WashokuGuiPanel.WoodButtonState.DISABLED;
             WashokuGuiPanel.drawWoodButton(graphics, getX(), getY(), getWidth(), getHeight(), state);
-            if (this.active && this.isHoveredOrFocused()) {
+            if (this.active && (this.isHovered() || this.isFocused())) {
                 WashokuGuiPanel.drawSelectionBox(graphics, getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2);
             }
             WashokuGuiPanel.drawCenteredOrScrollingText(graphics, this.font, getMessage(),

@@ -28,6 +28,8 @@
     "WaterAmbientCapMixin"
   ],
   "client": [
+    "client.CutThirdPersonMixin",
+    "client.CutFirstPersonMixin",
     "LocalPlayerNoSlowMixin",
     "TipsyCameraMixin",
     "GoggleFogMixin"

@@ -46,11 +46,16 @@ class WarmDishCatalogTest {
             "yakitori_tsukune", "yakitori_kawa", "yakitori_reba",
             "yakitori_bonjiri", "yakitori_sunagimo", "yakitori_hatsu",
             "grilled_salmon", "salt_grilled_salmon", "grilled_mackerel",
-            "saikyo_grilled_salmon", "grilled_okonomiyaki", "grilled_beef_tongue");
+            "saikyo_grilled_salmon", "grilled_okonomiyaki", "grilled_beef_tongue",
+            "sukiyaki", "shabu_shabu", "wagyu_garlic_steak", "wagyu_steak_don",
+            "karaage", "shogayaki", "gyoza", "yakisoba", "nikujaga", "oden",
+            "ebi_fry", "korokke", "harakomeshi", "hitsumabushi", "wasabi_don",
+            "yuba_ankake_don", "mentai_mochi_cheese");
 
     /** 冷製として扱う料理。 */
     private static final List<String> COLD = List.of(
             "zaru_soba", "ten_zaru", "bukkake_udon",
+            "matcha_strawberry_parfait",
             "salmon_nigiri", "tuna_akami_nigiri", "tamago_nigiri", "eel_nigiri",
             "sashimi", "sashimi_piece",
             "ikura_gunkan", "uni_gunkan", "tarako_gunkan", "tunamayo_gunkan",

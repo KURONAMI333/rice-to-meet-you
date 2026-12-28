@@ -1,0 +1,142 @@
+{
+  "textures": {
+    "broth": "rice_to_meet_you:block/donabe_broth_oden",
+    "particle": "rice_to_meet_you:block/donabe_broth_oden",
+    "daikon": "rice_to_meet_you:block/donabe_ing_daikon",
+    "egg": "rice_to_meet_you:block/donabe_ing_egg",
+    "chikuwa": "rice_to_meet_you:block/donabe_ing_chikuwa"
+  },
+  "elements": [
+    {
+      "from": [
+        3.05,
+        1.5,
+        3.05
+      ],
+      "to": [
+        12.95,
+        3.1,
+        12.95
+      ],
+      "faces": {
+        "up": {
+          "texture": "#broth",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#broth"
+        },
+        "south": {
+          "texture": "#broth"
+        },
+        "west": {
+          "texture": "#broth"
+        },
+        "east": {
+          "texture": "#broth"
+        }
+      }
+    },
+    {
+      "from": [
+        4.2,
+        2.55,
+        4.4
+      ],
+      "to": [
+        7.4,
+        3.7,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#daikon"
+        },
+        "south": {
+          "texture": "#daikon"
+        },
+        "west": {
+          "texture": "#daikon"
+        },
+        "east": {
+          "texture": "#daikon"
+        },
+        "up": {
+          "texture": "#daikon"
+        },
+        "down": {
+          "texture": "#daikon"
+        }
+      }
+    },
+    {
+      "from": [
+        8.4,
+        2.55,
+        4.6
+      ],
+      "to": [
+        11.2,
+        3.65,
+        7.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#egg"
+        },
+        "south": {
+          "texture": "#egg"
+        },
+        "west": {
+          "texture": "#egg"
+        },
+        "east": {
+          "texture": "#egg"
+        },
+        "up": {
+          "texture": "#egg"
+        },
+        "down": {
+          "texture": "#egg"
+        }
+      }
+    },
+    {
+      "from": [
+        4.4,
+        2.55,
+        8.4
+      ],
+      "to": [
+        8.6,
+        3.6,
+        10.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chikuwa"
+        },
+        "south": {
+          "texture": "#chikuwa"
+        },
+        "west": {
+          "texture": "#chikuwa"
+        },
+        "east": {
+          "texture": "#chikuwa"
+        },
+        "up": {
+          "texture": "#chikuwa"
+        },
+        "down": {
+          "texture": "#chikuwa"
+        }
+      }
+    }
+  ]
+}

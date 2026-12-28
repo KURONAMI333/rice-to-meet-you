@@ -87,6 +87,26 @@ public final class FoodContainerBlockEntity extends BlockEntity {
         return this.port.extractItem(0, amount, false);
     }
 
+    public void dropContents() {
+        while (!this.storedStack().isEmpty()) {
+            ItemStack taken = this.extract(this.storedStack().getCount());
+            if (taken.isEmpty()) {
+                break;
+            }
+            if (this.level != null && !this.level.isClientSide()) {
+                net.minecraft.world.Containers.dropItemStack(this.level, this.worldPosition.getX() + 0.5D,
+                        this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D, taken.copy());
+            }
+        }
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        dropContents();
+    }
+    *///?}
+
     public void syncToClients() {
         if (this.level != null && !this.level.isClientSide()) {
             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);

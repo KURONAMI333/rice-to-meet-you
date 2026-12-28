@@ -1,1 +1,3 @@
-{ "parent": "rice_to_meet_you:block/shikomi_daru" }
+{
+  "parent": "rice_to_meet_you:block/shikomi_daru_item"
+}

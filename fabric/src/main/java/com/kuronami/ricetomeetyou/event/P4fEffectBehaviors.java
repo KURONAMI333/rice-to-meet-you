@@ -304,7 +304,7 @@ public final class P4fEffectBehaviors {
         AABB area = new AABB(player.getX() - r, player.getY() - r, player.getZ() - r,
                 player.getX() + r, player.getY() + r, player.getZ() + r);
         for (Animal animal : level.getEntitiesOfClass(Animal.class, area)) {
-            if (animal.is(player) || animal.isBaby()) {
+            if (animal.isBaby()) {
                 continue;
             }
             // 他の人の飼っている動物（犬猫・馬など）は連れて行かない

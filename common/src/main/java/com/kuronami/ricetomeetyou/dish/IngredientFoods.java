@@ -72,6 +72,11 @@ public final class IngredientFoods {
         put(m, 4, 0.5F, "chikuwa_tempura", "fried_tonkatsu", "fried_gyukatsu", "fried_agedashi_tofu",
                 "grilled_takoyaki", "grilled_okonomiyaki", "oyako_toji", "katsu_toji");
 
+        // 0.2.0 の食べられる下ごしらえ中間品
+        put(m, 2, 0.2F, "matcha_kanten");
+        put(m, 3, 0.4F, "yuba_ankake");
+        put(m, 4, 0.5F, "salmon_rice");
+
         BY_ID = Collections.unmodifiableMap(m);
     }
 

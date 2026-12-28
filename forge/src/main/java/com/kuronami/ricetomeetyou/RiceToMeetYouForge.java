@@ -156,7 +156,6 @@ public class RiceToMeetYouForge {
         *///?} else {
         if (net.minecraftforge.fml.loading.FMLLoader.getDist().isClient()) {
         //?}
-            modEventBus.addListener(FishRenderers::registerLayers);
             modEventBus.addListener(FishRenderers::register);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.ThrownHarpoonRenderers::registerLayers);
             modEventBus.addListener(com.kuronami.ricetomeetyou.client.ThrownHarpoonRenderers::register);

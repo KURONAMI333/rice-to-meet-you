@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "rice_to_meet_you:block/furniture/tatami",
-    "particle": "rice_to_meet_you:block/furniture/mat_tatami"
+    "top": "rice_to_meet_you:block/furniture/tatami_v0",
+    "side": "rice_to_meet_you:block/furniture/tatami_side",
+    "particle": "rice_to_meet_you:block/furniture/tatami_v0"
   },
   "elements": [
     {
@@ -19,58 +19,23 @@
       ],
       "faces": {
         "north": {
-          "uv": [
-            0.0,
-            3.5,
-            4.0,
-            4.0
-          ],
-          "texture": "#all"
+          "texture": "#side"
         },
         "south": {
-          "uv": [
-            4.0,
-            3.5,
-            8.0,
-            4.0
-          ],
-          "texture": "#all"
+          "texture": "#side"
         },
         "west": {
-          "uv": [
-            8.0,
-            3.5,
-            12.0,
-            4.0
-          ],
-          "texture": "#all"
+          "texture": "#side"
         },
         "east": {
-          "uv": [
-            12.0,
-            3.5,
-            16.0,
-            4.0
-          ],
-          "texture": "#all"
+          "texture": "#side"
         },
         "up": {
-          "uv": [
-            0.0,
-            4.0,
-            4.0,
-            8.0
-          ],
-          "texture": "#all"
+          "texture": "#top"
         },
         "down": {
-          "uv": [
-            4.0,
-            4.0,
-            8.0,
-            8.0
-          ],
-          "texture": "#all"
+          "texture": "#side",
+          "cullface": "down"
         }
       }
     }

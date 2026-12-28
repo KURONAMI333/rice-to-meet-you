@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import com.kuronami.ricetomeetyou.action.HandWorkActionRigs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -58,6 +59,7 @@ public final class PlacedModels {
     //? if >=1.21.11 {
     /*static void registerAll(ModelLoadingPlugin.Context context) {
         ResourceManager resources = Minecraft.getInstance().getResourceManager();
+        HandWorkActionRigs.reload(resources);
         resources.listResources("models/placed", id -> id.getPath().endsWith(SUFFIX))
                 .keySet().forEach(file -> {
                     Identifier modelId = modelIdForFile(file);
@@ -66,6 +68,7 @@ public final class PlacedModels {
     }
     *///?} else {
     static void registerAll(ResourceManager resources, Consumer<ModelResourceLocation> sink) {
+        HandWorkActionRigs.reload(resources);
         resources.listResources("models/placed", id -> id.getPath().endsWith(SUFFIX))
                 .keySet().forEach(file -> sink.accept(new ModelResourceLocation(modelIdForFile(file), "standalone")));
     }
@@ -112,7 +115,8 @@ public final class PlacedModels {
         if (modelId == null) {
             return null;
         }
-        return ((FabricModelManager) Minecraft.getInstance().getModelManager()).getModel(keyFor(modelId));
+        ExtraModelKey<BlockStateModel> key = KEYS.get(modelId);
+        return key == null ? null : ((FabricModelManager) Minecraft.getInstance().getModelManager()).getModel(key);
     }
 
     static BlockStateModel bakedWhole(Identifier itemId) {

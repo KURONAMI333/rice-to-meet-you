@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.serving;
 import java.util.List;
 import java.util.Map;
 
+import com.kuronami.ricetomeetyou.dish.BowlAssembly;
 import com.kuronami.ricetomeetyou.dish.DishCatalog;
 import com.kuronami.ricetomeetyou.dish.FixedDish;
 import com.kuronami.ricetomeetyou.dish.RamenOrderData;
@@ -82,6 +83,19 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             }
         }
         return List.of();
+    }
+
+    public void dropContents() {
+        if (this.level != null && !this.level.isClientSide()) {
+            for (ItemStack stack : this.contents.placedItems()) {
+                if (MatchaMixing.isHotWater(stack) || BowlAssembly.isBroth(stack)) {
+                    continue;
+                }
+                net.minecraft.world.Containers.dropItemStack(this.level, this.worldPosition.getX(),
+                        this.worldPosition.getY(), this.worldPosition.getZ(), stack.copy());
+            }
+        }
+        this.contents.replaceAll(ItemStack.EMPTY);
     }
 
     public void markChanged() {

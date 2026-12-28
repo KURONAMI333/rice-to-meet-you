@@ -1,0 +1,13 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "item": "rice_to_meet_you:sukiyaki_prep" },
+    { "tag": "rice_to_meet_you:soy_sauce" },
+    { "tag": "rice_to_meet_you:sugar" }
+  ],
+  "water": 500,
+  "result": { "id": "rice_to_meet_you:sukiyaki", "count": 4 },
+  "duration": 500,
+  "requires_hand_work": false,
+  "result_carries_quality": true
+}

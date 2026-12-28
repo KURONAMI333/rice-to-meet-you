@@ -23,6 +23,18 @@ versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
 [[dependencies.${mod_id}]]
+modId = "kuronami_guide"
+mandatory = true
+versionRange = "[2.2.0,)"
+ordering = "AFTER"
+side = "BOTH"
+[[dependencies.${mod_id}]]
+modId = "geckolib"
+mandatory = true
+versionRange = "[4.8,)"
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.${mod_id}]]
 modId = "jei"
 mandatory = false
 versionRange = "[0,)"

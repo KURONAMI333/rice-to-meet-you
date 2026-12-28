@@ -54,7 +54,12 @@ public final class DishTooltipEvents {
             }
             // 説明は長いと画面の端で切れる（2026-11-20 ツアー v2 のスクショ）ので、幅で折り返す
             for (FormattedText part : font.getSplitter().splitLines(line, DESCRIPTION_WIDTH, Style.EMPTY)) {
-                event.getToolTip().add(Component.literal(part.getString()).withStyle(ChatFormatting.GRAY));
+                //? if >=26.4 {
+                /*String text = part.getString(1024);
+                *///?} else {
+                String text = part.getString();
+                //?}
+                event.getToolTip().add(Component.literal(text).withStyle(ChatFormatting.GRAY));
             }
         }
     }

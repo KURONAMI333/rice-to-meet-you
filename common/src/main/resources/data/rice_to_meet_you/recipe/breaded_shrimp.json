@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "tag": "rice_to_meet_you:fish/shrimp" },
+    { "item": "rice_to_meet_you:panko" },
+    { "tag": "rice_to_meet_you:eggs" }
+  ],
+  "result": {
+    "id": "rice_to_meet_you:breaded_shrimp",
+    "count": 1
+  }
+}

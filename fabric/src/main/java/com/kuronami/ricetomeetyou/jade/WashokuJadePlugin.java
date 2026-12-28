@@ -9,6 +9,8 @@ import com.kuronami.ricetomeetyou.gather.IsoTubBlock;
 import com.kuronami.ricetomeetyou.gather.IsoTubBlockEntity;
 import com.kuronami.ricetomeetyou.gather.TrapBlock;
 import com.kuronami.ricetomeetyou.gather.TrapBlockEntity;
+import com.kuronami.ricetomeetyou.serving.VesselBlock;
+import com.kuronami.ricetomeetyou.serving.VesselBlockEntity;
 import com.kuronami.ricetomeetyou.storage.FoodContainerBlock;
 import com.kuronami.ricetomeetyou.storage.FoodContainerBlockEntity;
 
@@ -23,11 +25,12 @@ public final class WashokuJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(DeviceJadeProvider.INSTANCE, DeviceBlockEntity.class);
-        registration.registerBlockDataProvider(TrapJadeProvider.INSTANCE, TrapBlockEntity.class);
-        registration.registerBlockDataProvider(IsoTubJadeProvider.INSTANCE, IsoTubBlockEntity.class);
-        registration.registerBlockDataProvider(FishTankJadeProvider.INSTANCE, FishTankBlockEntity.class);
-        registration.registerBlockDataProvider(FoodContainerJadeProvider.INSTANCE, FoodContainerBlockEntity.class);
+        registration.registerBlockDataProvider(new JadeDataProvider(DeviceJadeProvider.INSTANCE), DeviceBlockEntity.class);
+        registration.registerBlockDataProvider(new JadeDataProvider(TrapJadeProvider.INSTANCE), TrapBlockEntity.class);
+        registration.registerBlockDataProvider(new JadeDataProvider(IsoTubJadeProvider.INSTANCE), IsoTubBlockEntity.class);
+        registration.registerBlockDataProvider(new JadeDataProvider(FishTankJadeProvider.INSTANCE), FishTankBlockEntity.class);
+        registration.registerBlockDataProvider(new JadeDataProvider(FoodContainerJadeProvider.INSTANCE), FoodContainerBlockEntity.class);
+        registration.registerBlockDataProvider(new JadeDataProvider(VesselJadeProvider.INSTANCE), VesselBlockEntity.class);
     }
 
     @Override
@@ -37,5 +40,6 @@ public final class WashokuJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(IsoTubJadeProvider.INSTANCE, IsoTubBlock.class);
         registration.registerBlockComponent(FishTankJadeProvider.INSTANCE, FishTankBlock.class);
         registration.registerBlockComponent(FoodContainerJadeProvider.INSTANCE, FoodContainerBlock.class);
+        registration.registerBlockComponent(VesselJadeProvider.INSTANCE, VesselBlock.class);
     }
 }

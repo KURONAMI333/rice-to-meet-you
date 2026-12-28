@@ -1,61 +1,15 @@
 package com.kuronami.ricetomeetyou.client;
 
+import com.kuronami.ricetomeetyou.compat.gecko.WagyuGeoRenderer;
 import com.kuronami.ricetomeetyou.register.ModEntities;
-
-import net.minecraft.client.renderer.entity.CowRenderer;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-//? if >=1.21.11 {
-/* import net.minecraft.resources.Identifier;
-*///?} else {
-import net.minecraft.resources.ResourceLocation;
-//?}
-//? if >=1.21.11 {
-/* import net.minecraft.world.entity.animal.cow.Cow;
-*///?} else {
-//? if >=1.21.11 {
-/*import net.minecraft.world.entity.animal.cow.Cow;
-*///?} else {
-import net.minecraft.world.entity.animal.Cow;
-//?}
-//?}
 import net.minecraftforge.client.event.EntityRenderersEvent;
 
 public final class WagyuRenderer {
-
-    //? if >=1.21.11 {
-    /* private static final Identifier TEXTURE =
-    *///?} else {
-    private static final ResourceLocation TEXTURE =
-    //?}
-            //? if >=1.21.11 {
-            /* Identifier.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/wagyu.png");
-            *///?} else {
-            new ResourceLocation("rice_to_meet_you", "textures/entity/wagyu.png");
-            //?}
 
     private WagyuRenderer() {
     }
 
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.WAGYU.get(), Renderer::new);
-    }
-
-    static final class Renderer extends CowRenderer {
-
-        Renderer(EntityRendererProvider.Context context) {
-            super(context);
-        }
-
-        //? if >=1.21.11 {
-        /*@Override
-        public Identifier getTextureLocation(net.minecraft.client.renderer.entity.state.CowRenderState state) {
-            return TEXTURE;
-        }
-        *///?} else {
-        @Override
-        public ResourceLocation getTextureLocation(Cow cow) {
-            return TEXTURE;
-        }
-        //?}
+        event.registerEntityRenderer(ModEntities.WAGYU.get(), WagyuGeoRenderer::create);
     }
 }

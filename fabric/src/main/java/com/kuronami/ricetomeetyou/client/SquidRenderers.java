@@ -1,6 +1,8 @@
 package com.kuronami.ricetomeetyou.client;
 
+//? if <26.4 {
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+//?}
 //? if >=1.21.11 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 *///?} else {
@@ -100,9 +102,9 @@ import java.util.Map;
         }
         EntityRendererProvider<Squid> squidFallback = previousSquid;
         EntityRendererProvider<GlowSquid> glowFallback = previousGlow;
-        EntityRendererRegistry.register(EntityTypes.SQUID,
+        FabricClientRegistrar.entityRenderer(EntityTypes.SQUID,
                 context -> new Renderer<Squid>(context, SQUID_LAYER, SQUID_TEXTURE, false, squidFallback));
-        EntityRendererRegistry.register(EntityTypes.GLOW_SQUID,
+        FabricClientRegistrar.entityRenderer(EntityTypes.GLOW_SQUID,
                 context -> new Renderer<GlowSquid>(context, GLOW_SQUID_LAYER, GLOW_SQUID_TEXTURE, true,
                         glowFallback));
     }
@@ -110,17 +112,7 @@ import java.util.Map;
     @SuppressWarnings("unchecked")
     private static <T extends Squid> EntityRendererProvider<T> previous(EntityType<T> type,
             EntityRendererProvider<T> fallback) {
-        try {
-            Field field = EntityRenderers.class.getDeclaredField("PROVIDERS");
-            field.setAccessible(true);
-            Object found = ((Map<EntityType<?>, EntityRendererProvider<?>>) field.get(null)).get(type);
-            if (found != null) {
-                return (EntityRendererProvider<T>) found;
-            }
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            RiceToMeetYou.LOGGER.warn("Could not read the previous squid renderer; using the vanilla one", e);
-        }
-        return fallback;
+        return FabricClientRegistrar.previousEntityRenderer(type, fallback);
     }
 
     static final class SquidState extends net.minecraft.client.renderer.entity.state.SquidRenderState {

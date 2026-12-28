@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "tag": "rice_to_meet_you:chicken" },
+    { "tag": "rice_to_meet_you:ginger" },
+    { "tag": "rice_to_meet_you:garlic" }
+  ],
+  "result": {
+    "id": "rice_to_meet_you:seasoned_chicken",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:potato" },
+    { "tag": "rice_to_meet_you:onion" },
+    { "item": "rice_to_meet_you:panko" }
+  ],
+  "result": {
+    "id": "rice_to_meet_you:raw_korokke",
+    "count": 1
+  }
+}

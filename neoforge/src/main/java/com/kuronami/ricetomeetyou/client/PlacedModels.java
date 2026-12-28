@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import com.kuronami.ricetomeetyou.action.HandWorkActionRigs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -59,6 +60,7 @@ public final class PlacedModels {
 
     //? if >=1.21.11 {
     /*static void registerAll(ResourceManager resources, ModelEvent.RegisterStandalone event) {
+        HandWorkActionRigs.reload(resources);
         resources.listResources("models/placed", id -> id.getPath().endsWith(SUFFIX))
                 .keySet().forEach(file -> {
                     Identifier modelId = modelIdForFile(file);
@@ -71,6 +73,7 @@ public final class PlacedModels {
     }
     *///?} else {
     static void registerAll(ResourceManager resources, Consumer<ModelResourceLocation> sink) {
+        HandWorkActionRigs.reload(resources);
         resources.listResources("models/placed", id -> id.getPath().endsWith(SUFFIX))
                 .keySet().forEach(file -> sink.accept(ModelResourceLocation.standalone(modelIdForFile(file))));
     }
@@ -117,7 +120,8 @@ public final class PlacedModels {
         if (modelId == null) {
             return null;
         }
-        return Minecraft.getInstance().getModelManager().getStandaloneModel(keyFor(modelId));
+        StandaloneModelKey<BlockStateModel> key = KEYS.get(modelId);
+        return key == null ? null : Minecraft.getInstance().getModelManager().getStandaloneModel(key);
     }
 
     static BlockStateModel bakedWhole(Identifier itemId) {
@@ -159,11 +163,8 @@ public final class PlacedModels {
             instance.setOverlayCoords(overlay);
             for (BlockStateModelPart part : parts) {
                 for (BakedQuad quad : part.getQuads(null)) {
-                    for (int vertex = 0; vertex < 4; vertex++) {
-                        int color = quad.bakedColors().color(vertex);
-                        int alpha = (int) (((color >>> 24) & 0xFF) * GHOST_ALPHA);
-                        instance.setColor(vertex, (color & 0x00FFFFFF) | (alpha << 24));
-                    }
+                    int alpha = (int) (255 * GHOST_ALPHA);
+                    instance.setColor((alpha << 24) | 0x00FFFFFF);
                     buffer.putBakedQuad(p, quad, instance);
                 }
             }

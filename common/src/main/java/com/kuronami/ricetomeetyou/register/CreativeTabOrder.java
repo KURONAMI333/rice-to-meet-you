@@ -66,7 +66,9 @@ public final class CreativeTabOrder {
             "kombu_onigiri", "okaka_onigiri", "shigure_onigiri", "yaki_onigiri", "cheese_yaki_onigiri",
             "salmon_chazuke", "mentaiko_chazuke",
             "miso_soup", "tonjiru", "ara_jiru", "asari_miso", "kimo_sui", "zouni", "chawanmushi",
-            "kasu_jiru");
+            "kasu_jiru",
+            "sukiyaki", "shabu_shabu", "oden", "wagyu_steak_don", "harakomeshi",
+            "hitsumabushi", "wasabi_don", "yuba_ankake_don");
 
     private static final Set<String> DISH_GRILLED_FRIED_SIDES = Set.of(
             "shrimp_tempura", "squid_tempura", "pumpkin_tempura", "kakiage",
@@ -83,7 +85,9 @@ public final class CreativeTabOrder {
             "grilled_beef_tongue", "dashimaki_tamago", "buri_daikon", "grilled_scallop",
             "takoyaki", "negitako", "cheese_mentaiko_takoyaki", "okonomiyaki",
             "hiyayakko", "yuba_sashi", "itawasa", "ika_shiozuke",
-            "salted_edamame", "asari_sake_mushi");
+            "salted_edamame", "asari_sake_mushi",
+            "wagyu_garlic_steak", "karaage", "shogayaki", "gyoza", "yakisoba",
+            "nikujaga", "ebi_fry", "korokke", "mentai_mochi_cheese");
 
     private static final Set<String> DISH_SWEETS_DRINKS = Set.of(
             "sanshoku_dango", "mitarashi_dango", "kinako_dango", "an_dango",
@@ -92,7 +96,8 @@ public final class CreativeTabOrder {
             "ohagi", "zenzai", "taiyaki", "dorayaki", "youkan", "anmitsu", "warabi_mochi",
             "nerikiri_sakura", "nerikiri_asagao", "nerikiri_momiji", "nerikiri_tsubaki",
             "kakigori_matcha", "kakigori_azuki", "kakigori_ichigo",
-            "green_tea", "hojicha", "genmaicha", "matcha", "amazake", "hojicha_latte", "sake");
+            "green_tea", "hojicha", "genmaicha", "matcha", "amazake", "hojicha_latte", "sake",
+            "matcha_strawberry_parfait");
 
     private static final List<String> SPAWN_EGGS = List.of(
             "wagyu_spawn_egg", "tuna_spawn_egg", "bonito_spawn_egg", "mackerel_spawn_egg",

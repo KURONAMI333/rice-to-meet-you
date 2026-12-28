@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -21,7 +22,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.PushReaction;
@@ -44,7 +44,7 @@ public final class NodateGasaBlock extends Block {
             Block.box(7, 2, 7, 9, 16, 9)).optimize();
 
     public NodateGasaBlock() {
-        super(Properties.of().strength(0.8F).sound(SoundType.WOOD).noOcclusion()
+        super(Properties.of().strength(0.8F).sound(BlockSounds.WOOD).noOcclusion()
                 //? if >=26.1 {
                 /*.pushReaction(PushReaction.IMMOVEABLE));
                 *///?} else {

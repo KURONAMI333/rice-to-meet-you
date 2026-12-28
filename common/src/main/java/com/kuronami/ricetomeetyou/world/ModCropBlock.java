@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import com.mojang.serialization.MapCodec;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -20,7 +21,6 @@ import net.minecraft.world.level.block.CropBlock;
 *///?} else {
 import net.minecraft.world.level.block.FarmBlock;
 //?}
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -144,7 +144,7 @@ public final class ModCropBlock extends CropBlock {
                 //?}
                 .randomTicks()
                 .instabreak()
-                .sound(SoundType.CROP)
+                .sound(BlockSounds.CROP)
                 //? if >=1.21.11 {
                 /*.pushReaction(PushReaction.POPPED);
                 *///?} else {

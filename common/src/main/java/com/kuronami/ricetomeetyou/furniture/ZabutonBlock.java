@@ -2,9 +2,8 @@ package com.kuronami.ricetomeetyou.furniture;
 
 import java.util.List;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 //? if >=1.21 && <1.21.11 {
@@ -20,7 +19,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -49,7 +47,7 @@ public final class ZabutonBlock extends Block implements SeatBlock {
     };
 
     public ZabutonBlock() {
-        super(Properties.of().strength(0.5F).sound(SoundType.WOOL).noOcclusion());
+        super(Properties.of().strength(0.5F).sound(BlockSounds.WOOL).noOcclusion());
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FurnitureColors.COLOR, DyeColor.RED)
                 .setValue(LAYERS, 1));
@@ -145,7 +143,7 @@ public final class ZabutonBlock extends Block implements SeatBlock {
                         Block.popResource(level, pos, one);
                     }
                 }
-                level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.8F, 1.1F);
+                BlockSounds.playWoolPlace(level, pos, 0.8F, 1.1F);
             }
             //? if >=1.21.11 {
             /*return InteractionResult.SUCCESS;

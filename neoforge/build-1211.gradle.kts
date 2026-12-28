@@ -39,9 +39,17 @@ repositories {
             includeGroup("maven.modrinth")
         }
     }
+    maven("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/") {
+        name = "GeckoLib"
+        content {
+            includeGroup("software.bernie.geckolib")
+            includeGroup("com.eliotlash.mclib")
+        }
+    }
 }
 
 dependencies {
+    implementation("software.bernie.geckolib:geckolib-neoforge-1.21.1:4.8.4")
     compileOnly("mezz.jei:jei-1.21.1-neoforge:19.70.0.469")
     // EMI は任意。API だけをコンパイル時に参照し、配布 JAR には入れない。
     compileOnly("maven.modrinth:emi:1.1.24+1.21.1+neoforge")
@@ -140,6 +148,8 @@ tasks.named<ProcessResources>("processResources") {
         // 下限は minor まで（開発に使ったパッチ版で古い 21.1.x / 26.3.x の利用者を弾かない）
         "neoforge_version_floor" to neoforgeVersion.split(".").take(2).joinToString("."),
         "neoforge_loader_version_range" to neoforgeLoaderRange,
+        "kg_version_floor" to "2.2.0",
+        "geckolib_version_range" to "[4.8,)",
         "java_version" to javaVersion,
         "logo_line" to "logoFile = \"rice_to_meet_you.png\""
     )
@@ -169,6 +179,20 @@ configurations {
     create("localRuntime")
 }
 configurations.getByName("runtimeClasspath").extendsFrom(configurations.getByName("localRuntime"))
+
+// ガイド MOD は dev 実行時のみクラスパスへ載せる (出荷 JAR には入れない)。
+val kgJar = rootProject.file("../release-jars/kuronami_guide-2.2.0+neoforge-1.21.1.jar")
+if (kgJar.isFile) {
+    dependencies {
+        add("localRuntime", files(kgJar))
+    }
+}
+dependencies {
+    add("gametestRuntimeOnly", "software.bernie.geckolib:geckolib-neoforge-1.21.1:4.8.4")
+    if (kgJar.isFile) {
+        add("gametestRuntimeOnly", files(kgJar))
+    }
+}
 
 // Farmer's Delight の jar は runGameTestServerCompat の mods フォルダにだけ置く
 // (出荷 jar と既存の runGameTestServer には入れない)。置き場は _tools/devmods を

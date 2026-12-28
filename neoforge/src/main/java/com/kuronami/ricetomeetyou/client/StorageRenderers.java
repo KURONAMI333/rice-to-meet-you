@@ -51,11 +51,18 @@ public final class StorageRenderers {
     private StorageRenderers() {
     }
 
+    //? if >=26.4 {
+    /*public static void registerRenderers() {
+        NeoForgeClientRegistrar.blockEntityRenderer(ModBlockEntities.FOOD_STORAGE, FoodRenderer::new);
+        NeoForgeClientRegistrar.blockEntityRenderer(ModBlockEntities.TOOL_RACK, RackRenderer::new);
+    }
+    *///?} else {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.FOOD_STORAGE.get(), FoodRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TOOL_RACK.get(), RackRenderer::new);
     }
+    //?}
 
     //? if >=1.21.11 {
     /*public static final class FoodRenderer

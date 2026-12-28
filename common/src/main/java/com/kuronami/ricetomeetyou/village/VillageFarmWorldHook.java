@@ -120,10 +120,17 @@ public final class VillageFarmWorldHook {
             if (!VillageFarmPlotConverter.shouldConvertPlot(worldSeed, plot.minX(), plot.minY(), plot.minZ())) {
                 continue;
             }
+            //? if >=26.4 {
+            /*float baseTemp = chunk.getBiome(
+                    QuartPos.fromBlock(plot.centerX()),
+                    QuartPos.fromBlock(plot.centerY()),
+                    QuartPos.fromBlock(plot.centerZ())).value().getBaseTemperature();
+            *///?} else {
             float baseTemp = chunk.getNoiseBiome(
                     QuartPos.fromBlock(plot.centerX()),
                     QuartPos.fromBlock(plot.centerY()),
                     QuartPos.fromBlock(plot.centerZ())).value().getBaseTemperature();
+            //?}
             VillageFarmPlotConverter.BiomeClimate climate =
                     VillageFarmPlotConverter.BiomeClimate.fromBaseTemperature(baseTemp);
             String cropId = VillageFarmPlotConverter.pickCropForPlot(

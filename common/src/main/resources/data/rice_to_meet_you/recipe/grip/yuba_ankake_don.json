@@ -1,0 +1,7 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": { "tag": "rice_to_meet_you:cooked_rice" },
+  "second": { "item": "rice_to_meet_you:yuba_ankake" },
+  "part_quality": true,
+  "result": { "id": "rice_to_meet_you:yuba_ankake_don", "count": 1 }
+}

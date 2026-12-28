@@ -26,6 +26,7 @@ import com.kuronami.ricetomeetyou.furniture.ZatakuBlock;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
+import com.kuronami.ricetomeetyou.serving.DonabeBlock;
 import com.kuronami.ricetomeetyou.serving.VesselCatalog;
 import com.kuronami.ricetomeetyou.world.AmanoriBlock;
 import com.kuronami.ricetomeetyou.world.CropData;
@@ -107,6 +108,8 @@ public final class ModBlocks {
             BLOCKS.register("isshobin", () -> new VesselBlock(VesselCatalog.ISSHOBIN));
     public static final RegistryHolder<Block> SANPOU =
             BLOCKS.register("sanpou", () -> new VesselBlock(VesselCatalog.SANPOU));
+    public static final RegistryHolder<Block> DONABE =
+            BLOCKS.register("donabe", () -> new DonabeBlock(VesselCatalog.DONABE));
     public static final RegistryHolder<Block> TOOL_RACK =
             BLOCKS.register("tool_rack", ToolRackBlock::new);
     public static final RegistryHolder<Block> BASKET =

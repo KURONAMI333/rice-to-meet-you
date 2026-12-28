@@ -29,6 +29,8 @@
     "WaterAmbientCapMixin"
   ],
   "client": [
+    "client.CutThirdPersonMixin",
+    "client.CutFirstPersonMixin",
     "EffectTooltipMixin",
     "LocalPlayerNoSlowMixin",
     "TipsyCameraMixin",

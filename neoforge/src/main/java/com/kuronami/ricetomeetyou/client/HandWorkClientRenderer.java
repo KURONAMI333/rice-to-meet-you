@@ -43,11 +43,13 @@ public final class HandWorkClientRenderer {
     static void renderArm(RenderArmEvent event) {
         //? if >=1.21.11 {
         /*if (!SkillCheckClient.isWorking() || Minecraft.getInstance().player == null
+                || CutWorkState.isWorking(Minecraft.getInstance().player.getId())
                 || event.getArm() != Minecraft.getInstance().player.getMainArm()) {
             return;
         }
         *///?} else {
-        if (!SkillCheckClient.isWorking() || event.getArm() != event.getPlayer().getMainArm()) {
+        if (!SkillCheckClient.isWorking() || CutWorkState.isWorking(event.getPlayer().getId())
+                || event.getArm() != event.getPlayer().getMainArm()) {
             return;
         }
         //?}
@@ -102,6 +104,9 @@ public final class HandWorkClientRenderer {
         if (type == null) {
             return;
         }
+        if (type == HandWorkType.CUT) {
+            return;
+        }
         HandWorkMotion.Pose motion = HandWorkMotion.pose(type, SkillCheckClient.workProgress());
         pose.translate(0.0D, motion.lift(), motion.slide());
         rotate(pose,Axis.XP.rotationDegrees(motion.pitchDeg()));
@@ -123,22 +128,42 @@ public final class HandWorkClientRenderer {
         @SubscribeEvent
         static void register(RegisterClientExtensionsEvent event) {
             IClientItemExtensions extension = new IClientItemExtensions() {
-                @Override
-                //? if >=1.21.11 {
-                /*public boolean applyForgeHandTransform(PoseStack poseStack, PlayerRenderState player, HumanoidArm arm,
-                                                       ItemStack itemInHand, float partialTick,
-                                                       float equipProcess, float swingProcess) {
-                *///?} else {
-                public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm,
-                                                       ItemStack itemInHand, float partialTick,
-                                                       float equipProcess, float swingProcess) {
-                //?}
-                    if (!SkillCheckClient.isWorking()) {
+                //? if >=26.4 {
+                /*@Override
+                public boolean applyCustomHandTransform(PoseStack poseStack, PlayerRenderState player, HumanoidArm arm,
+                                                        ItemStack itemInHand, float partialTick,
+                                                        float equipProcess, float swingProcess) {
+                    if (!SkillCheckClient.isWorking() || (player.avatarRenderState != null
+                            && CutWorkState.isWorking(player.avatarRenderState.id))) {
                         return false;
                     }
                     apply(poseStack);
                     return false;
                 }
+                *///?} else if >=1.21.11 {
+                /*@Override
+                public boolean applyForgeHandTransform(PoseStack poseStack, PlayerRenderState player, HumanoidArm arm,
+                                                       ItemStack itemInHand, float partialTick,
+                                                       float equipProcess, float swingProcess) {
+                    if (!SkillCheckClient.isWorking() || (player.avatarRenderState != null
+                            && CutWorkState.isWorking(player.avatarRenderState.id))) {
+                        return false;
+                    }
+                    apply(poseStack);
+                    return false;
+                }
+                *///?} else {
+                @Override
+                public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm,
+                                                       ItemStack itemInHand, float partialTick,
+                                                       float equipProcess, float swingProcess) {
+                    if (!SkillCheckClient.isWorking() || CutWorkState.isWorking(player.getId())) {
+                        return false;
+                    }
+                    apply(poseStack);
+                    return false;
+                }
+                //?}
             };
             event.registerItem(extension,
                     ModItems.KNIFE.get(), ModItems.NOODLE_STRAINER.get(), ModItems.CHASEN.get());

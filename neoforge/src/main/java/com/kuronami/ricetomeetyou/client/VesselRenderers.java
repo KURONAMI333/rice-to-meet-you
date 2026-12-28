@@ -21,6 +21,11 @@ public final class VesselRenderers {
     private VesselRenderers() {
     }
 
+    //? if >=26.4 {
+    /*public static void register() {
+        NeoForgeClientRegistrar.blockEntityRenderer(ModBlockEntities.VESSEL_TYPE, VesselRenderer::new);
+    }
+    *///?} else {
     @SubscribeEvent
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
         //? if >=1.21.11 {
@@ -30,6 +35,7 @@ public final class VesselRenderers {
                 context -> new VesselRenderer());
         //?}
     }
+    //?}
 
     //? if >=1.21.11 {
     /*@SubscribeEvent

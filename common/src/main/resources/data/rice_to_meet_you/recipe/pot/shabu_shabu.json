@@ -1,0 +1,13 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    { "item": "rice_to_meet_you:shabu_prep" },
+    { "item": "rice_to_meet_you:dashi" },
+    { "item": "rice_to_meet_you:grated_daikon" }
+  ],
+  "water": 500,
+  "result": { "id": "rice_to_meet_you:shabu_shabu", "count": 4 },
+  "duration": 400,
+  "requires_hand_work": false,
+  "result_carries_quality": true
+}

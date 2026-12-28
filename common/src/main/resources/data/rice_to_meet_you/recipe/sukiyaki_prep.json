@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "rice_to_meet_you:marbled_beef" },
+    { "tag": "rice_to_meet_you:tofu" },
+    { "tag": "rice_to_meet_you:scallion" }
+  ],
+  "result": {
+    "id": "rice_to_meet_you:sukiyaki_prep",
+    "count": 1
+  }
+}

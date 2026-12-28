@@ -5,6 +5,7 @@ import java.util.function.UnaryOperator;
 import com.kuronami.ricetomeetyou.serving.TableSurface;
 import com.kuronami.ricetomeetyou.serving.TableSurfaceBlock;
 
+import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -26,7 +27,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -78,7 +78,7 @@ public final class ZatakuBlock extends Block implements TableSurfaceBlock {
     }
 
     public ZatakuBlock() {
-        super(Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion());
+        super(Properties.of().strength(1.5F).sound(BlockSounds.WOOD).noOcclusion());
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(NORTH, false)
                 .setValue(SOUTH, false)

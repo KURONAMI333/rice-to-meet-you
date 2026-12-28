@@ -1,0 +1,371 @@
+{
+  "format_version": 1,
+  "camera_space": "mc_fp_v1",
+  "arm_mode": "dual",
+  "arm_scale": 0.72,
+  "arm_len_scale": 1.2,
+  "anchors": {
+    "right_arm": {
+      "pos": [
+        0.5112,
+        -0.3514,
+        -0.5889
+      ],
+      "rot": [
+        -39.374,
+        44.627,
+        -20.244
+      ],
+      "scale": 0.72,
+      "arm_len_scale": 1.2,
+      "wrist_local": [
+        -0.1246,
+        0.4088,
+        0.0
+      ],
+      "weapon_mount": [
+        -0.1246,
+        0.4088,
+        0.0
+      ],
+      "intent": {
+        "wrist_screen": [
+          0.42,
+          -0.22
+        ],
+        "wrist_depth": 0.74,
+        "forearm_exit": [
+          1.04,
+          -1.86
+        ],
+        "roll_deg": -18.0
+      }
+    },
+    "left_arm": {
+      "pos": [
+        -0.5508,
+        -0.4312,
+        -0.5634
+      ],
+      "rot": [
+        46.61,
+        114.867,
+        -17.866
+      ],
+      "scale": 0.72,
+      "arm_len_scale": 1.2,
+      "wrist_local": [
+        0.1246,
+        0.4088,
+        0.0
+      ],
+      "weapon_mount": [
+        0.1246,
+        0.4088,
+        0.0
+      ],
+      "intent": {
+        "wrist_screen": [
+          -0.46,
+          -0.46
+        ],
+        "wrist_depth": 0.8,
+        "forearm_exit": [
+          -1.22,
+          -1.86
+        ],
+        "roll_deg": 20.0
+      }
+    }
+  },
+  "clips": {
+    "idle": {
+      "length": 0.8,
+      "loop": true,
+      "action_kind": "idle",
+      "tracks": {
+        "right_arm": [
+          {
+            "t": 0.0,
+            "pos": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "easing": "ease_in_out_sine"
+          },
+          {
+            "t": 0.4,
+            "pos": [
+              -0.0084,
+              0.0113,
+              0.012
+            ],
+            "rot": [
+              0.114,
+              -1.181,
+              0.064
+            ],
+            "easing": "ease_in_out_sine"
+          },
+          {
+            "t": 0.8,
+            "pos": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "easing": "ease_in_out_sine"
+          }
+        ],
+        "left_arm": [
+          {
+            "t": 0.0,
+            "pos": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "easing": "ease_in_out_sine"
+          },
+          {
+            "t": 0.8,
+            "pos": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "easing": "ease_in_out_sine"
+          }
+        ]
+      },
+      "cues": []
+    },
+    "work": {
+      "length": 0.64,
+      "loop": true,
+      "action_kind": "lift",
+      "tracks": {
+        "right_arm": [
+          {
+            "t": 0.0,
+            "pos": [
+              0.0345,
+              -0.0633,
+              -0.0034
+            ],
+            "rot": [
+              -4.015,
+              -1.786,
+              -0.263
+            ],
+            "easing": "ease_in_out_sine"
+          },
+          {
+            "t": 0.2,
+            "pos": [
+              -0.0511,
+              0.0726,
+              0.0303
+            ],
+            "rot": [
+              4.017,
+              4.354,
+              -2.951
+            ],
+            "easing": "ease_out_cubic"
+          },
+          {
+            "t": 0.34,
+            "pos": [
+              -0.016,
+              0.0148,
+              0.0268
+            ],
+            "rot": [
+              -0.46,
+              -2.132,
+              -0.262
+            ],
+            "easing": "ease_out_cubic"
+          },
+          {
+            "t": 0.48,
+            "pos": [
+              -0.0734,
+              0.0918,
+              0.0521
+            ],
+            "rot": [
+              4.492,
+              5.609,
+              -4.413
+            ],
+            "easing": "ease_out_cubic"
+          },
+          {
+            "t": 0.64,
+            "pos": [
+              0.0345,
+              -0.0633,
+              -0.0034
+            ],
+            "rot": [
+              -4.015,
+              -1.786,
+              -0.263
+            ],
+            "easing": "ease_in_out_sine"
+          }
+        ],
+        "left_arm": [
+          {
+            "t": 0.0,
+            "pos": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "easing": "ease_in_out_sine"
+          },
+          {
+            "t": 0.48,
+            "pos": [
+              0.028,
+              0.0308,
+              0.0207
+            ],
+            "rot": [
+              -1.796,
+              -5.181,
+              -3.609
+            ],
+            "easing": "ease_out_cubic"
+          },
+          {
+            "t": 0.64,
+            "pos": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "easing": "ease_in_out_sine"
+          }
+        ]
+      },
+      "cues": []
+    },
+    "beat_snap": {
+      "length": 0.26,
+      "loop": false,
+      "action_kind": "beat",
+      "tracks": {
+        "right_arm": [
+          {
+            "t": 0.0,
+            "pos": [
+              0.0255,
+              -0.051,
+              0.0083
+            ],
+            "rot": [
+              -3.828,
+              -2.969,
+              -0.157
+            ],
+            "easing": "ease_out_cubic"
+          },
+          {
+            "t": 0.1,
+            "pos": [
+              -0.0955,
+              0.1101,
+              0.0744
+            ],
+            "rot": [
+              4.955,
+              6.772,
+              -5.902
+            ],
+            "easing": "ease_out_cubic"
+          },
+          {
+            "t": 0.26,
+            "pos": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "easing": "ease_in_out_sine"
+          }
+        ],
+        "left_arm": [
+          {
+            "t": 0.0,
+            "pos": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "easing": "ease_in_out_sine"
+          },
+          {
+            "t": 0.26,
+            "pos": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "easing": "ease_in_out_sine"
+          }
+        ]
+      },
+      "cues": []
+    }
+  }
+}

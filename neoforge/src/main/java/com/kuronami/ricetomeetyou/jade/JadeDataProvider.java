@@ -28,6 +28,11 @@ final class JadeDataProvider implements IServerDataProvider<BlockAccessor> {
     }
 
     @Override
+    public int getDefaultPriority() {
+        return this.delegate.getDefaultPriority();
+    }
+
+    @Override
     public void appendServerData(net.minecraft.nbt.CompoundTag data, BlockAccessor accessor) {
         this.delegate.appendServerData(data, accessor);
     }

@@ -33,7 +33,7 @@ class BlockVoxelShapeAuditTest {
             "kama", "shikomi_daru", "sushi_oke", "pot", "pan", "takoyaki_plate", "fryer", "grill",
             "stone_mill", "stone_mill_shape", "drying_basket", "steamer", "mortar", "kakigori_shaver", "taiyaki_mold",
             "basket", "rice_bin", "jar", "fish_box", "hanging", "dish_cabinet", "tool_rack",
-            "sushi_geta", "plate", "donburi", "chawan", "isshobin", "sanpou",
+            "sushi_geta", "plate", "donburi", "chawan", "isshobin", "sanpou", "donabe",
             "endai", "yatai", "sushi_counter", "ramen_counter", "partition", "sink",
             "red_lantern", "red_lantern_hanging", "zataku", "zabuton", "tatami", "nodate_gasa",
             "noren_plain", "noren_ramen", "noren_sushi", "noren_sweets",
@@ -95,7 +95,7 @@ class BlockVoxelShapeAuditTest {
     void modelsThatDifferFromTheirOldHandShapesKeepTheModelBounds() {
         // 旧手書き当たり判定とモデル由来で違う5つ。モデルJSONの要素の外接矩形（0〜16を16で割る）。
         assertBounds("takoyaki_plate", new AABB(3.0D / 16, 0, 3.0D / 16, 1.0D, 2.0D / 16, 13.0D / 16));
-        assertBounds("mortar", new AABB(2.0D / 16, 0, 2.0D / 16, 15.0D / 16, 1.0D, 14.0D / 16));
+        assertBounds("mortar", new AABB(2.0D / 16, 0, 2.0D / 16, 14.0D / 16, 10.0D / 16, 14.0D / 16));
         assertBounds("basket", new AABB(2.0D / 16, 0, 2.0D / 16, 14.0D / 16, 14.0D / 16, 14.0D / 16));
         assertBounds("octopus_pot", new AABB(3.0D / 16, 0, 3.0D / 16, 13.0D / 16, 10.5D / 16, 13.0D / 16));
         assertBounds("taiyaki_mold", new AABB(3.0D / 16, 0, 2.0D / 16, 13.0D / 16, 2.5D / 16, 1.0D));

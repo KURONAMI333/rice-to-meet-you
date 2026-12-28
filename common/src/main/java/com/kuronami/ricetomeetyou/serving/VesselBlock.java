@@ -8,6 +8,7 @@ import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModMenus;
+import com.kuronami.ricetomeetyou.register.ModParticles;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.WorkRecordManager;
@@ -204,7 +205,11 @@ public class VesselBlock extends Block implements EntityBlock {
             WarmDishCatalog.emitDishSteam(level, pos.getX() + 0.5D, y + 0.05D, pos.getZ() + 0.5D, random);
         }
         if (superb && random.nextDouble() < 0.08D) {
-            level.addParticle(ParticleTypes.WAX_ON, pos.getX() + 0.5D, y, pos.getZ() + 0.5D, 0.0D, 0.01D, 0.0D);
+            level.addParticle(ModParticles.WASHOKU_SUPERB_GLINT.get(),
+                    pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.35D,
+                    y,
+                    pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.35D,
+                    0.0D, 0.01D, 0.0D);
         }
     }
 
@@ -223,6 +228,24 @@ public class VesselBlock extends Block implements EntityBlock {
 
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new VesselBlockEntity(pos, state, this.definition);
+    }
+
+    /** 蓋付きの器が閉じているか。通常の器は常に開いている。 */
+    protected boolean isClosed(BlockState state) {
+        return false;
+    }
+
+    /** 閉じた蓋を開ける操作。開けたら true。 */
+    protected boolean useWhileClosed(BlockState state, Level level, BlockPos pos, Player player) {
+        return false;
+    }
+
+    /**
+     * 開蓋中の器が、受け付けないアイテムの右クリックを弾く。弾いた時は true を返し、
+     * 盛り付けや食べる操作へ落ちないようにする。スニーク操作と素手は別経路のまま残す。
+     */
+    protected boolean rejectItemOnOpen(BlockState state, Level level, BlockPos pos, Player player, ItemStack stack) {
+        return false;
     }
 
     //? if >=1.21.11 {
@@ -250,6 +273,20 @@ public class VesselBlock extends Block implements EntityBlock {
             /* return InteractionResult.TRY_WITH_EMPTY_HAND;
             *///?} else {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            //?}
+        }
+        if (isClosed(state) && useWhileClosed(state, level, pos, player)) {
+            //? if >=1.21.11 {
+            /* return InteractionResult.SUCCESS;
+            *///?} else {
+            return ItemInteractionResult.SUCCESS;
+            //?}
+        }
+        if (rejectItemOnOpen(state, level, pos, player, stack)) {
+            //? if >=1.21.11 {
+            /* return InteractionResult.SUCCESS;
+            *///?} else {
+            return ItemInteractionResult.SUCCESS;
             //?}
         }
         if (MatchaMixing.isChawan(vessel) && MatchaMixing.isHotWater(stack)) {
@@ -397,6 +434,9 @@ public class VesselBlock extends Block implements EntityBlock {
         if (slot != 0 || stack.isEmpty() || !vessel.contents().canPlace(stack)) {
             return stack;
         }
+        if (vessel.getBlockState().getBlock() instanceof VesselBlock block && block.isClosed(vessel.getBlockState())) {
+            return stack;
+        }
         ItemStack remainder = stack.getCount() == 1
                 ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - 1);
         if (simulate) {
@@ -411,6 +451,9 @@ public class VesselBlock extends Block implements EntityBlock {
 
     /** 口から見せる物。完成した料理だけを返し、途中の部品は見せない。 */
     public static ItemStack portDish(ServingVesselBlockEntity vessel) {
+        if (vessel.getBlockState().getBlock() instanceof VesselBlock block && block.isClosed(vessel.getBlockState())) {
+            return ItemStack.EMPTY;
+        }
         int cell = dishCell(vessel);
         return cell < 0 ? ItemStack.EMPTY : vessel.contents().cellsForPersistence().get(cell).copy();
     }
@@ -419,6 +462,9 @@ public class VesselBlock extends Block implements EntityBlock {
     public static ItemStack extractThroughPort(ServingVesselBlockEntity vessel, int slot, int amount,
                                                boolean simulate) {
         if (slot != 0 || amount <= 0) {
+            return ItemStack.EMPTY;
+        }
+        if (vessel.getBlockState().getBlock() instanceof VesselBlock block && block.isClosed(vessel.getBlockState())) {
             return ItemStack.EMPTY;
         }
         int cell = dishCell(vessel);
@@ -565,7 +611,8 @@ public class VesselBlock extends Block implements EntityBlock {
                 x, y, z, 6, 0.15D, 0.15D, 0.15D, 0.05D);
         //?}
         if (ModDataComponents.getQuality(eaten) == Quality.SUPERB) {
-            serverLevel.sendParticles(ParticleTypes.WAX_ON, x, y, z, 5, 0.2D, 0.2D, 0.2D, 0.02D);
+            serverLevel.sendParticles(ModParticles.WASHOKU_SUPERB_GLINT.get(),
+                    x, y, z, 4, 0.2D, 0.15D, 0.2D, 0.02D);
         }
     }
 
@@ -583,7 +630,10 @@ public class VesselBlock extends Block implements EntityBlock {
     public static boolean takeFrom(Level level, BlockPos pos, VesselBlockEntity vessel, Player player,
                                    BlockHitResult hit) {
         float[] uv = uv(hit, pos, vessel.getBlockState().getValue(FACING));
-        ItemStack taken = vessel.contents().take(vessel.definition().grid().cellFor(uv[0], uv[1]));
+        int cell = vessel.definition().grid().cellFor(uv[0], uv[1]);
+        ItemStack taken = vessel.getBlockState().getBlock() instanceof DonabeBlock
+                ? vessel.contents().eatAt(cell)
+                : vessel.contents().take(cell);
         if (taken.isEmpty()) {
             return false;
         }
@@ -651,28 +701,10 @@ public class VesselBlock extends Block implements EntityBlock {
         }
     }
 
-    //? if >=1.21.11 {
-    /*    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        BlockState newState = Blocks.AIR.defaultBlockState();
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VesselBlockEntity vessel) {
-            for (ItemStack stack : vessel.contents().placedItems()) {
-                if (MatchaMixing.isHotWater(stack) || BowlAssembly.isBroth(stack)) {
-                    continue;
-                }
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.copy());
-            }
-        }
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-    }    *///?} else {
+    //? if <1.21.11 {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VesselBlockEntity vessel) {
-            for (ItemStack stack : vessel.contents().placedItems()) {
-                if (MatchaMixing.isHotWater(stack) || BowlAssembly.isBroth(stack)) {
-                    continue;
-                }
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.copy());
-            }
+            vessel.dropContents();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

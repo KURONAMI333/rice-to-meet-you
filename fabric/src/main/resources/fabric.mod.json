@@ -24,6 +24,9 @@
     ],
     "jei_mod_plugin": [
       "com.kuronami.ricetomeetyou.jei.RiceToMeetYouJeiPlugin"
+    ],
+    "jade": [
+      "com.kuronami.ricetomeetyou.jade.WashokuJadePlugin"
     ]${emi_entrypoint}
   },
   "mixins": [
@@ -33,7 +36,9 @@
     "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": "*",
     "minecraft": "${minecraft_version_constraint}",
-    "java": ">=${java_version}"
+    "java": ">=${java_version}",
+    "kuronami_guide": ">=${kg_version_floor}",
+    "geckolib": "${geckolib_fabric_range}"
   },
   "suggests": {
     "jei": "*",

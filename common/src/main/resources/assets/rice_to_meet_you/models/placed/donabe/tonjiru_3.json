@@ -1,0 +1,208 @@
+{
+  "textures": {
+    "broth": "rice_to_meet_you:block/donabe_broth_tonjiru",
+    "particle": "rice_to_meet_you:block/donabe_broth_tonjiru",
+    "pork": "rice_to_meet_you:block/donabe_ing_pork",
+    "daikon": "rice_to_meet_you:block/donabe_ing_daikon",
+    "carrot": "rice_to_meet_you:block/donabe_ing_carrot",
+    "tofu": "rice_to_meet_you:block/donabe_ing_tofu",
+    "scallion": "rice_to_meet_you:block/donabe_ing_scallion"
+  },
+  "elements": [
+    {
+      "from": [
+        3.05,
+        1.5,
+        3.05
+      ],
+      "to": [
+        12.95,
+        3.9,
+        12.95
+      ],
+      "faces": {
+        "up": {
+          "texture": "#broth",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#broth"
+        },
+        "south": {
+          "texture": "#broth"
+        },
+        "west": {
+          "texture": "#broth"
+        },
+        "east": {
+          "texture": "#broth"
+        }
+      }
+    },
+    {
+      "from": [
+        4.2,
+        3.35,
+        4.4
+      ],
+      "to": [
+        7.2,
+        4.25,
+        6.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pork"
+        },
+        "south": {
+          "texture": "#pork"
+        },
+        "west": {
+          "texture": "#pork"
+        },
+        "east": {
+          "texture": "#pork"
+        },
+        "up": {
+          "texture": "#pork"
+        },
+        "down": {
+          "texture": "#pork"
+        }
+      }
+    },
+    {
+      "from": [
+        8.0,
+        3.35,
+        4.5
+      ],
+      "to": [
+        10.6,
+        4.2,
+        7.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#daikon"
+        },
+        "south": {
+          "texture": "#daikon"
+        },
+        "west": {
+          "texture": "#daikon"
+        },
+        "east": {
+          "texture": "#daikon"
+        },
+        "up": {
+          "texture": "#daikon"
+        },
+        "down": {
+          "texture": "#daikon"
+        }
+      }
+    },
+    {
+      "from": [
+        5.2,
+        3.35,
+        8.2
+      ],
+      "to": [
+        7.6,
+        4.2,
+        10.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#carrot"
+        },
+        "south": {
+          "texture": "#carrot"
+        },
+        "west": {
+          "texture": "#carrot"
+        },
+        "east": {
+          "texture": "#carrot"
+        },
+        "up": {
+          "texture": "#carrot"
+        },
+        "down": {
+          "texture": "#carrot"
+        }
+      }
+    },
+    {
+      "from": [
+        8.4,
+        3.35,
+        8.0
+      ],
+      "to": [
+        11.0,
+        4.35,
+        10.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tofu"
+        },
+        "south": {
+          "texture": "#tofu"
+        },
+        "west": {
+          "texture": "#tofu"
+        },
+        "east": {
+          "texture": "#tofu"
+        },
+        "up": {
+          "texture": "#tofu"
+        },
+        "down": {
+          "texture": "#tofu"
+        }
+      }
+    },
+    {
+      "from": [
+        6.4,
+        3.55,
+        6.4
+      ],
+      "to": [
+        9.4,
+        4.25,
+        7.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scallion"
+        },
+        "south": {
+          "texture": "#scallion"
+        },
+        "west": {
+          "texture": "#scallion"
+        },
+        "east": {
+          "texture": "#scallion"
+        },
+        "up": {
+          "texture": "#scallion"
+        },
+        "down": {
+          "texture": "#scallion"
+        }
+      }
+    }
+  ]
+}

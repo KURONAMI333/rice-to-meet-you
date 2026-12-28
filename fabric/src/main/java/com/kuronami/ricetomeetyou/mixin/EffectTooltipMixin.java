@@ -9,13 +9,15 @@ import com.kuronami.ricetomeetyou.client.WashokuEffectTooltip;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -23,19 +25,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** インベントリの効果ホバーに、和食 MOD の効果説明を添える。 */
 @Mixin(EffectRenderingInventoryScreen.class)
-public abstract class EffectTooltipMixin {
+public abstract class EffectTooltipMixin<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
 
-    @Shadow
-    protected int leftPos;
-
-    @Shadow
-    protected int topPos;
-
-    @Shadow
-    protected int imageWidth;
-
-    @Shadow
-    protected int width;
+    protected EffectTooltipMixin(T menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+    }
 
     /** 同じ描画でコンパクト表示のツールチップへ説明を足したか。広い表示の描画と二重にならないようにする。 */
     private static boolean riceToMeetYou$compactDescriptionAdded;

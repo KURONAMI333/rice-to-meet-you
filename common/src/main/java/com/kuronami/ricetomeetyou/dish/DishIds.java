@@ -13,9 +13,16 @@ import java.util.List;
  */
 public final class DishIds {
 
-    /** タグ dishes と同じ 133 品。 */
+    /** タグ dishes と同じ 177 品。 */
     public static final List<String> ALL = List.of(
             "salmon_nigiri", "matcha", "tonkotsu_ramen", "miso_ramen",
+            "shoyu_ramen", "shio_ramen", "tsukemen", "ichiran_ramen",
+            "jiro_ramen", "kake_soba", "kitsune_soba", "tanuki_soba",
+            "tempura_soba", "tsukimi_soba", "wakame_soba", "zaru_soba",
+            "ten_zaru", "kake_udon", "kitsune_udon", "tanuki_udon",
+            "tempura_udon", "tsukimi_udon", "wakame_udon", "kamaage_udon",
+            "kamatama_udon", "bukkake_udon", "niku_udon", "niku_soba",
+            "chikuwa_ten_udon", "chikuwa_ten_soba",
             "shrimp_tempura", "tempura_don", "yakitori_momo", "salt_grilled_salmon",
             "tuna_akami_nigiri", "tuna_toro_nigiri", "salt_onigiri", "salmon_onigiri",
             "sanshoku_dango", "daifuku", "sashimi", "kaisendon",
@@ -48,7 +55,12 @@ public final class DishIds {
             "warabi_mochi",
             "salted_edamame", "takenoko_gohan", "buri_daikon", "tai_meshi",
             "asari_sake_mushi", "grilled_scallop", "uni_don", "kasu_jiru",
-            "kinako_mochi", "hojicha_latte", "negi_gyutan_don", "cheese_yaki_onigiri"
+            "kinako_mochi", "hojicha_latte", "negi_gyutan_don", "cheese_yaki_onigiri",
+            "sukiyaki", "shabu_shabu", "wagyu_garlic_steak", "wagyu_steak_don",
+            "karaage", "shogayaki", "gyoza", "yakisoba",
+            "nikujaga", "oden", "ebi_fry", "korokke",
+            "harakomeshi", "hitsumabushi", "wasabi_don", "matcha_strawberry_parfait",
+            "yuba_ankake_don", "mentai_mochi_cheese"
     );
 
     /** 料理の一覧には入らないが、MOD が食物として登録する材料・中間食材（{@link IngredientFoods} と同期）。 */

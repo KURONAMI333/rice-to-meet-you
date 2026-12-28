@@ -1,0 +1,13 @@
+{
+  "type": "rice_to_meet_you:pan",
+  "ingredients": [
+    { "item": "rice_to_meet_you:marbled_beef" },
+    { "tag": "rice_to_meet_you:garlic" },
+    { "item": "rice_to_meet_you:wasabi" }
+  ],
+  "water": 0,
+  "result": { "id": "rice_to_meet_you:wagyu_garlic_steak", "count": 1 },
+  "duration": 300,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

@@ -52,4 +52,11 @@ public class VesselBlockEntity extends ServingVesselBlockEntity implements WorkS
             MatchaMixing.finish(this, quality);
         }
     }
+
+    //? if >=1.21.11 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        dropContents();
+    }
+    *///?}
 }

@@ -6,6 +6,7 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
 import com.kuronami.ricetomeetyou.prep.PrepTableBlockEntity;
+import com.kuronami.ricetomeetyou.register.ModParticles;
 import com.kuronami.ricetomeetyou.serving.ServingVesselBlockEntity;
 import com.kuronami.ricetomeetyou.work.HandWorkMotion;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
@@ -119,7 +120,7 @@ public final class CookingWorkParticles {
                 if ((ticks & 1L) == 0L) {
                     int count = 1 + RANDOM.nextInt(2);
                     for (int i = 0; i < count; i++) {
-                        level.addParticle(ParticleTypes.SNOWFLAKE,
+                        level.addParticle(ModParticles.WASHOKU_ICE_FLAKE.get(),
                                 pos.getX() + 0.5D + spread(0.14D),
                                 topY + 0.02D,
                                 pos.getZ() + 0.5D + spread(0.14D),
@@ -146,7 +147,7 @@ public final class CookingWorkParticles {
                         double bladeY = pos.getY() + 7.5D / 16.0D - 0.02D;
                         int count = 1 + RANDOM.nextInt(2);
                         for (int i = 0; i < count; i++) {
-                            level.addParticle(ParticleTypes.SNOWFLAKE,
+                            level.addParticle(ModParticles.WASHOKU_ICE_FLAKE.get(),
                                     pos.getX() + 0.5D + spread(0.08D),
                                     bladeY,
                                     pos.getZ() + 0.5D + spread(0.08D),
@@ -155,11 +156,11 @@ public final class CookingWorkParticles {
                     }
                 } else if (kind == DeviceKind.STONE_MILL) {
                     if (ticks % 4L == 0L) {
-                        level.addParticle(ParticleTypes.CLOUD,
+                        level.addParticle(ModParticles.WASHOKU_FLOUR_DUST.get(),
                                 pos.getX() + 0.5D + spread(0.10D),
                                 topY + 0.02D,
                                 pos.getZ() + 0.5D + spread(0.10D),
-                                0.0D, 0.010D, 0.0D);
+                                spread(0.008D), 0.010D, spread(0.008D));
                     }
                 }
             }
@@ -204,21 +205,33 @@ public final class CookingWorkParticles {
         } else if (turnArmed) {
             turnArmed = false;
             int count = 1 + RANDOM.nextInt(2);
-            for (int i = 0; i < count; i++) {
-                level.addParticle(ParticleTypes.SMOKE,
-                        pos.getX() + 0.5D + spread(spreadXZ),
-                        topY + 0.02D,
-                        pos.getZ() + 0.5D + spread(spreadXZ),
-                        spread(0.008D),
-                        0.018D + RANDOM.nextDouble() * 0.012D,
-                        spread(0.008D));
-            }
-            if (kind == DeviceKind.GRILL && RANDOM.nextInt(3) == 0) {
-                level.addParticle(ParticleTypes.FLAME,
-                        pos.getX() + 0.5D + spread(0.14D),
-                        topY,
-                        pos.getZ() + 0.5D + spread(0.14D),
-                        0.0D, 0.012D, 0.0D);
+            if (kind == DeviceKind.GRILL) {
+                for (int i = 0; i < count; i++) {
+                    level.addParticle(ModParticles.WASHOKU_EMBER.get(),
+                            pos.getX() + 0.5D + spread(spreadXZ),
+                            topY + 0.02D,
+                            pos.getZ() + 0.5D + spread(spreadXZ),
+                            spread(0.008D),
+                            0.018D + RANDOM.nextDouble() * 0.012D,
+                            spread(0.008D));
+                }
+                if (RANDOM.nextInt(3) == 0) {
+                    level.addParticle(ParticleTypes.FLAME,
+                            pos.getX() + 0.5D + spread(0.14D),
+                            topY,
+                            pos.getZ() + 0.5D + spread(0.14D),
+                            0.0D, 0.012D, 0.0D);
+                }
+            } else {
+                for (int i = 0; i < count; i++) {
+                    level.addParticle(ModParticles.WASHOKU_STEAM.get(),
+                            pos.getX() + 0.5D + spread(spreadXZ),
+                            topY + 0.02D,
+                            pos.getZ() + 0.5D + spread(spreadXZ),
+                            spread(0.006D),
+                            0.015D + RANDOM.nextDouble() * 0.010D,
+                            spread(0.006D));
+                }
             }
         }
     }
@@ -244,22 +257,22 @@ public final class CookingWorkParticles {
                             0.06D + RANDOM.nextDouble() * 0.05D,
                             spread(0.05D));
                 }
-                level.addParticle(ParticleTypes.CLOUD,
+                level.addParticle(ModParticles.WASHOKU_SIMMER_BUBBLE.get(),
                         pos.getX() + 0.5D + spread(0.12D),
-                        surfaceY + 0.10D,
+                        surfaceY + 0.05D,
                         pos.getZ() + 0.5D + spread(0.12D),
                         0.0D, 0.015D, 0.0D);
             }
-        } else if (kind == DeviceKind.FRYER && ticks % 5L == 0L) {
+        } else if (kind == DeviceKind.FRYER && ticks % 4L == 0L) {
             double surfaceY = pos.getY() + DeviceRenderMath.surfaceY(
                     DeviceRenderMath.FRYER, device.fluidAmount(), device.waterCapacity()) + 0.01D;
-            level.addParticle(ParticleTypes.BUBBLE_POP,
-                    pos.getX() + 0.5D + spread(0.28D),
+            level.addParticle(ModParticles.WASHOKU_OIL_SPARK.get(),
+                    pos.getX() + 0.5D + spread(0.24D),
                     surfaceY,
-                    pos.getZ() + 0.5D + spread(0.28D),
-                    0.0D, 0.02D, 0.0D);
+                    pos.getZ() + 0.5D + spread(0.24D),
+                    spread(0.018D), 0.03D + RANDOM.nextDouble() * 0.02D, spread(0.018D));
             if (RANDOM.nextInt(4) == 0) {
-                level.addParticle(ParticleTypes.CLOUD,
+                level.addParticle(ModParticles.WASHOKU_STEAM.get(),
                         pos.getX() + 0.5D + spread(0.16D),
                         surfaceY + 0.10D,
                         pos.getZ() + 0.5D + spread(0.16D),

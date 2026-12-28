@@ -31,8 +31,46 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
 }
 
+val kgJarPath = rootProject.file("../release-jars/kuronami_guide-2.2.0+forge-1.20.1.jar")
+val kgLocalRepo = layout.buildDirectory.dir("kg-maven").get().asFile
+val kgGroup = "com.kuronami.guide"
+val kgArtifact = "kuronami_guide"
+val kgVersion = kgJarPath.name.removeSuffix(".jar").replace(Regex("[^A-Za-z0-9._-]"), "-")
+if (kgJarPath.isFile) {
+    // legacyforge は flat な FileCollectionDependency を remap しないため、
+    // ローカル Maven に置いて remap パイプラインへ乗せる (dev 実行時のみ)。
+    val moduleDir = File(kgLocalRepo, "${kgGroup.replace('.', '/')}/$kgArtifact/$kgVersion")
+    val repoJar = File(moduleDir, "$kgArtifact-$kgVersion.jar")
+    val repoPom = File(moduleDir, "$kgArtifact-$kgVersion.pom")
+    if (!repoJar.exists() || repoJar.length() != kgJarPath.length() || repoJar.lastModified() < kgJarPath.lastModified()) {
+        moduleDir.mkdirs()
+        kgJarPath.copyTo(repoJar, overwrite = true)
+    }
+    if (!repoPom.exists()) {
+        repoPom.writeText(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                "<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n" +
+                "  <modelVersion>4.0.0</modelVersion>\n" +
+                "  <groupId>$kgGroup</groupId>\n" +
+                "  <artifactId>$kgArtifact</artifactId>\n" +
+                "  <version>$kgVersion</version>\n" +
+                "  <packaging>jar</packaging>\n" +
+                "</project>\n"
+        )
+    }
+}
+
 repositories {
     mavenCentral()
+    maven("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/") {
+        content {
+            includeGroup("software.bernie.geckolib")
+            includeGroup("com.eliotlash.mclib")
+        }
+    }
+    if (kgJarPath.isFile) {
+        maven { url = uri(kgLocalRepo) }
+    }
     maven("https://maven.blamejared.com") {
         content { includeGroup("mezz.jei") }
     }
@@ -87,6 +125,11 @@ mixin {
 }
 
 dependencies {
+    modImplementation("software.bernie.geckolib:geckolib-forge-1.20.1:4.8.6")
+    modCompileOnly("software.bernie.geckolib:geckolib-forge-1.20.1:4.8.6")
+    if (kgJarPath.isFile) {
+        add("modImplementation", "$kgGroup:$kgArtifact:$kgVersion")
+    }
     compileOnly("org.jetbrains:annotations:24.1.0")
     annotationProcessor("org.spongepowered:mixin:0.8.5-SNAPSHOT:processor")
     // JEI の API だけをコンパイル時に参照する (実行時は JEI 導入者だけが持つ)。

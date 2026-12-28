@@ -44,16 +44,16 @@ public final class Shitatsuzumi {
         }
     }
 
-    /** 舌鼓が決まった瞬間の華やかさ。周囲へ舞う花びらと輝きを重ねる。 */
+    /** 舌鼓が決まった瞬間の華やかさ。周囲へ舞う花びらと輝きを重ねる（画面中央は塞がない）。 */
     private static void playFlourish(ServerLevel level, double x, double y, double z) {
         for (int i = 0; i < 8; i++) {
             double angle = Math.PI * 2.0D * i / 8.0D;
             double px = x + Math.cos(angle) * 0.9D;
             double pz = z + Math.sin(angle) * 0.9D;
-            level.sendParticles(ParticleTypes.CHERRY_LEAVES, px, y, pz, 3,
+            level.sendParticles(ParticleTypes.CHERRY_LEAVES, px, y, pz, 2,
                     0.1D, 0.2D, 0.1D, 0.01D);
-            level.sendParticles(ParticleTypes.WAX_ON, px, y, pz, 2,
-                    0.1D, 0.2D, 0.1D, 0.01D);
+            level.sendParticles(ModParticles.WASHOKU_LIPSMACK_SPARK.get(), px, y, pz, 1,
+                    0.08D, 0.15D, 0.08D, 0.01D);
         }
     }
 }

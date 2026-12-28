@@ -435,6 +435,8 @@ public final class ModItems {
     public static final RegistryHolder<Item> ZENZAI = ITEMS.register("zenzai", () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> SANPOU = ITEMS.register("sanpou",
             () -> new BlockItem(ModBlocks.SANPOU.get(), BlockItemProperties.of()));
+    public static final RegistryHolder<Item> DONABE = ITEMS.register("donabe",
+            () -> new BlockItem(ModBlocks.DONABE.get(), BlockItemProperties.of()));
     public static final RegistryHolder<Item> SASHIMI_PIECE = ITEMS.register("sashimi_piece",
             () -> new Item(IngredientFoods.apply("sashimi_piece", new Item.Properties())));
     public static final RegistryHolder<Item> SASHIMI = ITEMS.register("sashimi",
@@ -530,57 +532,57 @@ public final class ModItems {
 
     // P3-C: 0.3 の料理26品
     public static final RegistryHolder<Item> SHOYU_RAMEN = ITEMS.register("shoyu_ramen",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> SHIO_RAMEN = ITEMS.register("shio_ramen",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> TSUKEMEN = ITEMS.register("tsukemen",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> ICHIRAN_RAMEN = ITEMS.register("ichiran_ramen",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> JIRO_RAMEN = ITEMS.register("jiro_ramen",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> KAKE_SOBA = ITEMS.register("kake_soba",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> KITSUNE_SOBA = ITEMS.register("kitsune_soba",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> TANUKI_SOBA = ITEMS.register("tanuki_soba",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> TEMPURA_SOBA = ITEMS.register("tempura_soba",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> TSUKIMI_SOBA = ITEMS.register("tsukimi_soba",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> WAKAME_SOBA = ITEMS.register("wakame_soba",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> ZARU_SOBA = ITEMS.register("zaru_soba",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> TEN_ZARU = ITEMS.register("ten_zaru",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> KAKE_UDON = ITEMS.register("kake_udon",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> KITSUNE_UDON = ITEMS.register("kitsune_udon",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> TANUKI_UDON = ITEMS.register("tanuki_udon",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> TEMPURA_UDON = ITEMS.register("tempura_udon",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> TSUKIMI_UDON = ITEMS.register("tsukimi_udon",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> WAKAME_UDON = ITEMS.register("wakame_udon",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> KAMAAGE_UDON = ITEMS.register("kamaage_udon",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> KAMATAMA_UDON = ITEMS.register("kamatama_udon",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> BUKKAKE_UDON = ITEMS.register("bukkake_udon",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> NIKU_UDON = ITEMS.register("niku_udon",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> NIKU_SOBA = ITEMS.register("niku_soba",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> CHIKUWA_TEN_UDON = ITEMS.register("chikuwa_ten_udon",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> CHIKUWA_TEN_SOBA = ITEMS.register("chikuwa_ten_soba",
-            () -> new Item(new Item.Properties()));
+            () -> new DishItem(new Item.Properties()));
 
     // P4-A: 0.4 の原材料と中間品
     public static final RegistryHolder<Item> SAUCE_BASE = ITEMS.register("sauce_base",
@@ -886,6 +888,68 @@ public final class ModItems {
             () -> new DishItem(new Item.Properties()));
     public static final RegistryHolder<Item> CHEESE_YAKI_ONIGIRI = ITEMS.register("cheese_yaki_onigiri",
             () -> new DishItem(new Item.Properties()));
+
+    // 0.2.0 和食 18 品
+    public static final RegistryHolder<Item> SUKIYAKI = ITEMS.register("sukiyaki",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> SHABU_SHABU = ITEMS.register("shabu_shabu",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> WAGYU_GARLIC_STEAK = ITEMS.register("wagyu_garlic_steak",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> WAGYU_STEAK_DON = ITEMS.register("wagyu_steak_don",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> KARAAGE = ITEMS.register("karaage",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> SHOGAYAKI = ITEMS.register("shogayaki",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> GYOZA = ITEMS.register("gyoza",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> YAKISOBA = ITEMS.register("yakisoba",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> NIKUJAGA = ITEMS.register("nikujaga",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> ODEN = ITEMS.register("oden",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> EBI_FRY = ITEMS.register("ebi_fry",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> KOROKKE = ITEMS.register("korokke",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> HARAKOMESHI = ITEMS.register("harakomeshi",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> HITSUMABUSHI = ITEMS.register("hitsumabushi",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> WASABI_DON = ITEMS.register("wasabi_don",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> MATCHA_STRAWBERRY_PARFAIT = ITEMS.register("matcha_strawberry_parfait",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> YUBA_ANKAKE_DON = ITEMS.register("yuba_ankake_don",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> MENTAI_MOCHI_CHEESE = ITEMS.register("mentai_mochi_cheese",
+            () -> new DishItem(new Item.Properties()));
+
+    // 0.2.0 下ごしらえ中間品
+    public static final RegistryHolder<Item> SUKIYAKI_PREP = ITEMS.register("sukiyaki_prep",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SHABU_PREP = ITEMS.register("shabu_prep",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SEASONED_CHICKEN = ITEMS.register("seasoned_chicken",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_GYOZA = ITEMS.register("raw_gyoza",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> NIKUJAGA_PREP = ITEMS.register("nikujaga_prep",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> ODEN_PREP = ITEMS.register("oden_prep",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> BREADED_SHRIMP = ITEMS.register("breaded_shrimp",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> RAW_KOROKKE = ITEMS.register("raw_korokke",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryHolder<Item> SALMON_RICE = ITEMS.register("salmon_rice",
+            () -> new Item(IngredientFoods.apply("salmon_rice", new Item.Properties())));
+    public static final RegistryHolder<Item> MATCHA_KANTEN = ITEMS.register("matcha_kanten",
+            () -> new Item(IngredientFoods.apply("matcha_kanten", new Item.Properties())));
+    public static final RegistryHolder<Item> YUBA_ANKAKE = ITEMS.register("yuba_ankake",
+            () -> new Item(IngredientFoods.apply("yuba_ankake", new Item.Properties())));
 
     // 和食の料理帳（Kuronami's Guide 連携のガイドブック。未導入時は案内だけ出す）
     public static final RegistryHolder<Item> WASHOKU_GUIDE = ITEMS.register("washoku_guide",

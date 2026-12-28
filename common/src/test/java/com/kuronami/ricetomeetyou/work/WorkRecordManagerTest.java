@@ -320,6 +320,108 @@ class WorkRecordManagerTest {
     }
 
     @Test
+    void stoppingOneWorkKeepsPoseWhileAnotherWorkIsActive() {
+        UUID worker = UUID.randomUUID();
+        BlockPos other = new BlockPos(80, 2, 2);
+        StubSite site = new StubSite();
+        List<UUID> stopped = new ArrayList<>();
+        WorkRecordManager.setStopListener(stopped::add);
+        try {
+            WorkRecordManager.start(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+            WorkRecordManager.start(worker, other, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+            WorkRecordManager.discard(worker, POS);
+            assertFalse(stopped.contains(worker), "must keep pose while the other work is active");
+            WorkRecordManager.discard(worker, other);
+            assertTrue(stopped.contains(worker), "must send STOP when no work remains");
+        } finally {
+            WorkRecordManager.setStopListener(null);
+        }
+    }
+
+    @Test
+    void expirySendsStopAndClearsStuckPose() {
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        List<UUID> stopped = new ArrayList<>();
+        WorkRecordManager.setStopListener(stopped::add);
+        try {
+            WorkRecordManager.start(worker, POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP);
+            WorkRecordManager.purgeExpired(System.currentTimeMillis() + WorkRecordManager.RECORD_TIMEOUT_MILLIS + 1L);
+            assertTrue(stopped.contains(worker), "expired work must send STOP");
+        } finally {
+            WorkRecordManager.setStopListener(null);
+        }
+    }
+
+    @Test
+    void sharedCompletionSendsStopToTheOnlyWorker() {
+        BlockPos pos = new BlockPos(84, 2, 2);
+        Vec3 near = new Vec3(84.5, 2.0, 2.5);
+        UUID worker = UUID.randomUUID();
+        StubSite site = new StubSite();
+        List<UUID> stopped = new ArrayList<>();
+        WorkRecordManager.setStopListener(stopped::add);
+        try {
+            WorkRecordManager.startShared(worker, pos, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+            var outcome = WorkRecordManager.completeShared(worker, near, pos,
+                    List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), site);
+            assertEquals(WorkResult.COMPLETED, outcome.result());
+            assertTrue(stopped.contains(worker), "shared completion must send STOP");
+        } finally {
+            WorkRecordManager.setStopListener(null);
+        }
+    }
+
+    @Test
+    void sharedCompletionSendsStopToBothWorkers() {
+        BlockPos pos = new BlockPos(88, 2, 2);
+        Vec3 near = new Vec3(88.5, 2.0, 2.5);
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        StubSite site = new StubSite();
+        List<UUID> stopped = new ArrayList<>();
+        WorkRecordManager.setStopListener(stopped::add);
+        try {
+            WorkRecordManager.startShared(first, pos, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+            WorkRecordManager.startShared(second, pos, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+            var pending = WorkRecordManager.completeShared(first, near, pos,
+                    List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), site);
+            assertEquals(WorkResult.PENDING, pending.result());
+            assertTrue(stopped.contains(first), "finished worker must get STOP while waiting for the other");
+            var done = WorkRecordManager.completeShared(second, near, pos,
+                    List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), site);
+            assertEquals(WorkResult.COMPLETED, done.result());
+            assertTrue(stopped.contains(first), "finished worker must have STOP");
+            assertTrue(stopped.contains(second), "last worker must get STOP");
+        } finally {
+            WorkRecordManager.setStopListener(null);
+        }
+    }
+
+    @Test
+    void sharedCompletionAfterPartnerLeavesSendsStopToRemainingWorker() {
+        BlockPos pos = new BlockPos(92, 2, 2);
+        Vec3 near = new Vec3(92.5, 2.0, 2.5);
+        UUID stays = UUID.randomUUID();
+        UUID leaves = UUID.randomUUID();
+        StubSite site = new StubSite();
+        List<UUID> stopped = new ArrayList<>();
+        WorkRecordManager.setStopListener(stopped::add);
+        try {
+            WorkRecordManager.startShared(stays, pos, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+            WorkRecordManager.startShared(leaves, pos, RECIPE, site.currentMaterials(), HandWorkType.POUND);
+            WorkRecordManager.onDisconnect(leaves);
+            assertTrue(stopped.contains(leaves), "leaving worker must get STOP");
+            var done = WorkRecordManager.completeShared(stays, near, pos,
+                    List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), site);
+            assertEquals(WorkResult.COMPLETED, done.result());
+            assertTrue(stopped.contains(stays), "remaining worker must get STOP");
+        } finally {
+            WorkRecordManager.setStopListener(null);
+        }
+    }
+
+    @Test
     void autoPathProducesRegular() {
         StubSite site = new StubSite();
         var outcome = WorkRecordManager.auto(POS, RECIPE, site.currentMaterials(), HandWorkType.GRIP, site);

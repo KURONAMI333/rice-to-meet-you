@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "tag": "rice_to_meet_you:daikon" },
+    { "item": "rice_to_meet_you:chikuwa" },
+    { "tag": "rice_to_meet_you:eggs" }
+  ],
+  "result": {
+    "id": "rice_to_meet_you:oden_prep",
+    "count": 1
+  }
+}

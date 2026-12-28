@@ -47,12 +47,18 @@ public final class WarmDishCatalog {
             "yaki_onigiri", "cheese_yaki_onigiri", "yaki_mochi", "kinako_mochi", "taiyaki",
             "okonomiyaki", "kabayaki", "katsu_toji", "isobe_yaki", "tamagoyaki", "chikuwa_tempura",
             "salted_edamame", "buri_daikon", "asari_sake_mushi", "grilled_scallop",
+            // 0.2.0 の和食（冷製の抹茶いちごパフェは下の COLD_IDS）
+            "sukiyaki", "shabu_shabu", "wagyu_garlic_steak", "wagyu_steak_don",
+            "karaage", "shogayaki", "gyoza", "yakisoba", "nikujaga", "oden",
+            "ebi_fry", "korokke", "harakomeshi", "hitsumabushi", "wasabi_don",
+            "yuba_ankake_don", "mentai_mochi_cheese",
             // 飲み物
             "matcha", "green_tea", "hojicha", "genmaicha", "amazake", "hojicha_latte", "hot_water");
 
     /** 温かい料理候補だが、冷製として扱うもの。 */
     private static final Set<String> COLD_IDS = Set.of(
-            "zaru_soba", "ten_zaru", "bukkake_udon");
+            "zaru_soba", "ten_zaru", "bukkake_udon",
+            "matcha_strawberry_parfait");
 
     private WarmDishCatalog() {
     }

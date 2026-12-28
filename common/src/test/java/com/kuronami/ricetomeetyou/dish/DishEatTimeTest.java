@@ -72,7 +72,11 @@ class DishEatTimeTest {
         assertEquals(EXPECTED_SECONDS, consumable.consumeSeconds(), 1.0E-6F, "consume_seconds");
         assertEquals(EXPECTED_TICKS, consumable.consumeTicks(), "consume_seconds を tick に直した値");
         assertEquals(net.minecraft.world.item.ItemUseAnimation.EAT, consumable.animation(), "animation");
-        assertEquals(net.minecraft.sounds.SoundEvents.GENERIC_EAT, consumable.sound(), "sound");
+        Object sound = consumable.sound();
+        Object expectedSound = sound instanceof java.util.Optional<?>
+                ? java.util.Optional.of(net.minecraft.sounds.SoundEvents.GENERIC_EAT)
+                : net.minecraft.sounds.SoundEvents.GENERIC_EAT;
+        assertEquals(expectedSound, sound, "sound");
         assertTrue(consumable.hasConsumeParticles(), "has_consume_particles");
         assertTrue(consumable.onConsumeEffects().isEmpty(),
                 "1.21.1 の FoodProperties は食べた時の効果を持たない（効果は DishEffects が付ける）");
@@ -163,6 +167,28 @@ class DishEatTimeTest {
             }
         }
         assertEquals(List.of(), notRegistered, "ModItems に登録されていない品");
+
+        // DishIds.ALL の全品が ModItems で DishItem として登録され、P3cDishes の 26 品も含まれること。
+        Set<String> dishItemIds = new LinkedHashSet<>();
+        Matcher dishItemMatcher = Pattern.compile(
+                "ITEMS\\.register\\(\"([a-z0-9_]+)\",\\s*\\(\\)\\s*->\\s*new\\s+DishItem\\(").matcher(items);
+        while (dishItemMatcher.find()) {
+            dishItemIds.add(dishItemMatcher.group(1));
+        }
+        List<String> nonDishItems = new ArrayList<>();
+        for (String id : DishIds.ALL) {
+            if (!dishItemIds.contains(id)) {
+                nonDishItems.add(id);
+            }
+        }
+        assertEquals(List.of(), nonDishItems, "ModItems で DishItem になっていない料理");
+        Set<String> allDishSet = new LinkedHashSet<>(DishIds.ALL);
+        List<String> missingP3c = P3cDishes.ALL.stream()
+                .map(FixedDish::id)
+                .map(id -> id.startsWith(MODID + ":") ? id.substring(MODID.length() + 1) : id)
+                .filter(id -> !allDishSet.contains(id))
+                .toList();
+        assertEquals(List.of(), missingP3c, "P3cDishes のうち DishIds.ALL から漏れている品");
 
         String crops = Files.readString(
                 commonRoot().resolve("src/main/java/com/kuronami/ricetomeetyou/world/ModCrops.java"),
