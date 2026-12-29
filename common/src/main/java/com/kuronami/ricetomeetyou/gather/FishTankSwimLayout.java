@@ -7,32 +7,34 @@ import net.minecraft.core.BlockPos;
 
 /**
  * 連結生け簀クラスター全体を使った原寸大（wild 1.0x 基準）遊泳レイアウト計算。
- * 単一セル閉じ込め・過度な縮小を排し、連結水槽の横幅・奥行・高さ全体を使って
- * 魚体がガラスや底砂・水面へ突き抜けない安全な軌道と進行方向（頭側 -Z）を算出する。
+ * 全魚種・全回転角 {@code yaw} において、魚体の前後半長・左右半幅がガラス内壁・底砂川石・
+ * 水面のいずれにも突き抜けない厳密な幾何クランプを保証する。
  */
 public final class FishTankSwimLayout {
 
-    /** ガラス壁の内側安全余白（枠厚 1.5px = 0.094 ブロックの内側）。 */
-    private static final float WALL_MARGIN = 0.10F;
-    /** 2px 底砂（0.125）より上で、魚体底が砂へ埋まらないアンカー下限。 */
-    private static final float Y_MIN_OFFSET = 0.40F;
-    /** 水面（0.89）より下で、背びれが水面へ突き抜けないアンカー上限（1段水槽時）。 */
-    private static final float Y_MAX_OFFSET = 0.52F;
-    /** 2段以上の水槽での上層アンカー上限。 */
-    private static final float Y_MAX_TALL_OFFSET = 0.56F;
-    /** 最小表示倍率（極狭 1x1 水槽の最終安全下限）。 */
-    private static final float MIN_SCALE = 0.45F;
-    /** 最大表示倍率（トロフィー級個体の上限）。 */
+    /** ガラス内面（0.059）および外枠内縁（1.52px = 0.095 ブロック）より内側を保つ厳密な安全余白。 */
+    public static final float WALL_MARGIN = 0.095F;
+    /** 2px 底砂（0.125）＋川石（0.16）より十分上を保つアンカー下限（FishTankGeoProxy OFFSET_Y=-0.84 基準）。 */
+    private static final float Y_MIN_OFFSET = 0.48F;
+    /** 背高魚種（マグロ・タイ等、背びれ +0.36）が水面 0.89 を超えない 1 段水槽上限。 */
+    private static final float Y_MAX_TALL_FIN_OFFSET = 0.53F;
+    /** 低体高魚種（ウナギ・エビ・タコ・サバ等）が水柱を広く使える 1 段水槽上限。 */
+    private static final float Y_MAX_SLIM_OFFSET = 0.60F;
+    /** 2 段以上の水槽での上層アンカー上限。 */
+    private static final float Y_MAX_MULTI_TIER_OFFSET = 0.66F;
+    /** 極狭 1x1 水槽の最小倍率安全下限。 */
+    private static final float MIN_SCALE = 0.42F;
+    /** トロフィー個体の最大倍率上限。 */
     private static final float MAX_SCALE = 1.40F;
 
     private FishTankSwimLayout() {
     }
 
-    /** 生け簀内の1尾の描画姿勢（origin ブロック原点からの相対座標・ラジアン Y 回転・倍率）。 */
+    /** 生け簀内の 1 尾の描画姿勢（origin ブロック原点からの相対座標・ラジアン Y 回転・倍率）。 */
     public record SwimPose(double x, double y, double z, float yaw, float scale) {
     }
 
-    /** 連結水域の相対バウンディングボックス。 */
+    /** 連結水域の軸並行バウンディングボックス。 */
     public record Bounds(int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {
         public int spanX() {
             return (this.maxX - this.minX) + 1;
@@ -62,25 +64,45 @@ public final class FishTankSwimLayout {
         return pos.equals(min);
     }
 
-    /** 魚種モデルの半長（scale=1.0 時の前後最大半径、ブロック単位）。 */
+    /** 魚種モデルの前後半長（scale=1.0 時、geo 実測最大半径、ブロック単位）。 */
     public static float halfLength(FishSpecies species) {
         return switch (species) {
-            case TUNA -> 0.78F;
-            case EEL -> 0.66F;
-            case YELLOWTAIL -> 0.60F;
-            case OCTOPUS, SHRIMP -> 0.50F;
-            default -> 0.54F;
+            case TUNA -> 0.82F;
+            case EEL -> 0.72F;
+            case YELLOWTAIL -> 0.64F;
+            case OCTOPUS, SHRIMP -> 0.54F;
+            default -> 0.58F;
         };
     }
 
-    /** 魚種モデルの半幅（scale=1.0 時の左右最大半径、ブロック単位）。 */
+    /** 魚種モデルの左右半幅（scale=1.0 時、geo 実測最大半径、ブロック単位）。 */
     public static float halfWidth(FishSpecies species) {
         return switch (species) {
-            case TUNA -> 0.34F;
-            case OCTOPUS -> 0.20F;
+            case TUNA -> 0.38F;
+            case OCTOPUS -> 0.22F;
             case SHRIMP -> 0.14F;
             case EEL -> 0.12F;
-            default -> 0.24F;
+            default -> 0.26F;
+        };
+    }
+
+    /** 魚種モデルの背びれ上端オフセット（scale=1.0 時、FishTankGeoProxy 補正後）。 */
+    public static float topExtent(FishSpecies species) {
+        return switch (species) {
+            case TUNA, SEA_BREAM -> 0.36F;
+            case YELLOWTAIL, OCTOPUS -> 0.23F;
+            case BONITO, MACKEREL -> 0.17F;
+            case SHRIMP -> 0.05F;
+            case EEL -> -0.08F;
+        };
+    }
+
+    /** 魚種モデルの腹側下端オフセット（scale=1.0 時、正値＝アンカーより下の張り出し量）。 */
+    public static float bottomExtent(FishSpecies species) {
+        return switch (species) {
+            case TUNA, OCTOPUS -> 0.27F;
+            case BONITO, MACKEREL, YELLOWTAIL -> 0.24F;
+            case SEA_BREAM, EEL, SHRIMP -> 0.21F;
         };
     }
 
@@ -107,22 +129,22 @@ public final class FishTankSwimLayout {
 
     /**
      * 野生魚と同一の {@code data.size()}（標準 1.0x 原寸大）を基本とし、
-     * 1x1 単独水槽など物理的に魚体が収まらない場合のみガラス内に収まる倍率へ最小限に補正する。
+     * どの向きへ旋回しても魚体がガラス内壁（{@link #WALL_MARGIN} 内側）に完全収容される上限倍率を返す。
+     * 奥行 2 ブロック以上の連結水槽（2x1x2 / 3x1x2 / 4x2x3 等）では全 8 魚種が 1.0x 原寸大となる。
      */
     public static float resolveScale(FishSizeData data, FishSpecies species, int spanX, int spanY, int spanZ) {
         float wild = Math.max(0.55F, Math.min(MAX_SCALE, data.size()));
-        float maxSpan = Math.max(spanX, spanZ) - (WALL_MARGIN * 2.0F);
-        float minSpan = Math.min(spanX, spanZ) - (WALL_MARGIN * 2.0F);
-        float byLong = (maxSpan * 0.48F) / halfLength(species);
-        float byWidth = (minSpan * 0.46F) / halfWidth(species);
-        float maxAllowed = Math.min(byLong, byWidth);
+        float minSpan = Math.min(spanX, spanZ);
+        float maxHalfExtent = Math.max(0.10F, (minSpan * 0.5F) - WALL_MARGIN);
+        float diagRadius = (float) Math.hypot(halfLength(species), halfWidth(species));
+        float maxAllowed = maxHalfExtent / diagRadius;
         return Math.max(MIN_SCALE, Math.min(wild, maxAllowed));
     }
 
     /**
      * クラスター水域全体を使った滑らかな楕円・往復遊泳姿勢を算出する。
      * GeckoLib 魚モデルはローカル {@code -Z} が頭側のため、速度ベクトル {@code (vx, vz)} に対し
-     * {@code atan2(-vx, -vz)} で常に頭を進行方向へ向ける。
+     * {@code atan2(-vx, -vz)} で常に頭を進行方向へ向け、最後に射影バウンディングで厳密クランプする。
      */
     public static SwimPose computePose(int index, int total, double timeTicks,
                                        FishSpecies species, FishSizeData data,
@@ -133,21 +155,23 @@ public final class FishTankSwimLayout {
         int spanZ = bounds.spanZ();
         float scale = resolveScale(data, species, spanX, spanY, spanZ);
 
-        float halfLen = halfLength(species) * scale;
-        float clearX = (spanZ >= 2 ? halfLen * 0.75F : halfLen * 0.90F) + WALL_MARGIN;
-        float clearZ = (spanX >= 2 ? halfLen * 0.75F : halfLen * 0.90F) + WALL_MARGIN;
+        double halfLen = halfLength(species) * scale;
+        double halfWid = halfWidth(species) * scale;
+
+        // 旋回中も頭・尾がガラスへ近づきすぎない厳密な軌道安全余白（halfLen * 1.05 + WALL_MARGIN）
+        double clearX = (halfLen * 1.05D) + WALL_MARGIN;
+        double clearZ = (halfLen * 1.05D) + WALL_MARGIN;
 
         double rx = Math.max(0.0D, (spanX * 0.5D) - clearX);
         double rz = Math.max(0.0D, (spanZ * 0.5D) - clearZ);
 
-        // 複数尾が同じ軌道に重ならないよう、黄金角と周回方向・速度差・レーン幅で分散させる
         int safeTotal = Math.max(1, total);
-        double laneScale = 0.72D + 0.28D * ((index % 3) / 2.0D);
+        double laneScale = 0.74D + 0.26D * ((index % 3) / 2.0D);
         double effRx = rx * laneScale;
         double effRz = rz * laneScale;
 
         double dir = (index % 2 == 0) ? 1.0D : -1.0D;
-        double speed = 0.026D + (index % 4) * 0.0045D;
+        double speed = 0.024D + (index % 4) * 0.004D;
         double phase = (timeTicks * speed * dir) + (index * 2.3999632D);
 
         double cx = ((bounds.minX() + bounds.maxX() + 1) * 0.5D) - origin.getX();
@@ -158,42 +182,56 @@ public final class FishTankSwimLayout {
         double vx;
         double vz;
         if (effRx >= 0.04D && effRz >= 0.04D) {
-            // 連結 2D 水槽（例: 3x1x2）：クラスター全域を滑らかな楕円周回
+            // 連結 2D 水槽：クラスター全域を滑らかな楕円周回
             x = cx + effRx * Math.cos(phase);
             z = cz + effRz * Math.sin(phase);
             vx = -effRx * Math.sin(phase) * dir;
             vz = effRz * Math.cos(phase) * dir;
         } else if (effRx >= 0.04D) {
-            // 細長い X 方向連結水槽（例: 3x1x1）：X 軸往復＋滑らかな折り返し
-            double turnZ = Math.min(0.06D, Math.max(0.02D, (spanZ * 0.5D) - (halfWidth(species) * scale) - WALL_MARGIN));
+            // 長辺 X 沿いの細長い楕円（例: 3x1x2 の原寸マグロ・3x1x1 の連結水槽）
+            double turnZ = Math.min(0.08D, Math.max(0.02D, (spanZ * 0.5D) - halfWid - WALL_MARGIN));
             x = cx + effRx * Math.cos(phase);
             z = cz + turnZ * Math.sin(phase);
             vx = -effRx * Math.sin(phase) * dir;
             vz = turnZ * Math.cos(phase) * dir;
         } else if (effRz >= 0.04D) {
-            // 細長い Z 方向連結水槽（例: 1x1x3）：Z 軸往復＋滑らかな折り返し
-            double turnX = Math.min(0.06D, Math.max(0.02D, (spanX * 0.5D) - (halfWidth(species) * scale) - WALL_MARGIN));
+            // 長辺 Z 沿いの細長い楕円（例: 2x1x3 の原寸マグロ・1x1x3 の連結水槽）
+            double turnX = Math.min(0.08D, Math.max(0.02D, (spanX * 0.5D) - halfWid - WALL_MARGIN));
             x = cx + turnX * Math.cos(phase);
             z = cz + effRz * Math.sin(phase);
             vx = -turnX * Math.sin(phase) * dir;
             vz = effRz * Math.cos(phase) * dir;
         } else {
-            // 1x1 単独水槽：中央付近でゆったり旋回（ガラス貫通なし）
-            double hoverR = 0.04D;
+            // 1x1 単独水槽：中央付近でゆったり旋回
+            double hoverR = Math.min(0.03D, Math.max(0.0D, (Math.min(spanX, spanZ) * 0.5D) - halfLen - WALL_MARGIN));
             x = cx + hoverR * Math.cos(phase);
             z = cz + hoverR * Math.sin(phase);
-            vx = -hoverR * Math.sin(phase) * dir;
-            vz = hoverR * Math.cos(phase) * dir;
+            vx = -Math.sin(phase) * dir;
+            vz = Math.cos(phase) * dir;
         }
 
         float yaw = (float) Math.atan2(-vx, -vz);
 
+        // 最終厳密クランプ：任意の yaw での射影半径 (extX, extZ) がガラス内壁 WALL_MARGIN の内側へ 1px もはみ出さない
+        double sinY = Math.abs(Math.sin(yaw));
+        double cosY = Math.abs(Math.cos(yaw));
+        double extX = (halfLen * sinY) + (halfWid * cosY);
+        double extZ = (halfLen * cosY) + (halfWid * sinY);
+        double minSafeX = (bounds.minX() - origin.getX()) + WALL_MARGIN + extX;
+        double maxSafeX = (bounds.maxX() + 1 - origin.getX()) - WALL_MARGIN - extX;
+        double minSafeZ = (bounds.minZ() - origin.getZ()) + WALL_MARGIN + extZ;
+        double maxSafeZ = (bounds.maxZ() + 1 - origin.getZ()) - WALL_MARGIN - extZ;
+        x = (minSafeX <= maxSafeX) ? Math.max(minSafeX, Math.min(maxSafeX, x)) : cx;
+        z = (minSafeZ <= maxSafeZ) ? Math.max(minSafeZ, Math.min(maxSafeZ, z)) : cz;
+
+        // 垂直安全帯：底砂・3D川石（0.16）へのめり込みゼロ、かつ背びれが水面（0.89）を突き破らない
         double yMin = (bounds.minY() - origin.getY()) + Y_MIN_OFFSET;
-        double yMax = (bounds.maxY() - origin.getY()) + (spanY >= 2 ? Y_MAX_TALL_OFFSET : Y_MAX_OFFSET);
+        double singleTierMax = (topExtent(species) >= 0.30F) ? Y_MAX_TALL_FIN_OFFSET : Y_MAX_SLIM_OFFSET;
+        double yMax = (bounds.maxY() - origin.getY()) + (spanY >= 2 ? Y_MAX_MULTI_TIER_OFFSET : singleTierMax);
         double laneY = (index + 0.5D) / safeTotal;
         double baseY = yMin + (yMax - yMin) * (0.20D + 0.60D * laneY);
-        double bobAmp = Math.min(0.07D, (yMax - yMin) * 0.25D);
-        double y = Math.max(yMin, Math.min(yMax, baseY + Math.sin(timeTicks * 0.035D + index * 1.7D) * bobAmp));
+        double bobAmp = Math.min(0.045D, (yMax - yMin) * 0.25D);
+        double y = Math.max(yMin, Math.min(yMax, baseY + Math.sin(timeTicks * 0.032D + index * 1.7D) * bobAmp));
 
         return new SwimPose(x, y, z, yaw, scale);
     }
