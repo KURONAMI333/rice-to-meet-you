@@ -65,17 +65,18 @@ class BlockVoxelShapeAuditTest {
     }
 
     @Test
-    void fishTankCapModelsResolveToTheFullCube() {
-        // 側面は1枚の板（厚み0）で、当たり判定用の立体を持たない。上下の蓋だけが立体。
-        for (String model : List.of("fish_tank_face_down", "fish_tank_face_up")) {
+    void fishTankModularModelsHaveValidElementsInsideTheBlock() {
+        for (String model : List.of("fish_tank", "fish_tank_bottom_sand", "fish_tank_rim_bottom",
+                "fish_tank_rim_top", "fish_tank_post", "fish_tank_glass_side")) {
             assertTrue(BlockModelVoxelShapes.hasElements(model), model + " has no usable elements");
-            assertBounds(model, new AABB(0, 0, 0, 1, 1, 1));
+            VoxelShape shape = BlockModelVoxelShapes.forModel(model);
+            assertFalse(shape.isEmpty(), model + " produced an empty shape");
+            AABB bounds = shape.bounds();
+            assertTrue(bounds.minX >= 0.0D && bounds.minY >= 0.0D && bounds.minZ >= 0.0D
+                            && bounds.maxX <= 1.0D && bounds.maxY <= 1.0D && bounds.maxZ <= 1.0D,
+                    model + " escapes the block: " + bounds);
         }
-        for (String model : List.of("fish_tank_side_closed", "fish_tank_side_open_l",
-                "fish_tank_side_open_r", "fish_tank_side_open_lr")) {
-            assertFalse(BlockModelVoxelShapes.hasElements(model),
-                    model + " should be a single zero-thickness plane");
-        }
+        assertBounds("fish_tank", new AABB(0, 0, 0, 1, 1, 1));
     }
 
     @Test

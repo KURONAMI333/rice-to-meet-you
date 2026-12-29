@@ -54,9 +54,9 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public final class FishTankGeoProxy {
 
     private static final int MAX_STATES = 256;
-    /** GeoObjectRenderer の (0.5, 0.51, 0.5) 平行移動を打ち消し、魚体中心を基準点へ揃えるオフセット。 */
+    /** GeoObjectRenderer の (0.5, 0.51, 0.5) 平行移動を打ち消し、原寸魚体の上下中心を水柱中央へ揃えるオフセット。 */
     private static final double OFFSET_X = -0.5D;
-    private static final double OFFSET_Y = -0.69D;
+    private static final double OFFSET_Y = -0.84D;
     private static final double OFFSET_Z = -0.5D;
 
     private static final Map<String, FishAnimatable> STATES = new LinkedHashMap<>(32, 0.75F, true) {

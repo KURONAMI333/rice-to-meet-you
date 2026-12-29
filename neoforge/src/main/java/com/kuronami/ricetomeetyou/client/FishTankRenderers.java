@@ -4,7 +4,9 @@ import com.kuronami.ricetomeetyou.compat.gecko.FishTankGeoProxy;
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
+import com.kuronami.ricetomeetyou.gather.FishTankBlock;
 import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
+import com.kuronami.ricetomeetyou.gather.FishTankSwimLayout;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -32,12 +34,17 @@ import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 //? if <26.4 {
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 //?}
 
-/** 生け簀の窓から見える水面と泳ぐ魚（描画だけ。実体は湧かせない）。 */
+/** 生け簀の水面と、連結クラスター全域を原寸大で泳ぐ魚（描画専用）。 */
 public final class FishTankRenderers {
+
+    private static final float WATER_Y = 0.89F;
+    private static final float EDGE_INSET = 0.06F;
 
     //? if >=1.21.11 {
     /*private static final Identifier WATER_TEXTURE =
@@ -48,42 +55,6 @@ public final class FishTankRenderers {
     //?}
 
     private FishTankRenderers() {
-    }
-
-    /** 泳ぐ中心を収める安全域（ブロック内の相対座標）。 */
-    private static final float SWIM_MIN = 0.18F;
-    private static final float SWIM_MAX = 0.82F;
-    /** ガラスの内側（0.06..0.94）に魚体が収まる最大半径。 */
-    private static final float MAX_EXTENT = 0.32F;
-
-    /** 魚モデルの原点から、水平方向に最も遠い頂点までの距離（ブロック、scale=1）。 */
-    private static float bodyRadius(FishSpecies species) {
-        return switch (species) {
-            case EEL -> 0.77F;
-            case SHRIMP -> 0.85F;
-            case OCTOPUS -> 0.69F;
-            case SEA_BREAM -> 0.63F;
-            default -> 0.69F;
-        };
-    }
-
-    /** 魚体がガラス外に出ないよう、泳ぐ中心を安全域と魚体半径の両方から収める。 */
-    private static float swimCenter(float offset, float extent) {
-        float min = Math.max(SWIM_MIN, 0.06F + extent);
-        float max = Math.min(SWIM_MAX, 0.94F - extent);
-        if (min > max) {
-            return 0.5F;
-        }
-        return Math.min(max, Math.max(min, 0.5F + offset));
-    }
-
-    /** 魚体がガラス内に収まる最大まで縮めた表示倍率。 */
-    private static float bodyScale(float scale, FishSpecies species) {
-        float radius = bodyRadius(species);
-        if (radius * scale <= MAX_EXTENT) {
-            return scale;
-        }
-        return MAX_EXTENT / radius;
     }
 
     //? if >=26.4 {
@@ -102,7 +73,12 @@ public final class FishTankRenderers {
 
         public static class State extends BlockEntityRenderState {
             public int light;
-            public boolean hasWater;
+            public boolean renderSurface;
+            public float waterMinX;
+            public float waterMaxX;
+            public float waterMinZ;
+            public float waterMaxZ;
+            public int waterFrame;
             public float partialTick;
             public BlockPos tankPos = BlockPos.ZERO;
             public List<Fish> fish = List.of();
@@ -115,6 +91,16 @@ public final class FishTankRenderers {
         }
 
         @Override
+        public boolean shouldRenderOffScreen() {
+            return true;
+        }
+
+        @Override
+        public AABB getRenderBoundingBox(FishTankBlockEntity blockEntity) {
+            return new AABB(blockEntity.getBlockPos()).inflate(8.0D);
+        }
+
+        @Override
         public State createRenderState() {
             return new State();
         }
@@ -123,12 +109,19 @@ public final class FishTankRenderers {
         public void extractRenderState(FishTankBlockEntity tank, State state, float partialTick,
                 Vec3 cameraPosition, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
             BlockEntityRenderer.super.extractRenderState(tank, state, partialTick, cameraPosition, breakProgress);
+            state.fish = List.of();
             Level level = tank.getLevel();
             if (level == null) {
-                state.hasWater = false;
+                state.renderSurface = false;
                 return;
             }
-            state.hasWater = tank.hasWater();
+            BlockState blockState = tank.getBlockState();
+            state.renderSurface = tank.hasWater() && !blockState.getValue(FishTankBlock.UP);
+            state.waterMinX = blockState.getValue(FishTankBlock.WEST) ? 0.0F : EDGE_INSET;
+            state.waterMaxX = blockState.getValue(FishTankBlock.EAST) ? 1.0F : (1.0F - EDGE_INSET);
+            state.waterMinZ = blockState.getValue(FishTankBlock.NORTH) ? 0.0F : EDGE_INSET;
+            state.waterMaxZ = blockState.getValue(FishTankBlock.SOUTH) ? 1.0F : (1.0F - EDGE_INSET);
+            state.waterFrame = (int) ((level.getGameTime() / 2L) % 32L);
             state.light = TopLight.of(tank, state.lightCoords);
             state.partialTick = partialTick;
             state.tankPos = tank.getBlockPos();
@@ -141,9 +134,9 @@ public final class FishTankRenderers {
             if (waterCells.isEmpty()) {
                 return;
             }
-            long time = level.getGameTime() + (long) partialTick;
+            double timeTicks = level.getGameTime() + (double) partialTick;
             List<ItemStack> fish = FishTankBlockEntity.allFish(cluster);
-            var prepared = new java.util.ArrayList<Fish>();
+            var prepared = new java.util.ArrayList<Fish>(fish.size());
             for (int i = 0; i < fish.size(); i++) {
                 ItemStack stack = fish.get(i);
                 FishSpecies species = FishSpecies.forFishItem(stack.getItem()).orElse(null);
@@ -151,25 +144,17 @@ public final class FishTankRenderers {
                     continue;
                 }
                 FishSizeData data = FishSizes.data(stack);
-                BlockPos cell = waterCells.get(i % waterCells.size());
-                float phase = (time * 0.045F) + i * 1.7F;
-                float scale = bodyScale(Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F)), species);
-                float extent = bodyRadius(species) * scale;
-                Vec3 position = new Vec3(cell.getX() - tank.getBlockPos().getX()
-                        + swimCenter((float) Math.sin(phase) * 0.18F, extent),
-                        cell.getY() - tank.getBlockPos().getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
-                        cell.getZ() - tank.getBlockPos().getZ()
-                        + swimCenter((float) Math.cos(phase) * 0.18F, extent));
-                float yaw = (float) Math.cos(phase) * 0.8F;
-                prepared.add(new Fish(position, yaw, scale, i, species));
+                FishTankSwimLayout.SwimPose swim = FishTankSwimLayout.computePose(
+                        i, fish.size(), timeTicks, species, data, tank.getBlockPos(), waterCells);
+                prepared.add(new Fish(new Vec3(swim.x(), swim.y(), swim.z()), swim.yaw(), swim.scale(), i, species));
             }
             state.fish = prepared;
         }
 
         @Override
         public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-            if (state.hasWater) {
-                renderSurface(poseStack, collector);
+            if (state.renderSurface) {
+                renderSurface(poseStack, collector, state);
             }
             for (Fish fish : state.fish) {
                 poseStack.pushPose();
@@ -182,15 +167,18 @@ public final class FishTankRenderers {
             }
         }
 
-        private static void renderSurface(PoseStack poseStack, SubmitNodeCollector collector) {
+        private static void renderSurface(PoseStack poseStack, SubmitNodeCollector collector, State state) {
+            float v0 = state.waterFrame / 32.0F;
+            float v1 = (state.waterFrame + 1) / 32.0F;
+            float x0 = state.waterMinX;
+            float x1 = state.waterMaxX;
+            float z0 = state.waterMinZ;
+            float z1 = state.waterMaxZ;
             collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(WATER_TEXTURE), (p, buffer) -> {
-                // entityTranslucent は色と法線が要る。欠けると水を入れた生け簀を描いた時点で落ちた。
-                // water_still.png は 32 コマの縦長（16×512）で色の無い灰色。1コマ目だけを使い、バニラの水の色で塗る。
-                float frame = 1.0F / 32.0F;
-                float[][] corners = {{0.06F, 0.06F, 0.0F, 0.0F}, {0.06F, 0.94F, 0.0F, frame},
-                        {0.94F, 0.94F, 1.0F, frame}, {0.94F, 0.06F, 1.0F, 0.0F}};
+                float[][] corners = {{x0, z0, x0, v0}, {x0, z1, x0, v1},
+                        {x1, z1, x1, v1}, {x1, z0, x1, v0}};
                 for (float[] c : corners) {
-                    buffer.addVertex(p, c[0], 0.93F, c[1]).setColor(0x3F, 0x76, 0xE4, 0xC0)
+                    buffer.addVertex(p, c[0], WATER_Y, c[1]).setColor(0x38, 0x92, 0xCC, 0x98)
                             .setUv(c[2], c[3]).setOverlay(OverlayTexture.NO_OVERLAY)
                             .setLight(15728880).setNormal(p, 0.0F, 1.0F, 0.0F);
                 }
@@ -204,14 +192,25 @@ public final class FishTankRenderers {
         }
 
         @Override
+        public boolean shouldRenderOffScreen(FishTankBlockEntity tank) {
+            return true;
+        }
+
+        @Override
+        public AABB getRenderBoundingBox(FishTankBlockEntity blockEntity) {
+            return new AABB(blockEntity.getBlockPos()).inflate(8.0D);
+        }
+
+        @Override
         public void render(FishTankBlockEntity tank, float partialTick, PoseStack poseStack,
                            MultiBufferSource buffer, int packedLight, int packedOverlay) {
             Level level = tank.getLevel();
             if (level == null) {
                 return;
             }
-            if (tank.hasWater()) {
-                renderSurface(poseStack, buffer, packedLight, packedOverlay);
+            BlockState blockState = tank.getBlockState();
+            if (tank.hasWater() && !blockState.getValue(FishTankBlock.UP)) {
+                renderSurface(poseStack, buffer, packedLight, packedOverlay, blockState, level.getGameTime());
             }
             List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, tank.getBlockPos());
             if (cluster.isEmpty() || cluster.get(0) != tank) {
@@ -222,7 +221,7 @@ public final class FishTankRenderers {
             if (waterCells.isEmpty()) {
                 return;
             }
-            long time = level.getGameTime() + (long) partialTick;
+            double timeTicks = level.getGameTime() + (double) partialTick;
             List<ItemStack> fish = FishTankBlockEntity.allFish(cluster);
             for (int i = 0; i < fish.size(); i++) {
                 ItemStack stack = fish.get(i);
@@ -231,34 +230,33 @@ public final class FishTankRenderers {
                     continue;
                 }
                 FishSizeData data = FishSizes.data(stack);
-                BlockPos cell = waterCells.get(i % waterCells.size());
-                float phase = (time * 0.045F) + i * 1.7F;
-                float scale = bodyScale(Math.min(0.8F, Math.max(0.25F, data.size() * 0.36F)), species);
-                float extent = bodyRadius(species) * scale;
+                FishTankSwimLayout.SwimPose swim = FishTankSwimLayout.computePose(
+                        i, fish.size(), timeTicks, species, data, tank.getBlockPos(), waterCells);
                 poseStack.pushPose();
-                poseStack.translate(cell.getX() - tank.getBlockPos().getX()
-                        + swimCenter((float) Math.sin(phase) * 0.18F, extent),
-                        cell.getY() - tank.getBlockPos().getY() + 0.42F + Math.sin(phase * 1.3F) * 0.12F,
-                        cell.getZ() - tank.getBlockPos().getZ()
-                        + swimCenter((float) Math.cos(phase) * 0.18F, extent));
-                poseStack.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.cos(phase) * 0.8F));
-                poseStack.scale(scale, scale, scale);
+                poseStack.translate(swim.x(), swim.y(), swim.z());
+                poseStack.mulPose(com.mojang.math.Axis.YP.rotation(swim.yaw()));
+                poseStack.scale(swim.scale(), swim.scale(), swim.scale());
                 FishTankGeoProxy.render(poseStack, buffer, packedLight, partialTick, species, tank.getBlockPos(), i);
                 poseStack.popPose();
             }
         }
 
         private static void renderSurface(PoseStack poseStack, MultiBufferSource buffer,
-                                          int packedLight, int packedOverlay) {
+                                          int packedLight, int packedOverlay,
+                                          BlockState blockState, long gameTime) {
             VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(WATER_TEXTURE));
             PoseStack.Pose pose = poseStack.last();
-            // entityTranslucent は色と法線が要る。欠けると水を入れた生け簀を描いた時点で落ちた。
-            // water_still.png は 32 コマの縦長（16×512）で色の無い灰色。1コマ目だけを使い、バニラの水の色で塗る。
-            float frame = 1.0F / 32.0F;
-            float[][] corners = {{0.06F, 0.06F, 0.0F, 0.0F}, {0.06F, 0.94F, 0.0F, frame},
-                    {0.94F, 0.94F, 1.0F, frame}, {0.94F, 0.06F, 1.0F, 0.0F}};
+            int frameIdx = (int) ((gameTime / 2L) % 32L);
+            float v0 = frameIdx / 32.0F;
+            float v1 = (frameIdx + 1) / 32.0F;
+            float x0 = blockState.getValue(FishTankBlock.WEST) ? 0.0F : EDGE_INSET;
+            float x1 = blockState.getValue(FishTankBlock.EAST) ? 1.0F : (1.0F - EDGE_INSET);
+            float z0 = blockState.getValue(FishTankBlock.NORTH) ? 0.0F : EDGE_INSET;
+            float z1 = blockState.getValue(FishTankBlock.SOUTH) ? 1.0F : (1.0F - EDGE_INSET);
+            float[][] corners = {{x0, z0, x0, v0}, {x0, z1, x0, v1},
+                    {x1, z1, x1, v1}, {x1, z0, x1, v0}};
             for (float[] c : corners) {
-                consumer.addVertex(pose, c[0], 0.93F, c[1]).setColor(0x3F, 0x76, 0xE4, 0xC0)
+                consumer.addVertex(pose, c[0], WATER_Y, c[1]).setColor(0x38, 0x92, 0xCC, 0x98)
                         .setUv(c[2], c[3]).setOverlay(packedOverlay).setLight(packedLight)
                         .setNormal(pose, 0.0F, 1.0F, 0.0F);
             }
