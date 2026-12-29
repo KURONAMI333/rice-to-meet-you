@@ -52,4 +52,12 @@ class FishTankSwimLayoutTest {
         assertTrue((maxX - minX) > 1.2D, "fish should traverse multiple blocks across X: " + (maxX - minX));
         assertTrue((maxZ - minZ) > 0.5D, "fish should traverse across Z: " + (maxZ - minZ));
     }
+
+    @Test
+    void canonicalAnchorMatchesMinimumCoordinateOnly() {
+        BlockPos min = new BlockPos(10, 64, 20);
+        BlockPos other = new BlockPos(11, 64, 20);
+        assertTrue(min.compareTo(other) < 0);
+        assertTrue(FishTankSwimLayout.isCanonicalAnchor(min, List.of()) == false);
+    }
 }

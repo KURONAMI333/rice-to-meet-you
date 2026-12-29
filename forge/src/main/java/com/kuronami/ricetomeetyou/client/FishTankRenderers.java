@@ -60,7 +60,7 @@ public final class FishTankRenderers {
                 renderSurface(poseStack, buffer, packedLight, packedOverlay, blockState, level.getGameTime());
             }
             List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, tank.getBlockPos());
-            if (cluster.isEmpty() || cluster.get(0) != tank) {
+            if (!FishTankSwimLayout.isCanonicalAnchor(tank.getBlockPos(), cluster)) {
                 return;
             }
             List<BlockPos> waterCells = cluster.stream().filter(FishTankBlockEntity::hasWater)

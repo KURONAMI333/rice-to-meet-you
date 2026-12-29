@@ -47,6 +47,21 @@ public final class FishTankSwimLayout {
         }
     }
 
+    /** 連結クラスター内で最小座標の 1 ブロックだけを魚描画アンカーとして選び、重複描画を防ぐ。 */
+    public static boolean isCanonicalAnchor(BlockPos pos, List<FishTankBlockEntity> cluster) {
+        if (cluster.isEmpty()) {
+            return false;
+        }
+        BlockPos min = cluster.get(0).getBlockPos();
+        for (int i = 1; i < cluster.size(); i++) {
+            BlockPos candidate = cluster.get(i).getBlockPos();
+            if (candidate.compareTo(min) < 0) {
+                min = candidate;
+            }
+        }
+        return pos.equals(min);
+    }
+
     /** 魚種モデルの半長（scale=1.0 時の前後最大半径、ブロック単位）。 */
     public static float halfLength(FishSpecies species) {
         return switch (species) {
