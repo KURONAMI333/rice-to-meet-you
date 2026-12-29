@@ -53,6 +53,7 @@ import net.minecraft.resources.ResourceLocation;
         public float angle;
         public int seed;
         public boolean cutting;
+        public boolean hideTableKnife;
         public boolean gripping;
         public float progress;
         public PrepTableWorkMotion.GripMode gripMode;
@@ -101,6 +102,8 @@ import net.minecraft.resources.ResourceLocation;
         state.gripPropModel = null;
         state.formedModel = null;
         state.cutSliceModel = null;
+        state.cuttingModel = null;
+        state.hideTableKnife = false;
         state.visible = !(material.isEmpty() && second.isEmpty() && tool.isEmpty() && working != HandWorkType.CUT);
         if (!state.visible) {
             return;
@@ -117,7 +120,9 @@ import net.minecraft.resources.ResourceLocation;
         state.seed = (int) table.getBlockPos().asLong();
         ItemStack held = localHeldItem();
         if (state.cutting) {
-            state.cuttingModel = PlacedModels.bakedAt(DeviceRenderMath.PREP_TABLE_TOOL_MODEL);
+            boolean hideBlockKnife = hidesBlockCuttingKnife(table, held);
+            state.cuttingModel = hideBlockKnife ? null : PlacedModels.bakedAt(DeviceRenderMath.PREP_TABLE_TOOL_MODEL);
+            state.hideTableKnife = hideBlockKnife && PrepTags.isKnife(tool);
             PrepTablePreview.Result cut = PrepTablePreview.resolveCut(table.getLevel(), material, second, held, tool);
             state.cutSliceModel = cut == null || cut.itemId() == null ? null : PlacedModels.baked(cut.itemId());
         }
@@ -223,7 +228,7 @@ import net.minecraft.resources.ResourceLocation;
             PlacedModels.submit(state.gripPropModel, pose, collector, state.light, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
-        if (!state.tool.isEmpty() && !propShown) {
+        if (!state.tool.isEmpty() && !propShown && !state.hideTableKnife) {
             drawFlat(state.tool, PrepTableRenderMath.TOOL.x(), PrepTableRenderMath.TOOL.z(), 1.015D,
                     0.45F, pose, collector, state.light, state);
         }
@@ -377,6 +382,16 @@ import net.minecraft.resources.ResourceLocation;
         pose.popPose();
     }
 
+    private static boolean hidesBlockCuttingKnife(PrepTableBlockEntity table, ItemStack held) {
+        if (!SkillCheckClient.isWorking() || !table.getBlockPos().equals(SkillCheckClient.workingPos())) {
+            return false;
+        }
+        // 1P は CutFirstPersonRenderer が常に実スキン右手で包丁を描画するため必ず抑止。
+        // 3P (F5) もメインハンドに包丁を持っている場合は手持ち包丁と重複するため抑止。
+        return net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson()
+                || PrepTags.isKnife(held);
+    }
+
     private static ItemStack localHeldItem() {
         var player = net.minecraft.client.Minecraft.getInstance().player;
         return player == null ? ItemStack.EMPTY : player.getMainHandItem();
@@ -446,12 +461,14 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         }
         boolean propShown = working == HandWorkType.GRIP && gripProp != null
                 && (mode == PrepTableWorkMotion.GripMode.ROLL || mode == PrepTableWorkMotion.GripMode.MOLD);
+        boolean hideBlockKnife = working == HandWorkType.CUT && hidesBlockCuttingKnife(table, held);
+        boolean hideTableKnife = hideBlockKnife && PrepTags.isKnife(tool);
         pose.pushPose();
         pose.translate(0.5D, 0.0D, 0.5D);
         pose.mulPose(Axis.YP.rotationDegrees(angle));
         pose.translate(-0.5D, 0.0D, -0.5D);
         int seed = (int) table.getBlockPos().asLong();
-        if (working == HandWorkType.CUT) {
+        if (working == HandWorkType.CUT && !hideBlockKnife) {
             BakedModel cuttingTool = PlacedModels.bakedAt(DeviceRenderMath.PREP_TABLE_TOOL_MODEL);
             if (cuttingTool != null) {
                 pose.pushPose();
@@ -518,7 +535,7 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
             PlacedModels.render(gripProp, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
             pose.popPose();
         }
-        if (!tool.isEmpty() && !propShown) {
+        if (!tool.isEmpty() && !propShown && !hideTableKnife) {
             drawFlat(tool, PrepTableRenderMath.TOOL.x(), PrepTableRenderMath.TOOL.z(), 1.015D, 0.45F,
                     pose, buffer, light, overlay, table, seed + 1);
         }
@@ -667,6 +684,15 @@ public final class PrepTableRenderer implements BlockEntityRenderer<PrepTableBlo
         Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
                 light, overlay, pose, buffer, table.getLevel(), seed);
         pose.popPose();
+    }
+
+    private static boolean hidesBlockCuttingKnife(PrepTableBlockEntity table, ItemStack held) {
+        if (!SkillCheckClient.isWorking() || !table.getBlockPos().equals(SkillCheckClient.workingPos())) {
+            return false;
+        }
+        // 1P は CutFirstPersonRenderer が常に実スキン右手で包丁を描画するため必ず抑止。
+        // 3P (F5) もメインハンドに包丁を持っている場合は手持ち包丁と重複するため抑止。
+        return Minecraft.getInstance().options.getCameraType().isFirstPerson() || PrepTags.isKnife(held);
     }
 
     private static ItemStack localHeldItem() {
