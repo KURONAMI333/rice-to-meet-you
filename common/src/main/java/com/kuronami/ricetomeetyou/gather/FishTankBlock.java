@@ -7,6 +7,8 @@ import com.kuronami.ricetomeetyou.fish.FishSizes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -184,6 +186,19 @@ public class FishTankBlock extends Block implements EntityBlock {
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
                     //?}
         }
+        if (stack.is(Items.BUCKET)) {
+            return scoopWater(level, pos, player, hand, stack)
+                    //? if >=1.21.11 {
+                    /* ? InteractionResult.SUCCESS
+                    *///?} else {
+                    ? ItemInteractionResult.SUCCESS
+                    //?}
+                    //? if >=1.21.11 {
+                    /* : InteractionResult.TRY_WITH_EMPTY_HAND;
+                    *///?} else {
+                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    //?}
+        }
         if (LiveFish.isLiveFishBucket(stack)) {
             return releaseFish(level, pos, player, hand, stack)
                     //? if >=1.21.11 {
@@ -220,23 +235,40 @@ public class FishTankBlock extends Block implements EntityBlock {
     private static boolean pourWater(Level level, BlockPos pos, Player player, InteractionHand hand,
                                      ItemStack stack) {
         List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, pos);
-        FishTankBlockEntity target = null;
-        for (FishTankBlockEntity tank : cluster) {
-            if (!tank.hasWater()) {
-                target = tank;
-                break;
-            }
+        if (cluster.isEmpty() || !FishTankBlockEntity.shape(cluster).withinLimit()) {
+            return false;
         }
-        if (target == null || !FishTankBlockEntity.shape(cluster).withinLimit()) {
+        if (FishTankBlockEntity.addWaterMb(cluster, FishTankWaterLayout.MB_PER_BLOCK, true) <= 0) {
             return false;
         }
         if (level.isClientSide()) {
             return true;
         }
-        target.setWater(true);
+        FishTankBlockEntity.addWaterMb(cluster, FishTankWaterLayout.MB_PER_BLOCK, false);
         FishTankBlockEntity.sync(cluster);
-        com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack,1, player);
+        level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.9F, 1.0F);
+        com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack, 1, player);
         give(player, new ItemStack(Items.BUCKET));
+        return true;
+    }
+
+    private static boolean scoopWater(Level level, BlockPos pos, Player player, InteractionHand hand,
+                                      ItemStack stack) {
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, pos);
+        if (cluster.isEmpty()) {
+            return false;
+        }
+        if (FishTankBlockEntity.drainWaterMb(cluster, FishTankWaterLayout.MB_PER_BLOCK, true)
+                < FishTankWaterLayout.MB_PER_BLOCK) {
+            return false;
+        }
+        if (level.isClientSide()) {
+            return true;
+        }
+        FishTankBlockEntity.drainWaterMb(cluster, FishTankWaterLayout.MB_PER_BLOCK, false);
+        FishTankBlockEntity.sync(cluster);
+        level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.9F, 1.0F);
+        player.setItemInHand(hand, new ItemStack(Items.WATER_BUCKET));
         return true;
     }
 

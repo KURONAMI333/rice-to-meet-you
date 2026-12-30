@@ -267,6 +267,11 @@ public class RiceToMeetYouForge {
             event.addCapability(new ResourceLocation(RiceToMeetYou.MODID, "device"), provider);
             event.addListener(provider::invalidate);
         }
+        if (blockEntity instanceof com.kuronami.ricetomeetyou.gather.FishTankBlockEntity fishTank) {
+            DeviceCapabilities.FishTankFluidProvider provider = DeviceCapabilities.fishTankFluid(fishTank);
+            event.addCapability(new ResourceLocation(RiceToMeetYou.MODID, "fish_tank_fluid"), provider);
+            event.addListener(provider::invalidate);
+        }
     }
 
     private static Supplier<ItemPort> itemPortSupplier(BlockEntity blockEntity) {

@@ -35,9 +35,13 @@ public class FishTankBlockEntity extends BlockEntity {
 
     private static final Direction[] NEIGHBORS = Direction.values();
     private static final String WATER_KEY = "water";
+    private static final String WATER_MB_KEY = "waterMb";
     private static final String FISH_KEY = "fish";
 
-    private boolean water;
+    /** 1 ブロックあたりの水の容量（mB）。 */
+    public static final int CAPACITY_PER_BLOCK = FishTankWaterLayout.MB_PER_BLOCK;
+
+    private int waterMb;
     private final List<ItemStack> fish = new ArrayList<>();
     private final ItemPort port;
 
@@ -92,12 +96,20 @@ public class FishTankBlockEntity extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
+    public int waterMb() {
+        return this.waterMb;
+    }
+
+    public void setWaterMb(int waterMb) {
+        this.waterMb = Math.max(0, Math.min(CAPACITY_PER_BLOCK, waterMb));
+    }
+
     public boolean hasWater() {
-        return this.water;
+        return this.waterMb > 0;
     }
 
     public void setWater(boolean water) {
-        this.water = water;
+        this.waterMb = water ? CAPACITY_PER_BLOCK : 0;
     }
 
     public List<ItemStack> fish() {
@@ -189,11 +201,13 @@ public class FishTankBlockEntity extends BlockEntity {
     public static void dropOnRemoval(Level level, BlockPos pos) {
         List<FishTankBlockEntity> oldCluster = cluster(level, pos);
         List<ItemStack> fish = allFish(oldCluster);
+        int water = totalWaterMb(oldCluster);
         for (FishTankBlockEntity tank : oldCluster) {
             tank.clearFish();
         }
         // 1ブロックを壊すと塊が2つ以上に割れることがある。割れた塊ごとに、容量と体の収まりを確かめて振り分ける。
         List<List<FishTankBlockEntity>> pieces = piecesAfterRemoving(level, pos);
+        distributeWaterAcrossPieces(pieces, water);
         List<Integer> counts = new ArrayList<>();
         for (int i = 0; i < pieces.size(); i++) {
             counts.add(0);
@@ -224,6 +238,27 @@ public class FishTankBlockEntity extends BlockEntity {
                 && FishTankRules.fits(FishSizes.data(stack), shape.width(), shape.height(), shape.depth());
     }
 
+    private static void distributeWaterAcrossPieces(List<List<FishTankBlockEntity>> pieces, int waterMb) {
+        int remainingCapacity = 0;
+        for (List<FishTankBlockEntity> piece : pieces) {
+            remainingCapacity += capacityMb(piece);
+        }
+        int kept = Math.max(0, Math.min(waterMb, remainingCapacity));
+        int handed = 0;
+        for (int i = 0; i < pieces.size(); i++) {
+            List<FishTankBlockEntity> piece = pieces.get(i);
+            int share;
+            if (i == pieces.size() - 1) {
+                share = kept - handed;
+            } else {
+                share = remainingCapacity <= 0 ? 0
+                        : (int) ((long) kept * capacityMb(piece) / remainingCapacity);
+            }
+            distributeWaterMb(piece, share);
+            handed += share;
+        }
+    }
+
     //? if >=1.21.11 {
     /*@Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
@@ -242,14 +277,76 @@ public class FishTankBlockEntity extends BlockEntity {
         return shape;
     }
 
-    public static int waterBlocks(List<FishTankBlockEntity> cluster) {
-        int count = 0;
+    public static int totalWaterMb(List<FishTankBlockEntity> cluster) {
+        int total = 0;
         for (FishTankBlockEntity tank : cluster) {
-            if (tank.hasWater()) {
-                count++;
-            }
+            total += tank.waterMb;
         }
-        return count;
+        return total;
+    }
+
+    public static int capacityMb(List<FishTankBlockEntity> cluster) {
+        return cluster.size() * CAPACITY_PER_BLOCK;
+    }
+
+    /** クラスターの水で養える魚の数（水 4 ブロックにつき魚 1 尾）。 */
+    public static int minRequiredWaterMb(List<FishTankBlockEntity> cluster) {
+        return fishCount(cluster) * (CAPACITY_PER_BLOCK / FishTankRules.FISH_PER_WATER_BLOCK);
+    }
+
+    /** 現在の合計水量を満たすブロック数（端数は切り捨て）。 */
+    public static int waterBlocks(List<FishTankBlockEntity> cluster) {
+        return totalWaterMb(cluster) / CAPACITY_PER_BLOCK;
+    }
+
+    /** 追加できる分だけを下段優先で均等に配り、実際に受け入れた量を返す。 */
+    public static int addWaterMb(List<FishTankBlockEntity> cluster, int amount, boolean simulate) {
+        if (cluster.isEmpty() || amount <= 0) {
+            return 0;
+        }
+        int space = capacityMb(cluster) - totalWaterMb(cluster);
+        int accepted = Math.min(amount, space);
+        if (accepted <= 0) {
+            return 0;
+        }
+        if (!simulate) {
+            distributeWaterMb(cluster, totalWaterMb(cluster) + accepted);
+        }
+        return accepted;
+    }
+
+    /** 魚に必要な最低水量は残して、抜ける分だけを上段から減らす。 */
+    public static int drainWaterMb(List<FishTankBlockEntity> cluster, int amount, boolean simulate) {
+        if (cluster.isEmpty() || amount <= 0) {
+            return 0;
+        }
+        int drainable = Math.max(0, totalWaterMb(cluster) - minRequiredWaterMb(cluster));
+        int drained = Math.min(amount, drainable);
+        if (drained <= 0) {
+            return 0;
+        }
+        if (!simulate) {
+            distributeWaterMb(cluster, totalWaterMb(cluster) - drained);
+        }
+        return drained;
+    }
+
+    /** 合計水量を、下段（y の小さい順、同じ段は z→x 順）から 1 ブロック 1000mB ずつ配る。 */
+    public static void distributeWaterMb(List<FishTankBlockEntity> cluster, int totalMb) {
+        List<FishTankBlockEntity> ordered = new ArrayList<>(cluster);
+        ordered.sort((a, b) -> {
+            BlockPos pa = a.getBlockPos();
+            BlockPos pb = b.getBlockPos();
+            if (pa.getY() != pb.getY()) return Integer.compare(pa.getY(), pb.getY());
+            if (pa.getZ() != pb.getZ()) return Integer.compare(pa.getZ(), pb.getZ());
+            return Integer.compare(pa.getX(), pb.getX());
+        });
+        int remaining = Math.max(0, Math.min(capacityMb(ordered), totalMb));
+        for (FishTankBlockEntity tank : ordered) {
+            int share = Math.min(CAPACITY_PER_BLOCK, remaining);
+            tank.waterMb = share;
+            remaining -= share;
+        }
     }
 
     public static int fishCount(List<FishTankBlockEntity> cluster) {
@@ -295,7 +392,8 @@ public class FishTankBlockEntity extends BlockEntity {
     //? if >=1.21.11 {
     /*protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putBoolean(WATER_KEY, this.water);
+        output.putBoolean(WATER_KEY, this.waterMb > 0);
+        output.putInt(WATER_MB_KEY, this.waterMb);
         ValueOutput.TypedOutputList<ItemStack> list = output.list(FISH_KEY, ItemStack.OPTIONAL_CODEC);
         for (ItemStack stack : this.fish) {
             list.add(stack);
@@ -304,7 +402,8 @@ public class FishTankBlockEntity extends BlockEntity {
     *///?} else if >=1.21 {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putBoolean(WATER_KEY, this.water);
+        tag.putBoolean(WATER_KEY, this.waterMb > 0);
+        tag.putInt(WATER_MB_KEY, this.waterMb);
         ListTag list = new ListTag();
         for (ItemStack stack : this.fish) {
             list.add(stack.save(registries));
@@ -315,7 +414,8 @@ public class FishTankBlockEntity extends BlockEntity {
     //?} else if <1.21 {
     /*    protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putBoolean(WATER_KEY, this.water);
+        tag.putBoolean(WATER_KEY, this.waterMb > 0);
+        tag.putInt(WATER_MB_KEY, this.waterMb);
         ListTag list = new ListTag();
         for (ItemStack stack : this.fish) {
             list.add(com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(stack));
@@ -326,7 +426,7 @@ public class FishTankBlockEntity extends BlockEntity {
     //? if >=1.21.11 {
     /*protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.water = input.getBooleanOr(WATER_KEY, false);
+        this.waterMb = clampLoadedWaterMb(input.getIntOr(WATER_MB_KEY, -1), input.getBooleanOr(WATER_KEY, false));
         this.fish.clear();
         for (ItemStack stack : input.listOrEmpty(FISH_KEY, ItemStack.OPTIONAL_CODEC)) {
             if (!stack.isEmpty()) {
@@ -337,7 +437,8 @@ public class FishTankBlockEntity extends BlockEntity {
     *///?} else if >=1.21 {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.water = tag.getBoolean(WATER_KEY);
+        this.waterMb = clampLoadedWaterMb(tag.contains(WATER_MB_KEY) ? tag.getInt(WATER_MB_KEY) : -1,
+                tag.getBoolean(WATER_KEY));
         this.fish.clear();
         ListTag list = tag.getList(FISH_KEY, Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
@@ -351,7 +452,8 @@ public class FishTankBlockEntity extends BlockEntity {
     //?} else if <1.21 {
     /*    public void load(CompoundTag tag) {
         super.load(tag);
-        this.water = tag.getBoolean(WATER_KEY);
+        this.waterMb = clampLoadedWaterMb(tag.contains(WATER_MB_KEY) ? tag.getInt(WATER_MB_KEY) : -1,
+                tag.getBoolean(WATER_KEY));
         this.fish.clear();
         ListTag list = tag.getList(FISH_KEY, Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
@@ -362,6 +464,11 @@ public class FishTankBlockEntity extends BlockEntity {
         }
     }
     *///?}
+    private static int clampLoadedWaterMb(int storedMb, boolean legacyWater) {
+        int value = storedMb >= 0 ? storedMb : (legacyWater ? CAPACITY_PER_BLOCK : 0);
+        return Math.max(0, Math.min(CAPACITY_PER_BLOCK, value));
+    }
+
     /** これが無いと sendBlockUpdated が何も送らず、水を入れても魚を放しても入り直すまで見えなかった。 */
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
@@ -370,7 +477,8 @@ public class FishTankBlockEntity extends BlockEntity {
     //? if >=1.21 {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
-        tag.putBoolean(WATER_KEY, this.water);
+        tag.putBoolean(WATER_KEY, this.waterMb > 0);
+        tag.putInt(WATER_MB_KEY, this.waterMb);
         ListTag list = new ListTag();
         for (ItemStack stack : this.fish) {
             list.add(((net.minecraft.nbt.CompoundTag) ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, stack).result().orElseGet(net.minecraft.nbt.CompoundTag::new)));
@@ -381,7 +489,8 @@ public class FishTankBlockEntity extends BlockEntity {
     //?} else {
     /*public CompoundTag getUpdateTag() {
         CompoundTag tag = super.getUpdateTag();
-        tag.putBoolean(WATER_KEY, this.water);
+        tag.putBoolean(WATER_KEY, this.waterMb > 0);
+        tag.putInt(WATER_MB_KEY, this.waterMb);
         net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
         for (ItemStack stack : this.fish) {
             list.add(com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(stack));

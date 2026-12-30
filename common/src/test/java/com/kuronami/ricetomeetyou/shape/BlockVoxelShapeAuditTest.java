@@ -67,7 +67,7 @@ class BlockVoxelShapeAuditTest {
     @Test
     void fishTankModularModelsHaveValidElementsInsideTheBlock() {
         for (String model : List.of("fish_tank", "fish_tank_bottom_sand", "fish_tank_rim_bottom",
-                "fish_tank_rim_top", "fish_tank_post", "fish_tank_glass_side")) {
+                "fish_tank_rim_top", "fish_tank_post")) {
             assertTrue(BlockModelVoxelShapes.hasElements(model), model + " has no usable elements");
             VoxelShape shape = BlockModelVoxelShapes.forModel(model);
             assertFalse(shape.isEmpty(), model + " produced an empty shape");

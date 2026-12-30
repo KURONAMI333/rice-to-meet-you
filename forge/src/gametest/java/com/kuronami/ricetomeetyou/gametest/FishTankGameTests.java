@@ -7,11 +7,13 @@ import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import com.kuronami.ricetomeetyou.fish.FishTier;
 import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
+import com.kuronami.ricetomeetyou.gather.FishTankWaterLayout;
 import com.kuronami.ricetomeetyou.gather.FishTankRules;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
@@ -23,7 +25,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -265,6 +270,117 @@ public class FishTankGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, water);
         check(helper, use(helper, pos, water, player) == InteractionResult.SUCCESS,
                 "water bucket was not accepted");
+    }
+
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void waterBucketSpreadsAcrossConnectedCells(GameTestHelper helper) {
+        BlockPos a = new BlockPos(0, 2, 0);
+        List<BlockPos> cells = List.of(a, a.east(), a.south(), a.east().south());
+        Player player = helper.makeMockSurvivalPlayer();
+        for (BlockPos pos : cells) {
+            helper.setBlock(pos, ModBlocks.FISH_TANK.get().defaultBlockState());
+            addWater(helper, pos, player);
+        }
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(helper.getLevel(), helper.absolutePos(a));
+        check(helper, FishTankBlockEntity.totalWaterMb(cluster) == 4000, "four buckets did not stay in the cluster");
+        check(helper, FishTankWaterLayout.swimmableWaterCells(cluster.stream()
+                        .map(FishTankBlockEntity::getBlockPos).toList(), 4000).size() == 4,
+                "every connected cell should be swimmable");
+        FishTankWaterLayout.WaterVolume volume = FishTankWaterLayout.compute(
+                cluster.stream().map(FishTankBlockEntity::getBlockPos).toList(), 2000.0F);
+        check(helper, Math.abs(volume.surfaceWorldY()
+                        - (helper.absolutePos(a).getY() + 0.5075D)) < 1.0E-3D,
+                "half-filled tank surface was not even: " + volume.surfaceWorldY());
+        for (FishTankWaterLayout.CellWater cell : volume.cells()) {
+            check(helper, Math.abs(cell.yMax() - 0.5075F) < 1.0E-3F,
+                    "cell water height differed across cells: " + cell.yMax());
+        }
+        ItemStack fifth = new ItemStack(Items.WATER_BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, fifth);
+        check(helper, use(helper, a, fifth, player) != InteractionResult.SUCCESS, "full tank accepted a fifth bucket");
+        check(helper, FishTankBlockEntity.totalWaterMb(cluster) == 4000, "full tank exceeded its capacity");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void verticalStackFillsBottomTierFirst(GameTestHelper helper) {
+        BlockPos lower = new BlockPos(1, 2, 1);
+        BlockPos upper = lower.above();
+        helper.setBlock(lower, ModBlocks.FISH_TANK.get().defaultBlockState());
+        helper.setBlock(upper, ModBlocks.FISH_TANK.get().defaultBlockState());
+        Player player = helper.makeMockSurvivalPlayer();
+        addWater(helper, lower, player);
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(helper.getLevel(), helper.absolutePos(lower));
+        List<BlockPos> cells = cluster.stream().map(FishTankBlockEntity::getBlockPos).toList();
+        FishTankWaterLayout.WaterVolume oneBucket = FishTankWaterLayout.compute(cells, 1000.0F);
+        check(helper, oneBucket.byPos().get(helper.absolutePos(lower)).yMax() >= 0.999F,
+                "bottom tier was not filled first");
+        check(helper, !oneBucket.byPos().get(helper.absolutePos(upper)).hasWater(),
+                "top tier had water with a single bucket");
+        addWater(helper, lower, player);
+        FishTankWaterLayout.WaterVolume twoBuckets = FishTankWaterLayout.compute(cells, 2000.0F);
+        check(helper, Math.abs(twoBuckets.byPos().get(helper.absolutePos(upper)).yMax() - 0.89F) < 1.0E-3F,
+                "top tier did not fill after the second bucket");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void emptyBucketScoopsWaterButKeepsFishSafe(GameTestHelper helper) {
+        BlockPos a = new BlockPos(0, 2, 1);
+        BlockPos b = a.east();
+        helper.setBlock(a, ModBlocks.FISH_TANK.get().defaultBlockState());
+        helper.setBlock(b, ModBlocks.FISH_TANK.get().defaultBlockState());
+        Player player = helper.makeMockSurvivalPlayer();
+        addWater(helper, a, player);
+        addWater(helper, b, player);
+        ItemStack fish = smallBucket();
+        player.setItemInHand(InteractionHand.MAIN_HAND, fish);
+        check(helper, use(helper, a, fish, player) == InteractionResult.SUCCESS, "fish was not released");
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(helper.getLevel(), helper.absolutePos(a));
+        check(helper, FishTankBlockEntity.totalWaterMb(cluster) == 2000, "setup water was wrong");
+
+        ItemStack empty = new ItemStack(Items.BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, empty);
+        check(helper, use(helper, a, empty, player) == InteractionResult.SUCCESS, "empty bucket did not scoop water");
+        check(helper, FishTankBlockEntity.totalWaterMb(cluster) == 1000, "scoop did not remove one bucket");
+        check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).getItem() == Items.WATER_BUCKET,
+                "scoop did not return a water bucket");
+        check(helper, FishTankBlockEntity.fishCount(cluster) == 1, "scoop removes fish");
+
+        ItemStack second = new ItemStack(Items.BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, second);
+        check(helper, use(helper, a, second, player) != InteractionResult.SUCCESS,
+                "second scoop was allowed to drop below the fish water reserve");
+        check(helper, FishTankBlockEntity.totalWaterMb(cluster) == 1000, "reserve water was drained");
+        check(helper, FishTankBlockEntity.fishCount(cluster) == 1, "fish was lost after refused scoop");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fluidCapabilityMovesWaterThroughCluster(GameTestHelper helper) {
+        BlockPos a = new BlockPos(0, 2, 1);
+        BlockPos b = a.east();
+        helper.setBlock(a, ModBlocks.FISH_TANK.get().defaultBlockState());
+        helper.setBlock(b, ModBlocks.FISH_TANK.get().defaultBlockState());
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(helper.getLevel(), helper.absolutePos(a));
+                    IFluidHandler fluids = ForgeTestSupport.fluids(
+                    helper.getLevel(), helper.absolutePos(a), Direction.NORTH);
+        check(helper, fluids != null, "fish tank has no fluid capability");
+        check(helper, fluids.fill(new FluidStack(Fluids.LAVA, 500), IFluidHandler.FluidAction.EXECUTE) == 0,
+                "fish tank accepted lava");
+        int filled = fluids.fill(new FluidStack(Fluids.WATER, 1500), IFluidHandler.FluidAction.EXECUTE);
+        check(helper, filled == 1500, "fluid capability did not add water: " + filled);
+        check(helper, FishTankBlockEntity.totalWaterMb(cluster) == 1500, "capability fill did not reach the cluster");
+        check(helper, fluids.getTankCapacity(0) == 2000, "cluster capacity should be two blocks");
+        int drained = fluids.drain(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE).getAmount();
+        check(helper, drained == 1000, "fluid capability did not drain water: " + drained);
+        check(helper, FishTankBlockEntity.totalWaterMb(cluster) == 500, "capability drain left the wrong amount");
+        helper.succeed();
     }
 
     private static InteractionResult use(GameTestHelper helper, BlockPos pos, ItemStack stack, Player player) {

@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.device;
 
+import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 
 //? if >=1.21.11 {
@@ -36,6 +37,8 @@ public final class DeviceCapabilities {
                 (be, side) -> item(be));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.DEVICE_TYPE.get(),
                 (be, side) -> be.holdsFluid() ? fluid(be) : null);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.FISH_TANK_TYPE.get(),
+                (be, side) -> fishTankFluid(be));
     }
 
     public static ResourceHandler<ItemResource> item(DeviceBlockEntity be) {
@@ -232,6 +235,99 @@ public final class DeviceCapabilities {
         private record Snapshot(FluidResource resource, int amount) {
         }
     }
+
+    public static ResourceHandler<FluidResource> fishTankFluid(FishTankBlockEntity be) {
+        return new FishTankFluidAdapter(be);
+    }
+
+    private static java.util.List<FishTankBlockEntity> fishTankCluster(FishTankBlockEntity be) {
+        return be.getLevel() == null ? java.util.List.of(be)
+                : FishTankBlockEntity.cluster(be.getLevel(), be.getBlockPos());
+    }
+
+    private static final class FishTankFluidAdapter extends SnapshotJournal<FishTankFluidAdapter.Snapshot>
+            implements ResourceHandler<FluidResource> {
+        private final FishTankBlockEntity be;
+
+        private FishTankFluidAdapter(FishTankBlockEntity be) {
+            this.be = be;
+        }
+
+        @Override
+        public int size() {
+            return 1;
+        }
+
+        @Override
+        public FluidResource getResource(int index) {
+            int amount = FishTankBlockEntity.totalWaterMb(fishTankCluster(this.be));
+            return amount <= 0 ? FluidResource.of(FluidStack.EMPTY)
+                    : FluidResource.of(new FluidStack(Fluids.WATER, amount));
+        }
+
+        @Override
+        public long getAmountAsLong(int index) {
+            return FishTankBlockEntity.totalWaterMb(fishTankCluster(this.be));
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, FluidResource resource) {
+            return FishTankBlockEntity.capacityMb(fishTankCluster(this.be));
+        }
+
+        @Override
+        public boolean isValid(int index, FluidResource resource) {
+            Identifier id = idOf(resource);
+            return id != null && id.equals(BuiltInRegistries.FLUID.getKey(Fluids.WATER));
+        }
+
+        @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            if (amount <= 0 || !isValid(index, resource)) {
+                return 0;
+            }
+            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.be);
+            int inserted = FishTankBlockEntity.addWaterMb(cluster, amount, true);
+            if (inserted <= 0) {
+                return 0;
+            }
+            updateSnapshots(transaction);
+            FishTankBlockEntity.addWaterMb(cluster, amount, false);
+            FishTankBlockEntity.sync(cluster);
+            return inserted;
+        }
+
+        @Override
+        public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            if (amount <= 0 || !resource.equals(getResource(0))) {
+                return 0;
+            }
+            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.be);
+            int extracted = FishTankBlockEntity.drainWaterMb(cluster, amount, true);
+            if (extracted <= 0) {
+                return 0;
+            }
+            updateSnapshots(transaction);
+            FishTankBlockEntity.drainWaterMb(cluster, amount, false);
+            FishTankBlockEntity.sync(cluster);
+            return extracted;
+        }
+
+        @Override
+        protected Snapshot createSnapshot() {
+            return new Snapshot(FishTankBlockEntity.totalWaterMb(fishTankCluster(this.be)));
+        }
+
+        @Override
+        protected void revertToSnapshot(Snapshot snapshot) {
+            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.be);
+            FishTankBlockEntity.distributeWaterMb(cluster, snapshot.amount());
+            FishTankBlockEntity.sync(cluster);
+        }
+
+        private record Snapshot(int amount) {
+        }
+    }
 }
 *///?} else {
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -248,6 +344,8 @@ public final class DeviceCapabilities {
                 (be, side) -> item(be));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.DEVICE_TYPE.get(),
                 (be, side) -> be.holdsFluid() ? fluid(be) : null);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.FISH_TANK_TYPE.get(),
+                (be, side) -> fishTankFluid(be));
     }
 
     public static IItemHandler item(DeviceBlockEntity be) {
@@ -355,6 +453,87 @@ public final class DeviceCapabilities {
         public FluidStack drain(int maxDrain, FluidAction action) {
             int amount = this.be.drainFluid(maxDrain, action.simulate());
             return fluidStack(this.be.fluidId(), amount);
+        }
+    }
+
+    public static IFluidHandler fishTankFluid(FishTankBlockEntity be) {
+        return new FishTankFluidHandler(be);
+    }
+
+    private static java.util.List<FishTankBlockEntity> fishTankCluster(FishTankBlockEntity be) {
+        return be.getLevel() == null ? java.util.List.of(be)
+                : FishTankBlockEntity.cluster(be.getLevel(), be.getBlockPos());
+    }
+
+    private record FishTankFluidHandler(FishTankBlockEntity be) implements IFluidHandler {
+        private boolean isWater(FluidStack stack) {
+            return !stack.isEmpty() && stack.getFluid() == Fluids.WATER;
+        }
+
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            int amount = FishTankBlockEntity.totalWaterMb(fishTankCluster(this.be));
+            return amount <= 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, amount);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return FishTankBlockEntity.capacityMb(fishTankCluster(this.be));
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return isWater(stack);
+        }
+
+        @Override
+        public int fill(FluidStack stack, FluidAction action) {
+            if (!isWater(stack)) {
+                return 0;
+            }
+            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.be);
+            int accepted = FishTankBlockEntity.addWaterMb(cluster, stack.getAmount(), action.simulate());
+            if (accepted > 0 && !action.simulate()) {
+                FishTankBlockEntity.sync(cluster);
+            }
+            return accepted;
+        }
+
+        @Override
+        public FluidStack drain(FluidStack stack, FluidAction action) {
+            if (!isWater(stack)) {
+                return FluidStack.EMPTY;
+            }
+            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.be);
+            int drained = FishTankBlockEntity.drainWaterMb(cluster, stack.getAmount(), action.simulate());
+            if (drained <= 0) {
+                return FluidStack.EMPTY;
+            }
+            if (!action.simulate()) {
+                FishTankBlockEntity.sync(cluster);
+            }
+            return new FluidStack(Fluids.WATER, drained);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            if (maxDrain <= 0) {
+                return FluidStack.EMPTY;
+            }
+            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.be);
+            int drained = FishTankBlockEntity.drainWaterMb(cluster, maxDrain, action.simulate());
+            if (drained <= 0) {
+                return FluidStack.EMPTY;
+            }
+            if (!action.simulate()) {
+                FishTankBlockEntity.sync(cluster);
+            }
+            return new FluidStack(Fluids.WATER, drained);
         }
     }
 }

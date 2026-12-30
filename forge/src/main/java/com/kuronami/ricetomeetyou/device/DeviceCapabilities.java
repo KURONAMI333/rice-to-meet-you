@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.device;
 
+import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 
 //? if >=1.21.11 {
@@ -259,6 +260,108 @@ public final class DeviceCapabilities {
 
     public static IFluidHandler fluid(DeviceBlockEntity be) {
         return new FluidAdapter(be);
+    }
+
+    public static FishTankFluidProvider fishTankFluid(FishTankBlockEntity be) {
+        return new FishTankFluidProvider(be);
+    }
+
+    public static final class FishTankFluidProvider implements ICapabilityProvider {
+        private final LazyOptional<IFluidHandler> fluid;
+
+        private FishTankFluidProvider(FishTankBlockEntity be) {
+            this.fluid = LazyOptional.of(() -> new FishTankFluidHandler(be));
+        }
+
+        /** BE の invalidateCaps から呼ぶ。 */
+        public void invalidate() {
+            this.fluid.invalidate();
+        }
+
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
+            if (cap == ForgeCapabilities.FLUID_HANDLER) {
+                return this.fluid.cast();
+            }
+            return LazyOptional.empty();
+        }
+    }
+
+    private static java.util.List<FishTankBlockEntity> fishTankCluster(FishTankBlockEntity be) {
+        return be.getLevel() == null ? java.util.List.of(be)
+                : FishTankBlockEntity.cluster(be.getLevel(), be.getBlockPos());
+    }
+
+    private record FishTankFluidHandler(FishTankBlockEntity be) implements IFluidHandler {
+        private boolean isWater(FluidStack stack) {
+            return !stack.isEmpty() && stack.getFluid() == Fluids.WATER;
+        }
+
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            int amount = FishTankBlockEntity.totalWaterMb(fishTankCluster(this.be));
+            return amount <= 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, amount);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return FishTankBlockEntity.capacityMb(fishTankCluster(this.be));
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return isWater(stack);
+        }
+
+        @Override
+        public int fill(FluidStack stack, FluidAction action) {
+            if (!isWater(stack)) {
+                return 0;
+            }
+            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.be);
+            int accepted = FishTankBlockEntity.addWaterMb(cluster, stack.getAmount(), action.simulate());
+            if (accepted > 0 && !action.simulate()) {
+                FishTankBlockEntity.sync(cluster);
+            }
+            return accepted;
+        }
+
+        @Override
+        public FluidStack drain(FluidStack stack, FluidAction action) {
+            if (!isWater(stack)) {
+                return FluidStack.EMPTY;
+            }
+            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.be);
+            int drained = FishTankBlockEntity.drainWaterMb(cluster, stack.getAmount(), action.simulate());
+            if (drained <= 0) {
+                return FluidStack.EMPTY;
+            }
+            if (!action.simulate()) {
+                FishTankBlockEntity.sync(cluster);
+            }
+            return new FluidStack(Fluids.WATER, drained);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            if (maxDrain <= 0) {
+                return FluidStack.EMPTY;
+            }
+            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.be);
+            int drained = FishTankBlockEntity.drainWaterMb(cluster, maxDrain, action.simulate());
+            if (drained <= 0) {
+                return FluidStack.EMPTY;
+            }
+            if (!action.simulate()) {
+                FishTankBlockEntity.sync(cluster);
+            }
+            return new FluidStack(Fluids.WATER, drained);
+        }
     }
 
     public static final class DeviceProvider implements ICapabilityProvider {

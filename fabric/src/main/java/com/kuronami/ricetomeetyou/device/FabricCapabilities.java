@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.storage.ItemPort;
 
@@ -21,6 +22,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluids;
 
 /** NeoForge の capability と同じ面・同じ出し入れ規則を Fabric Transfer API で作る。 */
 public final class FabricCapabilities {
@@ -35,6 +37,8 @@ public final class FabricCapabilities {
                 ModBlockEntities.DEVICE_TYPE.get());
         FluidStorage.SIDED.registerForBlockEntity((be, side) -> be.holdsFluid() ? new DeviceFluidStorage(be) : null,
                 ModBlockEntities.DEVICE_TYPE.get());
+        FluidStorage.SIDED.registerForBlockEntity((be, side) -> new FishTankFluidStorage(be),
+                ModBlockEntities.FISH_TANK_TYPE.get());
 
         ItemStorage.SIDED.registerForBlockEntity((be, side) -> ofPort(be.itemPort()),
                 ModBlockEntities.FOOD_STORAGE.get());
@@ -353,6 +357,110 @@ public final class FabricCapabilities {
                 @Override
                 public long getCapacity() {
                     return DeviceFluidStorage.this.be.waterCapacity();
+                }
+            }).iterator();
+        }
+    }
+
+    private static final class FishTankFluidStorage implements Storage<FluidVariant> {
+
+        private final FishTankBlockEntity be;
+
+        private FishTankFluidStorage(FishTankBlockEntity be) {
+            this.be = be;
+        }
+
+        private List<FishTankBlockEntity> cluster() {
+            return this.be.getLevel() == null ? List.of(this.be)
+                    : FishTankBlockEntity.cluster(this.be.getLevel(), this.be.getBlockPos());
+        }
+
+        private static boolean isWater(FluidVariant resource) {
+            return !resource.isBlank() && resource.getFluid() == Fluids.WATER;
+        }
+
+        @Override
+        public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+            if (maxAmount <= 0 || !isWater(resource)) {
+                return 0;
+            }
+            List<FishTankBlockEntity> cluster = cluster();
+            int amount = (int) Math.min(maxAmount, Integer.MAX_VALUE);
+            int accepted = FishTankBlockEntity.addWaterMb(cluster, amount, true);
+            if (accepted <= 0) {
+                return 0;
+            }
+            int before = FishTankBlockEntity.totalWaterMb(cluster);
+            FishTankBlockEntity.addWaterMb(cluster, amount, false);
+            FishTankBlockEntity.sync(cluster);
+            transaction.addCloseCallback((context, result) -> {
+                if (result.wasAborted()) {
+                    FishTankBlockEntity.distributeWaterMb(cluster, before);
+                    FishTankBlockEntity.sync(cluster);
+                }
+            });
+            return accepted;
+        }
+
+        @Override
+        public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+            if (maxAmount <= 0 || !isWater(resource)) {
+                return 0;
+            }
+            List<FishTankBlockEntity> cluster = cluster();
+            int amount = (int) Math.min(maxAmount, Integer.MAX_VALUE);
+            int drained = FishTankBlockEntity.drainWaterMb(cluster, amount, true);
+            if (drained <= 0) {
+                return 0;
+            }
+            int before = FishTankBlockEntity.totalWaterMb(cluster);
+            FishTankBlockEntity.drainWaterMb(cluster, amount, false);
+            FishTankBlockEntity.sync(cluster);
+            transaction.addCloseCallback((context, result) -> {
+                if (result.wasAborted()) {
+                    FishTankBlockEntity.distributeWaterMb(cluster, before);
+                    FishTankBlockEntity.sync(cluster);
+                }
+            });
+            return drained;
+        }
+
+        @Override
+        public Iterator<StorageView<FluidVariant>> iterator() {
+            List<FishTankBlockEntity> cluster = cluster();
+            long amount = FishTankBlockEntity.totalWaterMb(cluster);
+            if (amount <= 0) {
+                return List.<StorageView<FluidVariant>>of().iterator();
+            }
+            long capacity = FishTankBlockEntity.capacityMb(cluster);
+            FluidVariant resource = FluidVariant.of(Fluids.WATER);
+            return List.<StorageView<FluidVariant>>of(new StorageView<>() {
+                @Override
+                public long extract(FluidVariant target, long maxAmount, TransactionContext transaction) {
+                    if (!target.equals(resource)) {
+                        return 0;
+                    }
+                    return FishTankFluidStorage.this.extract(target, Math.min(maxAmount, amount), transaction);
+                }
+
+                @Override
+                public boolean isResourceBlank() {
+                    return resource.isBlank();
+                }
+
+                @Override
+                public FluidVariant getResource() {
+                    return resource;
+                }
+
+                @Override
+                public long getAmount() {
+                    return amount;
+                }
+
+                @Override
+                public long getCapacity() {
+                    return capacity;
                 }
             }).iterator();
         }

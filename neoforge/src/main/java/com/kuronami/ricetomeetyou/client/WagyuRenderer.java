@@ -55,6 +55,15 @@ public final class WagyuRenderer {
 
         //? if >=1.21.11 {
         /*@Override
+        public void extractRenderState(Cow entity, net.minecraft.client.renderer.entity.state.CowRenderState state,
+                float partialTick) {
+            super.extractRenderState(entity, state, partialTick);
+            entity.level().registryAccess().lookup(net.minecraft.core.registries.Registries.COW_VARIANT)
+                    .flatMap(registry -> registry.get(net.minecraft.world.entity.animal.cow.CowVariants.TEMPERATE))
+                    .ifPresent(holder -> state.variant = holder.value());
+        }
+
+        @Override
         public Identifier getTextureLocation(net.minecraft.client.renderer.entity.state.CowRenderState state) {
             return state.isBaby ? BABY_TEXTURE_26 : ADULT_TEXTURE_26;
         }

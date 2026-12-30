@@ -28,6 +28,12 @@ public final class FishTankSwimLayout {
     private static final float MIN_SCALE = 0.42F;
     /** トロフィー個体の最大倍率上限。 */
     private static final float MAX_SCALE = 1.40F;
+    /** 魚の腹が底砂・川石へめり込まないアンカー下限（既存の Y_MIN_OFFSET と同じ）。 */
+    public static final double FLOOR_MIN_Y = 0.48D;
+    /** セル上端から魚の背びれを離す余白。 */
+    public static final double CEILING_MARGIN = 0.11D;
+    /** 現在の水面から魚の背びれを離す余白。 */
+    public static final double WATER_SURFACE_MARGIN = 0.02D;
 
     private FishTankSwimLayout() {
     }
@@ -127,6 +133,18 @@ public final class FishTankSwimLayout {
             if (p.getZ() > maxZ) maxZ = p.getZ();
         }
         return new Bounds(minX, maxX, minY, maxY, minZ, maxZ);
+    }
+
+    /** 水域セル群（{@link BlockPos}）へ完全に含まれる最大体積の軸平行直方体を返す。 */
+    public static Bounds swimBoundsOfPositions(List<BlockPos> waterCells) {
+        if (waterCells == null || waterCells.isEmpty()) {
+            return new Bounds(0, 0, 0, 0, 0, 0);
+        }
+        List<int[]> arrays = new ArrayList<>(waterCells.size());
+        for (BlockPos cell : waterCells) {
+            arrays.add(new int[]{cell.getX(), cell.getY(), cell.getZ()});
+        }
+        return swimBoundsOf(arrays);
     }
 
     /**
@@ -294,15 +312,29 @@ public final class FishTankSwimLayout {
     public static SwimPose computePose(int index, int total, double timeTicks,
                                        FishSpecies species, FishSizeData data,
                                        BlockPos origin, List<BlockPos> waterCells) {
-        List<int[]> cellArrays = new ArrayList<>(waterCells.size());
-        for (BlockPos cell : waterCells) {
-            cellArrays.add(new int[]{cell.getX(), cell.getY(), cell.getZ()});
-        }
-        Bounds bounds = swimBoundsOf(cellArrays);
+        Bounds bounds = swimBoundsOfPositions(waterCells);
+        // 水の指定が無い既存呼び出しは、その水域の最上段の標準水面上限（セル上端 + 0.89）を水面とみなす。
+        double defaultSurfaceWorldY = bounds.maxY() + FishTankWaterLayout.TOP_WATER_CAP_Y;
+        return computePose(index, total, timeTicks, species, data, origin, bounds, defaultSurfaceWorldY);
+    }
+
+    /**
+     * 現在の水面（ワールド Y）を渡して、魚が水面上へ飛び出さないよう背びれを水面下に収める。
+     * 水位が低い時は背びれを水面下に優先して収め、底砂へのめり込みは最小限にする。
+     */
+    public static SwimPose computePose(int index, int total, double timeTicks,
+                                       FishSpecies species, FishSizeData data,
+                                       BlockPos origin, Bounds bounds, double waterSurfaceWorldY) {
         int spanX = bounds.spanX();
         int spanY = bounds.spanY();
         int spanZ = bounds.spanZ();
         float scale = resolveScale(data, species, spanX, spanY, spanZ);
+        double availableDepth = (waterSurfaceWorldY - WATER_SURFACE_MARGIN)
+                - (bounds.minY() + FishTankWaterLayout.SAND_TOP_Y);
+        double bodyHeight = (Math.max(0.0F, topExtent(species)) + bottomExtent(species)) * (double) scale;
+        if (Double.isFinite(availableDepth) && availableDepth > 0.04D && bodyHeight > availableDepth) {
+            scale = (float) Math.max(0.16D, scale * (availableDepth / bodyHeight));
+        }
 
         double halfLen = halfLength(species) * scale;
         double halfWid = halfWidth(species) * scale;
@@ -373,14 +405,32 @@ public final class FishTankSwimLayout {
         x = (minSafeX <= maxSafeX) ? Math.max(minSafeX, Math.min(maxSafeX, x)) : cx;
         z = (minSafeZ <= maxSafeZ) ? Math.max(minSafeZ, Math.min(maxSafeZ, z)) : cz;
 
-        // 垂直安全帯：底砂・3D川石（0.16）へのめり込みゼロ、かつ背びれが水面（0.89）を突き破らない
-        double yMin = (bounds.minY() - origin.getY()) + Y_MIN_OFFSET;
+        // 垂直安全帯：底砂・3D川石（0.16）へのめり込みゼロ、かつ背びれが現水位の水面を突き破らない
+        double yMin = (bounds.minY() - origin.getY()) + FLOOR_MIN_Y;
         double singleTierMax = (topExtent(species) >= 0.30F) ? Y_MAX_TALL_FIN_OFFSET : Y_MAX_SLIM_OFFSET;
-        double yMax = (bounds.maxY() - origin.getY()) + (spanY >= 2 ? Y_MAX_MULTI_TIER_OFFSET : singleTierMax);
+        double oldMax = (bounds.maxY() - origin.getY())
+                + (spanY >= 2 ? Y_MAX_MULTI_TIER_OFFSET : singleTierMax);
+        double topLimit = Math.min(bounds.maxY() + 1 - CEILING_MARGIN,
+                waterSurfaceWorldY - WATER_SURFACE_MARGIN) - origin.getY();
+        double topOffset = topExtent(species) * (double) scale;
+        double surfaceMax = topLimit - topOffset;
+        double yMax = Math.min(oldMax, surfaceMax);
         double laneY = (index + 0.5D) / safeTotal;
-        double baseY = yMin + (yMax - yMin) * (0.20D + 0.60D * laneY);
-        double bobAmp = Math.min(0.045D, (yMax - yMin) * 0.25D);
-        double y = Math.max(yMin, Math.min(yMax, baseY + Math.sin(timeTicks * 0.032D + index * 1.7D) * bobAmp));
+        double y;
+        if (yMax >= yMin) {
+            double frac = spanY >= 2 ? (0.12D + 0.76D * laneY) : (0.20D + 0.60D * laneY);
+            double baseY = yMin + (yMax - yMin) * frac;
+            double bobAmp = Math.min(spanY >= 2 ? 0.07D : 0.045D,
+                    (yMax - yMin) * (spanY >= 2 ? 0.22D : 0.25D));
+            double bob = Math.sin(timeTicks * 0.032D + index * 1.7D) * bobAmp;
+            y = Math.max(yMin, Math.min(yMax, baseY + bob));
+        } else {
+            // 浅い水でも背びれを水面下に収める（底砂側より水面側を優先）。
+            y = yMax;
+        }
+        // 浅い水では背びれを水面下に収めることを優先し、セル上端だけは越えない。
+        double cellMax = bounds.maxY() + 1 - origin.getY();
+        y = Math.min(cellMax, y);
 
         return new SwimPose(x, y, z, yaw, scale);
     }

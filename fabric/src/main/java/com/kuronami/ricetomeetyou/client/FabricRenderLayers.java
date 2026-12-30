@@ -24,7 +24,7 @@ public final class FabricRenderLayers {
             "tatami", "tea_crop", "tengusa", "ticket_machine", "wakame",
             "wasabi_crop", "yatai", "zabuton", "zataku");
 
-    private static final Set<String> TRANSLUCENT = Set.of("fish_tank");
+    private static final Set<String> TRANSLUCENT = Set.of();
     //?}
 
     private FabricRenderLayers() {

@@ -188,4 +188,63 @@ class FishTankSwimLayoutTest {
         assertTrue(min.compareTo(other) < 0);
         assertFalse(FishTankSwimLayout.isCanonicalAnchor(min, List.of()));
     }
+
+    @Test
+    void shallowWaterKeepsFishBelowCurrentSurface() {
+        BlockPos origin = new BlockPos(10, 64, 20);
+        for (int[] dim : new int[][]{{1, 1, 1}, {3, 1, 2}, {4, 2, 3}}) {
+            List<BlockPos> cells = boxCells(origin, dim[0], dim[1], dim[2]);
+            FishSpecies[] all = FishSpecies.values();
+            for (int mb : new int[]{250, 500, 750, 1000}) {
+                FishTankWaterLayout.WaterVolume volume = FishTankWaterLayout.compute(cells, mb);
+                double surface = volume.surfaceWorldY();
+                List<BlockPos> swimmable = volume.swimmableCells();
+                for (int i = 0; i < all.length; i++) {
+                    FishSpecies species = all[i];
+                    FishTankSwimLayout.Bounds bounds = FishTankSwimLayout.swimBoundsOfPositions(swimmable);
+                    for (int t = 0; t <= 300; t += 30) {
+                        FishTankSwimLayout.SwimPose pose = FishTankSwimLayout.computePose(
+                                i, all.length, t, species, FishSizeData.DEFAULT, origin, bounds, surface);
+                        assertTrue(Double.isFinite(pose.x()) && Double.isFinite(pose.y()) && Double.isFinite(pose.z()));
+                        double topY = origin.getY() + pose.y() + FishTankSwimLayout.topExtent(species) * pose.scale();
+                        assertTrue(topY <= surface + 1.0E-4D,
+                                species + " poked above surface " + surface + " in " + dim[0] + "x" + dim[1] + "x"
+                                        + dim[2] + " mb=" + mb + " t=" + t + ": topY=" + topY);
+                        double cellMax = bounds.maxY() + 1 - origin.getY();
+                        assertTrue(pose.y() <= cellMax + 1.0E-4D);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void twoTierTankLetsFishCruiseThroughVerticalSpace() {
+        BlockPos origin = new BlockPos(10, 64, 20);
+        List<BlockPos> cells = boxCells(origin, 4, 2, 3);
+        FishTankWaterLayout.WaterVolume volume = FishTankWaterLayout.compute(cells, 24000);
+        assertEquals(24000, volume.waterMb());
+        List<BlockPos> swimmable = volume.swimmableCells();
+        assertEquals(24, swimmable.size());
+        FishTankSwimLayout.Bounds bounds = FishTankSwimLayout.swimBoundsOfPositions(swimmable);
+        assertEquals(bounds, FishTankSwimLayout.swimBoundsOfPositions(cells));
+        FishSpecies species = FishSpecies.TUNA;
+        double minY = Double.POSITIVE_INFINITY;
+        double maxY = Double.NEGATIVE_INFINITY;
+        for (int index = 0; index < 8; index++) {
+            for (int t = 0; t <= 300; t += 30) {
+                FishTankSwimLayout.SwimPose pose = FishTankSwimLayout.computePose(
+                        index, 8, t, species, FishSizeData.DEFAULT, origin, bounds, volume.surfaceWorldY());
+                double bottomY = origin.getY() + pose.y()
+                        - FishTankSwimLayout.bottomExtent(species) * pose.scale();
+                double topY = origin.getY() + pose.y()
+                        + FishTankSwimLayout.topExtent(species) * pose.scale();
+                assertTrue(bottomY >= 0.125D, "fish dipped below sand: " + bottomY);
+                assertTrue(topY <= volume.surfaceWorldY() + 1.0E-4D, "fish rose above water: " + topY);
+                minY = Math.min(minY, pose.y());
+                maxY = Math.max(maxY, pose.y());
+            }
+        }
+        assertTrue(maxY - minY > 0.5D, "two-tier fish should spread vertically, span=" + (maxY - minY));
+    }
 }

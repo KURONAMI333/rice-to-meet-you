@@ -377,8 +377,9 @@ public final class DeviceRenderers {
                 state.surfaceColor = color == 0 ? 0xFFFFFF : color;
                 Identifier spriteId = showOutput ? COOKED_SPRITE
                         : OIL_ID.equals(String.valueOf(device.fluidId())) ? OIL_SPRITE : WATER_SPRITE;
+                Identifier atlasId = net.minecraft.data.AtlasIds.BLOCKS;
                 TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager()
-                        .getAtlasOrThrow(TextureAtlas.LOCATION_BLOCKS).getSprite(spriteId);
+                        .getAtlasOrThrow(atlasId).getSprite(spriteId);
                 state.uv = new float[]{sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1()};
             }
 

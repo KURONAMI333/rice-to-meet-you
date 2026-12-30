@@ -124,41 +124,6 @@
         "model": "rice_to_meet_you:block/fish_tank_post",
         "y": 270
       }
-    },
-    {
-      "when": {
-        "north": "false"
-      },
-      "apply": {
-        "model": "rice_to_meet_you:block/fish_tank_glass_side"
-      }
-    },
-    {
-      "when": {
-        "east": "false"
-      },
-      "apply": {
-        "model": "rice_to_meet_you:block/fish_tank_glass_side",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "south": "false"
-      },
-      "apply": {
-        "model": "rice_to_meet_you:block/fish_tank_glass_side",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "west": "false"
-      },
-      "apply": {
-        "model": "rice_to_meet_you:block/fish_tank_glass_side",
-        "y": 270
-      }
     }
   ]
 }
