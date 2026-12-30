@@ -236,6 +236,9 @@ public final class DeviceCapabilities {
         }
     }
 
+    private static final java.util.Map<FishTankBlockEntity, FishTankWaterJournal> FISH_TANK_JOURNALS =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
     public static ResourceHandler<FluidResource> fishTankFluid(FishTankBlockEntity be) {
         return new FishTankFluidAdapter(be);
     }
@@ -245,8 +248,36 @@ public final class DeviceCapabilities {
                 : FishTankBlockEntity.cluster(be.getLevel(), be.getBlockPos());
     }
 
-    private static final class FishTankFluidAdapter extends SnapshotJournal<FishTankFluidAdapter.Snapshot>
-            implements ResourceHandler<FluidResource> {
+    private static FishTankWaterJournal fishTankJournal(java.util.List<FishTankBlockEntity> cluster,
+                                                        FishTankBlockEntity fallback) {
+        FishTankBlockEntity anchor = FishTankBlockEntity.canonicalAnchor(cluster);
+        if (anchor == null) {
+            anchor = fallback;
+        }
+        return FISH_TANK_JOURNALS.computeIfAbsent(anchor, FishTankWaterJournal::new);
+    }
+
+    private static final class FishTankWaterJournal extends SnapshotJournal<Integer> {
+        private final FishTankBlockEntity anchor;
+
+        private FishTankWaterJournal(FishTankBlockEntity anchor) {
+            this.anchor = anchor;
+        }
+
+        @Override
+        protected Integer createSnapshot() {
+            return FishTankBlockEntity.totalWaterMb(fishTankCluster(this.anchor));
+        }
+
+        @Override
+        protected void revertToSnapshot(Integer snapshot) {
+            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.anchor);
+            FishTankBlockEntity.distributeWaterMb(cluster, snapshot);
+            FishTankBlockEntity.sync(cluster);
+        }
+    }
+
+    private static final class FishTankFluidAdapter implements ResourceHandler<FluidResource> {
         private final FishTankBlockEntity be;
 
         private FishTankFluidAdapter(FishTankBlockEntity be) {
@@ -291,8 +322,8 @@ public final class DeviceCapabilities {
             if (inserted <= 0) {
                 return 0;
             }
-            updateSnapshots(transaction);
-            FishTankBlockEntity.addWaterMb(cluster, amount, false);
+            fishTankJournal(cluster, this.be).updateSnapshots(transaction);
+            FishTankBlockEntity.addWaterMb(cluster, inserted, false);
             FishTankBlockEntity.sync(cluster);
             return inserted;
         }
@@ -307,25 +338,10 @@ public final class DeviceCapabilities {
             if (extracted <= 0) {
                 return 0;
             }
-            updateSnapshots(transaction);
-            FishTankBlockEntity.drainWaterMb(cluster, amount, false);
+            fishTankJournal(cluster, this.be).updateSnapshots(transaction);
+            FishTankBlockEntity.drainWaterMb(cluster, extracted, false);
             FishTankBlockEntity.sync(cluster);
             return extracted;
-        }
-
-        @Override
-        protected Snapshot createSnapshot() {
-            return new Snapshot(FishTankBlockEntity.totalWaterMb(fishTankCluster(this.be)));
-        }
-
-        @Override
-        protected void revertToSnapshot(Snapshot snapshot) {
-            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.be);
-            FishTankBlockEntity.distributeWaterMb(cluster, snapshot.amount());
-            FishTankBlockEntity.sync(cluster);
-        }
-
-        private record Snapshot(int amount) {
         }
     }
 }

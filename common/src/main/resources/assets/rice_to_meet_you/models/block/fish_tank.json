@@ -1,23 +1,23 @@
 {
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:translucent",
+  "render_type": "minecraft:cutout",
   "textures": {
     "sand": "rice_to_meet_you:block/fish_tank_sand",
     "frame": "rice_to_meet_you:block/fish_tank_frame",
-    "glass": "rice_to_meet_you:block/fish_tank_glass",
+    "glass": "rice_to_meet_you:block/fish_tank_item_glass",
     "particle": "rice_to_meet_you:block/fish_tank_frame"
   },
   "elements": [
     {
       "from": [
+        0.06,
         0,
-        0,
-        0
+        0.06
       ],
       "to": [
-        16,
+        15.94,
         2,
-        16
+        15.94
       ],
       "faces": {
         "up": {

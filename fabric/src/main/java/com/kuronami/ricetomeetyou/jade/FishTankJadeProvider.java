@@ -62,11 +62,13 @@ public final class FishTankJadeProvider implements IServerDataProvider<BlockAcce
         }
         List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(accessor.getLevel(), accessor.getPosition());
         data.putInt(FISH, FishTankBlockEntity.fishCount(cluster));
-        data.putInt(CAPACITY, FishTankRules.capacity(FishTankBlockEntity.waterBlocks(cluster)));
+        data.putInt(CAPACITY, FishTankRules.capacityForWaterMb(FishTankBlockEntity.totalWaterMb(cluster)));
         data.putInt(WATER_MB, FishTankBlockEntity.totalWaterMb(cluster));
         data.putInt(WATER_CAPACITY, FishTankBlockEntity.capacityMb(cluster));
         data.remove("minecraft:fluid_storage");
         data.remove("JadeFluidStorage");
+        data.remove("minecraft:item_storage");
+        data.remove("JadeItemStorage");
     }
 
     @Override
@@ -78,12 +80,14 @@ public final class FishTankJadeProvider implements IServerDataProvider<BlockAcce
         int waterMb = data.getIntOr(WATER_MB, 0);
         int waterCapacity = data.getIntOr(WATER_CAPACITY, 0);
         tooltip.remove(Identifier.fromNamespaceAndPath("minecraft", "fluid_storage"));
+        tooltip.remove(Identifier.fromNamespaceAndPath("minecraft", "item_storage"));
         *///?} else {
         int fish = data.getInt(FISH);
         int capacity = data.getInt(CAPACITY);
         int waterMb = data.getInt(WATER_MB);
         int waterCapacity = data.getInt(WATER_CAPACITY);
         tooltip.remove(com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "fluid_storage"));
+        tooltip.remove(com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "item_storage"));
         //?}
         if (waterMb > 0 && waterCapacity > 0) {
             tooltip.add(Component.translatable("jade.rice_to_meet_you.fluid.water")

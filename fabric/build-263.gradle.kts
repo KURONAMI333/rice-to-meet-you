@@ -58,6 +58,12 @@ dependencies {
     compileOnly("io.github.llamalad7:mixinextras-common:0.3.5")
     annotationProcessor("io.github.llamalad7:mixinextras-common:0.3.5")
     compileOnly("com.google.code.findbugs:jsr305:3.0.2")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }
 
 // EMI 連携は 1.21.1 専用。26.3 には EMI が無いためソースごと除外する（#172、NeoForge と同じ）。

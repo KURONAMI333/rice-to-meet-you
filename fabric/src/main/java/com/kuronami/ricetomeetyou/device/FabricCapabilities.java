@@ -1,13 +1,17 @@
 package com.kuronami.ricetomeetyou.device;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.storage.ItemPort;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -15,6 +19,7 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.core.registries.BuiltInRegistries;
 //? if >=1.21.11 {
 /*import net.minecraft.resources.Identifier;
@@ -263,6 +268,60 @@ public final class FabricCapabilities {
         }
     }
 
+    /** Fabric Transfer API の 1 mB あたりの droplet 数（1 バケツ = 81000 droplet = 1000 mB）。 */
+    public static final long DROPLETS_PER_MB = FluidConstants.BUCKET / 1000L;
+
+    private static final Map<DeviceBlockEntity, DeviceFluidSnapshot> DEVICE_FLUID_SNAPSHOTS =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<FishTankBlockEntity, FishTankWaterSnapshot> FISH_TANK_SNAPSHOTS =
+            Collections.synchronizedMap(new WeakHashMap<>());
+
+    public static Storage<FluidVariant> fishTankFluid(FishTankBlockEntity be) {
+        return new FishTankFluidStorage(be);
+    }
+
+    static long fishTankAmountDroplets(FishTankBlockEntity be) {
+        List<FishTankBlockEntity> cluster = be.getLevel() == null ? List.of(be)
+                : FishTankBlockEntity.cluster(be.getLevel(), be.getBlockPos());
+        return FishTankBlockEntity.totalWaterMb(cluster) * DROPLETS_PER_MB;
+    }
+
+    static long fishTankCapacityDroplets(FishTankBlockEntity be) {
+        List<FishTankBlockEntity> cluster = be.getLevel() == null ? List.of(be)
+                : FishTankBlockEntity.cluster(be.getLevel(), be.getBlockPos());
+        return FishTankBlockEntity.capacityMb(cluster) * DROPLETS_PER_MB;
+    }
+
+    private static final class DeviceFluidSnapshot extends SnapshotParticipant<DeviceFluidSnapshot.State> {
+        private final DeviceBlockEntity be;
+
+        private DeviceFluidSnapshot(DeviceBlockEntity be) {
+            this.be = be;
+        }
+
+        //? if >=1.21.11 {
+        /*private record State(Identifier fluidId, int amountMb) {}
+        *///?} else {
+        private record State(ResourceLocation fluidId, int amountMb) {}
+        //?}
+
+        @Override
+        protected State createSnapshot() {
+            return new State(this.be.fluidId(), this.be.fluidAmount());
+        }
+
+        @Override
+        protected void readSnapshot(State snapshot) {
+            int current = this.be.fluidAmount();
+            if (current > 0) {
+                this.be.drainFluid(current, false);
+            }
+            if (snapshot.amountMb() > 0 && snapshot.fluidId() != null) {
+                this.be.fillFluid(snapshot.fluidId(), snapshot.amountMb(), false);
+            }
+        }
+    }
+
     private static final class DeviceFluidStorage implements Storage<FluidVariant> {
 
         private final DeviceBlockEntity be;
@@ -271,8 +330,15 @@ public final class FabricCapabilities {
             this.be = be;
         }
 
+        private DeviceFluidSnapshot snapshot() {
+            return DEVICE_FLUID_SNAPSHOTS.computeIfAbsent(this.be, DeviceFluidSnapshot::new);
+        }
+
         @Override
         public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+            if (resource.isBlank() || maxAmount < DROPLETS_PER_MB) {
+                return 0;
+            }
             //? if >=1.21.11 {
             /*Identifier id = BuiltInRegistries.FLUID.getKey(resource.getFluid());
             *///?} else {
@@ -281,22 +347,21 @@ public final class FabricCapabilities {
             if (!id.equals(this.be.acceptedFluid())) {
                 return 0;
             }
-            long before = this.be.fluidAmount();
-            int moved = this.be.fillFluid(id, (int) Math.min(maxAmount, Integer.MAX_VALUE), false);
-            if (moved > 0) {
-                long inserted = moved;
-                transaction.addCloseCallback((context, result) -> {
-                    if (result.wasAborted()) {
-                        this.be.drainFluid((int) inserted, false);
-                    }
-                });
-                return inserted;
+            int requestMb = (int) Math.min(maxAmount / DROPLETS_PER_MB, Integer.MAX_VALUE);
+            int acceptedMb = this.be.fillFluid(id, requestMb, true);
+            if (acceptedMb <= 0) {
+                return 0;
             }
-            return 0;
+            snapshot().updateSnapshots(transaction);
+            int moved = this.be.fillFluid(id, acceptedMb, false);
+            return moved * DROPLETS_PER_MB;
         }
 
         @Override
         public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+            if (resource.isBlank() || maxAmount < DROPLETS_PER_MB) {
+                return 0;
+            }
             //? if >=1.21.11 {
             /*Identifier id = BuiltInRegistries.FLUID.getKey(resource.getFluid());
             *///?} else {
@@ -305,17 +370,14 @@ public final class FabricCapabilities {
             if (!id.equals(this.be.fluidId())) {
                 return 0;
             }
-            int moved = this.be.drainFluid((int) Math.min(maxAmount, Integer.MAX_VALUE), false);
-            if (moved > 0) {
-                long extracted = moved;
-                transaction.addCloseCallback((context, result) -> {
-                    if (result.wasAborted()) {
-                        this.be.fillFluid(id, (int) extracted, false);
-                    }
-                });
-                return extracted;
+            int requestMb = (int) Math.min(maxAmount / DROPLETS_PER_MB, Integer.MAX_VALUE);
+            int drainableMb = this.be.drainFluid(requestMb, true);
+            if (drainableMb <= 0) {
+                return 0;
             }
-            return 0;
+            snapshot().updateSnapshots(transaction);
+            int moved = this.be.drainFluid(drainableMb, false);
+            return moved * DROPLETS_PER_MB;
         }
 
         @Override
@@ -329,14 +391,14 @@ public final class FabricCapabilities {
             *///?} else {
             FluidVariant resource = FluidVariant.of(fluid);
             //?}
-            long amount = this.be.fluidAmount();
+            long amountDroplets = this.be.fluidAmount() * DROPLETS_PER_MB;
             return List.<StorageView<FluidVariant>>of(new StorageView<>() {
                 @Override
                 public long extract(FluidVariant target, long maxAmount, TransactionContext transaction) {
                     if (!target.equals(resource)) {
                         return 0;
                     }
-                    return DeviceFluidStorage.this.extract(target, Math.min(maxAmount, amount), transaction);
+                    return DeviceFluidStorage.this.extract(target, Math.min(maxAmount, amountDroplets), transaction);
                 }
 
                 @Override
@@ -351,14 +413,42 @@ public final class FabricCapabilities {
 
                 @Override
                 public long getAmount() {
-                    return amount;
+                    return amountDroplets;
                 }
 
                 @Override
                 public long getCapacity() {
-                    return DeviceFluidStorage.this.be.waterCapacity();
+                    return DeviceFluidStorage.this.be.waterCapacity() * DROPLETS_PER_MB;
                 }
             }).iterator();
+        }
+    }
+
+    private static final class FishTankWaterSnapshot extends SnapshotParticipant<Integer> {
+        private final FishTankBlockEntity anchor;
+
+        private FishTankWaterSnapshot(FishTankBlockEntity anchor) {
+            this.anchor = anchor;
+        }
+
+        private List<FishTankBlockEntity> cluster() {
+            return this.anchor.getLevel() == null ? List.of(this.anchor)
+                    : FishTankBlockEntity.cluster(this.anchor.getLevel(), this.anchor.getBlockPos());
+        }
+
+        @Override
+        protected Integer createSnapshot() {
+            return FishTankBlockEntity.totalWaterMb(cluster());
+        }
+
+        @Override
+        protected void readSnapshot(Integer snapshot) {
+            FishTankBlockEntity.distributeWaterMb(cluster(), snapshot);
+        }
+
+        @Override
+        protected void onFinalCommit() {
+            FishTankBlockEntity.sync(cluster());
         }
     }
 
@@ -375,64 +465,58 @@ public final class FabricCapabilities {
                     : FishTankBlockEntity.cluster(this.be.getLevel(), this.be.getBlockPos());
         }
 
+        private FishTankWaterSnapshot snapshot(List<FishTankBlockEntity> cluster) {
+            FishTankBlockEntity anchor = FishTankBlockEntity.canonicalAnchor(cluster);
+            if (anchor == null) {
+                anchor = this.be;
+            }
+            return FISH_TANK_SNAPSHOTS.computeIfAbsent(anchor, FishTankWaterSnapshot::new);
+        }
+
         private static boolean isWater(FluidVariant resource) {
             return !resource.isBlank() && resource.getFluid() == Fluids.WATER;
         }
 
         @Override
         public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
-            if (maxAmount <= 0 || !isWater(resource)) {
+            if (maxAmount < DROPLETS_PER_MB || !isWater(resource)) {
                 return 0;
             }
             List<FishTankBlockEntity> cluster = cluster();
-            int amount = (int) Math.min(maxAmount, Integer.MAX_VALUE);
-            int accepted = FishTankBlockEntity.addWaterMb(cluster, amount, true);
-            if (accepted <= 0) {
+            int requestMb = (int) Math.min(maxAmount / DROPLETS_PER_MB, Integer.MAX_VALUE);
+            int acceptedMb = FishTankBlockEntity.addWaterMb(cluster, requestMb, true);
+            if (acceptedMb <= 0) {
                 return 0;
             }
-            int before = FishTankBlockEntity.totalWaterMb(cluster);
-            FishTankBlockEntity.addWaterMb(cluster, amount, false);
-            FishTankBlockEntity.sync(cluster);
-            transaction.addCloseCallback((context, result) -> {
-                if (result.wasAborted()) {
-                    FishTankBlockEntity.distributeWaterMb(cluster, before);
-                    FishTankBlockEntity.sync(cluster);
-                }
-            });
-            return accepted;
+            snapshot(cluster).updateSnapshots(transaction);
+            FishTankBlockEntity.addWaterMb(cluster, acceptedMb, false);
+            return acceptedMb * DROPLETS_PER_MB;
         }
 
         @Override
         public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
-            if (maxAmount <= 0 || !isWater(resource)) {
+            if (maxAmount < DROPLETS_PER_MB || !isWater(resource)) {
                 return 0;
             }
             List<FishTankBlockEntity> cluster = cluster();
-            int amount = (int) Math.min(maxAmount, Integer.MAX_VALUE);
-            int drained = FishTankBlockEntity.drainWaterMb(cluster, amount, true);
-            if (drained <= 0) {
+            int requestMb = (int) Math.min(maxAmount / DROPLETS_PER_MB, Integer.MAX_VALUE);
+            int drainedMb = FishTankBlockEntity.drainWaterMb(cluster, requestMb, true);
+            if (drainedMb <= 0) {
                 return 0;
             }
-            int before = FishTankBlockEntity.totalWaterMb(cluster);
-            FishTankBlockEntity.drainWaterMb(cluster, amount, false);
-            FishTankBlockEntity.sync(cluster);
-            transaction.addCloseCallback((context, result) -> {
-                if (result.wasAborted()) {
-                    FishTankBlockEntity.distributeWaterMb(cluster, before);
-                    FishTankBlockEntity.sync(cluster);
-                }
-            });
-            return drained;
+            snapshot(cluster).updateSnapshots(transaction);
+            FishTankBlockEntity.drainWaterMb(cluster, drainedMb, false);
+            return drainedMb * DROPLETS_PER_MB;
         }
 
         @Override
         public Iterator<StorageView<FluidVariant>> iterator() {
             List<FishTankBlockEntity> cluster = cluster();
-            long amount = FishTankBlockEntity.totalWaterMb(cluster);
-            if (amount <= 0) {
+            long amountDroplets = FishTankBlockEntity.totalWaterMb(cluster) * DROPLETS_PER_MB;
+            if (amountDroplets <= 0) {
                 return List.<StorageView<FluidVariant>>of().iterator();
             }
-            long capacity = FishTankBlockEntity.capacityMb(cluster);
+            long capacityDroplets = FishTankBlockEntity.capacityMb(cluster) * DROPLETS_PER_MB;
             FluidVariant resource = FluidVariant.of(Fluids.WATER);
             return List.<StorageView<FluidVariant>>of(new StorageView<>() {
                 @Override
@@ -440,7 +524,7 @@ public final class FabricCapabilities {
                     if (!target.equals(resource)) {
                         return 0;
                     }
-                    return FishTankFluidStorage.this.extract(target, Math.min(maxAmount, amount), transaction);
+                    return FishTankFluidStorage.this.extract(target, Math.min(maxAmount, amountDroplets), transaction);
                 }
 
                 @Override
@@ -455,12 +539,12 @@ public final class FabricCapabilities {
 
                 @Override
                 public long getAmount() {
-                    return amount;
+                    return amountDroplets;
                 }
 
                 @Override
                 public long getCapacity() {
-                    return capacity;
+                    return capacityDroplets;
                 }
             }).iterator();
         }

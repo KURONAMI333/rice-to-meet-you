@@ -379,6 +379,56 @@ public class FishTankGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void stackedEmptyBucketsScoopOnlyOne(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, ModBlocks.FISH_TANK.get().defaultBlockState());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        addWater(helper, pos, player);
+        ItemStack stack = new ItemStack(Items.BUCKET, 16);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        check(helper, use(helper, pos, stack, player) == ItemInteractionResult.SUCCESS,
+                "stacked empty buckets did not scoop water");
+        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        check(helper, held.is(Items.BUCKET) && held.getCount() == 15,
+                "expected 15 remaining empty buckets, got " + held);
+        int waterBuckets = 0;
+        for (ItemStack slot : player.getInventory().items) {
+            if (slot.is(Items.WATER_BUCKET)) {
+                waterBuckets += slot.getCount();
+            }
+        }
+        check(helper, waterBuckets == 1, "expected 1 filled water bucket in inventory, got " + waterBuckets);
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void refusedBucketClickDoesNotTakeFish(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, ModBlocks.FISH_TANK.get().defaultBlockState());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        addWater(helper, pos, player);
+        ItemStack fish = smallBucket();
+        player.setItemInHand(InteractionHand.MAIN_HAND, fish);
+        check(helper, use(helper, pos, fish, player) == ItemInteractionResult.SUCCESS, "fish was not released");
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(helper.getLevel(), helper.absolutePos(pos));
+
+        ItemStack empty = new ItemStack(Items.BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, empty);
+        check(helper, use(helper, pos, empty, player) == ItemInteractionResult.CONSUME,
+                "refused empty bucket must return CONSUME instead of falling through to useWithoutItem");
+        check(helper, FishTankBlockEntity.fishCount(cluster) == 1, "fish was taken on refused empty bucket");
+
+        ItemStack fullWater = new ItemStack(Items.WATER_BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, fullWater);
+        check(helper, use(helper, pos, fullWater, player) == ItemInteractionResult.CONSUME,
+                "refused water bucket on full tank must return CONSUME");
+        check(helper, FishTankBlockEntity.fishCount(cluster) == 1, "fish was taken on full tank water bucket");
+        helper.succeed();
+    }
+
     private static void addWater(GameTestHelper helper, BlockPos pos, Player player) {
         ItemStack water = new ItemStack(Items.WATER_BUCKET);
         player.setItemInHand(InteractionHand.MAIN_HAND, water);

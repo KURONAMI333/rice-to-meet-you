@@ -247,4 +247,45 @@ class FishTankSwimLayoutTest {
         }
         assertTrue(maxY - minY > 0.5D, "two-tier fish should spread vertically, span=" + (maxY - minY));
     }
+
+    @Test
+    void wideShallowTanksKeepWaterVisibleAndFishAboveSand() {
+        BlockPos origin = new BlockPos(10, 64, 20);
+        int[][] wideDims = {{4, 1, 3}, {4, 1, 4}, {5, 1, 5}, {6, 1, 5}, {8, 1, 8}};
+        FishSpecies[] all = FishSpecies.values();
+        for (int[] dim : wideDims) {
+            List<BlockPos> cells = boxCells(origin, dim[0], dim[1], dim[2]);
+            FishTankWaterLayout.WaterVolume volume = FishTankWaterLayout.compute(cells, 1000);
+            List<BlockPos> swimmable = volume.swimmableCells();
+            assertEquals(cells.size(), swimmable.size(),
+                    dim[0] + "x" + dim[2] + " with 1000mB must remain visible water");
+            FishTankSwimLayout.Bounds bounds = FishTankSwimLayout.swimBoundsOfPositions(swimmable);
+            double surface = volume.surfaceWorldY();
+            for (int i = 0; i < all.length; i++) {
+                FishSpecies species = all[i];
+                for (int t = 0; t <= 120; t += 40) {
+                    FishTankSwimLayout.SwimPose pose = FishTankSwimLayout.computePose(
+                            i, all.length, t, species, FishSizeData.DEFAULT, origin, bounds, surface);
+                    double bottomY = pose.y() - FishTankSwimLayout.bottomExtent(species) * pose.scale();
+                    double topY = origin.getY() + pose.y()
+                            + FishTankSwimLayout.topExtent(species) * pose.scale();
+                    assertTrue(bottomY >= FishTankWaterLayout.SAND_TOP_Y - 1.0E-4D,
+                            species + " clipped sand in " + dim[0] + "x" + dim[2] + ": bottomY=" + bottomY);
+                    assertTrue(topY <= surface + 1.0E-4D,
+                            species + " poked surface in " + dim[0] + "x" + dim[2] + ": topY=" + topY
+                                    + " surface=" + surface);
+                }
+            }
+        }
+    }
+
+    @Test
+    void waterMbCapacityMatches250MbPerFish() {
+        assertEquals(0, FishTankRules.capacityForWaterMb(0));
+        assertEquals(0, FishTankRules.capacityForWaterMb(249));
+        assertEquals(1, FishTankRules.capacityForWaterMb(250));
+        assertEquals(2, FishTankRules.capacityForWaterMb(500));
+        assertEquals(4, FishTankRules.capacityForWaterMb(1000));
+        assertEquals(5, FishTankRules.capacityForWaterMb(1250));
+    }
 }

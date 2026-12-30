@@ -329,11 +329,13 @@ public final class FishTankSwimLayout {
         int spanY = bounds.spanY();
         int spanZ = bounds.spanZ();
         float scale = resolveScale(data, species, spanX, spanY, spanZ);
-        double availableDepth = (waterSurfaceWorldY - WATER_SURFACE_MARGIN)
-                - (bounds.minY() + FishTankWaterLayout.SAND_TOP_Y);
+        double sandFloorLocalY = (bounds.minY() - origin.getY()) + FishTankWaterLayout.SAND_TOP_Y;
+        double waterTopLocalY = Math.min(bounds.maxY() + 1 - CEILING_MARGIN,
+                waterSurfaceWorldY - WATER_SURFACE_MARGIN) - origin.getY();
+        double availableDepth = Math.max(0.02D, waterTopLocalY - sandFloorLocalY);
         double bodyHeight = (Math.max(0.0F, topExtent(species)) + bottomExtent(species)) * (double) scale;
-        if (Double.isFinite(availableDepth) && availableDepth > 0.04D && bodyHeight > availableDepth) {
-            scale = (float) Math.max(0.16D, scale * (availableDepth / bodyHeight));
+        if (Double.isFinite(availableDepth) && bodyHeight > availableDepth) {
+            scale = (float) Math.max(0.04D, scale * (availableDepth / bodyHeight));
         }
 
         double halfLen = halfLength(species) * scale;
@@ -410,11 +412,11 @@ public final class FishTankSwimLayout {
         double singleTierMax = (topExtent(species) >= 0.30F) ? Y_MAX_TALL_FIN_OFFSET : Y_MAX_SLIM_OFFSET;
         double oldMax = (bounds.maxY() - origin.getY())
                 + (spanY >= 2 ? Y_MAX_MULTI_TIER_OFFSET : singleTierMax);
-        double topLimit = Math.min(bounds.maxY() + 1 - CEILING_MARGIN,
-                waterSurfaceWorldY - WATER_SURFACE_MARGIN) - origin.getY();
         double topOffset = topExtent(species) * (double) scale;
-        double surfaceMax = topLimit - topOffset;
+        double bottomOffset = bottomExtent(species) * (double) scale;
+        double surfaceMax = waterTopLocalY - topOffset;
         double yMax = Math.min(oldMax, surfaceMax);
+        double minSafeBodyY = sandFloorLocalY + bottomOffset;
         double laneY = (index + 0.5D) / safeTotal;
         double y;
         if (yMax >= yMin) {
@@ -424,11 +426,11 @@ public final class FishTankSwimLayout {
                     (yMax - yMin) * (spanY >= 2 ? 0.22D : 0.25D));
             double bob = Math.sin(timeTicks * 0.032D + index * 1.7D) * bobAmp;
             y = Math.max(yMin, Math.min(yMax, baseY + bob));
+        } else if (surfaceMax >= minSafeBodyY) {
+            y = 0.5D * (minSafeBodyY + surfaceMax);
         } else {
-            // 浅い水でも背びれを水面下に収める（底砂側より水面側を優先）。
-            y = yMax;
+            y = minSafeBodyY;
         }
-        // 浅い水では背びれを水面下に収めることを優先し、セル上端だけは越えない。
         double cellMax = bounds.maxY() + 1 - origin.getY();
         y = Math.min(cellMax, y);
 

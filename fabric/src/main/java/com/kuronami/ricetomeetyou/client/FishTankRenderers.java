@@ -10,6 +10,7 @@ import com.kuronami.ricetomeetyou.compat.gecko.FishTankGeoProxy;
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
+import com.kuronami.ricetomeetyou.gather.FishTankBlock;
 import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
 import com.kuronami.ricetomeetyou.gather.FishTankSwimLayout;
 import com.kuronami.ricetomeetyou.gather.FishTankWaterLayout;
@@ -47,6 +48,7 @@ import net.minecraft.core.Direction;
 *///?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** 生け簀の3D立体水体・シームレス外周ガラスと、連結クラスター全域を原寸大で泳ぐ魚（描画専用）。 */
 public final class FishTankRenderers {
@@ -74,6 +76,14 @@ public final class FishTankRenderers {
     *///?}
 
     private FishTankRenderers() {
+    }
+
+    private static boolean hasEarlierNeighbor(FishTankBlockEntity tank) {
+        BlockState state = tank.getBlockState();
+        return state.getBlock() instanceof FishTankBlock
+                && (state.getValue(FishTankBlock.DOWN)
+                        || state.getValue(FishTankBlock.NORTH)
+                        || state.getValue(FishTankBlock.WEST));
     }
 
     private static final class WaterAnimState {
@@ -354,7 +364,7 @@ public final class FishTankRenderers {
             state.hasDown = Set.of();
             state.hasUp = Set.of();
             Level level = tank.getLevel();
-            if (level == null) {
+            if (level == null || hasEarlierNeighbor(tank)) {
                 return;
             }
             BlockPos origin = tank.getBlockPos();
@@ -446,7 +456,7 @@ public final class FishTankRenderers {
         public void render(FishTankBlockEntity tank, float partialTick, PoseStack poseStack,
                            MultiBufferSource buffer, int packedLight, int packedOverlay) {
             Level level = tank.getLevel();
-            if (level == null) {
+            if (level == null || hasEarlierNeighbor(tank)) {
                 return;
             }
             BlockPos origin = tank.getBlockPos();

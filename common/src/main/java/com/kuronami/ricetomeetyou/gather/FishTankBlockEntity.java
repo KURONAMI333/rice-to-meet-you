@@ -46,7 +46,11 @@ public class FishTankBlockEntity extends BlockEntity {
     private final ItemPort port;
 
     public FishTankBlockEntity(BlockPos pos, BlockState state) {
-        super(com.kuronami.ricetomeetyou.register.ModBlockEntities.FISH_TANK_TYPE.get(), pos, state);
+        this(com.kuronami.ricetomeetyou.register.ModBlockEntities.FISH_TANK_TYPE.get(), pos, state);
+    }
+
+    protected FishTankBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
         this.port = new ItemPort(1, 1, LiveFish::isLiveFish,
                 slot -> this.extractThroughPort(0, 1, true),
                 this::insertThroughPort,
@@ -234,7 +238,7 @@ public class FishTankBlockEntity extends BlockEntity {
     private static boolean canKeepOneMore(List<FishTankBlockEntity> piece, int alreadyKept, ItemStack stack) {
         FishTankRules.Shape shape = shape(piece);
         return shape.withinLimit()
-                && alreadyKept < FishTankRules.capacity(waterBlocks(piece))
+                && alreadyKept < FishTankRules.capacityForWaterMb(totalWaterMb(piece))
                 && FishTankRules.fits(FishSizes.data(stack), shape.width(), shape.height(), shape.depth());
     }
 
@@ -289,9 +293,24 @@ public class FishTankBlockEntity extends BlockEntity {
         return cluster.size() * CAPACITY_PER_BLOCK;
     }
 
-    /** クラスターの水で養える魚の数（水 4 ブロックにつき魚 1 尾）。 */
+    /** クラスター内で最小座標（BlockPos.compareTo）の正規アンカー BE を返す。 */
+    public static FishTankBlockEntity canonicalAnchor(List<FishTankBlockEntity> cluster) {
+        if (cluster == null || cluster.isEmpty()) {
+            return null;
+        }
+        FishTankBlockEntity best = cluster.get(0);
+        for (int i = 1; i < cluster.size(); i++) {
+            FishTankBlockEntity candidate = cluster.get(i);
+            if (candidate.getBlockPos().compareTo(best.getBlockPos()) < 0) {
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
+    /** クラスターの水で養える魚の数（1 尾 = 250 mB）。 */
     public static int minRequiredWaterMb(List<FishTankBlockEntity> cluster) {
-        return fishCount(cluster) * (CAPACITY_PER_BLOCK / FishTankRules.FISH_PER_WATER_BLOCK);
+        return fishCount(cluster) * FishTankRules.WATER_MB_PER_FISH;
     }
 
     /** 現在の合計水量を満たすブロック数（端数は切り捨て）。 */
@@ -375,7 +394,7 @@ public class FishTankBlockEntity extends BlockEntity {
             return false;
         }
         FishSizeData size = FishSizes.data(stack);
-        return fishCount(cluster) + pending < FishTankRules.capacity(waterBlocks(cluster))
+        return fishCount(cluster) + pending < FishTankRules.capacityForWaterMb(totalWaterMb(cluster))
                 && FishTankRules.fits(size, shape.width(), shape.height(), shape.depth());
     }
 

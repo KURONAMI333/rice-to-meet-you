@@ -20,6 +20,7 @@ import net.minecraft.world.ItemInteractionResult;
 *///?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -181,9 +182,9 @@ public class FishTankBlock extends Block implements EntityBlock {
                     ? ItemInteractionResult.SUCCESS
                     //?}
                     //? if >=1.21.11 {
-                    /* : InteractionResult.TRY_WITH_EMPTY_HAND;
+                    /* : InteractionResult.CONSUME;
                     *///?} else {
-                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    : ItemInteractionResult.CONSUME;
                     //?}
         }
         if (stack.is(Items.BUCKET)) {
@@ -194,9 +195,9 @@ public class FishTankBlock extends Block implements EntityBlock {
                     ? ItemInteractionResult.SUCCESS
                     //?}
                     //? if >=1.21.11 {
-                    /* : InteractionResult.TRY_WITH_EMPTY_HAND;
+                    /* : InteractionResult.CONSUME;
                     *///?} else {
-                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    : ItemInteractionResult.CONSUME;
                     //?}
         }
         if (LiveFish.isLiveFishBucket(stack)) {
@@ -268,7 +269,7 @@ public class FishTankBlock extends Block implements EntityBlock {
         FishTankBlockEntity.drainWaterMb(cluster, FishTankWaterLayout.MB_PER_BLOCK, false);
         FishTankBlockEntity.sync(cluster);
         level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.9F, 1.0F);
-        player.setItemInHand(hand, new ItemStack(Items.WATER_BUCKET));
+        player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.WATER_BUCKET)));
         return true;
     }
 

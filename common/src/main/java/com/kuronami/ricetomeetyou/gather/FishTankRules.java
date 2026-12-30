@@ -13,11 +13,19 @@ public final class FishTankRules {
     /** 水の入った1ブロックあたりの匹数（試作値）。 */
     public static final int FISH_PER_WATER_BLOCK = 4;
 
+    /** 魚1尾あたりに必要な水量（mB）。 */
+    public static final int WATER_MB_PER_FISH = FishTankWaterLayout.MB_PER_BLOCK / FISH_PER_WATER_BLOCK;
+
     private FishTankRules() {
     }
 
     public static int capacity(int waterBlocks) {
         return Math.max(0, waterBlocks) * FISH_PER_WATER_BLOCK;
+    }
+
+    /** クラスター合計水量（mB）から収容可能な魚数を算出する（1尾 = 250mB）。 */
+    public static int capacityForWaterMb(int waterMb) {
+        return Math.max(0, waterMb) / WATER_MB_PER_FISH;
     }
 
     /** 魚の体の長さ（ブロック）。個体の大きさをそのまま使う。 */

@@ -22,6 +22,8 @@ public final class FishTankWaterLayout {
     public static final float TOP_WATER_CAP_Y = 0.89F;
     /** これ以下の厚みは描かない・泳げる水とみなさない。 */
     public static final float MIN_VISIBLE_THICKNESS = 0.03F;
+    /** 広い水槽に少量の水がある時でも底砂上に確保する最小見かけ水深（1ブロック基準）。 */
+    public static final float MIN_BOTTOM_WATER_DEPTH = 0.15F;
     /** 表示水位の補間時定数（秒。5 tick）。 */
     public static final float DISPLAY_SMOOTHING_SECONDS = 0.25F;
 
@@ -97,7 +99,10 @@ public final class FishTankWaterLayout {
                 float bottom = openBelow ? 0.0F : SAND_TOP_Y;
                 float topLimit = openAbove ? 1.0F : TOP_WATER_CAP_Y;
                 float space = Math.max(0.0F, topLimit - bottom);
-                float top = bottom + (space * fill);
+                float height = fill <= 0.0F ? 0.0F
+                        : (!openBelow ? Math.min(space, Math.max(MIN_BOTTOM_WATER_DEPTH, space * fill))
+                                : space * fill);
+                float top = bottom + height;
                 CellWater cell = new CellWater(pos, bottom, top);
                 result.add(cell);
                 byPos.put(pos, cell);

@@ -6,6 +6,7 @@ import net.minecraft.world.InteractionResult;
 public final class ItemInteractionResult {
 
     public static final InteractionResult SUCCESS = InteractionResult.SUCCESS;
+    public static final InteractionResult CONSUME = InteractionResult.CONSUME;
     public static final InteractionResult PASS_TO_DEFAULT_BLOCK_INTERACTION = InteractionResult.PASS;
 
     public static InteractionResult sidedSuccess(boolean isClientSide) {
