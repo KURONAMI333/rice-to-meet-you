@@ -108,7 +108,7 @@ class HarpoonRopeMathTest {
                 HarpoonRopeMath.buildTube(frames, HarpoonRopeMath.ROPE_SIDES, radius);
 
         int sides = HarpoonRopeMath.ROPE_SIDES;
-        assertEquals((rings - 1) * sides * 2 * 3, vertices.length);
+        assertEquals((rings - 1) * sides * 4, vertices.length);
         for (HarpoonRopeMath.TubeVertex vertex : vertices) {
             CatenaryMath.Vec3f p = vertex.position();
             float radial = (float) Math.sqrt(p.x() * p.x() + p.y() * p.y());
@@ -121,13 +121,21 @@ class HarpoonRopeMathTest {
         assertEquals(0.0F, vertices[vertices.length - 1].v(), 2.0E-4F);
         assertTrue(vertices[0].v() > 0.0F);
 
-        for (int t = 0; t < vertices.length; t += 3) {
-            CatenaryMath.Vec3f a = vertices[t].position();
-            CatenaryMath.Vec3f b = vertices[t + 1].position();
-            CatenaryMath.Vec3f c = vertices[t + 2].position();
-            CatenaryMath.Vec3f face = b.sub(a).cross(c.sub(a));
-            CatenaryMath.Vec3f outward = vertices[t].normal().add(vertices[t + 1].normal()).add(vertices[t + 2].normal());
-            assertTrue(face.dot(outward) > 0.0F, "triangle " + (t / 3) + " must face outward");
+        for (int q = 0; q < vertices.length; q += 4) {
+            CatenaryMath.Vec3f a = vertices[q].position();
+            CatenaryMath.Vec3f b = vertices[q + 1].position();
+            CatenaryMath.Vec3f c = vertices[q + 2].position();
+            CatenaryMath.Vec3f d = vertices[q + 3].position();
+            CatenaryMath.Vec3f outward = vertices[q].normal()
+                    .add(vertices[q + 1].normal())
+                    .add(vertices[q + 2].normal())
+                    .add(vertices[q + 3].normal());
+            CatenaryMath.Vec3f face1 = b.sub(a).cross(c.sub(a));
+            CatenaryMath.Vec3f face2 = c.sub(a).cross(d.sub(a));
+            CatenaryMath.Vec3f faceQuad = b.sub(a).cross(d.sub(a));
+            assertTrue(face1.dot(outward) > 0.0F, "quad " + (q / 4) + " tri1 must face outward");
+            assertTrue(face2.dot(outward) > 0.0F, "quad " + (q / 4) + " tri2 must face outward");
+            assertTrue(faceQuad.dot(outward) > 0.0F, "quad " + (q / 4) + " must face outward");
         }
     }
 
@@ -141,7 +149,7 @@ class HarpoonRopeMathTest {
         CatenaryMath.ChainFrame[] frames = CatenaryMath.buildParallelTransportFrames(points);
         HarpoonRopeMath.TubeVertex[] vertices =
                 HarpoonRopeMath.buildTube(frames, HarpoonRopeMath.ROPE_SIDES, HarpoonRopeMath.ROPE_RADIUS);
-        assertEquals((points.length - 1) * HarpoonRopeMath.ROPE_SIDES * 6, vertices.length);
+        assertEquals((points.length - 1) * HarpoonRopeMath.ROPE_SIDES * 4, vertices.length);
         for (HarpoonRopeMath.TubeVertex vertex : vertices) {
             assertTrue(Float.isFinite(vertex.position().x()));
             assertTrue(Float.isFinite(vertex.position().y()));

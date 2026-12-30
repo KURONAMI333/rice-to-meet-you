@@ -105,20 +105,24 @@ import net.minecraft.client.renderer.culling.Frustum;
         state.ropeVisible = entity.shouldShowRope() && owner != null;
         if (state.ropeVisible) {
             Vec3 origin = new Vec3(state.x, state.y, state.z);
-            Vec3 hand = HarpoonRopeMesh.handAnchor(owner, partialTick, this.entityRenderDispatcher.camera,
-                    entity.isOffhandThrow());
             CatenaryMath.Vec3f tailOffset = HarpoonRopeMath.tailOffset(
                     (float) Math.toRadians(state.xRot), (float) Math.toRadians(state.yRot));
             Vec3 tail = origin.add(tailOffset.x(), tailOffset.y(), tailOffset.z());
-            state.ropeStartX = (float) (hand.x - origin.x);
-            state.ropeStartY = (float) (hand.y - origin.y);
-            state.ropeStartZ = (float) (hand.z - origin.z);
-            state.ropeEndX = (float) (tail.x - origin.x);
-            state.ropeEndY = (float) (tail.y - origin.y);
-            state.ropeEndZ = (float) (tail.z - origin.z);
-            state.ropeTension = entity.getRopeTension(partialTick);
-            state.ropeLightStart = this.ropeLight(entity, hand);
-            state.ropeLightEnd = this.ropeLight(entity, tail);
+            if (HarpoonRopeMesh.isBehindFirstPersonCamera(owner, this.entityRenderDispatcher.camera, tail)) {
+                state.ropeVisible = false;
+            } else {
+                Vec3 hand = HarpoonRopeMesh.handAnchor(owner, partialTick, this.entityRenderDispatcher.camera,
+                        entity.isOffhandThrow());
+                state.ropeStartX = (float) (hand.x - origin.x);
+                state.ropeStartY = (float) (hand.y - origin.y);
+                state.ropeStartZ = (float) (hand.z - origin.z);
+                state.ropeEndX = (float) (tail.x - origin.x);
+                state.ropeEndY = (float) (tail.y - origin.y);
+                state.ropeEndZ = (float) (tail.z - origin.z);
+                state.ropeTension = entity.getRopeTension(partialTick);
+                state.ropeLightStart = this.ropeLight(entity, hand);
+                state.ropeLightEnd = this.ropeLight(entity, tail);
+            }
         }
     }
 
@@ -178,44 +182,49 @@ public final class ThrownHarpoonRenderer extends EntityRenderer<ThrownHarpoonEnt
         float pitch = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         Entity owner = entity.resolveOwner();
         if (entity.shouldShowRope() && owner != null) {
-            Vec3 origin = entity.getPosition(partialTicks);
-            Vec3 hand = HarpoonRopeMesh.handAnchor(owner, partialTicks, this.entityRenderDispatcher.camera,
-                    entity.isOffhandThrow());
+            Vec3 origin = new Vec3(
+                    Mth.lerp((double) partialTicks, entity.xOld, entity.getX()),
+                    Mth.lerp((double) partialTicks, entity.yOld, entity.getY()),
+                    Mth.lerp((double) partialTicks, entity.zOld, entity.getZ()));
             CatenaryMath.Vec3f tailOffset =
                     HarpoonRopeMath.tailOffset((float) Math.toRadians(pitch), (float) Math.toRadians(yaw));
             Vec3 tail = origin.add(tailOffset.x(), tailOffset.y(), tailOffset.z());
-            float tension = entity.getRopeTension(partialTicks);
-            int lightStart = this.ropeLight(entity, hand);
-            int lightEnd = this.ropeLight(entity, tail);
-            float sx = (float) (hand.x - origin.x);
-            float sy = (float) (hand.y - origin.y);
-            float sz = (float) (hand.z - origin.z);
-            float ex = (float) (tail.x - origin.x);
-            float ey = (float) (tail.y - origin.y);
-            float ez = (float) (tail.z - origin.z);
-            VertexConsumer rope = buffer.getBuffer(RenderType.entityCutout(ROPE_TEXTURE));
-            PoseStack.Pose ropePose = poseStack.last();
-            RopeEmitter emitter = (p, x, y, z, u, v, nx, ny, nz, light) -> {
-                //? if >=1.21 {
-                rope.addVertex(p.pose(), x, y, z)
-                        .setColor(255, 255, 255, 255)
-                        .setUv(u, v)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light)
-                        .setNormal(p, nx, ny, nz);
-                //?} else {
-                /*org.joml.Vector3f pos = p.pose().transformPosition(new org.joml.Vector3f(x, y, z));
-                org.joml.Vector3f normal = p.normal().transform(new org.joml.Vector3f(nx, ny, nz));
-                rope.vertex(pos.x, pos.y, pos.z)
-                        .color(255, 255, 255, 255)
-                        .uv(u, v)
-                        .overlayCoords(OverlayTexture.NO_OVERLAY)
-                        .uv2(light)
-                        .normal(normal.x, normal.y, normal.z)
-                        .endVertex();
-                *///?}
-            };
-            HarpoonRopeMesh.emit(emitter, ropePose, sx, sy, sz, ex, ey, ez, tension, lightStart, lightEnd);
+            if (!HarpoonRopeMesh.isBehindFirstPersonCamera(owner, this.entityRenderDispatcher.camera, tail)) {
+                Vec3 hand = HarpoonRopeMesh.handAnchor(owner, partialTicks, this.entityRenderDispatcher.camera,
+                        entity.isOffhandThrow());
+                float tension = entity.getRopeTension(partialTicks);
+                int lightStart = this.ropeLight(entity, hand);
+                int lightEnd = this.ropeLight(entity, tail);
+                float sx = (float) (hand.x - origin.x);
+                float sy = (float) (hand.y - origin.y);
+                float sz = (float) (hand.z - origin.z);
+                float ex = (float) (tail.x - origin.x);
+                float ey = (float) (tail.y - origin.y);
+                float ez = (float) (tail.z - origin.z);
+                VertexConsumer rope = buffer.getBuffer(RenderType.entityCutout(ROPE_TEXTURE));
+                PoseStack.Pose ropePose = poseStack.last();
+                RopeEmitter emitter = (p, x, y, z, u, v, nx, ny, nz, light) -> {
+                    //? if >=1.21 {
+                    rope.addVertex(p.pose(), x, y, z)
+                            .setColor(255, 255, 255, 255)
+                            .setUv(u, v)
+                            .setOverlay(OverlayTexture.NO_OVERLAY)
+                            .setLight(light)
+                            .setNormal(p, nx, ny, nz);
+                    //?} else {
+                    /*org.joml.Vector3f pos = p.pose().transformPosition(new org.joml.Vector3f(x, y, z));
+                    org.joml.Vector3f normal = p.normal().transform(new org.joml.Vector3f(nx, ny, nz));
+                    rope.vertex(pos.x, pos.y, pos.z)
+                            .color(255, 255, 255, 255)
+                            .uv(u, v)
+                            .overlayCoords(OverlayTexture.NO_OVERLAY)
+                            .uv2(light)
+                            .normal(normal.x, normal.y, normal.z)
+                            .endVertex();
+                    *///?}
+                };
+                HarpoonRopeMesh.emit(emitter, ropePose, sx, sy, sz, ex, ey, ez, tension, lightStart, lightEnd);
+            }
         }
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(yaw - 90.0F));
@@ -297,6 +306,26 @@ final class HarpoonRopeMesh {
         double fwdX = -sin * fwd;
         double fwdZ = cos * fwd;
         return eye.add(sideX + fwdX, up, sideZ + fwdZ);
+    }
+
+    static boolean isBehindFirstPersonCamera(Entity owner, Camera camera, Vec3 tail) {
+        Minecraft mc = Minecraft.getInstance();
+        if (owner != mc.player || !mc.options.getCameraType().isFirstPerson() || camera == null) {
+            return false;
+        }
+        Vec3 camPos = cameraPosition(camera);
+        //? if >=1.21.11 {
+        /*org.joml.Vector3fc fwd = camera.forwardVector();
+        double dot = (tail.x - camPos.x) * fwd.x()
+                + (tail.y - camPos.y) * fwd.y()
+                + (tail.z - camPos.z) * fwd.z();
+        *///?} else {
+        org.joml.Vector3f fwd = camera.getLookVector();
+        double dot = (tail.x - camPos.x) * fwd.x()
+                + (tail.y - camPos.y) * fwd.y()
+                + (tail.z - camPos.z) * fwd.z();
+        //?}
+        return dot < 0.25D;
     }
 
     private static Vec3 cameraPosition(Camera camera) {

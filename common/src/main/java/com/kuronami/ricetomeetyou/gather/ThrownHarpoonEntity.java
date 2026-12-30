@@ -175,6 +175,15 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         if (this.entityData.get(DATA_RETURNING) != returning) {
             this.entityData.set(DATA_RETURNING, returning);
         }
+        this.setNoPhysics(returning);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_RETURNING.equals(key)) {
+            this.setNoPhysics(this.isReturning());
+        }
     }
 
     public void setThrownUnderwater(boolean thrownUnderwater) {
@@ -209,6 +218,16 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         return Mth.lerp(partialTicks, this.ropeTensionO, this.ropeTension);
     }
 
+    private boolean shouldSuppressServerSnap(double x, double y, double z) {
+        if (this.isReturning()) {
+            return true;
+        }
+        if (!this.isStuckInGround() && this.position().distanceToSqr(x, y, z) < 3.5D * 3.5D) {
+            return true;
+        }
+        return false;
+    }
+
     //? if >=1.21.11 {
     /*@Override
     protected InterpolationHandler createInterpolationHandler() {
@@ -220,8 +239,9 @@ public class ThrownHarpoonEntity extends AbstractArrow {
 
             @Override
             public boolean interpolateTo(PositionPath position, float yRot, float xRot, boolean hasRotation) {
-                // 帰還中はクライアント側で自走計算するため、サーバー位置パケットのスナップを抑止する。
-                return ThrownHarpoonEntity.this.isReturning();
+                // 帰還中・飛行中（3.5ブロック未満）はクライアント自走を優先し、1tick遅延パケットの逆引きスナップを抑止する。
+                Vec3 dest = position.endPosition();
+                return ThrownHarpoonEntity.this.shouldSuppressServerSnap(dest.x, dest.y, dest.z);
             }
 
             @Override
@@ -245,7 +265,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     *///?} else if >=1.21 {
     @Override
     public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
-        if (this.isReturning()) {
+        if (this.shouldSuppressServerSnap(x, y, z)) {
             return;
         }
         super.lerpTo(x, y, z, yRot, xRot, steps);
@@ -253,7 +273,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     //?} else {
     /*@Override
     public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps, boolean teleport) {
-        if (this.isReturning()) {
+        if (this.shouldSuppressServerSnap(x, y, z)) {
             return;
         }
         super.lerpTo(x, y, z, yRot, xRot, steps, teleport);

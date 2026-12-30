@@ -21,6 +21,7 @@ import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
+import snownee.jade.api.TooltipPosition;
 import snownee.jade.api.ui.BoxStyle;
 //? if >=26.1 {
 /*import snownee.jade.api.ui.JadeUI;
@@ -51,6 +52,12 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
     private DeviceJadeProvider() {
     }
 
+    /** Jade 標準の minecraft:fluid_storage（BODY + 1000）より後に実行し、未登録油の空タンクバーを除去する。 */
+    @Override
+    public int getDefaultPriority() {
+        return TooltipPosition.BODY + 1001;
+    }
+
     @Override
     //? if >=1.21.11 {
     /* public Identifier getUid() {
@@ -76,6 +83,8 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
             data.putString(FLUID_ID, device.fluidAmount() > 0
                     ? device.fluidId().toString()
                     : (kind.defaultFluid() == null ? "" : kind.defaultFluid().toString()));
+            data.remove("minecraft:fluid_storage");
+            data.remove("JadeFluidStorage");
         }
         int progress = device.progress();
         DeviceRecipe recipe = device.currentRecipe();
@@ -108,6 +117,9 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         }
         //? if >=26.1 {
         /* if (data.contains(FLUID)) {
+            data.remove("minecraft:fluid_storage");
+            data.remove("JadeFluidStorage");
+            tooltip.remove(Identifier.fromNamespaceAndPath("minecraft", "fluid_storage"));
             tooltip.add(Component.translatable(fluidKey(data.getStringOr(FLUID_ID, "")))
                     .append(Component.literal(": " + data.getIntOr(FLUID, 0) + " / " + data.getIntOr(FLUID_CAPACITY, 0) + " mB")
                             .withStyle(ChatFormatting.GRAY)));
@@ -126,6 +138,9 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         }
         *///?} else {
         if (data.contains(FLUID)) {
+            data.remove("minecraft:fluid_storage");
+            data.remove("JadeFluidStorage");
+            tooltip.remove(ResourceLocation.fromNamespaceAndPath("minecraft", "fluid_storage"));
             tooltip.add(Component.translatable(fluidKey(data.getString(FLUID_ID)))
                     .append(Component.literal(": " + data.getInt(FLUID) + " / " + data.getInt(FLUID_CAPACITY) + " mB")
                             .withStyle(ChatFormatting.GRAY)));

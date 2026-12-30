@@ -435,7 +435,7 @@ public final class DeviceRenderers {
                 }
             } else {
                 Set<Identifier> drawnDeviceModels = new HashSet<>();
-                for (int slot = 0; slot < DeviceBlockEntity.OUTPUT; slot++) {
+                for (int slot = 0; slot < device.slotCount(); slot++) {
                     ItemStack stack = device.stackInSlot(slot);
                     if (stack.isEmpty()) {
                         continue;
@@ -447,8 +447,9 @@ public final class DeviceRenderers {
                         continue;
                     }
 
+                    boolean fryerOutput = kind == DeviceKind.FRYER && slot == DeviceBlockEntity.OUTPUT;
                     Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-                    Identifier deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
+                    Identifier deviceModelId = fryerOutput ? null : DeviceRenderMath.deviceModelId(kind, itemId);
                     BlockStateModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
                     if (deviceModel != null) {
                         // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
@@ -460,21 +461,31 @@ public final class DeviceRenderers {
                         continue;
                     }
 
-                    float[] at = DeviceRenderMath.shallowSafePosition(kind, shape,
-                            cellFor(shape, slot, DeviceBlockEntity.OUTPUT, filledInputs));
-                    float bob = hasFluid ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
+                    float[] at = fryerOutput
+                            ? new float[]{0.5F, 4.65F / 16.0F}
+                            : (slot == DeviceBlockEntity.OUTPUT
+                                    ? new float[]{0.5F, 0.5F}
+                                    : DeviceRenderMath.shallowSafePosition(kind, shape,
+                                            cellFor(shape, slot, DeviceBlockEntity.OUTPUT, filledInputs)));
+                    float bob = (hasFluid && slot < DeviceBlockEntity.OUTPUT)
+                            ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
                     BlockStateModel placed = PlacedModels.baked(itemId);
                     if (placed != null) {
-                        double baseY = hasFluid
-                                ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
-                                : (shape == null ? 0.75D : shape.surfaceY());
+                        double baseY = fryerOutput
+                                ? (8.4D / 16.0D)
+                                : (hasFluid
+                                        ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
+                                        : (shape == null ? 0.75D : shape.surfaceY()));
                         draws.add(new Draw(placed, null, at, baseY + bob, 1.0F, 0.0F, true, true, kakigori, true));
                     } else {
-                        double itemY = hasFluid
-                                ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
-                                : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D);
+                        double itemY = fryerOutput
+                                ? (8.4D / 16.0D + 0.025D)
+                                : (hasFluid
+                                        ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
+                                        : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D));
+                        float itemScale = fryerOutput ? 0.38F : DeviceRenderMath.ingredientScale(kind);
                         draws.add(new Draw(null, itemState(stack, seed + slot, level, device), at, itemY,
-                                DeviceRenderMath.ingredientScale(kind), 90.0F, true, false, kakigori, true));
+                                itemScale, 90.0F, true, false, kakigori, true));
                     }
                 }
             }
@@ -754,7 +765,7 @@ public final class DeviceRenderers {
                 poseStack.popPose();
             } else {
                 Set<ResourceLocation> drawnDeviceModels = new HashSet<>();
-                for (int slot = 0; slot < DeviceBlockEntity.OUTPUT; slot++) {
+                for (int slot = 0; slot < device.slotCount(); slot++) {
                     ItemStack stack = device.stackInSlot(slot);
                     if (stack.isEmpty()) {
                         continue;
@@ -766,8 +777,9 @@ public final class DeviceRenderers {
                         continue;
                     }
 
+                    boolean fryerOutput = kind == DeviceKind.FRYER && slot == DeviceBlockEntity.OUTPUT;
                     ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-                    ResourceLocation deviceModelId = DeviceRenderMath.deviceModelId(kind, itemId);
+                    ResourceLocation deviceModelId = fryerOutput ? null : DeviceRenderMath.deviceModelId(kind, itemId);
                     BakedModel deviceModel = deviceModelId == null ? null : PlacedModels.baked(deviceModelId);
                     if (deviceModel != null) {
                         // 器具の中を満たすモデルはブロック座標で描いてあるので、同じ品は1回だけ描く。
@@ -787,15 +799,22 @@ public final class DeviceRenderers {
                         continue;
                     }
 
-                    float[] at = DeviceRenderMath.shallowSafePosition(kind, shape,
-                            cellFor(shape, slot, DeviceBlockEntity.OUTPUT, filledInputs));
-                    float bob = hasFluid ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
+                    float[] at = fryerOutput
+                            ? new float[]{0.5F, 4.65F / 16.0F}
+                            : (slot == DeviceBlockEntity.OUTPUT
+                                    ? new float[]{0.5F, 0.5F}
+                                    : DeviceRenderMath.shallowSafePosition(kind, shape,
+                                            cellFor(shape, slot, DeviceBlockEntity.OUTPUT, filledInputs)));
+                    float bob = (hasFluid && slot < DeviceBlockEntity.OUTPUT)
+                            ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
                     BakedModel placed = PlacedModels.baked(itemId);
                     poseStack.pushPose();
                     if (placed != null) {
-                        double baseY = hasFluid
-                                ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
-                                : (shape == null ? 0.75D : shape.surfaceY());
+                        double baseY = fryerOutput
+                                ? (8.4D / 16.0D)
+                                : (hasFluid
+                                        ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity())
+                                        : (shape == null ? 0.75D : shape.surfaceY()));
                         poseStack.translate(at[0] - 0.5D, baseY + bob, at[1] - 0.5D);
                         if (kakigori) {
                             applyIceShrink(poseStack, pivotY - (baseY + bob), progress);
@@ -807,16 +826,18 @@ public final class DeviceRenderers {
                         PlacedModels.render(placed, poseStack, buffer.getBuffer(RenderType.cutout()),
                                 packedLight, packedOverlay);
                     } else {
-                        double itemY = hasFluid
-                                ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
-                                : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D);
+                        double itemY = fryerOutput
+                                ? (8.4D / 16.0D + 0.025D)
+                                : (hasFluid
+                                        ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
+                                        : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D));
                         poseStack.translate(at[0], itemY, at[1]);
                         if (kakigori) {
                             applyIceShrink(poseStack, pivotY - itemY, progress);
                         }
                         applyIngredientPose(poseStack, motion, 0.0D, 0.0D, 0.0D);
                         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-                        float itemScale = DeviceRenderMath.ingredientScale(kind);
+                        float itemScale = fryerOutput ? 0.38F : DeviceRenderMath.ingredientScale(kind);
                         poseStack.scale(itemScale, itemScale, itemScale);
                         if (!DeviceRenderMath.hasToolModel(kind)) {
                             HandWorkClientRenderer.applyFor(poseStack, device.getBlockPos());

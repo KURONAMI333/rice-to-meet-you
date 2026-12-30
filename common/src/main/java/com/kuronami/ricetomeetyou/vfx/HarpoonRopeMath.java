@@ -63,8 +63,9 @@ public final class HarpoonRopeMath {
     }
 
     /**
-     * Builds an outward-wound triangle list for a tube following {@code frames} (hand first, tail
-     * last). {@code v} is 0 at the tail ring and grows toward the hand; {@code along} is 0 at the hand.
+     * Builds an outward-wound quad list ({@code VertexFormat.Mode.QUADS}, 4 vertices per face) for
+     * a tube following {@code frames} (hand first, tail last). {@code v} is 0 at the tail ring and
+     * grows toward the hand; {@code along} is 0 at the hand.
      */
     public static TubeVertex[] buildTube(CatenaryMath.ChainFrame[] frames, int sides, float radius) {
         if (frames == null || frames.length < 2) {
@@ -83,8 +84,7 @@ public final class HarpoonRopeMath {
         }
         float totalLength = arc[rings - 1];
 
-        int triangles = (rings - 1) * sides * 2;
-        TubeVertex[] out = new TubeVertex[triangles * 3];
+        TubeVertex[] out = new TubeVertex[(rings - 1) * sides * 4];
         int cursor = 0;
         for (int i = 0; i < rings - 1; i++) {
             float along0 = totalLength > 1.0E-6F ? arc[i] / totalLength : 0.0F;
@@ -103,8 +103,6 @@ public final class HarpoonRopeMath {
                 TubeVertex d = ringVertex(frames[i + 1], angle0, radius, u0, v1, along1);
 
                 out[cursor++] = a;
-                out[cursor++] = b;
-                out[cursor++] = d;
                 out[cursor++] = b;
                 out[cursor++] = c;
                 out[cursor++] = d;
