@@ -25,15 +25,14 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class WagyuRenderer {
 
     //? if >=1.21.11 {
-    /* private static final Identifier TEXTURE =
+    /* private static final Identifier ADULT_TEXTURE_26 =
+            Identifier.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/wagyu_26.png");
+    private static final Identifier BABY_TEXTURE_26 =
+            Identifier.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/wagyu_baby_26.png");
     *///?} else {
     private static final ResourceLocation TEXTURE =
-    //?}
-            //? if >=1.21.11 {
-            /* Identifier.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/wagyu.png");
-            *///?} else {
             ResourceLocation.fromNamespaceAndPath("rice_to_meet_you", "textures/entity/wagyu.png");
-            //?}
+    //?}
 
     private WagyuRenderer() {
     }
@@ -57,7 +56,7 @@ public final class WagyuRenderer {
         //? if >=1.21.11 {
         /*@Override
         public Identifier getTextureLocation(net.minecraft.client.renderer.entity.state.CowRenderState state) {
-            return TEXTURE;
+            return state.isBaby ? BABY_TEXTURE_26 : ADULT_TEXTURE_26;
         }
         *///?} else {
         @Override

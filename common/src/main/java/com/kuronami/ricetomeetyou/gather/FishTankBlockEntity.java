@@ -390,4 +390,8 @@ public class FishTankBlockEntity extends BlockEntity {
         return tag;
     }
     *///?}
+
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        return new net.minecraft.world.phys.AABB(this.worldPosition).inflate(8.0D);
+    }
 }

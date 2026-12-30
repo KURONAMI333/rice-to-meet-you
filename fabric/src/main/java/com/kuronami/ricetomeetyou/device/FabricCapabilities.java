@@ -31,7 +31,7 @@ public final class FabricCapabilities {
     public static void register() {
         ItemStorage.SIDED.registerForBlockEntity(
                 (be, side) -> itemStorage(be.slotCount(), be::stackInSlot, be::insertItem, be::extractItem,
-                        (slot, stack) -> be.isItemValid(slot), DeviceBlockEntity.OUTPUT, be::setStackInSlot),
+                        (slot, stack) -> be.isItemValid(slot, stack), DeviceBlockEntity.OUTPUT, be::setStackInSlot),
                 ModBlockEntities.DEVICE_TYPE.get());
         FluidStorage.SIDED.registerForBlockEntity((be, side) -> be.holdsFluid() ? new DeviceFluidStorage(be) : null,
                 ModBlockEntities.DEVICE_TYPE.get());

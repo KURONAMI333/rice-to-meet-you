@@ -482,7 +482,7 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        if (stack.isEmpty() || slot < 0 || slot >= OUTPUT) {
+        if (stack.isEmpty() || slot < 0 || slot >= OUTPUT || !this.isItemValid(slot, stack)) {
             return stack;
         }
         ItemStack current = this.items.get(slot);
@@ -551,6 +551,16 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
 
     public boolean isItemValid(int slot) {
         return slot >= 0 && slot < OUTPUT;
+    }
+
+    public boolean isItemValid(int slot, ItemStack stack) {
+        if (!this.isItemValid(slot) || stack.isEmpty()) {
+            return false;
+        }
+        if (this.deviceKind() == DeviceKind.FRYER && stack.is(DeviceTags.FRYER_OILS)) {
+            return false;
+        }
+        return true;
     }
 
     public boolean holdsFluid() {

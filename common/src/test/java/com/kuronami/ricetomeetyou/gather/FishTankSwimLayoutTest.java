@@ -7,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
@@ -95,6 +97,88 @@ class FishTankSwimLayoutTest {
             maxX = Math.max(maxX, pose.x());
         }
         assertTrue((maxX - minX) > 1.0D, "fish should traverse across connected X width: " + (maxX - minX));
+    }
+
+    private static List<BlockPos> cells(BlockPos origin, int[][] offsets) {
+        List<BlockPos> cells = new ArrayList<>(offsets.length);
+        for (int[] offset : offsets) {
+            cells.add(origin.offset(offset[0], offset[1], offset[2]));
+        }
+        return cells;
+    }
+
+    private static long cellKey(int x, int y, int z) {
+        return ((long) (x & 0xFFFF) << 32) | ((long) (y & 0xFFFF) << 16) | (z & 0xFFFF);
+    }
+
+    private static void assertCenterlineInsideWaterCells(String label, BlockPos origin, List<BlockPos> waterCells) {
+        Set<Long> keys = new HashSet<>();
+        for (BlockPos p : waterCells) {
+            keys.add(cellKey(p.getX() - origin.getX(), p.getY() - origin.getY(), p.getZ() - origin.getZ()));
+        }
+        FishSpecies[] all = FishSpecies.values();
+        for (int i = 0; i < all.length; i++) {
+            FishSpecies species = all[i];
+            for (int t = 0; t <= 6000; t += 5) {
+                FishTankSwimLayout.SwimPose pose = FishTankSwimLayout.computePose(
+                        i, all.length, t, species, FishSizeData.DEFAULT, origin, waterCells);
+                double halfLen = FishTankSwimLayout.halfLength(species) * pose.scale();
+                double dirX = -Math.sin(pose.yaw());
+                double dirZ = -Math.cos(pose.yaw());
+                double[][] points = {
+                        {pose.x(), pose.y(), pose.z()},
+                        {pose.x() + dirX * halfLen, pose.y(), pose.z() + dirZ * halfLen},
+                        {pose.x() - dirX * halfLen, pose.y(), pose.z() - dirZ * halfLen}
+                };
+                String[] names = {"center", "head", "tail"};
+                for (int p = 0; p < points.length; p++) {
+                    double lx = points[p][0];
+                    double ly = points[p][1];
+                    double lz = points[p][2];
+                    int cx = (int) Math.floor(lx);
+                    int cy = (int) Math.floor(ly);
+                    int cz = (int) Math.floor(lz);
+                    assertTrue(keys.contains(cellKey(cx, cy, cz)),
+                            label + " " + species + " t=" + t + " " + names[p]
+                                    + " outside water cells at (" + lx + ", " + ly + ", " + lz + ") cell=("
+                                    + cx + ", " + cy + ", " + cz + ")");
+                }
+            }
+        }
+    }
+
+    @Test
+    void nonRectangularTanksKeepEntireFishCenterlineInsideWaterCells() {
+        BlockPos origin = new BlockPos(10, 64, 20);
+        assertCenterlineInsideWaterCells("L3", origin, cells(origin, new int[][]{
+                {0, 0, 0}, {1, 0, 0}, {0, 0, 1}}));
+        assertCenterlineInsideWaterCells("L5", origin, cells(origin, new int[][]{
+                {0, 0, 0}, {1, 0, 0}, {2, 0, 0}, {0, 0, 1}, {0, 0, 2}}));
+        assertCenterlineInsideWaterCells("step", origin, cells(origin, new int[][]{
+                {0, 0, 0}, {1, 0, 0}, {2, 0, 0}, {2, 1, 0}}));
+        assertCenterlineInsideWaterCells("hollow3x3", origin, cells(origin, new int[][]{
+                {0, 0, 0}, {1, 0, 0}, {2, 0, 0},
+                {0, 0, 1}, {2, 0, 1},
+                {0, 0, 2}, {1, 0, 2}, {2, 0, 2}}));
+        assertCenterlineInsideWaterCells("partial2x1x2", origin, cells(origin, new int[][]{
+                {0, 0, 0}, {1, 0, 0}, {1, 0, 1}}));
+    }
+
+    @Test
+    void swimBoundsOfPrefersLargestInscribedBoxWithDeterministicTieBreak() {
+        BlockPos origin = new BlockPos(10, 64, 20);
+        List<int[]> l3 = new ArrayList<>();
+        for (BlockPos p : cells(origin, new int[][]{{0, 0, 0}, {1, 0, 0}, {0, 0, 1}})) {
+            l3.add(new int[]{p.getX(), p.getY(), p.getZ()});
+        }
+        assertEquals(new FishTankSwimLayout.Bounds(10, 11, 64, 64, 20, 20),
+                FishTankSwimLayout.swimBoundsOf(l3));
+        List<int[]> box = new ArrayList<>();
+        for (BlockPos p : boxCells(origin, 3, 1, 2)) {
+            box.add(new int[]{p.getX(), p.getY(), p.getZ()});
+        }
+        assertEquals(new FishTankSwimLayout.Bounds(10, 12, 64, 64, 20, 21),
+                FishTankSwimLayout.swimBoundsOf(box));
     }
 
     @Test

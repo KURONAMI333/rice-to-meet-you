@@ -219,10 +219,11 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     }
 
     private boolean shouldSuppressServerSnap(double x, double y, double z) {
-        if (this.isReturning()) {
+        if (this.isReturning() && this.resolveOwner() != null) {
             return true;
         }
-        if (!this.isStuckInGround() && this.position().distanceToSqr(x, y, z) < 3.5D * 3.5D) {
+        if (!this.isStuckInGround() && !this.isStuckSynced()
+                && this.position().distanceToSqr(x, y, z) < 3.5D * 3.5D) {
             return true;
         }
         return false;
@@ -239,6 +240,9 @@ public class ThrownHarpoonEntity extends AbstractArrow {
 
             @Override
             public boolean interpolateTo(PositionPath position, float yRot, float xRot, boolean hasRotation) {
+                if (position == null) {
+                    return false;
+                }
                 // 帰還中・飛行中（3.5ブロック未満）はクライアント自走を優先し、1tick遅延パケットの逆引きスナップを抑止する。
                 Vec3 dest = position.endPosition();
                 return ThrownHarpoonEntity.this.shouldSuppressServerSnap(dest.x, dest.y, dest.z);

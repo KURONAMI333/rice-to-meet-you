@@ -34,6 +34,10 @@ public final class FishTankRenderers {
     private FishTankRenderers() {
     }
 
+    private static boolean hasWaterAbove(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos.above()) instanceof FishTankBlockEntity above && above.hasWater();
+    }
+
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.FISH_TANK_TYPE.get(), FishTankRenderer::new);
     }
@@ -56,8 +60,14 @@ public final class FishTankRenderers {
                 return;
             }
             BlockState blockState = tank.getBlockState();
-            if (tank.hasWater() && !blockState.getValue(FishTankBlock.UP)) {
+            if (tank.hasWater() && (!blockState.getValue(FishTankBlock.UP)
+                    || !hasWaterAbove(level, tank.getBlockPos()))) {
                 renderSurface(poseStack, buffer, packedLight, packedOverlay, blockState, level.getGameTime());
+            }
+            if (blockState.getValue(FishTankBlock.DOWN)
+                    || blockState.getValue(FishTankBlock.NORTH)
+                    || blockState.getValue(FishTankBlock.WEST)) {
+                return;
             }
             List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, tank.getBlockPos());
             if (!FishTankSwimLayout.isCanonicalAnchor(tank.getBlockPos(), cluster)) {

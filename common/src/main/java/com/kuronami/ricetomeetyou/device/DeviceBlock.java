@@ -235,8 +235,12 @@ public class DeviceBlock extends Block implements EntityBlock {
                     == DeviceBlockEntity.BUCKET_AMOUNT) {
                 if (!level.isClientSide()) {
                     device.fillFluid(DeviceBlockEntity.OIL_ID, DeviceBlockEntity.BUCKET_AMOUNT, false);
+                    ItemStack container = oilContainerRemainder(stack);
                     com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack, 1, player);
                     level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 0.9F);
+                    if (!container.isEmpty() && !player.isCreative()) {
+                        giveToPlayer(player, container);
+                    }
                 }
                 //? if >=1.21.11 {
                 /* return InteractionResult.SUCCESS;
@@ -345,6 +349,16 @@ public class DeviceBlock extends Block implements EntityBlock {
             }
         }
         return true;
+    }
+
+    private static ItemStack oilContainerRemainder(ItemStack stack) {
+        //? if >=1.21.11 {
+        /*net.minecraft.world.item.ItemStackTemplate remainder = stack.getItem().getCraftingRemainder();
+        return remainder == null ? ItemStack.EMPTY : remainder.create();
+        *///?} else {
+        net.minecraft.world.item.Item rem = stack.getItem().getCraftingRemainingItem();
+        return rem == null ? ItemStack.EMPTY : new ItemStack(rem);
+        //?}
     }
 
     private static boolean isWaterBottle(ItemStack stack) {

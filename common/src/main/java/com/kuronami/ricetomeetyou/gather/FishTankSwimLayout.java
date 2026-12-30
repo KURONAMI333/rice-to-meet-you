@@ -2,6 +2,8 @@ package com.kuronami.ricetomeetyou.gather;
 
 import com.kuronami.ricetomeetyou.fish.FishSizeData;
 import com.kuronami.ricetomeetyou.fish.FishSpecies;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 
@@ -128,6 +130,149 @@ public final class FishTankSwimLayout {
     }
 
     /**
+     * 水域セル群（各要素 {x, y, z}）へ完全に含まれる最大体積の軸平行直方体を返す。
+     * 全域が直方体なら外接直方体をそのまま返し、非直方体なら同体積は水平面積、その次に
+     * (minY, minZ, minX, maxY, maxZ, maxX) の小さい順で決定的に選ぶ。
+     */
+    public static Bounds swimBoundsOf(List<int[]> waterCells) {
+        if (waterCells.isEmpty()) {
+            return new Bounds(0, 0, 0, 0, 0, 0);
+        }
+        int[] first = waterCells.get(0);
+        int minX = first[0];
+        int maxX = first[0];
+        int minY = first[1];
+        int maxY = first[1];
+        int minZ = first[2];
+        int maxZ = first[2];
+        for (int i = 1; i < waterCells.size(); i++) {
+            int[] c = waterCells.get(i);
+            if (c[0] < minX) minX = c[0];
+            if (c[0] > maxX) maxX = c[0];
+            if (c[1] < minY) minY = c[1];
+            if (c[1] > maxY) maxY = c[1];
+            if (c[2] < minZ) minZ = c[2];
+            if (c[2] > maxZ) maxZ = c[2];
+        }
+        int spanX = maxX - minX + 1;
+        int spanY = maxY - minY + 1;
+        int spanZ = maxZ - minZ + 1;
+        int volume = spanX * spanY * spanZ;
+        boolean[] filled = new boolean[volume];
+        int unique = 0;
+        for (int[] c : waterCells) {
+            int index = ((c[1] - minY) * spanZ + (c[2] - minZ)) * spanX + (c[0] - minX);
+            if (index >= 0 && index < volume && !filled[index]) {
+                filled[index] = true;
+                unique++;
+            }
+        }
+        if (unique == volume) {
+            return new Bounds(minX, maxX, minY, maxY, minZ, maxZ);
+        }
+        int[][] masks = new int[spanY][spanZ];
+        for (int dy = 0; dy < spanY; dy++) {
+            for (int dz = 0; dz < spanZ; dz++) {
+                int mask = 0;
+                for (int dx = 0; dx < spanX && dx < 31; dx++) {
+                    if (filled[((dy * spanZ) + dz) * spanX + dx]) {
+                        mask |= 1 << dx;
+                    }
+                }
+                masks[dy][dz] = mask;
+            }
+        }
+        int fullXMask = spanX >= 31 ? -1 : (1 << spanX) - 1;
+        Bounds best = null;
+        int bestVolume = 0;
+        int bestArea = 0;
+        for (int y0 = 0; y0 < spanY; y0++) {
+            int[] zMasks = new int[spanZ];
+            Arrays.fill(zMasks, fullXMask);
+            for (int y1 = y0; y1 < spanY; y1++) {
+                for (int z = 0; z < spanZ; z++) {
+                    zMasks[z] &= masks[y1][z];
+                }
+                int dy = y1 - y0 + 1;
+                for (int z0 = 0; z0 < spanZ; z0++) {
+                    int xMask = fullXMask;
+                    for (int z1 = z0; z1 < spanZ; z1++) {
+                        xMask &= zMasks[z1];
+                        if (xMask == 0) {
+                            break;
+                        }
+                        int runStart = -1;
+                        int runLength = 0;
+                        int bestStart = -1;
+                        int bestLength = 0;
+                        for (int dx = 0; dx <= spanX; dx++) {
+                            boolean on = dx < spanX && ((xMask >>> dx) & 1) != 0;
+                            if (on) {
+                                if (runStart < 0) {
+                                    runStart = dx;
+                                }
+                                runLength++;
+                            } else {
+                                if (runLength > bestLength) {
+                                    bestLength = runLength;
+                                    bestStart = runStart;
+                                }
+                                runStart = -1;
+                                runLength = 0;
+                            }
+                        }
+                        if (bestLength == 0) {
+                            continue;
+                        }
+                        int dz = z1 - z0 + 1;
+                        int candVolume = bestLength * dy * dz;
+                        int candArea = bestLength * dz;
+                        Bounds cand = new Bounds(
+                                minX + bestStart, minX + bestStart + bestLength - 1,
+                                minY + y0, minY + y1,
+                                minZ + z0, minZ + z1);
+                        if (isBetterSwimBounds(cand, candVolume, candArea, best, bestVolume, bestArea)) {
+                            best = cand;
+                            bestVolume = candVolume;
+                            bestArea = candArea;
+                        }
+                    }
+                }
+            }
+        }
+        return best != null ? best : new Bounds(minX, maxX, minY, maxY, minZ, maxZ);
+    }
+
+    private static boolean isBetterSwimBounds(Bounds cand, int candVolume, int candArea,
+                                              Bounds best, int bestVolume, int bestArea) {
+        if (best == null) {
+            return true;
+        }
+        if (candVolume != bestVolume) {
+            return candVolume > bestVolume;
+        }
+        if (candArea != bestArea) {
+            return candArea > bestArea;
+        }
+        if (cand.minY() != best.minY()) {
+            return cand.minY() < best.minY();
+        }
+        if (cand.minZ() != best.minZ()) {
+            return cand.minZ() < best.minZ();
+        }
+        if (cand.minX() != best.minX()) {
+            return cand.minX() < best.minX();
+        }
+        if (cand.maxY() != best.maxY()) {
+            return cand.maxY() < best.maxY();
+        }
+        if (cand.maxZ() != best.maxZ()) {
+            return cand.maxZ() < best.maxZ();
+        }
+        return cand.maxX() < best.maxX();
+    }
+
+    /**
      * 野生魚と同一の {@code data.size()}（標準 1.0x 原寸大）を基本とし、
      * どの向きへ旋回しても魚体がガラス内壁（{@link #WALL_MARGIN} 内側）に完全収容される上限倍率を返す。
      * 奥行 2 ブロック以上の連結水槽（2x1x2 / 3x1x2 / 4x2x3 等）では全 8 魚種が 1.0x 原寸大となる。
@@ -149,7 +294,11 @@ public final class FishTankSwimLayout {
     public static SwimPose computePose(int index, int total, double timeTicks,
                                        FishSpecies species, FishSizeData data,
                                        BlockPos origin, List<BlockPos> waterCells) {
-        Bounds bounds = boundsOf(waterCells);
+        List<int[]> cellArrays = new ArrayList<>(waterCells.size());
+        for (BlockPos cell : waterCells) {
+            cellArrays.add(new int[]{cell.getX(), cell.getY(), cell.getZ()});
+        }
+        Bounds bounds = swimBoundsOf(cellArrays);
         int spanX = bounds.spanX();
         int spanY = bounds.spanY();
         int spanZ = bounds.spanZ();

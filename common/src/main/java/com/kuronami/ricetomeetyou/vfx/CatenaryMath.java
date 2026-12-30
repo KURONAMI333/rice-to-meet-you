@@ -101,6 +101,7 @@ public final class CatenaryMath {
         float sag = dist > 1.0E-4F
                 ? (float) Math.sqrt(3.0 * dist * slack / 8.0) * sagScale
                 : slack * sagScale;
+        sag *= (float) Math.sqrt(Math.max(0.0F, 1.0F - dir.y() * dir.y()));
 
         Vec3f[] points = new Vec3f[segments + 1];
         for (int i = 0; i <= segments; i++) {

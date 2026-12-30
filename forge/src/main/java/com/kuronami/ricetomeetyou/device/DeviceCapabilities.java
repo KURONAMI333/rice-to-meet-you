@@ -337,7 +337,7 @@ public final class DeviceCapabilities {
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return this.be.isItemValid(slot);
+            return this.be.isItemValid(slot, stack);
         }
     }
 

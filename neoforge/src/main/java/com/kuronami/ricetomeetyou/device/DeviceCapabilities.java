@@ -90,7 +90,8 @@ public final class DeviceCapabilities {
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
-            return !resource.isEmpty() && index >= 0 && index < DeviceBlockEntity.OUTPUT;
+            return !resource.isEmpty() && index >= 0 && index < DeviceBlockEntity.OUTPUT
+                    && this.be.isItemValid(index, resource.toStack());
         }
 
         @Override
@@ -305,7 +306,7 @@ public final class DeviceCapabilities {
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return this.be.isItemValid(slot);
+            return this.be.isItemValid(slot, stack);
         }
     }
 
