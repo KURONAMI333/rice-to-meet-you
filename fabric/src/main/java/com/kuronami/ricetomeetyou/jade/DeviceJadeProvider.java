@@ -44,6 +44,7 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
     private static final String OUTPUT = "washokuOutput";
     private static final String FLUID = "washokuFluid";
     private static final String FLUID_CAPACITY = "washokuFluidCapacity";
+    private static final String FLUID_ID = "washokuFluidId";
     private static final String NO_HEAT = "washokuNoHeat";
     private static final String NO_SKY = "washokuNoSky";
     private static final String PROGRESS = "washokuProgress";
@@ -74,6 +75,9 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         if (kind.holdsFluid()) {
             data.putInt(FLUID, device.fluidAmount());
             data.putInt(FLUID_CAPACITY, device.waterCapacity());
+            data.putString(FLUID_ID, device.fluidAmount() > 0
+                    ? device.fluidId().toString()
+                    : (kind.defaultFluid() == null ? "" : kind.defaultFluid().toString()));
         }
         int progress = device.progress();
         DeviceRecipe recipe = device.currentRecipe();
@@ -106,7 +110,7 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         }
         //? if >=26.1 {
         /* if (data.contains(FLUID)) {
-            tooltip.add(Component.translatable("jade.rice_to_meet_you.fluid")
+            tooltip.add(Component.translatable(fluidKey(data.getStringOr(FLUID_ID, "")))
                     .append(Component.literal(": " + data.getIntOr(FLUID, 0) + " / " + data.getIntOr(FLUID_CAPACITY, 0) + " mB")
                             .withStyle(ChatFormatting.GRAY)));
         }
@@ -124,7 +128,7 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         }
         *///?} else {
         if (data.contains(FLUID)) {
-            tooltip.add(Component.translatable("jade.rice_to_meet_you.fluid")
+            tooltip.add(Component.translatable(fluidKey(data.getString(FLUID_ID)))
                     .append(Component.literal(": " + data.getInt(FLUID) + " / " + data.getInt(FLUID_CAPACITY) + " mB")
                             .withStyle(ChatFormatting.GRAY)));
         }
@@ -145,5 +149,15 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
             *///?}
         }
         //?}
+    }
+
+    private static String fluidKey(String fluidId) {
+        if ((RiceToMeetYou.MODID + ":soybean_oil").equals(fluidId)) {
+            return "jade.rice_to_meet_you.fluid.soybean_oil";
+        }
+        if ("minecraft:water".equals(fluidId)) {
+            return "jade.rice_to_meet_you.fluid.water";
+        }
+        return "jade.rice_to_meet_you.fluid";
     }
 }

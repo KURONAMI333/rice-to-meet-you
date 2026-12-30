@@ -16,22 +16,22 @@ public final class VesselCatalog {
     public static final VesselDefinition SUSHI_GETA = define("sushi_geta", 3, 3, 1,
             new VesselShape(1, 0, 4, 15, 3, 12, 3.0D / 16.0D, 3, 8, 13, 8));
     public static final VesselDefinition PLATE = define("plate", 8, 4, 2,
-            new VesselShape(1, 0, 2, 15, 3, 14, 3.0D / 16.0D, 4.2D, 5.2D, 11.8D, 10.8D));
+            new VesselShape(1, 0, 2, 15, 3, 14, 2.0D / 16.0D, 4.2D, 5.2D, 11.8D, 10.8D));
     public static final VesselDefinition DONBURI = define("donburi", 6, 3, 3,
-            new VesselShape(2, 0, 2, 14, 7, 14, 5.0D / 16.0D, 4, 4, 12, 12));
+            new VesselShape(2, 0, 2, 14, 7, 14, 2.0D / 16.0D, 4, 4, 12, 12));
     public static final VesselDefinition CHAWAN = define("chawan", 3, 2, 2,
-            new VesselShape(4, 0, 4, 12, 6, 12, 3.0D / 16.0D, 6, 6, 10, 10));
+            new VesselShape(4, 0, 4, 12, 6, 12, 2.0D / 16.0D, 6, 6, 10, 10));
     public static final VesselDefinition ISSHOBIN = define("isshobin", 1, 1, 1,
             new VesselShape(6, 0, 3, 10, 16, 7, 0, 8, 12, 8, 12));
     /** 三方。月見団子だけを15個（9・4・2）まで積む。other vessels are untouched. */
     public static final VesselDefinition SANPOU = new VesselDefinition("sanpou", 15, 3, 5,
             List.of(), "", liveMenu("sanpou"),
-            new VesselShape(2, 0, 2, 14, 4, 14, 4.0D / 16.0D, 3, 3, 13, 13),
+            new VesselShape(2, 0, 2, 14, 4, 14, 2.0D / 16.0D, 3, 3, 13, 13),
             "rice_to_meet_you:tsukimi_dango", List.of(9, 4, 2));
 
     /** 土鍋。蓋を開けた時だけ完成料理を4杯分まで受け付ける。同じ料理だけを重ねられる。 */
     public static final VesselDefinition DONABE = define("donabe", 4, 2, 2,
-            new VesselShape(2, 0, 2, 14, 6, 14, 2.0D / 16.0D, 4, 4, 12, 12));
+            new VesselShape(2, 0, 2, 14, 6, 14, 2.2D / 16.0D, 4, 4, 12, 12));
 
     private static final Set<String> DONABE_DISHES = Set.of(
             "rice_to_meet_you:tonjiru",

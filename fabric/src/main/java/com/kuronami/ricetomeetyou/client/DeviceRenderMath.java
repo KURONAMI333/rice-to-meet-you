@@ -6,6 +6,7 @@ import java.util.Set;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceKind;
+import com.kuronami.ricetomeetyou.shape.PlacementShape;
 
 //? if >=1.21.11 {
 /*import net.minecraft.resources.Identifier;
@@ -142,6 +143,46 @@ public final class DeviceRenderMath {
     /** 器具の中で動かす道具のモデルを持つ器具か。持つ器具は器具ごとの姿勢計算で描く。 */
     public static boolean hasToolModel(DeviceKind kind) {
         return kind != null && TOOL_MODEL_KINDS.contains(kind);
+    }
+
+    /** 浅い器（フライパン・たこ焼き器・たい焼き器）に置く 2D 具材の縮尺。 */
+    public static final float SHALLOW_INGREDIENT_SCALE = 0.31F;
+
+    /** その他の器具に置く 2D 具材の縮尺。 */
+    public static final float INGREDIENT_SCALE = 0.4F;
+
+    /** 内壁が低く、具材を内側へ収めないと壁を越えて見える器具か。 */
+    public static boolean isShallowVessel(DeviceKind kind) {
+        return kind == DeviceKind.PAN || kind == DeviceKind.TAKOYAKI_PLATE || kind == DeviceKind.TAIYAKI_MOLD;
+    }
+
+    /** 器具の中に置く 2D 具材の縮尺。浅い器は壁を越えないよう少し小さい。 */
+    public static float ingredientScale(DeviceKind kind) {
+        return isShallowVessel(kind) ? SHALLOW_INGREDIENT_SCALE : INGREDIENT_SCALE;
+    }
+
+    /**
+     * 浅い器に置く具材の中心（ブロック内 x, z）を内壁の内側へ収める。
+     * 2D 具材は中心から半幅（scale / 2 ブロック）広がるので、盛る範囲の端で内壁を越えない位置へ寄せる。
+     */
+    public static float[] shallowSafePosition(DeviceKind kind, PlacementShape shape, float[] at) {
+        if (!isShallowVessel(kind) || shape == null || at == null) {
+            return at;
+        }
+        float half = SHALLOW_INGREDIENT_SCALE * 0.5F;
+        return new float[]{
+                clampToServe(at[0], shape.serveMinX(), shape.serveMaxX(), half),
+                clampToServe(at[1], shape.serveMinZ(), shape.serveMaxZ(), half)
+        };
+    }
+
+    private static float clampToServe(float center, double serveMin, double serveMax, float half) {
+        float min = (float) (serveMin / 16.0D) + half;
+        float max = (float) (serveMax / 16.0D) - half;
+        if (min > max) {
+            return (float) ((serveMin + serveMax) / 32.0D);
+        }
+        return Math.max(min, Math.min(max, center));
     }
 
     /** 手を止めた後も回る部分を描き続ける機械か。 */

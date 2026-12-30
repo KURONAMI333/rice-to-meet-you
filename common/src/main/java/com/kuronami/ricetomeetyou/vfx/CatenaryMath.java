@@ -88,7 +88,7 @@ public final class CatenaryMath {
         if (downProj.lengthSquared() > 1.0E-6F) {
             down = downProj.normalize();
         } else {
-            Vec3f fallback = Math.abs(dir.x()) < 0.9F
+            Vec3f fallback = Math.abs(dir.x()) < 0.995F
                     ? new Vec3f(1.0F, 0.0F, 0.0F)
                     : new Vec3f(0.0F, 0.0F, 1.0F);
             Vec3f projected = fallback.sub(dir.scale(fallback.dot(dir)));
@@ -148,7 +148,7 @@ public final class CatenaryMath {
             tangents[i] = tangent;
         }
 
-        Vec3f reference = Math.abs(tangents[0].y()) < 0.9F
+        Vec3f reference = Math.abs(tangents[0].y()) < 0.995F
                 ? new Vec3f(0.0F, 1.0F, 0.0F)
                 : new Vec3f(1.0F, 0.0F, 0.0F);
         Vec3f normal = reference.sub(tangents[0].scale(reference.dot(tangents[0])));
@@ -169,7 +169,7 @@ public final class CatenaryMath {
                 if (sin > 1.0E-6F) {
                     normal = rotateAroundAxis(normal, axis.scale(1.0F / sin), (float) Math.atan2(sin, cos));
                 } else if (cos < 0.0F) {
-                    Vec3f perp = Math.abs(prevTangent.y()) < 0.9F
+                    Vec3f perp = Math.abs(prevTangent.y()) < 0.995F
                             ? new Vec3f(0.0F, 1.0F, 0.0F)
                             : new Vec3f(1.0F, 0.0F, 0.0F);
                     Vec3f flipAxis = prevTangent.cross(perp).normalize();
@@ -179,7 +179,7 @@ public final class CatenaryMath {
                 }
                 Vec3f projected = normal.sub(tangent.scale(normal.dot(tangent)));
                 if (projected.lengthSquared() < 1.0E-8F) {
-                    Vec3f fallback = Math.abs(tangent.y()) < 0.9F
+                    Vec3f fallback = Math.abs(tangent.y()) < 0.995F
                             ? new Vec3f(0.0F, 1.0F, 0.0F)
                             : new Vec3f(1.0F, 0.0F, 0.0F);
                     projected = fallback.sub(tangent.scale(fallback.dot(tangent)));

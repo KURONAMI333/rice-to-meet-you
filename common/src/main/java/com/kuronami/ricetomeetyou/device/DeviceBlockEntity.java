@@ -73,8 +73,12 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     public static final int BUCKET_AMOUNT = 1000;
     //? if >=1.21.11 {
     /*public static final Identifier WATER_ID = DeviceRecipe.DEFAULT_FLUID;
+    public static final Identifier OIL_ID = Identifier.fromNamespaceAndPath(
+            com.kuronami.ricetomeetyou.RiceToMeetYou.MODID, "soybean_oil");
     *///?} else {
     public static final ResourceLocation WATER_ID = DeviceRecipe.DEFAULT_FLUID;
+    public static final ResourceLocation OIL_ID = com.kuronami.ricetomeetyou.compat.RL.of(
+            com.kuronami.ricetomeetyou.RiceToMeetYou.MODID, "soybean_oil");
     //?}
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);

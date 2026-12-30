@@ -40,7 +40,13 @@ public enum DeviceKind {
             new PlacementShape(3, 0, 3, 13, 3, 16, 1.0D / 16.0D, 4, 4, 12, 12)),
     TAKOYAKI_PLATE("takoyaki", "takoyaki_plate", false, true, HandWorkType.TURN, null,
             new PlacementShape(3, 0, 3, 13, 3, 16, 2.0D / 16.0D, 4, 4, 12, 12)),
-    FRYER("fryer", "fryer", true, true, HandWorkType.LIFT, null,
+    //? if >=1.21.11 {
+    /*FRYER("fryer", "fryer", true, true, HandWorkType.LIFT,
+            Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "soybean_oil"),
+    *///?} else {
+    FRYER("fryer", "fryer", true, true, HandWorkType.LIFT,
+            com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "soybean_oil"),
+    //?}
             new PlacementShape(2, 0, 2, 14, 8, 14, 1.5D / 16.0D, 4, 4, 12, 12)),
     GRILL("grill", "grill", false, true, HandWorkType.TURN, null,
             new PlacementShape(1, 0, 4, 15, 6, 12, 6.0D / 16.0D, 3, 6, 13, 10)),

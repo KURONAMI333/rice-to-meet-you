@@ -13,6 +13,7 @@ import com.kuronami.ricetomeetyou.register.ModEntities;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModSounds;
 import com.kuronami.ricetomeetyou.sound.SoundKit;
+import com.kuronami.ricetomeetyou.vfx.HarpoonRopeMath;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,7 +33,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 //? if >=1.21.11 {
-/*import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+/*import net.minecraft.core.PositionAndRotation;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.PositionPath;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 *///?} else {
 import net.minecraft.world.entity.projectile.AbstractArrow;
 //?}
@@ -59,6 +63,12 @@ public class ThrownHarpoonEntity extends AbstractArrow {
             SynchedEntityData.defineId(ThrownHarpoonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_OWNER_ID =
             SynchedEntityData.defineId(ThrownHarpoonEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_RETURNING =
+            SynchedEntityData.defineId(ThrownHarpoonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_THROWN_UNDERWATER =
+            SynchedEntityData.defineId(ThrownHarpoonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_OFFHAND =
+            SynchedEntityData.defineId(ThrownHarpoonEntity.class, EntityDataSerializers.BOOLEAN);
 
     /** 水棲とみなすバニラのエンティティ id。パッケージ名が版で変わるクラスを直接参照しない。 */
     private static final Set<String> AQUATIC_IDS = Set.of(
@@ -70,8 +80,8 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     private int returnSlot = -1;
     private int flightTicks;
     private int stuckTicks;
-    private boolean returning;
-    private boolean thrownUnderwater;
+    private float ropeTension;
+    private float ropeTensionO;
     private boolean dealtDamage;
 
     public ThrownHarpoonEntity(EntityType<? extends ThrownHarpoonEntity> type, Level level) {
@@ -96,6 +106,9 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         builder.define(DATA_HAS_HOOKED_LOOT, false);
         builder.define(DATA_STUCK_IN_GROUND, false);
         builder.define(DATA_OWNER_ID, -1);
+        builder.define(DATA_RETURNING, false);
+        builder.define(DATA_THROWN_UNDERWATER, false);
+        builder.define(DATA_OFFHAND, false);
     }
     //?} else {
     /*@Override
@@ -104,6 +117,9 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         this.entityData.define(DATA_HAS_HOOKED_LOOT, false);
         this.entityData.define(DATA_STUCK_IN_GROUND, false);
         this.entityData.define(DATA_OWNER_ID, -1);
+        this.entityData.define(DATA_RETURNING, false);
+        this.entityData.define(DATA_THROWN_UNDERWATER, false);
+        this.entityData.define(DATA_OFFHAND, false);
     }
     *///?}
 
@@ -152,33 +168,97 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     }
 
     public boolean isReturning() {
-        // 戻り始めると noPhysics を立てる（このフラグはクライアントへ同期される）。
-        // クライアントはそれを見て戻りの見た目を滑らかに追随する。
-        if (this.level().isClientSide()) {
-            return this.isNoPhysics();
-        }
-        return this.returning;
+        return this.entityData.get(DATA_RETURNING);
     }
 
     public void setReturning(boolean returning) {
-        this.returning = returning;
+        if (this.entityData.get(DATA_RETURNING) != returning) {
+            this.entityData.set(DATA_RETURNING, returning);
+        }
     }
 
     public void setThrownUnderwater(boolean thrownUnderwater) {
-        this.thrownUnderwater = thrownUnderwater;
+        if (this.entityData.get(DATA_THROWN_UNDERWATER) != thrownUnderwater) {
+            this.entityData.set(DATA_THROWN_UNDERWATER, thrownUnderwater);
+        }
     }
 
     public boolean wasThrownUnderwater() {
-        return this.thrownUnderwater;
+        return this.entityData.get(DATA_THROWN_UNDERWATER);
     }
 
     public void setReturnSlot(int slot) {
         this.returnSlot = slot;
+        boolean offhand = slot == OFFHAND_SLOT;
+        if (this.entityData.get(DATA_OFFHAND) != offhand) {
+            this.entityData.set(DATA_OFFHAND, offhand);
+        }
     }
 
     public int returnSlot() {
         return this.returnSlot;
     }
+
+    /** オフハンドから投げられたか（ロープの手元側の左右に使う、クライアント同期）。 */
+    public boolean isOffhandThrow() {
+        return this.entityData.get(DATA_OFFHAND);
+    }
+
+    /** 補間付きのロープ張力（0=たるみ、1=張り）。 */
+    public float getRopeTension(float partialTicks) {
+        return Mth.lerp(partialTicks, this.ropeTensionO, this.ropeTension);
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return new InterpolationHandler() {
+            @Override
+            public PositionAndRotation target() {
+                return null;
+            }
+
+            @Override
+            public boolean interpolateTo(PositionPath position, float yRot, float xRot, boolean hasRotation) {
+                // 帰還中はクライアント側で自走計算するため、サーバー位置パケットのスナップを抑止する。
+                return ThrownHarpoonEntity.this.isReturning();
+            }
+
+            @Override
+            public void interpolate() {
+            }
+
+            @Override
+            public void applyPredictedMovement(Vec3 delta) {
+            }
+
+            @Override
+            public boolean hasActiveInterpolation() {
+                return false;
+            }
+
+            @Override
+            public void cancel() {
+            }
+        };
+    }
+    *///?} else if >=1.21 {
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        if (this.isReturning()) {
+            return;
+        }
+        super.lerpTo(x, y, z, yRot, xRot, steps);
+    }
+    //?} else {
+    /*@Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps, boolean teleport) {
+        if (this.isReturning()) {
+            return;
+        }
+        super.lerpTo(x, y, z, yRot, xRot, steps, teleport);
+    }
+    *///?}
 
     /** 水中抵抗ほぼゼロ。水中をレーザーのように直進させる。 */
     @Override
@@ -188,6 +268,9 @@ public class ThrownHarpoonEntity extends AbstractArrow {
 
     @Override
     public void tick() {
+        this.ropeTensionO = this.ropeTension;
+        this.ropeTension = HarpoonRopeMath.nextTension(this.ropeTension,
+                this.isReturning() || this.hasHookedLoot(), 0.05F);
         if (this.isReturning()) {
             this.returnTick();
             return;
@@ -205,7 +288,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         }
 
         // 陸上投擲はバニラの矢より強い重力で短く落とす（水中の直進は保つ）。
-        if (!this.thrownUnderwater && !this.isInWater() && !this.isNoGravity() && !this.isStuckInGround()) {
+        if (!this.wasThrownUnderwater() && !this.isInWater() && !this.isNoGravity() && !this.isStuckInGround()) {
             Vec3 motion = this.getDeltaMovement();
             this.setDeltaMovement(motion.x, motion.y - GatherRules.HARPOON_LAND_EXTRA_GRAVITY, motion.z);
         }
@@ -218,7 +301,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         }
 
         this.flightTicks++;
-        boolean water = this.thrownUnderwater || this.isInWater();
+        boolean water = this.wasThrownUnderwater() || this.isInWater();
         if (!this.isStuckInGround() && this.flightTicks > GatherRules.HARPOON_MAX_FLIGHT_TICKS
                 && GatherRules.harpoonAutoReturns(water)) {
             this.setReturning(true);
@@ -256,6 +339,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     }
 
     private void returnTick() {
+        this.setOldPosAndRot();
         this.setNoPhysics(true);
         this.setNoGravity(true);
         if (this.level().isClientSide() && this.hasHookedLoot() && this.isInWater()) {
@@ -297,8 +381,10 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         if (!this.level().isClientSide()) {
             this.pullReeledDrops();
         }
-        this.setYRot((float) (Mth.atan2(-direction.x, -direction.z) * 180.0F / (float) Math.PI));
-        this.setXRot((float) (Mth.atan2(direction.y, direction.horizontalDistance()) * 180.0F / (float) Math.PI));
+        float targetYaw = (float) (Mth.atan2(-direction.x, -direction.z) * 180.0F / (float) Math.PI);
+        float targetPitch = (float) (Mth.atan2(-direction.y, direction.horizontalDistance()) * 180.0F / (float) Math.PI);
+        this.setYRot(Mth.rotLerp(0.35F, this.getYRot(), targetYaw));
+        this.setXRot(Mth.rotLerp(0.35F, this.getXRot(), targetPitch));
     }
 
     private void pullReeledDrops() {
@@ -466,7 +552,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         }
         this.dealtDamage = true;
 
-        boolean inWater = this.isInWater() || target.isInWater() || this.thrownUnderwater;
+        boolean inWater = this.isInWater() || target.isInWater() || this.wasThrownUnderwater();
         float damage = damageFor(target, inWater);
 
         if (!this.level().isClientSide()) {
@@ -544,7 +630,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         if (this.isReturning()) {
             return;
         }
-        if (this.thrownUnderwater || this.isInWater()) {
+        if (this.wasThrownUnderwater() || this.isInWater()) {
             this.playSound(SoundEvents.TRIDENT_HIT_GROUND, 0.8F, 1.1F);
             this.setDeltaMovement(Vec3.ZERO);
             this.setReturning(true);
@@ -590,7 +676,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         super.addAdditionalSaveData(output);
         output.putInt("FlightTicks", this.flightTicks);
         output.putInt("ReturnSlot", this.returnSlot);
-        output.putBoolean("ThrownUnderwater", this.thrownUnderwater);
+        output.putBoolean("ThrownUnderwater", this.wasThrownUnderwater());
         output.putBoolean("DealtDamage", this.dealtDamage);
         output.putBoolean("Returning", this.isReturning());
     }
@@ -599,8 +685,8 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
         super.readAdditionalSaveData(input);
         this.flightTicks = input.getIntOr("FlightTicks", 0);
-        this.returnSlot = input.getIntOr("ReturnSlot", -1);
-        this.thrownUnderwater = input.getBooleanOr("ThrownUnderwater", false);
+        this.setReturnSlot(input.getIntOr("ReturnSlot", -1));
+        this.setThrownUnderwater(input.getBooleanOr("ThrownUnderwater", false));
         this.dealtDamage = input.getBooleanOr("DealtDamage", false);
         this.setReturning(input.getBooleanOr("Returning", false));
         this.harpoonStack = this.getPickupItem();
@@ -611,7 +697,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         super.addAdditionalSaveData(compound);
         compound.putInt("FlightTicks", this.flightTicks);
         compound.putInt("ReturnSlot", this.returnSlot);
-        compound.putBoolean("ThrownUnderwater", this.thrownUnderwater);
+        compound.putBoolean("ThrownUnderwater", this.wasThrownUnderwater());
         compound.putBoolean("DealtDamage", this.dealtDamage);
         compound.putBoolean("Returning", this.isReturning());
     }
@@ -620,8 +706,8 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.flightTicks = compound.getInt("FlightTicks");
-        this.returnSlot = compound.contains("ReturnSlot") ? compound.getInt("ReturnSlot") : -1;
-        this.thrownUnderwater = compound.getBoolean("ThrownUnderwater");
+        this.setReturnSlot(compound.contains("ReturnSlot") ? compound.getInt("ReturnSlot") : -1);
+        this.setThrownUnderwater(compound.getBoolean("ThrownUnderwater"));
         this.dealtDamage = compound.getBoolean("DealtDamage");
         this.setReturning(compound.getBoolean("Returning"));
         this.harpoonStack = this.getPickupItem();
@@ -632,7 +718,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         super.addAdditionalSaveData(compound);
         compound.putInt("FlightTicks", this.flightTicks);
         compound.putInt("ReturnSlot", this.returnSlot);
-        compound.putBoolean("ThrownUnderwater", this.thrownUnderwater);
+        compound.putBoolean("ThrownUnderwater", this.wasThrownUnderwater());
         compound.putBoolean("DealtDamage", this.dealtDamage);
         compound.putBoolean("Returning", this.isReturning());
         compound.put("Harpoon", this.harpoonStack.save(new CompoundTag()));
@@ -642,8 +728,8 @@ public class ThrownHarpoonEntity extends AbstractArrow {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.flightTicks = compound.getInt("FlightTicks");
-        this.returnSlot = compound.contains("ReturnSlot") ? compound.getInt("ReturnSlot") : -1;
-        this.thrownUnderwater = compound.getBoolean("ThrownUnderwater");
+        this.setReturnSlot(compound.contains("ReturnSlot") ? compound.getInt("ReturnSlot") : -1);
+        this.setThrownUnderwater(compound.getBoolean("ThrownUnderwater"));
         this.dealtDamage = compound.getBoolean("DealtDamage");
         this.setReturning(compound.getBoolean("Returning"));
         if (compound.contains("Harpoon")) {

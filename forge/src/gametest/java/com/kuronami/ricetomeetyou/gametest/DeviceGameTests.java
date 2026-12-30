@@ -217,8 +217,8 @@ public class DeviceGameTests {
         IItemHandler items = ForgeTestSupport.iitems(helper.getLevel(), abs, Direction.NORTH);
         items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.FRYER_INPUT.get(), 1), false);
 
-        check(helper, DeviceKind.FRYER.defaultFluid() == null,
-                "fryer has a hard-coded default fluid; oil must come from the recipe");
+        check(helper, DeviceKind.FRYER.defaultFluid().toString().equals("rice_to_meet_you:soybean_oil"),
+                "fryer default fluid is not soybean oil");
         check(helper, device.acceptedFluid().toString().equals("minecraft:lava"),
                 "fryer accepted fluid is not the recipe fluid");
         IFluidHandler fluids = ForgeTestSupport.fluids(helper.getLevel(), abs, Direction.NORTH);

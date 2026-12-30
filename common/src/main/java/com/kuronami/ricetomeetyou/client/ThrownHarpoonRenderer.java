@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.client;
 import com.kuronami.ricetomeetyou.compat.RL;
 import com.kuronami.ricetomeetyou.gather.ThrownHarpoonEntity;
 import com.kuronami.ricetomeetyou.vfx.CatenaryMath;
+import com.kuronami.ricetomeetyou.vfx.HarpoonRopeMath;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -11,9 +12,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -23,6 +26,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Unit;
 *///?} else {
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -60,7 +64,7 @@ import net.minecraft.client.renderer.culling.Frustum;
                         .setNormal(p, nx, ny, nz);
                 HarpoonRopeMesh.emit(emitter, pose, state.ropeStartX, state.ropeStartY, state.ropeStartZ,
                         state.ropeEndX, state.ropeEndY, state.ropeEndZ,
-                        state.ropeTaut, state.ropeTime, state.lightCoords, true);
+                        state.ropeTension, state.ropeLightStart, state.ropeLightEnd);
             });
         }
         poseStack.pushPose();
@@ -82,6 +86,11 @@ import net.minecraft.client.renderer.culling.Frustum;
         return box;
     }
 
+    private int ropeLight(ThrownHarpoonEntity entity, Vec3 pos) {
+        BlockPos bp = BlockPos.containing(pos);
+        return LightCoordsUtil.pack(this.getBlockLightLevel(entity, bp), this.getSkyLightLevel(entity, bp));
+    }
+
     @Override
     public State createRenderState() {
         return new State();
@@ -96,17 +105,20 @@ import net.minecraft.client.renderer.culling.Frustum;
         state.ropeVisible = entity.shouldShowRope() && owner != null;
         if (state.ropeVisible) {
             Vec3 origin = new Vec3(state.x, state.y, state.z);
-            Vec3 hand = HarpoonRopeMesh.handAnchor(owner, partialTick, this.entityRenderDispatcher.camera);
-            Vec3 tail = new Vec3(entity.getX(partialTick), entity.getY(partialTick), entity.getZ(partialTick))
-                    .add(entity.getViewVector(partialTick).scale(-1.5));
+            Vec3 hand = HarpoonRopeMesh.handAnchor(owner, partialTick, this.entityRenderDispatcher.camera,
+                    entity.isOffhandThrow());
+            CatenaryMath.Vec3f tailOffset = HarpoonRopeMath.tailOffset(
+                    (float) Math.toRadians(state.xRot), (float) Math.toRadians(state.yRot));
+            Vec3 tail = origin.add(tailOffset.x(), tailOffset.y(), tailOffset.z());
             state.ropeStartX = (float) (hand.x - origin.x);
             state.ropeStartY = (float) (hand.y - origin.y);
             state.ropeStartZ = (float) (hand.z - origin.z);
             state.ropeEndX = (float) (tail.x - origin.x);
             state.ropeEndY = (float) (tail.y - origin.y);
             state.ropeEndZ = (float) (tail.z - origin.z);
-            state.ropeTaut = entity.isReturning() || entity.hasHookedLoot();
-            state.ropeTime = entity.tickCount + partialTick;
+            state.ropeTension = entity.getRopeTension(partialTick);
+            state.ropeLightStart = this.ropeLight(entity, hand);
+            state.ropeLightEnd = this.ropeLight(entity, tail);
         }
     }
 
@@ -114,8 +126,9 @@ import net.minecraft.client.renderer.culling.Frustum;
         public float xRot;
         public float yRot;
         public boolean ropeVisible;
-        public boolean ropeTaut;
-        public float ropeTime;
+        public float ropeTension;
+        public int ropeLightStart;
+        public int ropeLightEnd;
         public float ropeStartX;
         public float ropeStartY;
         public float ropeStartZ;
@@ -152,24 +165,35 @@ public final class ThrownHarpoonRenderer extends EntityRenderer<ThrownHarpoonEnt
         return frustum.isVisible(box);
     }
 
+    private int ropeLight(ThrownHarpoonEntity entity, Vec3 pos) {
+        BlockPos bp = BlockPos.containing(pos);
+        return net.minecraft.client.renderer.LightTexture.pack(
+                this.getBlockLightLevel(entity, bp), this.getSkyLightLevel(entity, bp));
+    }
+
     @Override
     public void render(ThrownHarpoonEntity entity, float entityYaw, float partialTicks, PoseStack poseStack,
             MultiBufferSource buffer, int packedLight) {
+        float yaw = Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot());
+        float pitch = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         Entity owner = entity.resolveOwner();
         if (entity.shouldShowRope() && owner != null) {
-            Vec3 origin = new Vec3(entity.getX(partialTicks), entity.getY(partialTicks), entity.getZ(partialTicks));
-            Vec3 hand = HarpoonRopeMesh.handAnchor(owner, partialTicks, this.entityRenderDispatcher.camera);
-            Vec3 tail = new Vec3(entity.getX(partialTicks), entity.getY(partialTicks), entity.getZ(partialTicks))
-                    .add(entity.getViewVector(partialTicks).scale(-1.5));
-            boolean taut = entity.isReturning() || entity.hasHookedLoot();
-            float time = entity.tickCount + partialTicks;
+            Vec3 origin = entity.getPosition(partialTicks);
+            Vec3 hand = HarpoonRopeMesh.handAnchor(owner, partialTicks, this.entityRenderDispatcher.camera,
+                    entity.isOffhandThrow());
+            CatenaryMath.Vec3f tailOffset =
+                    HarpoonRopeMath.tailOffset((float) Math.toRadians(pitch), (float) Math.toRadians(yaw));
+            Vec3 tail = origin.add(tailOffset.x(), tailOffset.y(), tailOffset.z());
+            float tension = entity.getRopeTension(partialTicks);
+            int lightStart = this.ropeLight(entity, hand);
+            int lightEnd = this.ropeLight(entity, tail);
             float sx = (float) (hand.x - origin.x);
             float sy = (float) (hand.y - origin.y);
             float sz = (float) (hand.z - origin.z);
             float ex = (float) (tail.x - origin.x);
             float ey = (float) (tail.y - origin.y);
             float ez = (float) (tail.z - origin.z);
-            VertexConsumer rope = buffer.getBuffer(RenderType.entityCutoutNoCull(ROPE_TEXTURE));
+            VertexConsumer rope = buffer.getBuffer(RenderType.entityCutout(ROPE_TEXTURE));
             PoseStack.Pose ropePose = poseStack.last();
             RopeEmitter emitter = (p, x, y, z, u, v, nx, ny, nz, light) -> {
                 //? if >=1.21 {
@@ -191,11 +215,11 @@ public final class ThrownHarpoonRenderer extends EntityRenderer<ThrownHarpoonEnt
                         .endVertex();
                 *///?}
             };
-            HarpoonRopeMesh.emit(emitter, ropePose, sx, sy, sz, ex, ey, ez, taut, time, packedLight, false);
+            HarpoonRopeMesh.emit(emitter, ropePose, sx, sy, sz, ex, ey, ez, tension, lightStart, lightEnd);
         }
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) + 90.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(yaw - 90.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(pitch + 90.0F));
         VertexConsumer vertex = buffer.getBuffer(this.model.renderType(TEXTURE));
         //? if >=1.21 {
         this.model.renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY);
@@ -219,92 +243,104 @@ interface RopeEmitter {
             float nx, float ny, float nz, int light);
 }
 
-/** 持ち主の右手付近から、銛の尾部へ伸びる麻縄の1フレーム分を描く。 */
+/** 持ち主の手元から、銛の尾部へ伸びる麻縄を6角柱チューブで描く。 */
 final class HarpoonRopeMesh {
-
-    private static final int SEGMENTS = 20;
-    private static final float HALF_WIDTH = 0.042F;
 
     private HarpoonRopeMesh() {
     }
 
-    static Vec3 handAnchor(Entity owner, float partialTick, Camera camera) {
+    static Vec3 handAnchor(Entity owner, float partialTick, Camera camera, boolean offhand) {
         Minecraft mc = Minecraft.getInstance();
+        int armSign = 1;
+        if (owner instanceof Player player) {
+            armSign = HarpoonRopeMath.armSign(player.getMainArm() == HumanoidArm.RIGHT, offhand);
+        }
         if (owner == mc.player && mc.options.getCameraType().isFirstPerson() && camera != null) {
-            int armSign = owner instanceof Player player && player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
             int fov = Math.max(1, mc.options.fov().get());
             double viewBobbingScale = 960.0 / (double) fov;
             //? if >=1.21.11 {
             /*Vec3 offset = camera.getNearPlane((float) fov)
-                    .getPointOnPlane(armSign * 0.62F, -0.34F)
+                    .getPointOnPlane(armSign * 1.12F, -1.02F)
                     .scale(viewBobbingScale);
             *///?} else {
             Vec3 offset = camera.getNearPlane()
-                    .getPointOnPlane(armSign * 0.62F, -0.34F)
+                    .getPointOnPlane(armSign * 1.12F, -1.02F)
                     .scale(viewBobbingScale);
             //?}
-            return owner.getEyePosition(partialTick).add(offset);
+            return HarpoonRopeMesh.cameraPosition(camera).add(offset);
         }
-        Vec3 look = owner.getViewVector(partialTick);
-        Vec3 flat = new Vec3(look.x, 0.0, look.z);
-        if (flat.lengthSqr() < 1.0E-4) {
-            flat = new Vec3(0.0, 0.0, 1.0);
-        } else {
-            flat = flat.normalize();
+        Vec3 eye = owner.getEyePosition(partialTick);
+        if (!(owner instanceof LivingEntity living)) {
+            return eye;
         }
-        Vec3 right = flat.cross(new Vec3(0.0, 1.0, 0.0));
-        return owner.getEyePosition(partialTick)
-                .add(look.scale(0.30))
-                .add(right.scale(0.24))
-                .add(0.0, -0.42, 0.0);
+        float bodyRot = Mth.rotLerp(partialTick, living.yBodyRotO, living.yBodyRot);
+        float bodyRad = (float) Math.toRadians(bodyRot);
+        float cos = Mth.cos(bodyRad);
+        float sin = Mth.sin(bodyRad);
+        float scale = living.getScale();
+        float side = armSign * 0.35F * scale;
+        float fwd = 0.8F * scale;
+        float up = (living.isCrouching() ? -0.1875F * scale : 0.0F) - 0.45F * scale;
+        float swim = living.getSwimAmount(partialTick);
+        if (swim > 0.0F) {
+            float target = living.isInWater() ? -90.0F - living.getXRot() : -90.0F;
+            float tiltRad = (float) Math.toRadians(Mth.lerp(swim, 0.0F, target));
+            float ct = Mth.cos(tiltRad);
+            float st = Mth.sin(tiltRad);
+            float tiltedUp = up * ct + fwd * st;
+            float tiltedFwd = -up * st + fwd * ct;
+            up = tiltedUp;
+            fwd = tiltedFwd;
+        }
+        double sideX = -cos * side;
+        double sideZ = -sin * side;
+        double fwdX = -sin * fwd;
+        double fwdZ = cos * fwd;
+        return eye.add(sideX + fwdX, up, sideZ + fwdZ);
+    }
+
+    private static Vec3 cameraPosition(Camera camera) {
+        //? if >=1.21.11 {
+        /*return camera.position();
+        *///?} else {
+        return camera.getPosition();
+        //?}
     }
 
     static void emit(RopeEmitter out, PoseStack.Pose pose, float sx, float sy, float sz,
-            float ex, float ey, float ez, boolean taut, float time, int light, boolean doubleSided) {
+            float ex, float ey, float ez, float tension, int lightStart, int lightEnd) {
         CatenaryMath.Vec3f a = new CatenaryMath.Vec3f(sx, sy, sz);
         CatenaryMath.Vec3f b = new CatenaryMath.Vec3f(ex, ey, ez);
         float dist = b.sub(a).length();
         if (dist < 0.03F) {
             return;
         }
-        float rest = taut ? dist : dist + 0.08F + dist * 0.014F;
-        float whipAmp = taut ? 0.0F : 0.035F;
+        int segments = HarpoonRopeMath.segmentCount(dist);
+        float slack = HarpoonRopeMath.tensionSlack(tension, dist);
         CatenaryMath.Vec3f[] points = CatenaryMath.sampleCatenary(
-                a, b, SEGMENTS, rest, 1.0F, whipAmp, 1.35F, time * 0.42F);
+                a, b, segments, dist + slack, 1.0F, 0.0F, 1.35F, 0.0F);
         CatenaryMath.ChainFrame[] frames = CatenaryMath.buildParallelTransportFrames(points);
-        float vAcc = 0.0F;
-        for (int i = 0; i < SEGMENTS; i++) {
-            CatenaryMath.ChainFrame f0 = frames[i];
-            CatenaryMath.ChainFrame f1 = frames[i + 1];
-            float v0 = vAcc;
-            float v1 = vAcc + f1.origin().sub(f0.origin()).length();
-            vAcc = v1;
-            emitRibbon(out, pose, f0, f1, f0.normal(), f1.normal(), v0, v1, light, doubleSided);
-            emitRibbon(out, pose, f0, f1, f0.binormal(), f1.binormal(), v0, v1, light, doubleSided);
+        HarpoonRopeMath.TubeVertex[] vertices = HarpoonRopeMath.buildTube(
+                frames, HarpoonRopeMath.ROPE_SIDES, HarpoonRopeMath.ROPE_RADIUS);
+        for (HarpoonRopeMath.TubeVertex vertex : vertices) {
+            int light = lerpLight(lightStart, lightEnd, vertex.along());
+            CatenaryMath.Vec3f p = vertex.position();
+            CatenaryMath.Vec3f n = vertex.normal();
+            out.emit(pose, p.x(), p.y(), p.z(), vertex.u(), vertex.v(), n.x(), n.y(), n.z(), light);
         }
     }
 
-    private static void emitRibbon(RopeEmitter out, PoseStack.Pose pose, CatenaryMath.ChainFrame f0,
-            CatenaryMath.ChainFrame f1, CatenaryMath.Vec3f axis0, CatenaryMath.Vec3f axis1,
-            float v0, float v1, int light, boolean doubleSided) {
-        CatenaryMath.Vec3f p0 = f0.origin().sub(axis0.scale(HALF_WIDTH));
-        CatenaryMath.Vec3f p1 = f0.origin().add(axis0.scale(HALF_WIDTH));
-        CatenaryMath.Vec3f p2 = f1.origin().add(axis1.scale(HALF_WIDTH));
-        CatenaryMath.Vec3f p3 = f1.origin().sub(axis1.scale(HALF_WIDTH));
-        emitVertex(out, pose, p0, 0.0F, v0, light);
-        emitVertex(out, pose, p1, 1.0F, v0, light);
-        emitVertex(out, pose, p2, 1.0F, v1, light);
-        emitVertex(out, pose, p3, 0.0F, v1, light);
-        if (doubleSided) {
-            emitVertex(out, pose, p3, 0.0F, v1, light);
-            emitVertex(out, pose, p2, 1.0F, v1, light);
-            emitVertex(out, pose, p1, 1.0F, v0, light);
-            emitVertex(out, pose, p0, 0.0F, v0, light);
-        }
-    }
-
-    private static void emitVertex(RopeEmitter out, PoseStack.Pose pose, CatenaryMath.Vec3f point,
-            float u, float v, int light) {
-        out.emit(pose, point.x(), point.y(), point.z(), u, v, 0.0F, 1.0F, 0.0F, light);
+    private static int lerpLight(int start, int end, float t) {
+        //? if >=1.21.11 {
+        /*int block = Math.round(Mth.lerp(t, LightCoordsUtil.block(start), LightCoordsUtil.block(end)));
+        int sky = Math.round(Mth.lerp(t, LightCoordsUtil.sky(start), LightCoordsUtil.sky(end)));
+        return LightCoordsUtil.pack(block, sky);
+        *///?} else {
+        int block = Math.round(Mth.lerp(t, net.minecraft.client.renderer.LightTexture.block(start),
+                net.minecraft.client.renderer.LightTexture.block(end)));
+        int sky = Math.round(Mth.lerp(t, net.minecraft.client.renderer.LightTexture.sky(start),
+                net.minecraft.client.renderer.LightTexture.sky(end)));
+        return net.minecraft.client.renderer.LightTexture.pack(block, sky);
+        //?}
     }
 }

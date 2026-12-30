@@ -53,7 +53,7 @@ public class W4aRecipeGameTests {
             "pot/dashi", "pot/tsuyu", "pot/sauce",
             "pot/tonkotsu_broth", "pot/chashu", "pot/adzuki_paste",
             "steaming/steamed_glutinous_rice", "steaming/steamed_tea",
-            "pounding/mochi", "grill/grilled_salmon", "fryer/oil"
+            "pounding/mochi", "grill/grilled_salmon", "fryer/fried_tofu"
     };
 
     @PrefixGameTestTemplate(false)
@@ -70,9 +70,9 @@ public class W4aRecipeGameTests {
         check(helper, dashi.result().getCount() == 8, "dashi is not one batch of several bowls");
         check(helper, dashi.ingredients().get(0).test(new ItemStack(Items.DRIED_KELP)),
                 "dashi does not accept vanilla dried kelp");
-        DeviceRecipe oil = byKey(helper, "fryer/oil");
-        check(helper, oil.fluid().toString().equals(MOD + ":soybean_oil"),
-                "fryer oil liquid data does not point at soybean oil");
+        DeviceRecipe friedTofu = byKey(helper, "fryer/fried_tofu");
+        check(helper, friedTofu.fluid().toString().equals(MOD + ":soybean_oil"),
+                "fryer recipe liquid data does not point at soybean oil");
         helper.succeed();
     }
 
@@ -416,6 +416,64 @@ public class W4aRecipeGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void fryerPoursSoybeanOilByHandAndFriesBreadedPork(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.FRYER.get());
+        Player player = nearPlayer(helper, abs);
+        ItemStack oil = new ItemStack(ModItems.SOYBEAN_OIL.get(), 3);
+        BlockState state = helper.getLevel().getBlockState(abs);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        check(helper, ForgeTestSupport.useItemOn(state, oil, helper.getLevel(), player,
+                        InteractionHand.MAIN_HAND, hit) == InteractionResult.SUCCESS,
+                "soybean oil bottle was not accepted by the fryer");
+        check(helper, device.fluidAmount() == DeviceBlockEntity.BUCKET_AMOUNT
+                        && DeviceBlockEntity.OIL_ID.equals(device.fluidId()),
+                "the first oil bottle did not pour 1000 mB of soybean oil");
+        check(helper, oil.getCount() == 2, "the first oil bottle was not consumed by one");
+        check(helper, allInputSlotsEmpty(device), "the oil bottle went into an item slot");
+
+        oil = player.getItemInHand(InteractionHand.MAIN_HAND);
+        check(helper, ForgeTestSupport.useItemOn(state, oil, helper.getLevel(), player,
+                        InteractionHand.MAIN_HAND, hit) == InteractionResult.SUCCESS,
+                "the second oil bottle was not accepted by the fryer");
+        check(helper, device.fluidAmount() == DeviceBlockEntity.WATER_CAPACITY,
+                "the fryer did not fill to 2000 mB");
+        check(helper, oil.getCount() == 1, "the second oil bottle was not consumed by one");
+
+        oil = player.getItemInHand(InteractionHand.MAIN_HAND);
+        ForgeTestSupport.useItemOn(state, oil, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        check(helper, device.fluidAmount() == DeviceBlockEntity.WATER_CAPACITY,
+                "a full fryer took more than 2000 mB");
+        check(helper, oil.getCount() == 1, "a full fryer consumed the oil bottle");
+        check(helper, allInputSlotsEmpty(device), "a full fryer swallowed the oil bottle into an item slot");
+
+        ItemStack breadedPork = new ItemStack(ModItems.BREADED_PORK.get());
+        check(helper, ForgeTestSupport.useItemOn(state, breadedPork, helper.getLevel(), player,
+                        InteractionHand.MAIN_HAND, hit) == InteractionResult.SUCCESS,
+                "the fryer did not take breaded pork");
+        check(helper, device.stackInSlot(DeviceBlockEntity.INPUT_A).getItem() == ModItems.BREADED_PORK.get(),
+                "breaded pork did not enter the fryer input slot");
+        helper.setBlock(POS.below(), Blocks.CAMPFIRE.defaultBlockState());
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        check(helper, rightClick(helper, abs, player) == InteractionResult.SUCCESS,
+                "the fryer did not start the lift work");
+        check(helper, device.completeHoldWork(player.getUUID(), player.position()),
+                "the fryer lift work did not finish");
+        WaitTime.setSpeedMultiplierOverride(20.0D);
+        try {
+            tick(device, 20);
+            check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).getItem() == ModItems.FRIED_TONKATSU.get(),
+                    "the fryer did not fry breaded pork into tonkatsu (fluid=" + device.fluidAmount()
+                            + ", fluidId=" + device.fluidId() + ")");
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void thirdInputSlotIsSavedAndDropped(GameTestHelper helper) {
         BlockPos abs = helper.absolutePos(POS);
         place(helper, POS, ModBlocks.STONE_MILL.get());
@@ -488,6 +546,15 @@ public class W4aRecipeGameTests {
     private static InteractionResult rightClick(GameTestHelper helper, BlockPos abs, Player player) {
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
         return ForgeTestSupport.noItemUse(helper.getLevel().getBlockState(abs), helper.getLevel(), player, hit);
+    }
+
+    private static boolean allInputSlotsEmpty(DeviceBlockEntity device) {
+        for (int slot = DeviceBlockEntity.INPUT_A; slot < DeviceBlockEntity.OUTPUT; slot++) {
+            if (!device.stackInSlot(slot).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void tick(DeviceBlockEntity device, int times) {

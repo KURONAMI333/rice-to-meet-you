@@ -63,10 +63,12 @@ public class VesselGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void vesselServingHeightsMatchTheirSurfaces(GameTestHelper helper) {
-        check(helper, near(VesselCatalog.PLATE.shape().serveY(), 3.0D / 16.0D), "plate serving height");
+        check(helper, near(VesselCatalog.PLATE.shape().serveY(), 2.0D / 16.0D), "plate serving height");
         check(helper, near(VesselCatalog.SUSHI_GETA.shape().serveY(), 3.0D / 16.0D), "geta serving height");
-        check(helper, near(VesselCatalog.DONBURI.shape().serveY(), 5.0D / 16.0D), "donburi serving height");
-        check(helper, near(VesselCatalog.CHAWAN.shape().serveY(), 3.0D / 16.0D), "chawan serving height");
+        check(helper, near(VesselCatalog.DONBURI.shape().serveY(), 2.0D / 16.0D), "donburi serving height");
+        check(helper, near(VesselCatalog.CHAWAN.shape().serveY(), 2.0D / 16.0D), "chawan serving height");
+        check(helper, near(VesselCatalog.SANPOU.shape().serveY(), 2.0D / 16.0D), "sanpou serving height");
+        check(helper, near(VesselCatalog.DONABE.shape().serveY(), 2.2D / 16.0D), "donabe serving height");
         check(helper, near(VesselCatalog.ISSHOBIN.shape().serveY(), 0.0D), "isshobin serving height");
         float[] sake = VesselCatalog.ISSHOBIN.shape().cell(0, 1, 1);
         check(helper, near(sake[0], 0.5D) && near(sake[1], 0.75D),

@@ -1,0 +1,77 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "t": "rice_to_meet_you:placed/sl_soy_sauce",
+  "particle": "rice_to_meet_you:placed/sl_soy_sauce"
+ },
+ "elements": [
+  {
+   "from": [
+    4.5,
+    0.0,
+    4.5
+   ],
+   "to": [
+    11.5,
+    0.35,
+    11.5
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0.0,
+      0.0,
+      4.0,
+      4.0
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      8.0,
+      0.0,
+      10.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      14.0,
+      0.0,
+      10.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      10.0,
+      0.0,
+      14.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      14.0,
+      0.0,
+      10.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      10.0,
+      0.0,
+      14.0,
+      1.0
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

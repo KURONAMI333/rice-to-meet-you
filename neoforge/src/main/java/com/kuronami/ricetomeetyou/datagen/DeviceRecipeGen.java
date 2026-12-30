@@ -218,10 +218,6 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 ModRecipes.FRYER_SERIALIZER.get(), List.of(Ingredient.of(ModItems.TOFU.get())), 1000,
                 oilId(), stack(ModItems.FRIED_TOFU.get(), 1), 200, false, false), null);
 
-        output.accept(id("fryer/oil"), makeFluid(DeviceKind.FRYER, ModRecipes.FRYER_SERIALIZER.get(),
-                List.of(Ingredient.of(ModItems.SOYBEAN_OIL.get())), 1000, oilId(),
-                stack(ModItems.SOYBEAN_OIL.get(), 1), 1, false, false), null);
-
         output.accept(id("pot/boiled_noodles_thin"), make(DeviceKind.POT,
                 ModRecipes.POT_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.CHUKA_MEN_THIN.get())), 1000,

@@ -230,6 +230,27 @@ public class DeviceBlock extends Block implements EntityBlock {
             return ItemInteractionResult.SUCCESS;
             //?}
         }
+        if (this.kind == DeviceKind.FRYER && stack.is(DeviceTags.FRYER_OILS)) {
+            if (device.fillFluid(DeviceBlockEntity.OIL_ID, DeviceBlockEntity.BUCKET_AMOUNT, true)
+                    == DeviceBlockEntity.BUCKET_AMOUNT) {
+                if (!level.isClientSide()) {
+                    device.fillFluid(DeviceBlockEntity.OIL_ID, DeviceBlockEntity.BUCKET_AMOUNT, false);
+                    com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack, 1, player);
+                    level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 0.9F);
+                }
+                //? if >=1.21.11 {
+                /* return InteractionResult.SUCCESS;
+                *///?} else {
+                return ItemInteractionResult.SUCCESS;
+                //?}
+            }
+            // 揚げ鍋が満タンのときは油脂ボトルを材料スロットへ吸わない。
+            //? if >=1.21.11 {
+            /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+            *///?} else {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            //?}
+        }
         if (!stack.isEmpty() && !stack.is(Items.BUCKET) && device.acceptsPlayerInput(stack)) {
             int slot = DeviceBlockEntity.INPUT_A;
             while (slot < DeviceBlockEntity.OUTPUT && !device.stackInSlot(slot).isEmpty()) {

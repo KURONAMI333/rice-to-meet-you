@@ -265,7 +265,7 @@ public final class DeviceRenderers {
     /** 鍋・揚げ鍋・フライパンの液体モデル（器いっぱいに広がるため移動・回転させない）。 */
     private static boolean isLiquidDeviceModel(DeviceKind kind, String itemPath) {
         return kind == DeviceKind.POT || kind == DeviceKind.FRYER
-                || (kind == DeviceKind.PAN && "dashi".equals(itemPath));
+                || (kind == DeviceKind.PAN && ("dashi".equals(itemPath) || "soy_sauce".equals(itemPath)));
     }
 
     private static float[] cellFor(PlacementShape shape, int slot, int slotCount, int filledInputs) {
@@ -398,7 +398,7 @@ public final class DeviceRenderers {
 
             long time = level.getGameTime();
             int filledInputs = 0;
-            for (int slot = 0; slot < device.slotCount(); slot++) {
+            for (int slot = 0; slot < DeviceBlockEntity.OUTPUT; slot++) {
                 if (pot && slot == DeviceBlockEntity.OUTPUT) {
                     continue;
                 }
@@ -434,7 +434,7 @@ public final class DeviceRenderers {
                 }
             } else {
                 Set<Identifier> drawnDeviceModels = new HashSet<>();
-                for (int slot = 0; slot < device.slotCount(); slot++) {
+                for (int slot = 0; slot < DeviceBlockEntity.OUTPUT; slot++) {
                     ItemStack stack = device.stackInSlot(slot);
                     if (stack.isEmpty()) {
                         continue;
@@ -459,7 +459,8 @@ public final class DeviceRenderers {
                         continue;
                     }
 
-                    float[] at = cellFor(shape, slot, device.slotCount(), filledInputs);
+                    float[] at = DeviceRenderMath.shallowSafePosition(kind, shape,
+                            cellFor(shape, slot, DeviceBlockEntity.OUTPUT, filledInputs));
                     float bob = hasFluid ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
                     BlockStateModel placed = PlacedModels.baked(itemId);
                     if (placed != null) {
@@ -472,7 +473,7 @@ public final class DeviceRenderers {
                                 ? DeviceRenderMath.surfaceY(bounds, device.fluidAmount(), device.waterCapacity()) + bob
                                 : (shape == null ? 1.05D : shape.surfaceY() + 0.025D + slot * 0.004D);
                         draws.add(new Draw(null, itemState(stack, seed + slot, level, device), at, itemY,
-                                0.4F, 90.0F, true, false, kakigori, true));
+                                DeviceRenderMath.ingredientScale(kind), 90.0F, true, false, kakigori, true));
                     }
                 }
             }
@@ -722,7 +723,7 @@ public final class DeviceRenderers {
 
             long time = level.getGameTime();
             int filledInputs = 0;
-            for (int slot = 0; slot < device.slotCount(); slot++) {
+            for (int slot = 0; slot < DeviceBlockEntity.OUTPUT; slot++) {
                 if (pot && slot == DeviceBlockEntity.OUTPUT) {
                     continue;
                 }
@@ -752,7 +753,7 @@ public final class DeviceRenderers {
                 poseStack.popPose();
             } else {
                 Set<ResourceLocation> drawnDeviceModels = new HashSet<>();
-                for (int slot = 0; slot < device.slotCount(); slot++) {
+                for (int slot = 0; slot < DeviceBlockEntity.OUTPUT; slot++) {
                     ItemStack stack = device.stackInSlot(slot);
                     if (stack.isEmpty()) {
                         continue;
@@ -785,7 +786,8 @@ public final class DeviceRenderers {
                         continue;
                     }
 
-                    float[] at = cellFor(shape, slot, device.slotCount(), filledInputs);
+                    float[] at = DeviceRenderMath.shallowSafePosition(kind, shape,
+                            cellFor(shape, slot, DeviceBlockEntity.OUTPUT, filledInputs));
                     float bob = hasFluid ? DeviceRenderMath.bobbingY(time, partialTick, slot) : 0.0F;
                     BakedModel placed = PlacedModels.baked(itemId);
                     poseStack.pushPose();
@@ -813,7 +815,8 @@ public final class DeviceRenderers {
                         }
                         applyIngredientPose(poseStack, motion, 0.0D, 0.0D, 0.0D);
                         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-                        poseStack.scale(0.4F, 0.4F, 0.4F);
+                        float itemScale = DeviceRenderMath.ingredientScale(kind);
+                        poseStack.scale(itemScale, itemScale, itemScale);
                         if (!DeviceRenderMath.hasToolModel(kind)) {
                             HandWorkClientRenderer.applyFor(poseStack, device.getBlockPos());
                         }
