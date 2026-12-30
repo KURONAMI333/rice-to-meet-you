@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.device;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -293,10 +294,10 @@ public final class FabricCapabilities {
     }
 
     private static final class DeviceFluidSnapshot extends SnapshotParticipant<DeviceFluidSnapshot.State> {
-        private final DeviceBlockEntity be;
+        private final WeakReference<DeviceBlockEntity> beRef;
 
         private DeviceFluidSnapshot(DeviceBlockEntity be) {
-            this.be = be;
+            this.beRef = new WeakReference<>(be);
         }
 
         //? if >=1.21.11 {
@@ -307,17 +308,22 @@ public final class FabricCapabilities {
 
         @Override
         protected State createSnapshot() {
-            return new State(this.be.fluidId(), this.be.fluidAmount());
+            DeviceBlockEntity be = this.beRef.get();
+            return be == null ? new State(null, 0) : new State(be.fluidId(), be.fluidAmount());
         }
 
         @Override
         protected void readSnapshot(State snapshot) {
-            int current = this.be.fluidAmount();
+            DeviceBlockEntity be = this.beRef.get();
+            if (be == null) {
+                return;
+            }
+            int current = be.fluidAmount();
             if (current > 0) {
-                this.be.drainFluid(current, false);
+                be.drainFluid(current, false);
             }
             if (snapshot.amountMb() > 0 && snapshot.fluidId() != null) {
-                this.be.fillFluid(snapshot.fluidId(), snapshot.amountMb(), false);
+                be.fillFluid(snapshot.fluidId(), snapshot.amountMb(), false);
             }
         }
     }
@@ -425,30 +431,41 @@ public final class FabricCapabilities {
     }
 
     private static final class FishTankWaterSnapshot extends SnapshotParticipant<Integer> {
-        private final FishTankBlockEntity anchor;
+        private final WeakReference<FishTankBlockEntity> anchorRef;
 
         private FishTankWaterSnapshot(FishTankBlockEntity anchor) {
-            this.anchor = anchor;
+            this.anchorRef = new WeakReference<>(anchor);
         }
 
         private List<FishTankBlockEntity> cluster() {
-            return this.anchor.getLevel() == null ? List.of(this.anchor)
-                    : FishTankBlockEntity.cluster(this.anchor.getLevel(), this.anchor.getBlockPos());
+            FishTankBlockEntity anchor = this.anchorRef.get();
+            if (anchor == null) {
+                return List.of();
+            }
+            return anchor.getLevel() == null ? List.of(anchor)
+                    : FishTankBlockEntity.cluster(anchor.getLevel(), anchor.getBlockPos());
         }
 
         @Override
         protected Integer createSnapshot() {
-            return FishTankBlockEntity.totalWaterMb(cluster());
+            List<FishTankBlockEntity> cluster = cluster();
+            return cluster.isEmpty() ? 0 : FishTankBlockEntity.totalWaterMb(cluster);
         }
 
         @Override
         protected void readSnapshot(Integer snapshot) {
-            FishTankBlockEntity.distributeWaterMb(cluster(), snapshot);
+            List<FishTankBlockEntity> cluster = cluster();
+            if (!cluster.isEmpty()) {
+                FishTankBlockEntity.distributeWaterMb(cluster, snapshot);
+            }
         }
 
         @Override
         protected void onFinalCommit() {
-            FishTankBlockEntity.sync(cluster());
+            List<FishTankBlockEntity> cluster = cluster();
+            if (!cluster.isEmpty()) {
+                FishTankBlockEntity.sync(cluster);
+            }
         }
     }
 

@@ -1,8 +1,10 @@
 package com.kuronami.ricetomeetyou.device;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Proxy;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -119,5 +121,31 @@ class FabricFishTankFluidTest {
             outer.abort();
         }
         assertEquals(200, tank.waterMb());
+    }
+
+    @Test
+    void snapshotMapReleasesBlockEntityAfterCommit() throws InterruptedException {
+        WeakReference<TestFishTank> weakRef = populateAndCommitTransientTank();
+        for (int attempt = 0; attempt < 40 && weakRef.get() != null; attempt++) {
+            byte[] pressure = new byte[1024 * 1024];
+            if (pressure[0] == 1) {
+                break;
+            }
+            System.gc();
+            Thread.sleep(10L);
+        }
+        assertNull(weakRef.get(), "FISH_TANK_SNAPSHOTS must not retain a strong reference to BlockEntity");
+    }
+
+    private static WeakReference<TestFishTank> populateAndCommitTransientTank() {
+        TestFishTank tank = new TestFishTank(new BlockPos(123, 64, 456));
+        Storage<FluidVariant> storage = FabricCapabilities.fishTankFluid(tank);
+        FluidVariant water = waterVariant();
+        try (Transaction tx = Transaction.openOuter()) {
+            assertEquals(81000L, storage.insert(water, FluidConstants.BUCKET, tx));
+            tx.commit();
+        }
+        assertEquals(1000, tank.waterMb());
+        return new WeakReference<>(tank);
     }
 }

@@ -258,20 +258,25 @@ public final class DeviceCapabilities {
     }
 
     private static final class FishTankWaterJournal extends SnapshotJournal<Integer> {
-        private final FishTankBlockEntity anchor;
+        private final java.lang.ref.WeakReference<FishTankBlockEntity> anchorRef;
 
         private FishTankWaterJournal(FishTankBlockEntity anchor) {
-            this.anchor = anchor;
+            this.anchorRef = new java.lang.ref.WeakReference<>(anchor);
         }
 
         @Override
         protected Integer createSnapshot() {
-            return FishTankBlockEntity.totalWaterMb(fishTankCluster(this.anchor));
+            FishTankBlockEntity anchor = this.anchorRef.get();
+            return anchor == null ? 0 : FishTankBlockEntity.totalWaterMb(fishTankCluster(anchor));
         }
 
         @Override
         protected void revertToSnapshot(Integer snapshot) {
-            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(this.anchor);
+            FishTankBlockEntity anchor = this.anchorRef.get();
+            if (anchor == null) {
+                return;
+            }
+            java.util.List<FishTankBlockEntity> cluster = fishTankCluster(anchor);
             FishTankBlockEntity.distributeWaterMb(cluster, snapshot);
             FishTankBlockEntity.sync(cluster);
         }
