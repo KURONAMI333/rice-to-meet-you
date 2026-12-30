@@ -1,28 +1,43 @@
-<h2>⚠ PREVIEW: this mod is unfinished</h2>
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_b2a77003-5dea-4605-bbc3-e85fb043f6bd.png" width="776" height="300" alt="Rice to Meet You — Handcrafted Japanese Cooking in Minecraft"></p>
 
-**This is an early Preview (`0.1.0`) of an active work-in-progress mod. The core Japanese cooking loop, over 130 dishes across every genre, 15 crops, diving and fishing, Wagyu cattle, village integration, and Japanese restaurant furniture are already playable; visuals, balance, and polish will continue to evolve across Preview updates.**
+> **Early Preview:** Rice to Meet You is under active development. The full Japanese cooking loop — 177 3D dishes, animated kitchenware, seasonal crops, diving, fishing, Wagyu cattle, village trades, and restaurant decor — is playable now, with more world and shop content planned for later previews.
 
-Grow rice, soybeans, buckwheat and seasonal vegetables, brew sake, vinegar, miso and soy sauce, and finish every dish by hand on a Japanese cooking plate. How well you time the final step decides each dish's grade.
+Grow rice and seasonal crops, catch sea life and raise Wagyu, and finish 177 Japanese dishes by hand at a warm kamado hearth — then lift a steaming donabe lid and share 3D dishes straight from the table.
 
-Every dish is a 3D block you place and share. Lay nigiri on a sushi geta, pile toppings into a donburi, stack moon-viewing dango on a sanpou, and let everyone eat from the same vessel. When the last piece is gone, the empty vessel stays on the table ready for the next serving.
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_e1ef34d0-f733-4b1a-b211-53aeebbfa0bd.png" width="776" height="52" alt="177 Dishes &amp; Shared Table"></p>
 
-## Features
+## 177 Dishes & Shared Table
 
-- **Over 130 Japanese dishes across every genre** — nigiri, gunkan, maki, sashimi, chirashi, ramen, soba, udon, donburi, ochazuke, tempura, tonkatsu, yakitori, teppanyaki, onigiri, soups, wagashi sweets and Japanese tea.
-- **Hand work (5-mode cooking plate)** — gripping nigiri, slicing fish, turning skewers, lifting noodles and tempura, whisking matcha, grinding and pounding mochi each have their own 3D motion and sound. Finish dishes through five timing modes (**Timing, Rhythm, Sweep, Hold and Mash**) with Space (rebindable as "Cooking Action") — the gauge waits until you press, so there is no idle-timeout auto-fail.
-- **Grades** — dishes come out Poor, Regular, Fine or Superb. A Poor dish only fills hunger; higher grades boost effect strength, and a Superb dish also grants Lip Smack (health recovery and absorption).
-- **Plating & sharing** — sushi geta, plate, donburi, chawan, isshobin and sanpou each hold their own dishes. Place pieces where you aim, build custom donburi and ochazuke right in the bowl, eat pieces one by one, and reuse the empty vessel left on the table (sneak right-click or break to pick it up).
-- **Unique dish effects** — each dish grants its own buff: salmon nigiri lets you swim up waterfalls, matcha silences crouching footsteps, daifuku adds Fortune-like extra drops, and custom seafood donburi combine the effects of every topping.
-- **The sea & Wagyu** — tuna, shrimp, bonito, sea bream, mackerel, yellowtail, octopus and eel swim in oceans and rivers with individual catch sizes, while black-coated Wagyu cattle graze in plains and forests. Free-dive with iso goggles and a wetsuit, harvest sea urchins, scallops, clams and seaweeds with an iso chisel, and use a harpoon, octopus pot or fishing net. Ikejime a live fish at the prep table for a better grade.
-- **The kitchen & decor** — kamado, rice kettle, shikomi barrel, prep table, pot, frying pot, grilling stand, frying pan, stone mill, drying basket, steamer, sushi tub and mortar, plus knives, noodle strainer, chasen whisk and makisu. Furnish a full restaurant with tatami, zabuton, zataku, endai benches, noren curtains, lanterns, counters, yatai stalls and nodate umbrellas.
-- **15 crops & village integration** — grow rice, glutinous rice, soybeans, buckwheat, scallions, onions, garlic, wasabi, adzuki beans, tea, daikon, ginger, cabbage, chili and strawberries. Wild crops generate across matching biomes, half of vanilla village crop plots convert cleanly without touching village structure pools, and a new **Washoku Chef** villager (workstation: Prep Table) joins Farmers, Fishermen and Butchers with Japanese ingredient trades.
-- **Advancements** — 37 culinary advancements guiding you from your first harvest to a full feast.
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_b2740f64-96bf-44b5-a9e6-4836fb5ace23.png" width="776" height="330" alt="Sushi, ramen, steaming donabe hot pots, donburi and wagashi sweets plated in 3D"></p>
 
-## Compatibility
+Cook sushi, ramen, soba, udon, donburi, tempura, karaage, gyoza, yakitori, sukiyaki, shabu-shabu, oden, wagashi sweets and tea. Serve them on reusable 3D vessels — including the lidded **donabe** (up to 4 servings with a hinged lid and rising steam) — eat piece by piece, and keep the empty vessel on the table.
 
-- **Recipe viewers & tooltips** — optional **JEI** and **EMI** support shows all cooking devices, dynamic prep/grip recipes and plating; **Jade** shows dish names, counts, grades and vessel contents; **AppleSkin** shows food values.
-- **Illustrated Cookbook** — optional **Kuronami's Guide** integration unlocks the in-game Washoku Cookbook with dish menus, effect tables, ingredient entries and 3D kitchen scenes.
-- **Cross-mod tags & addons** — knives, fish, rice, doughs and crops from other mods work through standard `#c:*` tags (including **Farmer's Delight** and **Create** compatibility). Unknown fish can still go into sashimi and donburi.
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_f36de024-51ff-4ef3-9b61-227ed49f6f3b.png" width="776" height="52" alt="Cook by Hand &amp; Animated Kitchen"></p>
+
+## Cook by Hand & Animated Kitchen
+
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_32ecc8c3-39df-49f9-8d75-22c6ecafb3b5.png" width="776" height="276" alt="First-person handwork cooking animations and animated Japanese kitchenware"></p>
+
+Slice fish, grip nigiri, flip skewers, lift noodles, whisk matcha, spin the stone mill and pound mochi with full first- and third-person player-skin animations across five timing modes (**Timing, Rhythm, Sweep, Hold and Mash**) on Space (rebindable as "Cooking Action", with no idle-timeout auto-fail). Higher grades (Poor to Superb) boost each dish's unique buff and grant **Lip Smack** on Superb dishes.
+
+Cook with a glowing kamado, rattling rice kettle, prep table, frying pot, grilling stand, stone mill, mortar, shaved ice machine, taiyaki iron and shikomi barrel.
+
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_e3d0c200-11cd-40eb-adb2-5c51d724dd99.png" width="776" height="52" alt="Ryotei, Sea &amp; Harvest"></p>
+
+## Ryotei, Sea & Harvest
+
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_65e9efd7-b6ea-42f4-9320-ecab185ee7ea.png" width="776" height="270" alt="Warm Japanese ryotei interior with tatami, lanterns, fish tank and noren"></p>
+
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_012bdcf1-b10b-4208-93d6-c7d78bc0b407.png" width="776" height="236" alt="Diving with a 3D rope harpoon, Wagyu cattle, and Japanese seasonal crops"></p>
+
+Build dining rooms or street stalls with tatami, zabuton, zataku, noren curtains, lanterns, fish tanks, ticket machines, yatai stalls and nodate umbrellas. Hunt animated marine life (tuna, sea bream, octopus, eel and more) with a **3D rope harpoon**, octopus pot or fishing net, free-dive with iso gear for shellfish and seaweeds, ikejime live fish at the prep table for better grades, raise black-coated **Wagyu cattle**, grow seasonal crops, and trade with the **Washoku Chef** villager (workstation: Prep Table).
+
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_0673845c-acc7-44c8-803d-b296a21ce0b8.png" width="776" height="52" alt="Dependencies &amp; Compatibility"></p>
+
+## Dependencies & Compatibility
+
+- **Required:** [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) (animated kitchenware and marine life) and [Kuronami's Guide](https://www.curseforge.com/minecraft/mc-mods/kuronamis-guide) (in-game **Washoku Cookbook** with recipes, effect tables and interactive 3D kitchen scenes).
+- **Optional integrations:** **JEI** and **EMI** show cooking devices, prep/grip recipes and plating; **Jade** shows dish names, grades and vessel counts; **AppleSkin** shows food values; standard `#c:*` tags share knives, fish, rice, doughs and crops with mods such as **Farmer's Delight** and **Create**.
 
 <p><a href="https://www.patreon.com/KURONAMI333"><img src="https://media.forgecdn.net/attachments/description/1564253/description_0b5d69f3-bf0d-4a38-8894-6883abaa65e9.png" width="250" height="100" alt="Support my mods on Patreon"></a> <a href="https://x.com/kuronami333"><img src="https://media.forgecdn.net/attachments/description/1564253/description_0ed421f9-f6e1-4334-8e1e-fac25c804fe6.png" width="250" height="100" alt="Follow @kuronami333 on X"></a> <a href="https://www.youtube.com/channel/UCoimycJCVZmxNKyX9Vr7Apg"><img src="https://media.forgecdn.net/attachments/description/1564253/description_b953be14-e0c1-4290-b5d3-5ae75107ce90.png" width="250" height="100" alt="Watch KURONAMI on YouTube"></a></p>
 
@@ -34,3 +49,4 @@ Every dish is a 3D block you place and share. Lay nigiri on a sushi geta, pile t
 
 All Rights Reserved. Modpack inclusion is allowed without permission or credit.
 Bugs and questions: comment on the CurseForge page, or DM [@kuronami333 on X](https://x.com/kuronami333).
+Source code: https://github.com/KURONAMI333/rice-to-meet-you
