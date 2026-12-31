@@ -17,7 +17,7 @@ public final class CreativeTabFiller {
         var key = event.getTabKey();
         //? if >=1.21.2 {
         if (key.equals(ModCreativeTab.MAIN_KEY)) {
-            ModCreativeTab.forEachDisplayStack(event::accept);
+            ModCreativeTab.forEachDisplayStack(event.getParameters().holders(), event::accept);
         }
         //?}
         if (key.equals(CreativeModeTabs.NATURAL_BLOCKS)) {

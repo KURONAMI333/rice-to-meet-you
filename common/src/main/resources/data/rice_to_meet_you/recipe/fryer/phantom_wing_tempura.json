@@ -1,0 +1,20 @@
+{
+  "type": "rice_to_meet_you:fryer",
+  "ingredients": [
+    {
+      "item": "minecraft:phantom_membrane"
+    },
+    {
+      "tag": "rice_to_meet_you:wheat_flour"
+    }
+  ],
+  "water": 1000,
+  "fluid": "rice_to_meet_you:soybean_oil",
+  "result": {
+    "id": "rice_to_meet_you:phantom_wing_tempura",
+    "count": 1
+  },
+  "duration": 240,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

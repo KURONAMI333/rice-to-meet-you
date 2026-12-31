@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "iceandfire:fire_dragon_flesh", "required": false },
+    { "id": "iceandfire:ice_dragon_flesh", "required": false },
+    { "id": "iceandfire:lightning_dragon_flesh", "required": false },
+    { "id": "ends_delight:raw_dragon_meat", "required": false },
+    { "id": "ends_delight:raw_dragon_meat_cuts", "required": false },
+    { "id": "ends_delight:dragon_leg", "required": false },
+    { "id": "twilightforest:hydra_chop", "required": false },
+    { "id": "ice_and_fire_delight:raw_dragon_special_sausage", "required": false },
+    { "id": "#c:foods/dragon_meat", "required": false }
+  ]
+}

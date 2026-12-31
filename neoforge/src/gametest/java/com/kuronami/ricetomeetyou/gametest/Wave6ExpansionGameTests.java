@@ -1,0 +1,238 @@
+package com.kuronami.ricetomeetyou.gametest;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
+import com.kuronami.ricetomeetyou.device.KamadoBlock;
+import com.kuronami.ricetomeetyou.device.WaitTime;
+import com.kuronami.ricetomeetyou.dish.CompatDishGate;
+import com.kuronami.ricetomeetyou.dish.DishEffects;
+import com.kuronami.ricetomeetyou.dish.FixedDish;
+import com.kuronami.ricetomeetyou.dish.W100Dishes;
+import com.kuronami.ricetomeetyou.quality.Quality;
+import com.kuronami.ricetomeetyou.register.ModBlocks;
+import com.kuronami.ricetomeetyou.register.ModCreativeTab;
+import com.kuronami.ricetomeetyou.register.ModDataComponents;
+import com.kuronami.ricetomeetyou.register.ModItems;
+import com.kuronami.ricetomeetyou.register.ModMobEffects;
+import com.kuronami.ricetomeetyou.serving.DonabeBlock;
+import com.kuronami.ricetomeetyou.serving.VesselBlockEntity;
+import com.kuronami.ricetomeetyou.serving.VesselCatalog;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
+
+/**
+ * Wave 6（Pre-1.0.0 Grand Expansion）のバニラ単体環境 GameTest。
+ * 1) 11 本の compat/* 類型タグがバニラ単体で厳密に 0 要素、隠し 11 品が 100% locked かつ Creative Tab 露出 0。
+ * 2) バニラ幻想和食 12 品の調理・土鍋盛付・実食効果（コーラス大福ワープなし、琥珀糖デバフ浄化、ずんだ餅 PURUPUU 等）。
+ */
+@GameTestHolder("rice_to_meet_you")
+public class Wave6ExpansionGameTests {
+
+    private static final BlockPos POS = new BlockPos(1, 2, 1);
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vanillaStandaloneHidesAllElevenCompatDishesAndTagsAreEmpty(GameTestHelper helper) {
+        HolderLookup.Provider holders = helper.getLevel().registryAccess();
+        var itemLookup = holders.lookupOrThrow(Registries.ITEM);
+
+        for (FixedDish compat : W100Dishes.COMPAT) {
+            TagKey<Item> tag = CompatDishGate.requiredTag(compat.id());
+            check(helper, tag != null, "missing required compat tag for " + compat.id());
+            int count = itemLookup.get(tag).map(set -> set.size()).orElse(0);
+            check(helper, count == 0,
+                    "standalone vanilla compat tag " + tag.location() + " must be empty, got " + count);
+
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(compat.id()));
+            check(helper, item != Items.AIR, "compat dish not registered: " + compat.id());
+            check(helper, !CompatDishGate.isUnlocked(item, holders),
+                    "compat dish must be locked in vanilla standalone: " + compat.id());
+        }
+
+        List<ItemStack> locked = CompatDishGate.lockedStacks(holders);
+        check(helper, locked.size() == 11,
+                "expected 11 locked compat dishes in standalone vanilla, got " + locked.size());
+
+        List<Item> tabItems = ModCreativeTab.orderedItems(holders);
+        Set<Item> tabSet = tabItems.stream().collect(Collectors.toSet());
+        for (FixedDish compat : W100Dishes.COMPAT) {
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(compat.id()));
+            check(helper, !tabSet.contains(item),
+                    "locked compat dish leaked into ModCreativeTab.orderedItems: " + compat.id());
+        }
+        for (FixedDish fantasy : W100Dishes.FANTASY) {
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(fantasy.id()));
+            check(helper, CompatDishGate.isUnlocked(item, holders),
+                    "vanilla fantasy dish must be unlocked: " + fantasy.id());
+            check(helper, tabSet.contains(item),
+                    "vanilla fantasy dish missing from ModCreativeTab.orderedItems: " + fantasy.id());
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void chorusDaifukuDoesNotTeleportAndGrantsSlowFalling(GameTestHelper helper) {
+        Player eater = helper.makeMockPlayer(GameType.SURVIVAL);
+        Vec3 before = eater.position();
+        ItemStack stack = dish(ModItems.CHORUS_DAIFUKU.get(), Quality.REGULAR);
+        DishEffects.apply(stack, eater);
+        check(helper, eater.position().distanceToSqr(before) < 1e-6D,
+                "chorus_daifuku unexpectedly teleported player");
+        check(helper, eater.hasEffect(ModMobEffects.daifuku()), "chorus_daifuku did not grant DAIFUKU");
+        check(helper, eater.hasEffect(MobEffects.SLOW_FALLING), "chorus_daifuku did not grant SLOW_FALLING");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void ghastTearKohakutoCleansesHarmfulEffectsAndGrantsRegenII(GameTestHelper helper) {
+        Player eater = helper.makeMockPlayer(GameType.SURVIVAL);
+        eater.addEffect(new MobEffectInstance(MobEffects.POISON, 600, 1));
+        eater.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 600, 0));
+        eater.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 600, 0));
+
+        ItemStack stack = dish(ModItems.GHAST_TEAR_KOHAKUTO.get(), Quality.REGULAR);
+        DishEffects.apply(stack, eater);
+
+        check(helper, !eater.hasEffect(MobEffects.POISON), "ghast_tear_kohakuto did not cleanse POISON");
+        check(helper, !eater.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "ghast_tear_kohakuto did not cleanse SLOWNESS");
+        check(helper, eater.hasEffect(MobEffects.NIGHT_VISION), "ghast_tear_kohakuto wrongly stripped beneficial effect");
+        check(helper, eater.hasEffect(ModMobEffects.cleansing()), "ghast_tear_kohakuto did not grant CLEANSING");
+        MobEffectInstance regen = eater.getEffect(MobEffects.REGENERATION);
+        check(helper, regen != null && regen.getAmplifier() >= 1,
+                "ghast_tear_kohakuto did not grant REGENERATION II");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fantasyDishesApplyExpectedWashokuAndVanillaEffects(GameTestHelper helper) {
+        // Slime Zunda Mochi -> PURUPUU + JUMP
+        Player slimeEater = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.SLIME_ZUNDA_MOCHI.get(), Quality.REGULAR), slimeEater);
+        check(helper, slimeEater.hasEffect(ModMobEffects.purupuu()), "slime_zunda_mochi missing PURUPUU");
+        check(helper, slimeEater.hasEffect(MobEffects.JUMP), "slime_zunda_mochi missing JUMP");
+
+        // Blaze Spicy Ramen -> KARAKUCHI + FIRE_RESISTANCE + DAMAGE_BOOST
+        Player blazeEater = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.BLAZE_SPICY_RAMEN.get(), Quality.REGULAR), blazeEater);
+        check(helper, blazeEater.hasEffect(ModMobEffects.karakuchi()), "blaze_spicy_ramen missing KARAKUCHI");
+        check(helper, blazeEater.hasEffect(MobEffects.FIRE_RESISTANCE), "blaze_spicy_ramen missing FIRE_RESISTANCE");
+        check(helper, blazeEater.hasEffect(MobEffects.DAMAGE_BOOST), "blaze_spicy_ramen missing DAMAGE_BOOST");
+
+        // Sculk Black-Sesame Tantanmen -> WASABI + NIGHT_VISION
+        Player sculkEater = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.SCULK_BLACK_SESAME_TANTANMEN.get(), Quality.REGULAR), sculkEater);
+        check(helper, sculkEater.hasEffect(ModMobEffects.wasabi()), "sculk tantanmen missing WASABI");
+        check(helper, sculkEater.hasEffect(MobEffects.NIGHT_VISION), "sculk tantanmen missing NIGHT_VISION");
+
+        // Golden Apple Anmitsu -> DAIFUKU + ABSORPTION II + REGENERATION
+        Player appleEater = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.GOLDEN_APPLE_ANMITSU.get(), Quality.REGULAR), appleEater);
+        check(helper, appleEater.hasEffect(ModMobEffects.daifuku()), "golden_apple_anmitsu missing DAIFUKU");
+        MobEffectInstance abs = appleEater.getEffect(MobEffects.ABSORPTION);
+        check(helper, abs != null && abs.getAmplifier() >= 1, "golden_apple_anmitsu missing ABSORPTION II");
+        check(helper, appleEater.hasEffect(MobEffects.REGENERATION), "golden_apple_anmitsu missing REGENERATION");
+
+        // Glow Squid Okizuke -> MIGRATION + NIGHT_VISION + WATER_BREATHING
+        Player squidEater = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.GLOW_SQUID_OKIZUKE.get(), Quality.REGULAR), squidEater);
+        check(helper, squidEater.hasEffect(ModMobEffects.migration()), "glow_squid_okizuke missing MIGRATION");
+        check(helper, squidEater.hasEffect(MobEffects.NIGHT_VISION), "glow_squid_okizuke missing NIGHT_VISION");
+        check(helper, squidEater.hasEffect(MobEffects.WATER_BREATHING), "glow_squid_okizuke missing WATER_BREATHING");
+
+        // Poor quality grants zero vanilla bonus effects and does not cleanse
+        Player poorEater = helper.makeMockPlayer(GameType.SURVIVAL);
+        poorEater.addEffect(new MobEffectInstance(MobEffects.POISON, 600, 0));
+        DishEffects.apply(dish(ModItems.GHAST_TEAR_KOHAKUTO.get(), Quality.POOR), poorEater);
+        check(helper, poorEater.hasEffect(MobEffects.POISON), "POOR kohakuto must not cleanse");
+        check(helper, !poorEater.hasEffect(MobEffects.REGENERATION), "POOR kohakuto must not grant regen");
+
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fantasyPotRecipeAndDonabeServingWork(GameTestHelper helper) {
+        helper.setBlock(POS.below(), ModBlocks.KAMADO.get().defaultBlockState().setValue(KamadoBlock.LIT, true));
+        helper.setBlock(POS, ModBlocks.POT.get().defaultBlockState());
+        DeviceBlockEntity pot = helper.getBlockEntity(POS);
+        BlockPos abs = helper.absolutePos(POS);
+
+        IItemHandler items = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        IFluidHandler fluids = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, abs, Direction.NORTH);
+        check(helper, items != null && fluids != null, "missing capabilities on pot");
+
+        items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.BLAZE_POWDER, 1), false);
+        items.insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.BOILED_NOODLES_MEDIUM.get(), 1), false);
+        items.insertItem(DeviceBlockEntity.INPUT_C,
+                new ItemStack(com.kuronami.ricetomeetyou.world.ModCrops.produce("chili").asItem(), 1), false);
+        fluids.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);
+
+        WaitTime.setSpeedMultiplierOverride(40.0D);
+        try {
+            for (int i = 0; i < 40; i++) {
+                pot.serverTick();
+            }
+            check(helper, pot.stackInSlot(DeviceBlockEntity.OUTPUT).is(ModItems.BLAZE_SPICY_RAMEN.get()),
+                    "pot did not cook blaze_spicy_ramen, output=" + pot.stackInSlot(DeviceBlockEntity.OUTPUT));
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+
+        // New donabe dishes are accepted by Donabe vessel
+        check(helper, VesselCatalog.acceptsItem("donabe", "rice_to_meet_you:magma_braised_pork"),
+                "donabe must accept magma_braised_pork");
+        check(helper, VesselCatalog.acceptsItem("donabe", "rice_to_meet_you:nether_wart_yakuzen_nabe"),
+                "donabe must accept nether_wart_yakuzen_nabe");
+        check(helper, VesselCatalog.acceptsItem("donabe", "rice_to_meet_you:botan_nabe"),
+                "donabe must accept botan_nabe");
+        check(helper, VesselCatalog.acceptsItem("donabe", "rice_to_meet_you:wagyu_wine_doteni"),
+                "donabe must accept wagyu_wine_doteni");
+
+        helper.setBlock(POS, ModBlocks.DONABE.get().defaultBlockState().setValue(DonabeBlock.OPEN, true));
+        VesselBlockEntity donabe = helper.getBlockEntity(POS);
+        donabe.contents().cellsForPersistence().put(0, new ItemStack(ModItems.MAGMA_BRAISED_PORK.get()));
+        check(helper, donabe.contents().count() == 1, "donabe failed to hold magma_braised_pork");
+        helper.succeed();
+    }
+
+    private static ItemStack dish(Item item, Quality quality) {
+        ItemStack stack = new ItemStack(item);
+        ModDataComponents.setQuality(stack, quality);
+        return stack;
+    }
+
+    private static void check(GameTestHelper helper, boolean condition, String message) {
+        if (!condition) {
+            helper.fail(message);
+        }
+    }
+}

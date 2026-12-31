@@ -3,7 +3,7 @@
   "ingredients": [
     { "tag": "rice_to_meet_you:mochi" },
     { "item": "rice_to_meet_you:mentaiko" },
-    { "item": "rice_to_meet_you:cheese" }
+    { "tag": "rice_to_meet_you:cheese" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:mentai_mochi_cheese", "count": 1 },

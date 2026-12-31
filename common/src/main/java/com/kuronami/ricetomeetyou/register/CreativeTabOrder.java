@@ -57,7 +57,9 @@ public final class CreativeTabOrder {
             "wakame_soba", "zaru_soba", "ten_zaru", "niku_soba", "chikuwa_ten_soba",
             "kake_udon", "kitsune_udon", "tanuki_udon", "tempura_udon", "tsukimi_udon",
             "wakame_udon", "kamaage_udon", "kamatama_udon", "bukkake_udon",
-            "niku_udon", "chikuwa_ten_udon");
+            "niku_udon", "chikuwa_ten_udon",
+            "blaze_spicy_ramen", "sculk_black_sesame_tantanmen",
+            "butter_corn_miso_ramen", "salad_udon");
 
     private static final Set<String> DISH_RICE_SOUP = Set.of(
             "cooked_rice", "tempura_don", "kaisendon", "unadon", "gyudon", "oyakodon", "katsudon",
@@ -68,7 +70,9 @@ public final class CreativeTabOrder {
             "miso_soup", "tonjiru", "ara_jiru", "asari_miso", "kimo_sui", "zouni", "chawanmushi",
             "kasu_jiru",
             "sukiyaki", "shabu_shabu", "oden", "wagyu_steak_don", "harakomeshi",
-            "hitsumabushi", "wasabi_don", "yuba_ankake_don");
+            "hitsumabushi", "wasabi_don", "yuba_ankake_don",
+            "magma_braised_pork", "nether_wart_yakuzen_nabe",
+            "botan_nabe", "cheese_katsudon", "wafu_omurice", "wagyu_wine_doteni");
 
     private static final Set<String> DISH_GRILLED_FRIED_SIDES = Set.of(
             "shrimp_tempura", "squid_tempura", "pumpkin_tempura", "kakiage",
@@ -87,7 +91,9 @@ public final class CreativeTabOrder {
             "hiyayakko", "yuba_sashi", "itawasa", "ika_shiozuke",
             "salted_edamame", "asari_sake_mushi",
             "wagyu_garlic_steak", "karaage", "shogayaki", "gyoza", "yakisoba",
-            "nikujaga", "ebi_fry", "korokke", "mentai_mochi_cheese");
+            "nikujaga", "ebi_fry", "korokke", "mentai_mochi_cheese",
+            "glow_squid_okizuke", "phantom_wing_tempura",
+            "dragon_stone_grill", "crab_hamayaki");
 
     private static final Set<String> DISH_SWEETS_DRINKS = Set.of(
             "sanshoku_dango", "mitarashi_dango", "kinako_dango", "an_dango",
@@ -97,7 +103,10 @@ public final class CreativeTabOrder {
             "nerikiri_sakura", "nerikiri_asagao", "nerikiri_momiji", "nerikiri_tsubaki",
             "kakigori_matcha", "kakigori_azuki", "kakigori_ichigo",
             "green_tea", "hojicha", "genmaicha", "matcha", "amazake", "hojicha_latte", "sake",
-            "matcha_strawberry_parfait");
+            "matcha_strawberry_parfait",
+            "chorus_daifuku", "ender_matcha_warabimochi", "ghast_tear_kohakuto",
+            "amethyst_mizu_shingen", "slime_zunda_mochi", "golden_apple_anmitsu",
+            "choco_matcha_taiyaki", "fruit_daifuku_platter", "arcane_starlight_yokan");
 
     private static final List<String> SPAWN_EGGS = List.of(
             "wagyu_spawn_egg", "tuna_spawn_egg", "bonito_spawn_egg", "mackerel_spawn_egg",

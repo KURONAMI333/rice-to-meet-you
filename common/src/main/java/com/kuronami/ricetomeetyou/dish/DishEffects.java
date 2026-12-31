@@ -67,6 +67,12 @@ public final class DishEffects {
         }
         // 未登録の効果を飛ばす・不出来は無し・特上の舌鼓・サーバーだけ、は本体の処理に任せる
         com.kuronami.ricetomeetyou.effect.DishEffects.onEaten(player, servedQuality, effectsFor(served));
+        String itemId = BuiltInRegistries.ITEM.getKey(dish.getItem()).toString();
+        com.kuronami.ricetomeetyou.effect.DishEffects.applyBonusEffects(
+                player,
+                servedQuality,
+                W100Dishes.bonusEffectsFor(itemId),
+                W100Dishes.cleansesHarmful(itemId));
     }
 
     /** 毒の印が付いた料理を食べた時、バニラのフグと同じ効果を与える（器・手持ちの両方から呼ぶ）。 */

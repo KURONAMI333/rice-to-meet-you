@@ -1,0 +1,14 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": {
+    "tag": "rice_to_meet_you:mochi"
+  },
+  "second": {
+    "item": "minecraft:chorus_fruit"
+  },
+  "part_quality": true,
+  "result": {
+    "id": "rice_to_meet_you:chorus_daifuku",
+    "count": 1
+  }
+}

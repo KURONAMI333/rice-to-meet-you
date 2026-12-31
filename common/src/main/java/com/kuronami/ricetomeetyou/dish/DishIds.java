@@ -13,7 +13,7 @@ import java.util.List;
  */
 public final class DishIds {
 
-    /** タグ dishes と同じ 177 品。 */
+    /** タグ dishes と同じ 200 品。 */
     public static final List<String> ALL = List.of(
             "salmon_nigiri", "matcha", "tonkotsu_ramen", "miso_ramen",
             "shoyu_ramen", "shio_ramen", "tsukemen", "ichiran_ramen",
@@ -60,7 +60,15 @@ public final class DishIds {
             "karaage", "shogayaki", "gyoza", "yakisoba",
             "nikujaga", "oden", "ebi_fry", "korokke",
             "harakomeshi", "hitsumabushi", "wasabi_don", "matcha_strawberry_parfait",
-            "yuba_ankake_don", "mentai_mochi_cheese"
+            "yuba_ankake_don", "mentai_mochi_cheese",
+            "blaze_spicy_ramen", "magma_braised_pork", "chorus_daifuku",
+            "ender_matcha_warabimochi", "ghast_tear_kohakuto", "amethyst_mizu_shingen",
+            "glow_squid_okizuke", "phantom_wing_tempura", "slime_zunda_mochi",
+            "golden_apple_anmitsu", "sculk_black_sesame_tantanmen", "nether_wart_yakuzen_nabe",
+            "dragon_stone_grill", "botan_nabe", "crab_hamayaki",
+            "cheese_katsudon", "wafu_omurice", "butter_corn_miso_ramen",
+            "wagyu_wine_doteni", "choco_matcha_taiyaki", "fruit_daifuku_platter",
+            "salad_udon", "arcane_starlight_yokan"
     );
 
     /** 料理の一覧には入らないが、MOD が食物として登録する材料・中間食材（{@link IngredientFoods} と同期）。 */

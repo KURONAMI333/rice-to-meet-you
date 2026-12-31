@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "create:bar_of_chocolate", "required": false },
+    { "id": "bakery:chocolate_truffle", "required": false },
+    { "id": "bakery:chocolate_jam", "required": false },
+    { "id": "candlelight:chocolate", "required": false },
+    { "id": "farmersdelight:hot_cocoa", "required": false },
+    { "id": "croptopia:chocolate", "required": false },
+    { "id": "croptopia:coffee_beans", "required": false },
+    { "id": "alexscaves:caramel", "required": false },
+    { "id": "alexscaves:hot_chocolate_bottle", "required": false },
+    { "id": "tofucraft:soy_chocolate", "required": false },
+    { "id": "twilightdelight:chocolate_113", "required": false },
+    { "id": "#c:chocolates", "required": false },
+    { "id": "#c:foods/chocolate", "required": false },
+    { "id": "#forge:chocolate", "required": false }
+  ]
+}

@@ -5,6 +5,18 @@
     {
       "id": "#c:foods/raw_pork",
       "required": false
+    },
+    {
+      "id": "kaleidoscope_cookery:raw_pork_belly",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:bacon",
+      "required": false
+    },
+    {
+      "id": "#forge:raw_pork",
+      "required": false
     }
   ]
 }

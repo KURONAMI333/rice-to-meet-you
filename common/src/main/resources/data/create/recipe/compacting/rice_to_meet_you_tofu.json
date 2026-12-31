@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:soy_milk"
+    },
+    {
+      "item": "rice_to_meet_you:nigari"
+    }
+  ],
+  "results": [
+    {
+      "id": "rice_to_meet_you:tofu"
+    }
+  ]
+}

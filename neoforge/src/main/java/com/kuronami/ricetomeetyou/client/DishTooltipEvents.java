@@ -62,5 +62,6 @@ public final class DishTooltipEvents {
                 event.getToolTip().add(Component.literal(text).withStyle(ChatFormatting.GRAY));
             }
         }
+        event.getToolTip().addAll(DishTooltip.bonusLines(stack));
     }
 }

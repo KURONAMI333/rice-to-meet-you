@@ -2,6 +2,7 @@ package com.kuronami.ricetomeetyou.device;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import com.kuronami.ricetomeetyou.fish.LiveFish;
@@ -59,6 +60,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -123,12 +125,26 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         if (this.level == null) {
             return false;
         }
-        BlockState below = this.level.getBlockState(this.worldPosition.below());
-        if (!below.is(DeviceTags.HEAT_SOURCES)) {
+        return isActiveHeatState(this.level.getBlockState(this.worldPosition.below()));
+    }
+
+    static boolean isActiveHeatState(BlockState below) {
+        if (below == null || !below.is(DeviceTags.HEAT_SOURCES)) {
             return false;
+        }
+        // Create の Blaze Burner 等は LIT ではなく enum プロパティ "blaze" を持つ。ハード依存なしで値名から加熱中を判定する。
+        for (Property<?> property : below.getProperties()) {
+            if ("blaze".equals(property.getName())) {
+                String blaze = propertyValueName(below, property).toLowerCase(Locale.ROOT);
+                return "fading".equals(blaze) || "kindled".equals(blaze) || "seething".equals(blaze);
+            }
         }
         // LIT を持つ熱源（かまど・炉など）は点いている時だけ熱源として扱う。LIT の無い熱源（マグマ等）は常に有効。
         return !below.hasProperty(BlockStateProperties.LIT) || below.getValue(BlockStateProperties.LIT);
+    }
+
+    private static <T extends Comparable<T>> String propertyValueName(BlockState state, Property<T> property) {
+        return property.getName(state.getValue(property));
     }
 
     public boolean isHeated() {

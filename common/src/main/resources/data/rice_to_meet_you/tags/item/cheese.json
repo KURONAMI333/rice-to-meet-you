@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "rice_to_meet_you:cheese",
+    {
+      "id": "#c:cheese",
+      "required": false
+    },
+    {
+      "id": "#c:foods/cheese",
+      "required": false
+    },
+    {
+      "id": "#forge:cheese",
+      "required": false
+    }
+  ]
+}

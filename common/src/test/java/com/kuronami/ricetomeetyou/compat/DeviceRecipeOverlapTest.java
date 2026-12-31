@@ -35,7 +35,15 @@ class DeviceRecipeOverlapTest {
             "nikujaga_prep", "oden_prep", "breaded_shrimp", "raw_korokke", "matcha_kanten",
             "salmon_rice", "yuba_ankake", "sukiyaki", "shabu_shabu", "nikujaga", "oden",
             "wagyu_garlic_steak", "shogayaki", "gyoza", "yakisoba", "mentai_mochi_cheese",
-            "karaage", "ebi_fry", "korokke", "harakomeshi", "yuba_ankake_don");
+            "karaage", "ebi_fry", "korokke", "harakomeshi", "yuba_ankake_don",
+            "blaze_spicy_ramen", "magma_braised_pork", "chorus_daifuku",
+            "ender_matcha_warabimochi", "ghast_tear_kohakuto", "amethyst_mizu_shingen",
+            "glow_squid_okizuke", "phantom_wing_tempura", "slime_zunda_mochi",
+            "golden_apple_anmitsu", "sculk_black_sesame_tantanmen", "nether_wart_yakuzen_nabe",
+            "dragon_stone_grill", "botan_nabe", "crab_hamayaki",
+            "cheese_katsudon", "wafu_omurice", "butter_corn_miso_ramen",
+            "wagyu_wine_doteni", "choco_matcha_taiyaki", "fruit_daifuku_platter",
+            "salad_udon", "arcane_starlight_yokan");
 
     @Test
     void w020RecipesDoNotOverlapOlderOrEachOther() throws IOException {
@@ -61,7 +69,9 @@ class DeviceRecipeOverlapTest {
                             resolve(json.getAsJsonObject("second"), tags), toolOf(json)));
                 } else if (type.endsWith(":pot") || type.endsWith(":pan")
                         || type.endsWith(":fryer") || type.endsWith(":steamer")
-                        || type.endsWith(":mill") || type.endsWith(":grill")) {
+                        || type.endsWith(":mill") || type.endsWith(":grill")
+                        || type.endsWith(":drying") || type.endsWith(":fermentation")
+                        || type.endsWith(":pounding") || type.endsWith(":taiyaki")) {
                     List<Set<String>> ingredients = new ArrayList<>();
                     for (JsonElement e : json.getAsJsonArray("ingredients")) {
                         ingredients.add(resolve(e.getAsJsonObject(), tags));

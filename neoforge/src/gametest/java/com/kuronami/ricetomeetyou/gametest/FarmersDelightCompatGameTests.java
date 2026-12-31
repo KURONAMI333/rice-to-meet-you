@@ -262,8 +262,9 @@ public class FarmersDelightCompatGameTests {
         PlayerInteractEvent.RightClickBlock eaten = rightClick(helper, eater, TABLE);
         verify(helper, eaten.isCanceled(),
                 "the candlelight table did not forward an empty hand to the vessel above");
-        verify(helper, helper.getBlockState(TABLE.above()).isAir(), "the empty vessel was not returned");
-        verify(helper, hasItem(eater, ModItems.PLATE.get()), "the vessel did not return to the hand");
+        verify(helper, vessel.contents().isEmpty(), "the dish on the vessel above was not eaten");
+        verify(helper, helper.getBlockState(TABLE.above()).is(ModBlocks.PLATE.get()),
+                "the empty vessel should remain on the table after eating");
         helper.succeed();
     }
 

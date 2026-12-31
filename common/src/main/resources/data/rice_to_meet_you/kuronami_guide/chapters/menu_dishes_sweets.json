@@ -74,6 +74,15 @@
       },
       "tasks": [],
       "rewards": []
+    },
+    "fantasy_washoku": {
+      "x": 1,
+      "y": 1,
+      "icon": {
+        "id": "rice_to_meet_you:blaze_spicy_ramen"
+      },
+      "tasks": [],
+      "rewards": []
     }
   }
 }

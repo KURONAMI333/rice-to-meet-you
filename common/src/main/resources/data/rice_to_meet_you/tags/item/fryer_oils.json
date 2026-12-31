@@ -2,6 +2,11 @@
   "replace": false,
   "values": [
     "rice_to_meet_you:soybean_oil",
-    { "id": "#c:cooking_oil", "required": false }
+    { "id": "#c:cooking_oil", "required": false },
+    { "id": "#kaleidoscope_cookery:oil", "required": false },
+    { "id": "kaleidoscope_cookery:oil", "required": false },
+    { "id": "#forge:cooking_oil", "required": false },
+    { "id": "croptopia:olive_oil", "required": false },
+    { "id": "pamhc2foodcore:cookingoilitem", "required": false }
   ]
 }

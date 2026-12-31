@@ -1,12 +1,15 @@
 package com.kuronami.ricetomeetyou.register;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.dish.CompatDishGate;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public final class ModCreativeTab {
@@ -32,21 +35,35 @@ public final class ModCreativeTab {
                 //? if >=1.21.2 {
                 //?} else {
                 /*.displayItems((parameters, output) -> {
-                    orderedItems().forEach(output::accept);
+                    orderedItems(parameters.holders()).forEach(output::accept);
                 })
                 *///?}
                 .build());
     }
 
     /** 登録順ではなく進度順（CreativeTabOrder）に並べたアイテム。 */
-    public static java.util.List<net.minecraft.world.item.Item> orderedItems() {
-        java.util.List<net.minecraft.world.item.Item> items = new java.util.ArrayList<>();
-        ModItems.ITEMS.getEntries().forEach(holder -> items.add(holder.get()));
+    public static java.util.List<Item> orderedItems() {
+        return orderedItems(null);
+    }
+
+    public static java.util.List<Item> orderedItems(HolderLookup.Provider holders) {
+        java.util.List<Item> items = new java.util.ArrayList<>();
+        ModItems.ITEMS.getEntries().forEach(holder -> {
+            Item item = holder.get();
+            if (CompatDishGate.isUnlocked(item, holders)) {
+                items.add(item);
+            }
+        });
         return CreativeTabOrder.orderedItems(items);
     }
 
     /** 1.21.2+ は CreativeModeTab.Output が protected で common から埋められないため、ローダー側のタブ内容イベントから使う。 */
     public static void forEachDisplayStack(java.util.function.Consumer<ItemStack> consumer) {
-        orderedItems().forEach(item -> consumer.accept(new ItemStack(item)));
+        forEachDisplayStack(null, consumer);
+    }
+
+    public static void forEachDisplayStack(HolderLookup.Provider holders,
+                                           java.util.function.Consumer<ItemStack> consumer) {
+        orderedItems(holders).forEach(item -> consumer.accept(new ItemStack(item)));
     }
 }

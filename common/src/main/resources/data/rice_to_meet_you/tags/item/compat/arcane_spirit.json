@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "ars_nouveau:source_berry", "required": false },
+    { "id": "ars_nouveau:source_gem", "required": false },
+    { "id": "irons_spellbooks:arcane_essence", "required": false },
+    { "id": "botania:mana_powder", "required": false },
+    { "id": "botania:mana_pearl", "required": false },
+    { "id": "aether:ambrosium_shard", "required": false },
+    { "id": "aether:enchanted_berry", "required": false },
+    { "id": "the_bumblezone:royal_jelly_bottle", "required": false },
+    { "id": "the_bumblezone:honey_crystal_shards", "required": false },
+    { "id": "malum:blightpearl", "required": false },
+    { "id": "iceandfire:ectoplasm", "required": false },
+    { "id": "ayakashi:koori_kyubi_crystal", "required": false },
+    { "id": "ayakashi:oogama_orb", "required": false },
+    { "id": "ayakashi:nishikigo_scale", "required": false }
+  ]
+}

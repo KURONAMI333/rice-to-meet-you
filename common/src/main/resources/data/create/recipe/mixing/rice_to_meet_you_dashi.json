@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "tag": "rice_to_meet_you:dried_kelp"
+    },
+    {
+      "item": "rice_to_meet_you:katsuobushi"
+    }
+  ],
+  "results": [
+    {
+      "id": "rice_to_meet_you:dashi"
+    }
+  ]
+}

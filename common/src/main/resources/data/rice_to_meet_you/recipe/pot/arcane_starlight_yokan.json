@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:kanten"
+    },
+    {
+      "tag": "rice_to_meet_you:compat/arcane_spirit"
+    },
+    {
+      "tag": "rice_to_meet_you:sugar"
+    }
+  ],
+  "water": 250,
+  "result": {
+    "id": "rice_to_meet_you:arcane_starlight_yokan",
+    "count": 1
+  },
+  "duration": 300,
+  "requires_hand_work": false,
+  "result_carries_quality": true
+}

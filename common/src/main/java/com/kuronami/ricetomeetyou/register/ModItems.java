@@ -951,6 +951,54 @@ public final class ModItems {
     public static final RegistryHolder<Item> YUBA_ANKAKE = ITEMS.register("yuba_ankake",
             () -> new Item(IngredientFoods.apply("yuba_ankake", new Item.Properties())));
 
+    // Wave 6: バニラ幻想和食 12 品 + 互換隠し和食 11 品
+    public static final RegistryHolder<Item> BLAZE_SPICY_RAMEN = ITEMS.register("blaze_spicy_ramen",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> MAGMA_BRAISED_PORK = ITEMS.register("magma_braised_pork",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> CHORUS_DAIFUKU = ITEMS.register("chorus_daifuku",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> ENDER_MATCHA_WARABIMOCHI = ITEMS.register("ender_matcha_warabimochi",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> GHAST_TEAR_KOHAKUTO = ITEMS.register("ghast_tear_kohakuto",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> AMETHYST_MIZU_SHINGEN = ITEMS.register("amethyst_mizu_shingen",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> GLOW_SQUID_OKIZUKE = ITEMS.register("glow_squid_okizuke",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> PHANTOM_WING_TEMPURA = ITEMS.register("phantom_wing_tempura",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> SLIME_ZUNDA_MOCHI = ITEMS.register("slime_zunda_mochi",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> GOLDEN_APPLE_ANMITSU = ITEMS.register("golden_apple_anmitsu",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> SCULK_BLACK_SESAME_TANTANMEN = ITEMS.register("sculk_black_sesame_tantanmen",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> NETHER_WART_YAKUZEN_NABE = ITEMS.register("nether_wart_yakuzen_nabe",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> DRAGON_STONE_GRILL = ITEMS.register("dragon_stone_grill",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> BOTAN_NABE = ITEMS.register("botan_nabe",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> CRAB_HAMAYAKI = ITEMS.register("crab_hamayaki",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> CHEESE_KATSUDON = ITEMS.register("cheese_katsudon",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> WAFU_OMURICE = ITEMS.register("wafu_omurice",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> BUTTER_CORN_MISO_RAMEN = ITEMS.register("butter_corn_miso_ramen",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> WAGYU_WINE_DOTENI = ITEMS.register("wagyu_wine_doteni",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> CHOCO_MATCHA_TAIYAKI = ITEMS.register("choco_matcha_taiyaki",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> FRUIT_DAIFUKU_PLATTER = ITEMS.register("fruit_daifuku_platter",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> SALAD_UDON = ITEMS.register("salad_udon",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> ARCANE_STARLIGHT_YOKAN = ITEMS.register("arcane_starlight_yokan",
+            () -> new DishItem(new Item.Properties()));
+
     // 和食の料理帳（Kuronami's Guide 連携のガイドブック。未導入時は案内だけ出す）
     public static final RegistryHolder<Item> WASHOKU_GUIDE = ITEMS.register("washoku_guide",
             () -> new WashokuGuideItem(new Item.Properties().stacksTo(1)));

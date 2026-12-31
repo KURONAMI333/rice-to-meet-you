@@ -50,7 +50,13 @@ class WarmDishCatalogTest {
             "sukiyaki", "shabu_shabu", "wagyu_garlic_steak", "wagyu_steak_don",
             "karaage", "shogayaki", "gyoza", "yakisoba", "nikujaga", "oden",
             "ebi_fry", "korokke", "harakomeshi", "hitsumabushi", "wasabi_don",
-            "yuba_ankake_don", "mentai_mochi_cheese");
+            "yuba_ankake_don", "mentai_mochi_cheese",
+            // Wave 6 温かい料理 13 品
+            "blaze_spicy_ramen", "magma_braised_pork", "phantom_wing_tempura",
+            "sculk_black_sesame_tantanmen", "nether_wart_yakuzen_nabe",
+            "dragon_stone_grill", "botan_nabe", "crab_hamayaki",
+            "cheese_katsudon", "wafu_omurice", "butter_corn_miso_ramen",
+            "wagyu_wine_doteni", "choco_matcha_taiyaki");
 
     /** 冷製として扱う料理。 */
     private static final List<String> COLD = List.of(
@@ -67,7 +73,12 @@ class WarmDishCatalogTest {
             "kombu_onigiri", "okaka_onigiri", "shigure_onigiri",
             "kaisendon", "chirashi", "hiyayakko",
             "kakigori_matcha", "kakigori_azuki", "kakigori_ichigo",
-            "yakitori_skewer_raw");
+            "yakitori_skewer_raw",
+            // Wave 6 冷製料理 10 品
+            "chorus_daifuku", "ender_matcha_warabimochi", "ghast_tear_kohakuto",
+            "amethyst_mizu_shingen", "glow_squid_okizuke", "slime_zunda_mochi",
+            "golden_apple_anmitsu", "fruit_daifuku_platter", "salad_udon",
+            "arcane_starlight_yokan");
 
     @Test
     void warmDishesAreRecognised() {

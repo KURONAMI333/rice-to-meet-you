@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.kuronami.ricetomeetyou.dish.EffectApplication;
+import com.kuronami.ricetomeetyou.dish.W100Dishes;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModMobEffects;
 
@@ -94,6 +95,30 @@ public final class DishEffects {
     }
 
     private static void applyIshairazu(LivingEntity eater) {
+        clearHarmfulEffects(eater);
+        eater.heal(EffectRules.ISHAIRAZU_HEAL);
+    }
+
+    public static void applyBonusEffects(LivingEntity eater, Quality quality,
+                                          List<W100Dishes.VanillaBonus> bonuses,
+                                          boolean cleansesHarmful) {
+        if (eater.level().isClientSide() || quality == Quality.POOR) {
+            return;
+        }
+        if (cleansesHarmful) {
+            clearHarmfulEffects(eater);
+        }
+        if (bonuses == null || bonuses.isEmpty()) {
+            return;
+        }
+        for (W100Dishes.VanillaBonus bonus : bonuses) {
+            resolve(bonus.effectId()).ifPresent(holder ->
+                    eater.addEffect(com.kuronami.ricetomeetyou.compat.Effects.instance(
+                            holder, bonus.durationTicks(), bonus.amplifier())));
+        }
+    }
+
+    private static void clearHarmfulEffects(LivingEntity eater) {
         List<Holder<MobEffect>> harmful = eater.getActiveEffects().stream()
                 .map(com.kuronami.ricetomeetyou.compat.Effects::holderOf)
                 .filter(holder -> holder.value().getCategory() == MobEffectCategory.HARMFUL)
@@ -101,7 +126,6 @@ public final class DishEffects {
         for (Holder<MobEffect> holder : harmful) {
             eater.removeEffect(com.kuronami.ricetomeetyou.compat.Effects.effect(holder));
         }
-        eater.heal(EffectRules.ISHAIRAZU_HEAL);
     }
 
     static Optional<? extends Holder<MobEffect>> resolve(String effectId) {
@@ -115,8 +139,11 @@ public final class DishEffects {
         *///?} else if >=1.21 {
         return id == null ? Optional.empty() : BuiltInRegistries.MOB_EFFECT.getHolder(id);
         //?} else {
-        /*return id == null ? Optional.empty()
-                : Optional.of(Holder.direct(BuiltInRegistries.MOB_EFFECT.get(id)));
+        /*if (id == null) {
+            return Optional.empty();
+        }
+        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
+        return effect == null ? Optional.empty() : Optional.of(Holder.direct(effect));
         *///?}
     }
 }

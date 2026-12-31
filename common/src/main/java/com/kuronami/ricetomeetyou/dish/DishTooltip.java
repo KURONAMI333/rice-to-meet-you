@@ -9,7 +9,10 @@ import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModDataComponents;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
 
@@ -65,6 +68,33 @@ public final class DishTooltip {
             String key = EffectIds.translationKey(EffectIds.SHITATSUZUMI);
             lines.add(Component.translatable(key).withStyle(effectStyle()));
             lines.add(Component.translatable(key + ".description").withStyle(ChatFormatting.GRAY));
+        }
+        return lines;
+    }
+
+    public static List<Component> bonusLines(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || ModDataComponents.getQuality(stack) == Quality.POOR) {
+            return List.of();
+        }
+        String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        List<W100Dishes.VanillaBonus> bonuses = W100Dishes.bonusEffectsFor(itemId);
+        boolean cleanses = W100Dishes.cleansesHarmful(itemId);
+        if (bonuses.isEmpty() && !cleanses) {
+            return List.of();
+        }
+        List<Component> lines = new ArrayList<>(bonuses.size() + (cleanses ? 1 : 0));
+        for (W100Dishes.VanillaBonus bonus : bonuses) {
+            MutableComponent line = Component.translatable(EffectIds.translationKey(bonus.effectId()));
+            if (bonus.amplifier() >= 1 && bonus.amplifier() <= 9) {
+                line.append(CommonComponents.SPACE)
+                        .append(Component.translatable("enchantment.level." + (bonus.amplifier() + 1)));
+            }
+            line.append(Component.literal(" (" + EffectDurations.format(bonus.durationTicks()) + ")"));
+            lines.add(line.withStyle(ChatFormatting.BLUE));
+        }
+        if (cleanses) {
+            lines.add(Component.translatable("tooltip.rice_to_meet_you.cleanses_harmful")
+                    .withStyle(ChatFormatting.AQUA));
         }
         return lines;
     }

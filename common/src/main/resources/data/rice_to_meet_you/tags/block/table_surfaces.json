@@ -56,6 +56,7 @@
     { "id": "bakery:iron_table", "required": false },
     { "id": "bakery:brick_counter", "required": false },
     { "id": "vinery:dark_cherry_table", "required": false },
-    { "id": "vinery:dark_cherry_big_table", "required": false }
+    { "id": "vinery:dark_cherry_big_table", "required": false },
+    { "id": "#kaleidoscope_cookery:table", "required": false }
   ]
 }

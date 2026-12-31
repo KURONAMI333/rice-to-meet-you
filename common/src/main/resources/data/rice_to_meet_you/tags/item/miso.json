@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "rice_to_meet_you:miso",
+    {
+      "id": "#c:foods/miso",
+      "required": false
+    },
+    {
+      "id": "#forge:miso",
+      "required": false
+    },
+    {
+      "id": "tofucraft:miso",
+      "required": false
+    }
+  ]
+}

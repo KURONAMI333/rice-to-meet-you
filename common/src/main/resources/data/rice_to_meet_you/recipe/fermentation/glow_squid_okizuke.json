@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:fermentation",
+  "ingredients": [
+    {
+      "item": "minecraft:glow_ink_sac"
+    },
+    {
+      "tag": "rice_to_meet_you:fish/squid"
+    },
+    {
+      "tag": "rice_to_meet_you:soy_sauce"
+    }
+  ],
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:glow_squid_okizuke",
+    "count": 1
+  },
+  "duration": 1200,
+  "requires_hand_work": false,
+  "result_carries_quality": true
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "rice_to_meet_you:tuna",
+    "rice_to_meet_you:mackerel",
+    "rice_to_meet_you:bonito",
+    "rice_to_meet_you:eel",
+    "rice_to_meet_you:sea_bream",
+    "rice_to_meet_you:yellowtail"
+  ]
+}

@@ -5,6 +5,18 @@
     {
       "id": "#c:tofu",
       "required": false
+    },
+    {
+      "id": "#forge:tofu",
+      "required": false
+    },
+    {
+      "id": "tofucraft:tofukinu",
+      "required": false
+    },
+    {
+      "id": "tofucraft:tofumomen",
+      "required": false
     }
   ]
 }

@@ -5,6 +5,14 @@
     {
       "id": "#c:crops/cabbage",
       "required": false
+    },
+    {
+      "id": "farmersdelight:cabbage_leaf",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/cabbage",
+      "required": false
     }
   ]
 }

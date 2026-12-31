@@ -98,10 +98,12 @@ public final class FabricEventBridge {
 
 //? if >=26.1 {
         /* CreativeModeTabEvents.modifyOutputEvent(ModCreativeTab.MAIN_KEY).register(output ->
-                ModCreativeTab.forEachDisplayStack(stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS)));
+                ModCreativeTab.forEachDisplayStack(output.getContext().holders(),
+                        stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS)));
         *///?} else if >=1.21.2 {
         ItemGroupEvents.modifyEntriesEvent(ModCreativeTab.MAIN_KEY).register(entries ->
-                ModCreativeTab.forEachDisplayStack(stack -> entries.accept(stack, net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS)));
+                ModCreativeTab.forEachDisplayStack(entries.getContext().holders(),
+                        stack -> entries.accept(stack, net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS)));
         //?}
 //? if >=26.1 {
         /* CreativeModeTabEvents.modifyOutputEvent(tabKey("natural_blocks")).register(output ->

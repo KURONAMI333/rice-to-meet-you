@@ -5,6 +5,18 @@
     {
       "id": "#c:soy_sauces",
       "required": false
+    },
+    {
+      "id": "#c:foods/soy_sauce",
+      "required": false
+    },
+    {
+      "id": "#forge:soy_sauce",
+      "required": false
+    },
+    {
+      "id": "tofucraft:bottlesoysause",
+      "required": false
     }
   ]
 }

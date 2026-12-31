@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:pan",
+  "ingredients": [
+    {
+      "tag": "rice_to_meet_you:cooked_rice"
+    },
+    {
+      "tag": "rice_to_meet_you:compat/aged_cheese"
+    },
+    {
+      "item": "rice_to_meet_you:fried_tonkatsu"
+    }
+  ],
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:cheese_katsudon",
+    "count": 1
+  },
+  "duration": 240,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

@@ -14,6 +14,8 @@ import com.kuronami.ricetomeetyou.register.ModDataComponents;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -21,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
 public final class BowlAssembly {
 
     public static final Set<String> BOWL_DISH_IDS = bowlDishIds();
+    private static final TagKey<Item> CHEESE_TAG = TagKey.create(
+            Registries.ITEM, com.kuronami.ricetomeetyou.compat.RL.of("rice_to_meet_you", "cheese"));
 
     private BowlAssembly() {
     }
@@ -135,7 +139,7 @@ public final class BowlAssembly {
                 if (j == i) {
                     expanded.addAll(base.ingredients());
                 } else {
-                    expanded.add(normalizePart(idOf(placed.get(j))));
+                    expanded.add(normalizeStack(placed.get(j)));
                 }
             }
             return expanded;
@@ -319,10 +323,22 @@ public final class BowlAssembly {
     private static List<String> ids(List<ItemStack> stacks) {
         List<String> result = new ArrayList<>();
         for (ItemStack stack : stacks) {
-            String id = idOf(stack);
-            result.add(normalizePart(id));
+            result.add(normalizeStack(stack));
         }
         return result;
+    }
+
+    private static String normalizeStack(ItemStack stack) {
+        if (stack != null && !stack.isEmpty()) {
+            try {
+                if (stack.is(CHEESE_TAG)) {
+                    return "rice_to_meet_you:cheese";
+                }
+            } catch (RuntimeException ignored) {
+                // タグ未バインド状態では例外を出さずそのまま ID を返す
+            }
+        }
+        return normalizePart(idOf(stack));
     }
 
     private static String normalizePart(String id) {

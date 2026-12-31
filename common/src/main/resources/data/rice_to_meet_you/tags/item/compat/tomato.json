@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "farmersdelight:tomato", "required": false },
+    { "id": "kaleidoscope_cookery:tomato", "required": false },
+    { "id": "candlelight:tomato", "required": false },
+    { "id": "croptopia:tomato", "required": false },
+    { "id": "pamhc2crops:tomatoitem", "required": false },
+    { "id": "veggiesdelight:tomato", "required": false },
+    { "id": "#c:crops/tomato", "required": false },
+    { "id": "#c:vegetables/tomato", "required": false },
+    { "id": "#forge:crops/tomato", "required": false }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "twilightforest:raw_venison", "required": false },
+    { "id": "twilightforest:raw_meef", "required": false },
+    { "id": "twilightdelight:raw_venison_rib", "required": false },
+    { "id": "twilightdelight:raw_meef_slice", "required": false },
+    { "id": "naturalist:venison", "required": false },
+    { "id": "naturalist:duck", "required": false },
+    { "id": "alexsmobs:kangaroo_meat", "required": false },
+    { "id": "alexsmobs:moose_ribs", "required": false },
+    { "id": "alexscaves:dinosaur_chop", "required": false },
+    { "id": "nethersdelight:hoglin_loin", "required": false },
+    { "id": "nethersdelight:strider_slice", "required": false },
+    { "id": "undergarden:raw_dweller_meat", "required": false },
+    { "id": "undergarden:raw_gloomper_leg", "required": false },
+    { "id": "croptopia:raw_ravager_meat", "required": false },
+    { "id": "farmersdelight:ham", "required": false },
+    { "id": "kaleidoscope_cookery:raw_pork_belly", "required": false },
+    { "id": "kaleidoscope_cookery:raw_lamb_chops", "required": false },
+    { "id": "kaleidoscope_cookery:raw_cow_offal", "required": false }
+  ]
+}

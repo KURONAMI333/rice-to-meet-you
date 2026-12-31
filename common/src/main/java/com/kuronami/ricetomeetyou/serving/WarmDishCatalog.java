@@ -52,13 +52,23 @@ public final class WarmDishCatalog {
             "karaage", "shogayaki", "gyoza", "yakisoba", "nikujaga", "oden",
             "ebi_fry", "korokke", "harakomeshi", "hitsumabushi", "wasabi_don",
             "yuba_ankake_don", "mentai_mochi_cheese",
+            // Wave 6 温かい料理 13 品
+            "blaze_spicy_ramen", "magma_braised_pork", "phantom_wing_tempura",
+            "sculk_black_sesame_tantanmen", "nether_wart_yakuzen_nabe",
+            "dragon_stone_grill", "botan_nabe", "crab_hamayaki",
+            "cheese_katsudon", "wafu_omurice", "butter_corn_miso_ramen",
+            "wagyu_wine_doteni", "choco_matcha_taiyaki",
             // 飲み物
             "matcha", "green_tea", "hojicha", "genmaicha", "amazake", "hojicha_latte", "hot_water");
 
     /** 温かい料理候補だが、冷製として扱うもの。 */
     private static final Set<String> COLD_IDS = Set.of(
             "zaru_soba", "ten_zaru", "bukkake_udon",
-            "matcha_strawberry_parfait");
+            "matcha_strawberry_parfait",
+            "chorus_daifuku", "ender_matcha_warabimochi", "ghast_tear_kohakuto",
+            "amethyst_mizu_shingen", "glow_squid_okizuke", "slime_zunda_mochi",
+            "golden_apple_anmitsu", "fruit_daifuku_platter", "salad_udon",
+            "arcane_starlight_yokan");
 
     private WarmDishCatalog() {
     }

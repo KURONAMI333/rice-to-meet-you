@@ -5,7 +5,7 @@
       "item": "rice_to_meet_you:salt_onigiri"
     },
     {
-      "item": "rice_to_meet_you:cheese"
+      "tag": "rice_to_meet_you:cheese"
     }
   ],
   "water": 0,

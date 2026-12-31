@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    {
+      "item": "minecraft:golden_apple"
+    },
+    {
+      "item": "rice_to_meet_you:kanten"
+    },
+    {
+      "tag": "rice_to_meet_you:adzuki_paste"
+    }
+  ],
+  "water": 250,
+  "result": {
+    "id": "rice_to_meet_you:golden_apple_anmitsu",
+    "count": 1
+  },
+  "duration": 300,
+  "requires_hand_work": false,
+  "result_carries_quality": true
+}

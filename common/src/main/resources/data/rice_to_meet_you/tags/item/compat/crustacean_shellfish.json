@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "crabbersdelight:crab", "required": false },
+    { "id": "crabbersdelight:shrimp", "required": false },
+    { "id": "crabbersdelight:claw", "required": false },
+    { "id": "crabbersdelight:clam", "required": false },
+    { "id": "alexsmobs:lobster_tail", "required": false },
+    { "id": "cataclysm:amethyst_crab_meat", "required": false },
+    { "id": "cataclysm:blessed_amethyst_crab_meat", "required": false },
+    { "id": "croptopia:crab", "required": false },
+    { "id": "croptopia:shrimp", "required": false },
+    { "id": "croptopia:oyster", "required": false },
+    { "id": "croptopia:clam", "required": false },
+    { "id": "oceansdelight:guardian_tail", "required": false },
+    { "id": "oceansdelight:elder_guardian_slice", "required": false },
+    { "id": "oceansdelight:tentacles", "required": false },
+    { "id": "alexscaves:mussel", "required": false },
+    { "id": "alexscaves:trilocaris_tail", "required": false },
+    { "id": "#c:foods/raw_crab", "required": false },
+    { "id": "#c:foods/raw_lobster", "required": false }
+  ]
+}

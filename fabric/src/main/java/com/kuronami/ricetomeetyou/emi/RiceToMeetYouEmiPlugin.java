@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.emi;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.compat.RL;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
+import com.kuronami.ricetomeetyou.dish.CompatDishGate;
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 import com.kuronami.ricetomeetyou.recipeview.RecipeHolders;
@@ -20,6 +21,9 @@ import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.stack.EmiStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 //? if >=1.21.11 {
@@ -46,6 +50,8 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
     @Override
     public void register(EmiRegistry registry) {
         RecipeManager recipeManager = registry.getRecipeManager();
+        ClientLevel level = Minecraft.getInstance().level;
+        HolderLookup.Provider holders = level == null ? null : level.registryAccess();
 
         for (DeviceView view : RecipeViewCatalog.deviceViews()) {
             // 器具を足した時に、EMI の登録全体を落とさない。対応するレシピ種別が無い種別だけを飛ばす。
@@ -60,6 +66,9 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
             registry.addCategory(category);
             registry.addWorkstation(category, EmiStacks.stack(view.catalystItemId().toString()));
             for (RecipeHolder<DeviceRecipe> holder : RecipeHolders.all(recipeManager, type)) {
+                if (!CompatDishGate.isRecipeResultUnlocked(holder.value().result(), holders)) {
+                    continue;
+                }
                 registry.addRecipe(new DeviceEmiRecipe(category, holder, view));
             }
         }
@@ -70,9 +79,15 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
         registry.addWorkstation(prepTable, EmiStack.of(ModItems.PREP_TABLE_ITEM.get()));
         for (RecipeHolder<PrepTableRecipe> holder
                 : RecipeHolders.all(recipeManager, ModRecipes.PREP_TABLE_TYPE.get())) {
+            if (!CompatDishGate.isRecipeResultUnlocked(holder.value().result(), holders)) {
+                continue;
+            }
             registry.addRecipe(new PrepTableEmiRecipe(prepTable, holder));
         }
         for (DynamicPrepView view : RecipeViewCatalog.dynamicPrepViews()) {
+            if (!CompatDishGate.isUnlocked(view.resultId(), holders)) {
+                continue;
+            }
             PrepTableRecipe recipe = new PrepTableRecipe(
                     ModRecipes.PREP_TABLE_TYPE.get(), ModRecipes.PREP_TABLE_SERIALIZER.get(),
                     Ingredient.of(EmiStacks.item(view.inputId())), RL.of(view.toolTagId()), null, 1,
@@ -88,9 +103,15 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
         registry.addCategory(grip);
         registry.addWorkstation(grip, EmiStack.of(ModItems.PREP_TABLE_ITEM.get()));
         for (RecipeHolder<GripRecipe> holder : RecipeHolders.all(recipeManager, ModRecipes.GRIP_TYPE.get())) {
+            if (!CompatDishGate.isRecipeResultUnlocked(holder.value().result(), holders)) {
+                continue;
+            }
             registry.addRecipe(new GripEmiRecipe(grip, holder));
         }
         for (DynamicGripView view : RecipeViewCatalog.dynamicGripViews()) {
+            if (!CompatDishGate.isUnlocked(view.resultId(), holders)) {
+                continue;
+            }
             GripRecipe recipe = new GripRecipe(
                     ModRecipes.GRIP_TYPE.get(), ModRecipes.GRIP_SERIALIZER.get(),
                     tagIngredient(view.firstTagId()), Ingredient.of(EmiStacks.item(view.secondItemId())),
@@ -106,7 +127,14 @@ public final class RiceToMeetYouEmiPlugin implements EmiPlugin {
             registry.addWorkstation(serving, EmiStacks.stack(vessel.id()));
         }
         for (ServingView view : RecipeViewCatalog.servingViews()) {
+            if (!CompatDishGate.isUnlocked(view.resultId(), holders)) {
+                continue;
+            }
             registry.addRecipe(new ServingEmiRecipe(serving, view));
+        }
+
+        for (ItemStack locked : CompatDishGate.lockedStacks(holders)) {
+            registry.removeEmiStacks(EmiStack.of(locked));
         }
     }
 

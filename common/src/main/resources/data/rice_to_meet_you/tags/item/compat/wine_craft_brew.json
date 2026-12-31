@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#vinery:wine", "required": false },
+    { "id": "vinery:red_grapejuice", "required": false },
+    { "id": "vinery:apple_wine", "required": false },
+    { "id": "vinery:cherry_wine", "required": false },
+    { "id": "vinery:noir_wine", "required": false },
+    { "id": "vinery:clark_wine", "required": false },
+    { "id": "brewery:beer_wheat", "required": false },
+    { "id": "brewery:beer_barley", "required": false },
+    { "id": "brewery:beer_hops", "required": false },
+    { "id": "brewinandchewin:mead", "required": false },
+    { "id": "brewinandchewin:rice_wine", "required": false },
+    { "id": "brewinandchewin:beer", "required": false },
+    { "id": "farmersdelight:apple_cider", "required": false },
+    { "id": "ends_delight:chorus_fruit_wine", "required": false },
+    { "id": "irons_spellbooks:fire_ale", "required": false },
+    { "id": "croptopia:wine", "required": false },
+    { "id": "croptopia:beer", "required": false }
+  ]
+}

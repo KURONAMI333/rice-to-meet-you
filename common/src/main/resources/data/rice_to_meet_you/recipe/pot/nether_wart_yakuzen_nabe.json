@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "tag": "rice_to_meet_you:chicken"
+    },
+    {
+      "item": "rice_to_meet_you:dashi"
+    }
+  ],
+  "water": 500,
+  "result": {
+    "id": "rice_to_meet_you:nether_wart_yakuzen_nabe",
+    "count": 4
+  },
+  "duration": 500,
+  "requires_hand_work": false,
+  "result_carries_quality": true
+}

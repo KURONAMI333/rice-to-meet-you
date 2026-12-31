@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:grill",
+  "ingredients": [
+    {
+      "tag": "rice_to_meet_you:compat/dragon_meat"
+    },
+    {
+      "item": "rice_to_meet_you:wasabi"
+    },
+    {
+      "item": "rice_to_meet_you:grated_daikon"
+    }
+  ],
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:dragon_stone_grill",
+    "count": 1
+  },
+  "duration": 240,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

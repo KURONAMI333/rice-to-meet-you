@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    {
+      "item": "rice_to_meet_you:marbled_beef"
+    },
+    {
+      "tag": "rice_to_meet_you:compat/wine_craft_brew"
+    },
+    {
+      "tag": "rice_to_meet_you:miso"
+    }
+  ],
+  "water": 500,
+  "result": {
+    "id": "rice_to_meet_you:wagyu_wine_doteni",
+    "count": 4
+  },
+  "duration": 500,
+  "requires_hand_work": false,
+  "result_carries_quality": true
+}

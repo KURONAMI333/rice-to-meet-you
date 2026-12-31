@@ -1,0 +1,14 @@
+{
+  "type": "rice_to_meet_you:grip",
+  "input": {
+    "tag": "rice_to_meet_you:mochi"
+  },
+  "second": {
+    "tag": "rice_to_meet_you:compat/orchard_citrus_fruit"
+  },
+  "part_quality": true,
+  "result": {
+    "id": "rice_to_meet_you:fruit_daifuku_platter",
+    "count": 1
+  }
+}

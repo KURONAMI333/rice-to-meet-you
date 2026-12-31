@@ -2,10 +2,12 @@ package com.kuronami.ricetomeetyou.jei;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.compat.RL;
 import com.kuronami.ricetomeetyou.device.DeviceRecipe;
+import com.kuronami.ricetomeetyou.dish.CompatDishGate;
 import com.kuronami.ricetomeetyou.prep.GripRecipe;
 import com.kuronami.ricetomeetyou.prep.PrepTableRecipe;
 import com.kuronami.ricetomeetyou.recipeview.RecipeViewCatalog;
@@ -22,16 +24,19 @@ import com.kuronami.ricetomeetyou.serving.VesselCatalog;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 //? if >=26.1 {
 /* import net.minecraft.core.registries.BuiltInRegistries;
 *///?}
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 //? if >=1.21.11 {
 /* import net.minecraft.resources.Identifier;
@@ -107,35 +112,49 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
         if (level == null) {
             return;
         }
+        HolderLookup.Provider holders = level.registryAccess();
         //? if >=26.1 {
         /* for (DeviceView view : RecipeViewCatalog.deviceViews()) {
             registration.addRecipes(RecipeType.createRecipeHolderType(view.typeId()),
-                    recipes(deviceType(view.typeId())));
+                    filterUnlocked(recipes(deviceType(view.typeId())), DeviceRecipe::result, holders));
         }
         List<RecipeHolder<PrepTableRecipe>> prep = new ArrayList<>(
-                recipes(ModRecipes.PREP_TABLE_TYPE.get()));
-        prep.addAll(syntheticPrepRecipes());
+                filterUnlocked(recipes(ModRecipes.PREP_TABLE_TYPE.get()), PrepTableRecipe::result, holders));
+        prep.addAll(filterUnlocked(syntheticPrepRecipes(), PrepTableRecipe::result, holders));
         registration.addRecipes(RecipeType.createRecipeHolderType(PrepTableRecipe.TYPE_ID), prep);
         List<RecipeHolder<GripRecipe>> grip = new ArrayList<>(
-                recipes(ModRecipes.GRIP_TYPE.get()));
-        grip.addAll(syntheticGripRecipes());
+                filterUnlocked(recipes(ModRecipes.GRIP_TYPE.get()), GripRecipe::result, holders));
+        grip.addAll(filterUnlocked(syntheticGripRecipes(), GripRecipe::result, holders));
         registration.addRecipes(RecipeType.createRecipeHolderType(RecipeViewCatalog.GRIP_TYPE_ID), grip);
         *///?} else {
         RecipeManager recipeManager = level.getRecipeManager();
         for (DeviceView view : RecipeViewCatalog.deviceViews()) {
             registration.addRecipes(RecipeType.createRecipeHolderType(view.typeId()),
-                    recipeManager.getAllRecipesFor(deviceType(view.typeId())));
+                    filterUnlocked(recipeManager.getAllRecipesFor(deviceType(view.typeId())),
+                            DeviceRecipe::result, holders));
         }
         List<RecipeHolder<PrepTableRecipe>> prep = new ArrayList<>(
-                recipeManager.getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get()));
-        prep.addAll(syntheticPrepRecipes());
+                filterUnlocked(recipeManager.getAllRecipesFor(ModRecipes.PREP_TABLE_TYPE.get()),
+                        PrepTableRecipe::result, holders));
+        prep.addAll(filterUnlocked(syntheticPrepRecipes(), PrepTableRecipe::result, holders));
         registration.addRecipes(RecipeType.createRecipeHolderType(PrepTableRecipe.TYPE_ID), prep);
         List<RecipeHolder<GripRecipe>> grip = new ArrayList<>(
-                recipeManager.getAllRecipesFor(ModRecipes.GRIP_TYPE.get()));
-        grip.addAll(syntheticGripRecipes());
+                filterUnlocked(recipeManager.getAllRecipesFor(ModRecipes.GRIP_TYPE.get()),
+                        GripRecipe::result, holders));
+        grip.addAll(filterUnlocked(syntheticGripRecipes(), GripRecipe::result, holders));
         registration.addRecipes(RecipeType.createRecipeHolderType(RecipeViewCatalog.GRIP_TYPE_ID), grip);
         //?}
-        registration.addRecipes(SERVING_TYPE, servingDisplays());
+        registration.addRecipes(SERVING_TYPE, servingDisplays(holders));
+    }
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        ClientLevel level = Minecraft.getInstance().level;
+        HolderLookup.Provider holders = level == null ? null : level.registryAccess();
+        List<ItemStack> locked = CompatDishGate.lockedStacks(holders);
+        if (!locked.isEmpty()) {
+            jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, locked);
+        }
     }
 
     @Override
@@ -154,9 +173,23 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
         }
     }
 
-    private static List<ServingDisplay> servingDisplays() {
+    private static <T extends net.minecraft.world.item.crafting.Recipe<?>> List<RecipeHolder<T>> filterUnlocked(
+            List<RecipeHolder<T>> source, Function<T, ItemStack> resultOf, HolderLookup.Provider holders) {
+        List<RecipeHolder<T>> filtered = new ArrayList<>(source.size());
+        for (RecipeHolder<T> holder : source) {
+            if (CompatDishGate.isRecipeResultUnlocked(resultOf.apply(holder.value()), holders)) {
+                filtered.add(holder);
+            }
+        }
+        return filtered;
+    }
+
+    private static List<ServingDisplay> servingDisplays(HolderLookup.Provider holders) {
         List<ServingDisplay> displays = new ArrayList<>();
         for (ServingView view : RecipeViewCatalog.servingViews()) {
+            if (!CompatDishGate.isUnlocked(view.resultId(), holders)) {
+                continue;
+            }
             displays.add(new ServingDisplay(view.id(), view.vesselId(), view.ingredientIds(),
                     view.resultId(), view.workId()));
         }

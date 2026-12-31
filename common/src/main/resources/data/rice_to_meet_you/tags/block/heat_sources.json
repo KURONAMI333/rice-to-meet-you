@@ -6,6 +6,11 @@
     "minecraft:soul_campfire",
     "minecraft:magma_block",
     { "id": "#farmersdelight:heat_sources", "required": false },
-    { "id": "#candlelight:stoves", "required": false }
+    { "id": "#candlelight:stoves", "required": false },
+    { "id": "kaleidoscope_cookery:stove", "required": false },
+    { "id": "#bakery:stove", "required": false },
+    { "id": "brewinandchewin:heating_cask", "required": false },
+    { "id": "brewinandchewin:fiery_fondue_pot", "required": false },
+    { "id": "create:blaze_burner", "required": false }
   ]
 }

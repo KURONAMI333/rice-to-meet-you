@@ -37,7 +37,11 @@ public final class VesselCatalog {
             "rice_to_meet_you:tonjiru",
             "rice_to_meet_you:sukiyaki",
             "rice_to_meet_you:shabu_shabu",
-            "rice_to_meet_you:oden");
+            "rice_to_meet_you:oden",
+            "rice_to_meet_you:magma_braised_pork",
+            "rice_to_meet_you:nether_wart_yakuzen_nabe",
+            "rice_to_meet_you:botan_nabe",
+            "rice_to_meet_you:wagyu_wine_doteni");
 
     public static final List<VesselDefinition> ALL =
             List.of(SUSHI_GETA, PLATE, DONBURI, CHAWAN, ISSHOBIN, SANPOU, DONABE);

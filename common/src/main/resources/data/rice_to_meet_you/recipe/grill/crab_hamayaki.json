@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:grill",
+  "ingredients": [
+    {
+      "tag": "rice_to_meet_you:compat/crustacean_shellfish"
+    },
+    {
+      "tag": "rice_to_meet_you:soy_sauce"
+    },
+    {
+      "item": "rice_to_meet_you:sake"
+    }
+  ],
+  "water": 0,
+  "result": {
+    "id": "rice_to_meet_you:crab_hamayaki",
+    "count": 1
+  },
+  "duration": 240,
+  "requires_hand_work": true,
+  "result_carries_quality": true
+}

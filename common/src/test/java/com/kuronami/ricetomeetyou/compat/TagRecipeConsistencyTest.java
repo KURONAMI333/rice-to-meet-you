@@ -151,8 +151,10 @@ class TagRecipeConsistencyTest {
         Path root = commonRoot();
         Set<String> registered = registeredItemIds(root);
         Path data = root.resolve("src/main/resources/data");
-        // Create milling (3) と Botany Pots crop (15): 両ローダーの条件が付き、参照する自前アイテム/ブロックが登録済み
+        // Create milling (3), compacting (2), mixing (2) と Botany Pots crop (15): 両ローダーの条件が付き、参照する自前アイテム/ブロックが登録済み
         assertConditionalRecipes(data.resolve("create/recipe/milling"), "create", 3, registered);
+        assertConditionalRecipes(data.resolve("create/recipe/compacting"), "create", 2, registered);
+        assertConditionalRecipes(data.resolve("create/recipe/mixing"), "create", 2, registered);
         assertConditionalRecipes(data.resolve("botanypots/recipe/rice_to_meet_you/crop"), "botanypots", 15, registered);
         // 自前の条件付きレシピ (Farm & Charm の生地 → うどん麺)
         Path udon = data.resolve(MODID + "/recipe/prep_table/udon_noodles_from_farm_and_charm_dough.json");
