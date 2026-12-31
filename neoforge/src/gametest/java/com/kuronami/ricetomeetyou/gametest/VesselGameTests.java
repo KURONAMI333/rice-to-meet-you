@@ -274,9 +274,13 @@ public class VesselGameTests {
         BlockState state = helper.getBlockState(pos);
         ItemStack stack = new ItemStack(item);
         Player player = mockPlayer(helper, stack, false);
+        String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString();
+        ItemInteractionResult expected = VesselCatalog.preferredVesselIdForDish(itemId) != null
+                ? ItemInteractionResult.CONSUME
+                : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         check(helper, state.useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND,
                 hitAt(helper.absolutePos(pos), new float[]{0.5F, 0.5F}))
-                == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION,
+                == expected,
                 label + " accepted " + item);
         VesselBlockEntity vessel = helper.getBlockEntity(pos);
         check(helper, vessel.contents().isEmpty(), label + " kept " + item);

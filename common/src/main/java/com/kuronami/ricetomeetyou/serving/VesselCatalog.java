@@ -93,6 +93,27 @@ public final class VesselCatalog {
         return null;
     }
 
+    /** カタログ料理に対応する主たる器 ID を返す。料理でない場合は null。 */
+    public static String preferredVesselIdForDish(String itemId) {
+        if (itemId == null || itemId.isEmpty()) {
+            return null;
+        }
+        if (SANPOU.acceptedItem().equals(itemId)) {
+            return SANPOU.id();
+        }
+        for (FixedDish dish : DishCatalog.FIXED) {
+            if (dish.id().equals(itemId)) {
+                return dish.vessel();
+            }
+        }
+        for (VariableDish dish : DishCatalog.VARIABLE) {
+            if (dish.id().equals(itemId)) {
+                return dish.vessel();
+            }
+        }
+        return null;
+    }
+
     /**
      * 指定の器が受け付けてよいアイテム ID か。
      * 各器は「その器専用の完成料理」と「その器の上で組み立てる料理の材料」だけを受け付ける。

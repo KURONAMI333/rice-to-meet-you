@@ -46,6 +46,8 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
     private static final String FLUID_ID = "washokuFluidId";
     private static final String NO_HEAT = "washokuNoHeat";
     private static final String NO_SKY = "washokuNoSky";
+    private static final String MISSING_FLUID = "washokuMissingFluid";
+    private static final String HAND_WORK_READY = "washokuHandWorkReady";
     private static final String PROGRESS = "washokuProgress";
     private static final String PERCENT = "washokuPercent";
 
@@ -96,6 +98,12 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         if (working && kind.requiresSky() && !device.hasSkyAccess()) {
             data.putBoolean(NO_SKY, true);
         }
+        if (device.isMissingFluidForMatchedInputs() && recipe != null) {
+            data.putString(MISSING_FLUID, DeviceBlockEntity.OIL_ID.equals(recipe.fluid()) ? "oil" : "water");
+        }
+        if (device.isReadyForHandWork()) {
+            data.putInt(HAND_WORK_READY, kind == DeviceKind.POT ? 2 : 1);
+        }
         JadeStacks.put(data, OUTPUT, device.stackInSlot(DeviceBlockEntity.OUTPUT), registries);
         boolean instantHandWork = recipe != null && recipe.requiresHandWork()
                 && kind.handWorkType() != null && !kind.waitsAfterHandWork();
@@ -130,6 +138,18 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         if (data.getBooleanOr(NO_SKY, false)) {
             tooltip.add(Component.translatable("jade.rice_to_meet_you.no_sunlight").withStyle(ChatFormatting.GRAY));
         }
+        String missingFluid26 = data.getStringOr(MISSING_FLUID, "");
+        if ("oil".equals(missingFluid26)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.no_oil").withStyle(ChatFormatting.GRAY));
+        } else if ("water".equals(missingFluid26)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.no_water").withStyle(ChatFormatting.GRAY));
+        }
+        int handWorkReady26 = data.getIntOr(HAND_WORK_READY, 0);
+        if (handWorkReady26 == 1) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.hand_work_ready").withStyle(ChatFormatting.GOLD));
+        } else if (handWorkReady26 == 2) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.strainer_ready").withStyle(ChatFormatting.GOLD));
+        }
         if (data.contains(PROGRESS)) {
             ProgressView view = new ProgressView(ProgressView.Part.of(data.getFloat(PROGRESS).orElse(0F), 0xFFC97B22),
                     Component.literal(data.getIntOr(PERCENT, 0) + "%").withStyle(ChatFormatting.WHITE),
@@ -150,6 +170,18 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         }
         if (data.getBoolean(NO_SKY)) {
             tooltip.add(Component.translatable("jade.rice_to_meet_you.no_sunlight").withStyle(ChatFormatting.GRAY));
+        }
+        String missingFluid = data.getString(MISSING_FLUID);
+        if ("oil".equals(missingFluid)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.no_oil").withStyle(ChatFormatting.GRAY));
+        } else if ("water".equals(missingFluid)) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.no_water").withStyle(ChatFormatting.GRAY));
+        }
+        int handWorkReady = data.getInt(HAND_WORK_READY);
+        if (handWorkReady == 1) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.hand_work_ready").withStyle(ChatFormatting.GOLD));
+        } else if (handWorkReady == 2) {
+            tooltip.add(Component.translatable("jade.rice_to_meet_you.strainer_ready").withStyle(ChatFormatting.GOLD));
         }
         if (data.contains(PROGRESS)) {
             IElementHelper helper = IElementHelper.get();

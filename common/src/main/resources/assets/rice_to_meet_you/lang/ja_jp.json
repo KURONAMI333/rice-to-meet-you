@@ -1106,5 +1106,12 @@
   "tag.item.c.vegetables.chilipepper": "唐辛子",
   "tag.item.farmersdelight.tools.knives": "包丁・ナイフ",
   "tag.item.kaleidoscope_cookery.kitchen_knife": "包丁",
-  "tag.item.kaleidoscope_cookery.oil": "調理油"
+  "tag.item.kaleidoscope_cookery.oil": "調理油",
+  "jade.rice_to_meet_you.hand_work_ready": "素手で右クリックして調理",
+  "jade.rice_to_meet_you.strainer_ready": "てぼで右クリックして湯切り",
+  "jade.rice_to_meet_you.no_oil": "油なし",
+  "jade.rice_to_meet_you.no_water": "水なし",
+  "actionbar.rice_to_meet_you.fish_tank_full": "いけすがいっぱいです（水を足すと収容数が増えます）",
+  "actionbar.rice_to_meet_you.wrong_vessel": "%sは%sに盛り付けます",
+  "tooltip.rice_to_meet_you.vessel": "器: %s"
 }

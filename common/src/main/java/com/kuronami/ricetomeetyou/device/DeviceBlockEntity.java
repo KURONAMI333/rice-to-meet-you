@@ -371,20 +371,42 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         return false;
     }
 
-    public boolean startHandWork(UUID worker) {
+    /** 手作業を開始できる条件（レシピ一致・手作業要・未完了・出力空・熱源/日光/液体充足）を満たしているか。 */
+    public boolean isReadyForHandWork() {
         DeviceKind kind = this.deviceKind();
         DeviceRecipe recipe = this.currentRecipe();
         if (kind == null || kind.handWorkType() == null || recipe == null || !recipe.requiresHandWork()
-                || this.water < recipe.water() || !recipe.fluid().equals(this.fluidId)
-                || !this.items.get(OUTPUT).isEmpty()
-                || (kind.requiresHeatSource() && !this.hasHeatSource())) {
+                || this.handWorkDone || !this.items.get(OUTPUT).isEmpty()) {
             return false;
         }
-        if (this.handWorkDone) {
-            // 手作業を終えて出来上がりを待っている間は、もう一度始めない（待ち時間が戻り、出来を引き直せてしまう。
-            // 2026-11-23 W11 の2人試験で、搗き終えた直後の右クリックが2回目の餅つきを始めるのを見つけた）。
+        if (kind.requiresHeatSource() && !this.hasHeatSource()) {
             return false;
         }
+        if (kind.requiresSky() && !this.hasSkyAccess()) {
+            return false;
+        }
+        return this.water >= recipe.water() && recipe.fluid().equals(this.fluidId);
+    }
+
+    public boolean canStartHandWork() {
+        return this.isReadyForHandWork();
+    }
+
+    /** レシピに一致する材料が入っているが、必要な液体（油・水）が不足または種類不一致か。 */
+    public boolean isMissingFluidForMatchedInputs() {
+        DeviceKind kind = this.deviceKind();
+        DeviceRecipe recipe = this.currentRecipe();
+        if (kind == null || !kind.holdsFluid() || recipe == null || !this.items.get(OUTPUT).isEmpty()) {
+            return false;
+        }
+        return recipe.water() > 0 && (this.water < recipe.water() || !recipe.fluid().equals(this.fluidId));
+    }
+
+    public boolean startHandWork(UUID worker) {
+        if (!this.isReadyForHandWork()) {
+            return false;
+        }
+        DeviceKind kind = this.deviceKind();
         // 石臼はチェックなしの「回す」、かき氷機だけは削る時にスキルチェックを出す。
         boolean withCheck = kind == DeviceKind.KAKIGORI_SHAVER;
         if (kind.usesSharedWork()) {

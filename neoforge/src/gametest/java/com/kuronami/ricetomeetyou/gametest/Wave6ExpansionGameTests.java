@@ -9,8 +9,12 @@ import com.kuronami.ricetomeetyou.device.KamadoBlock;
 import com.kuronami.ricetomeetyou.device.WaitTime;
 import com.kuronami.ricetomeetyou.dish.CompatDishGate;
 import com.kuronami.ricetomeetyou.dish.DishEffects;
+import com.kuronami.ricetomeetyou.dish.DishTooltip;
 import com.kuronami.ricetomeetyou.dish.FixedDish;
 import com.kuronami.ricetomeetyou.dish.W100Dishes;
+import com.kuronami.ricetomeetyou.fish.LiveFish;
+import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
+import com.kuronami.ricetomeetyou.gather.FishTankWaterLayout;
 import com.kuronami.ricetomeetyou.quality.Quality;
 import com.kuronami.ricetomeetyou.register.ModBlocks;
 import com.kuronami.ricetomeetyou.register.ModCreativeTab;
@@ -20,6 +24,8 @@ import com.kuronami.ricetomeetyou.register.ModMobEffects;
 import com.kuronami.ricetomeetyou.serving.DonabeBlock;
 import com.kuronami.ricetomeetyou.serving.VesselBlockEntity;
 import com.kuronami.ricetomeetyou.serving.VesselCatalog;
+import com.kuronami.ricetomeetyou.work.HandWorkType;
+import com.kuronami.ricetomeetyou.work.WorkRecordManager;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +36,9 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
@@ -38,6 +47,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -221,6 +231,146 @@ public class Wave6ExpansionGameTests {
         VesselBlockEntity donabe = helper.getBlockEntity(POS);
         donabe.contents().cellsForPersistence().put(0, new ItemStack(ModItems.MAGMA_BRAISED_PORK.get()));
         check(helper, donabe.contents().count() == 1, "donabe failed to hold magma_braised_pork");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fryerReadyForHandWorkAndEmptyHandStartsLift(GameTestHelper helper) {
+        helper.setBlock(POS.below(), ModBlocks.KAMADO.get().defaultBlockState().setValue(KamadoBlock.LIT, true));
+        helper.setBlock(POS, ModBlocks.FRYER.get().defaultBlockState());
+        DeviceBlockEntity fryer = helper.getBlockEntity(POS);
+        BlockPos abs = helper.absolutePos(POS);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(abs.getX() + 0.5D, abs.getY(), abs.getZ() + 1.5D);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        // 1) breaded_shrimp -> ebi_fry
+        fryer.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ModItems.BREADED_SHRIMP.get(), 1), false);
+        check(helper, fryer.isMissingFluidForMatchedInputs(), "fryer without oil must report missing fluid");
+        check(helper, !fryer.isReadyForHandWork(), "fryer without oil must not be ready for hand work");
+
+        int filled = fryer.fillFluid(DeviceBlockEntity.OIL_ID, DeviceBlockEntity.BUCKET_AMOUNT, false);
+        check(helper, filled == DeviceBlockEntity.BUCKET_AMOUNT, "fryer failed to accept 1000mB soybean_oil");
+        check(helper, !fryer.isMissingFluidForMatchedInputs(), "fryer with oil must not report missing fluid");
+        check(helper, fryer.isReadyForHandWork(), "heated fryer with oil + breaded_shrimp must be ready for hand work");
+
+        HandWorkType[] startedType = new HandWorkType[1];
+        WorkRecordManager.StartListener prevListener = WorkRecordManager.getStartListener();
+        WorkRecordManager.setStartListener(info -> {
+            if (info.pos().equals(abs)) {
+                startedType[0] = info.type();
+            }
+            if (prevListener != null) {
+                prevListener.onWorkStarted(info);
+            }
+        });
+        try {
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            InteractionResult res = helper.getLevel().getBlockState(abs)
+                    .useWithoutItem(helper.getLevel(), player, hit);
+            check(helper, res == InteractionResult.SUCCESS, "empty-hand right-click on ready fryer must succeed, got " + res);
+            check(helper, startedType[0] == HandWorkType.LIFT, "fryer hand work must start LIFT, got " + startedType[0]);
+            check(helper, fryer.completeHoldWork(player.getUUID(), player.position()),
+                    "completing fryer LIFT hold work must succeed");
+            fryer.serverTick();
+            check(helper, fryer.stackInSlot(DeviceBlockEntity.OUTPUT).is(ModItems.EBI_FRY.get()),
+                    "fryer output expected ebi_fry, got " + fryer.stackInSlot(DeviceBlockEntity.OUTPUT));
+
+            // 2) dusted_tofu -> fried_agedashi_tofu
+            fryer.extractItem(DeviceBlockEntity.OUTPUT, 64, false);
+            startedType[0] = null;
+            fryer.fillFluid(DeviceBlockEntity.OIL_ID, DeviceBlockEntity.BUCKET_AMOUNT, false);
+            fryer.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ModItems.DUSTED_TOFU.get(), 1), false);
+            check(helper, fryer.isReadyForHandWork(), "heated fryer with oil + dusted_tofu must be ready for hand work");
+            InteractionResult res2 = helper.getLevel().getBlockState(abs)
+                    .useWithoutItem(helper.getLevel(), player, hit);
+            check(helper, res2 == InteractionResult.SUCCESS, "empty-hand right-click on ready fryer (tofu) must succeed");
+            check(helper, startedType[0] == HandWorkType.LIFT, "fryer tofu hand work must start LIFT");
+            check(helper, fryer.completeHoldWork(player.getUUID(), player.position()),
+                    "completing fryer tofu LIFT hold work must succeed");
+            fryer.serverTick();
+            check(helper, fryer.stackInSlot(DeviceBlockEntity.OUTPUT).is(ModItems.FRIED_AGEDASHI_TOFU.get()),
+                    "fryer output expected fried_agedashi_tofu, got " + fryer.stackInSlot(DeviceBlockEntity.OUTPUT));
+        } finally {
+            WorkRecordManager.setStartListener(prevListener);
+            WorkRecordManager.discard(player.getUUID(), helper.getLevel().dimension(), abs);
+        }
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fishTankFullBucketDoesNotPullExistingFish(GameTestHelper helper) {
+        helper.setBlock(POS, ModBlocks.FISH_TANK.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(POS);
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(helper.getLevel(), abs);
+        FishTankBlockEntity.addWaterMb(cluster, FishTankWaterLayout.MB_PER_BLOCK, false);
+        FishTankBlockEntity tank = cluster.get(0);
+        for (int i = 0; i < 4; i++) {
+            ItemStack liveOctopus = LiveFish.fishFromBucket(new ItemStack(ModItems.OCTOPUS_BUCKET.get()));
+            check(helper, FishTankBlockEntity.canHold(cluster, liveOctopus), "tank should accept octopus #" + i);
+            tank.addFish(liveOctopus);
+        }
+        check(helper, FishTankBlockEntity.fishCount(cluster) == 4, "tank should hold 4/4 fish");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack fifth = new ItemStack(ModItems.SHRIMP_BUCKET.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, fifth);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        ItemInteractionResult res = helper.getLevel().getBlockState(abs)
+                .useItemOn(fifth, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        check(helper, res == ItemInteractionResult.CONSUME,
+                "full fish tank must return CONSUME on 5th fish bucket, got " + res);
+        check(helper, player.getMainHandItem().is(ModItems.SHRIMP_BUCKET.get()) && player.getMainHandItem().getCount() == 1,
+                "5th shrimp_bucket must remain unconsumed");
+        check(helper, FishTankBlockEntity.fishCount(cluster) == 4,
+                "full fish tank must keep 4/4 fish without extracting existing fish, got "
+                        + FishTankBlockEntity.fishCount(cluster));
+        int pulledOctopus = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack inv = player.getInventory().getItem(i);
+            if (inv.is(ModItems.RAW_OCTOPUS.get())) {
+                pulledOctopus += inv.getCount();
+            }
+        }
+        check(helper, pulledOctopus == 0, "existing octopus was wrongly pulled from full tank: " + pulledOctopus);
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void wrongVesselRejectsDishWithoutConsumingAndDonabeAcceptsIt(GameTestHelper helper) {
+        ItemStack magmaPork = new ItemStack(ModItems.MAGMA_BRAISED_PORK.get(), 1);
+        check(helper, !DishTooltip.vesselLines(magmaPork).isEmpty(),
+                "DishTooltip.vesselLines must return vessel hint for magma_braised_pork");
+
+        // Plate rejects magma_braised_pork without consuming item
+        helper.setBlock(POS, ModBlocks.PLATE.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(POS);
+        VesselBlockEntity plate = helper.getBlockEntity(POS);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, magmaPork);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        ItemInteractionResult plateRes = helper.getLevel().getBlockState(abs)
+                .useItemOn(magmaPork, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        check(helper, plateRes == ItemInteractionResult.CONSUME,
+                "wrong vessel (plate) must return CONSUME for donabe dish, got " + plateRes);
+        check(helper, player.getMainHandItem().is(ModItems.MAGMA_BRAISED_PORK.get())
+                && player.getMainHandItem().getCount() == 1,
+                "magma_braised_pork must not be consumed on wrong vessel");
+        check(helper, plate.contents().isEmpty(), "plate must remain empty");
+
+        // Open donabe accepts magma_braised_pork
+        helper.setBlock(POS, ModBlocks.DONABE.get().defaultBlockState().setValue(DonabeBlock.OPEN, true));
+        VesselBlockEntity donabe = helper.getBlockEntity(POS);
+        ItemInteractionResult donabeRes = helper.getLevel().getBlockState(abs)
+                .useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        check(helper, donabeRes == ItemInteractionResult.SUCCESS,
+                "open donabe must accept magma_braised_pork, got " + donabeRes);
+        check(helper, donabe.contents().count() == 1, "donabe must hold 1 serving of magma_braised_pork");
         helper.succeed();
     }
 

@@ -316,11 +316,17 @@ public class DeviceBlock extends Block implements EntityBlock {
             }
         }
         if (this.kind.usesHandWork() && this.kind != DeviceKind.POT
-                && player.getMainHandItem().isEmpty() && !level.isClientSide()) {
-            boolean started = Services.PLATFORM.isFakePlayer(player)
-                    ? device.autoWork() : device.startHandWork(player.getUUID());
-            if (started) {
-                return InteractionResult.SUCCESS;
+                && player.getMainHandItem().isEmpty()) {
+            if (level.isClientSide()) {
+                if (device.canStartHandWork()) {
+                    return InteractionResult.SUCCESS;
+                }
+            } else {
+                boolean started = Services.PLATFORM.isFakePlayer(player)
+                        ? device.autoWork() : device.startHandWork(player.getUUID());
+                if (started) {
+                    return InteractionResult.SUCCESS;
+                }
             }
         }
         if (!this.kind.usesHandWork() && !player.isCrouching() && player.getMainHandItem().isEmpty()
@@ -395,7 +401,8 @@ public class DeviceBlock extends Block implements EntityBlock {
     }
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (!(level.getBlockEntity(pos) instanceof DeviceBlockEntity device) || device.progress() <= 0) {
+        if (!(level.getBlockEntity(pos) instanceof DeviceBlockEntity device)
+                || (device.progress() <= 0 && !device.isReadyForHandWork())) {
             return;
         }
         double x = pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.4D;

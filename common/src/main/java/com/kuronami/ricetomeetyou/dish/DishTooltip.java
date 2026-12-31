@@ -98,4 +98,20 @@ public final class DishTooltip {
         }
         return lines;
     }
+
+    /** カタログ料理に対応する器を控えめな灰色 1 行で示す。 */
+    public static List<Component> vesselLines(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return List.of();
+        }
+        String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        String vesselId = com.kuronami.ricetomeetyou.serving.VesselCatalog.preferredVesselIdForDish(itemId);
+        if (vesselId == null || vesselId.isEmpty()) {
+            return List.of();
+        }
+        return List.of(Component.translatable(
+                "tooltip.rice_to_meet_you.vessel",
+                Component.translatable("block.rice_to_meet_you." + vesselId))
+                .withStyle(ChatFormatting.GRAY));
+    }
 }

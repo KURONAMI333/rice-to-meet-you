@@ -342,6 +342,13 @@ public class VesselBlock extends Block implements EntityBlock {
             return ItemInteractionResult.SUCCESS;
             //?}
         }
+        if (notifyWrongVesselIfDish(level, player, stack, vessel.definition().id())) {
+            //? if >=1.21.11 {
+            /* return InteractionResult.CONSUME;
+            *///?} else {
+            return ItemInteractionResult.CONSUME;
+            //?}
+        }
         // アイテムを持ったまま配置を拒否された器に中身がある時は、素手扱いへ落ちて誤食しないようにする。
         if (!stack.isEmpty() && !vessel.contents().isEmpty()) {
             //? if >=1.21.11 {
@@ -357,6 +364,30 @@ public class VesselBlock extends Block implements EntityBlock {
         *///?} else {
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         //?}
+    }
+
+    /** カタログ料理を対応外の器へ盛ろうとした時、ActionBar へ正しい器を案内して true を返す。 */
+    protected static boolean notifyWrongVesselIfDish(Level level, Player player, ItemStack stack, String clickedVesselId) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        String expectedVessel = VesselCatalog.preferredVesselIdForDish(itemId);
+        if (expectedVessel == null || VesselCatalog.acceptsItem(clickedVesselId, itemId)) {
+            return false;
+        }
+        if (!level.isClientSide()) {
+            Component msg = Component.translatable(
+                    "actionbar.rice_to_meet_you.wrong_vessel",
+                    stack.getHoverName(),
+                    Component.translatable("block.rice_to_meet_you." + expectedVessel));
+            //? if >=26.1 {
+            /*player.sendOverlayMessage(msg);
+            *///?} else {
+            player.displayClientMessage(msg, true);
+            //?}
+        }
+        return true;
     }
 
     private static boolean pourHotWater(Level level, BlockPos pos, VesselBlockEntity vessel, ItemStack stack,

@@ -91,6 +91,7 @@ public class DonabeBlock extends VesselBlock {
         if (definition().acceptsItem(itemId)) {
             return false;
         }
+        notifyWrongVesselIfDish(level, player, stack, definition().id());
         if (level instanceof ServerLevel serverLevel) {
             double y = pos.getY() + sinkOffset(state) + definition().shape().maxY() / 16.0D + 0.02D;
             serverLevel.sendParticles(ParticleTypes.SMOKE,

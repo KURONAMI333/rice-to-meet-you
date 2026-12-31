@@ -63,5 +63,6 @@ public final class DishTooltipEvents {
             }
         }
         event.getToolTip().addAll(DishTooltip.bonusLines(stack));
+        event.getToolTip().addAll(DishTooltip.vesselLines(stack));
     }
 }

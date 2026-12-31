@@ -7,6 +7,7 @@ import com.kuronami.ricetomeetyou.fish.FishSizes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -201,30 +202,48 @@ public class FishTankBlock extends Block implements EntityBlock {
                     //?}
         }
         if (LiveFish.isLiveFishBucket(stack)) {
-            return releaseFish(level, pos, player, hand, stack)
-                    //? if >=1.21.11 {
-                    /* ? InteractionResult.SUCCESS
-                    *///?} else {
-                    ? ItemInteractionResult.SUCCESS
-                    //?}
-                    //? if >=1.21.11 {
-                    /* : InteractionResult.TRY_WITH_EMPTY_HAND;
-                    *///?} else {
-                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-                    //?}
+            if (releaseFish(level, pos, player, hand, stack)) {
+                //? if >=1.21.11 {
+                /* return InteractionResult.SUCCESS;
+                *///?} else {
+                return ItemInteractionResult.SUCCESS;
+                //?}
+            }
+            if (!level.isClientSide()) {
+                Component fullMsg = Component.translatable("actionbar.rice_to_meet_you.fish_tank_full");
+                //? if >=26.1 {
+                /*player.sendOverlayMessage(fullMsg);
+                *///?} else {
+                player.displayClientMessage(fullMsg, true);
+                //?}
+            }
+            //? if >=1.21.11 {
+            /* return InteractionResult.CONSUME;
+            *///?} else {
+            return ItemInteractionResult.CONSUME;
+            //?}
         }
         if (LiveFish.isLiveFish(stack)) {
-            return releaseCaughtFish(level, pos, player, stack)
-                    //? if >=1.21.11 {
-                    /* ? InteractionResult.SUCCESS
-                    *///?} else {
-                    ? ItemInteractionResult.SUCCESS
-                    //?}
-                    //? if >=1.21.11 {
-                    /* : InteractionResult.TRY_WITH_EMPTY_HAND;
-                    *///?} else {
-                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-                    //?}
+            if (releaseCaughtFish(level, pos, player, stack)) {
+                //? if >=1.21.11 {
+                /* return InteractionResult.SUCCESS;
+                *///?} else {
+                return ItemInteractionResult.SUCCESS;
+                //?}
+            }
+            if (!level.isClientSide()) {
+                Component fullMsg = Component.translatable("actionbar.rice_to_meet_you.fish_tank_full");
+                //? if >=26.1 {
+                /*player.sendOverlayMessage(fullMsg);
+                *///?} else {
+                player.displayClientMessage(fullMsg, true);
+                //?}
+            }
+            //? if >=1.21.11 {
+            /* return InteractionResult.CONSUME;
+            *///?} else {
+            return ItemInteractionResult.CONSUME;
+            //?}
         }
         //? if >=1.21.11 {
         /* return InteractionResult.TRY_WITH_EMPTY_HAND;
