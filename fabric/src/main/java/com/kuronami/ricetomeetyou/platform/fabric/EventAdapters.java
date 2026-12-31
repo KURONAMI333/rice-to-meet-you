@@ -325,6 +325,7 @@ public final class EventAdapters {
             private final Level level;
             private final BlockPos pos;
             private final Player entity;
+            private final net.minecraft.world.InteractionHand hand;
             private final ItemStack stack;
             private final BlockHitResult hitVec;
             private TriState useBlock = TriState.DEFAULT;
@@ -332,9 +333,15 @@ public final class EventAdapters {
             private InteractionResult cancellationResult = InteractionResult.PASS;
 
             public RightClickBlock(Level level, BlockPos pos, Player entity, ItemStack stack, BlockHitResult hitVec) {
+                this(level, pos, entity, net.minecraft.world.InteractionHand.MAIN_HAND, stack, hitVec);
+            }
+
+            public RightClickBlock(Level level, BlockPos pos, Player entity, net.minecraft.world.InteractionHand hand,
+                                   ItemStack stack, BlockHitResult hitVec) {
                 this.level = level;
                 this.pos = pos;
                 this.entity = entity;
+                this.hand = hand;
                 this.stack = stack;
                 this.hitVec = hitVec;
             }
@@ -349,6 +356,10 @@ public final class EventAdapters {
 
             public Player getEntity() {
                 return this.entity;
+            }
+
+            public net.minecraft.world.InteractionHand getHand() {
+                return this.hand;
             }
 
             public ItemStack getItemStack() {

@@ -51,9 +51,20 @@ public final class TableSurfaceEvents {
             // しゃがみながら物を持っている時は、バニラと同じく設置を優先する。
             return;
         }
-        InteractionResult result = stack.isEmpty()
-                ? TableSurface.useWithBareHand(level, event.getPos(), player)
-                : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec());
+        if (stack.isEmpty()) {
+            // メインハンドに物を持ったままのオフハンド素手イベントで誤食しないよう、メインハンド素手のみ通す。
+            if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty()) {
+                return;
+            }
+            InteractionResult result = TableSurface.useWithBareHand(level, event.getPos(), player, event.getHitVec());
+            if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
+                event.setCanceled(true);
+                event.setCancellationResult(result);
+            }
+            return;
+        }
+        InteractionResult result = TableSurface.useWithItem(
+                level, event.getPos(), stack, player, event.getHand(), event.getHitVec());
         if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
             event.setCanceled(true);
             event.setCancellationResult(result);

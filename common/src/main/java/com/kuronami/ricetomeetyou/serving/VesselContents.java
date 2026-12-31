@@ -143,7 +143,7 @@ public final class VesselContents {
     }
 
     private static String idOf(ItemStack stack) {
-        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return BowlAssembly.canonicalPartId(stack);
     }
 
     public ItemStack take(int cell) {

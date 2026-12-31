@@ -152,7 +152,7 @@ public final class EndaiBlock extends TableFurnitureBlock implements SeatBlock {
             // 物を持った時は座りもしない。素手の時だけ、器への給仕と座りの順に進む。
             return InteractionResult.PASS;
         }
-        InteractionResult served = TableSurface.useWithBareHand(level, pos, player);
+        InteractionResult served = TableSurface.useWithBareHand(level, pos, player, hit);
         if (served != InteractionResult.PASS) {
             return served;
         }

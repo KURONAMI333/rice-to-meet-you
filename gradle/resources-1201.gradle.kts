@@ -250,6 +250,34 @@ val generate1201Resources = tasks.register("generate1201Resources") {
         washoku1201Out.deleteRecursively()
         washoku1201Out.mkdirs()
         var written = 0
+
+        fun tagEntryId(entry: Any?): String? = when (entry) {
+            is String -> entry
+            is Map<*, *> -> entry["id"] as? String
+            else -> null
+        }
+
+        fun dedupeTagValues(entries: List<Any?>): MutableList<Any?> {
+            val result = mutableListOf<Any?>()
+            val indexById = linkedMapOf<String, Int>()
+            entries.forEach { entry ->
+                val id = tagEntryId(entry)
+                if (id == null) {
+                    result.add(entry)
+                    return@forEach
+                }
+                val existingIdx = indexById[id]
+                if (existingIdx == null) {
+                    indexById[id] = result.size
+                    result.add(entry)
+                } else if (entry is String && result[existingIdx] is Map<*, *>) {
+                    // 必須指定（プレーン文字列）があれば optional 指定より優先する。
+                    result[existingIdx] = entry
+                }
+            }
+            return result
+        }
+
         washoku1201Src.walkTopDown().filter { it.isFile }.forEach { file ->
             val rel = file.relativeTo(washoku1201Src).path.replace('\\', '/')
 
@@ -327,10 +355,10 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                     // コード側の COMMON_RAW_FISH は c:foods/raw_fish を読む。1.20.1 Forge では
                     // 他MODの魚は forge:raw_fishes 側にあるため、required:false で双子を足して拾う。
                     if (rel == "data/c/tags/item/foods/raw_fish.json"
-                        && mapped.none { (it as? Map<*, *>)?.get("id") == "#forge:raw_fishes" }) {
+                        && mapped.none { tagEntryId(it) == "#forge:raw_fishes" }) {
                         mapped.add(linkedMapOf("id" to "#forge:raw_fishes", "required" to false))
                     }
-                    json["values"] = mapped
+                    json["values"] = dedupeTagValues(mapped)
                     JsonOutput.prettyPrint(JsonOutput.toJson(json)) + "\n"
                 }
                 outRel.contains("/advancements/") -> {
@@ -381,17 +409,21 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                 val twinCTag = "#c:$origPath"
                 @Suppress("UNCHECKED_CAST")
                 val forgeJson = JsonSlurper().parseText(outText) as MutableMap<String, Any?>
-                val forgeValues = (forgeJson["values"] as? List<*> ?: emptyList<Any?>()).filter { entry ->
-                    val id = when (entry) {
-                        is String -> entry
-                        is Map<*, *> -> entry["id"] as? String
-                        else -> null
-                    }
-                    id != selfForgeTag && id != twinCTag
+                val forgeDest = File(washoku1201Out, "data/forge/tags/items/$rest.json")
+                val combined = mutableListOf<Any?>()
+                if (forgeDest.exists()) {
+                    @Suppress("UNCHECKED_CAST")
+                    val existingJson = JsonSlurper().parseText(forgeDest.readText()) as? Map<String, Any?>
+                    val existingValues = existingJson?.get("values") as? List<*> ?: emptyList<Any?>()
+                    combined.addAll(existingValues)
                 }
+                combined.addAll(forgeJson["values"] as? List<*> ?: emptyList<Any?>())
+                val forgeValues = dedupeTagValues(combined.filter { entry ->
+                    val id = tagEntryId(entry)
+                    id != selfForgeTag && id != twinCTag
+                })
                 forgeJson["values"] = forgeValues
                 val forgeOutText = JsonOutput.prettyPrint(JsonOutput.toJson(forgeJson)) + "\n"
-                val forgeDest = File(washoku1201Out, "data/forge/tags/items/$rest.json")
                 forgeDest.parentFile.mkdirs()
                 forgeDest.writeText(forgeOutText)
                 written++

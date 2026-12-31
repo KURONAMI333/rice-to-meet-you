@@ -51,7 +51,7 @@ public final class FabricEventBridge {
 
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             EventAdapters.PlayerInteractEvent.RightClickBlock event = new EventAdapters.PlayerInteractEvent.RightClickBlock(
-                    level, hit.getBlockPos(), player, player.getItemInHand(hand), hit);
+                    level, hit.getBlockPos(), player, hand, player.getItemInHand(hand), hit);
             TableSurfaceEvents.forwardToTheVesselAbove(event);
             return event.isCanceled() ? event.getCancellationResult() : InteractionResult.PASS;
         });

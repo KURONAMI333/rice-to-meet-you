@@ -328,6 +328,10 @@ public final class BowlAssembly {
         return result;
     }
 
+    public static String canonicalPartId(ItemStack stack) {
+        return normalizeStack(stack);
+    }
+
     private static String normalizeStack(ItemStack stack) {
         if (stack != null && !stack.isEmpty()) {
             try {

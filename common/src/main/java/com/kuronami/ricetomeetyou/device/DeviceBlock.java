@@ -203,8 +203,8 @@ public class DeviceBlock extends Block implements EntityBlock {
             return ItemInteractionResult.SUCCESS;
             //?}
         }
-        if (!this.kind.acceptsWater() && stack.is(Items.WATER_BUCKET)) {
-            // 非水系器具（フライパン・焼き台・揚げ鍋等）へ水バケツを右クリックしても床へ水をぶちまけない。
+        if (stack.is(Items.WATER_BUCKET)) {
+            // 非水系器具および満水の水系器具へ水バケツを右クリックしても床へ水をぶちまけない。
             //? if >=1.21.11 {
             /* return InteractionResult.CONSUME;
             *///?} else {

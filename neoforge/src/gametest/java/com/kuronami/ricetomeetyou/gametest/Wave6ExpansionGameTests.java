@@ -526,6 +526,73 @@ public class Wave6ExpansionGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void prepTableBareHandRespectsClosedDonabeAbove(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 1, 1);
+        BlockPos donabePos = tablePos.above();
+        helper.setBlock(tablePos, ModBlocks.PREP_TABLE.get());
+        helper.setBlock(donabePos, ModBlocks.DONABE.get().defaultBlockState()
+                .setValue(com.kuronami.ricetomeetyou.serving.DonabeBlock.OPEN, true));
+
+        // 料理を 1 つ盛ってから蓋を閉じる
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos absDonabe = helper.absolutePos(donabePos);
+        ItemStack pork = new ItemStack(ModItems.MAGMA_BRAISED_PORK.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, pork);
+        helper.getLevel().getBlockState(absDonabe).useItemOn(
+                pork, helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(absDonabe), Direction.UP, absDonabe, false));
+        helper.setBlock(donabePos, helper.getBlockState(donabePos)
+                .setValue(com.kuronami.ricetomeetyou.serving.DonabeBlock.OPEN, false));
+
+        // 調理台（下のブロック）へ素手右クリックすると、蓋越しに食べずまず蓋が開く
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        BlockPos absTable = helper.absolutePos(tablePos);
+        BlockHitResult tableHit = new BlockHitResult(
+                new Vec3(absTable.getX() + 0.5D, absTable.getY() + 1.0D, absTable.getZ() + 0.5D),
+                Direction.UP, absTable, false);
+        InteractionResult res = helper.getLevel().getBlockState(absTable)
+                .useWithoutItem(helper.getLevel(), player, tableHit);
+        check(helper, res == InteractionResult.SUCCESS,
+                "bare-hand click on prep table below closed donabe should open lid, got " + res);
+        check(helper, helper.getBlockState(donabePos)
+                .getValue(com.kuronami.ricetomeetyou.serving.DonabeBlock.OPEN),
+                "closed donabe above prep table must open instead of staying closed");
+        com.kuronami.ricetomeetyou.serving.VesselBlockEntity vessel = helper.getBlockEntity(donabePos);
+        check(helper, vessel != null && vessel.contents().count() == 1,
+                "dish inside closed donabe must NOT be eaten through the closed lid");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fullWaterDevicesConsumeWaterBucketWithoutSpilling(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos abs = helper.absolutePos(POS);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        for (net.minecraft.world.level.block.Block block : new net.minecraft.world.level.block.Block[]{
+                ModBlocks.KAMA.get(), ModBlocks.POT.get(), ModBlocks.STEAMER.get() }) {
+            helper.setBlock(POS, block.defaultBlockState());
+            DeviceBlockEntity be = helper.getBlockEntity(POS);
+            check(helper, be != null, "missing DeviceBlockEntity for " + block);
+            be.fillWater(be.waterCapacity(), false);
+
+            ItemStack waterBucket = new ItemStack(Items.WATER_BUCKET);
+            player.setItemInHand(InteractionHand.MAIN_HAND, waterBucket);
+            ItemInteractionResult res = helper.getLevel().getBlockState(abs)
+                    .useItemOn(waterBucket, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+            check(helper, res == ItemInteractionResult.CONSUME,
+                    "full " + block + " must return CONSUME on water bucket to prevent spilling, got " + res);
+            check(helper, player.getMainHandItem().is(Items.WATER_BUCKET),
+                    "full " + block + " must not consume the water bucket");
+            check(helper, helper.getBlockState(POS.above()).isAir(),
+                    "full " + block + " must not spill water above");
+        }
+        helper.succeed();
+    }
+
     private static ItemStack dish(Item item, Quality quality) {
         ItemStack stack = new ItemStack(item);
         ModDataComponents.setQuality(stack, quality);

@@ -343,6 +343,40 @@ public class KaleidoscopeAndCompatGameTests {
         helper.succeed();
     }
 
+    /** (7) Candlelight の mozzarella（#rice_to_meet_you:cheese）を皿へ載せてチーズ明太たこ焼きが組み上がる。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void candlelightMozzarellaAssemblesCheeseMentaikoTakoyakiOnPlate(GameTestHelper helper) {
+        Item mozzarella = requireItem(helper, "candlelight", "mozzarella");
+        helper.setBlock(TABLE, ModBlocks.PLATE.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(TABLE);
+        BlockState state = helper.getBlockState(TABLE);
+
+        ItemStack[] parts = {
+                new ItemStack(ModItems.GRILLED_TAKOYAKI.get()),
+                new ItemStack(ModItems.MENTAIKO.get()),
+                new ItemStack(mozzarella)
+        };
+        for (int i = 0; i < parts.length; i++) {
+            Player player = mockPlayer(helper, parts[i], false);
+            BlockHitResult click = new BlockHitResult(
+                    new Vec3(abs.getX() + (i + 0.5D) / 3.0D, abs.getY() + 0.125D, abs.getZ() + 0.5D),
+                    Direction.UP, abs, false);
+            ItemInteractionResult res = state.useItemOn(parts[i], helper.getLevel(), player,
+                    InteractionHand.MAIN_HAND, click);
+            verify(helper, res == ItemInteractionResult.SUCCESS,
+                    "plate refused part " + i + " (" + parts[i].getItem() + "): result=" + res);
+        }
+
+        VesselBlockEntity vessel = helper.getBlockEntity(TABLE);
+        verify(helper, vessel != null && vessel.contents().count() == 1,
+                "expected 1 assembled dish on plate, got " + (vessel == null ? "null" : vessel.contents().count()));
+        ItemStack dish = vessel.contents().placedItems().get(0);
+        verify(helper, dish.is(ModItems.CHEESE_MENTAIKO_TAKOYAKI.get()),
+                "expected cheese_mentaiko_takoyaki from candlelight:mozzarella, got " + dish);
+        helper.succeed();
+    }
+
     private static boolean invokeBoolean(GameTestHelper helper, Object target, String methodName) {
         try {
             Method m = target.getClass().getMethod(methodName);

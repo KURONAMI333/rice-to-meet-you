@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.KeyboardHandler;
+import net.minecraft.client.Minecraft;
 
 /**
  * 針の判定をキー押下の瞬間に行う。tick まで待つと針が 1 tick で約 16 度進み、
@@ -30,8 +31,11 @@ public abstract class SkillCheckKeyPressMixin {
         if (action != InputConstants.PRESS) {
             return;
         }
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean isJumpKey = minecraft.options != null && minecraft.options.keyJump.matches(event);
         if (!SkillCheckKeyMappings.SKILL_CHECK.matches(event)
-                && event.key() != InputConstants.KEY_SPACE) {
+                && event.key() != InputConstants.KEY_SPACE
+                && !isJumpKey) {
             return;
         }
         SkillCheckClient.onRawKeyPress();
@@ -43,8 +47,11 @@ public abstract class SkillCheckKeyPressMixin {
         if (action != org.lwjgl.glfw.GLFW.GLFW_PRESS) {
             return;
         }
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean isJumpKey = minecraft.options != null && minecraft.options.keyJump.matches(key, scancode);
         if (!SkillCheckKeyMappings.SKILL_CHECK.matches(key, scancode)
-                && key != org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE) {
+                && key != org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE
+                && !isJumpKey) {
             return;
         }
         SkillCheckClient.onRawKeyPress();

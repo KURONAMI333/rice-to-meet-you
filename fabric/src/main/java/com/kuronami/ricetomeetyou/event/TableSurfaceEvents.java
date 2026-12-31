@@ -53,7 +53,11 @@ public final class TableSurfaceEvents {
             return;
         }
         if (stack.isEmpty()) {
-            InteractionResult result = TableSurface.useWithBareHand(level, event.getPos(), player);
+            // メインハンドに物を持ったままのオフハンド素手イベントで誤食しないよう、メインハンド素手のみ通す。
+            if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty()) {
+                return;
+            }
+            InteractionResult result = TableSurface.useWithBareHand(level, event.getPos(), player, event.getHitVec());
             if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
                 event.setCanceled(true);
                 event.setCancellationResult(result);
@@ -61,20 +65,23 @@ public final class TableSurfaceEvents {
             return;
         }
         //? if >=26.1 {
-        /* InteractionResult result = TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec());
+        /* InteractionResult result = TableSurface.useWithItem(
+                level, event.getPos(), stack, player, event.getHand(), event.getHitVec());
         if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
             event.setCanceled(true);
             event.setCancellationResult(result);
         }
         *///?} else if >=1.21 {
-        ItemInteractionResult result = TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec());
+        ItemInteractionResult result = TableSurface.useWithItem(
+                level, event.getPos(), stack, player, event.getHand(), event.getHitVec());
         if (result == ItemInteractionResult.SUCCESS || result == ItemInteractionResult.CONSUME) {
             event.setCanceled(true);
             event.setCancellationResult(result == ItemInteractionResult.CONSUME
                     ? InteractionResult.CONSUME : InteractionResult.SUCCESS);
         }
         //?} else {
-        /*InteractionResult result = TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec());
+        /*InteractionResult result = TableSurface.useWithItem(
+                level, event.getPos(), stack, player, event.getHand(), event.getHitVec());
         if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
             event.setCanceled(true);
             event.setCancellationResult(result);

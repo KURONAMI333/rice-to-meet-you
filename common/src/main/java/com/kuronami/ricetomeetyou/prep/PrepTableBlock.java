@@ -412,7 +412,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
             }
             case PLACE_ON_VESSEL, VESSEL_INTERACT -> {
                 return com.kuronami.ricetomeetyou.serving.TableSurface.useWithItem(
-                        level, pos, stack, player, hitResult);
+                        level, pos, stack, player, hand, hitResult);
             }
             default -> {
                 //? if >=1.21.11 {
@@ -473,13 +473,9 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
         if (!auto && bareHandTake(level, pos, player, table, hitKind(state, table, level, pos, hitResult))) {
             return InteractionResult.SUCCESS;
         }
-        if (action == PrepTableActions.Action.VESSEL_INTERACT) {
-            return com.kuronami.ricetomeetyou.serving.TableSurface.eatFromAbove(level, pos, player, hitResult)
-                    ? InteractionResult.SUCCESS : InteractionResult.PASS;
-        }
-        if (action == PrepTableActions.Action.TAKE_FROM_VESSEL) {
-            return com.kuronami.ricetomeetyou.serving.TableSurface.takeVesselAbove(level, pos, player)
-                    ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        if (action == PrepTableActions.Action.VESSEL_INTERACT
+                || action == PrepTableActions.Action.TAKE_FROM_VESSEL) {
+            return com.kuronami.ricetomeetyou.serving.TableSurface.useWithBareHand(level, pos, player, hitResult);
         }
         return InteractionResult.PASS;
     }

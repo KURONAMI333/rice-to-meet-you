@@ -7,11 +7,19 @@
       "required": false
     },
     {
+      "id": "#c:cheeses",
+      "required": false
+    },
+    {
       "id": "#c:foods/cheese",
       "required": false
     },
     {
       "id": "#forge:cheese",
+      "required": false
+    },
+    {
+      "id": "#forge:cheeses",
       "required": false
     }
   ]
