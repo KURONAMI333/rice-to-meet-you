@@ -571,8 +571,31 @@ public final class SkillCheckClient {
         GuiGraphics graphics = event.getGuiGraphics();
         //?}
         int cx = minecraft.getWindow().getGuiScaledWidth() / 2;
-        int plateY = SkillCheckLayout.plateY(minecraft.getWindow().getGuiScaledHeight());
+        int plateY = computePlateY(minecraft);
         drawCookingPlate(graphics, cx, plateY);
+    }
+
+    private static int computePlateY(Minecraft minecraft) {
+        int guiH = minecraft.getWindow().getGuiScaledHeight();
+        var player = minecraft.player;
+        if (player == null) {
+            return SkillCheckLayout.plateY(guiH);
+        }
+        boolean survivalStatus = minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer();
+        boolean showAir = player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)
+                || player.getAirSupply() < player.getMaxAirSupply();
+        int vehicleHearts = player.getVehicle() instanceof net.minecraft.world.entity.LivingEntity mount
+                ? (int) Math.ceil(mount.getMaxHealth() / 2.0F)
+                : 0;
+        int clearance = SkillCheckLayout.survivalBottomClearance(
+                survivalStatus,
+                player.getMaxHealth(),
+                player.getHealth(),
+                player.getAbsorptionAmount(),
+                player.getArmorValue(),
+                showAir,
+                vehicleHearts);
+        return SkillCheckLayout.plateY(guiH, clearance);
     }
 
     //? if >=26.1 {

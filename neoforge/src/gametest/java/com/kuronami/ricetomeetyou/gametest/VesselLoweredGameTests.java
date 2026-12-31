@@ -199,6 +199,40 @@ public class VesselLoweredGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty3x3x3")
+    public static void vesselsCannotBePlacedOnCookingDevicesOrOtherVessels(GameTestHelper helper) {
+        Block[] forbiddenSupports = {
+                ModBlocks.GRILL.get(),
+                ModBlocks.TAIYAKI_MOLD.get(),
+                ModBlocks.FRYER.get(),
+                ModBlocks.PAN.get(),
+                ModBlocks.POT.get(),
+                ModBlocks.KAMA.get(),
+                ModBlocks.CHAWAN.get(),
+                ModBlocks.PLATE.get()
+        };
+        Block[] vessels = {
+                ModBlocks.CHAWAN.get(),
+                ModBlocks.PLATE.get(),
+                ModBlocks.DONABE.get()
+        };
+        helper.setBlock(TABLE.below(), Blocks.STONE);
+        BlockPos clickedAbs = helper.absolutePos(TABLE);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (Block support : forbiddenSupports) {
+            helper.setBlock(TABLE, support);
+            helper.setBlock(VESSEL, Blocks.AIR);
+            for (Block vessel : vessels) {
+                BlockState placed = vessel.getStateForPlacement(new BlockPlaceContext(
+                        player, InteractionHand.MAIN_HAND, new ItemStack(vessel),
+                        new BlockHitResult(Vec3.atCenterOf(clickedAbs), Direction.UP, clickedAbs, false)));
+                check(helper, placed == null,
+                        vessel + " must not be placeable on top of " + support + ", got " + placed);
+            }
+        }
+        helper.succeed();
+    }
+
     private static BlockState place(GameTestHelper helper, BlockPos clickedAbsolute, Block vessel) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         BlockState state = vessel.getStateForPlacement(new BlockPlaceContext(player,

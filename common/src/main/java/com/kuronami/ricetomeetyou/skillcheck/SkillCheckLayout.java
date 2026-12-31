@@ -18,9 +18,34 @@ public final class SkillCheckLayout {
     private SkillCheckLayout() {
     }
 
+    public static int survivalBottomClearance(
+            boolean survivalStatusVisible,
+            float maxHealth,
+            float currentHealth,
+            float absorption,
+            int armorValue,
+            boolean showAir,
+            int vehicleMaxHearts) {
+        if (!survivalStatusVisible) {
+            return 28;
+        }
+        float effectiveHealth = Math.max(Math.max(0.0F, maxHealth), Math.max(0.0F, currentHealth));
+        int absorptionInt = (int) Math.ceil(Math.max(0.0F, absorption));
+        int healthRows = Math.max(1, (int) Math.ceil((effectiveHealth + absorptionInt) / 2.0F / 10.0F));
+        int rowHeight = Math.max(10 - (healthRows - 2), 3);
+        int leftTop = 39 + (healthRows - 1) * rowHeight + (armorValue > 0 ? 10 : 0);
+        int vehicleRows = vehicleMaxHearts > 0 ? Math.max(1, (int) Math.ceil(vehicleMaxHearts / 10.0D)) : 0;
+        int rightTop = 39 + (vehicleRows > 1 ? (vehicleRows - 1) * 10 : 0) + (showAir ? 10 : 0);
+        return Math.max(leftTop, rightTop) + 6;
+    }
+
     public static int plateY(int guiScaledHeight) {
+        return plateY(guiScaledHeight, SURVIVAL_BOTTOM_CLEARANCE);
+    }
+
+    public static int plateY(int guiScaledHeight, int bottomClearance) {
         int cy = guiScaledHeight / 2;
-        int maxPlateY = guiScaledHeight - SURVIVAL_BOTTOM_CLEARANCE - HUD_TOTAL_H;
+        int maxPlateY = guiScaledHeight - bottomClearance - HUD_TOTAL_H;
         return Math.max(MIN_TOP_Y, Math.min(cy + PREFERRED_BELOW_CENTER, maxPlateY));
     }
 }

@@ -54,6 +54,10 @@ public final class PrepTableJadeProvider implements IServerDataProvider<BlockAcc
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+        if (accessor.getBlockEntity() instanceof PrepTableBlockEntity table) {
+            addIngredientLine(tooltip, table.material());
+            addIngredientLine(tooltip, table.second());
+        }
         CompoundTag data = accessor.getServerData();
         //? if >=26.1 {
         /*boolean ready = data.getBooleanOr(READY_TO_CUT, false);
@@ -64,5 +68,13 @@ public final class PrepTableJadeProvider implements IServerDataProvider<BlockAcc
             tooltip.add(Component.translatable("jade.rice_to_meet_you.prep_table_ready")
                     .withStyle(ChatFormatting.GOLD));
         }
+    }
+
+    private static void addIngredientLine(ITooltip tooltip, net.minecraft.world.item.ItemStack stack) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        Component name = JadeStacks.name(stack);
+        tooltip.add(stack.getCount() > 1 ? JadeStacks.withCount(name, stack.getCount()) : name);
     }
 }

@@ -96,10 +96,51 @@ public class VesselBlock extends Block implements EntityBlock {
         builder.add(FACING, SINK);
     }
 
+    public static boolean canSupportVessel(BlockState support, BlockGetter level, BlockPos below) {
+        if (support.isAir()) {
+            return false;
+        }
+        VoxelShape shape = support.getShape(level, below);
+        if (shape.isEmpty()) {
+            return false;
+        }
+        Block block = support.getBlock();
+        if (block instanceof com.kuronami.ricetomeetyou.device.DeviceBlock || block instanceof VesselBlock) {
+            return false;
+        }
+        if (block instanceof com.kuronami.ricetomeetyou.gather.TrapBlock
+                || block instanceof com.kuronami.ricetomeetyou.gather.IsoTubBlock
+                || block instanceof com.kuronami.ricetomeetyou.storage.ToolRackBlock
+                || block instanceof com.kuronami.ricetomeetyou.furniture.RedLanternBlock
+                || block instanceof com.kuronami.ricetomeetyou.furniture.NorenBlock
+                || block instanceof com.kuronami.ricetomeetyou.furniture.PlainNorenBlock
+                || block instanceof com.kuronami.ricetomeetyou.furniture.PartitionBlock
+                || block instanceof com.kuronami.ricetomeetyou.furniture.NodateGasaBlock
+                || block instanceof com.kuronami.ricetomeetyou.furniture.NodateGasaPartBlock
+                || block instanceof com.kuronami.ricetomeetyou.gather.ShellfishBlock
+                || block instanceof com.kuronami.ricetomeetyou.world.UdonDoughBlock) {
+            return false;
+        }
+        if (support.is(TableSurface.TABLE_SURFACES) || block instanceof TableSurfaceBlock) {
+            return true;
+        }
+        if (support.isFaceSturdy(level, below, Direction.UP)) {
+            return true;
+        }
+        if (block instanceof net.minecraft.world.level.block.FenceBlock
+                || block instanceof net.minecraft.world.level.block.WallBlock) {
+            return false;
+        }
+        net.minecraft.world.phys.AABB bounds = shape.bounds();
+        return bounds.minY <= 0.001D
+                && (bounds.maxX - bounds.minX) >= 12.0D / 16.0D
+                && (bounds.maxZ - bounds.minZ) >= 12.0D / 16.0D;
+    }
+
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos below = context.getClickedPos().below();
         BlockState support = context.getLevel().getBlockState(below);
-        if (support.getShape(context.getLevel(), below).isEmpty()) {
+        if (!canSupportVessel(support, context.getLevel(), below)) {
             return null;
         }
         return this.defaultBlockState()
