@@ -45,7 +45,8 @@ public class DonabeBlock extends VesselBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return super.getStateForPlacement(context).setValue(OPEN, Boolean.FALSE);
+        BlockState base = super.getStateForPlacement(context);
+        return base == null ? null : base.setValue(OPEN, Boolean.FALSE);
     }
 
     @Override

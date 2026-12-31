@@ -4,7 +4,7 @@
   "icon": {
     "id": "rice_to_meet_you:kamado"
   },
-  "order": 4,
+  "order": 0,
   "layout": "index",
   "autofocus": "kitchen_vessels",
   "defaults": {

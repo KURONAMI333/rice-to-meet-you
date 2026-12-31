@@ -4,7 +4,7 @@
   "icon": {
     "id": "rice_to_meet_you:tuna_toro_nigiri"
   },
-  "order": 0,
+  "order": 1,
   "layout": "index",
   "autofocus": "nigiri",
   "defaults": {

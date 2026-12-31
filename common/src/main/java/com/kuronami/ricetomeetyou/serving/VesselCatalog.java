@@ -101,6 +101,9 @@ public final class VesselCatalog {
         if (SANPOU.acceptedItem().equals(itemId)) {
             return SANPOU.id();
         }
+        if ("rice_to_meet_you:cooked_rice".equals(itemId) || "rice_to_meet_you:sushi_rice".equals(itemId)) {
+            return DONBURI.id();
+        }
         for (FixedDish dish : DishCatalog.FIXED) {
             if (dish.id().equals(itemId)) {
                 return dish.vessel();
@@ -154,7 +157,8 @@ public final class VesselCatalog {
         }
         if ("chawan".equals(vesselId)) {
             return "rice_to_meet_you:matcha_powder".equals(itemId)
-                    || "rice_to_meet_you:hot_water".equals(itemId);
+                    || "rice_to_meet_you:hot_water".equals(itemId)
+                    || "rice_to_meet_you:cooked_rice".equals(itemId);
         }
         if ("donabe".equals(vesselId)) {
             return DONABE_DISHES.contains(itemId);

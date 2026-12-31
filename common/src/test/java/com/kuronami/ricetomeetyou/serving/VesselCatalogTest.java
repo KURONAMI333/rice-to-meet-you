@@ -105,6 +105,11 @@ class VesselCatalogTest {
         assertTrue(VesselCatalog.DONBURI.acceptsItem("rice_to_meet_you:sushi_rice"));
         assertTrue(VesselCatalog.DONBURI.acceptsItem("rice_to_meet_you:cooked_rice"));
         assertTrue(VesselCatalog.DONBURI.acceptsItem("rice_to_meet_you:sashimi_piece"));
+        assertEquals("donburi", VesselCatalog.preferredVesselIdForDish("rice_to_meet_you:cooked_rice"));
+        assertEquals("donburi", VesselCatalog.preferredVesselIdForDish("rice_to_meet_you:sushi_rice"));
+        assertTrue(VesselCatalog.CHAWAN.acceptsItem("rice_to_meet_you:cooked_rice"));
+        assertFalse(VesselCatalog.PLATE.acceptsItem("rice_to_meet_you:cooked_rice"));
+        assertFalse(VesselCatalog.PLATE.acceptsItem("rice_to_meet_you:sushi_rice"));
         assertFalse(VesselCatalog.DONBURI.acceptsItem("rice_to_meet_you:zenzai"));
         assertFalse(VesselCatalog.DONBURI.acceptsItem("rice_to_meet_you:salmon_nigiri"));
 

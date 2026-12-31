@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.jade;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.device.DeviceBlock;
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
+import com.kuronami.ricetomeetyou.furniture.ZatakuBlock;
 import com.kuronami.ricetomeetyou.gather.FishTankBlock;
 import com.kuronami.ricetomeetyou.gather.FishTankBlockEntity;
 import com.kuronami.ricetomeetyou.gather.IsoTubBlock;
@@ -45,5 +46,6 @@ public final class WashokuJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(FoodContainerJadeProvider.INSTANCE, FoodContainerBlock.class);
         registration.registerBlockComponent(VesselJadeProvider.INSTANCE, VesselBlock.class);
         registration.registerBlockComponent(PrepTableJadeProvider.INSTANCE, PrepTableBlock.class);
+        registration.registerBlockComponent(ZatakuJadeProvider.INSTANCE, ZatakuBlock.class);
     }
 }

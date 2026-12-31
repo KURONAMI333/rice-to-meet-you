@@ -8,11 +8,11 @@
   "accent": "#C84B31",
   "order": 0,
   "chapters": [
+    "kitchen_guide",
     "menu_sushi_noodles",
     "menu_dishes_sweets",
     "effect_index",
-    "ingredient_atlas",
-    "kitchen_guide"
+    "ingredient_atlas"
   ],
   "backdrop": {
     "blur": false,

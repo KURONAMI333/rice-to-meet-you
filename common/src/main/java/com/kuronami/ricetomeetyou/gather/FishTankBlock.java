@@ -252,15 +252,22 @@ public class FishTankBlock extends Block implements EntityBlock {
         //?}
     }
 
+    public static String fishRejectionMessageKey(List<FishTankBlockEntity> cluster) {
+        int waterMb = FishTankBlockEntity.totalWaterMb(cluster);
+        if (waterMb <= 0) {
+            return "actionbar.rice_to_meet_you.fish_tank_no_water";
+        }
+        return waterMb < FishTankBlockEntity.capacityMb(cluster)
+                ? "actionbar.rice_to_meet_you.fish_tank_full"
+                : "actionbar.rice_to_meet_you.fish_tank_full_expand";
+    }
+
     private static void notifyTankFull(Level level, BlockPos pos, Player player) {
         if (level.isClientSide()) {
             return;
         }
         List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, pos);
-        String key = FishTankBlockEntity.totalWaterMb(cluster) < FishTankBlockEntity.capacityMb(cluster)
-                ? "actionbar.rice_to_meet_you.fish_tank_full"
-                : "actionbar.rice_to_meet_you.fish_tank_full_expand";
-        Component fullMsg = Component.translatable(key).withStyle(ChatFormatting.GOLD);
+        Component fullMsg = Component.translatable(fishRejectionMessageKey(cluster)).withStyle(ChatFormatting.GOLD);
         //? if >=26.1 {
         /*player.sendOverlayMessage(fullMsg);
         *///?} else {

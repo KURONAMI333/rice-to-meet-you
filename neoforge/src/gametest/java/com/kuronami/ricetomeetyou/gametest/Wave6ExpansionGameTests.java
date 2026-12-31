@@ -593,6 +593,116 @@ public class Wave6ExpansionGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vesselRejectsAirPlacementAndAcceptsGroundOrZataku(GameTestHelper helper) {
+        BlockPos absPos = helper.absolutePos(POS);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+
+        // 1) 真下が空気の空中位置では皿・丼・土鍋いずれも設置不可（null）
+        helper.setBlock(POS.below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        helper.setBlock(POS, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        var airCtx = new net.minecraft.world.item.context.BlockPlaceContext(
+                helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                new ItemStack(ModBlocks.PLATE.get()),
+                new BlockHitResult(Vec3.atCenterOf(absPos), Direction.SOUTH, absPos, false));
+        check(helper, ModBlocks.PLATE.get().getStateForPlacement(airCtx) == null,
+                "plate getStateForPlacement must return null above air");
+        check(helper, ModBlocks.DONBURI.get().getStateForPlacement(airCtx) == null,
+                "donburi getStateForPlacement must return null above air");
+        check(helper, ModBlocks.DONABE.get().getStateForPlacement(airCtx) == null,
+                "donabe getStateForPlacement must return null above air without NPE");
+
+        // 2) 真下が地面（石）なら設置可能・sink=0
+        helper.setBlock(POS.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var groundState = ModBlocks.PLATE.get().getStateForPlacement(airCtx);
+        check(helper, groundState != null && groundState.getValue(com.kuronami.ricetomeetyou.serving.VesselBlock.SINK) == 0,
+                "plate above stone must be placeable with sink=0, got " + groundState);
+
+        // 3) 真下が座卓なら設置可能・sink=8
+        helper.setBlock(POS.below(), ModBlocks.ZATAKU.get().defaultBlockState());
+        var zatakuState = ModBlocks.DONBURI.get().getStateForPlacement(airCtx);
+        check(helper, zatakuState != null && zatakuState.getValue(com.kuronami.ricetomeetyou.serving.VesselBlock.SINK) == 8,
+                "donburi above zataku must be placeable with sink=8, got " + zatakuState);
+        var donabeZataku = ModBlocks.DONABE.get().getStateForPlacement(airCtx);
+        check(helper, donabeZataku != null
+                        && donabeZataku.getValue(com.kuronami.ricetomeetyou.serving.VesselBlock.SINK) == 8
+                        && !donabeZataku.getValue(DonabeBlock.OPEN),
+                "donabe above zataku must be placeable closed with sink=8, got " + donabeZataku);
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fishTankZeroWaterUsesNoWaterRejectionMessageAndConsume(GameTestHelper helper) {
+        helper.setBlock(POS, ModBlocks.FISH_TANK.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(POS);
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(helper.getLevel(), abs);
+        check(helper, FishTankBlockEntity.totalWaterMb(cluster) == 0, "fresh fish tank must start with 0mB water");
+        check(helper, "actionbar.rice_to_meet_you.fish_tank_no_water".equals(
+                com.kuronami.ricetomeetyou.gather.FishTankBlock.fishRejectionMessageKey(cluster)),
+                "0mB tank must select fish_tank_no_water key");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack bucket = new ItemStack(ModItems.OCTOPUS_BUCKET.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, bucket);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        ItemInteractionResult res = helper.getLevel().getBlockState(abs)
+                .useItemOn(bucket, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        check(helper, res == ItemInteractionResult.CONSUME,
+                "fish bucket on 0mB tank must return CONSUME, got " + res);
+        check(helper, player.getMainHandItem().is(ModItems.OCTOPUS_BUCKET.get()),
+                "fish bucket must not be consumed on 0mB tank");
+        check(helper, FishTankBlockEntity.fishCount(cluster) == 0,
+                "0mB tank must not accept fish");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void cookedRiceAndSushiRiceNotifyWrongVesselOnPlateButWorkOnDonburiAndChawan(GameTestHelper helper) {
+        check(helper, "donburi".equals(VesselCatalog.preferredVesselIdForDish("rice_to_meet_you:cooked_rice")),
+                "preferred vessel for cooked_rice must be donburi");
+        check(helper, "donburi".equals(VesselCatalog.preferredVesselIdForDish("rice_to_meet_you:sushi_rice")),
+                "preferred vessel for sushi_rice must be donburi");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos abs = helper.absolutePos(POS);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        // 皿へご飯・酢飯をクリックすると CONSUME で案内を出し消費しない
+        helper.setBlock(POS, ModBlocks.PLATE.get().defaultBlockState());
+        for (Item item : new Item[]{ ModItems.COOKED_RICE.get(), ModItems.SUSHI_RICE.get() }) {
+            ItemStack stack = new ItemStack(item, 1);
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            ItemInteractionResult res = helper.getLevel().getBlockState(abs)
+                    .useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+            check(helper, res == ItemInteractionResult.CONSUME,
+                    item + " on plate must return CONSUME (wrong vessel guide), got " + res);
+            check(helper, player.getMainHandItem().is(item) && player.getMainHandItem().getCount() == 1,
+                    item + " must not be consumed on plate");
+        }
+
+        // 茶碗へご飯をクリックすると問題なく盛れる
+        helper.setBlock(POS, ModBlocks.CHAWAN.get().defaultBlockState());
+        ItemStack riceForChawan = new ItemStack(ModItems.COOKED_RICE.get(), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, riceForChawan);
+        ItemInteractionResult chawanRes = helper.getLevel().getBlockState(abs)
+                .useItemOn(riceForChawan, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        check(helper, chawanRes == ItemInteractionResult.SUCCESS,
+                "cooked_rice on chawan must succeed, got " + chawanRes);
+
+        // 丼へ酢飯をクリックすると問題なく盛れる
+        helper.setBlock(POS, ModBlocks.DONBURI.get().defaultBlockState());
+        ItemStack sushiForDonburi = new ItemStack(ModItems.SUSHI_RICE.get(), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sushiForDonburi);
+        ItemInteractionResult donburiRes = helper.getLevel().getBlockState(abs)
+                .useItemOn(sushiForDonburi, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        check(helper, donburiRes == ItemInteractionResult.SUCCESS,
+                "sushi_rice on donburi must succeed, got " + donburiRes);
+        helper.succeed();
+    }
+
     private static ItemStack dish(Item item, Quality quality) {
         ItemStack stack = new ItemStack(item);
         ModDataComponents.setQuality(stack, quality);

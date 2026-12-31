@@ -4,7 +4,7 @@
   "icon": {
     "id": "rice_to_meet_you:rice"
   },
-  "order": 3,
+  "order": 4,
   "layout": "index",
   "autofocus": "wild_crops",
   "defaults": {

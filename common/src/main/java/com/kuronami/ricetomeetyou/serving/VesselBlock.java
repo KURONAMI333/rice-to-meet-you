@@ -97,9 +97,14 @@ public class VesselBlock extends Block implements EntityBlock {
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockPos below = context.getClickedPos().below();
+        BlockState support = context.getLevel().getBlockState(below);
+        if (support.getShape(context.getLevel(), below).isEmpty()) {
+            return null;
+        }
         return this.defaultBlockState()
                 .setValue(FACING, context.getHorizontalDirection().getOpposite())
-                .setValue(SINK, sinkFor(context.getLevel(), context.getClickedPos().below()));
+                .setValue(SINK, sinkFor(support, context.getLevel(), below));
     }
 
     public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {

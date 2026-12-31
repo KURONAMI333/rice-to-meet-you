@@ -1113,6 +1113,7 @@
   "jade.rice_to_meet_you.no_oil": "油なし",
   "jade.rice_to_meet_you.no_water": "水なし",
   "jade.rice_to_meet_you.prep_table_ready": "包丁で右クリックして切る",
+  "actionbar.rice_to_meet_you.fish_tank_no_water": "先に水バケツで水を入れてください",
   "actionbar.rice_to_meet_you.fish_tank_full": "いけすがいっぱいです（水を足すと収容数が増えます）",
   "actionbar.rice_to_meet_you.fish_tank_full_expand": "いけすがいっぱいです（いけすを連結して水を足すと収容数が増えます）",
   "actionbar.rice_to_meet_you.fish_tank_drain_blocked": "魚がいるため水を抜けません（素手で魚を取り出せます）",
