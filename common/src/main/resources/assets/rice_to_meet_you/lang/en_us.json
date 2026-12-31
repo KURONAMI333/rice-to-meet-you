@@ -1111,7 +1111,9 @@
   "jade.rice_to_meet_you.strainer_ready": "Ready (strainer right-click to lift)",
   "jade.rice_to_meet_you.no_oil": "No oil",
   "jade.rice_to_meet_you.no_water": "No water",
+  "jade.rice_to_meet_you.prep_table_ready": "Ready (right-click with a knife to cut)",
   "actionbar.rice_to_meet_you.fish_tank_full": "Fish tank is full (more water increases capacity)",
+  "actionbar.rice_to_meet_you.fish_tank_drain_blocked": "Take out the fish first before draining water",
   "actionbar.rice_to_meet_you.wrong_vessel": "Serve %s in a %s",
   "tooltip.rice_to_meet_you.vessel": "Vessel: %s"
 }

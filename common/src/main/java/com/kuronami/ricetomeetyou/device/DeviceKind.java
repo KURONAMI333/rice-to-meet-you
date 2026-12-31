@@ -117,6 +117,11 @@ public enum DeviceKind {
         return this.holdsFluid;
     }
 
+    /** 水を注げる器具か（揚げ鍋など油専用や乾式器具は false）。 */
+    public boolean acceptsWater() {
+        return this.holdsFluid && DeviceBlockEntity.WATER_ID.equals(this.defaultFluid);
+    }
+
     public boolean needsHeat() {
         return this.needsHeat;
     }

@@ -122,13 +122,17 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     public boolean hasHeatSource() {
-        if (this.level == null) {
-            return false;
-        }
-        return isActiveHeatState(this.level.getBlockState(this.worldPosition.below()));
+        return hasHeat(this.level, this.worldPosition);
     }
 
-    static boolean isActiveHeatState(BlockState below) {
+    public static boolean hasHeat(Level level, BlockPos pos) {
+        if (level == null || pos == null) {
+            return false;
+        }
+        return isActiveHeatState(level.getBlockState(pos.below()));
+    }
+
+    public static boolean isActiveHeatState(BlockState below) {
         if (below == null || !below.is(DeviceTags.HEAT_SOURCES)) {
             return false;
         }
@@ -166,6 +170,9 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         DeviceKind kind = this.deviceKind();
         if (kind == null) {
             return;
+        }
+        if (kind == DeviceKind.GRILL) {
+            GrillBlock.syncLit(this.level, this.worldPosition, this.getBlockState(), this.hasHeatSource());
         }
         DeviceRecipe recipe = this.currentRecipe();
         if (recipe == null || !this.items.get(OUTPUT).isEmpty()) {

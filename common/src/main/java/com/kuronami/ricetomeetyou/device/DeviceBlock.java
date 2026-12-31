@@ -65,8 +65,11 @@ public class DeviceBlock extends Block implements EntityBlock {
     private final DeviceKind kind;
 
     public DeviceBlock(DeviceKind kind) {
-        super(Properties.of().strength(2.5F).sound(BlockSounds.STONE)
-                .noOcclusion());
+        this(kind, Properties.of().strength(2.5F).sound(BlockSounds.STONE).noOcclusion());
+    }
+
+    protected DeviceBlock(DeviceKind kind, Properties properties) {
+        super(properties);
         this.kind = kind;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.SOUTH));
     }
@@ -198,6 +201,14 @@ public class DeviceBlock extends Block implements EntityBlock {
             /* return InteractionResult.SUCCESS;
             *///?} else {
             return ItemInteractionResult.SUCCESS;
+            //?}
+        }
+        if (!this.kind.acceptsWater() && stack.is(Items.WATER_BUCKET)) {
+            // 非水系器具（フライパン・焼き台・揚げ鍋等）へ水バケツを右クリックしても床へ水をぶちまけない。
+            //? if >=1.21.11 {
+            /* return InteractionResult.CONSUME;
+            *///?} else {
+            return ItemInteractionResult.CONSUME;
             //?}
         }
         if (this.kind == DeviceKind.POT && stack.is(Items.GLASS_BOTTLE) && device.isHeated()

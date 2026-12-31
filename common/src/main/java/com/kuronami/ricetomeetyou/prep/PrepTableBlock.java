@@ -595,6 +595,29 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
                 && recipe.matchesInput(second) && recipe.matchesSecond(first);
     }
 
+    /** まな板に食材が載っており、包丁で右クリックすれば切れる状態か（Jade ヒント用）。 */
+    public static boolean isReadyToCut(Level level, PrepTableBlockEntity table) {
+        if (level == null || table == null) {
+            return false;
+        }
+        ItemStack material = table.material();
+        if (material.isEmpty()) {
+            return false;
+        }
+        if (FilletRegistry.canProduce(material.getItem()) || PrepTags.isFillet(material)) {
+            return true;
+        }
+        ItemStack second = table.second();
+        for (RecipeHolder<PrepTableRecipe> holder
+                : RecipeQueries.allOf(level, ModRecipes.PREP_TABLE_TYPE.get())) {
+            PrepTableRecipe recipe = holder.value();
+            if (recipe.needsTool() && prepRecipeMatchesPair(recipe, material, second)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static List<PrepTableRecipe> matchingPrepRecipes(Level level, ItemStack material,
                                                              ItemStack second, ItemStack held,
                                                              ItemStack tableTool) {

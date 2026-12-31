@@ -83,7 +83,7 @@ public final class ModBlocks {
     public static final RegistryHolder<Block> FRYER =
             BLOCKS.register("fryer", () -> new DeviceBlock(DeviceKind.FRYER));
     public static final RegistryHolder<Block> GRILL =
-            BLOCKS.register("grill", () -> new DeviceBlock(DeviceKind.GRILL));
+            BLOCKS.register("grill", com.kuronami.ricetomeetyou.device.GrillBlock::new);
     public static final RegistryHolder<Block> STONE_MILL =
             BLOCKS.register("stone_mill", () -> new DeviceBlock(DeviceKind.STONE_MILL));
     public static final RegistryHolder<Block> DRYING_BASKET =

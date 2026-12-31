@@ -40,7 +40,6 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
     *///?} else {
     private static final ResourceLocation UID = new ResourceLocation(RiceToMeetYou.MODID, "device");
     //?}
-    private static final String OUTPUT = "washokuOutput";
     private static final String FLUID = "washokuFluid";
     private static final String FLUID_CAPACITY = "washokuFluidCapacity";
     private static final String FLUID_ID = "washokuFluidId";
@@ -104,7 +103,6 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         if (device.isReadyForHandWork()) {
             data.putInt(HAND_WORK_READY, kind == DeviceKind.POT ? 2 : 1);
         }
-        JadeStacks.put(data, OUTPUT, device.stackInSlot(DeviceBlockEntity.OUTPUT), registries);
         boolean instantHandWork = recipe != null && recipe.requiresHandWork()
                 && kind.handWorkType() != null && !kind.waitsAfterHandWork();
         if (progress > 0 && recipe != null && !instantHandWork) {
@@ -118,11 +116,6 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
-        HolderLookup.Provider registries = accessor.getLevel().registryAccess();
-        ItemStack output = JadeStacks.get(data, OUTPUT, registries);
-        if (!output.isEmpty()) {
-            tooltip.add(JadeStacks.name(output));
-        }
         //? if >=26.1 {
         /* if (data.contains(FLUID)) {
             data.remove("minecraft:fluid_storage");

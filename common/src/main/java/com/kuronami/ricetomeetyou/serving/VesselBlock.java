@@ -380,7 +380,8 @@ public class VesselBlock extends Block implements EntityBlock {
             Component msg = Component.translatable(
                     "actionbar.rice_to_meet_you.wrong_vessel",
                     stack.getHoverName(),
-                    Component.translatable("block.rice_to_meet_you." + expectedVessel));
+                    Component.translatable("block.rice_to_meet_you." + expectedVessel))
+                    .withStyle(net.minecraft.ChatFormatting.GOLD);
             //? if >=26.1 {
             /*player.sendOverlayMessage(msg);
             *///?} else {

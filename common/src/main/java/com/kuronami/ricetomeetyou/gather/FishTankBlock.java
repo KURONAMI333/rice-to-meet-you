@@ -5,6 +5,7 @@ import java.util.List;
 import com.kuronami.ricetomeetyou.fish.LiveFish;
 import com.kuronami.ricetomeetyou.fish.FishSizes;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -189,17 +190,30 @@ public class FishTankBlock extends Block implements EntityBlock {
                     //?}
         }
         if (stack.is(Items.BUCKET)) {
-            return scoopWater(level, pos, player, hand, stack)
-                    //? if >=1.21.11 {
-                    /* ? InteractionResult.SUCCESS
+            if (scoopWater(level, pos, player, hand, stack)) {
+                //? if >=1.21.11 {
+                /* return InteractionResult.SUCCESS;
+                *///?} else {
+                return ItemInteractionResult.SUCCESS;
+                //?}
+            }
+            if (!level.isClientSide()) {
+                List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, pos);
+                if (FishTankBlockEntity.fishCount(cluster) > 0 && FishTankBlockEntity.totalWaterMb(cluster) > 0) {
+                    Component blockedMsg = Component.translatable("actionbar.rice_to_meet_you.fish_tank_drain_blocked")
+                            .withStyle(ChatFormatting.GOLD);
+                    //? if >=26.1 {
+                    /*player.sendOverlayMessage(blockedMsg);
                     *///?} else {
-                    ? ItemInteractionResult.SUCCESS
+                    player.displayClientMessage(blockedMsg, true);
                     //?}
-                    //? if >=1.21.11 {
-                    /* : InteractionResult.CONSUME;
-                    *///?} else {
-                    : ItemInteractionResult.CONSUME;
-                    //?}
+                }
+            }
+            //? if >=1.21.11 {
+            /* return InteractionResult.CONSUME;
+            *///?} else {
+            return ItemInteractionResult.CONSUME;
+            //?}
         }
         if (LiveFish.isLiveFishBucket(stack)) {
             if (releaseFish(level, pos, player, hand, stack)) {
@@ -210,7 +224,8 @@ public class FishTankBlock extends Block implements EntityBlock {
                 //?}
             }
             if (!level.isClientSide()) {
-                Component fullMsg = Component.translatable("actionbar.rice_to_meet_you.fish_tank_full");
+                Component fullMsg = Component.translatable("actionbar.rice_to_meet_you.fish_tank_full")
+                        .withStyle(ChatFormatting.GOLD);
                 //? if >=26.1 {
                 /*player.sendOverlayMessage(fullMsg);
                 *///?} else {
@@ -232,7 +247,8 @@ public class FishTankBlock extends Block implements EntityBlock {
                 //?}
             }
             if (!level.isClientSide()) {
-                Component fullMsg = Component.translatable("actionbar.rice_to_meet_you.fish_tank_full");
+                Component fullMsg = Component.translatable("actionbar.rice_to_meet_you.fish_tank_full")
+                        .withStyle(ChatFormatting.GOLD);
                 //? if >=26.1 {
                 /*player.sendOverlayMessage(fullMsg);
                 *///?} else {

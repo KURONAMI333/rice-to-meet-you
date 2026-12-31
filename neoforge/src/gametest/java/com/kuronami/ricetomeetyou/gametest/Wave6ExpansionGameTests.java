@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.kuronami.ricetomeetyou.device.DeviceBlockEntity;
+import com.kuronami.ricetomeetyou.device.GrillBlock;
 import com.kuronami.ricetomeetyou.device.KamadoBlock;
 import com.kuronami.ricetomeetyou.device.WaitTime;
 import com.kuronami.ricetomeetyou.dish.CompatDishGate;
@@ -371,6 +372,81 @@ public class Wave6ExpansionGameTests {
         check(helper, donabeRes == ItemInteractionResult.SUCCESS,
                 "open donabe must accept magma_braised_pork, got " + donabeRes);
         check(helper, donabe.contents().count() == 1, "donabe must hold 1 serving of magma_braised_pork");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void grillLitFollowsHeatSourceBelow(GameTestHelper helper) {
+        // 1) Grass below -> unlit (lit=false)
+        helper.setBlock(POS.below(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+        helper.setBlock(POS, ModBlocks.GRILL.get().defaultBlockState());
+        DeviceBlockEntity grill = helper.getBlockEntity(POS);
+        grill.serverTick();
+        check(helper, !helper.getBlockState(POS).getValue(GrillBlock.LIT),
+                "grill on grass must be unlit (lit=false)");
+
+        // 2) Lit kamado below -> lit (lit=true)
+        helper.setBlock(POS.below(), ModBlocks.KAMADO.get().defaultBlockState().setValue(KamadoBlock.LIT, true));
+        check(helper, helper.getBlockState(POS).getValue(GrillBlock.LIT),
+                "grill over lit kamado must become lit immediately via updateShape");
+
+        // 3) Extinguish kamado -> unlit (lit=false)
+        helper.setBlock(POS.below(), ModBlocks.KAMADO.get().defaultBlockState().setValue(KamadoBlock.LIT, false));
+        check(helper, !helper.getBlockState(POS).getValue(GrillBlock.LIT),
+                "grill over unlit kamado must return to unlit immediately");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fishTankEmptyBucketWithFishIsBlockedAndKeepsWater(GameTestHelper helper) {
+        helper.setBlock(POS, ModBlocks.FISH_TANK.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(POS);
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(helper.getLevel(), abs);
+        FishTankBlockEntity.addWaterMb(cluster, FishTankWaterLayout.MB_PER_BLOCK, false);
+        ItemStack liveOctopus = LiveFish.fishFromBucket(new ItemStack(ModItems.OCTOPUS_BUCKET.get()));
+        cluster.get(0).addFish(liveOctopus);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack emptyBucket = new ItemStack(Items.BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, emptyBucket);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        ItemInteractionResult res = helper.getLevel().getBlockState(abs)
+                .useItemOn(emptyBucket, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        check(helper, res == ItemInteractionResult.CONSUME,
+                "draining fish tank while fish are inside must return CONSUME, got " + res);
+        check(helper, player.getMainHandItem().is(Items.BUCKET),
+                "empty bucket must remain empty when fish block draining");
+        check(helper, FishTankBlockEntity.totalWaterMb(cluster) == FishTankWaterLayout.MB_PER_BLOCK,
+                "water must not be drained while fish are inside");
+        check(helper, FishTankBlockEntity.fishCount(cluster) == 1,
+                "fish must remain inside tank");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void nonWaterDevicesConsumeWaterBucketWithoutSpilling(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos abs = helper.absolutePos(POS);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        for (net.minecraft.world.level.block.Block block : new net.minecraft.world.level.block.Block[]{
+                ModBlocks.PAN.get(), ModBlocks.GRILL.get(), ModBlocks.FRYER.get() }) {
+            helper.setBlock(POS, block.defaultBlockState());
+            ItemStack waterBucket = new ItemStack(Items.WATER_BUCKET);
+            player.setItemInHand(InteractionHand.MAIN_HAND, waterBucket);
+            ItemInteractionResult res = helper.getLevel().getBlockState(abs)
+                    .useItemOn(waterBucket, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+            check(helper, res == ItemInteractionResult.CONSUME,
+                    block + " must return CONSUME on water bucket to prevent spilling, got " + res);
+            check(helper, player.getMainHandItem().is(Items.WATER_BUCKET),
+                    block + " must not consume the water bucket");
+            check(helper, helper.getBlockState(POS.above()).isAir(),
+                    block + " must not spill water above");
+        }
         helper.succeed();
     }
 

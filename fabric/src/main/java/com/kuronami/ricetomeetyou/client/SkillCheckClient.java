@@ -17,6 +17,7 @@ import com.kuronami.ricetomeetyou.network.WorkStartPayload;
 import com.kuronami.ricetomeetyou.register.ModSounds;
 import com.kuronami.ricetomeetyou.skillcheck.CheckOutcome;
 import com.kuronami.ricetomeetyou.skillcheck.CookingPlateGame;
+import com.kuronami.ricetomeetyou.skillcheck.SkillCheckLayout;
 import com.kuronami.ricetomeetyou.skillcheck.SkillCheckSpec;
 import com.kuronami.ricetomeetyou.sound.SoundKit;
 import com.kuronami.ricetomeetyou.work.HandWorkSoundPhase;
@@ -91,6 +92,7 @@ public final class SkillCheckClient {
 
     private static boolean initialUseHeld;
     private static boolean actionWasDown;
+    private static boolean pendingJumpClick;
     private static CheckOutcome lastOutcome;
 
     private static boolean suppressJumpUntilRelease;
@@ -270,6 +272,7 @@ public final class SkillCheckClient {
         seenStepEvents = 0;
         initialUseHeld = false;
         actionWasDown = false;
+        pendingJumpClick = false;
     }
 
     //? if >=1.21 {
@@ -410,7 +413,9 @@ public final class SkillCheckClient {
         }
         boolean effectiveUse = useDown && !initialUseHeld;
         boolean attackDown = minecraft.options.keyAttack.isDown();
-        boolean keyDown = isSpaceDown() || SkillCheckKeyMappings.SKILL_CHECK.isDown();
+        boolean jumpDown = minecraft.options.keyJump.isDown() || pendingJumpClick;
+        pendingJumpClick = false;
+        boolean keyDown = isSpaceDown() || SkillCheckKeyMappings.SKILL_CHECK.isDown() || jumpDown;
         boolean actionDown = effectiveUse || attackDown || keyDown;
 
         if (actionDown && !actionWasDown) {
@@ -502,7 +507,9 @@ public final class SkillCheckClient {
             return;
         }
         while (minecraft.options.keyJump.consumeClick()) {
-            // drain
+            if (activeWork != null) {
+                pendingJumpClick = true;
+            }
         }
     }
 
@@ -566,8 +573,8 @@ public final class SkillCheckClient {
             return;
         }
         int cx = minecraft.getWindow().getGuiScaledWidth() / 2;
-        int cy = minecraft.getWindow().getGuiScaledHeight() / 2;
-        drawCookingPlate(graphics, cx, cy + 26);
+        int plateY = SkillCheckLayout.plateY(minecraft.getWindow().getGuiScaledHeight());
+        drawCookingPlate(graphics, cx, plateY);
     }
 
     //? if >=26.1 {
@@ -624,8 +631,8 @@ public final class SkillCheckClient {
             }
         }
 
-        drawStepDots(graphics, cx, plateY + PLATE_H + 3, game);
-        drawKeyHint(graphics, cx, plateY + PLATE_H + 13, game);
+        drawStepDots(graphics, cx, plateY + SkillCheckLayout.DOTS_OFFSET_Y, game);
+        drawKeyHint(graphics, cx, plateY + SkillCheckLayout.KEY_HINT_OFFSET_Y, game);
     }
 
     //? if >=26.1 {
