@@ -1092,5 +1092,19 @@
   "tag.item.rice_to_meet_you.compat.chocolate_cacao": "チョコレート・カカオ類",
   "tag.item.rice_to_meet_you.compat.orchard_citrus_fruit": "果樹・柑橘類",
   "tag.item.rice_to_meet_you.compat.leafy_salad": "葉物野菜類",
-  "tag.item.rice_to_meet_you.compat.arcane_spirit": "神秘素材類"
+  "tag.item.rice_to_meet_you.compat.arcane_spirit": "神秘素材類",
+  "tag.item.bakery.knives": "包丁・ナイフ",
+  "tag.item.c.cheese": "チーズ",
+  "tag.item.c.crops.chilipepper": "唐辛子",
+  "tag.item.c.dough": "生地",
+  "tag.item.c.flour": "小麦粉・粉類",
+  "tag.item.c.foods.cheese": "チーズ",
+  "tag.item.c.foods.miso": "味噌",
+  "tag.item.c.foods.soy_sauce": "醤油",
+  "tag.item.c.grain.rice": "米",
+  "tag.item.c.raw_fishes": "生魚",
+  "tag.item.c.vegetables.chilipepper": "唐辛子",
+  "tag.item.farmersdelight.tools.knives": "包丁・ナイフ",
+  "tag.item.kaleidoscope_cookery.kitchen_knife": "包丁",
+  "tag.item.kaleidoscope_cookery.oil": "調理油"
 }

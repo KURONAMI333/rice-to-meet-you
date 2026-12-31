@@ -38,7 +38,7 @@ val washoku26DyedFurniture = mapOf(
 // generate26Data で生成しないだけでは共有 resources がそのままコピーされてしまうので、
 // ProcessResources 側でも除外する (generate26Data の条件判定と二重に守る)。
 tasks.withType<ProcessResources>().configureEach {
-    exclude("data/create/recipe/milling/rice_to_meet_you_*.json")
+    exclude("data/create/**")
     exclude("data/botanypots/recipe/rice_to_meet_you/**")
     exclude("data/rice_to_meet_you/recipe/prep_table/udon_noodles_from_farm_and_charm_dough.json")
     // 26.3 のスポーンエッグは generate26Items が専用モデル＋PNGを生成する（共有の template_spawn_egg 形は入れない）。

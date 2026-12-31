@@ -153,10 +153,25 @@ public final class RiceToMeetYouJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         ClientLevel level = Minecraft.getInstance().level;
-        HolderLookup.Provider holders = level == null ? null : level.registryAccess();
-        List<ItemStack> locked = CompatDishGate.lockedStacks(holders);
-        if (!locked.isEmpty()) {
-            jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, locked);
+        if (level == null) {
+            return;
+        }
+        List<ItemStack> locked = CompatDishGate.lockedStacks(level.registryAccess());
+        if (locked.isEmpty()) {
+            return;
+        }
+        java.util.Set<net.minecraft.world.item.Item> present = new java.util.HashSet<>();
+        for (ItemStack existing : jeiRuntime.getIngredientManager().getAllIngredients(VanillaTypes.ITEM_STACK)) {
+            present.add(existing.getItem());
+        }
+        List<ItemStack> toRemove = new ArrayList<>();
+        for (ItemStack stack : locked) {
+            if (present.contains(stack.getItem())) {
+                toRemove.add(stack);
+            }
+        }
+        if (!toRemove.isEmpty()) {
+            jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, toRemove);
         }
     }
 

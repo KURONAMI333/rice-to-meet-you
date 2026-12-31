@@ -85,6 +85,9 @@ fun washoku1201ConvertRecipe(json: MutableMap<String, Any?>, where: String) {
             @Suppress("UNCHECKED_CAST")
             (entry as? MutableMap<String, Any?>)?.let { convertVanilla(it) }
         }
+        if (type.startsWith("create:") && json.containsKey("heat_requirement")) {
+            json["heatRequirement"] = json.remove("heat_requirement")
+        }
     }
 }
 
@@ -227,6 +230,9 @@ fun washoku1201ForgeTwinPath(path: String): String = when (path) {
     "foods/raw_fish" -> "raw_fishes"
     "foods/raw_tuna" -> "tuna"
     "foods/vegetable" -> "vegetables"
+    "foods/cooked_rice" -> "cooked_rice"
+    "foods/miso" -> "miso"
+    "foods/soy_sauce" -> "soy_sauce"
     else -> if (path.startsWith("foods/vegetables/")) {
         "vegetables/" + path.removePrefix("foods/vegetables/")
     } else {
@@ -349,9 +355,14 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                 else -> text
             }
 
-            // Create 1.20.1 の生成物に results[].id が残ったらビルドを止める（H1 の回帰防止）。
-            if (outRel.contains("/recipes/milling/") && outText.contains("\"id\"")) {
-                throw GradleException("$rel: 1.20.1 生成物の $outRel に \"id\" が残っている。Create 1.20.1 は results[].item を読む。")
+            // Create 1.20.1 の生成物に results[].id や heat_requirement が残ったらビルドを止める（回帰防止）。
+            if (rel.startsWith("data/create/") && outRel.contains("/recipes/")) {
+                if (outText.contains("\"id\"")) {
+                    throw GradleException("$rel: 1.20.1 生成物の $outRel に \"id\" が残っている。Create 1.20.1 は results[].item を読む。")
+                }
+                if (outText.contains("\"heat_requirement\"")) {
+                    throw GradleException("$rel: 1.20.1 生成物の $outRel に \"heat_requirement\" が残っている。Create 0.5 は heatRequirement を読む。")
+                }
             }
             val dest = File(washoku1201Out, outRel)
             dest.parentFile.mkdirs()

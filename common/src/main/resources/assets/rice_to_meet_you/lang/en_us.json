@@ -1092,5 +1092,19 @@
   "tag.item.rice_to_meet_you.compat.chocolate_cacao": "Chocolate & Cacao",
   "tag.item.rice_to_meet_you.compat.orchard_citrus_fruit": "Orchard & Citrus Fruits",
   "tag.item.rice_to_meet_you.compat.leafy_salad": "Leafy Greens",
-  "tag.item.rice_to_meet_you.compat.arcane_spirit": "Arcane Ingredients"
+  "tag.item.rice_to_meet_you.compat.arcane_spirit": "Arcane Ingredients",
+  "tag.item.bakery.knives": "Knives",
+  "tag.item.c.cheese": "Cheese",
+  "tag.item.c.crops.chilipepper": "Chili Peppers",
+  "tag.item.c.dough": "Dough",
+  "tag.item.c.flour": "Flour",
+  "tag.item.c.foods.cheese": "Cheese",
+  "tag.item.c.foods.miso": "Miso",
+  "tag.item.c.foods.soy_sauce": "Soy Sauce",
+  "tag.item.c.grain.rice": "Rice",
+  "tag.item.c.raw_fishes": "Raw Fishes",
+  "tag.item.c.vegetables.chilipepper": "Chili Peppers",
+  "tag.item.farmersdelight.tools.knives": "Knives",
+  "tag.item.kaleidoscope_cookery.kitchen_knife": "Kitchen Knives",
+  "tag.item.kaleidoscope_cookery.oil": "Cooking Oil"
 }
