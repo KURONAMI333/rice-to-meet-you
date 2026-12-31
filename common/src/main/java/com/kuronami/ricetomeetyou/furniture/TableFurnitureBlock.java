@@ -203,7 +203,7 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
             /*return InteractionResult.sidedSuccess(level.isClientSide());
             *///?}
         }
-        return TableSurface.useWithItem(level, pos, stack, player, hit);
+        return TableSurface.useWithItem(level, pos, stack, player, hand, hit);
     }
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
@@ -213,7 +213,7 @@ public abstract class TableFurnitureBlock extends Block implements TableSurfaceB
             // ここへ来ても、天板の上の器を勝手に食べない。
             return InteractionResult.PASS;
         }
-        return TableSurface.useWithBareHand(level, pos, player);
+        return TableSurface.useWithBareHand(level, pos, player, hit);
     }
 
     @Override

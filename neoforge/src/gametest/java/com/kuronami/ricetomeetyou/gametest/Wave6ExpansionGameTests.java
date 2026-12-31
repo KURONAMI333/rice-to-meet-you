@@ -450,6 +450,82 @@ public class Wave6ExpansionGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void zatakuSunkPlateForwardsWrongVesselConsumeAndValidDish(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 1, 1);
+        BlockPos platePos = tablePos.above();
+        helper.setBlock(tablePos, ModBlocks.ZATAKU.get());
+        helper.setBlock(platePos, ModBlocks.PLATE.get().defaultBlockState()
+                .setValue(com.kuronami.ricetomeetyou.serving.VesselBlock.SINK, 8));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos absTable = helper.absolutePos(tablePos);
+        BlockHitResult tableHit = new BlockHitResult(
+                new Vec3(absTable.getX() + 0.5D, absTable.getY() + 0.5D, absTable.getZ() + 0.5D),
+                Direction.UP, absTable, false);
+
+        ItemStack ramen = new ItemStack(ModItems.BLAZE_SPICY_RAMEN.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, ramen);
+        ItemInteractionResult wrongRes = helper.getLevel().getBlockState(absTable)
+                .useItemOn(ramen, helper.getLevel(), player, InteractionHand.MAIN_HAND, tableHit);
+        check(helper, wrongRes == ItemInteractionResult.CONSUME,
+                "wrong-vessel dish on zataku below sunk plate must return CONSUME, got " + wrongRes);
+        check(helper, player.getMainHandItem().is(ModItems.BLAZE_SPICY_RAMEN.get())
+                && player.getMainHandItem().getCount() == 1,
+                "wrong-vessel ramen must not be consumed");
+
+        ItemStack gyoza = new ItemStack(ModItems.GYOZA.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, gyoza);
+        ItemInteractionResult okRes = helper.getLevel().getBlockState(absTable)
+                .useItemOn(gyoza, helper.getLevel(), player, InteractionHand.MAIN_HAND, tableHit);
+        check(helper, okRes == ItemInteractionResult.SUCCESS,
+                "matching plate dish on zataku below sunk plate must succeed, got " + okRes);
+        com.kuronami.ricetomeetyou.serving.VesselBlockEntity vessel = helper.getBlockEntity(platePos);
+        check(helper, vessel != null && vessel.contents().count() == 1,
+                "gyoza must be placed onto the sunk plate above zataku");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fishTankFullWaterReturnsExpandMessageAndConsume(GameTestHelper helper) {
+        helper.setBlock(POS, ModBlocks.FISH_TANK.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos abs = helper.absolutePos(POS);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        // 1x1 満水（1000mB）なら収容上限は 4 匹
+        ItemStack water = new ItemStack(Items.WATER_BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, water);
+        helper.getLevel().getBlockState(abs)
+                .useItemOn(water, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+
+        for (int i = 0; i < 4; i++) {
+            ItemStack octo = new ItemStack(ModItems.OCTOPUS_BUCKET.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, octo);
+            ItemInteractionResult r = helper.getLevel().getBlockState(abs)
+                    .useItemOn(octo, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+            check(helper, r == ItemInteractionResult.SUCCESS, "fish " + i + " should fit in full 1x1 tank");
+        }
+
+        // 満水＋満杯状態で 5 匹目を入れようとすると CONSUME で拒否され、バケツは消費されない
+        ItemStack fifth = new ItemStack(ModItems.OCTOPUS_BUCKET.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, fifth);
+        ItemInteractionResult overflow = helper.getLevel().getBlockState(abs)
+                .useItemOn(fifth, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        check(helper, overflow == ItemInteractionResult.CONSUME,
+                "5th fish into full-water 1x1 tank must return CONSUME, got " + overflow);
+        check(helper, player.getMainHandItem().is(ModItems.OCTOPUS_BUCKET.get()),
+                "5th octopus bucket must not be consumed");
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(helper.getLevel(), abs);
+        check(helper, FishTankBlockEntity.totalWaterMb(cluster) == FishTankBlockEntity.capacityMb(cluster),
+                "1x1 tank must remain at full capacity");
+        check(helper, FishTankBlockEntity.fishCount(cluster) == 4,
+                "fish count must stay at 4");
+        helper.succeed();
+    }
+
     private static ItemStack dish(Item item, Quality quality) {
         ItemStack stack = new ItemStack(item);
         ModDataComponents.setQuality(stack, quality);

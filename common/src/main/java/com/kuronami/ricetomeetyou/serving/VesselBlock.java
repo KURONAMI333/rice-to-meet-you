@@ -265,7 +265,7 @@ public class VesselBlock extends Block implements EntityBlock {
         return useWithoutItem(state, level, pos, player, hitResult);
     }
 
-    private InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?}
                                            Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {

@@ -33,6 +33,7 @@
     "client.CutFirstPersonMixin",
     "EffectTooltipMixin",
     "LocalPlayerNoSlowMixin",
+    "SkillCheckSelectedItemNameMixin",
     "TipsyCameraMixin",
     "GoggleFogMixin"
   ],

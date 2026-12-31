@@ -3,6 +3,7 @@ package com.kuronami.ricetomeetyou.serving;
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 //? if >=1.21.11 {
 /*import net.minecraft.resources.Identifier;
@@ -11,7 +12,6 @@ import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResult;
 //? if >=1.21 && <1.21.11 {
 import net.minecraft.world.ItemInteractionResult;
@@ -23,7 +23,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * 器を上に置ける天板の共通部品。天板ブロックは「真上の器を探す」「台への操作を器へ渡す」だけを持ち、
@@ -115,7 +117,7 @@ public final class TableSurface {
         }
     }
 
-    /** 天板ブロックの右クリック（物を持つ）。上の器が受け付けた時だけ成功にする。 */
+    /** 天板ブロックの右クリック（物を持つ）。真上の {@link VesselBlock} 本体のアイテム操作へ完全委譲する。 */
     //? if >=1.21.11 {
     /* public static InteractionResult useWithItem(Level level, BlockPos pos, ItemStack stack, Player player,
     *///?} else if >=1.21 {
@@ -124,27 +126,62 @@ public final class TableSurface {
     /*public static InteractionResult useWithItem(Level level, BlockPos pos, ItemStack stack, Player player,
     *///?}
                                                     BlockHitResult hit) {
-        return placeOnAbove(level, pos, stack, player, hit)
-                //? if >=1.21.11 {
-                /* ? InteractionResult.SUCCESS
-                *///?} else {
-                ? ItemInteractionResult.SUCCESS
-                //?}
-                //? if >=1.21.11 {
-                /* : InteractionResult.TRY_WITH_EMPTY_HAND;
-                *///?} else {
-                : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-                //?}
+        return useWithItem(level, pos, stack, player, InteractionHand.MAIN_HAND, hit);
     }
 
-    /** 天板ブロックの右クリック（素手）。しゃがみで器ごと回収、素手で1つ食べる。 */
+    /** 天板ブロックの右クリック（物を持つ・手指定版）。真上の {@link VesselBlock} へ完全委譲する。 */
+    //? if >=1.21.11 {
+    /* public static InteractionResult useWithItem(Level level, BlockPos pos, ItemStack stack, Player player,
+    *///?} else if >=1.21 {
+    public static ItemInteractionResult useWithItem(Level level, BlockPos pos, ItemStack stack, Player player,
+    //?} else {
+    /*public static InteractionResult useWithItem(Level level, BlockPos pos, ItemStack stack, Player player,
+    *///?}
+                                                    InteractionHand hand, BlockHitResult hit) {
+        BlockPos above = pos.above();
+        BlockState aboveState = level.getBlockState(above);
+        if (!(aboveState.getBlock() instanceof VesselBlock vesselBlock)
+                || !(level.getBlockEntity(above) instanceof VesselBlockEntity)) {
+            //? if >=1.21.11 {
+            /* return InteractionResult.TRY_WITH_EMPTY_HAND;
+            *///?} else {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            //?}
+        }
+        BlockHitResult aboveHit = shiftHitAbove(hit, above);
+        return vesselBlock.useItemOn(stack, aboveState, level, above, player, hand, aboveHit);
+    }
+
+    /** 天板ブロックの右クリック（素手）。土鍋の開閉や食べる操作を器へ委譲し、通常器のしゃがみは器ごと回収する。 */
     public static InteractionResult useWithBareHand(Level level, BlockPos pos, Player player) {
-        if (vesselAbove(level, pos) == null) {
+        return useWithBareHand(level, pos, player, null);
+    }
+
+    /** 天板ブロックの右クリック（素手・当たり位置つき）。 */
+    public static InteractionResult useWithBareHand(Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        BlockPos above = pos.above();
+        BlockState aboveState = level.getBlockState(above);
+        if (!(aboveState.getBlock() instanceof VesselBlock vesselBlock)
+                || !(level.getBlockEntity(above) instanceof VesselBlockEntity)) {
             return InteractionResult.PASS;
         }
+        BlockHitResult aboveHit = shiftHitAbove(hit, above);
+        if (vesselBlock.isClosed(aboveState)) {
+            return vesselBlock.useWithoutItem(aboveState, level, above, player, aboveHit);
+        }
         if (player.isCrouching()) {
+            if (vesselBlock instanceof DonabeBlock) {
+                return vesselBlock.useWithoutItem(aboveState, level, above, player, aboveHit);
+            }
             return takeVesselAbove(level, pos, player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
-        return eatFromAbove(level, pos, player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        return vesselBlock.useWithoutItem(aboveState, level, above, player, aboveHit);
+    }
+
+    private static BlockHitResult shiftHitAbove(BlockHitResult hit, BlockPos above) {
+        if (hit == null) {
+            return new BlockHitResult(Vec3.atCenterOf(above), Direction.UP, above, false);
+        }
+        return hit.withPosition(above);
     }
 }

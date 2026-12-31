@@ -177,7 +177,7 @@ public final class ZatakuBlock extends Block implements TableSurfaceBlock {
     private InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
     *///?}
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        return TableSurface.useWithItem(level, pos, stack, player, hit);
+        return TableSurface.useWithItem(level, pos, stack, player, hand, hit);
     }
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
@@ -186,7 +186,7 @@ public final class ZatakuBlock extends Block implements TableSurfaceBlock {
             // 物を持った時は useItemOn 側（TableSurface.useWithItem）だけが器を扱う。
             return InteractionResult.PASS;
         }
-        return TableSurface.useWithBareHand(level, pos, player);
+        return TableSurface.useWithBareHand(level, pos, player, hit);
     }
 
     //? if >=1.21.11 {

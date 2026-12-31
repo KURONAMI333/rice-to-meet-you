@@ -133,6 +133,13 @@ class FishTankWaterLayoutTest {
         float negativeStep = FishTankWaterLayout.stepDisplayWater(0.0F, 1000.0F, -1.0F);
         assertEquals(0.0F, negativeStep, 1.0E-6F);
         assertTrue(FishTankWaterLayout.stepDisplayWater(0.0F, 1000.0F, 0.05F) > 0.0F);
+
+        // 満水 1000mB からの排水補間は 0.5 秒（10 × 0.05s）以内に 0 へ収束する。
+        float draining = 1000.0F;
+        for (int i = 0; i < 10; i++) {
+            draining = FishTankWaterLayout.stepDisplayWater(draining, 0.0F, 0.05F);
+        }
+        assertEquals(0.0F, draining, 1.0E-6F);
     }
 
     @Test

@@ -91,9 +91,9 @@ public final class DeviceJadeProvider implements IServerDataProvider<BlockAccess
         }
         int progress = device.progress();
         DeviceRecipe recipe = device.currentRecipe();
-        // 熱・日光の不足は作業中だけ出す。何も入れていない器具に「熱なし」を出しても直しようがない。
+        // 熱・日光の不足は作業中だけ出す。ただし焼き台は空でも熱源が必要と分かるよう即案内する。
         boolean working = !device.currentMaterials().isEmpty() || (progress > 0 && recipe != null);
-        if (working && kind.needsHeat() && !device.hasHeatSource()) {
+        if ((working || kind == DeviceKind.GRILL) && kind.needsHeat() && !device.hasHeatSource()) {
             data.putBoolean(NO_HEAT, true);
         }
         if (working && kind.requiresSky() && !device.hasSkyAccess()) {

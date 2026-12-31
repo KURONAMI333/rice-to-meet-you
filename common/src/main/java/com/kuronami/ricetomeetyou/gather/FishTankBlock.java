@@ -223,15 +223,7 @@ public class FishTankBlock extends Block implements EntityBlock {
                 return ItemInteractionResult.SUCCESS;
                 //?}
             }
-            if (!level.isClientSide()) {
-                Component fullMsg = Component.translatable("actionbar.rice_to_meet_you.fish_tank_full")
-                        .withStyle(ChatFormatting.GOLD);
-                //? if >=26.1 {
-                /*player.sendOverlayMessage(fullMsg);
-                *///?} else {
-                player.displayClientMessage(fullMsg, true);
-                //?}
-            }
+            notifyTankFull(level, pos, player);
             //? if >=1.21.11 {
             /* return InteractionResult.CONSUME;
             *///?} else {
@@ -246,15 +238,7 @@ public class FishTankBlock extends Block implements EntityBlock {
                 return ItemInteractionResult.SUCCESS;
                 //?}
             }
-            if (!level.isClientSide()) {
-                Component fullMsg = Component.translatable("actionbar.rice_to_meet_you.fish_tank_full")
-                        .withStyle(ChatFormatting.GOLD);
-                //? if >=26.1 {
-                /*player.sendOverlayMessage(fullMsg);
-                *///?} else {
-                player.displayClientMessage(fullMsg, true);
-                //?}
-            }
+            notifyTankFull(level, pos, player);
             //? if >=1.21.11 {
             /* return InteractionResult.CONSUME;
             *///?} else {
@@ -265,6 +249,22 @@ public class FishTankBlock extends Block implements EntityBlock {
         /* return InteractionResult.TRY_WITH_EMPTY_HAND;
         *///?} else {
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        //?}
+    }
+
+    private static void notifyTankFull(Level level, BlockPos pos, Player player) {
+        if (level.isClientSide()) {
+            return;
+        }
+        List<FishTankBlockEntity> cluster = FishTankBlockEntity.cluster(level, pos);
+        String key = FishTankBlockEntity.totalWaterMb(cluster) < FishTankBlockEntity.capacityMb(cluster)
+                ? "actionbar.rice_to_meet_you.fish_tank_full"
+                : "actionbar.rice_to_meet_you.fish_tank_full_expand";
+        Component fullMsg = Component.translatable(key).withStyle(ChatFormatting.GOLD);
+        //? if >=26.1 {
+        /*player.sendOverlayMessage(fullMsg);
+        *///?} else {
+        player.displayClientMessage(fullMsg, true);
         //?}
     }
 

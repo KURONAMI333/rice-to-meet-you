@@ -51,20 +51,12 @@ public final class TableSurfaceEvents {
             // しゃがみながら物を持っている時は、バニラと同じく設置を優先する。
             return;
         }
-        //? if >=26.1 {
-        /* boolean handled = stack.isEmpty()
-                ? TableSurface.useWithBareHand(level, event.getPos(), player) == InteractionResult.SUCCESS
-                : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
-                        == InteractionResult.SUCCESS;
-        *///?} else {
-        boolean handled = stack.isEmpty()
-                ? TableSurface.useWithBareHand(level, event.getPos(), player) == InteractionResult.SUCCESS
-                : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
-                        == InteractionResult.SUCCESS;
-        //?}
-        if (handled) {
+        InteractionResult result = stack.isEmpty()
+                ? TableSurface.useWithBareHand(level, event.getPos(), player)
+                : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec());
+        if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
             event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCancellationResult(result);
         }
     }
 }

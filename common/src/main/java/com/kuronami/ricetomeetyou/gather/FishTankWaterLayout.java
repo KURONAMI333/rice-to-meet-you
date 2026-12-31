@@ -24,8 +24,10 @@ public final class FishTankWaterLayout {
     public static final float MIN_VISIBLE_THICKNESS = 0.03F;
     /** 広い水槽に少量の水がある時でも底砂上に確保する最小見かけ水深（1ブロック基準）。 */
     public static final float MIN_BOTTOM_WATER_DEPTH = 0.15F;
-    /** 表示水位の補間時定数（秒。5 tick）。 */
-    public static final float DISPLAY_SMOOTHING_SECONDS = 0.25F;
+    /** 表示水位の補間時定数（秒。排水後 0.45 秒以内で水面が消える軽快な応答）。 */
+    public static final float DISPLAY_SMOOTHING_SECONDS = 0.08F;
+    /** 目標水量との差がこの値（mB、1 ブロック比 0.5%）以下なら即スナップする。 */
+    public static final float DISPLAY_SNAP_EPSILON_MB = 5.0F;
 
     private FishTankWaterLayout() {
     }
@@ -122,12 +124,13 @@ public final class FishTankWaterLayout {
             return targetMb;
         }
         float delta = targetMb - displayedMb;
-        if (Math.abs(delta) <= 0.5F) {
+        if (Math.abs(delta) <= DISPLAY_SNAP_EPSILON_MB) {
             return targetMb;
         }
         float step = Math.max(0.0F, deltaSeconds);
         float factor = 1.0F - (float) Math.exp(-step / DISPLAY_SMOOTHING_SECONDS);
-        return displayedMb + (delta * factor);
+        float next = displayedMb + (delta * factor);
+        return Math.abs(targetMb - next) <= DISPLAY_SNAP_EPSILON_MB ? targetMb : next;
     }
 
     /** 現在の水量で実際に水があるセル（魚が泳げる水柱）。 */

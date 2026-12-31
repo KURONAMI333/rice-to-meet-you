@@ -57,19 +57,30 @@ public final class TableSurfaceEvents {
             return;
         }
         //? if >=26.1 {
-        /* boolean handled = stack.isEmpty()
-                ? TableSurface.useWithBareHand(level, event.getPos(), player) == InteractionResult.SUCCESS
-                : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
-                        == InteractionResult.SUCCESS;
-        *///?} else {
-        boolean handled = stack.isEmpty()
-                ? TableSurface.useWithBareHand(level, event.getPos(), player) == InteractionResult.SUCCESS
-                : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
-                        == net.minecraft.world.ItemInteractionResult.SUCCESS;
-        //?}
-        if (handled) {
+        /* InteractionResult result = stack.isEmpty()
+                ? TableSurface.useWithBareHand(level, event.getPos(), player)
+                : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec());
+        if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
             event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCancellationResult(result);
         }
+        *///?} else {
+        if (stack.isEmpty()) {
+            InteractionResult result = TableSurface.useWithBareHand(level, event.getPos(), player);
+            if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
+                event.setCanceled(true);
+                event.setCancellationResult(result);
+            }
+        } else {
+            net.minecraft.world.ItemInteractionResult result = TableSurface.useWithItem(
+                    level, event.getPos(), stack, player, event.getHitVec());
+            if (result == net.minecraft.world.ItemInteractionResult.SUCCESS
+                    || result == net.minecraft.world.ItemInteractionResult.CONSUME) {
+                event.setCanceled(true);
+                event.setCancellationResult(result == net.minecraft.world.ItemInteractionResult.CONSUME
+                        ? InteractionResult.CONSUME : InteractionResult.SUCCESS);
+            }
+        }
+        //?}
     }
 }

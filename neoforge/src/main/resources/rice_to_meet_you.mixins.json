@@ -31,6 +31,7 @@
     "client.CutThirdPersonMixin",
     "client.CutFirstPersonMixin",
     "LocalPlayerNoSlowMixin",
+    "SkillCheckSelectedItemNameMixin",
     "TipsyCameraMixin",
     "GoggleFogMixin"
   ],

@@ -52,22 +52,33 @@ public final class TableSurfaceEvents {
             // しゃがみながら物を持っている時は、バニラと同じく設置を優先する。
             return;
         }
-        boolean handled = stack.isEmpty()
-                ? TableSurface.useWithBareHand(level, event.getPos(), player) == InteractionResult.SUCCESS
-                //? if >=26.1 {
-                 /* : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
-                == InteractionResult.SUCCESS;
-                *///?} else if >=1.21 {
-                : TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
-                        == ItemInteractionResult.SUCCESS;
-                //?} else {
-                /*: TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec())
-                        == InteractionResult.SUCCESS;
-                *///?}
-
-        if (handled) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
+        if (stack.isEmpty()) {
+            InteractionResult result = TableSurface.useWithBareHand(level, event.getPos(), player);
+            if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
+                event.setCanceled(true);
+                event.setCancellationResult(result);
+            }
+            return;
         }
+        //? if >=26.1 {
+        /* InteractionResult result = TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec());
+        if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
+            event.setCanceled(true);
+            event.setCancellationResult(result);
+        }
+        *///?} else if >=1.21 {
+        ItemInteractionResult result = TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec());
+        if (result == ItemInteractionResult.SUCCESS || result == ItemInteractionResult.CONSUME) {
+            event.setCanceled(true);
+            event.setCancellationResult(result == ItemInteractionResult.CONSUME
+                    ? InteractionResult.CONSUME : InteractionResult.SUCCESS);
+        }
+        //?} else {
+        /*InteractionResult result = TableSurface.useWithItem(level, event.getPos(), stack, player, event.getHitVec());
+        if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
+            event.setCanceled(true);
+            event.setCancellationResult(result);
+        }
+        *///?}
     }
 }
