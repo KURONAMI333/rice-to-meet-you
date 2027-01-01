@@ -58,6 +58,8 @@ public final class WarmDishCatalog {
             "dragon_stone_grill", "botan_nabe", "crab_hamayaki",
             "cheese_katsudon", "wafu_omurice", "butter_corn_miso_ramen",
             "wagyu_wine_doteni", "choco_matcha_taiyaki",
+            // Wave 7 (KURA-032) 温かい料理 3 品（蜘蛛目の甘露煮は冷製）
+            "zombie_miso_doteni", "zombie_charcoal_skewer", "detox_potato_tempura",
             // 飲み物
             "matcha", "green_tea", "hojicha", "genmaicha", "amazake", "hojicha_latte", "hot_water");
 
@@ -68,7 +70,7 @@ public final class WarmDishCatalog {
             "chorus_daifuku", "ender_matcha_warabimochi", "ghast_tear_kohakuto",
             "amethyst_mizu_shingen", "glow_squid_okizuke", "slime_zunda_mochi",
             "golden_apple_anmitsu", "fruit_daifuku_platter", "salad_udon",
-            "arcane_starlight_yokan");
+            "arcane_starlight_yokan", "spider_eye_kanroni");
 
     private WarmDishCatalog() {
     }

@@ -118,6 +118,17 @@ public final class DishEffects {
         }
     }
 
+    public static void applyPoorPenalties(LivingEntity eater, List<W100Dishes.VanillaBonus> penalties) {
+        if (eater.level().isClientSide() || penalties == null || penalties.isEmpty()) {
+            return;
+        }
+        for (W100Dishes.VanillaBonus penalty : penalties) {
+            resolve(penalty.effectId()).ifPresent(holder ->
+                    eater.addEffect(com.kuronami.ricetomeetyou.compat.Effects.instance(
+                            holder, penalty.durationTicks(), penalty.amplifier())));
+        }
+    }
+
     private static void clearHarmfulEffects(LivingEntity eater) {
         List<Holder<MobEffect>> harmful = eater.getActiveEffects().stream()
                 .map(com.kuronami.ricetomeetyou.compat.Effects::holderOf)

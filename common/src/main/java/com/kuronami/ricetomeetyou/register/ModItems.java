@@ -999,6 +999,16 @@ public final class ModItems {
     public static final RegistryHolder<Item> ARCANE_STARLIGHT_YOKAN = ITEMS.register("arcane_starlight_yokan",
             () -> new DishItem(new Item.Properties()));
 
+    // Wave 7 (KURA-032): バニラ忌避食材の毒抜き・臭み抜き珍味 4 品
+    public static final RegistryHolder<Item> ZOMBIE_MISO_DOTENI = ITEMS.register("zombie_miso_doteni",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> ZOMBIE_CHARCOAL_SKEWER = ITEMS.register("zombie_charcoal_skewer",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> DETOX_POTATO_TEMPURA = ITEMS.register("detox_potato_tempura",
+            () -> new DishItem(new Item.Properties()));
+    public static final RegistryHolder<Item> SPIDER_EYE_KANRONI = ITEMS.register("spider_eye_kanroni",
+            () -> new DishItem(new Item.Properties()));
+
     // 和食の料理帳（Kuronami's Guide 連携のガイドブック。未導入時は案内だけ出す）
     public static final RegistryHolder<Item> WASHOKU_GUIDE = ITEMS.register("washoku_guide",
             () -> new WashokuGuideItem(new Item.Properties().stacksTo(1)));

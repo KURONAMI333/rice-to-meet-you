@@ -73,10 +73,27 @@ public final class DishTooltip {
     }
 
     public static List<Component> bonusLines(ItemStack stack) {
-        if (stack == null || stack.isEmpty() || ModDataComponents.getQuality(stack) == Quality.POOR) {
+        if (stack == null || stack.isEmpty()) {
             return List.of();
         }
         String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        if (ModDataComponents.getQuality(stack) == Quality.POOR) {
+            List<W100Dishes.VanillaBonus> penalties = W100Dishes.poorPenaltiesFor(itemId);
+            if (penalties.isEmpty()) {
+                return List.of();
+            }
+            List<Component> lines = new ArrayList<>(penalties.size());
+            for (W100Dishes.VanillaBonus penalty : penalties) {
+                MutableComponent line = Component.translatable(EffectIds.translationKey(penalty.effectId()));
+                if (penalty.amplifier() >= 1 && penalty.amplifier() <= 9) {
+                    line.append(CommonComponents.SPACE)
+                            .append(Component.translatable("enchantment.level." + (penalty.amplifier() + 1)));
+                }
+                line.append(Component.literal(" (" + EffectDurations.format(penalty.durationTicks()) + ")"));
+                lines.add(line.withStyle(ChatFormatting.RED));
+            }
+            return lines;
+        }
         List<W100Dishes.VanillaBonus> bonuses = W100Dishes.bonusEffectsFor(itemId);
         boolean cleanses = W100Dishes.cleansesHarmful(itemId);
         if (bonuses.isEmpty() && !cleanses) {

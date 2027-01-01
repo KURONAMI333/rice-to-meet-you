@@ -71,7 +71,7 @@ public final class CreativeTabOrder {
             "kasu_jiru",
             "sukiyaki", "shabu_shabu", "oden", "wagyu_steak_don", "harakomeshi",
             "hitsumabushi", "wasabi_don", "yuba_ankake_don",
-            "magma_braised_pork", "nether_wart_yakuzen_nabe",
+            "magma_braised_pork", "nether_wart_yakuzen_nabe", "zombie_miso_doteni",
             "botan_nabe", "cheese_katsudon", "wafu_omurice", "wagyu_wine_doteni");
 
     private static final Set<String> DISH_GRILLED_FRIED_SIDES = Set.of(
@@ -93,6 +93,7 @@ public final class CreativeTabOrder {
             "wagyu_garlic_steak", "karaage", "shogayaki", "gyoza", "yakisoba",
             "nikujaga", "ebi_fry", "korokke", "mentai_mochi_cheese",
             "glow_squid_okizuke", "phantom_wing_tempura",
+            "zombie_charcoal_skewer", "detox_potato_tempura", "spider_eye_kanroni",
             "dragon_stone_grill", "crab_hamayaki");
 
     private static final Set<String> DISH_SWEETS_DRINKS = Set.of(

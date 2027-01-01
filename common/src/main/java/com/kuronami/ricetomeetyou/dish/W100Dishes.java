@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.effect.EffectIds;
+import com.kuronami.ricetomeetyou.effect.PoisonBinder;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 
 /**
@@ -54,6 +55,20 @@ public final class W100Dishes {
             HandWorkType.MIX, List.of(EffectIds.SHIMOFURI),
             "minecraft:nether_wart", "chicken", "dashi");
 
+    // Wave 7 (KURA-032): バニラ忌避食材の毒抜き・臭み抜き珍味 4 品（バニラ単体開放）
+    public static final FixedDish ZOMBIE_MISO_DOTENI = dish("zombie_miso_doteni", "donabe",
+            HandWorkType.MIX, List.of(EffectIds.STOUT),
+            "minecraft:rotten_flesh", "miso", "ginger");
+    public static final FixedDish ZOMBIE_CHARCOAL_SKEWER = dish("zombie_charcoal_skewer", "plate",
+            HandWorkType.TURN, List.of(EffectIds.KARAKUCHI),
+            "minecraft:rotten_flesh", "sauce", "garlic");
+    public static final FixedDish DETOX_POTATO_TEMPURA = dish("detox_potato_tempura", "plate",
+            HandWorkType.LIFT, List.of(EffectIds.KOROMO),
+            "minecraft:poisonous_potato", "wheat_flour");
+    public static final FixedDish SPIDER_EYE_KANRONI = dish("spider_eye_kanroni", "plate",
+            HandWorkType.TURN, List.of(PoisonBinder.ID),
+            "minecraft:spider_eye", "soy_sauce", "minecraft:sugar");
+
     // 互換隠し和食 11 品
     public static final FixedDish DRAGON_STONE_GRILL = dish("dragon_stone_grill", "plate",
             HandWorkType.TURN, List.of(EffectIds.SHIMOFURI),
@@ -92,7 +107,8 @@ public final class W100Dishes {
     public static final List<FixedDish> FANTASY = List.of(
             BLAZE_SPICY_RAMEN, MAGMA_BRAISED_PORK, CHORUS_DAIFUKU, ENDER_MATCHA_WARABIMOCHI,
             GHAST_TEAR_KOHAKUTO, AMETHYST_MIZU_SHINGEN, GLOW_SQUID_OKIZUKE, PHANTOM_WING_TEMPURA,
-            SLIME_ZUNDA_MOCHI, GOLDEN_APPLE_ANMITSU, SCULK_BLACK_SESAME_TANTANMEN, NETHER_WART_YAKUZEN_NABE);
+            SLIME_ZUNDA_MOCHI, GOLDEN_APPLE_ANMITSU, SCULK_BLACK_SESAME_TANTANMEN, NETHER_WART_YAKUZEN_NABE,
+            ZOMBIE_MISO_DOTENI, ZOMBIE_CHARCOAL_SKEWER, DETOX_POTATO_TEMPURA, SPIDER_EYE_KANRONI);
 
     public static final List<FixedDish> COMPAT = List.of(
             DRAGON_STONE_GRILL, BOTAN_NABE, CRAB_HAMAYAKI, CHEESE_KATSUDON,
@@ -133,6 +149,18 @@ public final class W100Dishes {
                     new VanillaBonus("minecraft:night_vision", 3600, 0))),
             Map.entry("nether_wart_yakuzen_nabe", List.of(
                     new VanillaBonus("minecraft:resistance", 2400, 0))),
+            Map.entry("zombie_miso_doteni", List.of(
+                    new VanillaBonus("minecraft:resistance", 3000, 0),
+                    new VanillaBonus("minecraft:regeneration", 400, 0))),
+            Map.entry("zombie_charcoal_skewer", List.of(
+                    new VanillaBonus("minecraft:strength", 2400, 0),
+                    new VanillaBonus("minecraft:speed", 2400, 0))),
+            Map.entry("detox_potato_tempura", List.of(
+                    new VanillaBonus("minecraft:haste", 3600, 0),
+                    new VanillaBonus("minecraft:absorption", 2400, 0))),
+            Map.entry("spider_eye_kanroni", List.of(
+                    new VanillaBonus("minecraft:night_vision", 3600, 0),
+                    new VanillaBonus("minecraft:jump_boost", 2400, 0))),
             Map.entry("dragon_stone_grill", List.of(
                     new VanillaBonus("minecraft:strength", 3600, 0),
                     new VanillaBonus("minecraft:fire_resistance", 3600, 0))),
@@ -167,6 +195,12 @@ public final class W100Dishes {
                     new VanillaBonus("minecraft:luck", 3600, 0),
                     new VanillaBonus("minecraft:slow_falling", 1200, 0))));
 
+    private static final Map<String, List<VanillaBonus>> POOR_PENALTIES = Map.of(
+            "zombie_miso_doteni", List.of(new VanillaBonus("minecraft:hunger", 160, 0)),
+            "zombie_charcoal_skewer", List.of(new VanillaBonus("minecraft:hunger", 200, 0)),
+            "detox_potato_tempura", List.of(new VanillaBonus("minecraft:poison", 100, 0)),
+            "spider_eye_kanroni", List.of(new VanillaBonus("minecraft:poison", 100, 0)));
+
     private static boolean registered;
 
     private W100Dishes() {
@@ -178,6 +212,14 @@ public final class W100Dishes {
             return List.of();
         }
         return VANILLA_BONUSES.getOrDefault(path, List.of());
+    }
+
+    public static List<VanillaBonus> poorPenaltiesFor(String itemId) {
+        String path = normalizePath(itemId);
+        if (path.isEmpty()) {
+            return List.of();
+        }
+        return POOR_PENALTIES.getOrDefault(path, List.of());
     }
 
     public static boolean cleansesHarmful(String itemId) {

@@ -1,0 +1,22 @@
+{
+  "type": "rice_to_meet_you:pot",
+  "ingredients": [
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "tag": "rice_to_meet_you:miso"
+    },
+    {
+      "tag": "rice_to_meet_you:ginger"
+    }
+  ],
+  "water": 500,
+  "result": {
+    "id": "rice_to_meet_you:zombie_miso_doteni",
+    "count": 4
+  },
+  "duration": 500,
+  "requires_hand_work": false,
+  "result_carries_quality": true
+}

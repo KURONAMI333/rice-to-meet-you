@@ -703,6 +703,144 @@ public class Wave6ExpansionGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void wave7TabooDishesCookServeAndApplyRegularBuffsWithoutPenalties(GameTestHelper helper) {
+        helper.setBlock(POS.below(), ModBlocks.KAMADO.get().defaultBlockState().setValue(KamadoBlock.LIT, true));
+        BlockPos abs = helper.absolutePos(POS);
+
+        // 1) Pot: rotten_flesh + miso + ginger + 500mB water -> 4x zombie_miso_doteni
+        helper.setBlock(POS, ModBlocks.POT.get().defaultBlockState());
+        DeviceBlockEntity pot = helper.getBlockEntity(POS);
+        IItemHandler potItems = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, abs, Direction.NORTH);
+        IFluidHandler potFluids = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, abs, Direction.NORTH);
+        check(helper, potItems != null && potFluids != null, "missing pot capabilities");
+        potItems.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.ROTTEN_FLESH, 1), false);
+        potItems.insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.MISO.get(), 1), false);
+        potItems.insertItem(DeviceBlockEntity.INPUT_C,
+                new ItemStack(com.kuronami.ricetomeetyou.world.ModCrops.produce("ginger").asItem(), 1), false);
+        potFluids.fill(new FluidStack(Fluids.WATER, 500), IFluidHandler.FluidAction.EXECUTE);
+
+        WaitTime.setSpeedMultiplierOverride(40.0D);
+        try {
+            for (int i = 0; i < 40; i++) {
+                pot.serverTick();
+            }
+            ItemStack potOut = pot.stackInSlot(DeviceBlockEntity.OUTPUT);
+            check(helper, potOut.is(ModItems.ZOMBIE_MISO_DOTENI.get()) && potOut.getCount() == 4,
+                    "pot expected 4x zombie_miso_doteni, got " + potOut);
+        } finally {
+            WaitTime.setSpeedMultiplierOverride(null);
+        }
+
+        // 2) Grill: rotten_flesh + sauce + garlic -> zombie_charcoal_skewer (hand work)
+        helper.setBlock(POS, ModBlocks.GRILL.get().defaultBlockState());
+        DeviceBlockEntity grill = helper.getBlockEntity(POS);
+        grill.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.ROTTEN_FLESH, 1), false);
+        grill.insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.SAUCE.get(), 1), false);
+        grill.insertItem(DeviceBlockEntity.INPUT_C,
+                new ItemStack(com.kuronami.ricetomeetyou.world.ModCrops.produce("garlic").asItem(), 1), false);
+        check(helper, grill.isReadyForHandWork(), "heated grill must be ready for zombie_charcoal_skewer");
+        grill.finish(Quality.REGULAR);
+        check(helper, grill.stackInSlot(DeviceBlockEntity.OUTPUT).is(ModItems.ZOMBIE_CHARCOAL_SKEWER.get()),
+                "grill expected zombie_charcoal_skewer, got " + grill.stackInSlot(DeviceBlockEntity.OUTPUT));
+
+        // 3) Fryer: poisonous_potato + wheat_flour + 1000mB soybean_oil -> detox_potato_tempura (hand work)
+        helper.setBlock(POS, ModBlocks.FRYER.get().defaultBlockState());
+        DeviceBlockEntity fryer = helper.getBlockEntity(POS);
+        fryer.fillFluid(DeviceBlockEntity.OIL_ID, DeviceBlockEntity.BUCKET_AMOUNT, false);
+        fryer.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.POISONOUS_POTATO, 1), false);
+        fryer.insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.WHEAT_FLOUR.get(), 1), false);
+        check(helper, fryer.isReadyForHandWork(), "heated fryer must be ready for detox_potato_tempura");
+        fryer.finish(Quality.REGULAR);
+        check(helper, fryer.stackInSlot(DeviceBlockEntity.OUTPUT).is(ModItems.DETOX_POTATO_TEMPURA.get()),
+                "fryer expected detox_potato_tempura, got " + fryer.stackInSlot(DeviceBlockEntity.OUTPUT));
+
+        // 4) Pan: spider_eye + soy_sauce + sugar -> spider_eye_kanroni (hand work)
+        helper.setBlock(POS, ModBlocks.PAN.get().defaultBlockState());
+        DeviceBlockEntity pan = helper.getBlockEntity(POS);
+        pan.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.SPIDER_EYE, 1), false);
+        pan.insertItem(DeviceBlockEntity.INPUT_B, new ItemStack(ModItems.SOY_SAUCE.get(), 1), false);
+        pan.insertItem(DeviceBlockEntity.INPUT_C, new ItemStack(Items.SUGAR, 1), false);
+        check(helper, pan.isReadyForHandWork(), "heated pan must be ready for spider_eye_kanroni");
+        pan.finish(Quality.REGULAR);
+        check(helper, pan.stackInSlot(DeviceBlockEntity.OUTPUT).is(ModItems.SPIDER_EYE_KANRONI.get()),
+                "pan expected spider_eye_kanroni, got " + pan.stackInSlot(DeviceBlockEntity.OUTPUT));
+
+        // Serving acceptance: donabe for doteni, plate for other 3
+        check(helper, VesselCatalog.acceptsItem("donabe", "rice_to_meet_you:zombie_miso_doteni"),
+                "donabe must accept zombie_miso_doteni");
+        check(helper, VesselCatalog.acceptsItem("plate", "rice_to_meet_you:zombie_charcoal_skewer"),
+                "plate must accept zombie_charcoal_skewer");
+        check(helper, VesselCatalog.acceptsItem("plate", "rice_to_meet_you:detox_potato_tempura"),
+                "plate must accept detox_potato_tempura");
+        check(helper, VesselCatalog.acceptsItem("plate", "rice_to_meet_you:spider_eye_kanroni"),
+                "plate must accept spider_eye_kanroni");
+
+        // Regular eating: full Washoku + vanilla buffs, zero hunger/poison penalty
+        Player p1 = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.ZOMBIE_MISO_DOTENI.get(), Quality.REGULAR), p1);
+        check(helper, p1.hasEffect(ModMobEffects.stout()), "zombie_miso_doteni missing STOUT");
+        check(helper, p1.hasEffect(MobEffects.DAMAGE_RESISTANCE), "zombie_miso_doteni missing RESISTANCE");
+        check(helper, p1.hasEffect(MobEffects.REGENERATION), "zombie_miso_doteni missing REGENERATION");
+        check(helper, !p1.hasEffect(MobEffects.HUNGER) && !p1.hasEffect(MobEffects.POISON),
+                "REGULAR zombie_miso_doteni must not apply hunger/poison");
+
+        Player p2 = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.ZOMBIE_CHARCOAL_SKEWER.get(), Quality.REGULAR), p2);
+        check(helper, p2.hasEffect(ModMobEffects.karakuchi()), "zombie_charcoal_skewer missing KARAKUCHI");
+        check(helper, p2.hasEffect(MobEffects.DAMAGE_BOOST), "zombie_charcoal_skewer missing STRENGTH");
+        check(helper, p2.hasEffect(MobEffects.MOVEMENT_SPEED), "zombie_charcoal_skewer missing SPEED");
+        check(helper, !p2.hasEffect(MobEffects.HUNGER) && !p2.hasEffect(MobEffects.POISON),
+                "REGULAR zombie_charcoal_skewer must not apply hunger/poison");
+
+        Player p3 = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.DETOX_POTATO_TEMPURA.get(), Quality.REGULAR), p3);
+        check(helper, p3.hasEffect(ModMobEffects.koromo()), "detox_potato_tempura missing KOROMO");
+        check(helper, p3.hasEffect(MobEffects.DIG_SPEED), "detox_potato_tempura missing HASTE");
+        check(helper, p3.hasEffect(MobEffects.ABSORPTION), "detox_potato_tempura missing ABSORPTION");
+        check(helper, !p3.hasEffect(MobEffects.POISON) && !p3.hasEffect(MobEffects.HUNGER),
+                "REGULAR detox_potato_tempura must not apply poison/hunger");
+
+        Player p4 = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.SPIDER_EYE_KANRONI.get(), Quality.REGULAR), p4);
+        check(helper, p4.hasEffect(ModMobEffects.poisonBinder()), "spider_eye_kanroni missing POISON_BINDER");
+        check(helper, p4.hasEffect(MobEffects.NIGHT_VISION), "spider_eye_kanroni missing NIGHT_VISION");
+        check(helper, p4.hasEffect(MobEffects.JUMP), "spider_eye_kanroni missing JUMP_BOOST");
+        check(helper, !p4.hasEffect(MobEffects.POISON) && !p4.hasEffect(MobEffects.HUNGER),
+                "REGULAR spider_eye_kanroni must not apply poison/hunger");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void wave7TabooDishesPoorQualityAppliesOriginalPenaltiesAndNoBuffs(GameTestHelper helper) {
+        Player p1 = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.ZOMBIE_MISO_DOTENI.get(), Quality.POOR), p1);
+        check(helper, p1.hasEffect(MobEffects.HUNGER), "POOR zombie_miso_doteni must apply HUNGER");
+        check(helper, !p1.hasEffect(MobEffects.DAMAGE_RESISTANCE) && !p1.hasEffect(ModMobEffects.stout()),
+                "POOR zombie_miso_doteni must grant zero buffs");
+
+        Player p2 = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.ZOMBIE_CHARCOAL_SKEWER.get(), Quality.POOR), p2);
+        check(helper, p2.hasEffect(MobEffects.HUNGER), "POOR zombie_charcoal_skewer must apply HUNGER");
+        check(helper, !p2.hasEffect(MobEffects.DAMAGE_BOOST) && !p2.hasEffect(ModMobEffects.karakuchi()),
+                "POOR zombie_charcoal_skewer must grant zero buffs");
+
+        Player p3 = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.DETOX_POTATO_TEMPURA.get(), Quality.POOR), p3);
+        check(helper, p3.hasEffect(MobEffects.POISON), "POOR detox_potato_tempura must apply POISON");
+        check(helper, !p3.hasEffect(MobEffects.DIG_SPEED) && !p3.hasEffect(ModMobEffects.koromo()),
+                "POOR detox_potato_tempura must grant zero buffs");
+
+        Player p4 = helper.makeMockPlayer(GameType.SURVIVAL);
+        DishEffects.apply(dish(ModItems.SPIDER_EYE_KANRONI.get(), Quality.POOR), p4);
+        check(helper, p4.hasEffect(MobEffects.POISON), "POOR spider_eye_kanroni must apply POISON");
+        check(helper, !p4.hasEffect(MobEffects.NIGHT_VISION) && !p4.hasEffect(ModMobEffects.poisonBinder()),
+                "POOR spider_eye_kanroni must grant zero buffs");
+        helper.succeed();
+    }
+
     private static ItemStack dish(Item item, Quality quality) {
         ItemStack stack = new ItemStack(item);
         ModDataComponents.setQuality(stack, quality);

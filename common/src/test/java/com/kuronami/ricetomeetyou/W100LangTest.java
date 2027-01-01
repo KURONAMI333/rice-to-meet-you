@@ -58,6 +58,11 @@ class W100LangTest {
         map.put("golden_apple_anmitsu", "金リンゴの白玉あんみつ");
         map.put("sculk_black_sesame_tantanmen", "スカルク黒胡麻担々麺");
         map.put("nether_wart_yakuzen_nabe", "ネザー薬膳土鍋");
+        // Wave 7 (KURA-032): バニラ忌避食材の珍味 4 品（表記「ゾンビ肉」厳守）
+        map.put("zombie_miso_doteni", "ゾンビ肉の味噌どて煮");
+        map.put("zombie_charcoal_skewer", "ゾンビ肉の炭火ホルモン串");
+        map.put("detox_potato_tempura", "青じゃがの毒抜きいも天");
+        map.put("spider_eye_kanroni", "蜘蛛目の甘露煮");
         // 互換隠し和食 11 品
         map.put("dragon_stone_grill", "龍肉の溶岩石焼き御膳");
         map.put("botan_nabe", "猟師のぼたん鍋");
@@ -74,17 +79,17 @@ class W100LangTest {
     }
 
     @Test
-    void dishIdsTotalIs200() {
-        assertEquals(200, DishIds.ALL.size(), "DishIds.ALL must hold 200 dishes");
+    void dishIdsTotalIs204() {
+        assertEquals(204, DishIds.ALL.size(), "DishIds.ALL must hold 204 dishes");
     }
 
     @Test
-    void all23Wave6DishesHaveEnUsAndExpectedJaJpNames() throws IOException {
+    void all27Wave6And7DishesHaveEnUsAndExpectedJaJpNames() throws IOException {
         Path langDir = commonRoot().resolve("src/main/resources/assets/" + MODID + "/lang");
         JsonObject en = parse(langDir.resolve("en_us.json"));
         JsonObject ja = parse(langDir.resolve("ja_jp.json"));
 
-        assertEquals(23, EXPECTED_JA.size());
+        assertEquals(27, EXPECTED_JA.size());
         for (Map.Entry<String, String> entry : EXPECTED_JA.entrySet()) {
             String key = "item." + MODID + "." + entry.getKey();
             JsonElement enVal = en.get(key);
@@ -93,8 +98,9 @@ class W100LangTest {
             assertFalse(enVal.getAsString().isBlank(), "blank en_us key: " + key);
             assertNotNull(jaVal, "missing ja_jp key: " + key);
             assertEquals(entry.getValue(), jaVal.getAsString(), "ja_jp mismatch for " + key);
+            assertFalse(jaVal.getAsString().contains("腐肉"), "forbidden wording 腐肉 in " + key);
         }
-        assertTrue(DishIds.ALL.containsAll(EXPECTED_JA.keySet()), "DishIds.ALL missing W100 dishes");
+        assertTrue(DishIds.ALL.containsAll(EXPECTED_JA.keySet()), "DishIds.ALL missing W100/W7 dishes");
     }
 
     private static JsonObject parse(Path path) throws IOException {
