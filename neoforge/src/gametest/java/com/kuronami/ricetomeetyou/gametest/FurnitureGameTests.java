@@ -461,11 +461,13 @@ public class FurnitureGameTests {
                         8.0D / 16.0D),
                 "bare-wood endai shape did not drop to 8/16");
 
-        // 4. 畳カーペット & 畳フルブロックの形状・回転・縁なし切替
+        // 4. 畳カーペット & 畳フルブロックの形状・回転・任意位置区切り・縁なし切替
         BlockPos tPos = new BlockPos(2, 1, 2);
         helper.setBlock(tPos, ModBlocks.TATAMI.get().defaultBlockState());
-        check(helper, useOn(helper, tPos, player, shears), "toggling tatami carpet borderless failed");
+        player.setShiftKeyDown(true);
+        check(helper, useOn(helper, tPos, player, shears), "toggling tatami carpet borderless with sneak shears failed");
         check(helper, helper.getBlockState(tPos).getValue(TatamiBlock.BORDERLESS), "tatami carpet did not turn borderless");
+        player.setShiftKeyDown(false);
         BlockPos tbPos = new BlockPos(2, 1, 0);
         helper.setBlock(tbPos, ModBlocks.TATAMI_BLOCK.get().defaultBlockState());
         AABB tbBounds = helper.getBlockState(tbPos).getShape(helper.getLevel(), helper.absolutePos(tbPos)).bounds();
@@ -473,8 +475,10 @@ public class FurnitureGameTests {
                 "tatami_block is not a full cube: " + tbBounds);
         check(helper, helper.getBlockState(tbPos).rotate(Rotation.CLOCKWISE_90).getValue(TatamiBlock.AXIS) == Direction.Axis.Z,
                 "tatami_block did not rotate axis");
-        check(helper, useOn(helper, tbPos, player, shears), "toggling tatami_block borderless failed");
+        player.setShiftKeyDown(true);
+        check(helper, useOn(helper, tbPos, player, shears), "toggling tatami_block borderless with sneak shears failed");
         check(helper, helper.getBlockState(tbPos).getValue(TatamiBlock.BORDERLESS), "tatami_block did not turn borderless");
+        player.setShiftKeyDown(false);
         helper.getLevel().destroyBlock(helper.absolutePos(tbPos), true);
         helper.assertItemEntityPresent(ModItems.TATAMI_BLOCK.get(), tbPos, 2.0);
 
@@ -549,6 +553,91 @@ public class FurnitureGameTests {
                         && ItemStack.isSameItemSameComponents(drops.get(0), new ItemStack(ModItems.ZABUTON.get())),
                 "a red zabuton must drop a stack identical to a crafted red zabuton: " + drops);
         helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void tatamiShearsSeamSplitsAndRejoinsWithNeighborAndPreservesDurability(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack shears = new ItemStack(Items.SHEARS);
+        player.setItemInHand(InteractionHand.MAIN_HAND, shears);
+
+        // axis=x の3連畳: 境界を1クリックで両側連動分割 → 1x1半畳 → 再クリックで再連結
+        BlockState tx = ModBlocks.TATAMI_BLOCK.get().defaultBlockState().setValue(TatamiBlock.AXIS, Direction.Axis.X);
+        BlockPos x0 = new BlockPos(0, 1, 0);
+        BlockPos x1 = new BlockPos(1, 1, 0);
+        BlockPos x2 = new BlockPos(2, 1, 0);
+        helper.setBlock(x0, tx);
+        helper.setBlock(x1, tx);
+        helper.setBlock(x2, tx);
+
+        check(helper, useOnAt(helper, x0, player, shears, 0.8D, 1.0D, 0.5D), "shears seam split X failed");
+        check(helper, helper.getBlockState(x0).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.END, "x0 seam != END");
+        check(helper, helper.getBlockState(x1).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.START, "x1 seam != START");
+        check(helper, helper.getBlockState(x2).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.NONE, "x2 seam != NONE");
+
+        check(helper, useOnAt(helper, x1, player, shears, 0.8D, 1.0D, 0.5D), "shears second seam split X failed");
+        check(helper, helper.getBlockState(x1).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.BOTH, "x1 seam != BOTH");
+        check(helper, helper.getBlockState(x2).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.START, "x2 seam != START");
+
+        check(helper, useOnAt(helper, x0, player, shears, 0.8D, 1.0D, 0.5D), "shears seam rejoin X failed");
+        check(helper, helper.getBlockState(x0).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.NONE, "x0 seam did not rejoin");
+        check(helper, helper.getBlockState(x1).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.END, "x1 seam did not revert to END");
+
+        // axis=z の3連置き畳: 境界を1クリックで両側連動分割 → 再連結
+        BlockState tz = ModBlocks.TATAMI.get().defaultBlockState().setValue(TatamiBlock.AXIS, Direction.Axis.Z);
+        BlockPos z0 = new BlockPos(0, 2, 0);
+        BlockPos z1 = new BlockPos(0, 2, 1);
+        BlockPos z2 = new BlockPos(0, 2, 2);
+        helper.setBlock(z0, tz);
+        helper.setBlock(z1, tz);
+        helper.setBlock(z2, tz);
+
+        check(helper, useOnAt(helper, z0, player, shears, 0.5D, 0.125D, 0.8D), "shears seam split Z failed");
+        check(helper, helper.getBlockState(z0).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.END, "z0 seam != END");
+        check(helper, helper.getBlockState(z1).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.START, "z1 seam != START");
+        check(helper, helper.getBlockState(z2).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.NONE, "z2 seam != NONE");
+        check(helper, useOnAt(helper, z1, player, shears, 0.5D, 0.125D, 0.2D), "shears seam rejoin Z failed");
+        check(helper, helper.getBlockState(z0).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.NONE, "z0 seam did not rejoin");
+        check(helper, helper.getBlockState(z1).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.NONE, "z1 seam did not rejoin");
+
+        // しゃがみハサミ・しゃがみ素手で縁なし切替、縁なし状態でも区切りトグル可、ハサミ耐久消費0
+        player.setShiftKeyDown(true);
+        check(helper, useOnAt(helper, z0, player, shears, 0.5D, 0.125D, 0.5D), "sneak shears borderless failed");
+        check(helper, helper.getBlockState(z0).getValue(TatamiBlock.BORDERLESS), "z0 did not turn borderless");
+        player.setShiftKeyDown(false);
+        check(helper, useOnAt(helper, z0, player, shears, 0.5D, 0.125D, 0.2D), "borderless seam toggle failed");
+        check(helper, helper.getBlockState(z0).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.START, "borderless z0 seam != START");
+        check(helper, shears.getDamageValue() == 0, "shears consumed durability on tatami: " + shears.getDamageValue());
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        BlockPos absZ0 = helper.absolutePos(z0);
+        check(helper, helper.getBlockState(z0).useWithoutItem(helper.getLevel(), player,
+                new BlockHitResult(Vec3.atCenterOf(absZ0), Direction.UP, absZ0, false)).consumesAction(),
+                "sneak bare-hand borderless toggle failed");
+        check(helper, !helper.getBlockState(z0).getValue(TatamiBlock.BORDERLESS), "bare-hand did not restore border");
+        player.setShiftKeyDown(false);
+
+        // 回転・鏡映で SEAM も正しく追従する
+        BlockState rotated = tx.setValue(TatamiBlock.SEAM, TatamiBlock.Seam.START).rotate(Rotation.CLOCKWISE_90);
+        check(helper, rotated.getValue(TatamiBlock.AXIS) == Direction.Axis.Z
+                && rotated.getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.START, "CW90 from X/START failed");
+        BlockState rotated2 = rotated.rotate(Rotation.CLOCKWISE_90);
+        check(helper, rotated2.getValue(TatamiBlock.AXIS) == Direction.Axis.X
+                && rotated2.getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.END, "CW90 from Z/START failed");
+        check(helper, tx.setValue(TatamiBlock.SEAM, TatamiBlock.Seam.START).mirror(Mirror.FRONT_BACK)
+                .getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.END, "FRONT_BACK mirror on X failed");
+        helper.succeed();
+    }
+
+    private static boolean useOnAt(GameTestHelper helper, BlockPos pos, Player player, ItemStack held,
+                                   double dx, double dy, double dz) {
+        BlockPos absolute = helper.absolutePos(pos);
+        BlockState state = helper.getBlockState(pos);
+        Vec3 hit = new Vec3(absolute.getX() + dx, absolute.getY() + dy, absolute.getZ() + dz);
+        return state.useItemOn(held, helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(hit, Direction.UP, absolute, false)).consumesAction();
     }
 
     /** 染料などを手に持って、ブロックの面を右クリックした時の結果（腕を振るなら true）。 */

@@ -515,6 +515,7 @@ public class FurnitureGameTests {
         // 4. 畳カーペット & 畳フルブロック
         BlockPos tPos = new BlockPos(2, 1, 2);
         helper.setBlock(tPos, ModBlocks.TATAMI.get().defaultBlockState());
+        player.setShiftKeyDown(true);
         check(helper, useOn(helper, tPos, player, shears), "toggling tatami carpet borderless failed");
         check(helper, helper.getBlockState(tPos).getValue(TatamiBlock.BORDERLESS), "tatami carpet did not turn borderless");
         BlockPos tbPos = new BlockPos(2, 1, 0);
@@ -524,6 +525,7 @@ public class FurnitureGameTests {
                 "tatami_block is not a full cube: " + tbBounds);
         check(helper, useOn(helper, tbPos, player, shears), "toggling tatami_block borderless failed");
         check(helper, helper.getBlockState(tbPos).getValue(TatamiBlock.BORDERLESS), "tatami_block did not turn borderless");
+        player.setShiftKeyDown(false);
 
         // 5. 赤ちょうちん点灯/消灯＆染色＆ドロップ色保持 + L字仕切り席
         BlockPos lPos = new BlockPos(0, 1, 2);

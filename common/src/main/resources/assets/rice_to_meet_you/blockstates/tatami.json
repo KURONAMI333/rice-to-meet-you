@@ -1,6 +1,6 @@
 {
   "variants": {
-    "axis=x,borderless=false": [
+    "axis=x,borderless=false,seam=none": [
       {
         "model": "rice_to_meet_you:block/tatami"
       },
@@ -14,7 +14,113 @@
         "model": "rice_to_meet_you:block/tatami_v3"
       }
     ],
-    "axis=z,borderless=false": [
+    "axis=x,borderless=false,seam=start": [
+      {
+        "model": "rice_to_meet_you:block/tatami_end"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v1_end"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v2_end"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v3_end"
+      }
+    ],
+    "axis=x,borderless=false,seam=end": [
+      {
+        "model": "rice_to_meet_you:block/tatami_end",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v1_end",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v2_end",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v3_end",
+        "y": 180
+      }
+    ],
+    "axis=x,borderless=false,seam=both": [
+      {
+        "model": "rice_to_meet_you:block/tatami_both"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v1_both"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v2_both"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v3_both"
+      }
+    ],
+    "axis=x,borderless=true,seam=none": [
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v1"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v2"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v3"
+      }
+    ],
+    "axis=x,borderless=true,seam=start": [
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_end"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v1_end"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v2_end"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v3_end"
+      }
+    ],
+    "axis=x,borderless=true,seam=end": [
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_end",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v1_end",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v2_end",
+        "y": 180
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v3_end",
+        "y": 180
+      }
+    ],
+    "axis=x,borderless=true,seam=both": [
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_both"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v1_both"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v2_both"
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v3_both"
+      }
+    ],
+    "axis=z,borderless=false,seam=none": [
       {
         "model": "rice_to_meet_you:block/tatami",
         "y": 90
@@ -32,21 +138,61 @@
         "y": 90
       }
     ],
-    "axis=x,borderless=true": [
+    "axis=z,borderless=false,seam=start": [
       {
-        "model": "rice_to_meet_you:block/tatami_borderless"
+        "model": "rice_to_meet_you:block/tatami_end",
+        "y": 90
       },
       {
-        "model": "rice_to_meet_you:block/tatami_borderless_v1"
+        "model": "rice_to_meet_you:block/tatami_v1_end",
+        "y": 90
       },
       {
-        "model": "rice_to_meet_you:block/tatami_borderless_v2"
+        "model": "rice_to_meet_you:block/tatami_v2_end",
+        "y": 90
       },
       {
-        "model": "rice_to_meet_you:block/tatami_borderless_v3"
+        "model": "rice_to_meet_you:block/tatami_v3_end",
+        "y": 90
       }
     ],
-    "axis=z,borderless=true": [
+    "axis=z,borderless=false,seam=end": [
+      {
+        "model": "rice_to_meet_you:block/tatami_end",
+        "y": 270
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v1_end",
+        "y": 270
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v2_end",
+        "y": 270
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v3_end",
+        "y": 270
+      }
+    ],
+    "axis=z,borderless=false,seam=both": [
+      {
+        "model": "rice_to_meet_you:block/tatami_both",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v1_both",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v2_both",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_v3_both",
+        "y": 90
+      }
+    ],
+    "axis=z,borderless=true,seam=none": [
       {
         "model": "rice_to_meet_you:block/tatami_borderless",
         "y": 90
@@ -61,6 +207,60 @@
       },
       {
         "model": "rice_to_meet_you:block/tatami_borderless_v3",
+        "y": 90
+      }
+    ],
+    "axis=z,borderless=true,seam=start": [
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_end",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v1_end",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v2_end",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v3_end",
+        "y": 90
+      }
+    ],
+    "axis=z,borderless=true,seam=end": [
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_end",
+        "y": 270
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v1_end",
+        "y": 270
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v2_end",
+        "y": 270
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v3_end",
+        "y": 270
+      }
+    ],
+    "axis=z,borderless=true,seam=both": [
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_both",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v1_both",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v2_both",
+        "y": 90
+      },
+      {
+        "model": "rice_to_meet_you:block/tatami_borderless_v3_both",
         "y": 90
       }
     ]
