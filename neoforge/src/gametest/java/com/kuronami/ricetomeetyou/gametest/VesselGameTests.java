@@ -321,9 +321,13 @@ public class VesselGameTests {
                 definition.id() + " accepted a second dish");
         check(helper, vessel.contents().count() == 1, definition.id() + " changed count after a refused dish");
         Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
-        check(helper, state.useWithoutItem(helper.getLevel(), eater,
-                hitAt(helper.absolutePos(pos), new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS,
-                definition.id() + " refused to serve its dish");
+        int bites = com.kuronami.ricetomeetyou.dish.DishPortions.maxPortionsOn(
+                definition.id(), new ItemStack(dish));
+        for (int b = 0; b < bites; b++) {
+            check(helper, state.useWithoutItem(helper.getLevel(), eater,
+                    hitAt(helper.absolutePos(pos), new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS,
+                    definition.id() + " refused to serve its dish on bite " + (b + 1));
+        }
         check(helper, vessel.contents().isEmpty(), definition.id() + " is not empty after eating");
         check(helper, helper.getBlockState(pos).is(block), definition.id() + " removed the vessel after eating");
         check(helper, !hasItem(eater, block.asItem()), definition.id() + " duplicated the empty vessel into the hand");

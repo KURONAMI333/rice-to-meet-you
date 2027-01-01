@@ -87,7 +87,11 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
 
     public void dropContents() {
         if (this.level != null && !this.level.isClientSide()) {
-            for (ItemStack stack : this.contents.placedItems()) {
+            for (Map.Entry<Integer, ItemStack> entry : this.contents.cellsForPersistence().entrySet()) {
+                if (this.contents.isPartiallyEaten(entry.getKey())) {
+                    continue;
+                }
+                ItemStack stack = entry.getValue();
                 if (MatchaMixing.isHotWater(stack) || BowlAssembly.isBroth(stack)) {
                     continue;
                 }
@@ -138,6 +142,13 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
         for (Map.Entry<Integer, ItemStack> entry : this.contents.cellsForPersistence().entrySet()) {
             slots.store("cell" + entry.getKey(), ItemStack.CODEC, entry.getValue());
         }
+        Map<Integer, Integer> bites = this.contents.bitesForPersistence();
+        if (!bites.isEmpty()) {
+            ValueOutput bitesOut = output.child("bites");
+            for (Map.Entry<Integer, Integer> entry : bites.entrySet()) {
+                bitesOut.putInt("cell" + entry.getKey(), entry.getValue());
+            }
+        }
         if (!this.selectedDish.isEmpty()) {
             output.putString("selected", this.selectedDish);
         }
@@ -155,6 +166,14 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             slots.put("cell" + entry.getKey(), entry.getValue().save(registries));
         }
         tag.put("cells", slots);
+        Map<Integer, Integer> bites = this.contents.bitesForPersistence();
+        if (!bites.isEmpty()) {
+            CompoundTag bitesTag = new CompoundTag();
+            for (Map.Entry<Integer, Integer> entry : bites.entrySet()) {
+                bitesTag.putInt("cell" + entry.getKey(), entry.getValue());
+            }
+            tag.put("bites", bitesTag);
+        }
         if (!this.selectedDish.isEmpty()) {
             tag.putString("selected", this.selectedDish);
         }
@@ -174,6 +193,14 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             slots.put("cell" + entry.getKey(), com.kuronami.ricetomeetyou.compat.ItemStacks.save1201(entry.getValue()));
         }
         tag.put("cells", slots);
+        Map<Integer, Integer> bites = this.contents.bitesForPersistence();
+        if (!bites.isEmpty()) {
+            CompoundTag bitesTag = new CompoundTag();
+            for (Map.Entry<Integer, Integer> entry : bites.entrySet()) {
+                bitesTag.putInt("cell" + entry.getKey(), entry.getValue());
+            }
+            tag.put("bites", bitesTag);
+        }
         if (!this.selectedDish.isEmpty()) {
             tag.putString("selected", this.selectedDish);
         }
@@ -208,6 +235,17 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             } catch (NumberFormatException ignored) {
             }
         }
+        CompoundTag bites = input.read("bites", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        for (String key : bites.keySet()) {
+            if (!key.startsWith("cell")) {
+                continue;
+            }
+            try {
+                int cell = Integer.parseInt(key.substring(4));
+                bites.getInt(key).ifPresent(rem -> this.contents.setBitesRemaining(cell, rem));
+            } catch (NumberFormatException ignored) {
+            }
+        }
         this.selectedDish = input.getStringOr("selected", "");
         java.util.Optional<ValueInput> order = input.child("ramen_order");
         if (order.isPresent()) {
@@ -237,6 +275,19 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
             } catch (NumberFormatException ignored) {
             }
         }
+        if (tag.contains("bites")) {
+            CompoundTag bites = tag.getCompound("bites");
+            for (String key : bites.getAllKeys()) {
+                if (!key.startsWith("cell")) {
+                    continue;
+                }
+                try {
+                    int cell = Integer.parseInt(key.substring(4));
+                    this.contents.setBitesRemaining(cell, bites.getInt(key));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
         this.selectedDish = tag.getString("selected");
         if (tag.contains("ramen_order")) {
             CompoundTag order = tag.getCompound("ramen_order");
@@ -263,6 +314,19 @@ public abstract class ServingVesselBlockEntity extends BlockEntity {
                     }
                 });
             } catch (NumberFormatException ignored) {
+            }
+        }
+        if (tag.contains("bites")) {
+            CompoundTag bites = tag.getCompound("bites");
+            for (String key : bites.getAllKeys()) {
+                if (!key.startsWith("cell")) {
+                    continue;
+                }
+                try {
+                    int cell = Integer.parseInt(key.substring(4));
+                    this.contents.setBitesRemaining(cell, bites.getInt(key));
+                } catch (NumberFormatException ignored) {
+                }
             }
         }
         this.selectedDish = tag.getString("selected");

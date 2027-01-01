@@ -1,963 +1,3843 @@
 {
   "variants": {
-    "facing=north,lid_off=false,open=false,sink=0": {
+    "facing=north,lid_off=false,open=false,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=false,open=false,sink=1": {
+    "facing=north,lid_off=false,open=false,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=false,open=false,sink=2": {
+    "facing=north,lid_off=false,open=false,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=false,open=false,sink=3": {
+    "facing=north,lid_off=false,open=false,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=false,open=false,sink=4": {
+    "facing=north,lid_off=false,open=false,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4"
     },
-    "facing=north,lid_off=false,open=false,sink=5": {
+    "facing=north,lid_off=false,open=false,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5"
     },
-    "facing=north,lid_off=false,open=false,sink=6": {
+    "facing=north,lid_off=false,open=false,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6"
     },
-    "facing=north,lid_off=false,open=false,sink=7": {
+    "facing=north,lid_off=false,open=false,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7"
     },
-    "facing=north,lid_off=false,open=false,sink=8": {
+    "facing=north,lid_off=false,open=false,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8"
     },
-    "facing=north,lid_off=false,open=false,sink=9": {
+    "facing=north,lid_off=false,open=false,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9"
     },
-    "facing=north,lid_off=false,open=false,sink=10": {
+    "facing=north,lid_off=false,open=false,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10"
     },
-    "facing=north,lid_off=false,open=false,sink=11": {
+    "facing=north,lid_off=false,open=false,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11"
     },
-    "facing=north,lid_off=false,open=false,sink=12": {
+    "facing=north,lid_off=false,open=false,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12"
     },
-    "facing=north,lid_off=false,open=false,sink=13": {
+    "facing=north,lid_off=false,open=false,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13"
     },
-    "facing=north,lid_off=false,open=false,sink=14": {
+    "facing=north,lid_off=false,open=false,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14"
     },
-    "facing=north,lid_off=false,open=false,sink=15": {
+    "facing=north,lid_off=false,open=false,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream"
+    },
+    "facing=north,lid_off=false,open=false,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15"
     },
-    "facing=north,lid_off=false,open=true,sink=0": {
+    "facing=north,lid_off=false,open=false,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black"
+    },
+    "facing=north,lid_off=false,open=false,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion"
+    },
+    "facing=north,lid_off=false,open=false,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=false,open=true,sink=1": {
+    "facing=north,lid_off=false,open=true,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=false,open=true,sink=2": {
+    "facing=north,lid_off=false,open=true,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=false,open=true,sink=3": {
+    "facing=north,lid_off=false,open=true,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=false,open=true,sink=4": {
+    "facing=north,lid_off=false,open=true,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4"
     },
-    "facing=north,lid_off=false,open=true,sink=5": {
+    "facing=north,lid_off=false,open=true,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5"
     },
-    "facing=north,lid_off=false,open=true,sink=6": {
+    "facing=north,lid_off=false,open=true,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6"
     },
-    "facing=north,lid_off=false,open=true,sink=7": {
+    "facing=north,lid_off=false,open=true,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7"
     },
-    "facing=north,lid_off=false,open=true,sink=8": {
+    "facing=north,lid_off=false,open=true,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8"
     },
-    "facing=north,lid_off=false,open=true,sink=9": {
+    "facing=north,lid_off=false,open=true,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9"
     },
-    "facing=north,lid_off=false,open=true,sink=10": {
+    "facing=north,lid_off=false,open=true,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10"
     },
-    "facing=north,lid_off=false,open=true,sink=11": {
+    "facing=north,lid_off=false,open=true,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11"
     },
-    "facing=north,lid_off=false,open=true,sink=12": {
+    "facing=north,lid_off=false,open=true,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12"
     },
-    "facing=north,lid_off=false,open=true,sink=13": {
+    "facing=north,lid_off=false,open=true,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13"
     },
-    "facing=north,lid_off=false,open=true,sink=14": {
+    "facing=north,lid_off=false,open=true,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14"
     },
-    "facing=north,lid_off=false,open=true,sink=15": {
+    "facing=north,lid_off=false,open=true,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream"
+    },
+    "facing=north,lid_off=false,open=true,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15"
     },
-    "facing=north,lid_off=true,open=false,sink=0": {
+    "facing=north,lid_off=false,open=true,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black"
+    },
+    "facing=north,lid_off=false,open=true,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion"
+    },
+    "facing=north,lid_off=false,open=true,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=true,open=false,sink=1": {
+    "facing=north,lid_off=true,open=false,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=true,open=false,sink=2": {
+    "facing=north,lid_off=true,open=false,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=true,open=false,sink=3": {
+    "facing=north,lid_off=true,open=false,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=true,open=false,sink=4": {
+    "facing=north,lid_off=true,open=false,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4"
     },
-    "facing=north,lid_off=true,open=false,sink=5": {
+    "facing=north,lid_off=true,open=false,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5"
     },
-    "facing=north,lid_off=true,open=false,sink=6": {
+    "facing=north,lid_off=true,open=false,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6"
     },
-    "facing=north,lid_off=true,open=false,sink=7": {
+    "facing=north,lid_off=true,open=false,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7"
     },
-    "facing=north,lid_off=true,open=false,sink=8": {
+    "facing=north,lid_off=true,open=false,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8"
     },
-    "facing=north,lid_off=true,open=false,sink=9": {
+    "facing=north,lid_off=true,open=false,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9"
     },
-    "facing=north,lid_off=true,open=false,sink=10": {
+    "facing=north,lid_off=true,open=false,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10"
     },
-    "facing=north,lid_off=true,open=false,sink=11": {
+    "facing=north,lid_off=true,open=false,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11"
     },
-    "facing=north,lid_off=true,open=false,sink=12": {
+    "facing=north,lid_off=true,open=false,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12"
     },
-    "facing=north,lid_off=true,open=false,sink=13": {
+    "facing=north,lid_off=true,open=false,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13"
     },
-    "facing=north,lid_off=true,open=false,sink=14": {
+    "facing=north,lid_off=true,open=false,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14"
     },
-    "facing=north,lid_off=true,open=false,sink=15": {
+    "facing=north,lid_off=true,open=false,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream"
+    },
+    "facing=north,lid_off=true,open=false,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15"
     },
-    "facing=north,lid_off=true,open=true,sink=0": {
+    "facing=north,lid_off=true,open=false,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black"
+    },
+    "facing=north,lid_off=true,open=false,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion"
+    },
+    "facing=north,lid_off=true,open=false,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=true,open=true,sink=1": {
+    "facing=north,lid_off=true,open=true,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=true,open=true,sink=2": {
+    "facing=north,lid_off=true,open=true,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=true,open=true,sink=3": {
+    "facing=north,lid_off=true,open=true,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe"
     },
-    "facing=north,lid_off=true,open=true,sink=4": {
+    "facing=north,lid_off=true,open=true,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4"
     },
-    "facing=north,lid_off=true,open=true,sink=5": {
+    "facing=north,lid_off=true,open=true,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5"
     },
-    "facing=north,lid_off=true,open=true,sink=6": {
+    "facing=north,lid_off=true,open=true,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6"
     },
-    "facing=north,lid_off=true,open=true,sink=7": {
+    "facing=north,lid_off=true,open=true,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7"
     },
-    "facing=north,lid_off=true,open=true,sink=8": {
+    "facing=north,lid_off=true,open=true,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8"
     },
-    "facing=north,lid_off=true,open=true,sink=9": {
+    "facing=north,lid_off=true,open=true,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9"
     },
-    "facing=north,lid_off=true,open=true,sink=10": {
+    "facing=north,lid_off=true,open=true,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10"
     },
-    "facing=north,lid_off=true,open=true,sink=11": {
+    "facing=north,lid_off=true,open=true,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11"
     },
-    "facing=north,lid_off=true,open=true,sink=12": {
+    "facing=north,lid_off=true,open=true,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12"
     },
-    "facing=north,lid_off=true,open=true,sink=13": {
+    "facing=north,lid_off=true,open=true,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13"
     },
-    "facing=north,lid_off=true,open=true,sink=14": {
+    "facing=north,lid_off=true,open=true,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14"
     },
-    "facing=north,lid_off=true,open=true,sink=15": {
+    "facing=north,lid_off=true,open=true,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream"
+    },
+    "facing=north,lid_off=true,open=true,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15"
     },
-    "facing=east,lid_off=false,open=false,sink=0": {
+    "facing=north,lid_off=true,open=true,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black"
+    },
+    "facing=north,lid_off=true,open=true,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion"
+    },
+    "facing=north,lid_off=true,open=true,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream"
+    },
+    "facing=east,lid_off=false,open=false,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=1": {
+    "facing=east,lid_off=false,open=false,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=2": {
+    "facing=east,lid_off=false,open=false,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=3": {
+    "facing=east,lid_off=false,open=false,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=4": {
+    "facing=east,lid_off=false,open=false,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=5": {
+    "facing=east,lid_off=false,open=false,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=6": {
+    "facing=east,lid_off=false,open=false,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=7": {
+    "facing=east,lid_off=false,open=false,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=8": {
+    "facing=east,lid_off=false,open=false,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=9": {
+    "facing=east,lid_off=false,open=false,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=10": {
+    "facing=east,lid_off=false,open=false,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=11": {
+    "facing=east,lid_off=false,open=false,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=12": {
+    "facing=east,lid_off=false,open=false,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=13": {
+    "facing=east,lid_off=false,open=false,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=14": {
+    "facing=east,lid_off=false,open=false,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 90
     },
-    "facing=east,lid_off=false,open=false,sink=15": {
+    "facing=east,lid_off=false,open=false,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=0": {
+    "facing=east,lid_off=false,open=false,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=false,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=1": {
+    "facing=east,lid_off=false,open=true,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=2": {
+    "facing=east,lid_off=false,open=true,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=3": {
+    "facing=east,lid_off=false,open=true,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=4": {
+    "facing=east,lid_off=false,open=true,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=5": {
+    "facing=east,lid_off=false,open=true,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=6": {
+    "facing=east,lid_off=false,open=true,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=7": {
+    "facing=east,lid_off=false,open=true,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=8": {
+    "facing=east,lid_off=false,open=true,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=9": {
+    "facing=east,lid_off=false,open=true,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=10": {
+    "facing=east,lid_off=false,open=true,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=11": {
+    "facing=east,lid_off=false,open=true,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=12": {
+    "facing=east,lid_off=false,open=true,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=13": {
+    "facing=east,lid_off=false,open=true,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=14": {
+    "facing=east,lid_off=false,open=true,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 90
     },
-    "facing=east,lid_off=false,open=true,sink=15": {
+    "facing=east,lid_off=false,open=true,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=0": {
+    "facing=east,lid_off=false,open=true,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=false,open=true,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=1": {
+    "facing=east,lid_off=true,open=false,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=2": {
+    "facing=east,lid_off=true,open=false,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=3": {
+    "facing=east,lid_off=true,open=false,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=4": {
+    "facing=east,lid_off=true,open=false,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=5": {
+    "facing=east,lid_off=true,open=false,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=6": {
+    "facing=east,lid_off=true,open=false,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=7": {
+    "facing=east,lid_off=true,open=false,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=8": {
+    "facing=east,lid_off=true,open=false,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=9": {
+    "facing=east,lid_off=true,open=false,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=10": {
+    "facing=east,lid_off=true,open=false,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=11": {
+    "facing=east,lid_off=true,open=false,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=12": {
+    "facing=east,lid_off=true,open=false,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=13": {
+    "facing=east,lid_off=true,open=false,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=14": {
+    "facing=east,lid_off=true,open=false,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 90
     },
-    "facing=east,lid_off=true,open=false,sink=15": {
+    "facing=east,lid_off=true,open=false,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=0": {
+    "facing=east,lid_off=true,open=false,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=false,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=1": {
+    "facing=east,lid_off=true,open=true,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=2": {
+    "facing=east,lid_off=true,open=true,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=3": {
+    "facing=east,lid_off=true,open=true,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=4": {
+    "facing=east,lid_off=true,open=true,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=5": {
+    "facing=east,lid_off=true,open=true,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=6": {
+    "facing=east,lid_off=true,open=true,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=7": {
+    "facing=east,lid_off=true,open=true,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=8": {
+    "facing=east,lid_off=true,open=true,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=9": {
+    "facing=east,lid_off=true,open=true,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=10": {
+    "facing=east,lid_off=true,open=true,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=11": {
+    "facing=east,lid_off=true,open=true,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=12": {
+    "facing=east,lid_off=true,open=true,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=13": {
+    "facing=east,lid_off=true,open=true,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=14": {
+    "facing=east,lid_off=true,open=true,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 90
     },
-    "facing=east,lid_off=true,open=true,sink=15": {
+    "facing=east,lid_off=true,open=true,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
       "y": 90
     },
-    "facing=south,lid_off=false,open=false,sink=0": {
+    "facing=east,lid_off=true,open=true,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 90
+    },
+    "facing=east,lid_off=true,open=true,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
+      "y": 90
+    },
+    "facing=south,lid_off=false,open=false,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=1": {
+    "facing=south,lid_off=false,open=false,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=2": {
+    "facing=south,lid_off=false,open=false,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=3": {
+    "facing=south,lid_off=false,open=false,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=4": {
+    "facing=south,lid_off=false,open=false,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=5": {
+    "facing=south,lid_off=false,open=false,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=6": {
+    "facing=south,lid_off=false,open=false,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=7": {
+    "facing=south,lid_off=false,open=false,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=8": {
+    "facing=south,lid_off=false,open=false,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=9": {
+    "facing=south,lid_off=false,open=false,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=10": {
+    "facing=south,lid_off=false,open=false,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=11": {
+    "facing=south,lid_off=false,open=false,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=12": {
+    "facing=south,lid_off=false,open=false,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=13": {
+    "facing=south,lid_off=false,open=false,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=14": {
+    "facing=south,lid_off=false,open=false,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 180
     },
-    "facing=south,lid_off=false,open=false,sink=15": {
+    "facing=south,lid_off=false,open=false,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=0": {
+    "facing=south,lid_off=false,open=false,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=false,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=1": {
+    "facing=south,lid_off=false,open=true,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=2": {
+    "facing=south,lid_off=false,open=true,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=3": {
+    "facing=south,lid_off=false,open=true,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=4": {
+    "facing=south,lid_off=false,open=true,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=5": {
+    "facing=south,lid_off=false,open=true,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=6": {
+    "facing=south,lid_off=false,open=true,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=7": {
+    "facing=south,lid_off=false,open=true,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=8": {
+    "facing=south,lid_off=false,open=true,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=9": {
+    "facing=south,lid_off=false,open=true,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=10": {
+    "facing=south,lid_off=false,open=true,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=11": {
+    "facing=south,lid_off=false,open=true,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=12": {
+    "facing=south,lid_off=false,open=true,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=13": {
+    "facing=south,lid_off=false,open=true,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=14": {
+    "facing=south,lid_off=false,open=true,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 180
     },
-    "facing=south,lid_off=false,open=true,sink=15": {
+    "facing=south,lid_off=false,open=true,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=0": {
+    "facing=south,lid_off=false,open=true,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=false,open=true,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=1": {
+    "facing=south,lid_off=true,open=false,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=2": {
+    "facing=south,lid_off=true,open=false,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=3": {
+    "facing=south,lid_off=true,open=false,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=4": {
+    "facing=south,lid_off=true,open=false,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=5": {
+    "facing=south,lid_off=true,open=false,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=6": {
+    "facing=south,lid_off=true,open=false,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=7": {
+    "facing=south,lid_off=true,open=false,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=8": {
+    "facing=south,lid_off=true,open=false,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=9": {
+    "facing=south,lid_off=true,open=false,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=10": {
+    "facing=south,lid_off=true,open=false,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=11": {
+    "facing=south,lid_off=true,open=false,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=12": {
+    "facing=south,lid_off=true,open=false,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=13": {
+    "facing=south,lid_off=true,open=false,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=14": {
+    "facing=south,lid_off=true,open=false,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 180
     },
-    "facing=south,lid_off=true,open=false,sink=15": {
+    "facing=south,lid_off=true,open=false,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=0": {
+    "facing=south,lid_off=true,open=false,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=false,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=1": {
+    "facing=south,lid_off=true,open=true,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=2": {
+    "facing=south,lid_off=true,open=true,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=3": {
+    "facing=south,lid_off=true,open=true,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=4": {
+    "facing=south,lid_off=true,open=true,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=5": {
+    "facing=south,lid_off=true,open=true,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=6": {
+    "facing=south,lid_off=true,open=true,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=7": {
+    "facing=south,lid_off=true,open=true,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=8": {
+    "facing=south,lid_off=true,open=true,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=9": {
+    "facing=south,lid_off=true,open=true,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=10": {
+    "facing=south,lid_off=true,open=true,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=11": {
+    "facing=south,lid_off=true,open=true,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=12": {
+    "facing=south,lid_off=true,open=true,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=13": {
+    "facing=south,lid_off=true,open=true,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=14": {
+    "facing=south,lid_off=true,open=true,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 180
     },
-    "facing=south,lid_off=true,open=true,sink=15": {
+    "facing=south,lid_off=true,open=true,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
       "y": 180
     },
-    "facing=west,lid_off=false,open=false,sink=0": {
+    "facing=south,lid_off=true,open=true,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 180
+    },
+    "facing=south,lid_off=true,open=true,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
+      "y": 180
+    },
+    "facing=west,lid_off=false,open=false,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=1": {
+    "facing=west,lid_off=false,open=false,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=2": {
+    "facing=west,lid_off=false,open=false,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=3": {
+    "facing=west,lid_off=false,open=false,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=4": {
+    "facing=west,lid_off=false,open=false,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=5": {
+    "facing=west,lid_off=false,open=false,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=6": {
+    "facing=west,lid_off=false,open=false,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=7": {
+    "facing=west,lid_off=false,open=false,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=8": {
+    "facing=west,lid_off=false,open=false,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=9": {
+    "facing=west,lid_off=false,open=false,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=10": {
+    "facing=west,lid_off=false,open=false,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=11": {
+    "facing=west,lid_off=false,open=false,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=12": {
+    "facing=west,lid_off=false,open=false,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=13": {
+    "facing=west,lid_off=false,open=false,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=14": {
+    "facing=west,lid_off=false,open=false,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 270
     },
-    "facing=west,lid_off=false,open=false,sink=15": {
+    "facing=west,lid_off=false,open=false,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=0": {
+    "facing=west,lid_off=false,open=false,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=false,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=1": {
+    "facing=west,lid_off=false,open=true,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=2": {
+    "facing=west,lid_off=false,open=true,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=3": {
+    "facing=west,lid_off=false,open=true,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=4": {
+    "facing=west,lid_off=false,open=true,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=5": {
+    "facing=west,lid_off=false,open=true,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=6": {
+    "facing=west,lid_off=false,open=true,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=7": {
+    "facing=west,lid_off=false,open=true,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=8": {
+    "facing=west,lid_off=false,open=true,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=9": {
+    "facing=west,lid_off=false,open=true,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=10": {
+    "facing=west,lid_off=false,open=true,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=11": {
+    "facing=west,lid_off=false,open=true,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=12": {
+    "facing=west,lid_off=false,open=true,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=13": {
+    "facing=west,lid_off=false,open=true,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=14": {
+    "facing=west,lid_off=false,open=true,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 270
     },
-    "facing=west,lid_off=false,open=true,sink=15": {
+    "facing=west,lid_off=false,open=true,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=0": {
+    "facing=west,lid_off=false,open=true,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=false,open=true,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=1": {
+    "facing=west,lid_off=true,open=false,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=2": {
+    "facing=west,lid_off=true,open=false,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=3": {
+    "facing=west,lid_off=true,open=false,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=4": {
+    "facing=west,lid_off=true,open=false,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=5": {
+    "facing=west,lid_off=true,open=false,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=6": {
+    "facing=west,lid_off=true,open=false,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=7": {
+    "facing=west,lid_off=true,open=false,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=8": {
+    "facing=west,lid_off=true,open=false,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=9": {
+    "facing=west,lid_off=true,open=false,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=10": {
+    "facing=west,lid_off=true,open=false,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=11": {
+    "facing=west,lid_off=true,open=false,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=12": {
+    "facing=west,lid_off=true,open=false,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=13": {
+    "facing=west,lid_off=true,open=false,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=14": {
+    "facing=west,lid_off=true,open=false,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 270
     },
-    "facing=west,lid_off=true,open=false,sink=15": {
+    "facing=west,lid_off=true,open=false,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=0": {
+    "facing=west,lid_off=true,open=false,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=false,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=0,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=1": {
+    "facing=west,lid_off=true,open=true,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=1,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=2": {
+    "facing=west,lid_off=true,open=true,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=2,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=3": {
+    "facing=west,lid_off=true,open=true,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=3,style=default": {
       "model": "rice_to_meet_you:block/donabe",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=4": {
+    "facing=west,lid_off=true,open=true,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/donabe_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=4,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink4",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=5": {
+    "facing=west,lid_off=true,open=true,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink4_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink4_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink4_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=5,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink5",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=6": {
+    "facing=west,lid_off=true,open=true,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink5_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink5_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink5_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=6,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink6",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=7": {
+    "facing=west,lid_off=true,open=true,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink6_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink6_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink6_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=7,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink7",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=8": {
+    "facing=west,lid_off=true,open=true,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink7_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink7_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink7_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=8,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink8",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=9": {
+    "facing=west,lid_off=true,open=true,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink8_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink8_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink8_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=9,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink9",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=10": {
+    "facing=west,lid_off=true,open=true,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink9_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink9_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink9_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=10,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink10",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=11": {
+    "facing=west,lid_off=true,open=true,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink10_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink10_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink10_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=11,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink11",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=12": {
+    "facing=west,lid_off=true,open=true,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink11_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink11_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink11_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=12,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink12",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=13": {
+    "facing=west,lid_off=true,open=true,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink12_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink12_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink12_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=13,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink13",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=14": {
+    "facing=west,lid_off=true,open=true,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink13_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink13_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink13_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=14,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink14",
       "y": 270
     },
-    "facing=west,lid_off=true,open=true,sink=15": {
+    "facing=west,lid_off=true,open=true,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink14_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink14_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink14_cream",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=15,style=default": {
       "model": "rice_to_meet_you:block/donabe_sink15",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/donabe_sink15_black",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/donabe_sink15_vermilion",
+      "y": 270
+    },
+    "facing=west,lid_off=true,open=true,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/donabe_sink15_cream",
       "y": 270
     }
   }

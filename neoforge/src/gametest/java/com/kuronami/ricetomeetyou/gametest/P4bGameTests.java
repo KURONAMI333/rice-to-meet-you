@@ -217,9 +217,14 @@ public class P4bGameTests {
                     menu[0] + " lost the grilled takoyaki quality");
 
             Player eater = helper.makeMockPlayer(GameType.SURVIVAL);
-            check(helper, helper.getBlockState(VESSEL).useWithoutItem(helper.getLevel(), eater,
-                            hitFor(helper, VESSEL, 0)) == InteractionResult.SUCCESS,
-                    "the plate refused to serve " + menu[0]);
+            int bites = com.kuronami.ricetomeetyou.dish.DishPortions.maxPortionsOn("plate", new ItemStack(menu[0]));
+            for (int b = 0; b < bites; b++) {
+                check(helper, helper.getBlockState(VESSEL).useWithoutItem(helper.getLevel(), eater,
+                                hitFor(helper, VESSEL, 0)) == InteractionResult.SUCCESS,
+                        "the plate refused to serve " + menu[0] + " bite " + (b + 1));
+            }
+            check(helper, vessel.contents().isEmpty(),
+                    "the plate was not empty after finishing " + menu[0]);
             check(helper, helper.getBlockState(VESSEL).is(ModBlocks.PLATE.get()),
                     "the plate was removed after " + menu[0]);
         }

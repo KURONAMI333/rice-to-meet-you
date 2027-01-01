@@ -1,0 +1,10 @@
+{
+  "parent": "rice_to_meet_you:block/chawan_sink10",
+  "textures": {
+    "side": "rice_to_meet_you:block/chawan_side_vermilion",
+    "inner": "rice_to_meet_you:block/chawan_inner_vermilion",
+    "top": "rice_to_meet_you:block/chawan_top_vermilion",
+    "bottom": "rice_to_meet_you:block/chawan_bottom_vermilion",
+    "particle": "rice_to_meet_you:block/chawan_side_vermilion"
+  }
+}

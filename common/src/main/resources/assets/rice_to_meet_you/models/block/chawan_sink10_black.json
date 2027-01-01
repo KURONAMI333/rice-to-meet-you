@@ -1,0 +1,10 @@
+{
+  "parent": "rice_to_meet_you:block/chawan_sink10",
+  "textures": {
+    "side": "rice_to_meet_you:block/chawan_side_black",
+    "inner": "rice_to_meet_you:block/chawan_inner_black",
+    "top": "rice_to_meet_you:block/chawan_top_black",
+    "bottom": "rice_to_meet_you:block/chawan_bottom_black",
+    "particle": "rice_to_meet_you:block/chawan_side_black"
+  }
+}

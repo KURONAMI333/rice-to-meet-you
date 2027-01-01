@@ -1,0 +1,7 @@
+{
+  "parent": "rice_to_meet_you:block/donabe_sink10",
+  "textures": {
+    "pot": "rice_to_meet_you:block/donabe_black",
+    "particle": "rice_to_meet_you:block/donabe_black"
+  }
+}

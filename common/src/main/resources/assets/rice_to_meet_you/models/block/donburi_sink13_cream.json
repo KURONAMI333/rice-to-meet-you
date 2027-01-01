@@ -1,0 +1,10 @@
+{
+  "parent": "rice_to_meet_you:block/donburi_sink13",
+  "textures": {
+    "side": "rice_to_meet_you:block/donburi_side_cream",
+    "inner": "rice_to_meet_you:block/donburi_inner_cream",
+    "top": "rice_to_meet_you:block/donburi_top_cream",
+    "bottom": "rice_to_meet_you:block/donburi_bottom_cream",
+    "particle": "rice_to_meet_you:block/donburi_side_cream"
+  }
+}

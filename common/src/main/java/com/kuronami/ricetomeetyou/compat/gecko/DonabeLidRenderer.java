@@ -1,5 +1,8 @@
 package com.kuronami.ricetomeetyou.compat.gecko;
 
+import com.kuronami.ricetomeetyou.serving.VesselStyle;
+import java.util.EnumMap;
+
 //? if <1.21 {
 /*import com.kuronami.ricetomeetyou.compat.RL;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -81,17 +84,38 @@ public final class DonabeLidRenderer {
         return STATES.computeIfAbsent(world + "@" + pos.asLong(), key -> new LidAnimatable());
     }
 
+    private static String texturePath(VesselStyle style) {
+        if (style == null || style == VesselStyle.DEFAULT) {
+            return "textures/entity/donabe_lid.png";
+        }
+        return "textures/entity/donabe_lid_" + style.getSerializedName() + ".png";
+    }
+
     //? if <1.21 {
-    /*private static final GeoObjectRenderer<LidAnimatable> RENDERER = new GeoObjectRenderer<>(new LidModel());
+    /*private static final EnumMap<VesselStyle, GeoObjectRenderer<LidAnimatable>> RENDERERS = createRenderers();
+
+    private static EnumMap<VesselStyle, GeoObjectRenderer<LidAnimatable>> createRenderers() {
+        EnumMap<VesselStyle, GeoObjectRenderer<LidAnimatable>> map = new EnumMap<>(VesselStyle.class);
+        for (VesselStyle style : VesselStyle.values()) {
+            map.put(style, new GeoObjectRenderer<>(new LidModel(style)));
+        }
+        return map;
+    }
 
     public static void render(PoseStack poseStack, MultiBufferSource buffer, int light, float partialTick,
                               boolean open, BlockPos pos) {
+        render(poseStack, buffer, light, partialTick, open, pos, VesselStyle.DEFAULT);
+    }
+
+    public static void render(PoseStack poseStack, MultiBufferSource buffer, int light, float partialTick,
+                              boolean open, BlockPos pos, VesselStyle style) {
         LidAnimatable animatable = stateFor(pos);
         animatable.setOpen(open);
         animatable.setPartialTick(partialTick);
         poseStack.pushPose();
         poseStack.translate(0.0D, -0.51D, 0.0D);
-        RENDERER.render(poseStack, animatable, buffer, null, null, light);
+        RENDERERS.get(style == null ? VesselStyle.DEFAULT : style)
+                .render(poseStack, animatable, buffer, null, null, light);
         poseStack.popPose();
     }
 
@@ -150,6 +174,12 @@ public final class DonabeLidRenderer {
     }
 
     private static final class LidModel extends GeoModel<LidAnimatable> {
+        private final VesselStyle style;
+
+        private LidModel(VesselStyle style) {
+            this.style = style;
+        }
+
         @Override
         public ResourceLocation getModelResource(LidAnimatable animatable) {
             return RL.of("rice_to_meet_you", "geo/part/donabe_lid.geo.json");
@@ -157,7 +187,7 @@ public final class DonabeLidRenderer {
 
         @Override
         public ResourceLocation getTextureResource(LidAnimatable animatable) {
-            return RL.of("rice_to_meet_you", "textures/entity/donabe_lid.png");
+            return RL.of("rice_to_meet_you", texturePath(this.style));
         }
 
         @Override
@@ -166,16 +196,31 @@ public final class DonabeLidRenderer {
         }
     }
     *///?} else if >=1.21.11 {
-    /*private static final GeoObjectRenderer<LidAnimatable, Object, GeoRenderState> RENDERER =
-            new GeoObjectRenderer<>(new LidModel());
+    /*private static final EnumMap<VesselStyle, GeoObjectRenderer<LidAnimatable, Object, GeoRenderState>> RENDERERS =
+            createRenderers();
+
+    private static EnumMap<VesselStyle, GeoObjectRenderer<LidAnimatable, Object, GeoRenderState>> createRenderers() {
+        EnumMap<VesselStyle, GeoObjectRenderer<LidAnimatable, Object, GeoRenderState>> map =
+                new EnumMap<>(VesselStyle.class);
+        for (VesselStyle style : VesselStyle.values()) {
+            map.put(style, new GeoObjectRenderer<>(new LidModel(style)));
+        }
+        return map;
+    }
 
     public static void submit(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera,
                               int light, float partialTick, boolean open, BlockPos pos) {
+        submit(poseStack, collector, camera, light, partialTick, open, pos, VesselStyle.DEFAULT);
+    }
+
+    public static void submit(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera,
+                              int light, float partialTick, boolean open, BlockPos pos, VesselStyle style) {
         LidAnimatable animatable = stateFor(pos);
         animatable.setOpen(open);
         poseStack.pushPose();
         poseStack.translate(0.0D, -0.51D, 0.0D);
-        RENDERER.performRenderPass(animatable, null, poseStack, collector, camera, light, partialTick);
+        RENDERERS.get(style == null ? VesselStyle.DEFAULT : style)
+                .performRenderPass(animatable, null, poseStack, collector, camera, light, partialTick);
         poseStack.popPose();
     }
 
@@ -223,6 +268,12 @@ public final class DonabeLidRenderer {
     }
 
     private static final class LidModel extends GeoModel<LidAnimatable> {
+        private final VesselStyle style;
+
+        private LidModel(VesselStyle style) {
+            this.style = style;
+        }
+
         @Override
         public Identifier getModelResource(GeoRenderState state) {
             return RL.of("rice_to_meet_you", "part/donabe_lid");
@@ -230,7 +281,7 @@ public final class DonabeLidRenderer {
 
         @Override
         public Identifier getTextureResource(GeoRenderState state) {
-            return RL.of("rice_to_meet_you", "textures/entity/donabe_lid.png");
+            return RL.of("rice_to_meet_you", texturePath(this.style));
         }
 
         @Override
@@ -239,16 +290,30 @@ public final class DonabeLidRenderer {
         }
     }
     *///?} else {
-    private static final GeoObjectRenderer<LidAnimatable> RENDERER = new GeoObjectRenderer<>(new LidModel());
+    private static final EnumMap<VesselStyle, GeoObjectRenderer<LidAnimatable>> RENDERERS = createRenderers();
+
+    private static EnumMap<VesselStyle, GeoObjectRenderer<LidAnimatable>> createRenderers() {
+        EnumMap<VesselStyle, GeoObjectRenderer<LidAnimatable>> map = new EnumMap<>(VesselStyle.class);
+        for (VesselStyle style : VesselStyle.values()) {
+            map.put(style, new GeoObjectRenderer<>(new LidModel(style)));
+        }
+        return map;
+    }
 
     public static void render(PoseStack poseStack, MultiBufferSource buffer, int light, float partialTick,
                               boolean open, BlockPos pos) {
+        render(poseStack, buffer, light, partialTick, open, pos, VesselStyle.DEFAULT);
+    }
+
+    public static void render(PoseStack poseStack, MultiBufferSource buffer, int light, float partialTick,
+                              boolean open, BlockPos pos, VesselStyle style) {
         LidAnimatable animatable = stateFor(pos);
         animatable.setOpen(open);
         animatable.setPartialTick(partialTick);
         poseStack.pushPose();
         poseStack.translate(0.0D, -0.51D, 0.0D);
-        RENDERER.render(poseStack, animatable, buffer, null, null, light, partialTick);
+        RENDERERS.get(style == null ? VesselStyle.DEFAULT : style)
+                .render(poseStack, animatable, buffer, null, null, light, partialTick);
         poseStack.popPose();
     }
 
@@ -307,6 +372,12 @@ public final class DonabeLidRenderer {
     }
 
     private static final class LidModel extends GeoModel<LidAnimatable> {
+        private final VesselStyle style;
+
+        private LidModel(VesselStyle style) {
+            this.style = style;
+        }
+
         @Override
         public ResourceLocation getModelResource(LidAnimatable animatable) {
             return RL.of("rice_to_meet_you", "geo/part/donabe_lid.geo.json");
@@ -314,7 +385,7 @@ public final class DonabeLidRenderer {
 
         @Override
         public ResourceLocation getTextureResource(LidAnimatable animatable) {
-            return RL.of("rice_to_meet_you", "textures/entity/donabe_lid.png");
+            return RL.of("rice_to_meet_you", texturePath(this.style));
         }
 
         @Override

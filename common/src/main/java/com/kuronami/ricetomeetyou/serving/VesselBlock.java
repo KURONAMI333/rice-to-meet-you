@@ -369,9 +369,7 @@ public class VesselBlock extends Block implements EntityBlock {
                 && BowlAssembly.isBoiledNoodles(stack)) {
             ItemStack refilled = BowlAssembly.refill(vessel.contents().placedItems().get(0), stack);
             if (!refilled.isEmpty()) {
-                var cells = vessel.contents().cellsForPersistence();
-                cells.clear();
-                cells.put(0, refilled);
+                vessel.contents().replaceAll(refilled);
                 com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack,1, player);
                 vessel.markChanged();
                 //? if >=1.21.11 {
@@ -569,7 +567,8 @@ public class VesselBlock extends Block implements EntityBlock {
         int total = vessel.definition().grid().totalCells();
         for (int cell = 0; cell < total; cell++) {
             ItemStack stack = cells.get(cell);
-            if (stack != null && com.kuronami.ricetomeetyou.dish.DishEffects.isCatalogDish(stack)) {
+            if (stack != null && !vessel.contents().isPartiallyEaten(cell)
+                    && com.kuronami.ricetomeetyou.dish.DishEffects.isCatalogDish(stack)) {
                 return cell;
             }
         }
@@ -607,26 +606,47 @@ public class VesselBlock extends Block implements EntityBlock {
         if (Services.PLATFORM.isFakePlayer(player)) {
             return false;
         }
-        ItemStack eaten;
+        int targetCell = -1;
         if (hit != null) {
             float[] uv = uv(hit, pos, vessel.getBlockState().getValue(FACING));
-            eaten = vessel.contents().eatAt(vessel.definition().grid().cellFor(uv[0], uv[1]));
-        } else {
-            eaten = vessel.contents().eatNext();
+            targetCell = vessel.definition().grid().cellFor(uv[0], uv[1]);
         }
-        if (eaten.isEmpty()) {
+        ItemStack peeked = targetCell >= 0
+                ? vessel.contents().peekAt(targetCell)
+                : vessel.contents().peekNext();
+        if (peeked.isEmpty()) {
             return false;
         }
-        if (!isEdible(eaten)) {
+        if (!isEdible(peeked)) {
+            ItemStack removed = targetCell >= 0
+                    ? vessel.contents().eatAt(targetCell)
+                    : vessel.contents().eatNext();
             // 注いだ熱湯（注いだ時点で空瓶を返却済み）やラーメンの残汁はアイテムとして返さず器から空けるだけにする。
-            if (!MatchaMixing.isHotWater(eaten) && !BowlAssembly.isBroth(eaten)) {
-                give(player, eaten);
+            if (!MatchaMixing.isHotWater(removed) && !BowlAssembly.isBroth(removed)) {
+                give(player, removed);
             }
             vessel.markChanged();
             return true;
         }
+        VesselContents.BiteResult result = targetCell >= 0
+                ? vessel.contents().biteAt(targetCell)
+                : vessel.contents().biteNext();
+        if (result.isEmpty()) {
+            return false;
+        }
+        ItemStack eaten = result.eaten();
         DishEffects.apply(eaten, player);
-        // 器から食べた分の満腹度。料理は手に持って食べる時と同じ食物成分（DishFood）、バニラの食べ物はその成分。
+        applyPortionFood(player, eaten, result);
+        playEatFeedback(level, pos, vessel, eaten, hit);
+        if (result.finished() && BowlAssembly.isRamen(eaten)) {
+            vessel.contents().replaceAll(BowlAssembly.brothRemnant(eaten));
+        }
+        vessel.markChanged();
+        return true;
+    }
+
+    /** 複数回食べ分け時の満腹度・サチュレーションを食数に応じて案分回復する。 */
+    private static void applyPortionFood(Player player, ItemStack eaten, VesselContents.BiteResult result) {
         //? if >=1.21 {
         net.minecraft.world.food.FoodProperties food = eaten.get(net.minecraft.core.component.DataComponents.FOOD);
         //?} else {
@@ -635,23 +655,33 @@ public class VesselBlock extends Block implements EntityBlock {
         if (food == null && DishEffects.isCatalogDish(eaten)) {
             food = com.kuronami.ricetomeetyou.dish.DishFood.PROPERTIES;
         }
-        if (food != null) {
+        if (food == null) {
+            return;
+        }
+        int max = result.maxPortions();
+        if (max <= 1) {
             //? if >=1.21 {
             player.getFoodData().eat(food);
             //?} else {
             /*player.getFoodData().eat(food.getNutrition(), food.getSaturationModifier());
             *///?}
+            return;
         }
-        playEatFeedback(level, pos, vessel, eaten, hit);
-        vessel.markChanged();
-        if (BowlAssembly.isRamen(eaten)) {
-            var cells = vessel.contents().cellsForPersistence();
-            cells.clear();
-            cells.put(0, BowlAssembly.brothRemnant(eaten));
-            vessel.markChanged();
-            return true;
+        //? if >=1.21 {
+        int fullNutrition = food.nutrition();
+        float fullSaturation = food.saturation();
+        float saturationModifier = fullNutrition > 0 ? fullSaturation / (fullNutrition * 2.0F) : 0.0F;
+        //?} else {
+        /*int fullNutrition = food.getNutrition();
+        float saturationModifier = food.getSaturationModifier();
+        *///?}
+        int biteIndex = max - result.remainingAfter();
+        int prevCum = Math.round(fullNutrition * (biteIndex - 1) / (float) max);
+        int currCum = Math.round(fullNutrition * biteIndex / (float) max);
+        int portionNutrition = Math.max(0, currCum - prevCum);
+        if (portionNutrition > 0) {
+            player.getFoodData().eat(portionNutrition, saturationModifier);
         }
-        return true;
     }
 
     /** 食べた手応え。音と、食べた物の粒（特上はさらに輝き）を出す。 */
@@ -710,7 +740,7 @@ public class VesselBlock extends Block implements EntityBlock {
         float[] uv = uv(hit, pos, vessel.getBlockState().getValue(FACING));
         int cell = vessel.definition().grid().cellFor(uv[0], uv[1]);
         ItemStack taken = vessel.getBlockState().getBlock() instanceof DonabeBlock
-                ? vessel.contents().eatAt(cell)
+                ? (vessel.contents().isPartiallyEaten(cell) ? ItemStack.EMPTY : vessel.contents().eatAt(cell))
                 : vessel.contents().take(cell);
         if (taken.isEmpty()) {
             return false;

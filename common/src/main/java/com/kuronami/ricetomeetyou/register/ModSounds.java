@@ -73,6 +73,7 @@ public final class ModSounds {
     public static final RegistryHolder<SoundEvent> HANDWORK_POUND_NEEDLE = handWork("handwork_pound_needle");
     public static final RegistryHolder<SoundEvent> HANDWORK_POUND_COMPLETE = handWork("handwork_pound_complete");
     public static final RegistryHolder<SoundEvent> FRY_SIZZLE = handWork("fry_sizzle");
+    public static final RegistryHolder<SoundEvent> FRY_DROP = handWork("fry_drop");
     public static final RegistryHolder<SoundEvent> POT_SIMMER = handWork("pot_simmer");
     public static final RegistryHolder<SoundEvent> HYOSHIGI_COMPLETE = handWork("hyoshigi_complete");
     public static final RegistryHolder<SoundEvent> DONABE_LID_OPEN = handWork("donabe_lid_open");

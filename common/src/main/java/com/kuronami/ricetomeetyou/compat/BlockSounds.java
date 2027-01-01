@@ -60,6 +60,33 @@ public final class BlockSounds {
         //?}
     }
 
+    public static void playStonePlace(Level level, BlockPos pos, float volume, float pitch) {
+        //? if >=26.4 {
+        /*SoundEvents.STONE.placeSound().ifPresent(sound ->
+                level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, pitch));
+        *///?} else {
+        level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, volume, pitch);
+        //?}
+    }
+
+    public static void playGlassHit(Level level, BlockPos pos, float volume, float pitch) {
+        //? if >=26.4 {
+        /*SoundEvents.GLASS.hitSound().ifPresent(sound ->
+                level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, pitch));
+        *///?} else {
+        level.playSound(null, pos, SoundEvents.GLASS_HIT, SoundSource.BLOCKS, volume, pitch);
+        //?}
+    }
+
+    public static void playWoodPlace(Level level, BlockPos pos, float volume, float pitch) {
+        //? if >=26.4 {
+        /*SoundEvents.WOOD.placeSound().ifPresent(sound ->
+                level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, pitch));
+        *///?} else {
+        level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, volume, pitch);
+        //?}
+    }
+
     private BlockSounds() {
     }
 }

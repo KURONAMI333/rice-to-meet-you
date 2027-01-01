@@ -1,0 +1,10 @@
+{
+  "parent": "rice_to_meet_you:block/donburi_sink6",
+  "textures": {
+    "side": "rice_to_meet_you:block/donburi_side_vermilion",
+    "inner": "rice_to_meet_you:block/donburi_inner_vermilion",
+    "top": "rice_to_meet_you:block/donburi_top_vermilion",
+    "bottom": "rice_to_meet_you:block/donburi_bottom_vermilion",
+    "particle": "rice_to_meet_you:block/donburi_side_vermilion"
+  }
+}

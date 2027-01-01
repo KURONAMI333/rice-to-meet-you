@@ -1,0 +1,9 @@
+{
+  "parent": "rice_to_meet_you:block/plate_sink13",
+  "textures": {
+    "top": "rice_to_meet_you:block/plate_top_cream",
+    "side": "rice_to_meet_you:block/plate_side_cream",
+    "bottom": "rice_to_meet_you:block/plate_bottom_cream",
+    "particle": "rice_to_meet_you:block/plate_top_cream"
+  }
+}

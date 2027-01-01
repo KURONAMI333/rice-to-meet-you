@@ -5,9 +5,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.ToIntFunction;
 
 import com.kuronami.ricetomeetyou.dish.BowlAssembly;
 import com.kuronami.ricetomeetyou.dish.DishEffects;
+import com.kuronami.ricetomeetyou.dish.DishPortions;
 import com.kuronami.ricetomeetyou.prep.SashimiRules;
 import com.kuronami.ricetomeetyou.register.ModItems;
 
@@ -15,17 +17,33 @@ import net.minecraft.world.item.ItemStack;
 
 public final class VesselContents {
 
+    public record BiteResult(ItemStack eaten, int maxPortions, int remainingAfter, boolean finished) {
+        public static final BiteResult EMPTY = new BiteResult(ItemStack.EMPTY, 0, 0, false);
+
+        public boolean isEmpty() {
+            return this.eaten.isEmpty();
+        }
+    }
+
     private final VesselDefinition definition;
     private final Function<ItemStack, String> idResolver;
+    private final ToIntFunction<ItemStack> portionResolver;
     private final Map<Integer, ItemStack> placed = new HashMap<>();
+    private final Map<Integer, Integer> bitesLeft = new HashMap<>();
 
     public VesselContents(VesselDefinition definition) {
-        this(definition, VesselContents::idOf);
+        this(definition, VesselContents::idOf, stack -> DishPortions.maxPortionsOn(definition.id(), stack));
     }
 
     VesselContents(VesselDefinition definition, Function<ItemStack, String> idResolver) {
+        this(definition, idResolver, stack -> DishPortions.maxPortionsOn(definition.id(), idResolver.apply(stack)));
+    }
+
+    VesselContents(VesselDefinition definition, Function<ItemStack, String> idResolver,
+                   ToIntFunction<ItemStack> portionResolver) {
         this.definition = definition;
         this.idResolver = idResolver;
+        this.portionResolver = portionResolver;
     }
 
     public boolean place(float u, float v, ItemStack stack) {
@@ -60,6 +78,7 @@ public final class VesselContents {
                 }
             }
         }
+        this.bitesLeft.remove(cell);
         this.placed.put(cell, stack.copy());
         return true;
     }
@@ -101,6 +120,9 @@ public final class VesselContents {
         }
         if (!isSingleBowlVessel() || this.placed.isEmpty()) {
             return true;
+        }
+        if (hasAnyPartiallyEaten()) {
+            return false;
         }
         boolean hasFinishedDish = false;
         boolean hasVariableBowl = false;
@@ -146,27 +168,113 @@ public final class VesselContents {
         return BowlAssembly.canonicalPartId(stack);
     }
 
+    public int maxPortions(int cell) {
+        ItemStack stack = this.placed.get(cell);
+        if (stack == null || stack.isEmpty()) {
+            return 0;
+        }
+        return Math.max(1, this.portionResolver.applyAsInt(stack));
+    }
+
+    public int bitesRemaining(int cell) {
+        ItemStack stack = this.placed.get(cell);
+        if (stack == null || stack.isEmpty()) {
+            return 0;
+        }
+        int max = maxPortions(cell);
+        Integer recorded = this.bitesLeft.get(cell);
+        if (recorded == null) {
+            return max;
+        }
+        return Math.max(1, Math.min(max, recorded));
+    }
+
+    public boolean isPartiallyEaten(int cell) {
+        ItemStack stack = this.placed.get(cell);
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        return bitesRemaining(cell) < maxPortions(cell);
+    }
+
+    private boolean hasAnyPartiallyEaten() {
+        for (int cell : this.placed.keySet()) {
+            if (isPartiallyEaten(cell)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public Map<Integer, Integer> bitesForPersistence() {
+        return this.bitesLeft;
+    }
+
+    public void setBitesRemaining(int cell, int remaining) {
+        if (!this.placed.containsKey(cell)) {
+            return;
+        }
+        int max = maxPortions(cell);
+        if (remaining >= max) {
+            this.bitesLeft.remove(cell);
+        } else {
+            this.bitesLeft.put(cell, Math.max(1, remaining));
+        }
+    }
+
     public ItemStack take(int cell) {
+        if (isPartiallyEaten(cell)) {
+            return ItemStack.EMPTY;
+        }
+        this.bitesLeft.remove(cell);
         ItemStack stack = this.placed.remove(cell);
         return stack == null ? ItemStack.EMPTY : stack;
     }
 
+    public ItemStack peekNext() {
+        int cell = nextCell();
+        return cell < 0 ? ItemStack.EMPTY : this.placed.get(cell);
+    }
+
+    public ItemStack peekAt(int cell) {
+        int target = targetCellFor(cell);
+        return target < 0 ? ItemStack.EMPTY : this.placed.get(target);
+    }
+
+    public BiteResult biteNext() {
+        int cell = nextCell();
+        return cell < 0 ? BiteResult.EMPTY : biteCell(cell);
+    }
+
+    public BiteResult biteAt(int cell) {
+        int target = targetCellFor(cell);
+        return target < 0 ? BiteResult.EMPTY : biteCell(target);
+    }
+
+    private BiteResult biteCell(int cell) {
+        ItemStack stack = this.placed.get(cell);
+        if (stack == null || stack.isEmpty()) {
+            return BiteResult.EMPTY;
+        }
+        int max = maxPortions(cell);
+        int remaining = bitesRemaining(cell);
+        if (remaining <= 1) {
+            this.placed.remove(cell);
+            this.bitesLeft.remove(cell);
+            return new BiteResult(stack, max, 0, true);
+        }
+        int nextRemaining = remaining - 1;
+        this.bitesLeft.put(cell, nextRemaining);
+        return new BiteResult(stack.copy(), max, nextRemaining, false);
+    }
+
     public ItemStack eatNext() {
-        if (this.placed.isEmpty()) {
+        int cell = nextCell();
+        if (cell < 0) {
             return ItemStack.EMPTY;
         }
-        if (this.definition.isStacking()) {
-            int highest = Integer.MIN_VALUE;
-            for (int cell : this.placed.keySet()) {
-                highest = Math.max(highest, cell);
-            }
-            return this.placed.remove(highest);
-        }
-        int lowest = Integer.MAX_VALUE;
-        for (int cell : this.placed.keySet()) {
-            lowest = Math.min(lowest, cell);
-        }
-        return this.placed.remove(lowest);
+        this.bitesLeft.remove(cell);
+        return this.placed.remove(cell);
     }
 
     /**
@@ -174,15 +282,41 @@ public final class VesselContents {
      * 空なら置かれている升目のうちグリッド上の距離が一番近いもの（同距離は小さい升番号）を取る。
      */
     public ItemStack eatAt(int cell) {
-        if (this.placed.isEmpty()) {
+        int target = targetCellFor(cell);
+        if (target < 0) {
             return ItemStack.EMPTY;
         }
-        if (this.definition.isStacking()) {
-            return eatNext();
+        this.bitesLeft.remove(target);
+        return this.placed.remove(target);
+    }
+
+    private int nextCell() {
+        if (this.placed.isEmpty()) {
+            return -1;
         }
-        ItemStack exact = this.placed.remove(cell);
-        if (exact != null) {
-            return exact;
+        if (this.definition.isStacking()) {
+            int highest = Integer.MIN_VALUE;
+            for (int cell : this.placed.keySet()) {
+                highest = Math.max(highest, cell);
+            }
+            return highest;
+        }
+        int lowest = Integer.MAX_VALUE;
+        for (int cell : this.placed.keySet()) {
+            lowest = Math.min(lowest, cell);
+        }
+        return lowest;
+    }
+
+    private int targetCellFor(int cell) {
+        if (this.placed.isEmpty()) {
+            return -1;
+        }
+        if (this.definition.isStacking()) {
+            return nextCell();
+        }
+        if (this.placed.containsKey(cell)) {
+            return cell;
         }
         PlacementGrid grid = this.definition.grid();
         int targetColumn = cell % grid.columns();
@@ -199,7 +333,7 @@ public final class VesselContents {
                 nearest = candidate;
             }
         }
-        return nearest < 0 ? ItemStack.EMPTY : this.placed.remove(nearest);
+        return nearest;
     }
 
     public boolean isEmpty() {
@@ -222,6 +356,7 @@ public final class VesselContents {
 
     public void replaceAll(ItemStack stack) {
         this.placed.clear();
+        this.bitesLeft.clear();
         if (!stack.isEmpty()) {
             this.placed.put(0, stack.copy());
         }

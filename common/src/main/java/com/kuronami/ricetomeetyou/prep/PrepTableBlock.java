@@ -781,15 +781,7 @@ public class PrepTableBlock extends Block implements EntityBlock, TableSurfaceBl
     }
 
     private static void giveToPlayer(Player player, ItemStack stack) {
-        if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        } else if (!player.getInventory().add(stack)) {
-            //? if >=1.21.11 {
-            /*player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
-            *///?} else {
-            player.drop(stack, false);
-            //?}
-        }
+        com.kuronami.ricetomeetyou.compat.PlayerInventoryHelper.give(player, stack);
     }
 
     //? if <1.21.11 {

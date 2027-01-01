@@ -1,6 +1,9 @@
 package com.kuronami.ricetomeetyou.jade;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.serving.ServingVesselBlockEntity;
@@ -34,6 +37,11 @@ public final class VesselJadeProvider implements IServerDataProvider<BlockAccess
     //?}
     private static final String GROUP_COUNT = "washokuVesselGroupCount";
     private static final String GROUP_PREFIX = "washokuVesselGroup";
+    private static final String REMAINING_SUFFIX = "Rem";
+    private static final String MAX_SUFFIX = "Max";
+
+    private record Entry(ItemStack stack, int count, int remaining, int max) {
+    }
 
     private VesselJadeProvider() {
     }
@@ -62,14 +70,40 @@ public final class VesselJadeProvider implements IServerDataProvider<BlockAccess
             return;
         }
         HolderLookup.Provider registries = accessor.getLevel().registryAccess();
-        List<VesselContentsAggregation.Group> groups = VesselContentsAggregation.aggregate(vessel.contents().placedItems());
-        for (int i = 0; i < groups.size(); i++) {
-            VesselContentsAggregation.Group group = groups.get(i);
-            JadeStacks.put(data, GROUP_PREFIX + i, group.stack().copyWithCount(group.count()), registries);
+        List<Entry> entries = collectEntries(vessel);
+        for (int i = 0; i < entries.size(); i++) {
+            Entry entry = entries.get(i);
+            JadeStacks.put(data, GROUP_PREFIX + i, entry.stack().copyWithCount(entry.count()), registries);
+            if (entry.max() > 1) {
+                data.putInt(GROUP_PREFIX + i + REMAINING_SUFFIX, entry.remaining());
+                data.putInt(GROUP_PREFIX + i + MAX_SUFFIX, entry.max());
+            }
         }
-        data.putInt(GROUP_COUNT, groups.size());
+        data.putInt(GROUP_COUNT, entries.size());
         data.remove("minecraft:item_storage");
         data.remove("JadeItemStorage");
+    }
+
+    private static List<Entry> collectEntries(ServingVesselBlockEntity vessel) {
+        List<Entry> result = new ArrayList<>();
+        List<ItemStack> singlePortions = new ArrayList<>();
+        for (Map.Entry<Integer, ItemStack> cell : new TreeMap<>(vessel.contents().cellsForPersistence()).entrySet()) {
+            ItemStack stack = cell.getValue();
+            if (stack == null || stack.isEmpty()) {
+                continue;
+            }
+            int max = vessel.contents().maxPortions(cell.getKey());
+            if (max > 1) {
+                int rem = vessel.contents().bitesRemaining(cell.getKey());
+                result.add(new Entry(stack.copyWithCount(1), 1, rem, max));
+            } else {
+                singlePortions.add(stack);
+            }
+        }
+        for (VesselContentsAggregation.Group group : VesselContentsAggregation.aggregate(singlePortions)) {
+            result.add(new Entry(group.stack(), group.count(), 1, 1));
+        }
+        return result;
     }
 
     @Override
@@ -81,6 +115,24 @@ public final class VesselJadeProvider implements IServerDataProvider<BlockAccess
         int groupCount = data.getInt(GROUP_COUNT);
         //?}
         if (groupCount <= 0) {
+            if (accessor.getBlockEntity() instanceof ServingVesselBlockEntity vessel) {
+                List<Entry> fallback = collectEntries(vessel);
+                if (!fallback.isEmpty()) {
+                    //? if >=1.21.11 {
+                    /* tooltip.remove(Identifier.fromNamespaceAndPath("minecraft", "item_storage"));
+                    *///?} else {
+                    tooltip.remove(ResourceLocation.fromNamespaceAndPath("minecraft", "item_storage"));
+                    //?}
+                    for (Entry entry : fallback) {
+                        if (entry.max() > 1) {
+                            tooltip.add(Component.translatable("jade.rice_to_meet_you.portions",
+                                    JadeStacks.name(entry.stack()), entry.remaining(), entry.max()));
+                        } else {
+                            tooltip.add(JadeStacks.withCount(JadeStacks.name(entry.stack()), entry.count()));
+                        }
+                    }
+                }
+            }
             return;
         }
         data.remove("minecraft:item_storage");
@@ -96,7 +148,19 @@ public final class VesselJadeProvider implements IServerDataProvider<BlockAccess
             if (stack.isEmpty()) {
                 continue;
             }
-            tooltip.add(JadeStacks.withCount(JadeStacks.name(stack), stack.getCount()));
+            //? if >=26.1 {
+            /* int rem = data.getIntOr(GROUP_PREFIX + i + REMAINING_SUFFIX, 0);
+            int max = data.getIntOr(GROUP_PREFIX + i + MAX_SUFFIX, 0);
+            *///?} else {
+            int rem = data.getInt(GROUP_PREFIX + i + REMAINING_SUFFIX);
+            int max = data.getInt(GROUP_PREFIX + i + MAX_SUFFIX);
+            //?}
+            if (max > 1) {
+                tooltip.add(Component.translatable("jade.rice_to_meet_you.portions",
+                        JadeStacks.name(stack), rem, max));
+            } else {
+                tooltip.add(JadeStacks.withCount(JadeStacks.name(stack), stack.getCount()));
+            }
         }
     }
 }

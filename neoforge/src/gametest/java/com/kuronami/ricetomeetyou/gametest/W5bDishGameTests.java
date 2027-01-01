@@ -643,9 +643,17 @@ public class W5bDishGameTests {
     }
 
     private static void eat(GameTestHelper helper) {
+        VesselBlockEntity v = vessel(helper);
+        int bites = 1;
+        if (v != null && !v.contents().placedItems().isEmpty()) {
+            bites = Math.max(1, com.kuronami.ricetomeetyou.dish.DishPortions.maxPortionsOn(
+                    v.definition().id(), v.contents().placedItems().get(0)));
+        }
         Player player = player(helper);
-        check(helper, helper.getBlockState(VESSEL).useWithoutItem(helper.getLevel(), player, hit(helper))
-                == InteractionResult.SUCCESS, "the bowl refused to serve a dish");
+        for (int b = 0; b < bites; b++) {
+            check(helper, helper.getBlockState(VESSEL).useWithoutItem(helper.getLevel(), player, hit(helper))
+                    == InteractionResult.SUCCESS, "the bowl refused to serve a dish on bite " + (b + 1));
+        }
     }
 
     private static DeviceBlockEntity ikaShiozukeBarrel(GameTestHelper helper) {

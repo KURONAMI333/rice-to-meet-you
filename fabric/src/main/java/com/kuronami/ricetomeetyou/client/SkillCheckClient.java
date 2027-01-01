@@ -736,16 +736,27 @@ public final class SkillCheckClient {
         if (fillW > 0) {
             blitAtlas(g, trackX + 1, plateY + 12, 152, 50, fillW, 12);
         }
+        float dist = Math.abs(game.releaseLandingPos() - game.zoneCenter());
+        boolean inGood = game.isHolding() && dist <= game.zoneHalfWidth();
+        boolean inGreat = game.isHolding() && dist <= game.greatHalfWidth();
         int zMin = trackX + Math.max(1, Math.round((game.zoneCenter() - game.zoneHalfWidth()) * TRACK_W));
         int zMax = trackX + Math.min(99, Math.round((game.zoneCenter() + game.zoneHalfWidth()) * TRACK_W));
         int gMin = trackX + Math.max(1, Math.round((game.zoneCenter() - game.greatHalfWidth()) * TRACK_W));
         int gMax = trackX + Math.min(99, Math.round((game.zoneCenter() + game.greatHalfWidth()) * TRACK_W));
-        g.fill(zMin, plateY + 10, zMax, plateY + 12, 0xFFE6A23C);
-        g.fill(zMin, plateY + 24, zMax, plateY + 26, 0xFFE6A23C);
-        g.fill(gMin, plateY + 10, gMax, plateY + 26, 0x66FFF1A0);
+        if (inGood) {
+            g.fill(zMin - 1, plateY + 9, zMax + 1, plateY + 27, inGreat ? 0x66FFF4A8 : 0x44FFD866);
+        }
+        int bracketCol = inGreat ? 0xFFFFF8B8 : (inGood ? 0xFFFFD859 : 0xFFE6A23C);
+        int coreCol = inGreat ? 0xCCFFFFD4 : (inGood ? 0x99FFF1A0 : 0x66FFF1A0);
+        g.fill(zMin, plateY + 10, zMax, plateY + 12, bracketCol);
+        g.fill(zMin, plateY + 24, zMax, plateY + 26, bracketCol);
+        g.fill(gMin, plateY + 10, gMax, plateY + 26, coreCol);
         int landX = trackX + Math.round(Math.max(0.0F, Math.min(1.0F, game.releaseLandingPos())) * TRACK_W);
-        g.fill(landX - 1, plateY + 12, landX + 1, plateY + 24, 0x99FFFFFF);
+        g.fill(landX - 1, plateY + 12, landX + 1, plateY + 24, inGood ? 0xFFFFFFFF : 0x99FFFFFF);
         int cx = trackX + Math.round(Math.max(0.0F, Math.min(1.0F, game.cursorPos())) * TRACK_W);
+        if (inGood) {
+            g.fill(cx - 3, plateY + 8, cx + 4, plateY + 28, inGreat ? 0x88FFF8B8 : 0x55FFE47A);
+        }
         blitAtlas(g, cx - 2, plateY + 9, 176, 80, 5, 18);
     }
 

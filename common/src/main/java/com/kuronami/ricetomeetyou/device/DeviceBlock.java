@@ -4,6 +4,7 @@ import com.kuronami.ricetomeetyou.platform.Services;
 import com.kuronami.ricetomeetyou.register.ModBlockEntities;
 import com.kuronami.ricetomeetyou.register.ModItems;
 import com.kuronami.ricetomeetyou.register.ModParticles;
+import com.kuronami.ricetomeetyou.register.ModSounds;
 
 import com.kuronami.ricetomeetyou.compat.BlockSounds;
 import net.minecraft.core.BlockPos;
@@ -267,18 +268,19 @@ public class DeviceBlock extends Block implements EntityBlock {
             //?}
         }
         if (!stack.isEmpty() && !stack.is(Items.BUCKET) && device.acceptsPlayerInput(stack)) {
-            int slot = DeviceBlockEntity.INPUT_A;
-            while (slot < DeviceBlockEntity.OUTPUT && !device.stackInSlot(slot).isEmpty()) {
-                slot++;
-            }
-            if (slot >= DeviceBlockEntity.OUTPUT) {
-                slot = DeviceBlockEntity.INPUT_A;
-            }
-            ItemStack remainder = device.insertItem(slot, stack, false);
-            if (remainder.getCount() != stack.getCount()) {
-                player.setItemInHand(hand, remainder);
+            int slot = selectInputSlot(device, stack);
+            // 通常右クリックは1個ずつ投入、しゃがみ右クリックはスタックまとめて投入（KURA-055）。
+            ItemStack toInsert = player.isCrouching() ? stack : stack.copyWithCount(1);
+            ItemStack remainder = device.insertItem(slot, toInsert, false);
+            int inserted = toInsert.getCount() - remainder.getCount();
+            if (inserted > 0) {
+                if (player.isCrouching()) {
+                    player.setItemInHand(hand, remainder);
+                } else {
+                    com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack, inserted, player);
+                }
                 if (!level.isClientSide()) {
-                    level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    playInputSound(level, pos, device);
                 }
                 //? if >=1.21.11 {
                 /* return InteractionResult.SUCCESS;
@@ -390,6 +392,71 @@ public class DeviceBlock extends Block implements EntityBlock {
         *///?}
     }
 
+    private static int selectInputSlot(DeviceBlockEntity device, ItemStack stack) {
+        // 既に同じ食材が入っている空きのあるスロットがあればそこへ積む（1個ずつ投入でも別枠を汚さない）。
+        for (int slot = DeviceBlockEntity.INPUT_A; slot < DeviceBlockEntity.OUTPUT; slot++) {
+            ItemStack existing = device.stackInSlot(slot);
+            if (!existing.isEmpty()
+                    && existing.getCount() < Math.min(64, stack.getMaxStackSize())
+                    && com.kuronami.ricetomeetyou.compat.ItemStacks.same(existing, stack)) {
+                return slot;
+            }
+        }
+        for (int slot = DeviceBlockEntity.INPUT_A; slot < DeviceBlockEntity.OUTPUT; slot++) {
+            if (device.stackInSlot(slot).isEmpty()) {
+                return slot;
+            }
+        }
+        return DeviceBlockEntity.INPUT_A;
+    }
+
+    private void playInputSound(Level level, BlockPos pos, DeviceBlockEntity device) {
+        RandomSource rand = level.getRandom();
+        switch (this.kind) {
+            case FRYER -> {
+                if (device.fluidAmount() > 0 && DeviceBlockEntity.OIL_ID.equals(device.fluidId())
+                        && device.isHeated()) {
+                    level.playSound(null, pos, ModSounds.FRY_DROP.get(), SoundSource.BLOCKS,
+                            0.95F, 0.96F + rand.nextFloat() * 0.10F);
+                    if (level instanceof ServerLevel serverLevel) {
+                        serverLevel.sendParticles(ModParticles.WASHOKU_OIL_SPARK.get(),
+                                pos.getX() + 0.5D, pos.getY() + 0.55D, pos.getZ() + 0.5D,
+                                6, 0.18D, 0.10D, 0.18D, 0.03D);
+                    }
+                } else {
+                    level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 1.0F);
+                }
+            }
+            case PAN, GRILL, TAKOYAKI_PLATE, TAIYAKI_MOLD -> {
+                if (device.isHeated()) {
+                    level.playSound(null, pos, ModSounds.FRY_DROP.get(), SoundSource.BLOCKS,
+                            0.78F, 1.18F + rand.nextFloat() * 0.10F);
+                } else {
+                    level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 1.0F);
+                }
+            }
+            case POT, KAMA -> {
+                if (device.waterAmount() > 0) {
+                    level.playSound(null, pos, SoundEvents.PLAYER_SPLASH, SoundSource.BLOCKS,
+                            0.45F, 1.32F + rand.nextFloat() * 0.12F);
+                } else {
+                    level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 1.0F);
+                }
+            }
+            case STEAMER -> {
+                if (device.isHeated()) {
+                    level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS,
+                            0.26F, 1.55F + rand.nextFloat() * 0.10F);
+                } else {
+                    level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 1.0F);
+                }
+            }
+            case STONE_MILL, MORTAR -> BlockSounds.playStonePlace(level, pos, 0.45F, 1.15F);
+            case KAKIGORI_SHAVER -> BlockSounds.playGlassHit(level, pos, 0.45F, 1.25F);
+            case SUSHI_OKE, SHIKOMI_DARU, DRYING_BASKET -> BlockSounds.playWoodPlace(level, pos, 0.45F, 1.15F);
+        }
+    }
+
     private static int retrievalSlot(DeviceBlockEntity device) {
         for (int slot = DeviceBlockEntity.INPUT_C; slot >= DeviceBlockEntity.INPUT_A; slot--) {
             if (!device.stackInSlot(slot).isEmpty()) {
@@ -400,15 +467,7 @@ public class DeviceBlock extends Block implements EntityBlock {
     }
 
     private static void giveToPlayer(Player player, ItemStack stack) {
-        if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        } else if (!player.getInventory().add(stack)) {
-            //? if >=1.21.11 {
-            /*player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
-            *///?} else {
-            player.drop(stack, false);
-            //?}
-        }
+        com.kuronami.ricetomeetyou.compat.PlayerInventoryHelper.give(player, stack);
     }
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {

@@ -25,6 +25,7 @@ import com.kuronami.ricetomeetyou.furniture.ZabutonBlock;
 import com.kuronami.ricetomeetyou.furniture.ZatakuBlock;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.platform.registry.RegistryHolder;
+import com.kuronami.ricetomeetyou.serving.StyledVesselBlock;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
 import com.kuronami.ricetomeetyou.serving.DonabeBlock;
 import com.kuronami.ricetomeetyou.serving.VesselCatalog;
@@ -97,13 +98,13 @@ public final class ModBlocks {
     public static final RegistryHolder<Block> TAIYAKI_MOLD =
             BLOCKS.register("taiyaki_mold", () -> new DeviceBlock(DeviceKind.TAIYAKI_MOLD));
     public static final RegistryHolder<Block> SUSHI_GETA =
-            BLOCKS.register("sushi_geta", () -> new VesselBlock(VesselCatalog.SUSHI_GETA));
+            BLOCKS.register("sushi_geta", () -> new StyledVesselBlock(VesselCatalog.SUSHI_GETA));
     public static final RegistryHolder<Block> PLATE =
-            BLOCKS.register("plate", () -> new VesselBlock(VesselCatalog.PLATE));
+            BLOCKS.register("plate", () -> new StyledVesselBlock(VesselCatalog.PLATE));
     public static final RegistryHolder<Block> DONBURI =
-            BLOCKS.register("donburi", () -> new VesselBlock(VesselCatalog.DONBURI));
+            BLOCKS.register("donburi", () -> new StyledVesselBlock(VesselCatalog.DONBURI));
     public static final RegistryHolder<Block> CHAWAN =
-            BLOCKS.register("chawan", () -> new VesselBlock(VesselCatalog.CHAWAN));
+            BLOCKS.register("chawan", () -> new StyledVesselBlock(VesselCatalog.CHAWAN));
     public static final RegistryHolder<Block> ISSHOBIN =
             BLOCKS.register("isshobin", () -> new VesselBlock(VesselCatalog.ISSHOBIN));
     public static final RegistryHolder<Block> SANPOU =

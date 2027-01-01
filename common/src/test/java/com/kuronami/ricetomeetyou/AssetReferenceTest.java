@@ -149,11 +149,11 @@ class AssetReferenceTest {
         Path root = commonRoot();
         String tab = new String(Files.readAllBytes(root.resolve(
                 "src/main/java/com/kuronami/ricetomeetyou/register/ModCreativeTab.java")), StandardCharsets.UTF_8);
-        assertTrue(tab.contains("registerTab(\"main\", \"itemGroup." + MODID + ".kitchen\""),
+        assertTrue(tab.contains("registerTab(\"a_kitchen\", \"itemGroup." + MODID + ".kitchen\""),
                 () -> "missing main creative tab registration");
-        assertTrue(tab.contains("registerTab(\"dishes\", \"itemGroup." + MODID + ".dishes\""),
+        assertTrue(tab.contains("registerTab(\"b_dishes\", \"itemGroup." + MODID + ".dishes\""),
                 () -> "missing dishes creative tab registration");
-        assertTrue(tab.contains("registerTab(\"ingredients\", \"itemGroup." + MODID + ".ingredients\""),
+        assertTrue(tab.contains("registerTab(\"c_ingredients\", \"itemGroup." + MODID + ".ingredients\""),
                 () -> "missing ingredients creative tab registration");
         assertTrue(tab.contains("orderedItemsForTab(") && tab.contains("CreativeTabOrder.orderedItemsForTab("),
                 () -> "tabs must route every item through CreativeTabOrder.orderedItemsForTab");

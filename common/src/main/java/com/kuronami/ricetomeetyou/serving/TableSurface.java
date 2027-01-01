@@ -101,20 +101,12 @@ public final class TableSurface {
         if (vessel == null) {
             return;
         }
-        Block.popResource(level, pos.above(), new ItemStack(vessel.getBlockState().getBlock().asItem()));
+        Block.popResource(level, pos.above(), VesselStyle.styledStack(vessel.getBlockState()));
         level.destroyBlock(pos.above(), false);
     }
 
     private static void give(Player player, ItemStack stack) {
-        if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        } else if (!player.getInventory().add(stack)) {
-            //? if >=1.21.11 {
-            /*player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
-            *///?} else {
-            player.drop(stack, false);
-            //?}
-        }
+        com.kuronami.ricetomeetyou.compat.PlayerInventoryHelper.give(player, stack);
     }
 
     /** 天板ブロックの右クリック（物を持つ）。真上の {@link VesselBlock} 本体のアイテム操作へ完全委譲する。 */

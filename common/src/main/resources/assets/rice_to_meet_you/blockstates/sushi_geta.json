@@ -1,243 +1,963 @@
 {
   "variants": {
-    "facing=north,sink=0": {
+    "facing=north,sink=0,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta"
     },
-    "facing=north,sink=1": {
+    "facing=north,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black"
+    },
+    "facing=north,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion"
+    },
+    "facing=north,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream"
+    },
+    "facing=north,sink=1,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta"
     },
-    "facing=north,sink=2": {
+    "facing=north,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black"
+    },
+    "facing=north,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion"
+    },
+    "facing=north,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream"
+    },
+    "facing=north,sink=2,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta"
     },
-    "facing=north,sink=3": {
+    "facing=north,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black"
+    },
+    "facing=north,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion"
+    },
+    "facing=north,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream"
+    },
+    "facing=north,sink=3,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta"
     },
-    "facing=north,sink=4": {
+    "facing=north,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black"
+    },
+    "facing=north,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion"
+    },
+    "facing=north,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream"
+    },
+    "facing=north,sink=4,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink4"
     },
-    "facing=north,sink=5": {
+    "facing=north,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_black"
+    },
+    "facing=north,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_vermilion"
+    },
+    "facing=north,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_cream"
+    },
+    "facing=north,sink=5,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink5"
     },
-    "facing=north,sink=6": {
+    "facing=north,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_black"
+    },
+    "facing=north,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_vermilion"
+    },
+    "facing=north,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_cream"
+    },
+    "facing=north,sink=6,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink6"
     },
-    "facing=north,sink=7": {
+    "facing=north,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_black"
+    },
+    "facing=north,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_vermilion"
+    },
+    "facing=north,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_cream"
+    },
+    "facing=north,sink=7,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink7"
     },
-    "facing=north,sink=8": {
+    "facing=north,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_black"
+    },
+    "facing=north,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_vermilion"
+    },
+    "facing=north,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_cream"
+    },
+    "facing=north,sink=8,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink8"
     },
-    "facing=north,sink=9": {
+    "facing=north,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_black"
+    },
+    "facing=north,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_vermilion"
+    },
+    "facing=north,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_cream"
+    },
+    "facing=north,sink=9,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink9"
     },
-    "facing=north,sink=10": {
+    "facing=north,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_black"
+    },
+    "facing=north,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_vermilion"
+    },
+    "facing=north,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_cream"
+    },
+    "facing=north,sink=10,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink10"
     },
-    "facing=north,sink=11": {
+    "facing=north,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_black"
+    },
+    "facing=north,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_vermilion"
+    },
+    "facing=north,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_cream"
+    },
+    "facing=north,sink=11,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink11"
     },
-    "facing=north,sink=12": {
+    "facing=north,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_black"
+    },
+    "facing=north,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_vermilion"
+    },
+    "facing=north,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_cream"
+    },
+    "facing=north,sink=12,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink12"
     },
-    "facing=north,sink=13": {
+    "facing=north,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_black"
+    },
+    "facing=north,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_vermilion"
+    },
+    "facing=north,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_cream"
+    },
+    "facing=north,sink=13,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink13"
     },
-    "facing=north,sink=14": {
+    "facing=north,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_black"
+    },
+    "facing=north,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_vermilion"
+    },
+    "facing=north,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_cream"
+    },
+    "facing=north,sink=14,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink14"
     },
-    "facing=north,sink=15": {
+    "facing=north,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_black"
+    },
+    "facing=north,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_vermilion"
+    },
+    "facing=north,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_cream"
+    },
+    "facing=north,sink=15,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink15"
     },
-    "facing=east,sink=0": {
+    "facing=north,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_black"
+    },
+    "facing=north,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_vermilion"
+    },
+    "facing=north,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_cream"
+    },
+    "facing=east,sink=0,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 90
     },
-    "facing=east,sink=1": {
+    "facing=east,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 90
+    },
+    "facing=east,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 90
+    },
+    "facing=east,sink=1,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 90
     },
-    "facing=east,sink=2": {
+    "facing=east,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 90
+    },
+    "facing=east,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 90
+    },
+    "facing=east,sink=2,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 90
     },
-    "facing=east,sink=3": {
+    "facing=east,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 90
+    },
+    "facing=east,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 90
+    },
+    "facing=east,sink=3,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 90
     },
-    "facing=east,sink=4": {
+    "facing=east,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 90
+    },
+    "facing=east,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 90
+    },
+    "facing=east,sink=4,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink4",
       "y": 90
     },
-    "facing=east,sink=5": {
+    "facing=east,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_black",
+      "y": 90
+    },
+    "facing=east,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_cream",
+      "y": 90
+    },
+    "facing=east,sink=5,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink5",
       "y": 90
     },
-    "facing=east,sink=6": {
+    "facing=east,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_black",
+      "y": 90
+    },
+    "facing=east,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_cream",
+      "y": 90
+    },
+    "facing=east,sink=6,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink6",
       "y": 90
     },
-    "facing=east,sink=7": {
+    "facing=east,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_black",
+      "y": 90
+    },
+    "facing=east,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_cream",
+      "y": 90
+    },
+    "facing=east,sink=7,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink7",
       "y": 90
     },
-    "facing=east,sink=8": {
+    "facing=east,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_black",
+      "y": 90
+    },
+    "facing=east,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_cream",
+      "y": 90
+    },
+    "facing=east,sink=8,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink8",
       "y": 90
     },
-    "facing=east,sink=9": {
+    "facing=east,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_black",
+      "y": 90
+    },
+    "facing=east,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_cream",
+      "y": 90
+    },
+    "facing=east,sink=9,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink9",
       "y": 90
     },
-    "facing=east,sink=10": {
+    "facing=east,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_black",
+      "y": 90
+    },
+    "facing=east,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_cream",
+      "y": 90
+    },
+    "facing=east,sink=10,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink10",
       "y": 90
     },
-    "facing=east,sink=11": {
+    "facing=east,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_black",
+      "y": 90
+    },
+    "facing=east,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_cream",
+      "y": 90
+    },
+    "facing=east,sink=11,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink11",
       "y": 90
     },
-    "facing=east,sink=12": {
+    "facing=east,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_black",
+      "y": 90
+    },
+    "facing=east,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_cream",
+      "y": 90
+    },
+    "facing=east,sink=12,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink12",
       "y": 90
     },
-    "facing=east,sink=13": {
+    "facing=east,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_black",
+      "y": 90
+    },
+    "facing=east,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_cream",
+      "y": 90
+    },
+    "facing=east,sink=13,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink13",
       "y": 90
     },
-    "facing=east,sink=14": {
+    "facing=east,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_black",
+      "y": 90
+    },
+    "facing=east,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_cream",
+      "y": 90
+    },
+    "facing=east,sink=14,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink14",
       "y": 90
     },
-    "facing=east,sink=15": {
+    "facing=east,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_black",
+      "y": 90
+    },
+    "facing=east,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_cream",
+      "y": 90
+    },
+    "facing=east,sink=15,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink15",
       "y": 90
     },
-    "facing=south,sink=0": {
+    "facing=east,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_black",
+      "y": 90
+    },
+    "facing=east,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_vermilion",
+      "y": 90
+    },
+    "facing=east,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_cream",
+      "y": 90
+    },
+    "facing=south,sink=0,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 180
     },
-    "facing=south,sink=1": {
+    "facing=south,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 180
+    },
+    "facing=south,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 180
+    },
+    "facing=south,sink=1,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 180
     },
-    "facing=south,sink=2": {
+    "facing=south,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 180
+    },
+    "facing=south,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 180
+    },
+    "facing=south,sink=2,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 180
     },
-    "facing=south,sink=3": {
+    "facing=south,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 180
+    },
+    "facing=south,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 180
+    },
+    "facing=south,sink=3,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 180
     },
-    "facing=south,sink=4": {
+    "facing=south,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 180
+    },
+    "facing=south,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 180
+    },
+    "facing=south,sink=4,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink4",
       "y": 180
     },
-    "facing=south,sink=5": {
+    "facing=south,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_black",
+      "y": 180
+    },
+    "facing=south,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_cream",
+      "y": 180
+    },
+    "facing=south,sink=5,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink5",
       "y": 180
     },
-    "facing=south,sink=6": {
+    "facing=south,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_black",
+      "y": 180
+    },
+    "facing=south,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_cream",
+      "y": 180
+    },
+    "facing=south,sink=6,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink6",
       "y": 180
     },
-    "facing=south,sink=7": {
+    "facing=south,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_black",
+      "y": 180
+    },
+    "facing=south,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_cream",
+      "y": 180
+    },
+    "facing=south,sink=7,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink7",
       "y": 180
     },
-    "facing=south,sink=8": {
+    "facing=south,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_black",
+      "y": 180
+    },
+    "facing=south,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_cream",
+      "y": 180
+    },
+    "facing=south,sink=8,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink8",
       "y": 180
     },
-    "facing=south,sink=9": {
+    "facing=south,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_black",
+      "y": 180
+    },
+    "facing=south,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_cream",
+      "y": 180
+    },
+    "facing=south,sink=9,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink9",
       "y": 180
     },
-    "facing=south,sink=10": {
+    "facing=south,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_black",
+      "y": 180
+    },
+    "facing=south,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_cream",
+      "y": 180
+    },
+    "facing=south,sink=10,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink10",
       "y": 180
     },
-    "facing=south,sink=11": {
+    "facing=south,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_black",
+      "y": 180
+    },
+    "facing=south,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_cream",
+      "y": 180
+    },
+    "facing=south,sink=11,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink11",
       "y": 180
     },
-    "facing=south,sink=12": {
+    "facing=south,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_black",
+      "y": 180
+    },
+    "facing=south,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_cream",
+      "y": 180
+    },
+    "facing=south,sink=12,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink12",
       "y": 180
     },
-    "facing=south,sink=13": {
+    "facing=south,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_black",
+      "y": 180
+    },
+    "facing=south,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_cream",
+      "y": 180
+    },
+    "facing=south,sink=13,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink13",
       "y": 180
     },
-    "facing=south,sink=14": {
+    "facing=south,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_black",
+      "y": 180
+    },
+    "facing=south,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_cream",
+      "y": 180
+    },
+    "facing=south,sink=14,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink14",
       "y": 180
     },
-    "facing=south,sink=15": {
+    "facing=south,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_black",
+      "y": 180
+    },
+    "facing=south,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_cream",
+      "y": 180
+    },
+    "facing=south,sink=15,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink15",
       "y": 180
     },
-    "facing=west,sink=0": {
+    "facing=south,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_black",
+      "y": 180
+    },
+    "facing=south,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_vermilion",
+      "y": 180
+    },
+    "facing=south,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_cream",
+      "y": 180
+    },
+    "facing=west,sink=0,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 270
     },
-    "facing=west,sink=1": {
+    "facing=west,sink=0,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 270
+    },
+    "facing=west,sink=0,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=0,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 270
+    },
+    "facing=west,sink=1,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 270
     },
-    "facing=west,sink=2": {
+    "facing=west,sink=1,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 270
+    },
+    "facing=west,sink=1,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=1,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 270
+    },
+    "facing=west,sink=2,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 270
     },
-    "facing=west,sink=3": {
+    "facing=west,sink=2,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 270
+    },
+    "facing=west,sink=2,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=2,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 270
+    },
+    "facing=west,sink=3,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta",
       "y": 270
     },
-    "facing=west,sink=4": {
+    "facing=west,sink=3,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_black",
+      "y": 270
+    },
+    "facing=west,sink=3,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=3,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_cream",
+      "y": 270
+    },
+    "facing=west,sink=4,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink4",
       "y": 270
     },
-    "facing=west,sink=5": {
+    "facing=west,sink=4,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_black",
+      "y": 270
+    },
+    "facing=west,sink=4,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=4,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink4_cream",
+      "y": 270
+    },
+    "facing=west,sink=5,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink5",
       "y": 270
     },
-    "facing=west,sink=6": {
+    "facing=west,sink=5,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_black",
+      "y": 270
+    },
+    "facing=west,sink=5,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=5,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink5_cream",
+      "y": 270
+    },
+    "facing=west,sink=6,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink6",
       "y": 270
     },
-    "facing=west,sink=7": {
+    "facing=west,sink=6,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_black",
+      "y": 270
+    },
+    "facing=west,sink=6,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=6,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink6_cream",
+      "y": 270
+    },
+    "facing=west,sink=7,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink7",
       "y": 270
     },
-    "facing=west,sink=8": {
+    "facing=west,sink=7,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_black",
+      "y": 270
+    },
+    "facing=west,sink=7,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=7,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink7_cream",
+      "y": 270
+    },
+    "facing=west,sink=8,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink8",
       "y": 270
     },
-    "facing=west,sink=9": {
+    "facing=west,sink=8,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_black",
+      "y": 270
+    },
+    "facing=west,sink=8,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=8,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink8_cream",
+      "y": 270
+    },
+    "facing=west,sink=9,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink9",
       "y": 270
     },
-    "facing=west,sink=10": {
+    "facing=west,sink=9,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_black",
+      "y": 270
+    },
+    "facing=west,sink=9,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=9,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink9_cream",
+      "y": 270
+    },
+    "facing=west,sink=10,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink10",
       "y": 270
     },
-    "facing=west,sink=11": {
+    "facing=west,sink=10,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_black",
+      "y": 270
+    },
+    "facing=west,sink=10,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=10,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink10_cream",
+      "y": 270
+    },
+    "facing=west,sink=11,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink11",
       "y": 270
     },
-    "facing=west,sink=12": {
+    "facing=west,sink=11,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_black",
+      "y": 270
+    },
+    "facing=west,sink=11,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=11,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink11_cream",
+      "y": 270
+    },
+    "facing=west,sink=12,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink12",
       "y": 270
     },
-    "facing=west,sink=13": {
+    "facing=west,sink=12,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_black",
+      "y": 270
+    },
+    "facing=west,sink=12,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=12,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink12_cream",
+      "y": 270
+    },
+    "facing=west,sink=13,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink13",
       "y": 270
     },
-    "facing=west,sink=14": {
+    "facing=west,sink=13,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_black",
+      "y": 270
+    },
+    "facing=west,sink=13,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=13,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink13_cream",
+      "y": 270
+    },
+    "facing=west,sink=14,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink14",
       "y": 270
     },
-    "facing=west,sink=15": {
+    "facing=west,sink=14,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_black",
+      "y": 270
+    },
+    "facing=west,sink=14,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=14,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink14_cream",
+      "y": 270
+    },
+    "facing=west,sink=15,style=default": {
       "model": "rice_to_meet_you:block/sushi_geta_sink15",
+      "y": 270
+    },
+    "facing=west,sink=15,style=black": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_black",
+      "y": 270
+    },
+    "facing=west,sink=15,style=vermilion": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_vermilion",
+      "y": 270
+    },
+    "facing=west,sink=15,style=cream": {
+      "model": "rice_to_meet_you:block/sushi_geta_sink15_cream",
       "y": 270
     }
   }

@@ -25,6 +25,19 @@
       }
     ]
   },
+  "fry_drop": {
+    "subtitle": "subtitles.rice_to_meet_you.fry_drop",
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:fry_drop1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "rice_to_meet_you:fry_drop2",
+        "attenuation_distance": 12
+      }
+    ]
+  },
   "pot_simmer": {
     "subtitle": "subtitles.rice_to_meet_you.pot_simmer",
     "sounds": [

@@ -41,8 +41,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Containers;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 //? if >=1.21 {
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -208,6 +209,49 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
         if (this.progress >= WaitTime.requiredTicks(recipe.durationTicks())) {
             this.produce(recipe);
+        } else {
+            this.tickAmbientSound(kind);
+        }
+    }
+
+    private void tickAmbientSound(DeviceKind kind) {
+        if (this.level == null || this.progress <= 0) {
+            return;
+        }
+        int period = switch (kind) {
+            case FRYER, STONE_MILL -> 36;
+            case GRILL -> 38;
+            case PAN, TAKOYAKI_PLATE, TAIYAKI_MOLD, POT, KAMA -> 40;
+            case STEAMER -> 42;
+            case DRYING_BASKET, SHIKOMI_DARU, SUSHI_OKE, MORTAR, KAKIGORI_SHAVER -> 0;
+        };
+        if (period <= 0) {
+            return;
+        }
+        long phase = Math.floorMod(this.worldPosition.hashCode(), period);
+        if ((this.level.getGameTime() + phase) % period != 0L) {
+            return;
+        }
+        RandomSource rand = this.level.getRandom();
+        switch (kind) {
+            case FRYER -> this.level.playSound(null, this.worldPosition, ModSounds.FRY_SIZZLE.get(),
+                    SoundSource.BLOCKS, 0.42F, 0.95F + rand.nextFloat() * 0.10F);
+            case PAN, TAKOYAKI_PLATE, TAIYAKI_MOLD -> this.level.playSound(null, this.worldPosition,
+                    ModSounds.FRY_SIZZLE.get(), SoundSource.BLOCKS, 0.32F, 1.15F + rand.nextFloat() * 0.10F);
+            case GRILL -> {
+                this.level.playSound(null, this.worldPosition, ModSounds.FRY_SIZZLE.get(),
+                        SoundSource.BLOCKS, 0.28F, 1.08F);
+                this.level.playSound(null, this.worldPosition, SoundEvents.CAMPFIRE_CRACKLE,
+                        SoundSource.BLOCKS, 0.40F, 1.0F);
+            }
+            case POT, KAMA -> this.level.playSound(null, this.worldPosition, ModSounds.POT_SIMMER.get(),
+                    SoundSource.BLOCKS, 0.38F, 0.96F + rand.nextFloat() * 0.10F);
+            case STEAMER -> this.level.playSound(null, this.worldPosition, ModSounds.POT_SIMMER.get(),
+                    SoundSource.BLOCKS, 0.28F, 1.32F + rand.nextFloat() * 0.10F);
+            case STONE_MILL -> this.level.playSound(null, this.worldPosition, ModSounds.HANDWORK_SPIN_START.get(),
+                    SoundSource.BLOCKS, 0.32F, 0.95F + rand.nextFloat() * 0.10F);
+            default -> {
+            }
         }
     }
 

@@ -26,7 +26,7 @@ class CookingPlateGameTest {
         assertEquals(CookingPlateGame.Mode.SWEEP, CookingPlateGame.modeFor(HandWorkType.TURN));
         assertEquals(CookingPlateGame.Mode.SWEEP, CookingPlateGame.modeFor(HandWorkType.MIX));
         assertEquals(CookingPlateGame.Mode.HOLD_RELEASE, CookingPlateGame.modeFor(HandWorkType.LIFT));
-        assertEquals(CookingPlateGame.Mode.SPEED_KEEP, CookingPlateGame.modeFor(HandWorkType.SPIN));
+        assertEquals(CookingPlateGame.Mode.RHYTHM, CookingPlateGame.modeFor(HandWorkType.SPIN));
     }
 
     @Test
@@ -47,11 +47,11 @@ class CookingPlateGameTest {
                 Map.of(CookingPlateGame.Mode.SWEEP, 55, CookingPlateGame.Mode.RHYTHM, 25,
                         CookingPlateGame.Mode.PINCH, 20));
         assertDistribution(HandWorkType.LIFT,
-                Map.of(CookingPlateGame.Mode.HOLD_RELEASE, 55, CookingPlateGame.Mode.SPEED_KEEP, 25,
-                        CookingPlateGame.Mode.SWEEP, 20));
+                Map.of(CookingPlateGame.Mode.HOLD_RELEASE, 55, CookingPlateGame.Mode.SWEEP, 25,
+                        CookingPlateGame.Mode.PINCH, 20));
         assertDistribution(HandWorkType.SPIN,
-                Map.of(CookingPlateGame.Mode.SPEED_KEEP, 55, CookingPlateGame.Mode.RHYTHM, 25,
-                        CookingPlateGame.Mode.SWEEP, 20));
+                Map.of(CookingPlateGame.Mode.RHYTHM, 55, CookingPlateGame.Mode.SWEEP, 25,
+                        CookingPlateGame.Mode.HOLD_RELEASE, 20));
         assertTrue(java.util.Set.of(CookingPlateGame.Mode.PINCH, CookingPlateGame.Mode.HOLD_RELEASE,
                         CookingPlateGame.Mode.RHYTHM)
                 .contains(CookingPlateGame.pickMode(null, new Random(1L))));

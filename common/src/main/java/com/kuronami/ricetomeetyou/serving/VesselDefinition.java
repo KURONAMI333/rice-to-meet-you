@@ -74,7 +74,7 @@ public record VesselDefinition(String id, int capacity, int columns, int rows,
             }
             if (totalItems == 4) {
                 float x = (ordinal % 2 == 0) ? 6.0F / 16.0F : 10.0F / 16.0F;
-                float z = (ordinal / 2 == 0) ? 6.4F / 16.0F : 9.6F / 16.0F;
+                float z = (ordinal / 2 == 0) ? 6.7F / 16.0F : 9.3F / 16.0F;
                 return new float[]{x, z};
             }
         }

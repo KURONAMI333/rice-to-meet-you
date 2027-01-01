@@ -151,9 +151,9 @@ class VesselCatalogTest {
         assertEquals(11.2F / 16.0F, VesselCatalog.PLATE.renderPosition(2, 2, 3)[0], 1e-4F);
 
         assertEquals(6.0F / 16.0F, VesselCatalog.PLATE.renderPosition(0, 0, 4)[0], 1e-4F);
-        assertEquals(6.4F / 16.0F, VesselCatalog.PLATE.renderPosition(0, 0, 4)[1], 1e-4F);
+        assertEquals(6.7F / 16.0F, VesselCatalog.PLATE.renderPosition(0, 0, 4)[1], 1e-4F);
         assertEquals(10.0F / 16.0F, VesselCatalog.PLATE.renderPosition(3, 3, 4)[0], 1e-4F);
-        assertEquals(9.6F / 16.0F, VesselCatalog.PLATE.renderPosition(3, 3, 4)[1], 1e-4F);
+        assertEquals(9.3F / 16.0F, VesselCatalog.PLATE.renderPosition(3, 3, 4)[1], 1e-4F);
 
         float[] firstOfFive = VesselCatalog.PLATE.renderPosition(0, 0, 5);
         float[] lastOfFive = VesselCatalog.PLATE.renderPosition(7, 4, 5);

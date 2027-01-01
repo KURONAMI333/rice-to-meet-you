@@ -1,8 +1,124 @@
 {
   "variants": {
-    "facing=north": { "model": "rice_to_meet_you:block/sink" },
-    "facing=east": { "model": "rice_to_meet_you:block/sink", "y": 90 },
-    "facing=south": { "model": "rice_to_meet_you:block/sink", "y": 180 },
-    "facing=west": { "model": "rice_to_meet_you:block/sink", "y": 270 }
+    "facing=north,part=single,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink"
+    },
+    "facing=north,part=single,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink"
+    },
+    "facing=north,part=left,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_left"
+    },
+    "facing=north,part=left,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_left_faucet"
+    },
+    "facing=north,part=middle,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_middle"
+    },
+    "facing=north,part=middle,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_middle_faucet"
+    },
+    "facing=north,part=right,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_right"
+    },
+    "facing=north,part=right,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_right_faucet"
+    },
+    "facing=east,part=single,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink",
+      "y": 90
+    },
+    "facing=east,part=single,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink",
+      "y": 90
+    },
+    "facing=east,part=left,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_left",
+      "y": 90
+    },
+    "facing=east,part=left,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_left_faucet",
+      "y": 90
+    },
+    "facing=east,part=middle,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_middle",
+      "y": 90
+    },
+    "facing=east,part=middle,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_middle_faucet",
+      "y": 90
+    },
+    "facing=east,part=right,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_right",
+      "y": 90
+    },
+    "facing=east,part=right,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_right_faucet",
+      "y": 90
+    },
+    "facing=south,part=single,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink",
+      "y": 180
+    },
+    "facing=south,part=single,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink",
+      "y": 180
+    },
+    "facing=south,part=left,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_left",
+      "y": 180
+    },
+    "facing=south,part=left,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_left_faucet",
+      "y": 180
+    },
+    "facing=south,part=middle,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_middle",
+      "y": 180
+    },
+    "facing=south,part=middle,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_middle_faucet",
+      "y": 180
+    },
+    "facing=south,part=right,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_right",
+      "y": 180
+    },
+    "facing=south,part=right,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_right_faucet",
+      "y": 180
+    },
+    "facing=west,part=single,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink",
+      "y": 270
+    },
+    "facing=west,part=single,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink",
+      "y": 270
+    },
+    "facing=west,part=left,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_left",
+      "y": 270
+    },
+    "facing=west,part=left,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_left_faucet",
+      "y": 270
+    },
+    "facing=west,part=middle,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_middle",
+      "y": 270
+    },
+    "facing=west,part=middle,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_middle_faucet",
+      "y": 270
+    },
+    "facing=west,part=right,has_faucet=false": {
+      "model": "rice_to_meet_you:block/sink_right",
+      "y": 270
+    },
+    "facing=west,part=right,has_faucet=true": {
+      "model": "rice_to_meet_you:block/sink_right_faucet",
+      "y": 270
+    }
   }
 }

@@ -9,6 +9,7 @@ import com.kuronami.ricetomeetyou.serving.ServingVesselBlockEntity;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
 import com.kuronami.ricetomeetyou.serving.DonabeBlock;
 import com.kuronami.ricetomeetyou.serving.VesselShape;
+import com.kuronami.ricetomeetyou.serving.VesselStyle;
 import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.PrepTableWorkMotion;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -66,6 +67,7 @@ import net.minecraft.world.item.Items;
         public boolean hasLid;
         public boolean lidOpen;
         public boolean lidOff;
+        public VesselStyle lidStyle = VesselStyle.DEFAULT;
         public float lidPartialTick;
         public float progress;
         public BlockStateModel chasenModel;
@@ -74,7 +76,7 @@ import net.minecraft.world.item.Items;
         public int donabeLight;
     }
 
-    private record Cell(float[] position, double raised, BlockStateModel whole, BlockStateModel placed,
+    private record Cell(float[] position, double raised, float scaleY, BlockStateModel whole, BlockStateModel placed,
                         ItemStackRenderState item, int light) {
     }
 
@@ -115,6 +117,8 @@ import net.minecraft.world.item.Items;
         state.hasLid = vessel.getBlockState().getBlock() instanceof DonabeBlock;
         state.lidOpen = state.hasLid && vessel.getBlockState().getValue(DonabeBlock.OPEN);
         state.lidOff = state.hasLid && vessel.getBlockState().getValue(DonabeBlock.LID_OFF);
+        state.lidStyle = state.hasLid && vessel.getBlockState().hasProperty(VesselStyle.STYLE)
+                ? vessel.getBlockState().getValue(VesselStyle.STYLE) : VesselStyle.DEFAULT;
         state.lidPartialTick = partialTick;
         state.mixing = HandWorkClientRenderer.workingTypeAt(vessel.getBlockPos()) == HandWorkType.MIX;
         state.progress = state.mixing ? SkillCheckClient.workProgress() : 0.0F;
@@ -148,21 +152,34 @@ import net.minecraft.world.item.Items;
             var orderedCells = new java.util.TreeMap<>(cells);
             int ordinal = 0;
             for (Map.Entry<Integer, ItemStack> entry : orderedCells.entrySet()) {
-                float[] position = vessel.definition().renderPosition(entry.getKey(), ordinal++, orderedCells.size());
+                int cellKey = entry.getKey();
+                ItemStack stack = entry.getValue();
+                float[] position = vessel.definition().renderPosition(cellKey, ordinal++, orderedCells.size());
                 double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
-                Identifier itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
-                BlockStateModel whole = PlacedModels.bakedWhole(itemId);
+                Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                int maxPortions = vessel.contents().maxPortions(cellKey);
+                int remaining = vessel.contents().bitesRemaining(cellKey);
+                BlockStateModel biteModel = null;
+                float scaleY = 1.0F;
+                if (remaining < maxPortions) {
+                    biteModel = PlacedModels.bakedAt(
+                            RL.of(itemId.getNamespace(), "placed/bites/" + itemId.getPath() + "_" + remaining));
+                    if (biteModel == null) {
+                        scaleY = 0.42F + 0.58F * ((float) remaining / (float) maxPortions);
+                    }
+                }
+                BlockStateModel whole = biteModel != null ? null : PlacedModels.bakedWhole(itemId);
                 if (whole != null && !renderedWhole.add(itemId)) {
                     continue;
                 }
-                BlockStateModel placed = whole == null ? PlacedModels.baked(itemId) : null;
+                BlockStateModel placed = biteModel != null ? biteModel : (whole == null ? PlacedModels.baked(itemId) : null);
                 ItemStackRenderState item = new ItemStackRenderState();
                 if (whole == null && placed == null) {
-                    itemModelResolver.updateForTopItem(item, entry.getValue(), ItemDisplayContext.FIXED,
+                    itemModelResolver.updateForTopItem(item, stack, ItemDisplayContext.FIXED,
                             vessel.getLevel(), null, (int) vessel.getBlockPos().asLong());
                 }
-                int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(state.light) : state.light;
-                prepared.add(new Cell(position, raised, whole, placed, item, cellLight));
+                int cellLight = ModDataComponents.getQuality(stack) == Quality.SUPERB ? superbLight(state.light) : state.light;
+                prepared.add(new Cell(position, raised, scaleY, whole, placed, item, cellLight));
             }
         }
         state.cells = prepared;
@@ -211,14 +228,27 @@ import net.minecraft.world.item.Items;
                 if (cell.whole() != null) {
                     // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
                     // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
+                    if (cell.scaleY() < 0.999F) {
+                        pose.translate(0.0D, state.serveY, 0.0D);
+                        pose.scale(1.0F, cell.scaleY(), 1.0F);
+                        pose.translate(0.0D, -state.serveY, 0.0D);
+                    }
                     PlacedModels.submit(cell.whole(), pose, collector, cell.light(), OverlayTexture.NO_OVERLAY);
                 } else if (cell.placed() != null) {
                     pose.translate(cell.position()[0] - 0.5D, state.serveY + cell.raised(), cell.position()[1] - 0.5D);
+                    if (cell.scaleY() < 0.999F) {
+                        pose.scale(1.0F, cell.scaleY(), 1.0F);
+                    }
                     HandWorkClientRenderer.applyForModel(pose, state.blockPos);
                     PlacedModels.submit(cell.placed(), pose, collector, cell.light(), OverlayTexture.NO_OVERLAY);
                 } else {
                     pose.translate(cell.position()[0], state.dishY + cell.raised(), cell.position()[1]);
-                    pose.scale(0.45F, 0.45F, 0.45F);
+                    if (cell.scaleY() < 0.999F) {
+                        pose.translate(0.0D, -0.225D * (1.0F - cell.scaleY()), 0.0D);
+                        pose.scale(0.45F, 0.45F * cell.scaleY(), 0.45F);
+                    } else {
+                        pose.scale(0.45F, 0.45F, 0.45F);
+                    }
                     HandWorkClientRenderer.applyFor(pose, state.blockPos);
                     cell.item().submit(pose, collector, cell.light(), OverlayTexture.NO_OVERLAY, 0);
                 }
@@ -251,7 +281,8 @@ import net.minecraft.world.item.Items;
             pose.popPose();
         }
         if (state.hasLid && !state.lidOff) {
-            DonabeLidRenderer.submit(pose, collector, camera, state.light, state.lidPartialTick, state.lidOpen, state.blockPos);
+            DonabeLidRenderer.submit(pose, collector, camera, state.light, state.lidPartialTick,
+                    state.lidOpen, state.blockPos, state.lidStyle);
         }
         pose.popPose();
     }
@@ -337,29 +368,55 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
                 var orderedCells = new java.util.TreeMap<>(cells);
                 int ordinal = 0;
                 for (Map.Entry<Integer, ItemStack> entry : orderedCells.entrySet()) {
-                    float[] position = vessel.definition().renderPosition(entry.getKey(), ordinal++, orderedCells.size());
+                    int cellKey = entry.getKey();
+                    ItemStack stack = entry.getValue();
+                    float[] position = vessel.definition().renderPosition(cellKey, ordinal++, orderedCells.size());
                     double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
-                    int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(light) : light;
-                    ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
-                    BakedModel whole = PlacedModels.bakedWhole(itemId);
+                    int cellLight = ModDataComponents.getQuality(stack) == Quality.SUPERB ? superbLight(light) : light;
+                    ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                    int maxPortions = vessel.contents().maxPortions(cellKey);
+                    int remaining = vessel.contents().bitesRemaining(cellKey);
+                    BakedModel biteModel = null;
+                    float scaleY = 1.0F;
+                    if (remaining < maxPortions) {
+                        biteModel = PlacedModels.bakedAt(
+                                RL.of(itemId.getNamespace(), "placed/bites/" + itemId.getPath() + "_" + remaining));
+                        if (biteModel == null) {
+                            scaleY = 0.42F + 0.58F * ((float) remaining / (float) maxPortions);
+                        }
+                    }
+                    BakedModel whole = biteModel != null ? null : PlacedModels.bakedWhole(itemId);
                     if (whole != null && !renderedWhole.add(itemId)) {
                         continue;
                     }
                     pose.pushPose();
-                    BakedModel placed = whole == null ? PlacedModels.baked(itemId) : null;
+                    BakedModel placed = biteModel != null ? biteModel : (whole == null ? PlacedModels.baked(itemId) : null);
                     if (whole != null) {
                         // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
                         // 器の内側いっぱいに広がるので手の動きは掛けない（回すと角が器の縁を抜ける）。
+                        if (scaleY < 0.999F) {
+                            pose.translate(0.0D, shape.serveY(), 0.0D);
+                            pose.scale(1.0F, scaleY, 1.0F);
+                            pose.translate(0.0D, -shape.serveY(), 0.0D);
+                        }
                         PlacedModels.render(whole, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
                     } else if (placed != null) {
                         pose.translate(position[0] - 0.5D, shape.serveY() + raised, position[1] - 0.5D);
+                        if (scaleY < 0.999F) {
+                            pose.scale(1.0F, scaleY, 1.0F);
+                        }
                         HandWorkClientRenderer.applyForModel(pose, vessel.getBlockPos());
                         PlacedModels.render(placed, pose, buffer.getBuffer(RenderType.cutout()), cellLight, overlay);
                     } else {
                         pose.translate(position[0], dishY + raised, position[1]);
-                        pose.scale(0.45F, 0.45F, 0.45F);
+                        if (scaleY < 0.999F) {
+                            pose.translate(0.0D, -0.225D * (1.0F - scaleY), 0.0D);
+                            pose.scale(0.45F, 0.45F * scaleY, 0.45F);
+                        } else {
+                            pose.scale(0.45F, 0.45F, 0.45F);
+                        }
                         HandWorkClientRenderer.applyFor(pose, vessel.getBlockPos());
-                        itemRenderer.renderStatic(entry.getValue(), ItemDisplayContext.FIXED,
+                        itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED,
                                 cellLight, overlay, pose, buffer, vessel.getLevel(), 0);
                     }
                     pose.popPose();
@@ -383,7 +440,10 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         }
         if (vessel.getBlockState().getBlock() instanceof DonabeBlock
                 && !vessel.getBlockState().getValue(DonabeBlock.LID_OFF)) {
-            DonabeLidRenderer.render(pose, buffer, light, partialTick, vessel.getBlockState().getValue(DonabeBlock.OPEN), vessel.getBlockPos());
+            VesselStyle lidStyle = vessel.getBlockState().hasProperty(VesselStyle.STYLE)
+                    ? vessel.getBlockState().getValue(VesselStyle.STYLE) : VesselStyle.DEFAULT;
+            DonabeLidRenderer.render(pose, buffer, light, partialTick,
+                    vessel.getBlockState().getValue(DonabeBlock.OPEN), vessel.getBlockPos(), lidStyle);
         }
         pose.popPose();
     }

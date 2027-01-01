@@ -219,15 +219,14 @@ public final class CookingPlateGame {
         }
         return switch (type) {
             case GRIP -> Mode.PINCH;
-            case CUT, POUND -> Mode.RHYTHM;
+            case CUT, POUND, SPIN -> Mode.RHYTHM;
             case TURN, MIX -> Mode.SWEEP;
             case LIFT -> Mode.HOLD_RELEASE;
-            case SPIN -> Mode.SPEED_KEEP;
         };
     }
 
     /**
-     * 手作業に応じたモードを重み付きで抽選する。
+     * 手作業に応じたモードを重み付きで抽選する（2操作系：タイミング押し / 長押し→離す）。
      * 主モード55%・副モード25%・第三モード20%。
      */
     public static Mode pickMode(HandWorkType type, Random random) {
@@ -254,13 +253,13 @@ public final class CookingPlateGame {
             }
             case LIFT -> {
                 primary = Mode.HOLD_RELEASE;
-                secondary = Mode.SPEED_KEEP;
-                tertiary = Mode.SWEEP;
+                secondary = Mode.SWEEP;
+                tertiary = Mode.PINCH;
             }
             case SPIN -> {
-                primary = Mode.SPEED_KEEP;
-                secondary = Mode.RHYTHM;
-                tertiary = Mode.SWEEP;
+                primary = Mode.RHYTHM;
+                secondary = Mode.SWEEP;
+                tertiary = Mode.HOLD_RELEASE;
             }
             default -> {
                 primary = modeFor(resolved);

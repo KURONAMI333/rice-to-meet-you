@@ -16,9 +16,9 @@ import net.minecraft.world.item.ItemStack;
 
 public final class ModCreativeTab {
 
-    public static final ResourceKey<CreativeModeTab> MAIN_KEY = tabKey("main");
-    public static final ResourceKey<CreativeModeTab> DISHES_KEY = tabKey("dishes");
-    public static final ResourceKey<CreativeModeTab> INGREDIENTS_KEY = tabKey("ingredients");
+    public static final ResourceKey<CreativeModeTab> MAIN_KEY = tabKey("a_kitchen");
+    public static final ResourceKey<CreativeModeTab> DISHES_KEY = tabKey("b_dishes");
+    public static final ResourceKey<CreativeModeTab> INGREDIENTS_KEY = tabKey("c_ingredients");
 
     public static final RegistrationProvider<CreativeModeTab> TABS =
             RegistrationProvider.get(Registries.CREATIVE_MODE_TAB, RiceToMeetYou.MODID);
@@ -37,11 +37,11 @@ public final class ModCreativeTab {
     }
 
     public static void init() {
-        registerTab("main", "itemGroup.rice_to_meet_you.kitchen",
+        registerTab("a_kitchen", "itemGroup.rice_to_meet_you.kitchen",
                 () -> new ItemStack(ModItems.KAMADO.get()), TabGroup.MAIN);
-        registerTab("dishes", "itemGroup.rice_to_meet_you.dishes",
+        registerTab("b_dishes", "itemGroup.rice_to_meet_you.dishes",
                 () -> new ItemStack(ModItems.COOKED_RICE.get()), TabGroup.DISHES);
-        registerTab("ingredients", "itemGroup.rice_to_meet_you.ingredients",
+        registerTab("c_ingredients", "itemGroup.rice_to_meet_you.ingredients",
                 () -> new ItemStack(ModCrops.produce("rice").asItem()), TabGroup.INGREDIENTS);
     }
 

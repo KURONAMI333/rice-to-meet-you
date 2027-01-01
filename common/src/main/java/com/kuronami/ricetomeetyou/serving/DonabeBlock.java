@@ -25,7 +25,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * 蓋付きの土鍋。閉蓋中は素手・アイテムとも開蓋だけを受け付け、ホッパーの入出力も拒否する。
  * 開蓋後は通常の器と同じく盛り付け・食べる・取り分けができる。
  */
-public class DonabeBlock extends VesselBlock {
+public class DonabeBlock extends StyledVesselBlock {
 
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     public static final BooleanProperty LID_OFF = BooleanProperty.create("lid_off");
@@ -36,7 +36,8 @@ public class DonabeBlock extends VesselBlock {
                 .setValue(OPEN, Boolean.FALSE)
                 .setValue(LID_OFF, Boolean.FALSE)
                 .setValue(FACING, Direction.NORTH)
-                .setValue(SINK, 0));
+                .setValue(SINK, 0)
+                .setValue(VesselStyle.STYLE, VesselStyle.DEFAULT));
     }
 
     @Override
