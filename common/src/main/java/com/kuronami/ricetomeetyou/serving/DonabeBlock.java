@@ -2,7 +2,9 @@ package com.kuronami.ricetomeetyou.serving;
 
 import com.kuronami.ricetomeetyou.register.ModParticles;
 import com.kuronami.ricetomeetyou.register.ModSounds;
+import com.kuronami.ricetomeetyou.shape.BlockModelVoxelShapes;
 import com.kuronami.ricetomeetyou.sound.SoundKit;
+import java.util.EnumMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,21 +16,27 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 蓋付きの土鍋。閉蓋中は素手・アイテムとも開蓋だけを受け付け、ホッパーの入出力も拒否する。
- * 開蓋後は通常の器と同じく盛り付け・食べる・取り分けができる。
+ * 立てかけ開蓋時はクリック部位（蓋 vs 鍋本体・料理）で開閉・蓋外し・食べ分け・回収を振り分ける。
  */
 public class DonabeBlock extends StyledVesselBlock {
 
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     public static final BooleanProperty LID_OFF = BooleanProperty.create("lid_off");
+
+    private final EnumMap<Direction, VoxelShape> openShapes = new EnumMap<>(Direction.class);
 
     public DonabeBlock(VesselDefinition definition) {
         super(definition);
@@ -64,6 +72,38 @@ public class DonabeBlock extends StyledVesselBlock {
     }
 
     @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        Direction facing = state.getValue(FACING);
+        VoxelShape base;
+        if (isClosed(state)) {
+            base = DonabeLidHitbox.closedShape();
+        } else if (!state.getValue(LID_OFF)) {
+            base = openShape(facing);
+        } else {
+            base = potBodyShape(facing);
+        }
+        int sink = state.getValue(SINK);
+        return sink == 0 ? base : base.move(0.0D, -sink / 16.0D, 0.0D);
+    }
+
+    @Override
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        VoxelShape pot = potBodyShape(state.getValue(FACING));
+        int sink = state.getValue(SINK);
+        return sink == 0 ? pot : pot.move(0.0D, -sink / 16.0D, 0.0D);
+    }
+
+    private VoxelShape potBodyShape(Direction facing) {
+        return BlockModelVoxelShapes.forModel(definition().id(), facing);
+    }
+
+    private VoxelShape openShape(Direction facing) {
+        Direction dir = facing == null || facing.getAxis().isVertical() ? Direction.NORTH : facing;
+        return this.openShapes.computeIfAbsent(dir,
+                d -> Shapes.or(potBodyShape(d), DonabeLidHitbox.openLidShape(d)).optimize());
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (isClosed(state)) {
@@ -71,20 +111,32 @@ public class DonabeBlock extends StyledVesselBlock {
             return InteractionResult.SUCCESS;
         }
         boolean lidOff = state.getValue(LID_OFF);
-        if (player.isCrouching()) {
-            if (!lidOff) {
+        VesselBlockEntity vessel = level.getBlockEntity(pos) instanceof VesselBlockEntity be ? be : null;
+        boolean hasContents = vessel != null && !vessel.contents().isEmpty();
+        if (lidOff) {
+            if (player.isCrouching() || !hasContents) {
+                closeLid(state, level, pos);
+                return InteractionResult.SUCCESS;
+            }
+            return super.useWithoutItem(state, level, pos, player, hit);
+        }
+        if (DonabeLidHitbox.isLidHit(state, pos, hit)) {
+            if (player.isCrouching()) {
                 removeLid(state, level, pos);
             } else {
                 closeLid(state, level, pos);
             }
             return InteractionResult.SUCCESS;
         }
-        if (level.getBlockEntity(pos) instanceof VesselBlockEntity vessel && vessel.contents().isEmpty()) {
-            if (!lidOff) {
+        if (player.isCrouching()) {
+            if (!hasContents || vessel.contents().hasAnyPartiallyEaten()) {
                 removeLid(state, level, pos);
-            } else {
-                closeLid(state, level, pos);
+                return InteractionResult.SUCCESS;
             }
+            return super.useWithoutItem(state, level, pos, player, hit);
+        }
+        if (!hasContents) {
+            closeLid(state, level, pos);
             return InteractionResult.SUCCESS;
         }
         return super.useWithoutItem(state, level, pos, player, hit);

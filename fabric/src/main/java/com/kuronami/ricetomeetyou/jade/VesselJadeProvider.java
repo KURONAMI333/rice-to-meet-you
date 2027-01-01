@@ -25,7 +25,7 @@ import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.TooltipPosition;
 
-/** 器と土鍋。盛り付いた料理を同一 dish ごとに合算して N× で出す。空の時は何も出さない。 */
+/** 器と土鍋。土鍋・大皿主菜・丼・麺・茶碗は {@code (残り M/N)}、小品複数載せは {@code ×N} で出す。空の時は何も出さない。 */
 public final class VesselJadeProvider implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
 
     public static final VesselJadeProvider INSTANCE = new VesselJadeProvider();
@@ -88,8 +88,31 @@ public final class VesselJadeProvider implements IServerDataProvider<BlockAccess
 
     private static List<Entry> collectEntries(ServingVesselBlockEntity vessel) {
         List<Entry> result = new ArrayList<>();
+        Map<Integer, ItemStack> cells = new TreeMap<>(vessel.contents().cellsForPersistence());
+        if ("donabe".equals(vessel.definition().id()) && !cells.isEmpty()) {
+            int totalBites = 0;
+            int firstKey = -1;
+            ItemStack firstStack = ItemStack.EMPTY;
+            for (Map.Entry<Integer, ItemStack> cell : cells.entrySet()) {
+                ItemStack stack = cell.getValue();
+                if (stack == null || stack.isEmpty()) {
+                    continue;
+                }
+                if (firstKey < 0) {
+                    firstKey = cell.getKey();
+                    firstStack = stack;
+                }
+                totalBites += vessel.contents().bitesRemaining(cell.getKey());
+            }
+            if (!firstStack.isEmpty()) {
+                int max = Math.max(4, vessel.contents().maxPortions(firstKey));
+                int rem = Math.max(1, Math.min(max, Math.max(cells.size(), totalBites)));
+                result.add(new Entry(firstStack.copyWithCount(1), 1, rem, max));
+                return result;
+            }
+        }
         List<ItemStack> singlePortions = new ArrayList<>();
-        for (Map.Entry<Integer, ItemStack> cell : new TreeMap<>(vessel.contents().cellsForPersistence()).entrySet()) {
+        for (Map.Entry<Integer, ItemStack> cell : cells.entrySet()) {
             ItemStack stack = cell.getValue();
             if (stack == null || stack.isEmpty()) {
                 continue;

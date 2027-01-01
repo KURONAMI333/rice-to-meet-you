@@ -64,11 +64,11 @@ public final class VesselContents {
                 cell++;
             }
         } else {
-            cell = grid.cellFor(u, v);
+            cell = "donabe".equals(this.definition.id()) ? 0 : grid.cellFor(u, v);
             if (this.placed.containsKey(cell)) {
                 if (isSingleBowlVessel()
-                        || "donabe".equals(this.definition.id())
-                        || BowlAssembly.canExtendFinishedDish(this.definition.id(), placedItems(), stack)) {
+                        || BowlAssembly.canExtendFinishedDish(this.definition.id(), placedItems(), stack)
+                        || canExtendSashimiOnPlate(stack)) {
                     cell = firstFreeCell(grid);
                     if (cell < 0) {
                         return false;
@@ -102,23 +102,38 @@ public final class VesselContents {
     }
 
     /**
-     * 丼・茶碗は1杯分の器。既に完成料理が入っている時は、追い具で上位料理へ変化できる組み合わせか
-     * 海鮮丼・ちらしへの刺身追加だけを受け付け、無関係な料理や材料の重ね置きを防ぐ。
+     * 土鍋は 1 品（4 杯分）で満杯、丼・茶碗は 1 杯分の器（追い具・刺身追加のみ許可）、
+     * 皿などの複数セル器は {@code maxPortions > 1}（大皿主菜）を空の時だけ許可し、
+     * {@code maxPortions == 1} の小品同士のみ複数載せを許す。
      */
     private boolean allowsWithCurrent(ItemStack candidate) {
         if ("donabe".equals(this.definition.id())) {
+            return this.placed.isEmpty();
+        }
+        if (!isSingleBowlVessel()) {
             if (this.placed.isEmpty()) {
                 return true;
             }
-            String candidateId = resolveId(candidate);
-            for (ItemStack existing : this.placed.values()) {
-                if (!candidateId.equals(resolveId(existing))) {
+            if (hasAnyPartiallyEaten()) {
+                return false;
+            }
+            if ("plate".equals(this.definition.id())
+                    && (BowlAssembly.canExtendFinishedDish("plate", placedItems(), candidate)
+                            || canExtendSashimiOnPlate(candidate))) {
+                return true;
+            }
+            int candidatePortions = Math.max(1, this.portionResolver.applyAsInt(candidate));
+            if (candidatePortions > 1) {
+                return false;
+            }
+            for (int cell : this.placed.keySet()) {
+                if (maxPortions(cell) > 1) {
                     return false;
                 }
             }
             return true;
         }
-        if (!isSingleBowlVessel() || this.placed.isEmpty()) {
+        if (this.placed.isEmpty()) {
             return true;
         }
         if (hasAnyPartiallyEaten()) {
@@ -149,6 +164,17 @@ public final class VesselContents {
             return SashimiRules.isPiece(candidate);
         }
         return BowlAssembly.canExtendFinishedDish(this.definition.id(), placedItems(), candidate);
+    }
+
+    private boolean canExtendSashimiOnPlate(ItemStack candidate) {
+        return "plate".equals(this.definition.id())
+                && "rice_to_meet_you:sashimi_piece".equals(resolveId(candidate))
+                && !this.placed.isEmpty()
+                && this.placed.values().stream().allMatch(stack -> {
+                    String id = resolveId(stack);
+                    return "rice_to_meet_you:sashimi".equals(id)
+                            || "rice_to_meet_you:sashimi_piece".equals(id);
+                });
     }
 
     private int firstFreeCell(PlacementGrid grid) {
@@ -197,7 +223,7 @@ public final class VesselContents {
         return bitesRemaining(cell) < maxPortions(cell);
     }
 
-    private boolean hasAnyPartiallyEaten() {
+    public boolean hasAnyPartiallyEaten() {
         for (int cell : this.placed.keySet()) {
             if (isPartiallyEaten(cell)) {
                 return true;
@@ -229,6 +255,11 @@ public final class VesselContents {
         this.bitesLeft.remove(cell);
         ItemStack stack = this.placed.remove(cell);
         return stack == null ? ItemStack.EMPTY : stack;
+    }
+
+    public ItemStack takeAt(int cell) {
+        int target = targetCellFor(cell);
+        return target < 0 ? ItemStack.EMPTY : take(target);
     }
 
     public ItemStack peekNext() {

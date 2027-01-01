@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "all": "rice_to_meet_you:block/furniture/sink",
-    "particle": "rice_to_meet_you:block/furniture/mat_stone"
+    "particle": "rice_to_meet_you:block/furniture/sink_stainless"
   },
   "elements": [
     {
@@ -20,28 +20,28 @@
       "faces": {
         "north": {
           "uv": [
-            0.0,
-            1.0,
-            4.0,
-            4.0
+            8.0,
+            13.0,
+            12.0,
+            16.0
           ],
           "texture": "#all"
         },
         "south": {
           "uv": [
-            4.0,
-            1.0,
-            8.0,
-            4.0
+            12.0,
+            13.0,
+            16.0,
+            16.0
           ],
           "texture": "#all"
         },
         "up": {
           "uv": [
-            0.0,
-            4.0,
-            4.0,
-            8.0
+            8.0,
+            8.0,
+            12.0,
+            12.0
           ],
           "texture": "#all"
         },
@@ -70,37 +70,37 @@
       "faces": {
         "north": {
           "uv": [
-            0.0,
-            0.0,
-            4.0,
-            1.0
+            8.0,
+            12.0,
+            12.0,
+            13.0
           ],
           "texture": "#all"
         },
         "south": {
           "uv": [
-            4.0,
-            0.0,
-            8.0,
-            1.0
+            12.0,
+            3.0,
+            16.0,
+            4.0
           ],
           "texture": "#all"
         },
         "up": {
           "uv": [
-            0.0,
-            4.0,
-            4.0,
-            4.5
+            8.0,
+            7.0,
+            12.0,
+            7.5
           ],
           "texture": "#all"
         },
         "down": {
           "uv": [
-            4.0,
-            7.5,
             8.0,
-            8.0
+            7.0,
+            12.0,
+            7.5
           ],
           "texture": "#all"
         }
@@ -120,37 +120,37 @@
       "faces": {
         "north": {
           "uv": [
-            0.0,
-            0.0,
-            4.0,
-            1.0
+            12.0,
+            3.0,
+            16.0,
+            4.0
           ],
           "texture": "#all"
         },
         "south": {
           "uv": [
-            4.0,
-            0.0,
-            8.0,
-            1.0
+            12.0,
+            12.0,
+            16.0,
+            13.0
           ],
           "texture": "#all"
         },
         "up": {
           "uv": [
-            0.0,
+            8.0,
             7.5,
-            4.0,
+            12.0,
             8.0
           ],
           "texture": "#all"
         },
         "down": {
           "uv": [
-            4.0,
-            4.0,
             8.0,
-            4.5
+            7.5,
+            12.0,
+            8.0
           ],
           "texture": "#all"
         }

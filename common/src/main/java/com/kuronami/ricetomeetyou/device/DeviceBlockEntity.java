@@ -180,10 +180,6 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
             this.resetProgress();
             return;
         }
-        if (recipe.requiresHandWork() && !this.handWorkDone) {
-            this.resetProgress();
-            return;
-        }
         if (kind.needsHeat() && !this.hasHeatSource()) {
             this.resetProgress();
             return;
@@ -194,6 +190,13 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         }
         if (this.water < recipe.water() || !recipe.fluid().equals(this.fluidId)) {
             this.resetProgress();
+            return;
+        }
+        if (recipe.requiresHandWork() && !this.handWorkDone) {
+            this.resetProgress();
+            if (kind.needsHeat()) {
+                this.tickAmbientSound(kind);
+            }
             return;
         }
         if (this.handWorkDone && recipe.requiresHandWork() && !kind.waitsAfterHandWork()) {
@@ -215,13 +218,15 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
     }
 
     private void tickAmbientSound(DeviceKind kind) {
-        if (this.level == null || this.progress <= 0) {
+        if (this.level == null) {
             return;
         }
         int period = switch (kind) {
-            case FRYER, STONE_MILL -> 36;
-            case GRILL -> 38;
-            case PAN, TAKOYAKI_PLATE, TAIYAKI_MOLD, POT, KAMA -> 40;
+            case FRYER -> 18;
+            case PAN, TAKOYAKI_PLATE, TAIYAKI_MOLD -> 28;
+            case GRILL -> 30;
+            case POT, KAMA -> 32;
+            case STONE_MILL -> 36;
             case STEAMER -> 42;
             case DRYING_BASKET, SHIKOMI_DARU, SUSHI_OKE, MORTAR, KAKIGORI_SHAVER -> 0;
         };
@@ -235,17 +240,17 @@ public class DeviceBlockEntity extends BlockEntity implements WorkSite {
         RandomSource rand = this.level.getRandom();
         switch (kind) {
             case FRYER -> this.level.playSound(null, this.worldPosition, ModSounds.FRY_SIZZLE.get(),
-                    SoundSource.BLOCKS, 0.42F, 0.95F + rand.nextFloat() * 0.10F);
+                    SoundSource.BLOCKS, 0.62F, 0.95F + rand.nextFloat() * 0.10F);
             case PAN, TAKOYAKI_PLATE, TAIYAKI_MOLD -> this.level.playSound(null, this.worldPosition,
-                    ModSounds.FRY_SIZZLE.get(), SoundSource.BLOCKS, 0.32F, 1.15F + rand.nextFloat() * 0.10F);
+                    ModSounds.FRY_SIZZLE.get(), SoundSource.BLOCKS, 0.38F, 1.15F + rand.nextFloat() * 0.10F);
             case GRILL -> {
                 this.level.playSound(null, this.worldPosition, ModSounds.FRY_SIZZLE.get(),
-                        SoundSource.BLOCKS, 0.28F, 1.08F);
+                        SoundSource.BLOCKS, 0.34F, 1.08F);
                 this.level.playSound(null, this.worldPosition, SoundEvents.CAMPFIRE_CRACKLE,
                         SoundSource.BLOCKS, 0.40F, 1.0F);
             }
             case POT, KAMA -> this.level.playSound(null, this.worldPosition, ModSounds.POT_SIMMER.get(),
-                    SoundSource.BLOCKS, 0.38F, 0.96F + rand.nextFloat() * 0.10F);
+                    SoundSource.BLOCKS, 0.42F, 0.96F + rand.nextFloat() * 0.10F);
             case STEAMER -> this.level.playSound(null, this.worldPosition, ModSounds.POT_SIMMER.get(),
                     SoundSource.BLOCKS, 0.28F, 1.32F + rand.nextFloat() * 0.10F);
             case STONE_MILL -> this.level.playSound(null, this.worldPosition, ModSounds.HANDWORK_SPIN_START.get(),

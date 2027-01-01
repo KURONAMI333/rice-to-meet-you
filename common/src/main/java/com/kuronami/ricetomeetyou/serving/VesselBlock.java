@@ -739,9 +739,7 @@ public class VesselBlock extends Block implements EntityBlock {
                                    BlockHitResult hit) {
         float[] uv = uv(hit, pos, vessel.getBlockState().getValue(FACING));
         int cell = vessel.definition().grid().cellFor(uv[0], uv[1]);
-        ItemStack taken = vessel.getBlockState().getBlock() instanceof DonabeBlock
-                ? (vessel.contents().isPartiallyEaten(cell) ? ItemStack.EMPTY : vessel.contents().eatAt(cell))
-                : vessel.contents().take(cell);
+        ItemStack taken = vessel.contents().takeAt(cell);
         if (taken.isEmpty()) {
             return false;
         }

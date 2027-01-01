@@ -134,10 +134,15 @@ import net.minecraft.world.item.Items;
         state.donabeModel = null;
         state.donabeLight = state.light;
         if (state.hasLid && !cells.isEmpty() && cells.size() <= 4) {
+            int totalBites = 0;
+            for (Integer cellKey : cells.keySet()) {
+                totalBites += vessel.contents().bitesRemaining(cellKey);
+            }
+            int donabeLevel = Math.max(1, Math.min(4, Math.max(cells.size(), totalBites)));
             ItemStack first = cells.values().iterator().next();
             Identifier firstId = BuiltInRegistries.ITEM.getKey(first.getItem());
             BlockStateModel donabe = PlacedModels.bakedAt(
-                    RL.of(firstId.getNamespace(), "placed/donabe/" + firstId.getPath() + "_" + cells.size()));
+                    RL.of(firstId.getNamespace(), "placed/donabe/" + firstId.getPath() + "_" + donabeLevel));
             if (donabe != null) {
                 state.donabeModel = donabe;
                 for (ItemStack entry : cells.values()) {
@@ -351,9 +356,14 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             BakedModel donabeModel = null;
             int donabeLight = light;
             if (isDonabe && !cells.isEmpty() && cells.size() <= 4) {
+                int totalBites = 0;
+                for (Integer cellKey : cells.keySet()) {
+                    totalBites += vessel.contents().bitesRemaining(cellKey);
+                }
+                int donabeLevel = Math.max(1, Math.min(4, Math.max(cells.size(), totalBites)));
                 ResourceLocation firstId = BuiltInRegistries.ITEM.getKey(cells.values().iterator().next().getItem());
                 donabeModel = PlacedModels.bakedAt(
-                        RL.of(firstId.getNamespace(), "placed/donabe/" + firstId.getPath() + "_" + cells.size()));
+                        RL.of(firstId.getNamespace(), "placed/donabe/" + firstId.getPath() + "_" + donabeLevel));
                 if (donabeModel != null) {
                     for (ItemStack entry : cells.values()) {
                         if (ModDataComponents.getQuality(entry) == Quality.SUPERB) {

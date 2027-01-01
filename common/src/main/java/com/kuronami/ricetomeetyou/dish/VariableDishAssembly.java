@@ -68,8 +68,11 @@ public final class VariableDishAssembly {
                 expand(stack, pieces);
             } else if (stack.is(ModItems.SASHIMI.get())) {
                 expand(stack, pieces);
-            } else if (donburi && PrepTags.isCookedRice(stack)) {
+            } else if (donburi && (PrepTags.isCookedRice(stack) || PrepTags.isSushiRice(stack))) {
                 if (chirashi && !PrepTags.isSushiRice(stack)) {
+                    return ItemStack.EMPTY;
+                }
+                if (!chirashi && PrepTags.isSushiRice(stack)) {
                     return ItemStack.EMPTY;
                 }
                 rice++;

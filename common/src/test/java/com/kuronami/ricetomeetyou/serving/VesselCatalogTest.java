@@ -197,7 +197,7 @@ class VesselCatalogTest {
     }
 
     @Test
-    void donabeAcceptsFourConsecutiveServingsAtSameHitAndRejectsFifthOrDifferentDish() {
+    void donabeAcceptsOneDishForFourServingsAndRejectsSecondPlacement() {
         Map<Item, String> ids = Map.of(
                 Items.MUSHROOM_STEW, "rice_to_meet_you:tonjiru",
                 Items.RABBIT_STEW, "rice_to_meet_you:sukiyaki");
@@ -206,13 +206,13 @@ class VesselCatalogTest {
         ItemStack tonjiru = new ItemStack(Items.MUSHROOM_STEW);
         ItemStack sukiyaki = new ItemStack(Items.RABBIT_STEW);
 
-        assertTrue(contents.place(0.5F, 0.5F, tonjiru), "1st serving should fit");
-        assertTrue(contents.place(0.5F, 0.5F, tonjiru), "2nd serving at same (u, v) should fall back to free cell");
-        assertFalse(contents.place(0.5F, 0.5F, sukiyaki), "different dish must be rejected while tonjiru is inside");
-        assertTrue(contents.place(0.5F, 0.5F, tonjiru), "3rd serving at same (u, v) should fit");
-        assertTrue(contents.place(0.5F, 0.5F, tonjiru), "4th serving at same (u, v) should fit");
-        assertEquals(4, contents.count());
-        assertFalse(contents.place(0.5F, 0.5F, tonjiru), "5th serving must be rejected at capacity");
+        assertTrue(contents.place(0.5F, 0.5F, tonjiru), "1st dish should fit in empty donabe");
+        assertEquals(1, contents.count());
+        assertEquals(4, contents.maxPortions(0));
+        assertEquals(4, contents.bitesRemaining(0));
+        assertFalse(contents.place(0.5F, 0.5F, tonjiru), "2nd placement of same dish must be rejected");
+        assertFalse(contents.place(0.2F, 0.2F, sukiyaki), "different dish must be rejected while tonjiru is inside");
+        assertEquals(1, contents.count());
     }
 
     private static void assertDefinition(VesselDefinition definition, String id,

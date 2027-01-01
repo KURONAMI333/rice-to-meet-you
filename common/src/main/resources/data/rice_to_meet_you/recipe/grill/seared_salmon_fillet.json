@@ -1,7 +1,7 @@
 {
   "type": "rice_to_meet_you:grill",
   "ingredients": [
-    { "tag": "rice_to_meet_you:salmon" }
+    { "item": "rice_to_meet_you:salmon_fillet" }
   ],
   "water": 0,
   "result": {

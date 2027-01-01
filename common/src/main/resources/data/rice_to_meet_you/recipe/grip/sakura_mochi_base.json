@@ -1,6 +1,6 @@
 {
   "type": "rice_to_meet_you:grip",
-  "input": { "tag": "rice_to_meet_you:steamed_glutinous_rice" },
+  "input": { "item": "rice_to_meet_you:gyuhi" },
   "second": { "tag": "rice_to_meet_you:adzuki_paste" },
   "result": { "id": "rice_to_meet_you:sakura_mochi_base", "count": 1 }
 }

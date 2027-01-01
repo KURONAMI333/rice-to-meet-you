@@ -4,7 +4,6 @@ import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.dish.CompatDishGate;
 import com.kuronami.ricetomeetyou.platform.registry.RegistrationProvider;
 import com.kuronami.ricetomeetyou.register.CreativeTabOrder.TabGroup;
-import com.kuronami.ricetomeetyou.world.ModCrops;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -38,11 +37,11 @@ public final class ModCreativeTab {
 
     public static void init() {
         registerTab("a_kitchen", "itemGroup.rice_to_meet_you.kitchen",
-                () -> new ItemStack(ModItems.KAMADO.get()), TabGroup.MAIN);
+                () -> new ItemStack(ModItems.PREP_TABLE_ITEM.get()), TabGroup.MAIN);
         registerTab("b_dishes", "itemGroup.rice_to_meet_you.dishes",
-                () -> new ItemStack(ModItems.COOKED_RICE.get()), TabGroup.DISHES);
+                () -> new ItemStack(ModItems.TUNA_AKAMI_NIGIRI.get()), TabGroup.DISHES);
         registerTab("c_ingredients", "itemGroup.rice_to_meet_you.ingredients",
-                () -> new ItemStack(ModCrops.produce("rice").asItem()), TabGroup.INGREDIENTS);
+                () -> new ItemStack(ModItems.RAW_TUNA.get()), TabGroup.INGREDIENTS);
     }
 
     private static void registerTab(String id, String titleKey,

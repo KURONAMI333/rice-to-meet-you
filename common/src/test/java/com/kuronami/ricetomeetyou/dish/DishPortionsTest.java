@@ -67,13 +67,23 @@ class DishPortionsTest {
     }
 
     @Test
-    void donabeAlwaysHasOnePortionPerCell() {
+    void donabeDishesAlwaysHaveFourPortionsOnDonabe() {
         for (String id : List.of(
-                "rice_to_meet_you:sukiyaki", "rice_to_meet_you:tonjiru",
-                "rice_to_meet_you:tonkatsu", "rice_to_meet_you:tonkotsu_ramen",
-                "rice_to_meet_you:oden", "rice_to_meet_you:botan_nabe")) {
-            assertEquals(1, DishPortions.maxPortionsOn("donabe", id), id);
+                "rice_to_meet_you:tonjiru",
+                "rice_to_meet_you:sukiyaki",
+                "rice_to_meet_you:shabu_shabu",
+                "rice_to_meet_you:oden",
+                "rice_to_meet_you:magma_braised_pork",
+                "rice_to_meet_you:nether_wart_yakuzen_nabe",
+                "rice_to_meet_you:botan_nabe",
+                "rice_to_meet_you:wagyu_wine_doteni",
+                "rice_to_meet_you:zombie_miso_doteni")) {
+            assertEquals(4, DishPortions.maxPortionsOn("donabe", id), id);
         }
+        // 豚汁は茶碗で2口、土鍋で4杯
+        assertEquals(2, DishPortions.maxPortions("rice_to_meet_you:tonjiru"));
+        assertEquals(2, DishPortions.maxPortionsOn("chawan", "rice_to_meet_you:tonjiru"));
+        assertEquals(4, DishPortions.maxPortionsOn("donabe", "rice_to_meet_you:tonjiru"));
     }
 
     @Test

@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
  *
  * <p>大皿・複数個料理は 4 回、麺類・丼物・大盛り甘味・土鍋外の鍋料理は 3 回、
  * 汁物・茶漬け・ご飯・一部甘味は 2 回、握り・串・おにぎり・小鉢・飲料・非食品は 1 回。
- * 土鍋（{@code donabe}）は 1 セル＝1 杯分の取り分け単位なので常に 1 回とする。
+ * 土鍋（{@code donabe}）は 1 品を 4 杯分に分けて食べる大鍋なので常に 4 回とする。
  */
 public final class DishPortions {
 
@@ -191,14 +191,14 @@ public final class DishPortions {
 
     public static int maxPortionsOn(String vesselId, ItemStack stack) {
         if ("donabe".equals(vesselId)) {
-            return 1;
+            return stack == null || stack.isEmpty() ? 1 : 4;
         }
         return maxPortions(stack);
     }
 
     public static int maxPortionsOn(String vesselId, String itemId) {
         if ("donabe".equals(vesselId)) {
-            return 1;
+            return itemId == null || itemId.isEmpty() ? 1 : 4;
         }
         return maxPortions(itemId);
     }

@@ -342,7 +342,7 @@ public class DeviceBlock extends Block implements EntityBlock {
                 }
             }
         }
-        if (!this.kind.usesHandWork() && !player.isCrouching() && player.getMainHandItem().isEmpty()
+        if (!player.isCrouching() && player.getMainHandItem().isEmpty()
                 && !Services.PLATFORM.isFakePlayer(player)
                 && device.progress() == 0) {
             int slot = retrievalSlot(device);

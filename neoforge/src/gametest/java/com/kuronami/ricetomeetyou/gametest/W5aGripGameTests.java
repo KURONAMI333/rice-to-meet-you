@@ -39,7 +39,7 @@ public class W5aGripGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void saltOnigiriHasQualityAndBrokenForm(GameTestHelper helper) {
-        ItemStack good = grip(helper, new ItemStack(ModItems.SUSHI_RICE.get()), new ItemStack(ModItems.SALT.get()),
+        ItemStack good = grip(helper, new ItemStack(ModItems.COOKED_RICE.get()), new ItemStack(ModItems.SALT.get()),
                 List.of(CheckOutcome.GREAT, CheckOutcome.GREAT), ModItems.SALT_ONIGIRI.get(), Quality.SUPERB);
         check(helper, !good.isEmpty(), "salt onigiri was not made");
         check(helper, ModDataComponents.getQuality(good) == Quality.SUPERB, "salt onigiri lost its quality");
@@ -49,7 +49,7 @@ public class W5aGripGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void poorGripCrumblesOnigiri(GameTestHelper helper) {
-        ItemStack poor = grip(helper, new ItemStack(ModItems.SUSHI_RICE.get()), new ItemStack(ModItems.SALT.get()),
+        ItemStack poor = grip(helper, new ItemStack(ModItems.COOKED_RICE.get()), new ItemStack(ModItems.SALT.get()),
                 List.of(CheckOutcome.MISS, CheckOutcome.MISS, CheckOutcome.MISS),
                 ModItems.SALT_ONIGIRI.get(), Quality.POOR);
         check(helper, !poor.isEmpty(), "poor grip did not make a crumbled onigiri");
@@ -59,7 +59,7 @@ public class W5aGripGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
     public static void salmonOnigiriAcceptsVanillaCookedSalmon(GameTestHelper helper) {
-        ItemStack onigiri = grip(helper, new ItemStack(ModItems.SUSHI_RICE.get()),
+        ItemStack onigiri = grip(helper, new ItemStack(ModItems.COOKED_RICE.get()),
                 new ItemStack(Items.COOKED_SALMON), List.of(CheckOutcome.GOOD, CheckOutcome.GOOD),
                 ModItems.SALMON_ONIGIRI.get(), Quality.FINE);
         check(helper, !onigiri.isEmpty(), "salmon onigiri was not made from vanilla cooked salmon");

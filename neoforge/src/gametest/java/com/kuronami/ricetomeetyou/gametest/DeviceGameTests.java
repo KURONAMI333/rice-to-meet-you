@@ -139,6 +139,9 @@ public class DeviceGameTests {
             check(helper, bareHand.result() == WorkResult.DISCARDED, "bare hand started pot lift work");
             check(helper, device.stackInSlot(DeviceBlockEntity.OUTPUT).isEmpty(),
                     "bare hand produced the lift result");
+            if (device.stackInSlot(DeviceBlockEntity.INPUT_A).isEmpty()) {
+                items.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(GametestItems.POT_INPUT.get(), 1), false);
+            }
 
             ItemStack strainer = new ItemStack(ModItems.NOODLE_STRAINER.get());
             player.setItemInHand(InteractionHand.MAIN_HAND, strainer);
@@ -480,6 +483,88 @@ public class DeviceGameTests {
         check(helper, player.getItemInHand(InteractionHand.MAIN_HAND).is(Items.POTION)
                         && player.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 1,
                 "non-water potion was consumed");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void handWorkDevicesAllowBareHandRetrievalWhenIdleAndSneakMidCook(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        // 1. 揚げ鍋・鍋・フライパンで未開始（progress == 0）時に素手右クリックで投入食材を取り出せる
+        Object[][] idleCases = {
+                {ModBlocks.FRYER.get(), ModItems.TOFU.get()},
+                {ModBlocks.POT.get(), Items.EGG},
+                {ModBlocks.PAN.get(), ModItems.RAW_GYOZA.get()}
+        };
+        for (Object[] c : idleCases) {
+            net.minecraft.world.level.block.Block block = (net.minecraft.world.level.block.Block) c[0];
+            net.minecraft.world.item.Item ingredient = (net.minecraft.world.item.Item) c[1];
+            helper.setBlock(pos.below(), Blocks.AIR.defaultBlockState());
+            helper.setBlock(pos, block.defaultBlockState());
+            DeviceBlockEntity device = helper.getBlockEntity(pos);
+            device.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ingredient), false);
+            check(helper, device.progress() == 0 && !device.stackInSlot(DeviceBlockEntity.INPUT_A).isEmpty(),
+                    block + " did not hold idle ingredient");
+
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.setShiftKeyDown(false);
+            net.minecraft.world.InteractionResult res = helper.getLevel().getBlockState(abs)
+                    .useWithoutItem(helper.getLevel(), player, hit);
+            check(helper, res.consumesAction(),
+                    block + " bare-hand click failed to retrieve idle ingredient");
+            check(helper, device.stackInSlot(DeviceBlockEntity.INPUT_A).isEmpty(),
+                    block + " input slot was not emptied after bare-hand retrieval");
+            check(helper, player.getInventory().countItem(ingredient) == 1,
+                    block + " did not return idle ingredient to player");
+        }
+
+        // 2. 鍋・フライパンで調理進行中（progress > 0）に素手しゃがみ右クリックでキャンセル取り出しできる
+        helper.setBlock(pos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(pos, ModBlocks.POT.get().defaultBlockState());
+        DeviceBlockEntity pot = helper.getBlockEntity(pos);
+        fillByBucket(helper, abs, pot);
+        pot.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(Items.EGG), false);
+        for (int i = 0; i < 6; i++) {
+            pot.serverTick();
+        }
+        check(helper, pot.progress() > 0, "pot did not start boiling egg");
+        Player potPlayer = helper.makeMockPlayer(GameType.SURVIVAL);
+        potPlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        potPlayer.setShiftKeyDown(true);
+        potPlayer.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+        check(helper, helper.getLevel().getBlockState(abs)
+                .useWithoutItem(helper.getLevel(), potPlayer, hit).consumesAction(),
+                "pot sneak bare-hand click failed mid-cook");
+        check(helper, pot.stackInSlot(DeviceBlockEntity.INPUT_A).isEmpty()
+                && potPlayer.getInventory().countItem(Items.EGG) == 1,
+                "pot did not return egg on sneak cancel mid-cook");
+
+        helper.setBlock(pos, ModBlocks.FRYER.get().defaultBlockState());
+        DeviceBlockEntity fryer = helper.getBlockEntity(pos);
+        Player oilPlayer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack oil = new ItemStack(ModItems.SOYBEAN_OIL.get());
+        oilPlayer.setItemInHand(InteractionHand.MAIN_HAND, oil);
+        helper.getLevel().getBlockState(abs).useItemOn(oil, helper.getLevel(), oilPlayer, InteractionHand.MAIN_HAND, hit);
+        fryer.insertItem(DeviceBlockEntity.INPUT_A, new ItemStack(ModItems.TOFU.get()), false);
+        for (int i = 0; i < 6; i++) {
+            fryer.serverTick();
+        }
+        check(helper, fryer.progress() > 0, "fryer did not start frying tofu");
+        Player fryerPlayer = helper.makeMockPlayer(GameType.SURVIVAL);
+        fryerPlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        fryerPlayer.setShiftKeyDown(true);
+        fryerPlayer.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+        check(helper, helper.getLevel().getBlockState(abs)
+                .useWithoutItem(helper.getLevel(), fryerPlayer, hit).consumesAction(),
+                "fryer sneak bare-hand click failed mid-cook");
+        check(helper, fryer.stackInSlot(DeviceBlockEntity.INPUT_A).isEmpty()
+                && fryerPlayer.getInventory().countItem(ModItems.TOFU.get()) == 1,
+                "fryer did not return tofu on sneak cancel mid-cook");
+
         helper.succeed();
     }
 

@@ -107,8 +107,8 @@ public class WagyuAndSearedGameTests {
         check(helper, salmon.requiresHandWork() && beef.requiresHandWork(),
                 "searing parts must use the grill hand work");
         check(helper, salmon.matches(CraftingInput.of(3, 1,
-                List.of(new ItemStack(Items.SALMON), ItemStack.EMPTY, ItemStack.EMPTY)), helper.getLevel()),
-                "seared salmon fillet recipe does not match salmon on the grill");
+                List.of(new ItemStack(ModItems.SALMON_FILLET.get()), ItemStack.EMPTY, ItemStack.EMPTY)), helper.getLevel()),
+                "seared salmon fillet recipe does not match salmon fillet on the grill");
         check(helper, beef.matches(CraftingInput.of(3, 1,
                 List.of(new ItemStack(ModItems.MARBLED_BEEF.get()), ItemStack.EMPTY, ItemStack.EMPTY)),
                 helper.getLevel()),

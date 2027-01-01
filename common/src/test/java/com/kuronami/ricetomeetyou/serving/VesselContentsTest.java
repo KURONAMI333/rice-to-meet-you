@@ -80,17 +80,76 @@ class VesselContentsTest {
     }
 
     @Test
-    void donabeDishAlwaysFinishesInSingleBite() {
+    void donabeDishHasFourPortionsAndRejectsSecondPlacement() {
         VesselContents contents = new VesselContents(VesselCatalog.DONABE,
                 stack -> "rice_to_meet_you:sukiyaki");
         assertTrue(contents.place(0.2F, 0.2F, new ItemStack(Items.COOKED_BEEF)));
-        assertEquals(1, contents.maxPortions(0));
-        assertEquals(1, contents.bitesRemaining(0));
+        assertEquals(1, contents.count());
+        assertEquals(4, contents.maxPortions(0));
+        assertEquals(4, contents.bitesRemaining(0));
+        assertFalse(contents.place(0.8F, 0.8F, new ItemStack(Items.COOKED_BEEF)),
+                "donabe must reject a second dish when 4/4 full");
 
-        VesselContents.BiteResult bite = contents.biteNext();
-        assertTrue(bite.finished());
-        assertEquals(0, bite.remainingAfter());
+        for (int expected : new int[]{3, 2, 1}) {
+            VesselContents.BiteResult bite = contents.biteNext();
+            assertFalse(bite.finished());
+            assertEquals(expected, bite.remainingAfter());
+            assertTrue(contents.isPartiallyEaten(0));
+            assertTrue(contents.takeAt(0).isEmpty(), "partially eaten donabe dish must not be takeable");
+            assertFalse(contents.place(0.5F, 0.5F, new ItemStack(Items.COOKED_BEEF)),
+                    "donabe must reject placing while partially eaten");
+        }
+        VesselContents.BiteResult last = contents.biteNext();
+        assertTrue(last.finished());
+        assertEquals(0, last.remainingAfter());
         assertTrue(contents.isEmpty());
+    }
+
+    @Test
+    void plateSeparatesMultiBiteMainFromSmallMultiDishes() {
+        // 大皿主菜（maxPortions > 1）は空の皿にだけ載り、2枚目や小品追加を拒否する
+        VesselContents mainPlate = new VesselContents(VesselCatalog.PLATE,
+                stack -> "rice_to_meet_you:shrimp_tempura", stack -> 4);
+        assertTrue(mainPlate.place(0.2F, 0.2F, new ItemStack(Items.COOKED_PORKCHOP)));
+        assertFalse(mainPlate.place(0.8F, 0.8F, new ItemStack(Items.COOKED_PORKCHOP)),
+                "plate with 4-portion main dish must reject second main dish");
+
+        VesselContents mixedMain = new VesselContents(VesselCatalog.PLATE,
+                stack -> stack.is(Items.COOKED_PORKCHOP)
+                        ? "rice_to_meet_you:shrimp_tempura"
+                        : "rice_to_meet_you:salt_onigiri",
+                stack -> stack.is(Items.COOKED_PORKCHOP) ? 4 : 1);
+        assertTrue(mixedMain.place(0.2F, 0.2F, new ItemStack(Items.COOKED_PORKCHOP)));
+        assertFalse(mixedMain.place(0.8F, 0.8F, new ItemStack(Items.BREAD)),
+                "plate with multi-bite dish must reject adding a 1-portion side");
+
+        // 小品（maxPortions == 1）同士は複数載せ可だが、大皿主菜の追加は拒否する
+        VesselContents smallPlate = new VesselContents(VesselCatalog.PLATE,
+                stack -> stack.is(Items.COOKED_PORKCHOP)
+                        ? "rice_to_meet_you:shrimp_tempura"
+                        : "rice_to_meet_you:salt_onigiri",
+                stack -> stack.is(Items.COOKED_PORKCHOP) ? 4 : 1);
+        assertTrue(smallPlate.place(0.1F, 0.1F, new ItemStack(Items.BREAD)));
+        assertTrue(smallPlate.place(0.4F, 0.1F, new ItemStack(Items.BREAD)));
+        assertEquals(2, smallPlate.count());
+        assertFalse(smallPlate.place(0.8F, 0.8F, new ItemStack(Items.COOKED_PORKCHOP)),
+                "plate holding small dishes must reject adding a multi-bite main dish");
+    }
+
+    @Test
+    void takeAtResolvesOccupiedCellAndBlocksPartiallyEaten() {
+        VesselContents contents = new VesselContents(VesselCatalog.DONABE,
+                stack -> "rice_to_meet_you:sukiyaki");
+        assertTrue(contents.place(0.2F, 0.2F, new ItemStack(Items.COOKED_BEEF)));
+        // 別のセル番号 (3) を指定しても未飲食なら回収できる
+        ItemStack taken = contents.takeAt(3);
+        assertFalse(taken.isEmpty());
+        assertTrue(contents.isEmpty());
+
+        assertTrue(contents.place(0.2F, 0.2F, new ItemStack(Items.COOKED_BEEF)));
+        contents.biteNext();
+        assertTrue(contents.takeAt(3).isEmpty(),
+                "takeAt on another cell must still refuse partially eaten cell 0");
     }
 
     @Test
