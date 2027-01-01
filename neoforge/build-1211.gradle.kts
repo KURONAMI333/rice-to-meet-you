@@ -148,7 +148,7 @@ tasks.named<ProcessResources>("processResources") {
         // 下限は minor まで（開発に使ったパッチ版で古い 21.1.x / 26.3.x の利用者を弾かない）
         "neoforge_version_floor" to neoforgeVersion.split(".").take(2).joinToString("."),
         "neoforge_loader_version_range" to neoforgeLoaderRange,
-        "kg_version_floor" to "2.2.0",
+        "kg_version_floor" to "2.7.0",
         "geckolib_version_range" to "[4.8,)",
         "java_version" to javaVersion,
         "logo_line" to "logoFile = \"rice_to_meet_you.png\""
@@ -181,7 +181,7 @@ configurations {
 configurations.getByName("runtimeClasspath").extendsFrom(configurations.getByName("localRuntime"))
 
 // ガイド MOD は dev 実行時のみクラスパスへ載せる (出荷 JAR には入れない)。
-val kgJar = rootProject.file("../release-jars/kuronami_guide-2.6.1+neoforge-1.21.1.jar")
+val kgJar = rootProject.file("../release-jars/kuronami_guide-2.7.0+neoforge-1.21.1.jar")
 if (kgJar.isFile) {
     dependencies {
         add("localRuntime", files(kgJar))

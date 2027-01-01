@@ -54,7 +54,7 @@ repositories {
     }
 }
 
-val kgJar = rootProject.file("../release-jars/kuronami_guide-2.6.1+fabric-1.20.1.jar")
+val kgJar = rootProject.file("../release-jars/kuronami_guide-2.7.0+fabric-1.20.1.jar")
 
 dependencies {
     minecraft("com.mojang:minecraft:$mcVersion")
@@ -126,7 +126,7 @@ tasks.named<ProcessResources>("processResources") {
         "p9_mixins_1201" to ",\n    \"FallDamageEffectMixin\",\n    \"SteadyLiverExplosionMixin\",\n    \"WakameBreathMixin\"",
         "fabric_version" to fabricApiVersion,
         "fabric_loader_version" to fabricLoaderVersion,
-        "kg_version_floor" to "2.2.0",
+        "kg_version_floor" to "2.7.0",
         "geckolib_fabric_range" to ">=4.8",
         "mod_name" to rootProject.property("mod_name"),
         "mod_author" to rootProject.property("mod_author"),
