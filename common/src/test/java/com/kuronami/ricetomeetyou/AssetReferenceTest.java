@@ -145,40 +145,43 @@ class AssetReferenceTest {
     }
 
     @Test
-    void creativeTabIsSingleNamedAfterTheModAndHoldsEveryItem() throws IOException {
+    void creativeTabsAreThreeDedicatedModTabsWithTranslations() throws IOException {
         Path root = commonRoot();
         String tab = new String(Files.readAllBytes(root.resolve(
                 "src/main/java/com/kuronami/ricetomeetyou/register/ModCreativeTab.java")), StandardCharsets.UTF_8);
-        long tabCount = Pattern.compile("TABS\\.register\\(").matcher(tab).results().count();
-        assertTrue(tabCount == 1, () -> "expected exactly one creative tab, found " + tabCount);
-        assertTrue(tab.contains("Component.translatable(\"itemGroup." + MODID + "\")"),
-                () -> "the tab title must be itemGroup." + MODID);
-        assertTrue(tab.contains("orderedItems()") && tab.contains("CreativeTabOrder.orderedItems("),
-                () -> "the tab must show every item from ModItems.ITEMS in CreativeTabOrder");
+        assertTrue(tab.contains("registerTab(\"main\", \"itemGroup." + MODID + ".kitchen\""),
+                () -> "missing main creative tab registration");
+        assertTrue(tab.contains("registerTab(\"dishes\", \"itemGroup." + MODID + ".dishes\""),
+                () -> "missing dishes creative tab registration");
+        assertTrue(tab.contains("registerTab(\"ingredients\", \"itemGroup." + MODID + ".ingredients\""),
+                () -> "missing ingredients creative tab registration");
+        assertTrue(tab.contains("orderedItemsForTab(") && tab.contains("CreativeTabOrder.orderedItemsForTab("),
+                () -> "tabs must route every item through CreativeTabOrder.orderedItemsForTab");
 
-        JsonObject lang = parse(root.resolve("src/main/resources/assets/" + MODID + "/lang/en_us.json"));
-        assertTrue(hasText(lang, "itemGroup." + MODID) && hasText(lang, "mod." + MODID)
-                        && lang.get("itemGroup." + MODID).getAsString().equals(lang.get("mod." + MODID).getAsString()),
-                () -> "the tab name must be the MOD name from mod." + MODID);
+        for (String langFile : List.of("en_us.json", "ja_jp.json")) {
+            JsonObject lang = parse(root.resolve("src/main/resources/assets/" + MODID + "/lang/" + langFile));
+            for (String key : List.of(
+                    "itemGroup." + MODID,
+                    "itemGroup." + MODID + ".kitchen",
+                    "itemGroup." + MODID + ".dishes",
+                    "itemGroup." + MODID + ".ingredients")) {
+                assertTrue(hasText(lang, key), () -> "missing creative tab lang key " + key + " in " + langFile);
+            }
+        }
     }
 
     @Test
-    void vanillaCreativeTabAdditionsStayAtMostTwoTabs() throws IOException {
+    void vanillaCreativeTabAdditionsAreZeroAcrossAllLoaders() throws IOException {
         Path repoRoot = commonRoot().getParent();
-        List<String> loaders = List.of("neoforge", "forge", "fabric");
-        for (String loader : loaders) {
-            Path filler = repoRoot.resolve(loader)
-                    .resolve("src/main/java/com/kuronami/ricetomeetyou/event/CreativeTabFiller.java");
-            String src = Files.readString(filler, StandardCharsets.UTF_8);
-            Set<String> tabs = new java.util.TreeSet<>();
-            java.util.regex.Matcher m = Pattern.compile("CreativeModeTabs\\.([A-Z_]+)").matcher(src);
-            while (m.find()) {
-                tabs.add(m.group(1));
-            }
-            assertTrue(tabs.size() <= 2,
-                    () -> loader + " CreativeTabFiller should target at most 2 vanilla tabs (total <= 3 with RtMY tab), found " + tabs);
-            org.junit.jupiter.api.Assertions.assertEquals(Set.of("NATURAL_BLOCKS", "FOOD_AND_DRINKS"), tabs,
-                    () -> loader + " CreativeTabFiller expected NATURAL_BLOCKS & FOOD_AND_DRINKS only, found " + tabs);
+        List<Path> checkedFiles = List.of(
+                repoRoot.resolve("neoforge/src/main/java/com/kuronami/ricetomeetyou/event/CreativeTabFiller.java"),
+                repoRoot.resolve("forge/src/main/java/com/kuronami/ricetomeetyou/event/CreativeTabFiller.java"),
+                repoRoot.resolve("fabric/src/main/java/com/kuronami/ricetomeetyou/event/CreativeTabFiller.java"),
+                repoRoot.resolve("fabric/src/main/java/com/kuronami/ricetomeetyou/platform/fabric/FabricEventBridge.java"));
+        for (Path file : checkedFiles) {
+            String src = Files.readString(file, StandardCharsets.UTF_8);
+            assertTrue(!Pattern.compile("CreativeModeTabs\\.[A-Z_]+").matcher(src).find(),
+                    () -> file.getFileName() + " must not inject into any vanilla CreativeModeTabs");
         }
     }
 

@@ -779,6 +779,36 @@ public class VesselBlock extends Block implements EntityBlock {
         }
     }
 
+    @Override
+    //? if >=1.21.11 {
+    /*public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        return cloneStack(level, pos, state);
+    }
+    *///?} elif >=1.21 {
+    public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state) {
+        return cloneStack(level, pos, state);
+    }
+    //?} else {
+    /*public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return cloneStack(level, pos, state);
+    }
+    *///?}
+
+    private ItemStack cloneStack(BlockGetter level, BlockPos pos, BlockState state) {
+        if (!isClosed(state) && level.getBlockEntity(pos) instanceof VesselBlockEntity vessel
+                && !vessel.contents().isEmpty()) {
+            ItemStack dish = portDish(vessel);
+            if (!dish.isEmpty()) {
+                return dish.copyWithCount(1);
+            }
+            var placed = vessel.contents().placedItems();
+            if (!placed.isEmpty()) {
+                return placed.get(0).copyWithCount(1);
+            }
+        }
+        return new ItemStack(this);
+    }
+
     //? if <1.21.11 {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VesselBlockEntity vessel) {

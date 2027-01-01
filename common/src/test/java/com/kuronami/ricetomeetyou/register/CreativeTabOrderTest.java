@@ -54,10 +54,13 @@ class CreativeTabOrderTest {
     }
 
     @Test
-    void furnitureIngredientsAndRepresentativeDishesLandInIntendedTiers() {
+    void furnitureIngredientsAndRepresentativeDishesLandInIntendedTiers() throws IOException {
+        assertEquals(3, CreativeTabOrder.tierOf("donabe"), "donabe must be in tier 3 (vessels)");
+        assertEquals(CreativeTabOrder.TabGroup.MAIN, CreativeTabOrder.tabGroupOf("donabe"));
         for (String furniture : List.of("noren_ramen", "noren_sushi", "ramen_counter", "sushi_counter", "yatai",
                 "music_disc_rice_to_meet_you")) {
             assertEquals(5, CreativeTabOrder.tierOf(furniture), furniture + " must stay in tier 5 (furniture)");
+            assertEquals(CreativeTabOrder.TabGroup.MAIN, CreativeTabOrder.tabGroupOf(furniture));
         }
         assertTrue(CreativeTabOrder.sortKey("music_disc_rice_to_meet_you")
                         > CreativeTabOrder.sortKey("fishing_net"),
@@ -66,12 +69,35 @@ class CreativeTabOrderTest {
                 "ramen_broth", "takoyaki_batter", "okonomiyaki_batter", "raw_dango", "dried_tea_leaves",
                 "sakura_mochi_base", "tempura_crumbs", "rice_seeds")) {
             assertEquals(6, CreativeTabOrder.tierOf(material), material + " must stay in tier 6 (material)");
+            assertEquals(CreativeTabOrder.TabGroup.INGREDIENTS, CreativeTabOrder.tabGroupOf(material));
         }
         for (String dish : List.of("miso_soup", "tonjiru", "ara_jiru", "agedashi_tofu", "kakiage", "ten_zaru",
                 "tessa", "kimo_sui", "itawasa", "hojicha", "genmaicha", "shoyu_ramen", "ichiran_ramen",
                 "jiro_ramen", "salmon_nigiri", "takoyaki")) {
             assertEquals(4, CreativeTabOrder.tierOf(dish), dish + " must stay in tier 4 (finished dish)");
+            assertEquals(CreativeTabOrder.TabGroup.DISHES, CreativeTabOrder.tabGroupOf(dish));
         }
+
+        // Verify all registered items partition cleanly into MAIN / DISHES / INGREDIENTS with 0 dropped & 0 duplicated
+        List<String> all = registeredItemIds(commonRoot());
+        List<String> main = CreativeTabOrder.orderedIds(
+                all.stream().filter(id -> CreativeTabOrder.tabGroupOf(id) == CreativeTabOrder.TabGroup.MAIN).toList());
+        List<String> dishes = CreativeTabOrder.orderedIds(
+                all.stream().filter(id -> CreativeTabOrder.tabGroupOf(id) == CreativeTabOrder.TabGroup.DISHES).toList());
+        List<String> ingredients = CreativeTabOrder.orderedIds(
+                all.stream().filter(id -> CreativeTabOrder.tabGroupOf(id) == CreativeTabOrder.TabGroup.INGREDIENTS).toList());
+
+        assertEquals(all.size(), main.size() + dishes.size() + ingredients.size(),
+                "3 tabs must partition every registered item with zero omissions or duplicates");
+        Set<String> union = new HashSet<>();
+        union.addAll(main);
+        union.addAll(dishes);
+        union.addAll(ingredients);
+        assertEquals(new HashSet<>(all), union, "union of 3 tabs must equal all registered items");
+        assertEquals("washoku_guide", main.get(0), "washoku_guide must be first in MAIN tab");
+        assertEquals("music_disc_rice_to_meet_you", main.get(main.size() - 1),
+                "music_disc_rice_to_meet_you must be last in MAIN tab");
+        assertTrue(main.contains("donabe"), "donabe must be in MAIN tab");
     }
 
     private static List<String> registeredItemIds(Path root) throws IOException {

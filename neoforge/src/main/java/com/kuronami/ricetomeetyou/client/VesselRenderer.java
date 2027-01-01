@@ -13,7 +13,6 @@ import com.kuronami.ricetomeetyou.work.HandWorkType;
 import com.kuronami.ricetomeetyou.work.PrepTableWorkMotion;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.math.Axis;
 
 //? if >=1.21.11 {
@@ -66,6 +65,7 @@ import net.minecraft.world.item.Items;
         public boolean mixing;
         public boolean hasLid;
         public boolean lidOpen;
+        public boolean lidOff;
         public float lidPartialTick;
         public float progress;
         public BlockStateModel chasenModel;
@@ -114,6 +114,7 @@ import net.minecraft.world.item.Items;
         state.light = TopLight.of(vessel, state.lightCoords);
         state.hasLid = vessel.getBlockState().getBlock() instanceof DonabeBlock;
         state.lidOpen = state.hasLid && vessel.getBlockState().getValue(DonabeBlock.OPEN);
+        state.lidOff = state.hasLid && vessel.getBlockState().getValue(DonabeBlock.LID_OFF);
         state.lidPartialTick = partialTick;
         state.mixing = HandWorkClientRenderer.workingTypeAt(vessel.getBlockPos()) == HandWorkType.MIX;
         state.progress = state.mixing ? SkillCheckClient.workProgress() : 0.0F;
@@ -143,11 +144,17 @@ import net.minecraft.world.item.Items;
         }
         var prepared = new java.util.ArrayList<Cell>();
         if (state.donabeModel == null) {
-            for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
-                float[] position = vessel.definition().renderPosition(entry.getKey(), cells.size());
+            var renderedWhole = new java.util.HashSet<Identifier>();
+            var orderedCells = new java.util.TreeMap<>(cells);
+            int ordinal = 0;
+            for (Map.Entry<Integer, ItemStack> entry : orderedCells.entrySet()) {
+                float[] position = vessel.definition().renderPosition(entry.getKey(), ordinal++, orderedCells.size());
                 double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
                 Identifier itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
                 BlockStateModel whole = PlacedModels.bakedWhole(itemId);
+                if (whole != null && !renderedWhole.add(itemId)) {
+                    continue;
+                }
                 BlockStateModel placed = whole == null ? PlacedModels.baked(itemId) : null;
                 ItemStackRenderState item = new ItemStackRenderState();
                 if (whole == null && placed == null) {
@@ -243,7 +250,7 @@ import net.minecraft.world.item.Items;
             PlacedModels.submit(state.chasenModel, pose, collector, state.light, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
-        if (state.hasLid) {
+        if (state.hasLid && !state.lidOff) {
             DonabeLidRenderer.submit(pose, collector, camera, state.light, state.lidPartialTick, state.lidOpen, state.blockPos);
         }
         pose.popPose();
@@ -326,13 +333,19 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             if (donabeModel != null) {
                 PlacedModels.render(donabeModel, pose, buffer.getBuffer(RenderType.cutout()), donabeLight, overlay);
             } else {
-                for (Map.Entry<Integer, ItemStack> entry : cells.entrySet()) {
-                    float[] position = vessel.definition().renderPosition(entry.getKey(), cells.size());
+                var renderedWhole = new java.util.HashSet<ResourceLocation>();
+                var orderedCells = new java.util.TreeMap<>(cells);
+                int ordinal = 0;
+                for (Map.Entry<Integer, ItemStack> entry : orderedCells.entrySet()) {
+                    float[] position = vessel.definition().renderPosition(entry.getKey(), ordinal++, orderedCells.size());
                     double raised = vessel.definition().isStacking() ? position[2] : 0.0D;
                     int cellLight = ModDataComponents.getQuality(entry.getValue()) == Quality.SUPERB ? superbLight(light) : light;
-                    pose.pushPose();
                     ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(entry.getValue().getItem());
                     BakedModel whole = PlacedModels.bakedWhole(itemId);
+                    if (whole != null && !renderedWhole.add(itemId)) {
+                        continue;
+                    }
+                    pose.pushPose();
                     BakedModel placed = whole == null ? PlacedModels.baked(itemId) : null;
                     if (whole != null) {
                         // 器ごとのモデルは器のブロック座標で描いてあるので、升目に関係なく原点に1回描く。
@@ -368,7 +381,8 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             PlacedModels.render(chasenModel, pose, buffer.getBuffer(RenderType.cutout()), light, overlay);
             pose.popPose();
         }
-        if (vessel.getBlockState().getBlock() instanceof DonabeBlock) {
+        if (vessel.getBlockState().getBlock() instanceof DonabeBlock
+                && !vessel.getBlockState().getValue(DonabeBlock.LID_OFF)) {
             DonabeLidRenderer.render(pose, buffer, light, partialTick, vessel.getBlockState().getValue(DonabeBlock.OPEN), vessel.getBlockPos());
         }
         pose.popPose();
@@ -383,9 +397,9 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
         }
         VesselShape shape = vessel.definition().shape();
         double shadowY = shape.serveY() + 0.19D;
-        MultiBufferSource.BufferSource ghostBuffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
         MultiBufferSource translucent = renderType -> new GhostVertexConsumer(
-                ghostBuffer.getBuffer(RenderType.translucent()));
+                buffer.getBuffer(RenderType.entityTranslucent(
+                        net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)));
         for (int index = 0; index < shadow.size(); index++) {
             if (cells.containsKey(index)) {
                 continue;
@@ -412,7 +426,6 @@ public class VesselRenderer implements BlockEntityRenderer<ServingVesselBlockEnt
             }
             pose.popPose();
         }
-        ghostBuffer.endBatch();
     }
 
     private static final class GhostVertexConsumer implements VertexConsumer {

@@ -848,6 +848,8 @@ public class Wave6ExpansionGameTests {
         BlockPos abs = helper.absolutePos(POS);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack disc = new ItemStack(ModItems.MUSIC_DISC_RICE_TO_MEET_YOU.get(), 1);
+        check(helper, disc.is(net.minecraft.tags.ItemTags.CREEPER_DROP_MUSIC_DISCS),
+                "music_disc_rice_to_meet_you must be tagged in minecraft:creeper_drop_music_discs");
         player.setItemInHand(InteractionHand.MAIN_HAND, disc);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
 

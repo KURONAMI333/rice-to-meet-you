@@ -8,6 +8,7 @@ import com.kuronami.ricetomeetyou.fish.FishSizes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -50,7 +51,13 @@ public class FishTankBlock extends Block implements EntityBlock {
     public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
 
     public FishTankBlock() {
-        super(Properties.of().strength(0.8F).noOcclusion());
+        super(Properties.of().strength(0.8F).noOcclusion()
+                //? if >=26.1 {
+                /*.isViewBlocking((state, level, pos, aabb) -> false)
+                *///?} else {
+                .isViewBlocking((state, level, pos) -> false)
+                //?}
+                .isSuffocating((state, level, pos) -> false));
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(NORTH, false)
                 .setValue(SOUTH, false)
@@ -59,6 +66,30 @@ public class FishTankBlock extends Block implements EntityBlock {
                 .setValue(UP, false)
                 .setValue(DOWN, false));
     }
+
+    @Override
+    public float getShadeBrightness(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return 1.0F;
+    }
+
+    @Override
+    public net.minecraft.world.phys.shapes.VoxelShape getVisualShape(
+            BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+            net.minecraft.world.phys.shapes.CollisionContext context) {
+        return net.minecraft.world.phys.shapes.Shapes.empty();
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return true;
+    }
+    *///?} else {
+    @Override
+    public boolean propagatesSkylightDown(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return true;
+    }
+    //?}
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN);
@@ -328,6 +359,7 @@ public class FishTankBlock extends Block implements EntityBlock {
         FishTankBlockEntity target = cluster.get(0);
         target.addFish(fish);
         FishTankBlockEntity.sync(cluster);
+        playFishInsertFeedback(level, pos);
         player.setItemInHand(hand, new ItemStack(Items.BUCKET));
         return true;
     }
@@ -344,8 +376,20 @@ public class FishTankBlock extends Block implements EntityBlock {
         FishTankBlockEntity target = cluster.get(0);
         target.addFish(stack);
         FishTankBlockEntity.sync(cluster);
+        playFishInsertFeedback(level, pos);
         com.kuronami.ricetomeetyou.compat.ItemStacks.consume(stack,1, player);
         return true;
+    }
+
+    private static void playFishInsertFeedback(Level level, BlockPos pos) {
+        level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_FISH, SoundSource.BLOCKS, 0.95F, 0.95F);
+        if (level instanceof ServerLevel serverLevel) {
+            double x = pos.getX() + 0.5D;
+            double y = pos.getY() + 0.75D;
+            double z = pos.getZ() + 0.5D;
+            serverLevel.sendParticles(ParticleTypes.SPLASH, x, y, z, 5, 0.22D, 0.08D, 0.22D, 0.04D);
+            serverLevel.sendParticles(ParticleTypes.BUBBLE, x, y, z, 3, 0.18D, 0.06D, 0.18D, 0.02D);
+        }
     }
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
@@ -365,6 +409,12 @@ public class FishTankBlock extends Block implements EntityBlock {
             // 素手で取り出すと生きた魚そのものが手に入る（DESIGN l.838）。バケツを渡すと、放した時に返した空のバケツと合わせて増えてしまう。
             give(player, taken);
             FishTankBlockEntity.sync(cluster);
+            level.playSound(null, pos, SoundEvents.BUCKET_FILL_FISH, SoundSource.BLOCKS, 0.95F, 1.12F);
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.SPLASH,
+                        pos.getX() + 0.5D, pos.getY() + 0.75D, pos.getZ() + 0.5D,
+                        4, 0.20D, 0.08D, 0.20D, 0.04D);
+            }
         }
         return InteractionResult.SUCCESS;
     }

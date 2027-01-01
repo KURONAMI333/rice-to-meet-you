@@ -171,7 +171,7 @@ configurations {
 configurations.getByName("runtimeClasspath").extendsFrom(configurations.getByName("localRuntime"))
 
 // ガイド MOD は dev 実行時のみクラスパスへ載せる (出荷 JAR には入れない)。
-val kgJar = rootProject.file("../release-jars/kuronami_guide-2.2.1+neoforge-26.4.jar")
+val kgJar = rootProject.file("../release-jars/kuronami_guide-2.6.1+neoforge-26.4.jar")
 if (kgJar.isFile) {
     dependencies {
         add("localRuntime", files(kgJar))

@@ -192,29 +192,62 @@ public class DonabeGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
-    public static void donabePartiallyEatenTakeAndBreakDropExactRemainder(GameTestHelper helper) {
+    public static void donabePartiallyEatenCloseReopenBreakAndEmptyToggle(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.DONABE.get().defaultBlockState().setValue(DonabeBlock.OPEN, true));
         VesselBlockEntity vessel = helper.getBlockEntity(POS);
+        BlockPos abs = helper.absolutePos(POS);
         for (int i = 0; i < 4; i++) {
             placeOnDonabe(helper, POS, new ItemStack(ModItems.SUKIYAKI.get()), i);
         }
         Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
         for (int i = 0; i < 2; i++) {
             check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), eater,
-                    hitAt(helper.absolutePos(POS), uv(i, VesselCatalog.DONABE))) == InteractionResult.SUCCESS,
+                    hitAt(abs, uv(i, VesselCatalog.DONABE))) == InteractionResult.SUCCESS,
                     "failed to eat serving " + i);
         }
-        check(helper, vessel.contents().count() == 2, "expected 2 servings left before sneak-take");
+        check(helper, vessel.contents().count() == 2, "expected 2 servings left before mid-meal close");
 
-        Player taker = mockPlayer(helper, ItemStack.EMPTY, true);
-        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), taker,
-                hitAt(helper.absolutePos(POS), new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS,
-                "sneak center click did not take a serving");
-        int takenCount = countInInventory(taker, ModItems.SUKIYAKI.get());
-        check(helper, takenCount == 1, "expected 1 serving taken into inventory, got " + takenCount);
-        check(helper, vessel.contents().count() == 1, "expected 1 serving left before break");
+        // KURA-034 + KURA-050: 3-state lid cycle mid-meal:
+        // Propped Open -> sneak bare click -> Lid Off (preserving 2 servings)
+        Player sneaker = mockPlayer(helper, ItemStack.EMPTY, true);
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), sneaker,
+                hitAt(abs, new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS,
+                "sneak center click did not lift lid off open donabe mid-meal");
+        check(helper, helper.getBlockState(POS).getValue(DonabeBlock.OPEN)
+                        && helper.getBlockState(POS).getValue(DonabeBlock.LID_OFF),
+                "donabe did not enter lid_off=true state on first sneak click");
+        check(helper, vessel.contents().count() == 2 && countInInventory(sneaker, ModItems.SUKIYAKI.get()) == 0,
+                "lid-off transition must preserve 2 servings inside without taking");
 
-        helper.getLevel().destroyBlock(helper.absolutePos(POS), true);
+        // Eat 1 more serving while lid is completely off (1 left), then sneak bare click -> Closed
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), eater,
+                hitAt(abs, new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS,
+                "failed to eat 3rd serving while lid is off");
+        check(helper, vessel.contents().count() == 1, "expected 1 serving left before closing");
+
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), sneaker,
+                hitAt(abs, new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS,
+                "sneak click on lid-off donabe did not close lid");
+        check(helper, !helper.getBlockState(POS).getValue(DonabeBlock.OPEN)
+                        && !helper.getBlockState(POS).getValue(DonabeBlock.LID_OFF),
+                "donabe must be closed (open=false, lid_off=false) before break");
+        check(helper, vessel.contents().count() == 1 && countInInventory(sneaker, ModItems.SUKIYAKI.get()) == 0,
+                "closing lid-off donabe must preserve 1 serving inside");
+
+        // Reopen closed donabe -> propped open (lid_off=false) -> lid-off -> closed -> break closed
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), eater,
+                hitAt(abs, new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS,
+                "bare right-click did not reopen closed donabe");
+        check(helper, helper.getBlockState(POS).getValue(DonabeBlock.OPEN)
+                        && !helper.getBlockState(POS).getValue(DonabeBlock.LID_OFF),
+                "reopening closed donabe must restore propped open (lid_off=false)");
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), sneaker,
+                hitAt(abs, new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS, "failed to set lid_off again");
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), sneaker,
+                hitAt(abs, new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS, "failed to close lid again");
+        check(helper, !helper.getBlockState(POS).getValue(DonabeBlock.OPEN), "donabe must be closed before break");
+
+        helper.getLevel().destroyBlock(abs, true);
         int droppedDonabe = 0;
         int droppedSukiyaki = 0;
         for (var drop : helper.getEntities(EntityType.ITEM)) {
@@ -225,10 +258,84 @@ public class DonabeGameTests {
                 droppedSukiyaki += drop.getItem().getCount();
             }
         }
-        check(helper, droppedDonabe == 1, "breaking donabe dropped " + droppedDonabe + " donabes");
-        check(helper, droppedSukiyaki == 1 && takenCount + droppedSukiyaki == 2,
-                "expected exact 2 servings returned across take+break, got take=" + takenCount
-                        + " drop=" + droppedSukiyaki);
+        check(helper, droppedDonabe == 1, "breaking closed donabe dropped " + droppedDonabe + " donabes");
+        check(helper, droppedSukiyaki == 1,
+                "breaking closed donabe with 1 serving left must drop 1 sukiyaki, got " + droppedSukiyaki);
+
+        // KURA-034 + KURA-050: empty donabe normal bare right-click cycles Closed -> Propped Open -> Lid Off -> Closed
+        helper.setBlock(POS, ModBlocks.DONABE.get().defaultBlockState());
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), eater,
+                hitAt(abs, new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS, "empty close->open failed");
+        check(helper, helper.getBlockState(POS).getValue(DonabeBlock.OPEN)
+                        && !helper.getBlockState(POS).getValue(DonabeBlock.LID_OFF), "empty state 1 must be propped open");
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), eater,
+                hitAt(abs, new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS, "empty open->lid_off failed");
+        check(helper, helper.getBlockState(POS).getValue(DonabeBlock.OPEN)
+                        && helper.getBlockState(POS).getValue(DonabeBlock.LID_OFF), "empty state 2 must be lid_off");
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), eater,
+                hitAt(abs, new float[]{0.5F, 0.5F})) == InteractionResult.SUCCESS, "empty lid_off->close failed");
+        check(helper, !helper.getBlockState(POS).getValue(DonabeBlock.OPEN)
+                        && !helper.getBlockState(POS).getValue(DonabeBlock.LID_OFF), "empty state 3 must be closed");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void vesselPickBlockReturnsDishWhenServedAndVesselWhenEmptyOrClosed(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(POS);
+        Player picker = mockPlayer(helper, ItemStack.EMPTY, false);
+        BlockHitResult centerHit = hitAt(abs, new float[]{0.5F, 0.5F});
+
+        // 1. Empty plate -> plate; plated tonkatsu -> tonkatsu (count 1)
+        helper.setBlock(POS, ModBlocks.PLATE.get().defaultBlockState());
+        ItemStack emptyPlatePick = helper.getBlockState(POS).getCloneItemStack(centerHit, helper.getLevel(), abs, picker);
+        check(helper, emptyPlatePick.getItem() == ModItems.PLATE.get() && emptyPlatePick.getCount() == 1,
+                "empty plate pick block expected plate, got " + emptyPlatePick);
+        placeOnVessel(helper, POS, ModItems.TONKATSU.get());
+        ItemStack servedPlatePick = helper.getBlockState(POS).getCloneItemStack(centerHit, helper.getLevel(), abs, picker);
+        check(helper, servedPlatePick.getItem() == ModItems.TONKATSU.get() && servedPlatePick.getCount() == 1,
+                "plated tonkatsu pick block expected tonkatsu, got " + servedPlatePick);
+
+        // 2. Sushi geta with salmon nigiri -> salmon nigiri
+        helper.getLevel().destroyBlock(abs, false);
+        helper.setBlock(POS, ModBlocks.SUSHI_GETA.get().defaultBlockState());
+        placeOnVessel(helper, POS, ModItems.SALMON_NIGIRI.get());
+        ItemStack getaPick = helper.getBlockState(POS).getCloneItemStack(centerHit, helper.getLevel(), abs, picker);
+        check(helper, getaPick.getItem() == ModItems.SALMON_NIGIRI.get() && getaPick.getCount() == 1,
+                "sushi_geta pick block expected salmon_nigiri, got " + getaPick);
+
+        // 3. Donburi with cooked_rice -> cooked_rice
+        helper.getLevel().destroyBlock(abs, false);
+        helper.setBlock(POS, ModBlocks.DONBURI.get().defaultBlockState());
+        placeOnVessel(helper, POS, ModItems.COOKED_RICE.get());
+        ItemStack donburiPick = helper.getBlockState(POS).getCloneItemStack(centerHit, helper.getLevel(), abs, picker);
+        check(helper, donburiPick.getItem() == ModItems.COOKED_RICE.get() && donburiPick.getCount() == 1,
+                "donburi pick block expected cooked_rice, got " + donburiPick);
+
+        // 4. Open donabe (propped & lid_off) with sukiyaki -> sukiyaki; closed donabe with sukiyaki -> donabe
+        helper.getLevel().destroyBlock(abs, false);
+        helper.setBlock(POS, ModBlocks.DONABE.get().defaultBlockState().setValue(DonabeBlock.OPEN, true));
+        placeOnDonabe(helper, POS, new ItemStack(ModItems.SUKIYAKI.get()), 0);
+        ItemStack openDonabePick = helper.getBlockState(POS).getCloneItemStack(centerHit, helper.getLevel(), abs, picker);
+        check(helper, openDonabePick.getItem() == ModItems.SUKIYAKI.get() && openDonabePick.getCount() == 1,
+                "open donabe pick block expected sukiyaki, got " + openDonabePick);
+
+        Player closer = mockPlayer(helper, ItemStack.EMPTY, true);
+        // 1st sneak click -> lid_off=true (still open -> returns sukiyaki)
+        helper.getBlockState(POS).useWithoutItem(helper.getLevel(), closer, centerHit);
+        check(helper, helper.getBlockState(POS).getValue(DonabeBlock.OPEN)
+                        && helper.getBlockState(POS).getValue(DonabeBlock.LID_OFF),
+                "1st sneak click did not enter lid_off");
+        ItemStack lidOffDonabePick = helper.getBlockState(POS).getCloneItemStack(centerHit, helper.getLevel(), abs, picker);
+        check(helper, lidOffDonabePick.getItem() == ModItems.SUKIYAKI.get() && lidOffDonabePick.getCount() == 1,
+                "lid_off donabe pick block expected sukiyaki, got " + lidOffDonabePick);
+
+        // 2nd sneak click -> closed (returns donabe)
+        helper.getBlockState(POS).useWithoutItem(helper.getLevel(), closer, centerHit);
+        check(helper, !helper.getBlockState(POS).getValue(DonabeBlock.OPEN), "donabe did not close for pick check");
+        ItemStack closedDonabePick = helper.getBlockState(POS).getCloneItemStack(centerHit, helper.getLevel(), abs, picker);
+        check(helper, closedDonabePick.getItem() == ModItems.DONABE.get() && closedDonabePick.getCount() == 1,
+                "closed donabe pick block expected donabe, got " + closedDonabePick);
         helper.succeed();
     }
 

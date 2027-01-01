@@ -39,7 +39,7 @@ repositories {
 }
 
 // 26.3 ガイド連携の dev 実行時のみ載せる (出荷 JAR には入れない)。
-val kgJar = rootProject.file("../release-jars/kuronami_guide-2.2.0+fabric-26.3.jar")
+val kgJar = rootProject.file("../release-jars/kuronami_guide-2.6.1+fabric-26.3.jar")
 
 dependencies {
     minecraft("com.mojang:minecraft:$mcVersion")

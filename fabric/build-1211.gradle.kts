@@ -44,7 +44,7 @@ repositories {
     }
 }
 
-val kgJar = rootProject.file("../release-jars/kuronami_guide-2.2.0+fabric-1.21.1.jar")
+val kgJar = rootProject.file("../release-jars/kuronami_guide-2.6.1+fabric-1.21.1.jar")
 
 dependencies {
     minecraft("com.mojang:minecraft:$mcVersion")

@@ -135,20 +135,65 @@ class VesselCatalogTest {
     }
 
     @Test
-    void singleItemOnEvenGridPlateRendersAtVesselCenter() {
+    void smallCountSymmetricLayoutsAndSanpouPyramidConvergeCleanly() {
+        // KURA-049: 皿（1/2/3/4個）は中央対称レイアウト、5個以上で4x2グリッド
         for (int cell = 0; cell < VesselCatalog.PLATE.capacity(); cell++) {
-            float[] single = VesselCatalog.PLATE.renderPosition(cell, 1);
-            assertEquals(0.5F, single[0], 1e-4F, "single dish on plate must center X for cell " + cell);
-            assertEquals(0.5F, single[1], 1e-4F, "single dish on plate must center Z for cell " + cell);
+            float[] single = VesselCatalog.PLATE.renderPosition(cell, 0, 1);
+            assertEquals(8.0F / 16.0F, single[0], 1e-4F, "single dish on plate must center X for cell " + cell);
+            assertEquals(8.0F / 16.0F, single[1], 1e-4F, "single dish on plate must center Z for cell " + cell);
         }
-        float[] firstOfTwo = VesselCatalog.PLATE.renderPosition(0, 2);
-        float[] lastOfTwo = VesselCatalog.PLATE.renderPosition(7, 2);
-        assertTrue(firstOfTwo[0] < 0.5F && firstOfTwo[1] < 0.5F, "multi-dish plate uses distinct cells");
-        assertTrue(lastOfTwo[0] > 0.5F && lastOfTwo[1] > 0.5F, "multi-dish plate uses distinct cells");
+        assertEquals(6.0F / 16.0F, VesselCatalog.PLATE.renderPosition(0, 0, 2)[0], 1e-4F);
+        assertEquals(10.0F / 16.0F, VesselCatalog.PLATE.renderPosition(3, 1, 2)[0], 1e-4F);
+        assertEquals(8.0F / 16.0F, VesselCatalog.PLATE.renderPosition(3, 1, 2)[1], 1e-4F);
 
-        // 寿司下駄（3x1・奇数グリッド）は1貫だけでも狙った升目（左・中・右）を保つ。
-        float[] leftNigiri = VesselCatalog.SUSHI_GETA.renderPosition(0, 1);
-        assertTrue(leftNigiri[0] < 0.4F, "single nigiri on sushi geta keeps chosen cell");
+        assertEquals(4.8F / 16.0F, VesselCatalog.PLATE.renderPosition(0, 0, 3)[0], 1e-4F);
+        assertEquals(8.0F / 16.0F, VesselCatalog.PLATE.renderPosition(1, 1, 3)[0], 1e-4F);
+        assertEquals(11.2F / 16.0F, VesselCatalog.PLATE.renderPosition(2, 2, 3)[0], 1e-4F);
+
+        assertEquals(6.0F / 16.0F, VesselCatalog.PLATE.renderPosition(0, 0, 4)[0], 1e-4F);
+        assertEquals(6.4F / 16.0F, VesselCatalog.PLATE.renderPosition(0, 0, 4)[1], 1e-4F);
+        assertEquals(10.0F / 16.0F, VesselCatalog.PLATE.renderPosition(3, 3, 4)[0], 1e-4F);
+        assertEquals(9.6F / 16.0F, VesselCatalog.PLATE.renderPosition(3, 3, 4)[1], 1e-4F);
+
+        float[] firstOfFive = VesselCatalog.PLATE.renderPosition(0, 0, 5);
+        float[] lastOfFive = VesselCatalog.PLATE.renderPosition(7, 4, 5);
+        assertTrue(firstOfFive[0] < 0.45F && firstOfFive[1] < 0.45F, "5+ plate uses full 4x2 grid");
+        assertTrue(lastOfFive[0] > 0.55F && lastOfFive[1] > 0.55F, "5+ plate uses full 4x2 grid");
+
+        // KURA-049: 寿司下駄（1個中央 / 2個中央対称 / 3個均等3貫）
+        assertEquals(8.0F / 16.0F, VesselCatalog.SUSHI_GETA.renderPosition(0, 0, 1)[0], 1e-4F);
+        assertEquals(5.8F / 16.0F, VesselCatalog.SUSHI_GETA.renderPosition(0, 0, 2)[0], 1e-4F);
+        assertEquals(10.2F / 16.0F, VesselCatalog.SUSHI_GETA.renderPosition(2, 1, 2)[0], 1e-4F);
+        assertTrue(VesselCatalog.SUSHI_GETA.renderPosition(0, 0, 3)[0] < 0.35F);
+        assertEquals(8.0F / 16.0F, VesselCatalog.SUSHI_GETA.renderPosition(1, 1, 3)[0], 1e-4F);
+        assertTrue(VesselCatalog.SUSHI_GETA.renderPosition(2, 2, 3)[0] > 0.65F);
+
+        // KURA-048: 丼の1品盛りも中央寄せ
+        float[] singleDonburi = VesselCatalog.DONBURI.renderPosition(0, 0, 1);
+        assertEquals(0.5F, singleDonburi[0], 1e-4F);
+        assertEquals(0.5F, singleDonburi[1], 1e-4F);
+
+        // KURA-048: 三方の月見団子15個ピラミッドが中央へ収束する（下3x3 -> 中2x2 -> 上2）
+        float[] t0Corner = VesselCatalog.SANPOU.stackCell(0);
+        float[] t0Center = VesselCatalog.SANPOU.stackCell(4);
+        float[] t1First = VesselCatalog.SANPOU.stackCell(9);
+        float[] t1Last = VesselCatalog.SANPOU.stackCell(12);
+        float[] t2First = VesselCatalog.SANPOU.stackCell(13);
+        float[] t2Second = VesselCatalog.SANPOU.stackCell(14);
+        assertEquals(5.4F / 16.0F, t0Corner[0], 1e-4F);
+        assertEquals(5.4F / 16.0F, t0Corner[1], 1e-4F);
+        assertEquals(0.0F, t0Corner[2], 1e-4F);
+        assertEquals(8.0F / 16.0F, t0Center[0], 1e-4F);
+        assertEquals(6.7F / 16.0F, t1First[0], 1e-4F);
+        assertEquals(6.7F / 16.0F, t1First[1], 1e-4F);
+        assertEquals(2.0F / 16.0F, t1First[2], 1e-4F);
+        assertEquals(9.3F / 16.0F, t1Last[0], 1e-4F);
+        assertEquals(9.3F / 16.0F, t1Last[1], 1e-4F);
+        assertEquals(6.7F / 16.0F, t2First[0], 1e-4F);
+        assertEquals(8.0F / 16.0F, t2First[1], 1e-4F);
+        assertEquals(4.0F / 16.0F, t2First[2], 1e-4F);
+        assertEquals(9.3F / 16.0F, t2Second[0], 1e-4F);
+        assertEquals(8.0F / 16.0F, t2Second[1], 1e-4F);
     }
 
     @Test

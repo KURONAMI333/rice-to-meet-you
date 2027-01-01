@@ -49,20 +49,43 @@ public record VesselDefinition(String id, int capacity, int columns, int rows,
 
     /**
      * 料理1品の描画位置（ブロック内 x, z、積み物は第3要素に持ち上げ分）。
-     * 皿のように列・行とも偶数で中央セルが存在しない器に料理が1品だけ載っている時は、
-     * 縁へ偏って飛び出さないよう載せる面の中央へ据える。
+     * 皿・寿司下駄の少量盛り（1〜4品）は均等対称に美しく並べ、1品のみの器も中央へ据える。
      */
     public float[] renderPosition(int cell, int totalItems) {
+        return renderPosition(cell, 0, totalItems);
+    }
+
+    /** 器の有効セル集合内で昇順 {@code ordinal} 番目（総数 {@code totalItems}）の描画位置。 */
+    public float[] renderPosition(int cell, int ordinal, int totalItems) {
         if (isStacking()) {
             return stackCell(cell);
         }
-        if (totalItems == 1 && (columns % 2 == 0) && (rows % 2 == 0)) {
+        if (totalItems <= 1) {
             return shape.center();
+        }
+        if ("plate".equals(this.id) && ordinal >= 0 && ordinal < totalItems) {
+            if (totalItems == 2) {
+                float x = ordinal == 0 ? 6.0F / 16.0F : 10.0F / 16.0F;
+                return new float[]{x, 8.0F / 16.0F};
+            }
+            if (totalItems == 3) {
+                float x = (4.8F + ordinal * 3.2F) / 16.0F;
+                return new float[]{x, 8.0F / 16.0F};
+            }
+            if (totalItems == 4) {
+                float x = (ordinal % 2 == 0) ? 6.0F / 16.0F : 10.0F / 16.0F;
+                float z = (ordinal / 2 == 0) ? 6.4F / 16.0F : 9.6F / 16.0F;
+                return new float[]{x, z};
+            }
+        }
+        if ("sushi_geta".equals(this.id) && totalItems == 2 && ordinal >= 0 && ordinal < 2) {
+            float x = ordinal == 0 ? 5.8F / 16.0F : 10.2F / 16.0F;
+            return new float[]{x, 8.0F / 16.0F};
         }
         return shape.cell(cell, columns, rows);
     }
 
-    /** 積み物の升目。下の段から埋まり、段ごとに中央へ寄せて高さを変える。3つ目は器の盛る高さ（serveY）からの持ち上げ分で、描く側が serveY を足す。 */
+    /** 積み物の升目。下の段から埋まり、段ごとに中央へ寄せてピラミッド状に積む。3つ目は serveY からの持ち上げ分。 */
     public float[] stackCell(int cell) {
         if (!isStacking()) {
             return shape.cell(cell, columns, rows);
@@ -81,9 +104,14 @@ public record VesselDefinition(String id, int capacity, int columns, int rows,
         int tierRows = (int) Math.ceil((double) size / tierColumns);
         int column = local % tierColumns;
         int row = local / tierColumns;
-        double x = lerp(shape.serveMinX(), shape.serveMaxX(), tierColumns, column);
-        double z = lerp(shape.serveMinZ(), shape.serveMaxZ(), tierRows, row);
-        return new float[]{(float) (x / 16.0D), (float) (z / 16.0D), (float) (tier * 0.22D)};
+        double centerX = (shape.serveMinX() + shape.serveMaxX()) / 2.0D;
+        double centerZ = (shape.serveMinZ() + shape.serveMaxZ()) / 2.0D;
+        int baseCols = Math.max(1, (int) Math.ceil(Math.sqrt(tiers.get(0))));
+        double span = Math.min(shape.serveMaxX() - shape.serveMinX(), shape.serveMaxZ() - shape.serveMinZ());
+        double step = Math.min(2.6D, span / baseCols);
+        double x = centerX + (column - (tierColumns - 1) / 2.0D) * step;
+        double z = centerZ + (row - (tierRows - 1) / 2.0D) * step;
+        return new float[]{(float) (x / 16.0D), (float) (z / 16.0D), (float) (tier * (2.0D / 16.0D))};
     }
 
     public int tierOf(int cell) {

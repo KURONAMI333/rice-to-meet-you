@@ -30,7 +30,7 @@ public final class CreativeTabOrder {
             "iso_chisel", "harpoon", "iso_goggles", "iso_wetsuit");
 
     private static final List<String> TIER3 = List.of(
-            "sushi_geta", "plate", "donburi", "chawan", "isshobin", "sanpou");
+            "sushi_geta", "plate", "donburi", "chawan", "isshobin", "sanpou", "donabe");
 
     private static final List<String> TIER5 = List.of(
             "sushi_counter", "ramen_counter", "yatai", "ticket_machine",
@@ -220,6 +220,23 @@ public final class CreativeTabOrder {
         return ordered;
     }
 
+    public enum TabGroup {
+        MAIN,
+        DISHES,
+        INGREDIENTS
+    }
+
+    public static TabGroup tabGroupOf(String id) {
+        int tier = tierOf(id);
+        if (tier == 4) {
+            return TabGroup.DISHES;
+        }
+        if (tier == 6) {
+            return TabGroup.INGREDIENTS;
+        }
+        return TabGroup.MAIN;
+    }
+
     public static List<Item> orderedItems(List<Item> items) {
         List<Item> ordered = new ArrayList<>(items);
         ordered.sort(Comparator.comparingInt(item -> {
@@ -228,5 +245,17 @@ public final class CreativeTabOrder {
                     ? sortKey(key.getPath()) : 600000;
         }));
         return ordered;
+    }
+
+    public static List<Item> orderedItemsForTab(List<Item> items, TabGroup group) {
+        List<Item> filtered = new ArrayList<>();
+        for (Item item : items) {
+            var key = BuiltInRegistries.ITEM.getKey(item);
+            if (key != null && key.getNamespace().equals(RiceToMeetYou.MODID)
+                    && tabGroupOf(key.getPath()) == group) {
+                filtered.add(item);
+            }
+        }
+        return orderedItems(filtered);
     }
 }

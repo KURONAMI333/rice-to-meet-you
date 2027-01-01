@@ -139,6 +139,16 @@ class W100LangTest {
 
         Path ogg = res.resolve("assets/" + MODID + "/sounds/music_disc_rice_to_meet_you.ogg");
         assertTrue(Files.isRegularFile(ogg) && Files.size(ogg) > 100_000L, "missing or empty music disc ogg");
+
+        // KURA-036: hidden easter egg (not mentioned in guidebook) & tagged in minecraft:creeper_drop_music_discs
+        Path creeperTag = res.resolve("data/minecraft/tags/item/creeper_drop_music_discs.json");
+        assertTrue(Files.isRegularFile(creeperTag), "missing minecraft:creeper_drop_music_discs tag");
+        assertTrue(Files.readString(creeperTag).contains("rice_to_meet_you:music_disc_rice_to_meet_you"));
+        for (String langFile : List.of("ja_jp.json", "en_us.json")) {
+            String guideText = Files.readString(res.resolve("data/" + MODID + "/kuronami_guide/lang/" + langFile));
+            assertFalse(guideText.contains("music_disc_rice_to_meet_you"),
+                    "music_disc_rice_to_meet_you must stay hidden from guidebook (" + langFile + ")");
+        }
     }
 
     private static JsonObject parse(Path path) throws IOException {

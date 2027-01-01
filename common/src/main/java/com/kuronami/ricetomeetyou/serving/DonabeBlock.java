@@ -28,11 +28,13 @@ import net.minecraft.world.phys.BlockHitResult;
 public class DonabeBlock extends VesselBlock {
 
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
+    public static final BooleanProperty LID_OFF = BooleanProperty.create("lid_off");
 
     public DonabeBlock(VesselDefinition definition) {
         super(definition);
         this.registerDefaultState(this.defaultBlockState()
                 .setValue(OPEN, Boolean.FALSE)
+                .setValue(LID_OFF, Boolean.FALSE)
                 .setValue(FACING, Direction.NORTH)
                 .setValue(SINK, 0));
     }
@@ -40,13 +42,13 @@ public class DonabeBlock extends VesselBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(OPEN);
+        builder.add(OPEN, LID_OFF);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState base = super.getStateForPlacement(context);
-        return base == null ? null : base.setValue(OPEN, Boolean.FALSE);
+        return base == null ? null : base.setValue(OPEN, Boolean.FALSE).setValue(LID_OFF, Boolean.FALSE);
     }
 
     @Override
@@ -67,20 +69,24 @@ public class DonabeBlock extends VesselBlock {
             openLid(state, level, pos);
             return InteractionResult.SUCCESS;
         }
-        if (player.isCrouching() && level.getBlockEntity(pos) instanceof VesselBlockEntity vessel
-                && (vessel.contents().isEmpty() || hit.getDirection().getAxis().isHorizontal() || isRimHit(hit, pos))) {
-            closeLid(state, level, pos);
+        boolean lidOff = state.getValue(LID_OFF);
+        if (player.isCrouching()) {
+            if (!lidOff) {
+                removeLid(state, level, pos);
+            } else {
+                closeLid(state, level, pos);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (level.getBlockEntity(pos) instanceof VesselBlockEntity vessel && vessel.contents().isEmpty()) {
+            if (!lidOff) {
+                removeLid(state, level, pos);
+            } else {
+                closeLid(state, level, pos);
+            }
             return InteractionResult.SUCCESS;
         }
         return super.useWithoutItem(state, level, pos, player, hit);
-    }
-
-    // 開蓋中に料理が残っていても、側面または縁を狙ってしゃがみ右クリックすれば再び蓋を閉じられる。
-    // 上面中央を狙った時だけ従来どおり取り分けになる。
-    private static boolean isRimHit(BlockHitResult hit, BlockPos pos) {
-        double dx = hit.getLocation().x - (pos.getX() + 0.5D);
-        double dz = hit.getLocation().z - (pos.getZ() + 0.5D);
-        return dx * dx + dz * dz > 0.20D * 0.20D;
     }
 
     @Override
@@ -144,7 +150,7 @@ public class DonabeBlock extends VesselBlock {
         if (level.isClientSide()) {
             return;
         }
-        level.setBlock(pos, state.setValue(OPEN, Boolean.TRUE), Block.UPDATE_ALL);
+        level.setBlock(pos, state.setValue(OPEN, Boolean.TRUE).setValue(LID_OFF, Boolean.FALSE), Block.UPDATE_ALL);
         if (level instanceof ServerLevel serverLevel && hasWarmDish(level, pos)) {
             double y = pos.getY() + sinkOffset(state) + definition().shape().maxY() / 16.0D + 0.03D;
             serverLevel.sendParticles(ModParticles.WASHOKU_STEAM.get(),
@@ -154,11 +160,20 @@ public class DonabeBlock extends VesselBlock {
                 SoundSource.BLOCKS, 0.85F, 1.0F, SoundKit.SPREAD_MECHANISM);
     }
 
+    private void removeLid(BlockState state, Level level, BlockPos pos) {
+        if (level.isClientSide()) {
+            return;
+        }
+        level.setBlock(pos, state.setValue(OPEN, Boolean.TRUE).setValue(LID_OFF, Boolean.TRUE), Block.UPDATE_ALL);
+        SoundKit.play(level, pos, ModSounds.DONABE_LID_OPEN.get(),
+                SoundSource.BLOCKS, 0.72F, 1.18F, SoundKit.SPREAD_MECHANISM);
+    }
+
     private void closeLid(BlockState state, Level level, BlockPos pos) {
         if (level.isClientSide()) {
             return;
         }
-        level.setBlock(pos, state.setValue(OPEN, Boolean.FALSE), Block.UPDATE_ALL);
+        level.setBlock(pos, state.setValue(OPEN, Boolean.FALSE).setValue(LID_OFF, Boolean.FALSE), Block.UPDATE_ALL);
         SoundKit.play(level, pos, ModSounds.DONABE_LID_CLOSE.get(),
                 SoundSource.BLOCKS, 0.85F, 1.0F, SoundKit.SPREAD_MECHANISM);
     }

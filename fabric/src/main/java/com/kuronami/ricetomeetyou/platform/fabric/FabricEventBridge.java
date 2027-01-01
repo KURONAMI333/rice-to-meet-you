@@ -1,6 +1,5 @@
 package com.kuronami.ricetomeetyou.platform.fabric;
 
-import com.kuronami.ricetomeetyou.event.CreativeTabFiller;
 import com.kuronami.ricetomeetyou.event.DishDefaultComponents;
 import com.kuronami.ricetomeetyou.event.DishEatingEvents;
 import com.kuronami.ricetomeetyou.event.EffectEvents;
@@ -12,6 +11,7 @@ import com.kuronami.ricetomeetyou.event.P4fEffectEvents;
 import com.kuronami.ricetomeetyou.event.P5EffectEvents;
 import com.kuronami.ricetomeetyou.event.TableSurfaceEvents;
 import com.kuronami.ricetomeetyou.event.WorkEvents;
+import com.kuronami.ricetomeetyou.register.CreativeTabOrder.TabGroup;
 import com.kuronami.ricetomeetyou.register.ModCreativeTab;
 import com.kuronami.ricetomeetyou.sound.SoundKit;
 
@@ -27,15 +27,9 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 //? if >=26.1 {
 /* import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTab;
-*///?} else {
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-//?}
+*///?}
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.CreativeModeTabs;
 
 /** NeoForge の event 22本を Fabric の callback へつなぐ。 */
 public final class FabricEventBridge {
@@ -98,42 +92,15 @@ public final class FabricEventBridge {
 
 //? if >=26.1 {
         /* CreativeModeTabEvents.modifyOutputEvent(ModCreativeTab.MAIN_KEY).register(output ->
-                ModCreativeTab.forEachDisplayStack(output.getContext().holders(),
+                ModCreativeTab.forEachDisplayStack(TabGroup.MAIN, output.getContext().holders(),
                         stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS)));
-        *///?} else if >=1.21.2 {
-        ItemGroupEvents.modifyEntriesEvent(ModCreativeTab.MAIN_KEY).register(entries ->
-                ModCreativeTab.forEachDisplayStack(entries.getContext().holders(),
-                        stack -> entries.accept(stack, net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS)));
-        //?}
-//? if >=26.1 {
-        /* CreativeModeTabEvents.modifyOutputEvent(tabKey("natural_blocks")).register(output ->
-                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
-                        tabKey("natural_blocks"),
-                        stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS))));
-        *///?} else {
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.NATURAL_BLOCKS).register(entries ->
-                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
-                        CreativeModeTabs.NATURAL_BLOCKS,
-                        stack -> entries.accept(stack))));
-        //?}
-//? if >=26.1 {
-        /* CreativeModeTabEvents.modifyOutputEvent(tabKey("food_and_drinks")).register(output ->
-                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
-                        tabKey("food_and_drinks"),
-                        stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS))));
-        *///?} else {
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries ->
-                CreativeTabFiller.buildContents(new EventAdapters.BuildCreativeModeTabContentsEvent(
-                        CreativeModeTabs.FOOD_AND_DRINKS,
-                        stack -> entries.accept(stack))));
-        //?}
+        CreativeModeTabEvents.modifyOutputEvent(ModCreativeTab.DISHES_KEY).register(output ->
+                ModCreativeTab.forEachDisplayStack(TabGroup.DISHES, output.getContext().holders(),
+                        stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS)));
+        CreativeModeTabEvents.modifyOutputEvent(ModCreativeTab.INGREDIENTS_KEY).register(output ->
+                ModCreativeTab.forEachDisplayStack(TabGroup.INGREDIENTS, output.getContext().holders(),
+                        stack -> output.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS)));
+        *///?}
 
     }
-    //? if >=26.1 {
-    /* private static ResourceKey<CreativeModeTab> tabKey(String path) {
-        return ResourceKey.create(Registries.CREATIVE_MODE_TAB,
-                Identifier.fromNamespaceAndPath("minecraft", path));
-    }
-    *///?}
-
 }
