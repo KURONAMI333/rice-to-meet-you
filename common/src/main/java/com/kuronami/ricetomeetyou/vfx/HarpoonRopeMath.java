@@ -63,6 +63,25 @@ public final class HarpoonRopeMath {
     }
 
     /**
+     * Returns {@code true} when the thrown harpoon's shaft tail or origin is behind or inside the
+     * first-person camera's near plane, preventing a giant shaft/collar polygon from occluding the
+     * center of the screen right after release or right before return finishes.
+     */
+    public static boolean isModelClippedByFirstPersonCamera(
+            double originX, double originY, double originZ,
+            double tailX, double tailY, double tailZ,
+            double camX, double camY, double camZ,
+            double fwdX, double fwdY, double fwdZ) {
+        double tailDot = (tailX - camX) * fwdX
+                + (tailY - camY) * fwdY
+                + (tailZ - camZ) * fwdZ;
+        double originDot = (originX - camX) * fwdX
+                + (originY - camY) * fwdY
+                + (originZ - camZ) * fwdZ;
+        return tailDot < 0.25D || originDot < 0.65D;
+    }
+
+    /**
      * Builds an outward-wound quad list ({@code VertexFormat.Mode.QUADS}, 4 vertices per face) for
      * a tube following {@code frames} (hand first, tail last). {@code v} is 0 at the tail ring and
      * grows toward the hand; {@code along} is 0 at the hand.

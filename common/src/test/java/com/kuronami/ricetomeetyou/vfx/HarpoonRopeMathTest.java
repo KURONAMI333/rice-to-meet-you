@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.vfx;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -170,6 +171,30 @@ class HarpoonRopeMathTest {
             assertTrue(frame.normal().length() > 0.5F);
             assertTrue(frame.binormal().length() > 0.5F);
         }
+    }
+
+    @Test
+    void firstPersonModelClipGuardHidesNearThrowAndAllowsClearedHarpoon() {
+        double camX = 10.0D, camY = 65.62D, camZ = 20.0D;
+        double fwdX = 0.0D, fwdY = 0.0D, fwdZ = 1.0D;
+
+        // 陸上投擲直後（origin = eye - 0.1, tail = origin - 1.56 * fwd）
+        assertTrue(HarpoonRopeMath.isModelClippedByFirstPersonCamera(
+                camX, camY - 0.1D, camZ,
+                camX, camY - 0.1D, camZ - 1.56D,
+                camX, camY, camZ, fwdX, fwdY, fwdZ));
+
+        // 陸上投擲 1 tick 後（d = 0.65, 尾部がまだカメラ背後）
+        assertTrue(HarpoonRopeMath.isModelClippedByFirstPersonCamera(
+                camX, camY - 0.1D, camZ + 0.65D,
+                camX, camY - 0.1D, camZ + 0.65D - 1.56D,
+                camX, camY, camZ, fwdX, fwdY, fwdZ));
+
+        // 十分前方へ抜けた後（d = 2.2, originDot=2.2 >= 0.65 かつ tailDot=0.64 >= 0.25）
+        assertFalse(HarpoonRopeMath.isModelClippedByFirstPersonCamera(
+                camX, camY - 0.1D, camZ + 2.2D,
+                camX, camY - 0.1D, camZ + 2.2D - 1.56D,
+                camX, camY, camZ, fwdX, fwdY, fwdZ));
     }
 
     private static CatenaryMath.ChainFrame[] straightFrames(CatenaryMath.Vec3f direction, int rings, float length) {

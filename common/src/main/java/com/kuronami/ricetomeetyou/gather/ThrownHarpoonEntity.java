@@ -152,7 +152,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         }
     }
 
-    private boolean isStuckSynced() {
+    public boolean isStuckSynced() {
         return this.entityData.get(DATA_STUCK_IN_GROUND);
     }
 

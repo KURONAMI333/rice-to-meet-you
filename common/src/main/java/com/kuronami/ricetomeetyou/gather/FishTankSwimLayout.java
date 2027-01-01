@@ -292,15 +292,32 @@ public final class FishTankSwimLayout {
 
     /**
      * 野生魚と同一の {@code data.size()}（標準 1.0x 原寸大）を基本とし、
-     * どの向きへ旋回しても魚体がガラス内壁（{@link #WALL_MARGIN} 内側）に完全収容される上限倍率を返す。
-     * 奥行 2 ブロック以上の連結水槽（2x1x2 / 3x1x2 / 4x2x3 等）では全 8 魚種が 1.0x 原寸大となる。
+     * ガラス内壁・1 段高水柱余白・小型水槽の回遊余白を満たす上限倍率を返す。
+     * 大型水槽（{@code minSpan >= 3} または {@code spanY >= 2 && maxSpan >= 3}、例: 4x2x3 / 3x2x2）では
+     * 全 8 魚種が 1.0x 原寸大となる。
      */
     public static float resolveScale(FishSizeData data, FishSpecies species, int spanX, int spanY, int spanZ) {
         float wild = Math.max(0.55F, Math.min(MAX_SCALE, data.size()));
-        float minSpan = Math.min(spanX, spanZ);
+        int minSpan = Math.min(spanX, spanZ);
+        int maxSpan = Math.max(spanX, spanZ);
         float maxHalfExtent = Math.max(0.10F, (minSpan * 0.5F) - WALL_MARGIN);
         float diagRadius = (float) Math.hypot(halfLength(species), halfWidth(species));
         float maxAllowed = maxHalfExtent / diagRadius;
+        if (spanY == 1) {
+            float bodySpan = Math.max(0.0F, topExtent(species)) + bottomExtent(species);
+            if (bodySpan > 0.0F) {
+                maxAllowed = Math.min(maxAllowed, 0.48F / bodySpan);
+            }
+        }
+        boolean largeTank = (minSpan >= 3) || (spanY >= 2 && maxSpan >= 3);
+        if (!largeTank) {
+            float halfLen = halfLength(species);
+            if (spanY == 1 && maxSpan <= 2) {
+                maxAllowed = Math.min(maxAllowed, 0.42F / halfLen);
+            } else if (spanY == 2 && maxSpan <= 2) {
+                maxAllowed = Math.min(maxAllowed, 0.56F / halfLen);
+            }
+        }
         return Math.max(MIN_SCALE, Math.min(wild, maxAllowed));
     }
 
@@ -349,13 +366,24 @@ public final class FishTankSwimLayout {
         double rz = Math.max(0.0D, (spanZ * 0.5D) - clearZ);
 
         int safeTotal = Math.max(1, total);
-        double laneScale = 0.74D + 0.26D * ((index % 3) / 2.0D);
+        boolean compactTank = (spanY == 1) || (Math.min(spanX, spanZ) <= 2);
+        double laneScale;
+        double dir;
+        double speed;
+        double phase;
+        if (compactTank) {
+            laneScale = 0.82D + 0.14D * ((index % 3) / 2.0D);
+            dir = 1.0D;
+            speed = 0.024D;
+            phase = (timeTicks * speed) + (2.0D * Math.PI * index / safeTotal);
+        } else {
+            laneScale = 0.74D + 0.26D * ((index % 3) / 2.0D);
+            dir = (index % 2 == 0) ? 1.0D : -1.0D;
+            speed = 0.024D + (index % 4) * 0.004D;
+            phase = (timeTicks * speed * dir) + (index * 2.3999632D);
+        }
         double effRx = rx * laneScale;
         double effRz = rz * laneScale;
-
-        double dir = (index % 2 == 0) ? 1.0D : -1.0D;
-        double speed = 0.024D + (index % 4) * 0.004D;
-        double phase = (timeTicks * speed * dir) + (index * 2.3999632D);
 
         double cx = ((bounds.minX() + bounds.maxX() + 1) * 0.5D) - origin.getX();
         double cz = ((bounds.minZ() + bounds.maxZ() + 1) * 0.5D) - origin.getZ();

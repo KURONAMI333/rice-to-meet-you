@@ -26,6 +26,7 @@
   "features": {
     "book_item": false,
     "recipe_embeds": true,
+    "scene_expand": false,
     "unread_marks": false
   }
 }

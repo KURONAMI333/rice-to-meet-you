@@ -67,12 +67,14 @@ import net.minecraft.client.renderer.culling.Frustum;
                         state.ropeTension, state.ropeLightStart, state.ropeLightEnd);
             });
         }
-        poseStack.pushPose();
-        poseStack.rotateDegrees(Axis.YP, state.yRot - 90.0F);
-        poseStack.rotateDegrees(Axis.ZP, state.xRot + 90.0F);
-        collector.submitModel(this.model, Unit.INSTANCE, poseStack, TEXTURE,
-                state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
-        poseStack.popPose();
+        if (state.modelVisible) {
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, state.yRot - 90.0F);
+            poseStack.rotateDegrees(Axis.ZP, state.xRot + 90.0F);
+            collector.submitModel(this.model, Unit.INSTANCE, poseStack, TEXTURE,
+                    state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            poseStack.popPose();
+        }
         super.submit(state, poseStack, collector, camera);
     }
 
@@ -102,12 +104,15 @@ import net.minecraft.client.renderer.culling.Frustum;
         state.xRot = entity.getXRot(partialTick);
         state.yRot = entity.getYRot(partialTick);
         Entity owner = entity.resolveOwner();
+        Vec3 origin = new Vec3(state.x, state.y, state.z);
+        CatenaryMath.Vec3f tailOffset = HarpoonRopeMath.tailOffset(
+                (float) Math.toRadians(state.xRot), (float) Math.toRadians(state.yRot));
+        Vec3 tail = origin.add(tailOffset.x(), tailOffset.y(), tailOffset.z());
+        state.modelVisible = entity.isStuckSynced()
+                || !HarpoonRopeMesh.isModelClippedByFirstPersonCamera(
+                        owner, this.entityRenderDispatcher.camera, origin, tail);
         state.ropeVisible = entity.shouldShowRope() && owner != null;
         if (state.ropeVisible) {
-            Vec3 origin = new Vec3(state.x, state.y, state.z);
-            CatenaryMath.Vec3f tailOffset = HarpoonRopeMath.tailOffset(
-                    (float) Math.toRadians(state.xRot), (float) Math.toRadians(state.yRot));
-            Vec3 tail = origin.add(tailOffset.x(), tailOffset.y(), tailOffset.z());
             if (HarpoonRopeMesh.isBehindFirstPersonCamera(owner, this.entityRenderDispatcher.camera, tail)) {
                 state.ropeVisible = false;
             } else {
@@ -129,6 +134,7 @@ import net.minecraft.client.renderer.culling.Frustum;
     public static final class State extends EntityRenderState {
         public float xRot;
         public float yRot;
+        public boolean modelVisible = true;
         public boolean ropeVisible;
         public float ropeTension;
         public int ropeLightStart;
@@ -181,14 +187,14 @@ public final class ThrownHarpoonRenderer extends EntityRenderer<ThrownHarpoonEnt
         float yaw = Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot());
         float pitch = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         Entity owner = entity.resolveOwner();
+        Vec3 origin = new Vec3(
+                Mth.lerp((double) partialTicks, entity.xOld, entity.getX()),
+                Mth.lerp((double) partialTicks, entity.yOld, entity.getY()),
+                Mth.lerp((double) partialTicks, entity.zOld, entity.getZ()));
+        CatenaryMath.Vec3f tailOffset =
+                HarpoonRopeMath.tailOffset((float) Math.toRadians(pitch), (float) Math.toRadians(yaw));
+        Vec3 tail = origin.add(tailOffset.x(), tailOffset.y(), tailOffset.z());
         if (entity.shouldShowRope() && owner != null) {
-            Vec3 origin = new Vec3(
-                    Mth.lerp((double) partialTicks, entity.xOld, entity.getX()),
-                    Mth.lerp((double) partialTicks, entity.yOld, entity.getY()),
-                    Mth.lerp((double) partialTicks, entity.zOld, entity.getZ()));
-            CatenaryMath.Vec3f tailOffset =
-                    HarpoonRopeMath.tailOffset((float) Math.toRadians(pitch), (float) Math.toRadians(yaw));
-            Vec3 tail = origin.add(tailOffset.x(), tailOffset.y(), tailOffset.z());
             if (!HarpoonRopeMesh.isBehindFirstPersonCamera(owner, this.entityRenderDispatcher.camera, tail)) {
                 Vec3 hand = HarpoonRopeMesh.handAnchor(owner, partialTicks, this.entityRenderDispatcher.camera,
                         entity.isOffhandThrow());
@@ -226,16 +232,20 @@ public final class ThrownHarpoonRenderer extends EntityRenderer<ThrownHarpoonEnt
                 HarpoonRopeMesh.emit(emitter, ropePose, sx, sy, sz, ex, ey, ez, tension, lightStart, lightEnd);
             }
         }
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(yaw - 90.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(pitch + 90.0F));
-        VertexConsumer vertex = buffer.getBuffer(this.model.renderType(TEXTURE));
-        //? if >=1.21 {
-        this.model.renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY);
-        //?} else {
-        /*this.model.renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
-        *///?}
-        poseStack.popPose();
+        if (entity.isStuckSynced()
+                || !HarpoonRopeMesh.isModelClippedByFirstPersonCamera(
+                        owner, this.entityRenderDispatcher.camera, origin, tail)) {
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.YP.rotationDegrees(yaw - 90.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(pitch + 90.0F));
+            VertexConsumer vertex = buffer.getBuffer(this.model.renderType(TEXTURE));
+            //? if >=1.21 {
+            this.model.renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY);
+            //?} else {
+            /*this.model.renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            *///?}
+            poseStack.popPose();
+        }
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
@@ -306,6 +316,25 @@ final class HarpoonRopeMesh {
         double fwdX = -sin * fwd;
         double fwdZ = cos * fwd;
         return eye.add(sideX + fwdX, up, sideZ + fwdZ);
+    }
+
+    static boolean isModelClippedByFirstPersonCamera(Entity owner, Camera camera, Vec3 origin, Vec3 tail) {
+        Minecraft mc = Minecraft.getInstance();
+        if (owner != mc.player || !mc.options.getCameraType().isFirstPerson() || camera == null) {
+            return false;
+        }
+        Vec3 camPos = cameraPosition(camera);
+        //? if >=1.21.11 {
+        /*org.joml.Vector3fc fwd = camera.forwardVector();
+        return HarpoonRopeMath.isModelClippedByFirstPersonCamera(
+                origin.x, origin.y, origin.z, tail.x, tail.y, tail.z,
+                camPos.x, camPos.y, camPos.z, fwd.x(), fwd.y(), fwd.z());
+        *///?} else {
+        org.joml.Vector3f fwd = camera.getLookVector();
+        return HarpoonRopeMath.isModelClippedByFirstPersonCamera(
+                origin.x, origin.y, origin.z, tail.x, tail.y, tail.z,
+                camPos.x, camPos.y, camPos.z, fwd.x(), fwd.y(), fwd.z());
+        //?}
     }
 
     static boolean isBehindFirstPersonCamera(Entity owner, Camera camera, Vec3 tail) {

@@ -1,11 +1,8 @@
 package com.kuronami.ricetomeetyou.jade;
 
-import java.util.List;
-
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
 import com.kuronami.ricetomeetyou.serving.ServingVesselBlockEntity;
 import com.kuronami.ricetomeetyou.serving.VesselBlock;
-import com.kuronami.ricetomeetyou.serving.VesselContentsAggregation;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -54,9 +51,6 @@ public final class ZatakuJadeProvider implements IBlockComponentProvider {
             return;
         }
         tooltip.add(aboveState.getBlock().getName().copy().withStyle(ChatFormatting.WHITE));
-        List<VesselContentsAggregation.Group> groups = VesselContentsAggregation.aggregate(vessel.contents().placedItems());
-        for (VesselContentsAggregation.Group group : groups) {
-            tooltip.add(JadeStacks.withCount(JadeStacks.name(group.stack()), group.count()));
-        }
+        VesselJadeProvider.appendVesselLines(tooltip, vessel);
     }
 }

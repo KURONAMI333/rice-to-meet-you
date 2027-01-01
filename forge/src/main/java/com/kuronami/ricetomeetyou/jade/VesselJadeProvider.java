@@ -106,6 +106,22 @@ public final class VesselJadeProvider implements IServerDataProvider<BlockAccess
         return result;
     }
 
+    static boolean appendVesselLines(ITooltip tooltip, ServingVesselBlockEntity vessel) {
+        List<Entry> entries = collectEntries(vessel);
+        if (entries.isEmpty()) {
+            return false;
+        }
+        for (Entry entry : entries) {
+            if (entry.max() > 1) {
+                tooltip.add(Component.translatable("jade.rice_to_meet_you.portions",
+                        JadeStacks.name(entry.stack()), entry.remaining(), entry.max()));
+            } else {
+                tooltip.add(JadeStacks.withCount(JadeStacks.name(entry.stack()), entry.count()));
+            }
+        }
+        return true;
+    }
+
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
@@ -116,17 +132,8 @@ public final class VesselJadeProvider implements IServerDataProvider<BlockAccess
         //?}
         if (groupCount <= 0) {
             if (accessor.getBlockEntity() instanceof ServingVesselBlockEntity vessel) {
-                List<Entry> fallback = collectEntries(vessel);
-                if (!fallback.isEmpty()) {
+                if (appendVesselLines(tooltip, vessel)) {
                     tooltip.remove(com.kuronami.ricetomeetyou.compat.RL.of("minecraft", "item_storage"));
-                    for (Entry entry : fallback) {
-                        if (entry.max() > 1) {
-                            tooltip.add(Component.translatable("jade.rice_to_meet_you.portions",
-                                    JadeStacks.name(entry.stack()), entry.remaining(), entry.max()));
-                        } else {
-                            tooltip.add(JadeStacks.withCount(JadeStacks.name(entry.stack()), entry.count()));
-                        }
-                    }
                 }
             }
             return;

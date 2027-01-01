@@ -202,6 +202,9 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
     }
 
     public PlacementInfo placementInfo() {
+        if (!this.second.isEmpty()) {
+            return PlacementInfo.create(List.of(this.input, this.second));
+        }
         return PlacementInfo.create(this.input);
     }
 
@@ -221,6 +224,18 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
     public ItemStack getResultItem(HolderLookup.Provider registries) {
         return this.result;
     }
+
+    @Override
+    public net.minecraft.core.NonNullList<Ingredient> getIngredients() {
+        net.minecraft.core.NonNullList<Ingredient> list = net.minecraft.core.NonNullList.create();
+        if (!this.input.isEmpty()) {
+            list.add(this.input);
+        }
+        if (!this.second.isEmpty()) {
+            list.add(this.second);
+        }
+        return list;
+    }
     //?} else {
     /*@Override
     public ItemStack assemble(Container input, RegistryAccess registries) {
@@ -233,6 +248,18 @@ public final class PrepTableRecipe implements Recipe<CraftingInput> {
 
     public ItemStack getResultItem(RegistryAccess registries) {
         return this.result;
+    }
+
+    @Override
+    public net.minecraft.core.NonNullList<Ingredient> getIngredients() {
+        net.minecraft.core.NonNullList<Ingredient> list = net.minecraft.core.NonNullList.create();
+        if (!this.input.isEmpty()) {
+            list.add(this.input);
+        }
+        if (!this.second.isEmpty()) {
+            list.add(this.second);
+        }
+        return list;
     }
     *///?}
     //?}

@@ -30,8 +30,52 @@ class FishTankSwimLayoutTest {
     @Test
     void connectedTankRendersAllSpeciesAtFullWildScale() {
         for (FishSpecies species : FishSpecies.values()) {
-            float scale = FishTankSwimLayout.resolveScale(FishSizeData.DEFAULT, species, 3, 1, 2);
-            assertEquals(1.0F, scale, 1.0E-5F, species + " should render at 1.0x wild size in 3x1x2 tank");
+            float scale = FishTankSwimLayout.resolveScale(FishSizeData.DEFAULT, species, 4, 2, 3);
+            assertEquals(1.0F, scale, 1.0E-5F, species + " should render at 1.0x wild size in 4x2x3 tank");
+        }
+    }
+
+    @Test
+    void twoByOneByTwoFullTankKeepsFishSeparatedAndAppropriatelyScaled() {
+        BlockPos origin = new BlockPos(10, 64, 20);
+        List<BlockPos> cells = boxCells(origin, 2, 1, 2);
+        FishTankWaterLayout.WaterVolume volume = FishTankWaterLayout.compute(cells, 4000);
+        FishTankSwimLayout.Bounds bounds = FishTankSwimLayout.swimBoundsOfPositions(volume.swimmableCells());
+        double surface = volume.surfaceWorldY();
+
+        FishSpecies[] pair = {FishSpecies.TUNA, FishSpecies.SEA_BREAM};
+        for (int t = 0; t <= 600; t += 2) {
+            FishTankSwimLayout.SwimPose tuna = FishTankSwimLayout.computePose(
+                    0, 2, t, pair[0], FishSizeData.DEFAULT, origin, bounds, surface);
+            FishTankSwimLayout.SwimPose bream = FishTankSwimLayout.computePose(
+                    1, 2, t, pair[1], FishSizeData.DEFAULT, origin, bounds, surface);
+
+            assertTrue(tuna.scale() <= 0.75F, "tuna scale too large in 2x1x2: " + tuna.scale());
+            assertTrue(bream.scale() <= 0.75F, "sea_bream scale too large in 2x1x2: " + bream.scale());
+
+            FishTankSwimLayout.SwimPose[] poses = {tuna, bream};
+            for (int i = 0; i < 2; i++) {
+                FishSpecies sp = pair[i];
+                FishTankSwimLayout.SwimPose pose = poses[i];
+                double halfLen = FishTankSwimLayout.halfLength(sp) * pose.scale();
+                double halfWid = FishTankSwimLayout.halfWidth(sp) * pose.scale();
+                double sinY = Math.abs(Math.sin(pose.yaw()));
+                double cosY = Math.abs(Math.cos(pose.yaw()));
+                double extX = (halfLen * sinY) + (halfWid * cosY);
+                double extZ = (halfLen * cosY) + (halfWid * sinY);
+                assertTrue(pose.x() - extX >= FishTankSwimLayout.WALL_MARGIN - 1.0E-4D);
+                assertTrue(pose.x() + extX <= 2.0D - FishTankSwimLayout.WALL_MARGIN + 1.0E-4D);
+                assertTrue(pose.z() - extZ >= FishTankSwimLayout.WALL_MARGIN - 1.0E-4D);
+                assertTrue(pose.z() + extZ <= 2.0D - FishTankSwimLayout.WALL_MARGIN + 1.0E-4D);
+                double bottomY = pose.y() - FishTankSwimLayout.bottomExtent(sp) * pose.scale();
+                double topY = origin.getY() + pose.y() + FishTankSwimLayout.topExtent(sp) * pose.scale();
+                assertTrue(bottomY >= FishTankWaterLayout.SAND_TOP_Y - 1.0E-4D);
+                assertTrue(topY <= surface + 1.0E-4D);
+            }
+
+            double dist = Math.hypot(tuna.x() - bream.x(), tuna.z() - bream.z());
+            assertTrue(dist >= 0.55D,
+                    "tuna and sea_bream collided in 2x1x2 at t=" + t + ": dist=" + dist);
         }
     }
 
@@ -86,7 +130,7 @@ class FishTankSwimLayoutTest {
     @Test
     void fishSwimsAcrossFullClusterLengthInMultiBlockTank() {
         BlockPos origin = new BlockPos(10, 64, 20);
-        List<BlockPos> cells = boxCells(origin, 3, 1, 2);
+        List<BlockPos> cells = boxCells(origin, 4, 2, 3);
         double minX = Double.POSITIVE_INFINITY;
         double maxX = Double.NEGATIVE_INFINITY;
         for (int t = 0; t < 400; t += 4) {
