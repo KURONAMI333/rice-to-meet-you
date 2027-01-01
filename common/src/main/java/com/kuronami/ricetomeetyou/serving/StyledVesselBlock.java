@@ -134,10 +134,6 @@ public class StyledVesselBlock extends VesselBlock {
     *///?}
 
     private ItemStack cloneWithStyle(BlockGetter level, BlockPos pos, BlockState state, ItemStack superClone) {
-        if (!isClosed(state) && level.getBlockEntity(pos) instanceof VesselBlockEntity vessel
-                && !vessel.contents().isEmpty()) {
-            return superClone;
-        }
         if (!superClone.isEmpty() && superClone.is(this.asItem())) {
             VesselStyle.writeTo(superClone, state.getValue(VesselStyle.STYLE));
         }

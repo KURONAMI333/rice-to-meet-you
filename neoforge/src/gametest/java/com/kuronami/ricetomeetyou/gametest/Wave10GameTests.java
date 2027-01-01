@@ -282,6 +282,76 @@ public class Wave10GameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void cloneStackOnPartiallyEatenOrBrothReturnsStyledVessel(GameTestHelper helper) {
+        // 1. 食べかけ(3/4)とんかつを載せた黒漆皿の中クリック → 新品とんかつではなく黒漆皿本体を返す
+        BlockPos platePos = new BlockPos(0, 2, 1);
+        helper.setBlock(platePos, ModBlocks.PLATE.get().defaultBlockState()
+                .setValue(VesselStyle.STYLE, VesselStyle.BLACK));
+        ItemStack tonkatsu = new ItemStack(ModItems.TONKATSU.get());
+        Player placer = mockPlayer(helper, tonkatsu, false);
+        helper.getBlockState(platePos).useItemOn(tonkatsu, helper.getLevel(), placer,
+                InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(platePos), 0.2F, 0.2F));
+        Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
+        helper.getBlockState(platePos).useWithoutItem(helper.getLevel(), eater,
+                hitAt(helper.absolutePos(platePos), 0.2F, 0.2F));
+
+        ItemStack clonedPlate = helper.getBlockState(platePos).getCloneItemStack(
+                hitAt(helper.absolutePos(platePos), 0.5F, 0.5F),
+                helper.getLevel(), helper.absolutePos(platePos), eater);
+        check(helper, clonedPlate.is(ModBlocks.PLATE.get().asItem()),
+                "partially eaten plate clone must return plate item, got " + clonedPlate);
+        check(helper, VesselStyle.readFrom(clonedPlate) == VesselStyle.BLACK,
+                "partially eaten plate clone must keep BLACK style, got " + VesselStyle.readFrom(clonedPlate));
+
+        // 2. 残汁(ramen_broth)のみの黒織部丼の中クリック → 残汁ではなく黒織部丼本体を返す
+        BlockPos bowlPos = new BlockPos(2, 2, 1);
+        helper.setBlock(bowlPos, ModBlocks.DONBURI.get().defaultBlockState()
+                .setValue(VesselStyle.STYLE, VesselStyle.BLACK));
+        ItemStack ramen = new ItemStack(ModItems.TONKOTSU_RAMEN.get());
+        Player rPlacer = mockPlayer(helper, ramen, false);
+        helper.getBlockState(bowlPos).useItemOn(ramen, helper.getLevel(), rPlacer,
+                InteractionHand.MAIN_HAND, hitAt(helper.absolutePos(bowlPos), 0.5F, 0.5F));
+        for (int i = 0; i < 3; i++) {
+            helper.getBlockState(bowlPos).useWithoutItem(helper.getLevel(), eater,
+                    hitAt(helper.absolutePos(bowlPos), 0.5F, 0.5F));
+        }
+        VesselBlockEntity bowl = helper.getBlockEntity(bowlPos);
+        check(helper, BowlAssembly.isBrothOnly(bowl.contents().placedItems()),
+                "expected broth-only bowl after 3 bites");
+
+        ItemStack clonedBowl = helper.getBlockState(bowlPos).getCloneItemStack(
+                hitAt(helper.absolutePos(bowlPos), 0.5F, 0.5F),
+                helper.getLevel(), helper.absolutePos(bowlPos), eater);
+        check(helper, clonedBowl.is(ModBlocks.DONBURI.get().asItem()),
+                "broth-only donburi clone must return donburi item, got " + clonedBowl);
+        check(helper, VesselStyle.readFrom(clonedBowl) == VesselStyle.BLACK,
+                "broth-only donburi clone must keep BLACK style, got " + VesselStyle.readFrom(clonedBowl));
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void tableSurfaceTakeVesselAbovePreservesVesselStyle(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 1, 1);
+        BlockPos platePos = tablePos.above();
+        helper.setBlock(tablePos, ModBlocks.ZATAKU.get().defaultBlockState());
+        helper.setBlock(platePos, ModBlocks.PLATE.get().defaultBlockState()
+                .setValue(VesselStyle.STYLE, VesselStyle.VERMILION));
+
+        Player player = mockPlayer(helper, ItemStack.EMPTY, true);
+        boolean taken = com.kuronami.ricetomeetyou.serving.TableSurface.takeVesselAbove(
+                helper.getLevel(), helper.absolutePos(tablePos), player);
+        check(helper, taken, "TableSurface.takeVesselAbove returned false");
+        check(helper, helper.getBlockState(platePos).isAir(), "plate above zataku was not removed");
+        ItemStack held = player.getMainHandItem();
+        check(helper, held.is(ModBlocks.PLATE.get().asItem()), "player did not receive plate, got " + held);
+        check(helper, VesselStyle.readFrom(held) == VesselStyle.VERMILION,
+                "taken plate lost VERMILION style, got " + VesselStyle.readFrom(held));
+        helper.succeed();
+    }
+
     private static int countFaucets(GameTestHelper helper, BlockPos... positions) {
         int count = 0;
         for (BlockPos p : positions) {

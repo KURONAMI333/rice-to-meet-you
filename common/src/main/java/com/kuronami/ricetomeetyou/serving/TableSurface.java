@@ -84,8 +84,10 @@ public final class TableSurface {
         if (vessel == null) {
             return false;
         }
-        give(player, new ItemStack(vessel.getBlockState().getBlock().asItem()));
-        level.destroyBlock(pos.above(), false);
+        if (!level.isClientSide()) {
+            give(player, VesselStyle.styledStack(vessel.getBlockState()));
+            level.destroyBlock(pos.above(), false);
+        }
         return true;
     }
 

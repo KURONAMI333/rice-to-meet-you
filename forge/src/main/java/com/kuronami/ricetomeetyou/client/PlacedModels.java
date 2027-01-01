@@ -47,6 +47,7 @@ public final class PlacedModels {
     private static final String SUFFIX = ".json";
     private static final String MODELS = "models/";
     private static final String WHOLE = "whole/";
+    static final float GHOST_ALPHA = 0.35F;
 
     //? if >=1.21.11 {
     /*private static final Map<Identifier, StandaloneModelKey<BlockStateModel>> KEYS = new HashMap<>();

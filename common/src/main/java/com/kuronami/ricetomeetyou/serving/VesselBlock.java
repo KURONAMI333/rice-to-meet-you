@@ -831,9 +831,16 @@ public class VesselBlock extends Block implements EntityBlock {
             if (!dish.isEmpty()) {
                 return dish.copyWithCount(1);
             }
-            var placed = vessel.contents().placedItems();
-            if (!placed.isEmpty()) {
-                return placed.get(0).copyWithCount(1);
+            var cells = new java.util.TreeMap<>(vessel.contents().cellsForPersistence());
+            for (var entry : cells.entrySet()) {
+                int cell = entry.getKey();
+                ItemStack stack = entry.getValue();
+                if (stack != null && !stack.isEmpty()
+                        && !vessel.contents().isPartiallyEaten(cell)
+                        && !BowlAssembly.isBroth(stack)
+                        && !MatchaMixing.isHotWater(stack)) {
+                    return stack.copyWithCount(1);
+                }
             }
         }
         return new ItemStack(this);
