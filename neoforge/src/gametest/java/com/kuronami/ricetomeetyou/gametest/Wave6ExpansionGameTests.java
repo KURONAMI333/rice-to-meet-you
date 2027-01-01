@@ -841,6 +841,50 @@ public class Wave6ExpansionGameTests {
         helper.succeed();
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void wave8MusicDiscPlaysInJukeboxOutputsComparator12AndEjectsCleanly(GameTestHelper helper) {
+        helper.setBlock(POS, net.minecraft.world.level.block.Blocks.JUKEBOX.defaultBlockState());
+        BlockPos abs = helper.absolutePos(POS);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack disc = new ItemStack(ModItems.MUSIC_DISC_RICE_TO_MEET_YOU.get(), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, disc);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        ItemInteractionResult insertRes = helper.getLevel().getBlockState(abs)
+                .useItemOn(disc, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        check(helper, insertRes.consumesAction(),
+                "jukebox must accept music_disc_rice_to_meet_you, got " + insertRes);
+        check(helper, player.getMainHandItem().isEmpty(),
+                "music disc must be consumed from player hand when inserted");
+
+        net.minecraft.world.level.block.state.BlockState playingState = helper.getLevel().getBlockState(abs);
+        check(helper, playingState.getValue(net.minecraft.world.level.block.JukeboxBlock.HAS_RECORD),
+                "jukebox HAS_RECORD must be true after inserting disc");
+        net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox = helper.getBlockEntity(POS);
+        check(helper, jukebox.getTheItem().is(ModItems.MUSIC_DISC_RICE_TO_MEET_YOU.get()),
+                "jukebox must store music_disc_rice_to_meet_you");
+        check(helper, jukebox.getComparatorOutput() == 12,
+                "jukebox comparator output must be 12, got " + jukebox.getComparatorOutput());
+        check(helper, playingState.getAnalogOutputSignal(helper.getLevel(), abs) == 12,
+                "jukebox block analog output signal must be 12");
+
+        // Eject disc by empty-hand interaction and verify dropped item entity is our disc
+        net.minecraft.world.InteractionResult ejectRes = playingState.useWithoutItem(
+                helper.getLevel(), player, hit);
+        check(helper, ejectRes.consumesAction(), "empty-hand click must eject disc from jukebox");
+        check(helper, !helper.getLevel().getBlockState(abs)
+                .getValue(net.minecraft.world.level.block.JukeboxBlock.HAS_RECORD),
+                "jukebox HAS_RECORD must become false after eject");
+        check(helper, jukebox.getTheItem().isEmpty(), "jukebox item must be empty after eject");
+        java.util.List<net.minecraft.world.entity.item.ItemEntity> drops = helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(abs).inflate(2.0D),
+                e -> e.getItem().is(ModItems.MUSIC_DISC_RICE_TO_MEET_YOU.get()));
+        check(helper, !drops.isEmpty(), "ejecting jukebox must return music_disc_rice_to_meet_you item");
+        helper.succeed();
+    }
+
     private static ItemStack dish(Item item, Quality quality) {
         ItemStack stack = new ItemStack(item);
         ModDataComponents.setQuality(stack, quality);

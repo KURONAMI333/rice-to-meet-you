@@ -104,4 +104,13 @@ public class FabricPlatformHelper implements IPlatformHelper {
     public boolean isFakePlayer(Player player) {
         return player.getClass().getName().toLowerCase().contains("fakeplayer");
     }
+
+    //? if <1.21 {
+    /*@Override
+    public net.minecraft.world.item.Item createMusicDiscItem(int comparatorOutput,
+            java.util.function.Supplier<net.minecraft.sounds.SoundEvent> soundSupplier,
+            net.minecraft.world.item.Item.Properties properties, int lengthInSeconds) {
+        return new net.minecraft.world.item.RecordItem(comparatorOutput, soundSupplier.get(), properties, lengthInSeconds) {};
+    }
+    *///?}
 }

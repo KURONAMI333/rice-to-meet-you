@@ -78,4 +78,13 @@ public class ForgePlatformHelper implements IPlatformHelper {
             }
         };
     }
+
+    //? if <1.21 {
+    /*@Override
+    public Item createMusicDiscItem(int comparatorOutput,
+            java.util.function.Supplier<net.minecraft.sounds.SoundEvent> soundSupplier,
+            Item.Properties properties, int lengthInSeconds) {
+        return new net.minecraft.world.item.RecordItem(comparatorOutput, soundSupplier, properties, lengthInSeconds * 20);
+    }
+    *///?}
 }

@@ -103,6 +103,44 @@ class W100LangTest {
         assertTrue(DishIds.ALL.containsAll(EXPECTED_JA.keySet()), "DishIds.ALL missing W100/W7 dishes");
     }
 
+    @Test
+    void musicDiscResourcesLangSoundAndSongAreComplete() throws IOException {
+        Path res = commonRoot().resolve("src/main/resources");
+        Path langDir = res.resolve("assets/" + MODID + "/lang");
+        JsonObject en = parse(langDir.resolve("en_us.json"));
+        JsonObject ja = parse(langDir.resolve("ja_jp.json"));
+
+        assertEquals("Music Disc", en.get("item." + MODID + ".music_disc_rice_to_meet_you").getAsString());
+        assertEquals("レコード", ja.get("item." + MODID + ".music_disc_rice_to_meet_you").getAsString());
+        assertEquals("KURONAMI - Rice to Meet You",
+                en.get("item." + MODID + ".music_disc_rice_to_meet_you.desc").getAsString());
+        assertEquals("KURONAMI - 一日の食卓",
+                ja.get("item." + MODID + ".music_disc_rice_to_meet_you.desc").getAsString());
+        assertEquals("KURONAMI - Rice to Meet You",
+                en.get("jukebox_song." + MODID + ".rice_to_meet_you").getAsString());
+        assertEquals("KURONAMI - 一日の食卓",
+                ja.get("jukebox_song." + MODID + ".rice_to_meet_you").getAsString());
+
+        Path songPath = res.resolve("data/" + MODID + "/jukebox_song/rice_to_meet_you.json");
+        assertTrue(Files.isRegularFile(songPath), "missing jukebox_song json");
+        JsonObject song = parse(songPath);
+        assertEquals(12, song.get("comparator_output").getAsInt());
+        assertEquals(60.0, song.get("length_in_seconds").getAsDouble(), 0.01);
+        assertEquals(MODID + ":music_disc.rice_to_meet_you", song.get("sound_event").getAsString());
+        assertEquals("jukebox_song." + MODID + ".rice_to_meet_you",
+                song.getAsJsonObject("description").get("translate").getAsString());
+
+        JsonObject sounds = parse(res.resolve("assets/" + MODID + "/sounds.json"));
+        JsonObject discEvent = sounds.getAsJsonObject("music_disc.rice_to_meet_you");
+        assertNotNull(discEvent, "missing music_disc.rice_to_meet_you in sounds.json");
+        JsonObject entry = discEvent.getAsJsonArray("sounds").get(0).getAsJsonObject();
+        assertEquals(MODID + ":music_disc_rice_to_meet_you", entry.get("name").getAsString());
+        assertTrue(entry.get("stream").getAsBoolean(), "music disc sound must set stream=true");
+
+        Path ogg = res.resolve("assets/" + MODID + "/sounds/music_disc_rice_to_meet_you.ogg");
+        assertTrue(Files.isRegularFile(ogg) && Files.size(ogg) > 100_000L, "missing or empty music disc ogg");
+    }
+
     private static JsonObject parse(Path path) throws IOException {
         try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             return JsonParser.parseReader(reader).getAsJsonObject();

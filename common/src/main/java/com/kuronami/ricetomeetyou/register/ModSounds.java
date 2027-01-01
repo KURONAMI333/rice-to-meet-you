@@ -93,6 +93,7 @@ public final class ModSounds {
     public static final RegistryHolder<SoundEvent> HANDWORK_MIX_NEEDLE_LAYER = handWork("handwork_mix_needle_layer");
     public static final RegistryHolder<SoundEvent> HANDWORK_MIX_COMPLETE_LAYER = handWork("handwork_mix_complete_layer");
     public static final RegistryHolder<SoundEvent> SHITATSUZUMI_CHIME_LAYER = handWork("shitatsuzumi_chime_layer");
+    public static final RegistryHolder<SoundEvent> MUSIC_DISC_RICE_TO_MEET_YOU = handWork("music_disc.rice_to_meet_you");
 
     private ModSounds() {
     }

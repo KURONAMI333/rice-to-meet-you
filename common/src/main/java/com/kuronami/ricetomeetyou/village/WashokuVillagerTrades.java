@@ -90,6 +90,7 @@ public final class WashokuVillagerTrades {
             spec("washoku_chef", 5, "sell_sanpou", "minecraft:emerald", 4, "rice_to_meet_you:sanpou", 1, 8, 30, 0.05F),
             spec("washoku_chef", 5, "sell_tuna_nigiri", "minecraft:emerald", 5, "rice_to_meet_you:tuna_akami_nigiri", 2, 8, 30, 0.05F),
             spec("washoku_chef", 5, "sell_green_tea", "minecraft:emerald", 4, "rice_to_meet_you:green_tea", 2, 8, 30, 0.05F),
+            spec("washoku_chef", 5, "sell_music_disc_rice_to_meet_you", "minecraft:emerald", 12, "rice_to_meet_you:music_disc_rice_to_meet_you", 1, 3, 30, 0.05F),
 
             // ===== 農民（farmer）追記のみ: 和食作物買取 & 種 =====
             spec("farmer", 1, "buy_rice", "rice_to_meet_you:rice", 20, "minecraft:emerald", 1, 16, 2, 0.05F),

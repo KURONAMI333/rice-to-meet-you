@@ -1013,6 +1013,31 @@ public final class ModItems {
     public static final RegistryHolder<Item> WASHOKU_GUIDE = ITEMS.register("washoku_guide",
             () -> new WashokuGuideItem(new Item.Properties().stacksTo(1)));
 
+    //? if >=1.21 {
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.JukeboxSong> JUKEBOX_SONG_RICE_TO_MEET_YOU =
+            net.minecraft.resources.ResourceKey.create(
+                    Registries.JUKEBOX_SONG,
+                    //? if >=1.21.11 {
+                    /*net.minecraft.resources.Identifier.fromNamespaceAndPath(RiceToMeetYou.MODID, "rice_to_meet_you"));
+                    *///?} else {
+                    com.kuronami.ricetomeetyou.compat.RL.of(RiceToMeetYou.MODID, "rice_to_meet_you"));
+                    //?}
+    //?}
+
+    // Wave 8 (KURA-033): 公式トレーラー採用曲レコード（1 曲のみ）
+    public static final RegistryHolder<Item> MUSIC_DISC_RICE_TO_MEET_YOU = ITEMS.register("music_disc_rice_to_meet_you",
+            //? if >=1.21 {
+            () -> new Item(new Item.Properties().stacksTo(1)
+                    .rarity(net.minecraft.world.item.Rarity.RARE)
+                    .jukeboxPlayable(JUKEBOX_SONG_RICE_TO_MEET_YOU)));
+            //?} else {
+            /*() -> Services.PLATFORM.createMusicDiscItem(
+                    12,
+                    ModSounds.MUSIC_DISC_RICE_TO_MEET_YOU::get,
+                    new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE),
+                    60));
+            *///?}
+
     private ModItems() {
     }
 

@@ -38,7 +38,8 @@ public final class CreativeTabOrder {
             "red_lantern", "partition", "tatami_block", "tatami", "zataku", "zabuton",
             "endai", "nodate_gasa", "sink", "tool_rack",
             "basket", "rice_bin", "jar", "fish_box", "hanging", "dish_cabinet",
-            "fish_tank", "iso_tub", "octopus_pot", "fishing_net");
+            "fish_tank", "iso_tub", "octopus_pot", "fishing_net",
+            "music_disc_rice_to_meet_you");
 
     // Tier 4（完成料理）: 部分一致による中間素材・家具・種への誤爆を避けるため明示セットで管理する。
     private static final Set<String> DISH_SUSHI = Set.of(

@@ -55,9 +55,13 @@ class CreativeTabOrderTest {
 
     @Test
     void furnitureIngredientsAndRepresentativeDishesLandInIntendedTiers() {
-        for (String furniture : List.of("noren_ramen", "noren_sushi", "ramen_counter", "sushi_counter", "yatai")) {
+        for (String furniture : List.of("noren_ramen", "noren_sushi", "ramen_counter", "sushi_counter", "yatai",
+                "music_disc_rice_to_meet_you")) {
             assertEquals(5, CreativeTabOrder.tierOf(furniture), furniture + " must stay in tier 5 (furniture)");
         }
+        assertTrue(CreativeTabOrder.sortKey("music_disc_rice_to_meet_you")
+                        > CreativeTabOrder.sortKey("fishing_net"),
+                "music_disc_rice_to_meet_you must appear immediately after fishing_net in tier 5");
         for (String material : List.of("tea_seeds", "tea_leaves", "udon_dough", "soba_dough", "tempura_batter",
                 "ramen_broth", "takoyaki_batter", "okonomiyaki_batter", "raw_dango", "dried_tea_leaves",
                 "sakura_mochi_base", "tempura_crumbs", "rice_seeds")) {

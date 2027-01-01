@@ -1122,5 +1122,8 @@
   "actionbar.rice_to_meet_you.fish_tank_full_expand": "Fish tank is full (connect more tanks and add water to expand)",
   "actionbar.rice_to_meet_you.fish_tank_drain_blocked": "Take out the fish first before draining water",
   "actionbar.rice_to_meet_you.wrong_vessel": "Serve %s in a %s",
-  "tooltip.rice_to_meet_you.vessel": "Vessel: %s"
+  "tooltip.rice_to_meet_you.vessel": "Vessel: %s",
+  "item.rice_to_meet_you.music_disc_rice_to_meet_you": "Music Disc",
+  "item.rice_to_meet_you.music_disc_rice_to_meet_you.desc": "KURONAMI - Rice to Meet You",
+  "jukebox_song.rice_to_meet_you.rice_to_meet_you": "KURONAMI - Rice to Meet You"
 }

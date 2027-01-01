@@ -288,6 +288,7 @@ val generate1201Resources = tasks.register("generate1201Resources") {
             // 1.20.1 出力からは data/botanypots/ を除外する（processResources 側の
             // data/*/recipe/** 除外と合わせて、1.20.1 の形では一切出さない）。
             if (rel.startsWith("data/botanypots/")) return@forEach
+            if (rel.startsWith("data/rice_to_meet_you/jukebox_song/")) return@forEach
 
             val outRel = when {
                 rel == washoku1201GlobalLoot -> "data/forge/loot_modifiers/global_loot_modifiers.json"
@@ -427,6 +428,13 @@ val generate1201Resources = tasks.register("generate1201Resources") {
                 forgeDest.parentFile.mkdirs()
                 forgeDest.writeText(forgeOutText)
                 written++
+                // 1.20.1 バニラは minecraft:tags/items/music_discs を持つ（1.21+ では廃止）。
+                if (origPath == "music_discs") {
+                    val vanillaDest = File(washoku1201Out, "data/minecraft/tags/items/music_discs.json")
+                    vanillaDest.parentFile.mkdirs()
+                    vanillaDest.writeText(forgeOutText)
+                    written++
+                }
             }
         }
         logger.lifecycle("generate1201Resources: $written files -> ${washoku1201Out}")
@@ -437,6 +445,8 @@ val generate1201Resources = tasks.register("generate1201Resources") {
 // そのため configured_feature のように「同じパスで中身だけ変える」ものは共有側の 1.21+ の形が残る。
 // 変換が必要なファイルだけ、コピー後の出力先で置き換える (JAR に 1.21+ の形を入れない)。
 tasks.withType<ProcessResources>().configureEach {
+    // 1.20.1 には jukebox_song データレジストリが存在しないため JAR へ入れない。
+    exclude("data/rice_to_meet_you/jukebox_song/**")
     val copyTask: ProcessResources = this
     doLast {
         val destRoot = copyTask.destinationDir

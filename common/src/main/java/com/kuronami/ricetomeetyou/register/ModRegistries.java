@@ -25,6 +25,7 @@ public final class ModRegistries {
 
     public static void init() {
         ModArmorMaterials.init();
+        ModSounds.init();
         ModBlocks.init();
         ModItems.init();
         ModBlockEntities.init();
@@ -33,7 +34,6 @@ public final class ModRegistries {
         ModMobEffects.init();
         ModRecipes.init();
         ModMenus.init();
-        ModSounds.init();
         ModParticles.init();
         ModCreativeTab.init();
         com.kuronami.ricetomeetyou.village.ModVillagers.init();

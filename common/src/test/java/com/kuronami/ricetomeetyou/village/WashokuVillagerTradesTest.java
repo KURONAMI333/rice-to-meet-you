@@ -42,6 +42,22 @@ class WashokuVillagerTradesTest {
     }
 
     @Test
+    void chefLevel5SellsRiceToMeetYouMusicDisc() {
+        List<TradeSpec> lv5 = WashokuVillagerTrades.forProfessionAndLevel(WashokuVillagerTrades.PROF_CHEF, 5);
+        TradeSpec disc = lv5.stream()
+                .filter(s -> "sell_music_disc_rice_to_meet_you".equals(s.key()))
+                .findFirst()
+                .orElse(null);
+        assertTrue(disc != null, "washoku_chef Lv5 must offer sell_music_disc_rice_to_meet_you");
+        assertEquals("minecraft:emerald", disc.wantId());
+        assertEquals(12, disc.wantCount());
+        assertEquals("rice_to_meet_you:music_disc_rice_to_meet_you", disc.giveId());
+        assertEquals(1, disc.giveCount());
+        assertEquals(3, disc.maxUses());
+        assertEquals(30, disc.xp());
+    }
+
+    @Test
     void allTradeIdsAreUniqueAndAllModItemsExistInLang() throws Exception {
         Path jaPath = findResource("assets/rice_to_meet_you/lang/ja_jp.json");
         JsonObject ja = JsonParser.parseString(Files.readString(jaPath)).getAsJsonObject();

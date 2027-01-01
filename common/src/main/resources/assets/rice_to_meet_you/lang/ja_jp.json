@@ -1122,5 +1122,8 @@
   "actionbar.rice_to_meet_you.fish_tank_full_expand": "いけすがいっぱいです（いけすを連結して水を足すと収容数が増えます）",
   "actionbar.rice_to_meet_you.fish_tank_drain_blocked": "魚がいるため水を抜けません（素手で魚を取り出せます）",
   "actionbar.rice_to_meet_you.wrong_vessel": "%sは%sに盛り付けます",
-  "tooltip.rice_to_meet_you.vessel": "器: %s"
+  "tooltip.rice_to_meet_you.vessel": "器: %s",
+  "item.rice_to_meet_you.music_disc_rice_to_meet_you": "レコード",
+  "item.rice_to_meet_you.music_disc_rice_to_meet_you.desc": "KURONAMI - 一日の食卓",
+  "jukebox_song.rice_to_meet_you.rice_to_meet_you": "KURONAMI - 一日の食卓"
 }

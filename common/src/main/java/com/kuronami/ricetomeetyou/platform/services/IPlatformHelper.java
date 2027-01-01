@@ -27,6 +27,14 @@ public interface IPlatformHelper {
         return new Item(properties);
     }
 
+    //? if <1.21 {
+    /*default Item createMusicDiscItem(int comparatorOutput,
+            java.util.function.Supplier<net.minecraft.sounds.SoundEvent> soundSupplier,
+            Item.Properties properties, int lengthInSeconds) {
+        return new Item(properties);
+    }
+    *///?}
+
     default String getEnvironmentName() {
         return isDevelopmentEnvironment() ? "development" : "production";
     }

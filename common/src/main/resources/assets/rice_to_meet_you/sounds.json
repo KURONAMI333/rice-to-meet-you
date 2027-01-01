@@ -534,5 +534,13 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "music_disc.rice_to_meet_you": {
+    "sounds": [
+      {
+        "name": "rice_to_meet_you:music_disc_rice_to_meet_you",
+        "stream": true
+      }
+    ]
   }
 }

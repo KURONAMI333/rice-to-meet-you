@@ -1,0 +1,8 @@
+{
+  "comparator_output": 12,
+  "description": {
+    "translate": "jukebox_song.rice_to_meet_you.rice_to_meet_you"
+  },
+  "length_in_seconds": 60.0,
+  "sound_event": "rice_to_meet_you:music_disc.rice_to_meet_you"
+}
