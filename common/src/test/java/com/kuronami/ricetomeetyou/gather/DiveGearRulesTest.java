@@ -55,6 +55,18 @@ class DiveGearRulesTest {
     }
 
     @Test
+    void gearChangeExpandsAirImmediatelyOnLandOrWhenFull() {
+        assertEquals(900, DiveGearRules.airSupplyOnGearChange(300, false, true, false));
+        assertEquals(900, DiveGearRules.airSupplyOnGearChange(250, false, true, false));
+        assertEquals(900, DiveGearRules.airSupplyOnGearChange(300, false, true, true));
+        assertEquals(180, DiveGearRules.airSupplyOnGearChange(180, false, true, true));
+        assertEquals(500, DiveGearRules.airSupplyOnGearChange(500, false, true, true));
+        assertEquals(300, DiveGearRules.airSupplyOnGearChange(700, true, false, false));
+        assertEquals(300, DiveGearRules.airSupplyOnGearChange(700, true, false, true));
+        assertEquals(150, DiveGearRules.airSupplyOnGearChange(150, true, true, false));
+    }
+
+    @Test
     void gogglesExtendWaterFogWithinRenderDistance() {
         assertEquals(96.0F, DiveGearRules.gogglesWaterFogEnd(24.0F, 192.0F), 0.001F);
         assertEquals(192.0F, DiveGearRules.gogglesWaterFogEnd(96.0F, 192.0F), 0.001F);

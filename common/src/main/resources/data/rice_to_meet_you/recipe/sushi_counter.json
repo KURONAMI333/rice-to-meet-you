@@ -6,7 +6,7 @@
     "W W"
   ],
   "key": {
-    "W": { "item": "minecraft:birch_planks" }
+    "W": { "tag": "minecraft:planks" }
   },
   "result": { "id": "rice_to_meet_you:sushi_counter", "count": 1 }
 }

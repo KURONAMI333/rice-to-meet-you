@@ -69,6 +69,8 @@ public class ThrownHarpoonEntity extends AbstractArrow {
             SynchedEntityData.defineId(ThrownHarpoonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_OFFHAND =
             SynchedEntityData.defineId(ThrownHarpoonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_RETURN_SLOT =
+            SynchedEntityData.defineId(ThrownHarpoonEntity.class, EntityDataSerializers.INT);
 
     /** 水棲とみなすバニラのエンティティ id。パッケージ名が版で変わるクラスを直接参照しない。 */
     private static final Set<String> AQUATIC_IDS = Set.of(
@@ -109,6 +111,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         builder.define(DATA_RETURNING, false);
         builder.define(DATA_THROWN_UNDERWATER, false);
         builder.define(DATA_OFFHAND, false);
+        builder.define(DATA_RETURN_SLOT, -1);
     }
     //?} else {
     /*@Override
@@ -120,6 +123,7 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         this.entityData.define(DATA_RETURNING, false);
         this.entityData.define(DATA_THROWN_UNDERWATER, false);
         this.entityData.define(DATA_OFFHAND, false);
+        this.entityData.define(DATA_RETURN_SLOT, -1);
     }
     *///?}
 
@@ -162,9 +166,28 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         }
     }
 
-    /** 持ち主から伸びる縄を描くか。陸で刺さって残留中は描かない。 */
+    /** 持ち主から伸びる縄を描くか。陸で刺さって残留中や、別アイテム/別スロットへ持ち替え中は描かない。 */
     public boolean shouldShowRope() {
-        return this.resolveOwner() != null && !this.isStuckSynced();
+        Entity owner = this.resolveOwner();
+        if (owner == null || this.isStuckSynced()) {
+            return false;
+        }
+        if (owner instanceof Player player) {
+            boolean offhand = this.isOffhandThrow();
+            ItemStack held = offhand ? player.getOffhandItem() : player.getMainHandItem();
+            //? if >=1.21.11 {
+            /*int selectedSlot = player.getInventory().getSelectedSlot();
+            *///?} else {
+            int selectedSlot = player.getInventory().selected;
+            //?}
+            return HarpoonRopeMath.shouldShowRopeForHand(
+                    offhand,
+                    held.is(ModItems.HARPOON.get()),
+                    held.isEmpty(),
+                    this.entityData.get(DATA_RETURN_SLOT),
+                    selectedSlot);
+        }
+        return true;
     }
 
     public boolean isReturning() {
@@ -201,6 +224,9 @@ public class ThrownHarpoonEntity extends AbstractArrow {
         boolean offhand = slot == OFFHAND_SLOT;
         if (this.entityData.get(DATA_OFFHAND) != offhand) {
             this.entityData.set(DATA_OFFHAND, offhand);
+        }
+        if (this.entityData.get(DATA_RETURN_SLOT) != slot) {
+            this.entityData.set(DATA_RETURN_SLOT, slot);
         }
     }
 

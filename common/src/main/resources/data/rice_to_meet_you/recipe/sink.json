@@ -5,7 +5,7 @@
     "II"
   ],
   "key": {
-    "P": { "item": "minecraft:birch_planks" },
+    "P": { "tag": "minecraft:planks" },
     "I": { "item": "minecraft:iron_ingot" }
   },
   "result": { "id": "rice_to_meet_you:sink", "count": 1 }

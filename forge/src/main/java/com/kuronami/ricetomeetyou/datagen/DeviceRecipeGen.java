@@ -177,7 +177,7 @@ public final class DeviceRecipeGen extends RecipeProvider {
                 List.of(tagIngredient(itemGetter, DeviceTags.SALMON)), 0,
                 stack(ModItems.GRILLED_SALMON.get(), 1), 300, true, false), null);
         output.accept(id("grill/seared_salmon_fillet"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
-                List.of(tagIngredient(itemGetter, DeviceTags.SALMON)), 0,
+                List.of(Ingredient.of(ModItems.SALMON_FILLET.get())), 0,
                 stack(ModItems.SEARED_SALMON_FILLET.get(), 1), 300, true, false), null);
         output.accept(id("grill/seared_marbled_beef"), make(DeviceKind.GRILL, ModRecipes.GRILL_SERIALIZER.get(),
                 List.of(Ingredient.of(ModItems.MARBLED_BEEF.get())), 0,

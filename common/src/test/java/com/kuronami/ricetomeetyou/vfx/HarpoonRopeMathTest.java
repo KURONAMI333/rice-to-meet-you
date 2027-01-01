@@ -197,6 +197,23 @@ class HarpoonRopeMathTest {
                 camX, camY, camZ, fwdX, fwdY, fwdZ));
     }
 
+    @Test
+    void ropeVisibilitySuppressesWhenSwitchedToAnotherItemOrSlot() {
+        // クリエイティブ等で手にもりを持ったまま -> 表示
+        assertTrue(HarpoonRopeMath.shouldShowRopeForHand(false, true, false, 0, 0));
+        // サバイバル投擲直後で投げたスロット（空）のまま -> 表示
+        assertTrue(HarpoonRopeMath.shouldShowRopeForHand(false, false, true, 0, 0));
+        // 包丁など別アイテムへ持ち替え -> 非表示
+        assertFalse(HarpoonRopeMath.shouldShowRopeForHand(false, false, false, 0, 1));
+        assertFalse(HarpoonRopeMath.shouldShowRopeForHand(false, false, false, 0, 0));
+        // 別の空きスロットへ切り替え -> 非表示
+        assertFalse(HarpoonRopeMath.shouldShowRopeForHand(false, false, true, 0, 2));
+        // オフハンド投擲: オフハンドに別アイテム（盾等）を持つと非表示、空またはもりなら表示
+        assertTrue(HarpoonRopeMath.shouldShowRopeForHand(true, true, false, 40, 1));
+        assertTrue(HarpoonRopeMath.shouldShowRopeForHand(true, false, true, 40, 1));
+        assertFalse(HarpoonRopeMath.shouldShowRopeForHand(true, false, false, 40, 1));
+    }
+
     private static CatenaryMath.ChainFrame[] straightFrames(CatenaryMath.Vec3f direction, int rings, float length) {
         CatenaryMath.Vec3f tangent = direction.normalize();
         CatenaryMath.Vec3f normal = new CatenaryMath.Vec3f(1.0F, 0.0F, 0.0F);

@@ -128,6 +128,22 @@ public class DiveGearGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty3x3x3")
+    public static void equippingBothPiecesOnLandKeepsAirFullWithoutBubbles(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setAirSupply(DiveGearRules.VANILLA_AIR_TICKS);
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.ISO_GOGGLES.get()));
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.ISO_WETSUIT.get()));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
+        helper.assertTrue(player.getMaxAirSupply() == DiveGearRules.BOOSTED_AIR_TICKS,
+                "max air supply was not expanded");
+        helper.assertTrue(player.getAirSupply() == DiveGearRules.BOOSTED_AIR_TICKS,
+                "equipping both pieces on land should fill air to boosted max immediately (got "
+                        + player.getAirSupply() + ")");
+        helper.succeed();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
     public static void singlePieceDoesNotBoostAirOrSpeed(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.ISO_GOGGLES.get()));

@@ -126,6 +126,20 @@ public final class CreativeTabOrder {
     private CreativeTabOrder() {
     }
 
+    /** 作業台レシピ必須の調理設備・道具・器・家具の ID 一覧（クリーパードロップ限定のレコードを除く）。 */
+    public static List<String> craftableTierIds() {
+        List<String> ids = new ArrayList<>();
+        ids.addAll(TIER1);
+        ids.addAll(TIER2);
+        ids.addAll(TIER3);
+        for (String id : TIER5) {
+            if (!"music_disc_rice_to_meet_you".equals(id)) {
+                ids.add(id);
+            }
+        }
+        return List.copyOf(ids);
+    }
+
     public static int tierOf(String id) {
         if (TIER1.contains(id)) {
             return 1;

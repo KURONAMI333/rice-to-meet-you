@@ -1,12 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "WWW",
-    "WWW",
-    " S "
+    "SPS",
+    "WPW",
+    "S S"
   ],
   "key": {
-    "W": { "item": "minecraft:birch_planks" },
+    "W": { "tag": "minecraft:planks" },
+    "P": { "item": "minecraft:paper" },
     "S": { "item": "minecraft:stick" }
   },
   "result": { "id": "rice_to_meet_you:partition", "count": 1 }

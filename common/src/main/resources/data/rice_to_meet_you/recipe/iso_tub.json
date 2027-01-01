@@ -1,16 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    { "item": "minecraft:oak_planks" },
-    { "item": "minecraft:oak_planks" },
-    { "item": "minecraft:oak_planks" },
-    { "item": "minecraft:oak_planks" },
-    { "item": "minecraft:oak_planks" },
-    { "item": "minecraft:oak_planks" },
-    { "item": "minecraft:iron_ingot" }
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "P P",
+    "P P",
+    "PIP"
   ],
-  "result": {
-    "id": "rice_to_meet_you:iso_tub",
-    "count": 1
-  }
+  "key": {
+    "P": { "tag": "minecraft:planks" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": { "id": "rice_to_meet_you:iso_tub", "count": 1 }
 }

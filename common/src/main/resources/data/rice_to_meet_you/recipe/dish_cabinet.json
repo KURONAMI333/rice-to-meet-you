@@ -6,7 +6,7 @@
     "PPP"
   ],
   "key": {
-    "P": { "item": "minecraft:birch_planks" },
+    "P": { "tag": "minecraft:planks" },
     "G": { "item": "minecraft:glass_pane" }
   },
   "result": { "id": "rice_to_meet_you:dish_cabinet", "count": 1 }

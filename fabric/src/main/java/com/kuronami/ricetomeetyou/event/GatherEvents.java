@@ -1,5 +1,6 @@
 package com.kuronami.ricetomeetyou.event;
 
+import com.kuronami.ricetomeetyou.gather.DiveGearAirState;
 import com.kuronami.ricetomeetyou.gather.DiveGearRules;
 import com.kuronami.ricetomeetyou.gather.SeaweedColumnCapture;
 import com.kuronami.ricetomeetyou.register.ModItems;
@@ -77,6 +78,13 @@ public final class GatherEvents {
         boolean goggles = player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.ISO_GOGGLES.get());
         boolean wetsuit = player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ISO_WETSUIT.get());
         boolean both = DiveGearRules.bothEquipped(goggles, wetsuit);
+        if (player instanceof DiveGearAirState state) {
+            boolean wasBoth = state.riceToMeetYou$wasDiveGearBoosted();
+            if (!wasBoth && both && player.getAirSupply() == DiveGearRules.VANILLA_AIR_TICKS) {
+                player.setAirSupply(DiveGearRules.BOOSTED_AIR_TICKS);
+            }
+            state.riceToMeetYou$setDiveGearBoosted(both);
+        }
         //? if >=1.21 {
         AttributeInstance speed = player.getAttribute(EventAdapters.SWIM_SPEED);
         //?} else {

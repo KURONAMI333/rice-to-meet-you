@@ -209,7 +209,7 @@ public class P5dGameTests {
     @GameTest(template = "empty3x3x3")
     public static void sakuraMochiUsesVanillaCherryLeaves(GameTestHelper helper) {
         GripRecipe base = gripRecipe(helper, "grip/sakura_mochi_base");
-        check(helper, base != null && base.matches(new ItemStack(ModItems.STEAMED_GLUTINOUS_RICE.get()),
+        check(helper, base != null && base.matches(new ItemStack(ModItems.GYUHI.get()),
                 new ItemStack(ModItems.ADZUKI_PASTE.get())), "the domyoji base cannot be made");
         ItemStack baseStack = GripRecipes.create(base, Quality.SUPERB);
         check(helper, baseStack.getItem() == ModItems.SAKURA_MOCHI_BASE.get(), "grip made the wrong base");

@@ -42,6 +42,25 @@ public final class HarpoonRopeMath {
         return right ? 1 : -1;
     }
 
+    /**
+     * 投擲済みもりの手元ロープを描画すべきか。
+     * 投げた手にまだもりを持っているか、サバイバル投擲直後の同じ空きスロットのままなら描画し、
+     * 別アイテム（包丁等）や別スロットへ持ち替えている間は抑止する。
+     */
+    public static boolean shouldShowRopeForHand(boolean offhandThrow, boolean holdingHarpoonInThrowHand,
+            boolean throwHandEmpty, int throwSlot, int selectedSlot) {
+        if (holdingHarpoonInThrowHand) {
+            return true;
+        }
+        if (!throwHandEmpty) {
+            return false;
+        }
+        if (offhandThrow) {
+            return true;
+        }
+        return throwSlot < 0 || selectedSlot == throwSlot;
+    }
+
     public static int segmentCount(float distance) {
         int count = (int) Math.ceil(distance * SEGMENTS_PER_BLOCK);
         return Math.max(MIN_SEGMENTS, Math.min(MAX_SEGMENTS, count));

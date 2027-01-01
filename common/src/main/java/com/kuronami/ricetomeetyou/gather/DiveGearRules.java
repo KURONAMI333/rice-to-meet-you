@@ -54,6 +54,24 @@ public final class DiveGearRules {
         return Math.min(BOOSTED_AIR_TICKS, currentAir + AIR_RECOVERY_BONUS_PER_TICK);
     }
 
+    /**
+     * 磯メガネ＋磯着の同時装備状態が変わった瞬間の現在空気量を算出する。
+     * 陸上（水中外）での装備時、または水中でも拡張前の満タン状態から拡張した時は
+     * 即時に拡張上限へ追従させ、陸上装備直後に不要な酸素泡が出ないようにする。
+     */
+    public static int airSupplyOnGearChange(int currentAir, boolean wasBoth, boolean nowBoth, boolean inWater) {
+        if (!wasBoth && nowBoth) {
+            if (!inWater || currentAir == VANILLA_AIR_TICKS) {
+                return BOOSTED_AIR_TICKS;
+            }
+            return currentAir;
+        }
+        if (wasBoth && !nowBoth && currentAir > VANILLA_AIR_TICKS) {
+            return VANILLA_AIR_TICKS;
+        }
+        return currentAir;
+    }
+
     public static float gogglesWaterFogEnd(float vanillaEnd, float renderDistance) {
         float boosted = Math.max(vanillaEnd * GOGGLES_FOG_END_MULTIPLIER, GOGGLES_MIN_WATER_FOG_END);
         return Math.max(vanillaEnd, Math.min(renderDistance, boosted));

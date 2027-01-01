@@ -10,7 +10,7 @@
       "tag": "minecraft:wool"
     },
     "W": {
-      "item": "minecraft:birch_planks"
+      "tag": "minecraft:planks"
     },
     "S": {
       "item": "minecraft:stick"

@@ -104,8 +104,8 @@ public class WagyuAndSearedGameTests {
                 "seared marbled beef recipe has no output");
         check(helper, salmon.requiresHandWork() && beef.requiresHandWork(),
                 "searing parts must use the grill hand work");
-        check(helper, salmon.matches(ForgeTestSupport.grid(List.of(new ItemStack(Items.SALMON), ItemStack.EMPTY, ItemStack.EMPTY)), helper.getLevel()),
-                "seared salmon fillet recipe does not match salmon on the grill");
+        check(helper, salmon.matches(ForgeTestSupport.grid(List.of(new ItemStack(ModItems.SALMON_FILLET.get()), ItemStack.EMPTY, ItemStack.EMPTY)), helper.getLevel()),
+                "seared salmon fillet recipe does not match salmon fillet on the grill");
         check(helper, beef.matches(ForgeTestSupport.grid(List.of(new ItemStack(ModItems.MARBLED_BEEF.get()), ItemStack.EMPTY, ItemStack.EMPTY)),
                 helper.getLevel()),
                 "seared marbled beef recipe does not match marbled beef on the grill");
