@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0-preview
+
+Major menu, dining, furniture, cookbook, audio, and compatibility update across all **8 release cells** (1.20.1 Forge / Fabric, 1.21.1 NeoForge / Fabric, 26.3 NeoForge / Fabric, and 26.4 NeoForge / Fabric).
+
+- **204 Handcrafted 3D Japanese Dishes (193 Standalone + 11 Cross-Mod Specialties)**: Expanded the menu with **16 fantasy and detox specialties** made from Nether, End, and tricky vanilla ingredients — including Zombie Meat Miso Doteni, Zombie Charcoal Skewer, Detoxified Potato Tempura, Glazed Spider Eye Kanroni, Blaze Spicy Ramen, Chorus Daifuku, Ender Matcha Warabimochi, and Dragon Stone Grill — plus **11 hidden cross-mod dishes** that unlock automatically when matching cooking mods are installed.
+- **4 Vessel Glaze & Lacquer Styles and Flexible Donabe Lids**: Dye or shear plates, donburi, chawan, sushi geta, and donabe directly on the table across **4 traditional styles** (with matching donabe lids), and click the donabe lid directly to open, close, or remove it completely for shared dining.
+- **Multi-Bite Dining, Connected Sinks & Tatami Builder Controls**: Enjoy hearty platters slice by slice and bowls bite by bite with live remaining-bite Jade tooltips and automatic stack merging when collecting cooked dishes; build seamless **connected stainless-steel kitchen sinks** (automatic single faucet); customize **tatami** with shears to place 1x2 short-edge dividers or toggle borderless tatami.
+- **Unified Crafting Recipes & Cooking Audio**: Unified crafting recipe families across furniture, cookware, and wagashi molds, added 1:1 tatami block conversion and streamlined gyoza prep/pan cooking, added vivid cooking sounds (sizzling fryer, pan, simmering pot, fish tank water/splash) and **1 original in-game music disc**.
+- **Redesigned Washi Washoku Cookbook (`Kuronami's Guide 3.0.1+`)**: Overhauled the in-game cookbook with traditional washi paper cards, interactive 3D kitchen scenes with opaque hover annotations, embedded recipes, and instant English/Japanese search (`Ctrl+K`).
+- **Bidirectional Mod Compatibility & Visual Polish**: Expanded `#c:*` / `#forge:*` ingredient, knife, heat-source, oil, and dining-table integration with **Kaleidoscope Cookery**, **Farmer's Delight**, **[Let's Do]** mods, **Create**, and more; organized items into 3 dedicated creative tabs; refined dish UVs to square pixels, fixed Z-fighting across 82 models, and improved Fish Tank lighting, 3D water rendering, and Iris shader compatibility.
+
 ## 0.2.0-preview
 
 Major craft, animation, and content update across **8 release cells**, adding **Minecraft 26.4** (NeoForge / Fabric) alongside 1.20.1 (Forge / Fabric), 1.21.1 (NeoForge / Fabric), and 26.3 (NeoForge / Fabric).
