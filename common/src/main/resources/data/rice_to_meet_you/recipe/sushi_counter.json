@@ -3,11 +3,12 @@
   "pattern": [
     "GGG",
     "WWW",
-    "W W"
+    "S S"
   ],
   "key": {
     "G": { "item": "minecraft:glass_pane" },
-    "W": { "tag": "minecraft:planks" }
+    "W": { "tag": "minecraft:planks" },
+    "S": { "item": "minecraft:stick" }
   },
   "result": { "id": "rice_to_meet_you:sushi_counter", "count": 1 }
 }

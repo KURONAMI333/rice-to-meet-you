@@ -1,12 +1,15 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "PP",
-    "PS"
+    "PFP",
+    " S "
   ],
   "key": {
     "P": {
       "tag": "minecraft:planks"
+    },
+    "F": {
+      "item": "minecraft:blue_dye"
     },
     "S": {
       "item": "minecraft:stick"

@@ -26,7 +26,7 @@ public final class W020Dishes {
     public static final FixedDish SHOGAYAKI = dish("shogayaki", "plate",
             HandWorkType.TURN, List.of(EffectIds.STOUT), "pork", "ginger", "soy_sauce");
     public static final FixedDish GYOZA = dish("gyoza", "plate",
-            HandWorkType.TURN, List.of(EffectIds.TARAFUKU), "raw_gyoza", "wheat_flour");
+            HandWorkType.TURN, List.of(EffectIds.TARAFUKU), "raw_gyoza");
     public static final FixedDish YAKISOBA = dish("yakisoba", "plate",
             HandWorkType.TURN, List.of(EffectIds.YONAKI_SOBA), "boiled_noodles_medium", "cabbage", "okonomi_sauce");
     public static final FixedDish NIKUJAGA = dish("nikujaga", "plate",
