@@ -6,7 +6,11 @@
   },
   "order": 0,
   "layout": "index",
-  "overview": "catalog",
+  "overview": {
+    "mode": "gallery",
+    "density": "standard",
+    "card_style": "parchment"
+  },
   "autofocus": "kitchen_vessels",
   "defaults": {
     "shape": "square",

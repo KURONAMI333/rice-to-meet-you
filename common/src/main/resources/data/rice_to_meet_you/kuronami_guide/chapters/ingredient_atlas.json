@@ -6,7 +6,11 @@
   },
   "order": 4,
   "layout": "index",
-  "overview": "catalog",
+  "overview": {
+    "mode": "gallery",
+    "density": "standard",
+    "card_style": "parchment"
+  },
   "autofocus": "wild_crops",
   "defaults": {
     "shape": "square",
