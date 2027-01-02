@@ -31,7 +31,7 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
 }
 
-val kgJarPath = rootProject.file("../release-jars/kuronami_guide-3.0.0+forge-1.20.1.jar")
+val kgJarPath = rootProject.file("../release-jars/kuronami_guide-3.0.1+forge-1.20.1.jar")
 val kgLocalRepo = layout.buildDirectory.dir("kg-maven").get().asFile
 val kgGroup = "com.kuronami.guide"
 val kgArtifact = "kuronami_guide"
