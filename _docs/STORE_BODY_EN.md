@@ -4,37 +4,37 @@
 
 Grow rice and seasonal crops, catch sea life and raise Wagyu, and finish over 200 Japanese dishes by hand at a warm kamado hearth — then lift a steaming donabe lid and share 3D dishes straight from the table.
 
-<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_e1ef34d0-f733-4b1a-b211-53aeebbfa0bd.png" width="776" height="52" alt="200+ Dishes &amp; Shared Table"></p>
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_102bc4c6-261e-4749-a3ac-ad43b2891111.png" width="776" height="52" alt="200+ Dishes &amp; Shared Table"></p>
 
 ## 200+ Dishes & Shared Table
 
-<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_b2740f64-96bf-44b5-a9e6-4836fb5ace23.png" width="776" height="330" alt="Sushi, ramen, steaming donabe hot pots, fantasy delicacies and wagashi sweets plated in 3D"></p>
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_a680f1a5-a646-4dff-a61b-09edfa605e32.png" width="776" height="330" alt="Sushi, ramen, steaming donabe hot pots, fantasy delicacies and wagashi sweets plated in 3D"></p>
 
 Cook 193 standalone 3D Japanese dishes — sushi, ramen, soba, udon, donburi, tempura, karaage, gyoza, yakitori, sukiyaki, shabu-shabu, oden, wagashi sweets, tea, plus 16 fantasy and detox specialties crafted from Nether, End, and tricky vanilla ingredients (including **Zombie Meat Miso Doteni**, **Zombie Charcoal Skewer**, **Detoxified Potato Tempura**, and **Glazed Spider Eye Kanroni**, where skilled handwork strips away hunger and poison while Poor grades leave a lingering kick). An additional 11 hidden cross-mod specialties unlock automatically when matching cooking mods are installed (204 dishes total).
 
 Serve every dish on reusable 3D vessels — dye or shear plates, donburi, chawan, sushi geta and donabe right on the table across **4 traditional glaze and lacquer styles** (including matching donabe lids). Enjoy hearty platters slice by slice and bowls bite by bite, lift, remove or re-close the **donabe** lid mid-meal for shared dining, and keep every empty vessel on the table.
 
-<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_f36de024-51ff-4ef3-9b61-227ed49f6f3b.png" width="776" height="52" alt="Cook by Hand &amp; Animated Kitchen"></p>
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_59145f72-4852-407e-9151-b74eb699ca3e.png" width="776" height="52" alt="Cook by Hand &amp; Animated Kitchen"></p>
 
 ## Cook by Hand & Animated Kitchen
 
-<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_32ecc8c3-39df-49f9-8d75-22c6ecafb3b5.png" width="776" height="276" alt="First-person handwork cooking animations and animated Japanese kitchenware"></p>
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_c6c917f1-2f61-40c5-972b-2846ae9c6be2.png" width="776" height="276" alt="First-person handwork cooking animations and animated Japanese kitchenware"></p>
 
 Slice fish, grip nigiri, flip skewers, lift noodles, whisk matcha, spin the stone mill and pound mochi with full first- and third-person player-skin animations across four intuitive modes (**Timing, Rhythm, Sweep, and Hold & Release**) on Space (rebindable as "Cooking Action", with no idle-timeout auto-fail). Higher grades (Poor to Superb) boost each dish's unique buff and grant **Lip Smack** on Superb dishes.
 
 Cook with a glowing kamado, rattling rice kettle, prep table, sizzling oil fryer, grilling stand, stone mill, mortar, shaved ice machine, taiyaki iron, shikomi barrel and connected kitchen sinks.
 
-<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_e3d0c200-11cd-40eb-adb2-5c51d724dd99.png" width="776" height="52" alt="Ryotei, Sea &amp; Harvest"></p>
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_62880459-e747-4bde-9d1a-18703eafa758.png" width="776" height="52" alt="Ryotei, Sea &amp; Harvest"></p>
 
 ## Ryotei, Sea & Harvest
 
 <p><img src="https://media.forgecdn.net/attachments/description/1908716/description_65e9efd7-b6ea-42f4-9320-ecab185ee7ea.png" width="776" height="270" alt="Warm Japanese ryotei interior with tatami, lanterns, fish tank and noren"></p>
 
-<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_012bdcf1-b10b-4208-93d6-c7d78bc0b407.png" width="776" height="236" alt="Black Wagyu cattle, ocean diving with a 3D rope harpoon, and connected live fish tanks"></p>
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_70a6a671-0619-4b37-a0cc-a4a793f1862e.png" width="776" height="236" alt="Black Wagyu cattle, ocean diving with a 3D rope harpoon, and connected live fish tanks"></p>
 
 Build dining rooms or street stalls with tatami (with shears for 1x2 short-edge dividers and borderless tatami), zabuton, zataku, noren curtains, lanterns, multi-block **connected Fish Tanks** (seamless glass horizontally and vertically, bucket or pipe water filling, and full-scale swimming marine life), ticket machines, yatai stalls and nodate umbrellas. Hunt animated marine life (tuna, sea bream, octopus, eel and more) with a **3D rope harpoon**, octopus pot or fishing net, free-dive with iso gear for shellfish and seaweeds, ikejime live fish at the prep table for better grades, raise black-coated **Wagyu cattle**, grow seasonal crops, and trade with the **Washoku Chef** villager (workstation: Prep Table).
 
-<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_0673845c-acc7-44c8-803d-b296a21ce0b8.png" width="776" height="52" alt="Dependencies &amp; Compatibility"></p>
+<p><img src="https://media.forgecdn.net/attachments/description/1908716/description_eb4ba448-dda0-4436-a7fa-bb1927ebee51.png" width="776" height="52" alt="Dependencies &amp; Compatibility"></p>
 
 ## Dependencies & Compatibility
 
