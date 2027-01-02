@@ -674,6 +674,53 @@ public class DonabeGameTests {
         return player;
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void donabeHungrySneakLidOffAndCloseDoesNotEatOrDesync(GameTestHelper helper) {
+        helper.setBlock(POS, ModBlocks.DONABE.get().defaultBlockState().setValue(DonabeBlock.OPEN, true));
+        VesselBlockEntity vessel = helper.getBlockEntity(POS);
+        BlockPos abs = helper.absolutePos(POS);
+        placeOnDonabe(helper, POS, new ItemStack(ModItems.ODEN.get()), 0);
+
+        // 1口だけ食べて 3/4 状態にする
+        Player eater = mockPlayer(helper, ItemStack.EMPTY, false);
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), eater,
+                hitOnPot(abs, 0)) == InteractionResult.SUCCESS, "initial oden bite failed");
+        check(helper, vessel.contents().bitesRemaining(0) == 3, "expected oden 3/4 before sneak cycle");
+
+        // 空腹プレイヤーが Pose.CROUCHING 同期前（shiftKeyDown のみ true）で素手しゃがみ右クリック -> 蓋外し
+        Player hungrySneaker = helper.makeMockPlayer(GameType.SURVIVAL);
+        hungrySneaker.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        hungrySneaker.getFoodData().setFoodLevel(8);
+        hungrySneaker.setShiftKeyDown(true);
+
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), hungrySneaker,
+                hitOnPot(abs, 0)) == InteractionResult.SUCCESS,
+                "shift-only sneak click on 3/4 oden donabe did not succeed");
+        check(helper, helper.getBlockState(POS).getValue(DonabeBlock.OPEN)
+                        && helper.getBlockState(POS).getValue(DonabeBlock.LID_OFF),
+                "shift-only sneak click did not transition 3/4 oden donabe to lid_off=true");
+        check(helper, vessel.contents().bitesRemaining(0) == 3,
+                "sneak lid-off consumed oden serving: " + vessel.contents().bitesRemaining(0));
+        check(helper, hungrySneaker.getFoodData().getFoodLevel() == 8,
+                "sneak lid-off changed hungry player's food level: "
+                        + hungrySneaker.getFoodData().getFoodLevel());
+
+        // 蓋外し中に再度しゃがみ右クリック -> 閉蓋（残数 3/4・満腹度 8 維持）
+        check(helper, helper.getBlockState(POS).useWithoutItem(helper.getLevel(), hungrySneaker,
+                hitOnPot(abs, 0)) == InteractionResult.SUCCESS,
+                "shift-only sneak click on lid-off donabe did not close lid");
+        check(helper, !helper.getBlockState(POS).getValue(DonabeBlock.OPEN)
+                        && !helper.getBlockState(POS).getValue(DonabeBlock.LID_OFF),
+                "sneak close did not set open=false, lid_off=false");
+        check(helper, vessel.contents().bitesRemaining(0) == 3,
+                "sneak close consumed oden serving: " + vessel.contents().bitesRemaining(0));
+        check(helper, hungrySneaker.getFoodData().getFoodLevel() == 8,
+                "sneak close changed hungry player's food level: "
+                        + hungrySneaker.getFoodData().getFoodLevel());
+        helper.succeed();
+    }
+
     private static void check(GameTestHelper helper, boolean condition, String message) {
         if (!condition) {
             helper.fail(message);

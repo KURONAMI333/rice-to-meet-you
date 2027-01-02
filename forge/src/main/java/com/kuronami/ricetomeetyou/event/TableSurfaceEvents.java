@@ -1,6 +1,7 @@
 package com.kuronami.ricetomeetyou.event;
 
 import com.kuronami.ricetomeetyou.RiceToMeetYou;
+import com.kuronami.ricetomeetyou.furniture.TatamiBlock;
 import com.kuronami.ricetomeetyou.serving.TableSurface;
 import com.kuronami.ricetomeetyou.serving.TableSurfaceBlock;
 
@@ -28,7 +29,19 @@ public final class TableSurfaceEvents {
 
     @SubscribeEvent
     static void forwardToTheVesselAbove(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getUseBlock() == net.minecraftforge.eventbus.api.Event.Result.DENY) {
+            // 保護プラグインや他MODが「このブロックを使わせない」と決めている時は何もしない。
+            return;
+        }
         Level level = event.getLevel();
+        BlockState state = level.getBlockState(event.getPos());
+        Player player = event.getEntity();
+        ItemStack stack = event.getItemStack();
+        if (TatamiBlock.tryToggleBorderlessWithShears(level, event.getPos(), state, player, stack)) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            return;
+        }
         //? if >=26.1 {
         /* if (level.isClientSide()) {
         *///?} else {
@@ -37,16 +50,9 @@ public final class TableSurfaceEvents {
             // 器の中身はサーバーだけが持つ。受け付けるかどうかはサーバーが決める。
             return;
         }
-        if (event.getUseBlock() == net.minecraftforge.eventbus.api.Event.Result.DENY) {
-            // 保護プラグインや他MODが「このブロックを使わせない」と決めている時は、器へ渡さない。
-            return;
-        }
-        BlockState state = level.getBlockState(event.getPos());
         if (!state.is(TableSurface.TABLE_SURFACES) || state.getBlock() instanceof TableSurfaceBlock) {
             return;
         }
-        Player player = event.getEntity();
-        ItemStack stack = event.getItemStack();
         if (player.isSecondaryUseActive() && !stack.isEmpty()) {
             // しゃがみながら物を持っている時は、バニラと同じく設置を優先する。
             return;

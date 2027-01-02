@@ -141,7 +141,7 @@ public final class TatamiBlock extends Block {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.is(Items.SHEARS)) {
-            boolean ok = player.isShiftKeyDown()
+            boolean ok = isSneaking(player)
                     ? toggleBorderless(level, pos, state, player)
                     : toggleSeamWithNeighbor(level, pos, state, player, hit);
             return ok ? InteractionResult.SUCCESS : InteractionResult.PASS;
@@ -153,7 +153,7 @@ public final class TatamiBlock extends Block {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.is(Items.SHEARS)) {
-            boolean ok = player.isShiftKeyDown()
+            boolean ok = isSneaking(player)
                     ? toggleBorderless(level, pos, state, player)
                     : toggleSeamWithNeighbor(level, pos, state, player, hit);
             return ok
@@ -168,7 +168,7 @@ public final class TatamiBlock extends Block {
                                  InteractionHand hand, BlockHitResult hit) {
         ItemStack stack = player.getItemInHand(hand);
         if (stack.is(Items.SHEARS)) {
-            boolean ok = player.isShiftKeyDown()
+            boolean ok = isSneaking(player)
                     ? toggleBorderless(level, pos, state, player)
                     : toggleSeamWithNeighbor(level, pos, state, player, hit);
             return ok
@@ -184,7 +184,7 @@ public final class TatamiBlock extends Block {
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
-        if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
+        if (isSneaking(player) && player.getMainHandItem().isEmpty()) {
             if (toggleBorderless(level, pos, state, player)) {
                 //? if >=1.21.11 {
                 /*return InteractionResult.SUCCESS;
@@ -194,6 +194,22 @@ public final class TatamiBlock extends Block {
             }
         }
         return InteractionResult.PASS;
+    }
+
+    /**
+     * しゃがみ＋ハサミでの縁なし切替。バニラはアイテム所持＋しゃがみ時に {@code Block#useItemOn} を
+     * スキップするため、各ローダーの右クリックブロックイベントからこの入口を呼ぶ（耐久消費なし）。
+     */
+    public static boolean tryToggleBorderlessWithShears(Level level, BlockPos pos, BlockState state,
+                                                        Player player, ItemStack stack) {
+        if (!(state.getBlock() instanceof TatamiBlock) || !isSneaking(player) || !stack.is(Items.SHEARS)) {
+            return false;
+        }
+        return toggleBorderless(level, pos, state, player);
+    }
+
+    private static boolean isSneaking(Player player) {
+        return player != null && (player.isSecondaryUseActive() || player.isShiftKeyDown());
     }
 
     private static boolean toggleBorderless(Level level, BlockPos pos, BlockState state, Player player) {

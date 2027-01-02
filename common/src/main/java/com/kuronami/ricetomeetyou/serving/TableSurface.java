@@ -163,7 +163,7 @@ public final class TableSurface {
         if (vesselBlock.isClosed(aboveState)) {
             return vesselBlock.useWithoutItem(aboveState, level, above, player, aboveHit);
         }
-        if (player.isCrouching()) {
+        if (VesselBlock.isSneaking(player)) {
             if (vesselBlock instanceof DonabeBlock) {
                 return vesselBlock.useWithoutItem(aboveState, level, above, player, aboveHit);
             }

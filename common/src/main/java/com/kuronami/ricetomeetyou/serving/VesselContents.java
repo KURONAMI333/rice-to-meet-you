@@ -257,6 +257,11 @@ public final class VesselContents {
         return stack == null ? ItemStack.EMPTY : stack;
     }
 
+    public boolean canTakeAt(int cell) {
+        int target = targetCellFor(cell);
+        return target >= 0 && !isPartiallyEaten(target) && this.placed.containsKey(target);
+    }
+
     public ItemStack takeAt(int cell) {
         int target = targetCellFor(cell);
         return target < 0 ? ItemStack.EMPTY : take(target);

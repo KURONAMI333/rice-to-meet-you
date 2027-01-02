@@ -437,6 +437,9 @@ public class VesselBlock extends Block implements EntityBlock {
 
     private static boolean pourHotWater(Level level, BlockPos pos, VesselBlockEntity vessel, ItemStack stack,
                                         Player player, BlockHitResult hit) {
+        if (level.isClientSide()) {
+            return vessel.contents().canPlace(stack);
+        }
         float[] uv = uv(hit, pos, vessel.getBlockState().getValue(FACING));
         ItemStack portion = stack.copy();
         portion.setCount(1);
@@ -449,6 +452,10 @@ public class VesselBlock extends Block implements EntityBlock {
         return true;
     }
 
+    protected static boolean isSneaking(Player player) {
+        return player != null && (player.isSecondaryUseActive() || player.isCrouching());
+    }
+
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
@@ -458,7 +465,7 @@ public class VesselBlock extends Block implements EntityBlock {
             // 空の器を素手で右クリックしてもお品書き画面は開かない（料理や具材を直接盛り付ける）。
             return InteractionResult.PASS;
         }
-        if (player.isCrouching()) {
+        if (isSneaking(player)) {
             return takeFrom(level, pos, vessel, player, hit) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         return eatFrom(level, pos, vessel, player, hit) ? InteractionResult.SUCCESS : InteractionResult.PASS;
@@ -468,6 +475,9 @@ public class VesselBlock extends Block implements EntityBlock {
                                   Player player, BlockHitResult hit) {
         if (stack.isEmpty()) {
             return false;
+        }
+        if (level.isClientSide()) {
+            return vessel.contents().canPlace(stack);
         }
         float[] uv = uv(hit, pos, vessel.getBlockState().getValue(FACING));
         if (!placePortion(vessel, stack.copyWithCount(1), uv[0], uv[1])) {
@@ -617,6 +627,10 @@ public class VesselBlock extends Block implements EntityBlock {
         if (peeked.isEmpty()) {
             return false;
         }
+        if (level.isClientSide()) {
+            // クライアント側で満腹度や残数を先行変更しない（サーバー同期とのデシンク防止）。
+            return true;
+        }
         if (!isEdible(peeked)) {
             ItemStack removed = targetCell >= 0
                     ? vessel.contents().eatAt(targetCell)
@@ -739,6 +753,9 @@ public class VesselBlock extends Block implements EntityBlock {
                                    BlockHitResult hit) {
         float[] uv = uv(hit, pos, vessel.getBlockState().getValue(FACING));
         int cell = vessel.definition().grid().cellFor(uv[0], uv[1]);
+        if (level.isClientSide()) {
+            return vessel.contents().canTakeAt(cell);
+        }
         ItemStack taken = vessel.contents().takeAt(cell);
         if (taken.isEmpty()) {
             return false;

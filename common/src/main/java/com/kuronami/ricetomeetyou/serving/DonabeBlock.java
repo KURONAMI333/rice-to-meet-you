@@ -114,21 +114,21 @@ public class DonabeBlock extends StyledVesselBlock {
         VesselBlockEntity vessel = level.getBlockEntity(pos) instanceof VesselBlockEntity be ? be : null;
         boolean hasContents = vessel != null && !vessel.contents().isEmpty();
         if (lidOff) {
-            if (player.isCrouching() || !hasContents) {
+            if (isSneaking(player) || !hasContents) {
                 closeLid(state, level, pos);
                 return InteractionResult.SUCCESS;
             }
             return super.useWithoutItem(state, level, pos, player, hit);
         }
         if (DonabeLidHitbox.isLidHit(state, pos, hit)) {
-            if (player.isCrouching()) {
+            if (isSneaking(player)) {
                 removeLid(state, level, pos);
             } else {
                 closeLid(state, level, pos);
             }
             return InteractionResult.SUCCESS;
         }
-        if (player.isCrouching()) {
+        if (isSneaking(player)) {
             if (!hasContents || vessel.contents().hasAnyPartiallyEaten()) {
                 removeLid(state, level, pos);
                 return InteractionResult.SUCCESS;
@@ -144,7 +144,7 @@ public class DonabeBlock extends StyledVesselBlock {
 
     @Override
     protected boolean rejectItemOnOpen(BlockState state, Level level, BlockPos pos, Player player, ItemStack stack) {
-        if (isClosed(state) || stack.isEmpty() || player.isCrouching()) {
+        if (isClosed(state) || stack.isEmpty() || isSneaking(player)) {
             return false;
         }
         String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();

@@ -573,6 +573,31 @@ public class W4aRecipeGameTests {
         }
     }
 
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void fryerOnUnlitKamadoAcceptsSoybeanOilWithoutBottleDupe(GameTestHelper helper) {
+        BlockPos kamadoPos = POS.below();
+        helper.setBlock(kamadoPos, ModBlocks.KAMADO.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(POS);
+        DeviceBlockEntity device = place(helper, POS, ModBlocks.FRYER.get());
+        Player player = nearPlayer(helper, abs);
+        ItemStack oil = new ItemStack(ModItems.SOYBEAN_OIL.get(), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, oil);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+        check(helper, helper.getLevel().getBlockState(abs).useItemOn(
+                        oil, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit)
+                        == ItemInteractionResult.SUCCESS,
+                "fryer on unlit kamado rejected soybean oil");
+        check(helper, device.fluidAmount() == DeviceBlockEntity.BUCKET_AMOUNT
+                        && DeviceBlockEntity.OIL_ID.equals(device.fluidId()),
+                "fryer on unlit kamado did not store 1000 mB soybean oil");
+        check(helper, oil.getCount() == 1, "soybean oil was not consumed on unlit kamado");
+        check(helper, player.getInventory().countItem(Items.GLASS_BOTTLE) == 0,
+                "bottle-less soybean oil should not duplicate empty glass bottles");
+        helper.succeed();
+    }
+
     private static void check(GameTestHelper helper, boolean condition, String message) {
         if (!condition) {
             helper.fail(message);

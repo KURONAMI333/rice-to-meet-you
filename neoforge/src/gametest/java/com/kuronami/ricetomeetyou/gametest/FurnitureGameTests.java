@@ -20,6 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
@@ -37,6 +38,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -708,6 +712,54 @@ public class FurnitureGameTests {
             }
         }
         return count;
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty3x3x3")
+    public static void tatamiSneakShearsRightClickEventTogglesBorderlessPreservingSeam(GameTestHelper helper) {
+        for (Block block : List.of(ModBlocks.TATAMI_BLOCK.get(), ModBlocks.TATAMI.get())) {
+            BlockPos pos = new BlockPos(1, 1, 1);
+            BlockPos abs = helper.absolutePos(pos);
+            helper.setBlock(pos, block.defaultBlockState()
+                    .setValue(TatamiBlock.AXIS, Direction.Axis.X)
+                    .setValue(TatamiBlock.BORDERLESS, false)
+                    .setValue(TatamiBlock.SEAM, TatamiBlock.Seam.END));
+
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            ItemStack shears = new ItemStack(Items.SHEARS);
+            player.setItemInHand(InteractionHand.MAIN_HAND, shears);
+            player.setShiftKeyDown(true);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+
+            // 保護プラグインがブロック操作を拒否している時は切り替えない。
+            PlayerInteractEvent.RightClickBlock denied = new PlayerInteractEvent.RightClickBlock(
+                    player, InteractionHand.MAIN_HAND, abs, hit);
+            denied.setUseBlock(TriState.FALSE);
+            NeoForge.EVENT_BUS.post(denied);
+            check(helper, !denied.isCanceled() && !helper.getBlockState(pos).getValue(TatamiBlock.BORDERLESS),
+                    "denied RightClickBlock still toggled tatami borderless: " + block);
+
+            // 1回目: false -> true（既存 seam 保持・耐久消費 0）
+            PlayerInteractEvent.RightClickBlock first = NeoForge.EVENT_BUS.post(
+                    new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, abs, hit));
+            check(helper, first.isCanceled() && first.getCancellationResult() == InteractionResult.SUCCESS,
+                    "1st sneak+shears RightClickBlock was not handled: " + block);
+            check(helper, helper.getBlockState(pos).getValue(TatamiBlock.BORDERLESS)
+                            && helper.getBlockState(pos).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.END,
+                    "1st sneak+shears did not set borderless=true while keeping SEAM=END: " + block);
+            check(helper, shears.getDamageValue() == 0, "sneak+shears damaged shears: " + block);
+
+            // 2回目: true -> false（既存 seam 保持・耐久消費 0）
+            PlayerInteractEvent.RightClickBlock second = NeoForge.EVENT_BUS.post(
+                    new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, abs, hit));
+            check(helper, second.isCanceled() && second.getCancellationResult() == InteractionResult.SUCCESS,
+                    "2nd sneak+shears RightClickBlock was not handled: " + block);
+            check(helper, !helper.getBlockState(pos).getValue(TatamiBlock.BORDERLESS)
+                            && helper.getBlockState(pos).getValue(TatamiBlock.SEAM) == TatamiBlock.Seam.END,
+                    "2nd sneak+shears did not reset borderless=false while keeping SEAM=END: " + block);
+            check(helper, shears.getDamageValue() == 0, "2nd sneak+shears damaged shears: " + block);
+        }
+        helper.succeed();
     }
 
     private static void check(GameTestHelper helper, boolean condition, String message) {
