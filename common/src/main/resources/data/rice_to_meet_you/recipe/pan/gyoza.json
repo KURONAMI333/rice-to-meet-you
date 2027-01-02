@@ -1,8 +1,7 @@
 {
   "type": "rice_to_meet_you:pan",
   "ingredients": [
-    { "item": "rice_to_meet_you:raw_gyoza" },
-    { "tag": "rice_to_meet_you:wheat_flour" }
+    { "item": "rice_to_meet_you:raw_gyoza" }
   ],
   "water": 0,
   "result": { "id": "rice_to_meet_you:gyoza", "count": 1 },

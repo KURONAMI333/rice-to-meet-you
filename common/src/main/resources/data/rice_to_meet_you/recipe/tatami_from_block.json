@@ -1,10 +1,7 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "BB"
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "rice_to_meet_you:tatami_block" }
   ],
-  "key": {
-    "B": { "item": "rice_to_meet_you:tatami_block" }
-  },
-  "result": { "id": "rice_to_meet_you:tatami", "count": 2 }
+  "result": { "id": "rice_to_meet_you:tatami", "count": 1 }
 }

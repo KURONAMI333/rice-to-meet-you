@@ -1,14 +1,14 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    { "item": "minecraft:leather" },
-    { "item": "minecraft:leather" },
-    { "item": "minecraft:leather" },
-    { "item": "minecraft:leather" },
-    { "item": "minecraft:leather" },
-    { "item": "minecraft:dried_kelp" },
-    { "item": "minecraft:dried_kelp" }
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L L",
+    "K K",
+    "LLL"
   ],
+  "key": {
+    "L": { "item": "minecraft:leather" },
+    "K": { "item": "minecraft:dried_kelp" }
+  },
   "result": {
     "id": "rice_to_meet_you:iso_wetsuit",
     "count": 1

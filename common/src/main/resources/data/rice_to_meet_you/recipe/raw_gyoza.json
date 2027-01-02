@@ -3,7 +3,8 @@
   "ingredients": [
     { "tag": "rice_to_meet_you:pork" },
     { "tag": "rice_to_meet_you:cabbage" },
-    { "tag": "rice_to_meet_you:garlic" }
+    { "tag": "rice_to_meet_you:garlic" },
+    { "tag": "rice_to_meet_you:wheat_flour" }
   ],
   "result": {
     "id": "rice_to_meet_you:raw_gyoza",

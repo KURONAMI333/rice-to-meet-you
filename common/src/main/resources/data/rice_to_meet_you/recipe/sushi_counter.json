@@ -1,11 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
+    "GGG",
     "WWW",
-    "W W",
     "W W"
   ],
   "key": {
+    "G": { "item": "minecraft:glass_pane" },
     "W": { "tag": "minecraft:planks" }
   },
   "result": { "id": "rice_to_meet_you:sushi_counter", "count": 1 }

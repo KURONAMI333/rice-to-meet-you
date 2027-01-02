@@ -1,16 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
+    "SSS",
     "I I",
-    "III",
-    " S "
+    "III"
   ],
   "key": {
+    "S": {
+      "tag": "minecraft:wooden_slabs"
+    },
     "I": {
       "item": "minecraft:iron_ingot"
-    },
-    "S": {
-      "item": "minecraft:stick"
     }
   },
   "result": {

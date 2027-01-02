@@ -258,10 +258,13 @@ class RecipeCollisionTest {
         Ingredient sand = Ingredient.tag("minecraft:sand");
         Ingredient stick = Ingredient.item("minecraft:stick");
         Ingredient iron = Ingredient.item("minecraft:iron_ingot");
+        Ingredient ironNugget = Ingredient.item("minecraft:iron_nugget");
+        Ingredient ironBlock = Ingredient.item("minecraft:iron_block");
         Ingredient string = Ingredient.item("minecraft:string");
         Ingredient paper = Ingredient.item("minecraft:paper");
         Ingredient leather = Ingredient.item("minecraft:leather");
         Ingredient glass = Ingredient.item("minecraft:glass");
+        Ingredient driedKelp = Ingredient.item("minecraft:dried_kelp");
         Ingredient brick = Ingredient.item("minecraft:brick");
         Ingredient stone = Ingredient.item("minecraft:stone");
         Ingredient cobble = Ingredient.item("minecraft:cobblestone");
@@ -339,10 +342,22 @@ class RecipeCollisionTest {
         vanilla.put("hopper", recipe(new String[]{"I I", "ICI", " I "},
                 Map.of("I", iron, "C", Ingredient.item("minecraft:chest"))));
         vanilla.put("iron_bars", recipe(new String[]{"III", "III"}, Map.of("I", iron)));
+        vanilla.put("iron_block", recipe(new String[]{"III", "III", "III"}, Map.of("I", iron)));
+        vanilla.put("iron_ingot_from_nuggets", recipe(new String[]{"NNN", "NNN", "NNN"}, Map.of("N", ironNugget)));
+        vanilla.put("lantern", recipe(new String[]{"NNN", "NTN", "NNN"},
+                Map.of("N", ironNugget, "T", Ingredient.item("minecraft:torch"))));
+        vanilla.put("chain", recipe(new String[]{"N", "I", "N"}, Map.of("N", ironNugget, "I", iron)));
+        vanilla.put("anvil", recipe(new String[]{"BBB", " I ", "III"}, Map.of("B", ironBlock, "I", iron)));
+        vanilla.put("rail", recipe(new String[]{"I I", "ISI", "I I"}, Map.of("I", iron, "S", stick)));
         vanilla.put("iron_door", recipe(new String[]{"II", "II", "II"}, Map.of("I", iron)));
         vanilla.put("iron_trapdoor", recipe(new String[]{"II", "II"}, Map.of("I", iron)));
         vanilla.put("heavy_weighted_pressure_plate", recipe(new String[]{"II"}, Map.of("I", iron)));
         vanilla.put("glass_pane", recipe(new String[]{"GGG", "GGG"}, Map.of("G", glass)));
+        vanilla.put("glass_bottle", recipe(new String[]{"G G", " G "}, Map.of("G", glass)));
+        vanilla.put("dried_kelp_block", recipe(new String[]{"KKK", "KKK", "KKK"}, Map.of("K", driedKelp)));
+        vanilla.put("stonecutter", recipe(new String[]{" I ", "SSS"}, Map.of("I", iron, "S", stone)));
+        vanilla.put("daylight_detector", recipe(new String[]{"GGG", "QQQ", "SSS"},
+                Map.of("G", glass, "Q", Ingredient.item("minecraft:quartz"), "S", slabs)));
         vanilla.put("bricks", recipe(new String[]{"BB", "BB"}, Map.of("B", brick)));
         vanilla.put("flower_pot", recipe(new String[]{"B B", " B "}, Map.of("B", brick)));
         vanilla.put("furnace", recipe(new String[]{"CCC", "C C", "CCC"}, Map.of("C", cobble)));
