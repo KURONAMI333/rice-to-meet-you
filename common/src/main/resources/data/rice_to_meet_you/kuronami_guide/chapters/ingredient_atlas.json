@@ -6,6 +6,7 @@
   },
   "order": 4,
   "layout": "index",
+  "overview": "catalog",
   "autofocus": "wild_crops",
   "defaults": {
     "shape": "square",

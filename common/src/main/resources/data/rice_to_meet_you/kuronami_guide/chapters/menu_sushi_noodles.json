@@ -6,6 +6,11 @@
   },
   "order": 1,
   "layout": "index",
+  "overview": {
+    "mode": "gallery",
+    "density": "standard",
+    "card_style": "parchment"
+  },
   "autofocus": "nigiri",
   "defaults": {
     "shape": "square",

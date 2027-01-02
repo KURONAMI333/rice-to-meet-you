@@ -50,5 +50,35 @@
     { "pos": [2, 1, 4], "state": "rice_to_meet_you:zabuton" },
     { "pos": [6, 1, 4], "state": "rice_to_meet_you:zabuton" }
   ],
+  "annotations": [
+    {
+      "type": "box",
+      "pos": [7, 1, 1],
+      "color": "#C86B3C",
+      "label": "progression.rice_to_meet_you.scene.yatai_shop.yatai.label",
+      "text": "progression.rice_to_meet_you.scene.yatai_shop.yatai.text"
+    },
+    {
+      "type": "box",
+      "pos": [3, 2, 2],
+      "color": "#B88A3B",
+      "label": "progression.rice_to_meet_you.scene.yatai_shop.noren.label",
+      "text": "progression.rice_to_meet_you.scene.yatai_shop.noren.text"
+    },
+    {
+      "type": "box",
+      "pos": [4, 1, 3],
+      "color": "#5C8A6E",
+      "label": "progression.rice_to_meet_you.scene.yatai_shop.endai.label",
+      "text": "progression.rice_to_meet_you.scene.yatai_shop.endai.text"
+    },
+    {
+      "type": "box",
+      "pos": [0, 1, 0],
+      "color": "#4E7EA8",
+      "label": "progression.rice_to_meet_you.scene.yatai_shop.fish_tank.label",
+      "text": "progression.rice_to_meet_you.scene.yatai_shop.fish_tank.text"
+    }
+  ],
   "steps": []
 }

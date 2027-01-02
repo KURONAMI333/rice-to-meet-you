@@ -1,7 +1,7 @@
 {
   "size": 5,
   "scale": 1.05,
-  "height": 116,
+  "height": 98,
   "static": true,
   "yaw": -32.0,
   "pitch": 28.0,
@@ -21,6 +21,29 @@
     { "pos": [3, 2, 2], "state": "rice_to_meet_you:sanpou[facing=south,sink=8]" },
     { "pos": [1, 1, 3], "state": "rice_to_meet_you:zabuton" },
     { "pos": [3, 1, 3], "state": "rice_to_meet_you:zabuton" }
+  ],
+  "annotations": [
+    {
+      "type": "box",
+      "pos": [2, 2, 0],
+      "color": "#C86B3C",
+      "label": "progression.rice_to_meet_you.scene.serving_table.donburi.label",
+      "text": "progression.rice_to_meet_you.scene.serving_table.donburi.text"
+    },
+    {
+      "type": "box",
+      "pos": [2, 1, 2],
+      "color": "#5C8A6E",
+      "label": "progression.rice_to_meet_you.scene.serving_table.zataku.label",
+      "text": "progression.rice_to_meet_you.scene.serving_table.zataku.text"
+    },
+    {
+      "type": "box",
+      "pos": [1, 1, 3],
+      "color": "#4E7EA8",
+      "label": "progression.rice_to_meet_you.scene.serving_table.zabuton.label",
+      "text": "progression.rice_to_meet_you.scene.serving_table.zabuton.text"
+    }
   ],
   "steps": []
 }

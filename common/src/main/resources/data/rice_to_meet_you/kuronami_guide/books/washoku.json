@@ -4,6 +4,7 @@
     "id": "rice_to_meet_you:washoku_guide"
   },
   "preset": "guidebook",
+  "overview": "catalog",
   "theme": "paper",
   "accent": "#C84B31",
   "order": 0,

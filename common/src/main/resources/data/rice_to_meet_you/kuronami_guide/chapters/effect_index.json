@@ -6,6 +6,7 @@
   },
   "order": 3,
   "layout": "index",
+  "overview": "catalog",
   "autofocus": "effects_combat",
   "defaults": {
     "shape": "square",

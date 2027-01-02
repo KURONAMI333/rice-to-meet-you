@@ -6,6 +6,11 @@
   },
   "order": 2,
   "layout": "index",
+  "overview": {
+    "mode": "gallery",
+    "density": "standard",
+    "card_style": "parchment"
+  },
   "autofocus": "donburi_chazuke",
   "defaults": {
     "shape": "square",

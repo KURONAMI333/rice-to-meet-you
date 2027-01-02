@@ -6,6 +6,7 @@
   },
   "order": 0,
   "layout": "index",
+  "overview": "catalog",
   "autofocus": "kitchen_vessels",
   "defaults": {
     "shape": "square",

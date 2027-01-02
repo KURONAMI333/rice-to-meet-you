@@ -1,7 +1,7 @@
 {
   "size": 6,
   "scale": 1.0,
-  "height": 116,
+  "height": 100,
   "static": true,
   "yaw": -35.0,
   "pitch": 26.0,
@@ -19,6 +19,36 @@
     { "pos": [2, 1, 1], "state": "rice_to_meet_you:prep_table[facing=south,left=true,right=false]" },
     { "pos": [3, 1, 1], "state": "rice_to_meet_you:sushi_oke[facing=south]" },
     { "pos": [4, 1, 1], "state": "rice_to_meet_you:sink[facing=south]" }
+  ],
+  "annotations": [
+    {
+      "type": "box",
+      "pos": [1, 2, 0],
+      "color": "#C86B3C",
+      "label": "progression.rice_to_meet_you.scene.kitchen_starter.kamado_kama.label",
+      "text": "progression.rice_to_meet_you.scene.kitchen_starter.kamado_kama.text"
+    },
+    {
+      "type": "box",
+      "pos": [3, 2, 0],
+      "color": "#B88A3B",
+      "label": "progression.rice_to_meet_you.scene.kitchen_starter.pot.label",
+      "text": "progression.rice_to_meet_you.scene.kitchen_starter.pot.text"
+    },
+    {
+      "type": "box",
+      "pos": [1, 1, 1],
+      "color": "#5C8A6E",
+      "label": "progression.rice_to_meet_you.scene.kitchen_starter.prep_table.label",
+      "text": "progression.rice_to_meet_you.scene.kitchen_starter.prep_table.text"
+    },
+    {
+      "type": "box",
+      "pos": [4, 1, 1],
+      "color": "#4E7EA8",
+      "label": "progression.rice_to_meet_you.scene.kitchen_starter.sink.label",
+      "text": "progression.rice_to_meet_you.scene.kitchen_starter.sink.text"
+    }
   ],
   "steps": []
 }

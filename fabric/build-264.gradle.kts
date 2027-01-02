@@ -39,7 +39,7 @@ repositories {
 }
 
 // 26.4 ガイド連携の dev 実行時のみ載せる (出荷 JAR には入れない)。
-val kgJar = rootProject.file("../release-jars/kuronami_guide-2.7.0+fabric-26.4.jar")
+val kgJar = rootProject.file("../release-jars/kuronami_guide-3.0.0+fabric-26.4.jar")
 
 dependencies {
     minecraft("com.mojang:minecraft:$mcVersion")
@@ -102,7 +102,7 @@ tasks.named<ProcessResources>("processResources") {
         "p9_mixins_1201" to "",
         "fabric_version" to fabricApiVersion,
         "fabric_loader_version" to fabricLoaderVersion,
-        "kg_version_floor" to "2.7.0",
+        "kg_version_floor" to "3.0.0",
         "geckolib_fabric_range" to ">=5.6",
         "mod_name" to rootProject.property("mod_name"),
         "mod_author" to rootProject.property("mod_author"),
